@@ -5,8 +5,4 @@
     <AssemblyName>ArtsakhApp.Domain</AssemblyName>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Folder Include="Entities\" />
-  </ItemGroup>
-
 </Project>

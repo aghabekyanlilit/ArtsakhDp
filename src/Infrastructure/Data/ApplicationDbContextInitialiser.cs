@@ -36,12 +36,16 @@ public class ApplicationDbContextInitialiser
         _userManager = userManager;
         _roleManager = roleManager;
     }
-
     public async Task InitialiseAsync()
     {
         try
         {
-            await _context.Database.MigrateAsync();
+            var missingMigrations = await _context.Database.GetPendingMigrationsAsync();
+
+            if (missingMigrations.Any())
+            {
+                await _context.Database.MigrateAsync();
+            }
         }
         catch (Exception ex)
         {
