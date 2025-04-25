@@ -15,4 +15,2605 @@ import { HttpClient, HttpHeaders, HttpResponse, HttpResponseBase } from '@angula
 
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
 
+export interface IRepublicsClient {
+    createRepublic(request: CreateRepublicRequest): Observable<string>;
+    updateRepublic(request: UpdateRepublicRequest): Observable<void>;
+    republicById(id: string): Observable<RepublicResponse>;
+    paginatedRepublics(pageNumber: number, pageSize: number): Observable<PaginatedListOfRepublicResponse>;
+    paginatedActiveRepublics(pageNumber: number, pageSize: number): Observable<PaginatedListOfRepublicResponse>;
+    disableRepublic(id: string): Observable<void>;
+}
 
+@Injectable({
+    providedIn: 'root'
+})
+export class RepublicsClient implements IRepublicsClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    createRepublic(request: CreateRepublicRequest): Observable<string> {
+        let url_ = this.baseUrl + "/republics/create";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCreateRepublic(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCreateRepublic(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processCreateRepublic(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    updateRepublic(request: UpdateRepublicRequest): Observable<void> {
+        let url_ = this.baseUrl + "/republics/update";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdateRepublic(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdateRepublic(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUpdateRepublic(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    republicById(id: string): Observable<RepublicResponse> {
+        let url_ = this.baseUrl + "/republics/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processRepublicById(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processRepublicById(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<RepublicResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<RepublicResponse>;
+        }));
+    }
+
+    protected processRepublicById(response: HttpResponseBase): Observable<RepublicResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = RepublicResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("A server side error occurred.", status, _responseText, _headers);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    paginatedRepublics(pageNumber: number, pageSize: number): Observable<PaginatedListOfRepublicResponse> {
+        let url_ = this.baseUrl + "/republics/paginated?";
+        if (pageNumber === undefined || pageNumber === null)
+            throw new Error("The parameter 'pageNumber' must be defined and cannot be null.");
+        else
+            url_ += "pageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === undefined || pageSize === null)
+            throw new Error("The parameter 'pageSize' must be defined and cannot be null.");
+        else
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPaginatedRepublics(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPaginatedRepublics(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfRepublicResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfRepublicResponse>;
+        }));
+    }
+
+    protected processPaginatedRepublics(response: HttpResponseBase): Observable<PaginatedListOfRepublicResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfRepublicResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    paginatedActiveRepublics(pageNumber: number, pageSize: number): Observable<PaginatedListOfRepublicResponse> {
+        let url_ = this.baseUrl + "/republics/active-paginated?";
+        if (pageNumber === undefined || pageNumber === null)
+            throw new Error("The parameter 'pageNumber' must be defined and cannot be null.");
+        else
+            url_ += "pageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === undefined || pageSize === null)
+            throw new Error("The parameter 'pageSize' must be defined and cannot be null.");
+        else
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPaginatedActiveRepublics(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPaginatedActiveRepublics(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfRepublicResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfRepublicResponse>;
+        }));
+    }
+
+    protected processPaginatedActiveRepublics(response: HttpResponseBase): Observable<PaginatedListOfRepublicResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfRepublicResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    disableRepublic(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/republics/disable/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processDisableRepublic(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processDisableRepublic(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processDisableRepublic(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface IProvincesClient {
+    createProvince(request: CreateProvinceRequest): Observable<string>;
+    updateProvince(request: UpdateProvinceRequest): Observable<void>;
+    provinceById(id: string): Observable<ProvinceResponse>;
+    paginatedProvinces(pageNumber: number, pageSize: number): Observable<PaginatedListOfProvinceResponse>;
+    paginatedActiveProvinces(pageNumber: number, pageSize: number): Observable<PaginatedListOfProvinceResponse>;
+    byRepublicId(republicId: string): Observable<ProvinceResponse[]>;
+    disableProvince(id: string): Observable<void>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class ProvincesClient implements IProvincesClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    createProvince(request: CreateProvinceRequest): Observable<string> {
+        let url_ = this.baseUrl + "/provinces/create";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCreateProvince(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCreateProvince(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processCreateProvince(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    updateProvince(request: UpdateProvinceRequest): Observable<void> {
+        let url_ = this.baseUrl + "/provinces/update";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdateProvince(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdateProvince(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUpdateProvince(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    provinceById(id: string): Observable<ProvinceResponse> {
+        let url_ = this.baseUrl + "/provinces/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processProvinceById(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processProvinceById(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ProvinceResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ProvinceResponse>;
+        }));
+    }
+
+    protected processProvinceById(response: HttpResponseBase): Observable<ProvinceResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ProvinceResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("A server side error occurred.", status, _responseText, _headers);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    paginatedProvinces(pageNumber: number, pageSize: number): Observable<PaginatedListOfProvinceResponse> {
+        let url_ = this.baseUrl + "/provinces/paginated?";
+        if (pageNumber === undefined || pageNumber === null)
+            throw new Error("The parameter 'pageNumber' must be defined and cannot be null.");
+        else
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === undefined || pageSize === null)
+            throw new Error("The parameter 'pageSize' must be defined and cannot be null.");
+        else
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPaginatedProvinces(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPaginatedProvinces(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfProvinceResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfProvinceResponse>;
+        }));
+    }
+
+    protected processPaginatedProvinces(response: HttpResponseBase): Observable<PaginatedListOfProvinceResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfProvinceResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    paginatedActiveProvinces(pageNumber: number, pageSize: number): Observable<PaginatedListOfProvinceResponse> {
+        let url_ = this.baseUrl + "/provinces/active-paginated?";
+        if (pageNumber === undefined || pageNumber === null)
+            throw new Error("The parameter 'pageNumber' must be defined and cannot be null.");
+        else
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === undefined || pageSize === null)
+            throw new Error("The parameter 'pageSize' must be defined and cannot be null.");
+        else
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPaginatedActiveProvinces(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPaginatedActiveProvinces(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfProvinceResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfProvinceResponse>;
+        }));
+    }
+
+    protected processPaginatedActiveProvinces(response: HttpResponseBase): Observable<PaginatedListOfProvinceResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfProvinceResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    byRepublicId(republicId: string): Observable<ProvinceResponse[]> {
+        let url_ = this.baseUrl + "/provinces/by-republic/{republicId}";
+        if (republicId === undefined || republicId === null)
+            throw new Error("The parameter 'republicId' must be defined.");
+        url_ = url_.replace("{republicId}", encodeURIComponent("" + republicId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processByRepublicId(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processByRepublicId(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ProvinceResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ProvinceResponse[]>;
+        }));
+    }
+
+    protected processByRepublicId(response: HttpResponseBase): Observable<ProvinceResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ProvinceResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    disableProvince(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/provinces/disable/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processDisableProvince(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processDisableProvince(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processDisableProvince(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface ICommunitiesClient {
+    createCommunity(request: CreateCommunityRequest): Observable<string>;
+    updateCommunity(request: UpdateCommunityRequest): Observable<void>;
+    communityById(id: string): Observable<CommunityResponse>;
+    paginatedCommunities(pageNumber: number, pageSize: number): Observable<PaginatedListOfCommunityResponse>;
+    paginatedActiveCommunities(pageNumber: number, pageSize: number): Observable<PaginatedListOfCommunityResponse>;
+    byProvince(provinceId: string): Observable<CommunityResponse[]>;
+    byType(communityType: CommunityType): Observable<CommunityResponse[]>;
+    disableCommunity(id: string): Observable<void>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class CommunitiesClient implements ICommunitiesClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    createCommunity(request: CreateCommunityRequest): Observable<string> {
+        let url_ = this.baseUrl + "/communities/create";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCreateCommunity(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCreateCommunity(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processCreateCommunity(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    updateCommunity(request: UpdateCommunityRequest): Observable<void> {
+        let url_ = this.baseUrl + "/communities/update";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdateCommunity(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdateCommunity(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUpdateCommunity(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    communityById(id: string): Observable<CommunityResponse> {
+        let url_ = this.baseUrl + "/communities/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCommunityById(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCommunityById(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CommunityResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CommunityResponse>;
+        }));
+    }
+
+    protected processCommunityById(response: HttpResponseBase): Observable<CommunityResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = CommunityResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("A server side error occurred.", status, _responseText, _headers);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    paginatedCommunities(pageNumber: number, pageSize: number): Observable<PaginatedListOfCommunityResponse> {
+        let url_ = this.baseUrl + "/communities/paginated?";
+        if (pageNumber === undefined || pageNumber === null)
+            throw new Error("The parameter 'pageNumber' must be defined and cannot be null.");
+        else
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === undefined || pageSize === null)
+            throw new Error("The parameter 'pageSize' must be defined and cannot be null.");
+        else
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPaginatedCommunities(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPaginatedCommunities(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfCommunityResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfCommunityResponse>;
+        }));
+    }
+
+    protected processPaginatedCommunities(response: HttpResponseBase): Observable<PaginatedListOfCommunityResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfCommunityResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    paginatedActiveCommunities(pageNumber: number, pageSize: number): Observable<PaginatedListOfCommunityResponse> {
+        let url_ = this.baseUrl + "/communities/active-paginated?";
+        if (pageNumber === undefined || pageNumber === null)
+            throw new Error("The parameter 'pageNumber' must be defined and cannot be null.");
+        else
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === undefined || pageSize === null)
+            throw new Error("The parameter 'pageSize' must be defined and cannot be null.");
+        else
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPaginatedActiveCommunities(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPaginatedActiveCommunities(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfCommunityResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfCommunityResponse>;
+        }));
+    }
+
+    protected processPaginatedActiveCommunities(response: HttpResponseBase): Observable<PaginatedListOfCommunityResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfCommunityResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    byProvince(provinceId: string): Observable<CommunityResponse[]> {
+        let url_ = this.baseUrl + "/communities/by-province/{provinceId}";
+        if (provinceId === undefined || provinceId === null)
+            throw new Error("The parameter 'provinceId' must be defined.");
+        url_ = url_.replace("{provinceId}", encodeURIComponent("" + provinceId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processByProvince(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processByProvince(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CommunityResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CommunityResponse[]>;
+        }));
+    }
+
+    protected processByProvince(response: HttpResponseBase): Observable<CommunityResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CommunityResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    byType(communityType: CommunityType): Observable<CommunityResponse[]> {
+        let url_ = this.baseUrl + "/communities/by-type/{communityType}";
+        if (communityType === undefined || communityType === null)
+            throw new Error("The parameter 'communityType' must be defined.");
+        url_ = url_.replace("{communityType}", encodeURIComponent("" + communityType));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processByType(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processByType(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CommunityResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CommunityResponse[]>;
+        }));
+    }
+
+    protected processByType(response: HttpResponseBase): Observable<CommunityResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CommunityResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    disableCommunity(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/communities/disable/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processDisableCommunity(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processDisableCommunity(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processDisableCommunity(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface IPeopleClient {
+    startProfile(request: PersonBasicRequest): Observable<string>;
+    completeProfile(request: PersonExtendedRequest): Observable<void>;
+    create(request: FullPersonRequest): Observable<string>;
+    bySocialCard(socialCard: string): Observable<PersonResponse>;
+    byIdentifierNumber(identifierNumber: string): Observable<PersonResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class PeopleClient implements IPeopleClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    startProfile(request: PersonBasicRequest): Observable<string> {
+        let url_ = this.baseUrl + "/people/start-profile";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processStartProfile(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processStartProfile(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processStartProfile(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    completeProfile(request: PersonExtendedRequest): Observable<void> {
+        let url_ = this.baseUrl + "/people/complete-profile";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCompleteProfile(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCompleteProfile(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processCompleteProfile(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    create(request: FullPersonRequest): Observable<string> {
+        let url_ = this.baseUrl + "/people";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCreate(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCreate(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processCreate(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("A server side error occurred.", status, _responseText, _headers);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    bySocialCard(socialCard: string): Observable<PersonResponse> {
+        let url_ = this.baseUrl + "/people/by-social-card/{socialCard}";
+        if (socialCard === undefined || socialCard === null)
+            throw new Error("The parameter 'socialCard' must be defined.");
+        url_ = url_.replace("{socialCard}", encodeURIComponent("" + socialCard));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processBySocialCard(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processBySocialCard(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PersonResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PersonResponse>;
+        }));
+    }
+
+    protected processBySocialCard(response: HttpResponseBase): Observable<PersonResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PersonResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("A server side error occurred.", status, _responseText, _headers);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    byIdentifierNumber(identifierNumber: string): Observable<PersonResponse> {
+        let url_ = this.baseUrl + "/people/by-identifier-number/{identifierNumber}";
+        if (identifierNumber === undefined || identifierNumber === null)
+            throw new Error("The parameter 'identifierNumber' must be defined.");
+        url_ = url_.replace("{identifierNumber}", encodeURIComponent("" + identifierNumber));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processByIdentifierNumber(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processByIdentifierNumber(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PersonResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PersonResponse>;
+        }));
+    }
+
+    protected processByIdentifierNumber(response: HttpResponseBase): Observable<PersonResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PersonResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("A server side error occurred.", status, _responseText, _headers);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export class CreateRepublicRequest implements ICreateRepublicRequest {
+    name?: string | undefined;
+    republicType?: RepublicType;
+
+    constructor(data?: ICreateRepublicRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.name = _data["name"];
+            this.republicType = _data["republicType"];
+        }
+    }
+
+    static fromJS(data: any): CreateRepublicRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateRepublicRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["name"] = this.name;
+        data["republicType"] = this.republicType;
+        return data;
+    }
+}
+
+export interface ICreateRepublicRequest {
+    name?: string | undefined;
+    republicType?: RepublicType;
+}
+
+export enum RepublicType {
+    None = 0,
+    Homeland = 1,
+    Another = 2,
+}
+
+export class UpdateRepublicRequest implements IUpdateRepublicRequest {
+    id?: string;
+    name?: string | undefined;
+    republicType?: RepublicType;
+
+    constructor(data?: IUpdateRepublicRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.republicType = _data["republicType"];
+        }
+    }
+
+    static fromJS(data: any): UpdateRepublicRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateRepublicRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["republicType"] = this.republicType;
+        return data;
+    }
+}
+
+export interface IUpdateRepublicRequest {
+    id?: string;
+    name?: string | undefined;
+    republicType?: RepublicType;
+}
+
+export class RepublicResponse implements IRepublicResponse {
+    id?: string;
+    name?: string | undefined;
+    republicType?: RepublicType;
+    disableTime?: Date | undefined;
+
+    constructor(data?: IRepublicResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.republicType = _data["republicType"];
+            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): RepublicResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new RepublicResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["republicType"] = this.republicType;
+        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IRepublicResponse {
+    id?: string;
+    name?: string | undefined;
+    republicType?: RepublicType;
+    disableTime?: Date | undefined;
+}
+
+export class PaginatedListOfRepublicResponse implements IPaginatedListOfRepublicResponse {
+    items?: RepublicResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfRepublicResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(RepublicResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfRepublicResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfRepublicResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfRepublicResponse {
+    items?: RepublicResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class CreateProvinceRequest implements ICreateProvinceRequest {
+    name?: string | undefined;
+    republicId?: string;
+
+    constructor(data?: ICreateProvinceRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.name = _data["name"];
+            this.republicId = _data["republicId"];
+        }
+    }
+
+    static fromJS(data: any): CreateProvinceRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateProvinceRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["name"] = this.name;
+        data["republicId"] = this.republicId;
+        return data;
+    }
+}
+
+export interface ICreateProvinceRequest {
+    name?: string | undefined;
+    republicId?: string;
+}
+
+export class UpdateProvinceRequest implements IUpdateProvinceRequest {
+    id?: string;
+    name?: string | undefined;
+    republicId?: string;
+
+    constructor(data?: IUpdateProvinceRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.republicId = _data["republicId"];
+        }
+    }
+
+    static fromJS(data: any): UpdateProvinceRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateProvinceRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["republicId"] = this.republicId;
+        return data;
+    }
+}
+
+export interface IUpdateProvinceRequest {
+    id?: string;
+    name?: string | undefined;
+    republicId?: string;
+}
+
+export class ProvinceResponse implements IProvinceResponse {
+    id?: string;
+    name?: string | undefined;
+    republicId?: string;
+    republicName?: string | undefined;
+    disableTime?: Date | undefined;
+
+    constructor(data?: IProvinceResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.republicId = _data["republicId"];
+            this.republicName = _data["republicName"];
+            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): ProvinceResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProvinceResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["republicId"] = this.republicId;
+        data["republicName"] = this.republicName;
+        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IProvinceResponse {
+    id?: string;
+    name?: string | undefined;
+    republicId?: string;
+    republicName?: string | undefined;
+    disableTime?: Date | undefined;
+}
+
+export class PaginatedListOfProvinceResponse implements IPaginatedListOfProvinceResponse {
+    items?: ProvinceResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfProvinceResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(ProvinceResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfProvinceResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfProvinceResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfProvinceResponse {
+    items?: ProvinceResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class CreateCommunityRequest implements ICreateCommunityRequest {
+    name?: string | undefined;
+    provinceId?: string;
+    communityType?: CommunityType;
+
+    constructor(data?: ICreateCommunityRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.name = _data["name"];
+            this.provinceId = _data["provinceId"];
+            this.communityType = _data["communityType"];
+        }
+    }
+
+    static fromJS(data: any): CreateCommunityRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateCommunityRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["name"] = this.name;
+        data["provinceId"] = this.provinceId;
+        data["communityType"] = this.communityType;
+        return data;
+    }
+}
+
+export interface ICreateCommunityRequest {
+    name?: string | undefined;
+    provinceId?: string;
+    communityType?: CommunityType;
+}
+
+export enum CommunityType {
+    City = 1,
+    Village = 2,
+}
+
+export class UpdateCommunityRequest implements IUpdateCommunityRequest {
+    id?: string;
+    name?: string | undefined;
+    provinceId?: string;
+    communityType?: CommunityType;
+
+    constructor(data?: IUpdateCommunityRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.provinceId = _data["provinceId"];
+            this.communityType = _data["communityType"];
+        }
+    }
+
+    static fromJS(data: any): UpdateCommunityRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateCommunityRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["provinceId"] = this.provinceId;
+        data["communityType"] = this.communityType;
+        return data;
+    }
+}
+
+export interface IUpdateCommunityRequest {
+    id?: string;
+    name?: string | undefined;
+    provinceId?: string;
+    communityType?: CommunityType;
+}
+
+export class CommunityResponse implements ICommunityResponse {
+    id?: string;
+    name?: string | undefined;
+    provinceId?: string;
+    disableTime?: Date | undefined;
+
+    constructor(data?: ICommunityResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.provinceId = _data["provinceId"];
+            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): CommunityResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CommunityResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["provinceId"] = this.provinceId;
+        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface ICommunityResponse {
+    id?: string;
+    name?: string | undefined;
+    provinceId?: string;
+    disableTime?: Date | undefined;
+}
+
+export class PaginatedListOfCommunityResponse implements IPaginatedListOfCommunityResponse {
+    items?: CommunityResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfCommunityResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(CommunityResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfCommunityResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfCommunityResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfCommunityResponse {
+    items?: CommunityResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class PersonBasicRequest implements IPersonBasicRequest {
+    firstname?: string | undefined;
+    lastname?: string | undefined;
+    middlename?: string | undefined;
+    socialCard?: string | undefined;
+    birthdate?: Date;
+    phoneNumber?: string | undefined;
+    email?: string | undefined;
+    language?: Language;
+
+    constructor(data?: IPersonBasicRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.firstname = _data["firstname"];
+            this.lastname = _data["lastname"];
+            this.middlename = _data["middlename"];
+            this.socialCard = _data["socialCard"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.phoneNumber = _data["phoneNumber"];
+            this.email = _data["email"];
+            this.language = _data["language"];
+        }
+    }
+
+    static fromJS(data: any): PersonBasicRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonBasicRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["firstname"] = this.firstname;
+        data["lastname"] = this.lastname;
+        data["middlename"] = this.middlename;
+        data["socialCard"] = this.socialCard;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["phoneNumber"] = this.phoneNumber;
+        data["email"] = this.email;
+        data["language"] = this.language;
+        return data;
+    }
+}
+
+export interface IPersonBasicRequest {
+    firstname?: string | undefined;
+    lastname?: string | undefined;
+    middlename?: string | undefined;
+    socialCard?: string | undefined;
+    birthdate?: Date;
+    phoneNumber?: string | undefined;
+    email?: string | undefined;
+    language?: Language;
+}
+
+export enum Language {
+    Hy = 1,
+    Ru = 2,
+    En = 3,
+}
+
+export class PersonExtendedRequest implements IPersonExtendedRequest {
+    personId?: string;
+    identifierNumber?: string | undefined;
+    identityDocumentType?: IdentityDocumentType;
+    identityDocumentNumber?: string | undefined;
+    documentIssueDate?: Date;
+    documentExpiryDate?: Date;
+    documentIssuer?: string | undefined;
+    gender?: Gender;
+    registrationAddress?: CreateAddressRequest | undefined;
+    residentialAddress?: CreateAddressRequest | undefined;
+    birthplace?: CreateAddressRequest | undefined;
+    education?: string | undefined;
+    degree?: string | undefined;
+    profession?: string | undefined;
+    occupation?: string | undefined;
+    studyInstitution?: string | undefined;
+    healthCondition?: string | undefined;
+    dependentsCount?: number;
+    isWillingToReturnToHomeland?: boolean;
+    needsFinancialAssistance?: boolean;
+    isWillingToProvideFinancialAssistance?: boolean;
+    hasPropertyInArtsakh?: boolean;
+
+    constructor(data?: IPersonExtendedRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.personId = _data["personId"];
+            this.identifierNumber = _data["identifierNumber"];
+            this.identityDocumentType = _data["identityDocumentType"];
+            this.identityDocumentNumber = _data["identityDocumentNumber"];
+            this.documentIssueDate = _data["documentIssueDate"] ? new Date(_data["documentIssueDate"].toString()) : <any>undefined;
+            this.documentExpiryDate = _data["documentExpiryDate"] ? new Date(_data["documentExpiryDate"].toString()) : <any>undefined;
+            this.documentIssuer = _data["documentIssuer"];
+            this.gender = _data["gender"];
+            this.registrationAddress = _data["registrationAddress"] ? CreateAddressRequest.fromJS(_data["registrationAddress"]) : <any>undefined;
+            this.residentialAddress = _data["residentialAddress"] ? CreateAddressRequest.fromJS(_data["residentialAddress"]) : <any>undefined;
+            this.birthplace = _data["birthplace"] ? CreateAddressRequest.fromJS(_data["birthplace"]) : <any>undefined;
+            this.education = _data["education"];
+            this.degree = _data["degree"];
+            this.profession = _data["profession"];
+            this.occupation = _data["occupation"];
+            this.studyInstitution = _data["studyInstitution"];
+            this.healthCondition = _data["healthCondition"];
+            this.dependentsCount = _data["dependentsCount"];
+            this.isWillingToReturnToHomeland = _data["isWillingToReturnToHomeland"];
+            this.needsFinancialAssistance = _data["needsFinancialAssistance"];
+            this.isWillingToProvideFinancialAssistance = _data["isWillingToProvideFinancialAssistance"];
+            this.hasPropertyInArtsakh = _data["hasPropertyInArtsakh"];
+        }
+    }
+
+    static fromJS(data: any): PersonExtendedRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonExtendedRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["personId"] = this.personId;
+        data["identifierNumber"] = this.identifierNumber;
+        data["identityDocumentType"] = this.identityDocumentType;
+        data["identityDocumentNumber"] = this.identityDocumentNumber;
+        data["documentIssueDate"] = this.documentIssueDate ? this.documentIssueDate.toISOString() : <any>undefined;
+        data["documentExpiryDate"] = this.documentExpiryDate ? this.documentExpiryDate.toISOString() : <any>undefined;
+        data["documentIssuer"] = this.documentIssuer;
+        data["gender"] = this.gender;
+        data["registrationAddress"] = this.registrationAddress ? this.registrationAddress.toJSON() : <any>undefined;
+        data["residentialAddress"] = this.residentialAddress ? this.residentialAddress.toJSON() : <any>undefined;
+        data["birthplace"] = this.birthplace ? this.birthplace.toJSON() : <any>undefined;
+        data["education"] = this.education;
+        data["degree"] = this.degree;
+        data["profession"] = this.profession;
+        data["occupation"] = this.occupation;
+        data["studyInstitution"] = this.studyInstitution;
+        data["healthCondition"] = this.healthCondition;
+        data["dependentsCount"] = this.dependentsCount;
+        data["isWillingToReturnToHomeland"] = this.isWillingToReturnToHomeland;
+        data["needsFinancialAssistance"] = this.needsFinancialAssistance;
+        data["isWillingToProvideFinancialAssistance"] = this.isWillingToProvideFinancialAssistance;
+        data["hasPropertyInArtsakh"] = this.hasPropertyInArtsakh;
+        return data;
+    }
+}
+
+export interface IPersonExtendedRequest {
+    personId?: string;
+    identifierNumber?: string | undefined;
+    identityDocumentType?: IdentityDocumentType;
+    identityDocumentNumber?: string | undefined;
+    documentIssueDate?: Date;
+    documentExpiryDate?: Date;
+    documentIssuer?: string | undefined;
+    gender?: Gender;
+    registrationAddress?: CreateAddressRequest | undefined;
+    residentialAddress?: CreateAddressRequest | undefined;
+    birthplace?: CreateAddressRequest | undefined;
+    education?: string | undefined;
+    degree?: string | undefined;
+    profession?: string | undefined;
+    occupation?: string | undefined;
+    studyInstitution?: string | undefined;
+    healthCondition?: string | undefined;
+    dependentsCount?: number;
+    isWillingToReturnToHomeland?: boolean;
+    needsFinancialAssistance?: boolean;
+    isWillingToProvideFinancialAssistance?: boolean;
+    hasPropertyInArtsakh?: boolean;
+}
+
+export enum IdentityDocumentType {
+    Passport = 1,
+    BirthCertificate = 2,
+}
+
+export enum Gender {
+    Male = 1,
+    Female = 2,
+}
+
+export class CreateAddressRequest implements ICreateAddressRequest {
+    republicId?: string;
+    provinceId?: string | undefined;
+    communityId?: string | undefined;
+    streetAndNumber?: string | undefined;
+
+    constructor(data?: ICreateAddressRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.republicId = _data["republicId"];
+            this.provinceId = _data["provinceId"];
+            this.communityId = _data["communityId"];
+            this.streetAndNumber = _data["streetAndNumber"];
+        }
+    }
+
+    static fromJS(data: any): CreateAddressRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateAddressRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["republicId"] = this.republicId;
+        data["provinceId"] = this.provinceId;
+        data["communityId"] = this.communityId;
+        data["streetAndNumber"] = this.streetAndNumber;
+        return data;
+    }
+}
+
+export interface ICreateAddressRequest {
+    republicId?: string;
+    provinceId?: string | undefined;
+    communityId?: string | undefined;
+    streetAndNumber?: string | undefined;
+}
+
+export class FullPersonRequest implements IFullPersonRequest {
+    language?: Language;
+    firstname?: string | undefined;
+    lastname?: string | undefined;
+    middlename?: string | undefined;
+    socialCard?: string | undefined;
+    birthdate?: Date;
+    phoneNumber?: string | undefined;
+    email?: string | undefined;
+    identifierNumber?: string | undefined;
+    identityDocumentType?: IdentityDocumentType;
+    identityDocumentNumber?: string | undefined;
+    documentIssueDate?: Date;
+    documentExpiryDate?: Date;
+    documentIssuer?: string | undefined;
+    gender?: Gender;
+    registrationAddress?: CreateAddressRequest | undefined;
+    residentialAddress?: CreateAddressRequest | undefined;
+    birthplace?: CreateAddressRequest | undefined;
+    education?: string | undefined;
+    degree?: string | undefined;
+    profession?: string | undefined;
+    occupation?: string | undefined;
+    studyInstitution?: string | undefined;
+    healthCondition?: string | undefined;
+    dependentsCount?: number;
+    isWillingToReturnToHomeland?: boolean;
+    needsFinancialAssistance?: boolean;
+    isWillingToProvideFinancialAssistance?: boolean;
+    hasPropertyInArtsakh?: boolean;
+
+    constructor(data?: IFullPersonRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.language = _data["language"];
+            this.firstname = _data["firstname"];
+            this.lastname = _data["lastname"];
+            this.middlename = _data["middlename"];
+            this.socialCard = _data["socialCard"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.phoneNumber = _data["phoneNumber"];
+            this.email = _data["email"];
+            this.identifierNumber = _data["identifierNumber"];
+            this.identityDocumentType = _data["identityDocumentType"];
+            this.identityDocumentNumber = _data["identityDocumentNumber"];
+            this.documentIssueDate = _data["documentIssueDate"] ? new Date(_data["documentIssueDate"].toString()) : <any>undefined;
+            this.documentExpiryDate = _data["documentExpiryDate"] ? new Date(_data["documentExpiryDate"].toString()) : <any>undefined;
+            this.documentIssuer = _data["documentIssuer"];
+            this.gender = _data["gender"];
+            this.registrationAddress = _data["registrationAddress"] ? CreateAddressRequest.fromJS(_data["registrationAddress"]) : <any>undefined;
+            this.residentialAddress = _data["residentialAddress"] ? CreateAddressRequest.fromJS(_data["residentialAddress"]) : <any>undefined;
+            this.birthplace = _data["birthplace"] ? CreateAddressRequest.fromJS(_data["birthplace"]) : <any>undefined;
+            this.education = _data["education"];
+            this.degree = _data["degree"];
+            this.profession = _data["profession"];
+            this.occupation = _data["occupation"];
+            this.studyInstitution = _data["studyInstitution"];
+            this.healthCondition = _data["healthCondition"];
+            this.dependentsCount = _data["dependentsCount"];
+            this.isWillingToReturnToHomeland = _data["isWillingToReturnToHomeland"];
+            this.needsFinancialAssistance = _data["needsFinancialAssistance"];
+            this.isWillingToProvideFinancialAssistance = _data["isWillingToProvideFinancialAssistance"];
+            this.hasPropertyInArtsakh = _data["hasPropertyInArtsakh"];
+        }
+    }
+
+    static fromJS(data: any): FullPersonRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new FullPersonRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["language"] = this.language;
+        data["firstname"] = this.firstname;
+        data["lastname"] = this.lastname;
+        data["middlename"] = this.middlename;
+        data["socialCard"] = this.socialCard;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["phoneNumber"] = this.phoneNumber;
+        data["email"] = this.email;
+        data["identifierNumber"] = this.identifierNumber;
+        data["identityDocumentType"] = this.identityDocumentType;
+        data["identityDocumentNumber"] = this.identityDocumentNumber;
+        data["documentIssueDate"] = this.documentIssueDate ? this.documentIssueDate.toISOString() : <any>undefined;
+        data["documentExpiryDate"] = this.documentExpiryDate ? this.documentExpiryDate.toISOString() : <any>undefined;
+        data["documentIssuer"] = this.documentIssuer;
+        data["gender"] = this.gender;
+        data["registrationAddress"] = this.registrationAddress ? this.registrationAddress.toJSON() : <any>undefined;
+        data["residentialAddress"] = this.residentialAddress ? this.residentialAddress.toJSON() : <any>undefined;
+        data["birthplace"] = this.birthplace ? this.birthplace.toJSON() : <any>undefined;
+        data["education"] = this.education;
+        data["degree"] = this.degree;
+        data["profession"] = this.profession;
+        data["occupation"] = this.occupation;
+        data["studyInstitution"] = this.studyInstitution;
+        data["healthCondition"] = this.healthCondition;
+        data["dependentsCount"] = this.dependentsCount;
+        data["isWillingToReturnToHomeland"] = this.isWillingToReturnToHomeland;
+        data["needsFinancialAssistance"] = this.needsFinancialAssistance;
+        data["isWillingToProvideFinancialAssistance"] = this.isWillingToProvideFinancialAssistance;
+        data["hasPropertyInArtsakh"] = this.hasPropertyInArtsakh;
+        return data;
+    }
+}
+
+export interface IFullPersonRequest {
+    language?: Language;
+    firstname?: string | undefined;
+    lastname?: string | undefined;
+    middlename?: string | undefined;
+    socialCard?: string | undefined;
+    birthdate?: Date;
+    phoneNumber?: string | undefined;
+    email?: string | undefined;
+    identifierNumber?: string | undefined;
+    identityDocumentType?: IdentityDocumentType;
+    identityDocumentNumber?: string | undefined;
+    documentIssueDate?: Date;
+    documentExpiryDate?: Date;
+    documentIssuer?: string | undefined;
+    gender?: Gender;
+    registrationAddress?: CreateAddressRequest | undefined;
+    residentialAddress?: CreateAddressRequest | undefined;
+    birthplace?: CreateAddressRequest | undefined;
+    education?: string | undefined;
+    degree?: string | undefined;
+    profession?: string | undefined;
+    occupation?: string | undefined;
+    studyInstitution?: string | undefined;
+    healthCondition?: string | undefined;
+    dependentsCount?: number;
+    isWillingToReturnToHomeland?: boolean;
+    needsFinancialAssistance?: boolean;
+    isWillingToProvideFinancialAssistance?: boolean;
+    hasPropertyInArtsakh?: boolean;
+}
+
+export class PersonResponse implements IPersonResponse {
+    id?: string;
+    firstname?: string | undefined;
+    lastname?: string | undefined;
+    middlename?: string | undefined;
+    socialCard?: string | undefined;
+    identifierNumber?: string | undefined;
+    birthdate?: Date;
+    phoneNumber?: string | undefined;
+    email?: string | undefined;
+
+    constructor(data?: IPersonResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.firstname = _data["firstname"];
+            this.lastname = _data["lastname"];
+            this.middlename = _data["middlename"];
+            this.socialCard = _data["socialCard"];
+            this.identifierNumber = _data["identifierNumber"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.phoneNumber = _data["phoneNumber"];
+            this.email = _data["email"];
+        }
+    }
+
+    static fromJS(data: any): PersonResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["firstname"] = this.firstname;
+        data["lastname"] = this.lastname;
+        data["middlename"] = this.middlename;
+        data["socialCard"] = this.socialCard;
+        data["identifierNumber"] = this.identifierNumber;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["phoneNumber"] = this.phoneNumber;
+        data["email"] = this.email;
+        return data;
+    }
+}
+
+export interface IPersonResponse {
+    id?: string;
+    firstname?: string | undefined;
+    lastname?: string | undefined;
+    middlename?: string | undefined;
+    socialCard?: string | undefined;
+    identifierNumber?: string | undefined;
+    birthdate?: Date;
+    phoneNumber?: string | undefined;
+    email?: string | undefined;
+}
+
+export class SwaggerException extends Error {
+    override message: string;
+    status: number;
+    response: string;
+    headers: { [key: string]: any; };
+    result: any;
+
+    constructor(message: string, status: number, response: string, headers: { [key: string]: any; }, result: any) {
+        super();
+
+        this.message = message;
+        this.status = status;
+        this.response = response;
+        this.headers = headers;
+        this.result = result;
+    }
+
+    protected isSwaggerException = true;
+
+    static isSwaggerException(obj: any): obj is SwaggerException {
+        return obj.isSwaggerException === true;
+    }
+}
+
+function throwException(message: string, status: number, response: string, headers: { [key: string]: any; }, result?: any): Observable<any> {
+    if (result !== null && result !== undefined)
+        return _observableThrow(result);
+    else
+        return _observableThrow(new SwaggerException(message, status, response, headers, null));
+}
+
+function blobToText(blob: any): Observable<string> {
+    return new Observable<string>((observer: any) => {
+        if (!blob) {
+            observer.next("");
+            observer.complete();
+        } else {
+            let reader = new FileReader();
+            reader.onload = event => {
+                observer.next((event.target as any).result);
+                observer.complete();
+            };
+            reader.readAsText(blob);
+        }
+    });
+}

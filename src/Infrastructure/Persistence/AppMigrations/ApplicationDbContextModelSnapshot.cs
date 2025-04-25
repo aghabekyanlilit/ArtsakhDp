@@ -24,14 +24,102 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "hstore");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Address", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CommunityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ProvinceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RepublicId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("StreetAndNumber")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommunityId");
+
+                    b.HasIndex("ProvinceId");
+
+                    b.HasIndex("RepublicId");
+
+                    b.ToTable("Addresses");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Community", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CommunityType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("DisableTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ProvinceId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProvinceId");
+
+                    b.ToTable("Communities");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Person", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("AddressNotMatch")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime>("Birthdate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("BirthplaceBrief")
+                        .HasColumnType("text")
+                        .HasColumnName("BirthplaceBrief");
+
+                    b.Property<Guid>("BirthplaceId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Degree")
                         .HasColumnType("text");
@@ -99,6 +187,20 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                     b.Property<string>("Profession")
                         .HasColumnType("text");
 
+                    b.Property<Guid>("RegistrationAddressId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RegistrationBrief")
+                        .HasColumnType("text")
+                        .HasColumnName("RegistrationBrief");
+
+                    b.Property<Guid>("ResidentialAddressId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ResidentialBrief")
+                        .HasColumnType("text")
+                        .HasColumnName("ResidentialBrief");
+
                     b.Property<string>("SocialCard")
                         .HasColumnType("text");
 
@@ -107,7 +209,118 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BirthplaceId");
+
+                    b.HasIndex("RegistrationAddressId");
+
+                    b.HasIndex("ResidentialAddressId");
+
                     b.ToTable("People");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonRelationship", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("FromPersonId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<int>("RelationshipType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ToPersonId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FromPersonId");
+
+                    b.HasIndex("ToPersonId");
+
+                    b.ToTable("PersonRelationships");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Province", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("DisableTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("RepublicId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RepublicId");
+
+                    b.ToTable("Provinces");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Republic", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("DisableTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<int>("RepublicType")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Republics");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Infrastructure.Identity.ApplicationUser", b =>
@@ -310,6 +523,97 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Address", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Community", "Community")
+                        .WithMany()
+                        .HasForeignKey("CommunityId");
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.Province", "Province")
+                        .WithMany()
+                        .HasForeignKey("ProvinceId");
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.Republic", "Republic")
+                        .WithMany()
+                        .HasForeignKey("RepublicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Community");
+
+                    b.Navigation("Province");
+
+                    b.Navigation("Republic");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Community", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Province", "Province")
+                        .WithMany()
+                        .HasForeignKey("ProvinceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Province");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Person", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Address", "Birthplace")
+                        .WithMany()
+                        .HasForeignKey("BirthplaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.Address", "RegistrationAddress")
+                        .WithMany()
+                        .HasForeignKey("RegistrationAddressId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.Address", "ResidentialAddress")
+                        .WithMany()
+                        .HasForeignKey("ResidentialAddressId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Birthplace");
+
+                    b.Navigation("RegistrationAddress");
+
+                    b.Navigation("ResidentialAddress");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonRelationship", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Person", "FromPerson")
+                        .WithMany("RelationshipsFrom")
+                        .HasForeignKey("FromPersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.Person", "ToPerson")
+                        .WithMany("RelationshipsTo")
+                        .HasForeignKey("ToPersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FromPerson");
+
+                    b.Navigation("ToPerson");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Province", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Republic", "Republic")
+                        .WithMany()
+                        .HasForeignKey("RepublicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Republic");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -359,6 +663,13 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Person", b =>
+                {
+                    b.Navigation("RelationshipsFrom");
+
+                    b.Navigation("RelationshipsTo");
                 });
 #pragma warning restore 612, 618
         }

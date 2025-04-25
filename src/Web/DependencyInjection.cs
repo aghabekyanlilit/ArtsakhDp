@@ -3,12 +3,21 @@ using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Web.Services;
 using Microsoft.AspNetCore.Mvc;
+using ArtsakhApp.Web.EndpointRegistrations;
 
 
 namespace Microsoft.Extensions.DependencyInjection;
 
 public static class DependencyInjection
 {
+    public static void RegisterEndpoints(this WebApplication app)
+    {
+        app.RegisterRepublicsEndpoints();
+        app.RegisterProvinceEndpoints();
+        app.RegisterCommunityEndpoints();
+        app.RegisterPersonEndpoints();
+    }
+
     public static void AddWebServices(this IHostApplicationBuilder builder)
     {
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
@@ -26,6 +35,8 @@ public static class DependencyInjection
         // Customise default API behaviour
         builder.Services.Configure<ApiBehaviorOptions>(options =>
             options.SuppressModelStateInvalidFilter = true);
+
+        builder.Services.AddHttpClient();
 
         builder.Services.AddEndpointsApiExplorer();
 

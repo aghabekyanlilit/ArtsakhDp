@@ -2,6 +2,12 @@ using ArtsakhApp.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+#region --- Environment configuration
+
+var environment = builder.Environment;
+
+#endregion
+
 // Add services to the container.
 builder.AddKeyVaultIfConfigured();
 builder.AddApplicationServices();
@@ -10,18 +16,31 @@ builder.AddWebServices();
 
 var app = builder.Build();
 
-
 await app.InitialiseDatabaseAsync();
+
+app.UseCors(c => c
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .AllowCredentials()
+    .SetIsOriginAllowed(_ => true)
+);
 
 app.UseHealthChecks("/health");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseRouting();
 
-app.UseSwaggerUi(settings =>
+app.RegisterEndpoints();
+
+if (environment.IsDevelopment())
 {
-    settings.Path = "/api";
-    settings.DocumentPath = "/api/specification.json";
-});
+    app.UseDeveloperExceptionPage();
+    app.UseSwaggerUi(settings =>
+    {
+        settings.Path = "/api";
+        settings.DocumentPath = "/api/specification.json";
+    });
+}
 
 app.MapRazorPages();
 

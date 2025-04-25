@@ -15,7 +15,20 @@ public class Person : BaseEntity
     public DateTime DocumentExpiryDate { get; set; }
     public string? DocumentIssuer { get; set; }
     public Gender Gender { get; set; }
-    //address
+    public bool AddressNotMatch { get; set; }
+
+    public Guid RegistrationAddressId { get; set; }
+    public Address? RegistrationAddress { get; set; }
+    public AddressBrief? RegistrationBrief { get; set; }
+
+    public Guid ResidentialAddressId { get; set; }
+    public Address? ResidentialAddress { get; set; }
+    public AddressBrief? ResidentialBrief { get; set; }
+
+    public Guid BirthplaceId { get; set; }
+    public Address? Birthplace { get; set; }
+    public AddressBrief? BirthplaceBrief { get; set; }
+
     public string? Education { get; set; }
     public string? Degree { get; set; }
     public string? Profession { get; set; }
@@ -27,5 +40,7 @@ public class Person : BaseEntity
     public bool NeedsFinancialAssistance { get; set; }
     public bool IsWillingToProvideFinancialAssistance { get; set; }
     public bool HasPropertyInArtsakh { get; set; }
+    public ICollection<PersonRelationship>? RelationshipsFrom { get; set; }
+    public ICollection<PersonRelationship>? RelationshipsTo { get; set; }
 }
 

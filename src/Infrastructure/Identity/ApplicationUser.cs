@@ -4,4 +4,5 @@ namespace ArtsakhApp.Infrastructure.Identity;
 
 public class ApplicationUser : IdentityUser
 {
+    //ToDo add PersonId
 }
