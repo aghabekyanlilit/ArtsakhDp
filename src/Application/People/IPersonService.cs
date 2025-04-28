@@ -10,5 +10,5 @@ public interface IPersonService
     Task<Guid> CreatePersonAsync(FullPersonRequest request, CancellationToken cancellationToken); // full family member creation
     Task<PersonResponse?> GetBySocialCardAsync(string socialCard, CancellationToken cancellationToken);
     Task<PersonResponse?> GetByIdentifierNumberAsync(string identifierNumber, CancellationToken cancellationToken);
-    Task EnsureLanguageFieldsExistAsync(Guid personId, Language language, PersonBasicRequest request, CancellationToken cancellationToken);
+    Task EnsureLanguageFieldsExistAsync(Guid personId, PersonNameRequest request, CancellationToken cancellationToken);
 }

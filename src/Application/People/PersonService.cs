@@ -18,18 +18,9 @@ public class PersonService(
 
         var person = new Person
         {
-            Firstname = string.IsNullOrWhiteSpace(request.Firstname)
-                ? null
-                : new Dictionary<string, string> { [lang] = request.Firstname },
-
-            Lastname = string.IsNullOrWhiteSpace(request.Lastname)
-                ? null
-                : new Dictionary<string, string> { [lang] = request.Lastname },
-
-            Middlename = string.IsNullOrWhiteSpace(request.Middlename)
-                ? null
-                : new Dictionary<string, string> { [lang] = request.Middlename },
-
+            Firstname = new Dictionary<string, string> { [lang] = request.Firstname },
+            Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
+            Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
             SocialCard = request.SocialCard,
             Birthdate = request.Birthdate,
             PhoneNumber = request.PhoneNumber,
@@ -47,7 +38,6 @@ public class PersonService(
         if (person == null)
             throw new NotFoundException("Person not found");
 
-        person.IdentifierNumber = request.IdentifierNumber;
         person.IdentityDocumentType = request.IdentityDocumentType;
         person.IdentityDocumentNumber = request.IdentityDocumentNumber;
         person.DocumentIssueDate = request.DocumentIssueDate;
@@ -95,23 +85,13 @@ public class PersonService(
 
         var person = new Person
         {
-            Firstname = string.IsNullOrWhiteSpace(request.Firstname)
-                ? null
-                : new Dictionary<string, string> { [lang] = request.Firstname },
-
-            Lastname = string.IsNullOrWhiteSpace(request.Lastname)
-                ? null
-                : new Dictionary<string, string> { [lang] = request.Lastname },
-
-            Middlename = string.IsNullOrWhiteSpace(request.Middlename)
-                ? null
-                : new Dictionary<string, string> { [lang] = request.Middlename },
-
+            Firstname = new Dictionary<string, string> { [lang] = request.Firstname },
+            Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
+            Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
             SocialCard = request.SocialCard,
             Birthdate = request.Birthdate,
             PhoneNumber = request.PhoneNumber,
             Email = request.Email,
-            IdentifierNumber = request.IdentifierNumber,
             IdentityDocumentType = request.IdentityDocumentType,
             IdentityDocumentNumber = request.IdentityDocumentNumber,
             DocumentIssueDate = request.DocumentIssueDate,
@@ -171,37 +151,37 @@ public class PersonService(
     {
         var person = await context.People
             .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.IdentifierNumber == identifierNumber, cancellationToken);
+            .FirstOrDefaultAsync(p => p.IdentityDocumentNumber == identifierNumber, cancellationToken);
 
         return person == null ? null : MapToResponse(person, Language.Hy);
     }
 
-    public async Task EnsureLanguageFieldsExistAsync(Guid personId, Language language, PersonBasicRequest dto, CancellationToken cancellationToken)
+    public async Task EnsureLanguageFieldsExistAsync(Guid personId, PersonNameRequest request, CancellationToken cancellationToken)
     {
         var person = await context.People.FindAsync(personId, cancellationToken);
         if (person == null) return;
 
-        var lang = LanguageHelper.ToCode(language);
+        var lang = LanguageHelper.ToCode(request.Language);
 
-        if (!string.IsNullOrWhiteSpace(dto.Firstname))
+        if (!string.IsNullOrWhiteSpace(request.Firstname))
         {
             person.Firstname ??= new Dictionary<string, string>();
             if (!person.Firstname.ContainsKey(lang))
-                person.Firstname[lang] = dto.Firstname;
+                person.Firstname[lang] = request.Firstname;
         }
 
-        if (!string.IsNullOrWhiteSpace(dto.Lastname))
+        if (!string.IsNullOrWhiteSpace(request.Lastname))
         {
             person.Lastname ??= new Dictionary<string, string>();
             if (!person.Lastname.ContainsKey(lang))
-                person.Lastname[lang] = dto.Lastname;
+                person.Lastname[lang] = request.Lastname;
         }
 
-        if (!string.IsNullOrWhiteSpace(dto.Middlename))
+        if (!string.IsNullOrWhiteSpace(request.Middlename))
         {
             person.Middlename ??= new Dictionary<string, string>();
             if (!person.Middlename.ContainsKey(lang))
-                person.Middlename[lang] = dto.Middlename;
+                person.Middlename[lang] = request.Middlename;
         }
 
         context.People.Update(person);
@@ -214,11 +194,11 @@ public class PersonService(
         return new PersonResponse
         {
             Id = person.Id,
-            Firstname = person.Firstname != null && person.Firstname.TryGetValue(langCode, out var fname) ? fname : null,
-            Lastname = person.Lastname != null && person.Lastname.TryGetValue(langCode, out var lname) ? lname : null,
-            Middlename = person.Middlename != null && person.Middlename.TryGetValue(langCode, out var mname) ? mname : null,
+            Firstname = person.Firstname.TryGetValue(langCode, out var fname) ? fname : string.Empty,
+            Lastname = person.Lastname.TryGetValue(langCode, out var lname) ? lname : string.Empty,
+            Middlename = person.Middlename.TryGetValue(langCode, out var mname) ? mname : string.Empty,
             SocialCard = person.SocialCard,
-            IdentifierNumber = person.IdentifierNumber,
+            IdentityDocumentNumber = person.IdentityDocumentNumber,
             Birthdate = person.Birthdate,
             PhoneNumber = person.PhoneNumber,
             Email = person.Email

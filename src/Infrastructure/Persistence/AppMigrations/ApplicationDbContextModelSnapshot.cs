@@ -52,6 +52,7 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("StreetAndNumber")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -90,6 +91,7 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Guid>("ProvinceId")
@@ -118,10 +120,11 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .HasColumnType("text")
                         .HasColumnName("BirthplaceBrief");
 
-                    b.Property<Guid>("BirthplaceId")
+                    b.Property<Guid?>("BirthplaceId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Degree")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("DependentsCount")
@@ -134,15 +137,19 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("DocumentIssuer")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Education")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Email")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Dictionary<string, string>>("Firstname")
+                        .IsRequired()
                         .HasColumnType("hstore");
 
                     b.Property<int>("Gender")
@@ -152,12 +159,11 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .HasColumnType("boolean");
 
                     b.Property<string>("HealthCondition")
-                        .HasColumnType("text");
-
-                    b.Property<string>("IdentifierNumber")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("IdentityDocumentNumber")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("IdentityDocumentType")
@@ -170,31 +176,36 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .HasColumnType("boolean");
 
                     b.Property<Dictionary<string, string>>("Lastname")
+                        .IsRequired()
                         .HasColumnType("hstore");
 
                     b.Property<Dictionary<string, string>>("Middlename")
+                        .IsRequired()
                         .HasColumnType("hstore");
 
                     b.Property<bool>("NeedsFinancialAssistance")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Occupation")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Profession")
+                        .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid>("RegistrationAddressId")
+                    b.Property<Guid?>("RegistrationAddressId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("RegistrationBrief")
                         .HasColumnType("text")
                         .HasColumnName("RegistrationBrief");
 
-                    b.Property<Guid>("ResidentialAddressId")
+                    b.Property<Guid?>("ResidentialAddressId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("ResidentialBrief")
@@ -202,9 +213,11 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .HasColumnName("ResidentialBrief");
 
                     b.Property<string>("SocialCard")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("StudyInstitution")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -279,6 +292,7 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Guid>("RepublicId")
@@ -313,6 +327,7 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("RepublicType")
@@ -561,21 +576,15 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                 {
                     b.HasOne("ArtsakhApp.Domain.Entities.Address", "Birthplace")
                         .WithMany()
-                        .HasForeignKey("BirthplaceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("BirthplaceId");
 
                     b.HasOne("ArtsakhApp.Domain.Entities.Address", "RegistrationAddress")
                         .WithMany()
-                        .HasForeignKey("RegistrationAddressId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("RegistrationAddressId");
 
                     b.HasOne("ArtsakhApp.Domain.Entities.Address", "ResidentialAddress")
                         .WithMany()
-                        .HasForeignKey("ResidentialAddressId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ResidentialAddressId");
 
                     b.Navigation("Birthplace");
 

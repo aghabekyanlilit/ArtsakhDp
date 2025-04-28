@@ -1316,7 +1316,7 @@ export class PeopleClient implements IPeopleClient {
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 204) {
+        if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return _observableOf(null as any);
             }));
@@ -1373,10 +1373,6 @@ export class PeopleClient implements IPeopleClient {
     
             return _observableOf(result200);
             }));
-        } else if (status === 400) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("A server side error occurred.", status, _responseText, _headers);
-            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1427,10 +1423,6 @@ export class PeopleClient implements IPeopleClient {
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PersonResponse.fromJS(resultData200);
             return _observableOf(result200);
-            }));
-        } else if (status === 404) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("A server side error occurred.", status, _responseText, _headers);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -1483,9 +1475,75 @@ export class PeopleClient implements IPeopleClient {
             result200 = PersonResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
-        } else if (status === 404) {
+        } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("A server side error occurred.", status, _responseText, _headers);
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface IPersonRelationshipsClient {
+    addFamilyMember(request: AddFamilyMembersRequest): Observable<Result>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class PersonRelationshipsClient implements IPersonRelationshipsClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    addFamilyMember(request: AddFamilyMembersRequest): Observable<Result> {
+        let url_ = this.baseUrl + "/person-relationships/family-member";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAddFamilyMember(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAddFamilyMember(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<Result>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<Result>;
+        }));
+    }
+
+    protected processAddFamilyMember(response: HttpResponseBase): Observable<Result> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = Result.fromJS(resultData200);
+            return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -1497,7 +1555,7 @@ export class PeopleClient implements IPeopleClient {
 }
 
 export class CreateRepublicRequest implements ICreateRepublicRequest {
-    name?: string | undefined;
+    name?: string;
     republicType?: RepublicType;
 
     constructor(data?: ICreateRepublicRequest) {
@@ -1532,7 +1590,7 @@ export class CreateRepublicRequest implements ICreateRepublicRequest {
 }
 
 export interface ICreateRepublicRequest {
-    name?: string | undefined;
+    name?: string;
     republicType?: RepublicType;
 }
 
@@ -1544,7 +1602,7 @@ export enum RepublicType {
 
 export class UpdateRepublicRequest implements IUpdateRepublicRequest {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     republicType?: RepublicType;
 
     constructor(data?: IUpdateRepublicRequest) {
@@ -1582,13 +1640,13 @@ export class UpdateRepublicRequest implements IUpdateRepublicRequest {
 
 export interface IUpdateRepublicRequest {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     republicType?: RepublicType;
 }
 
 export class RepublicResponse implements IRepublicResponse {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     republicType?: RepublicType;
     disableTime?: Date | undefined;
 
@@ -1629,7 +1687,7 @@ export class RepublicResponse implements IRepublicResponse {
 
 export interface IRepublicResponse {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     republicType?: RepublicType;
     disableTime?: Date | undefined;
 }
@@ -1699,7 +1757,7 @@ export interface IPaginatedListOfRepublicResponse {
 }
 
 export class CreateProvinceRequest implements ICreateProvinceRequest {
-    name?: string | undefined;
+    name?: string;
     republicId?: string;
 
     constructor(data?: ICreateProvinceRequest) {
@@ -1734,13 +1792,13 @@ export class CreateProvinceRequest implements ICreateProvinceRequest {
 }
 
 export interface ICreateProvinceRequest {
-    name?: string | undefined;
+    name?: string;
     republicId?: string;
 }
 
 export class UpdateProvinceRequest implements IUpdateProvinceRequest {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     republicId?: string;
 
     constructor(data?: IUpdateProvinceRequest) {
@@ -1778,15 +1836,15 @@ export class UpdateProvinceRequest implements IUpdateProvinceRequest {
 
 export interface IUpdateProvinceRequest {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     republicId?: string;
 }
 
 export class ProvinceResponse implements IProvinceResponse {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     republicId?: string;
-    republicName?: string | undefined;
+    republicName?: string;
     disableTime?: Date | undefined;
 
     constructor(data?: IProvinceResponse) {
@@ -1828,9 +1886,9 @@ export class ProvinceResponse implements IProvinceResponse {
 
 export interface IProvinceResponse {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     republicId?: string;
-    republicName?: string | undefined;
+    republicName?: string;
     disableTime?: Date | undefined;
 }
 
@@ -1899,7 +1957,7 @@ export interface IPaginatedListOfProvinceResponse {
 }
 
 export class CreateCommunityRequest implements ICreateCommunityRequest {
-    name?: string | undefined;
+    name?: string;
     provinceId?: string;
     communityType?: CommunityType;
 
@@ -1937,7 +1995,7 @@ export class CreateCommunityRequest implements ICreateCommunityRequest {
 }
 
 export interface ICreateCommunityRequest {
-    name?: string | undefined;
+    name?: string;
     provinceId?: string;
     communityType?: CommunityType;
 }
@@ -1949,7 +2007,7 @@ export enum CommunityType {
 
 export class UpdateCommunityRequest implements IUpdateCommunityRequest {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     provinceId?: string;
     communityType?: CommunityType;
 
@@ -1990,14 +2048,14 @@ export class UpdateCommunityRequest implements IUpdateCommunityRequest {
 
 export interface IUpdateCommunityRequest {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     provinceId?: string;
     communityType?: CommunityType;
 }
 
 export class CommunityResponse implements ICommunityResponse {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     provinceId?: string;
     disableTime?: Date | undefined;
 
@@ -2038,7 +2096,7 @@ export class CommunityResponse implements ICommunityResponse {
 
 export interface ICommunityResponse {
     id?: string;
-    name?: string | undefined;
+    name?: string;
     provinceId?: string;
     disableTime?: Date | undefined;
 }
@@ -2108,13 +2166,13 @@ export interface IPaginatedListOfCommunityResponse {
 }
 
 export class PersonBasicRequest implements IPersonBasicRequest {
-    firstname?: string | undefined;
-    lastname?: string | undefined;
-    middlename?: string | undefined;
-    socialCard?: string | undefined;
+    firstname?: string;
+    lastname?: string;
+    middlename?: string;
+    socialCard?: string;
     birthdate?: Date;
-    phoneNumber?: string | undefined;
-    email?: string | undefined;
+    phoneNumber?: string;
+    email?: string;
     language?: Language;
 
     constructor(data?: IPersonBasicRequest) {
@@ -2161,13 +2219,13 @@ export class PersonBasicRequest implements IPersonBasicRequest {
 }
 
 export interface IPersonBasicRequest {
-    firstname?: string | undefined;
-    lastname?: string | undefined;
-    middlename?: string | undefined;
-    socialCard?: string | undefined;
+    firstname?: string;
+    lastname?: string;
+    middlename?: string;
+    socialCard?: string;
     birthdate?: Date;
-    phoneNumber?: string | undefined;
-    email?: string | undefined;
+    phoneNumber?: string;
+    email?: string;
     language?: Language;
 }
 
@@ -2179,22 +2237,21 @@ export enum Language {
 
 export class PersonExtendedRequest implements IPersonExtendedRequest {
     personId?: string;
-    identifierNumber?: string | undefined;
     identityDocumentType?: IdentityDocumentType;
-    identityDocumentNumber?: string | undefined;
+    identityDocumentNumber?: string;
     documentIssueDate?: Date;
     documentExpiryDate?: Date;
-    documentIssuer?: string | undefined;
+    documentIssuer?: string;
     gender?: Gender;
-    registrationAddress?: CreateAddressRequest | undefined;
-    residentialAddress?: CreateAddressRequest | undefined;
-    birthplace?: CreateAddressRequest | undefined;
-    education?: string | undefined;
-    degree?: string | undefined;
-    profession?: string | undefined;
-    occupation?: string | undefined;
-    studyInstitution?: string | undefined;
-    healthCondition?: string | undefined;
+    registrationAddress?: CreateAddressRequest;
+    residentialAddress?: CreateAddressRequest;
+    birthplace?: CreateAddressRequest;
+    education?: string;
+    degree?: string;
+    profession?: string;
+    occupation?: string;
+    studyInstitution?: string;
+    healthCondition?: string;
     dependentsCount?: number;
     isWillingToReturnToHomeland?: boolean;
     needsFinancialAssistance?: boolean;
@@ -2213,7 +2270,6 @@ export class PersonExtendedRequest implements IPersonExtendedRequest {
     init(_data?: any) {
         if (_data) {
             this.personId = _data["personId"];
-            this.identifierNumber = _data["identifierNumber"];
             this.identityDocumentType = _data["identityDocumentType"];
             this.identityDocumentNumber = _data["identityDocumentNumber"];
             this.documentIssueDate = _data["documentIssueDate"] ? new Date(_data["documentIssueDate"].toString()) : <any>undefined;
@@ -2247,7 +2303,6 @@ export class PersonExtendedRequest implements IPersonExtendedRequest {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["personId"] = this.personId;
-        data["identifierNumber"] = this.identifierNumber;
         data["identityDocumentType"] = this.identityDocumentType;
         data["identityDocumentNumber"] = this.identityDocumentNumber;
         data["documentIssueDate"] = this.documentIssueDate ? this.documentIssueDate.toISOString() : <any>undefined;
@@ -2274,22 +2329,21 @@ export class PersonExtendedRequest implements IPersonExtendedRequest {
 
 export interface IPersonExtendedRequest {
     personId?: string;
-    identifierNumber?: string | undefined;
     identityDocumentType?: IdentityDocumentType;
-    identityDocumentNumber?: string | undefined;
+    identityDocumentNumber?: string;
     documentIssueDate?: Date;
     documentExpiryDate?: Date;
-    documentIssuer?: string | undefined;
+    documentIssuer?: string;
     gender?: Gender;
-    registrationAddress?: CreateAddressRequest | undefined;
-    residentialAddress?: CreateAddressRequest | undefined;
-    birthplace?: CreateAddressRequest | undefined;
-    education?: string | undefined;
-    degree?: string | undefined;
-    profession?: string | undefined;
-    occupation?: string | undefined;
-    studyInstitution?: string | undefined;
-    healthCondition?: string | undefined;
+    registrationAddress?: CreateAddressRequest;
+    residentialAddress?: CreateAddressRequest;
+    birthplace?: CreateAddressRequest;
+    education?: string;
+    degree?: string;
+    profession?: string;
+    occupation?: string;
+    studyInstitution?: string;
+    healthCondition?: string;
     dependentsCount?: number;
     isWillingToReturnToHomeland?: boolean;
     needsFinancialAssistance?: boolean;
@@ -2311,7 +2365,7 @@ export class CreateAddressRequest implements ICreateAddressRequest {
     republicId?: string;
     provinceId?: string | undefined;
     communityId?: string | undefined;
-    streetAndNumber?: string | undefined;
+    streetAndNumber?: string;
 
     constructor(data?: ICreateAddressRequest) {
         if (data) {
@@ -2352,34 +2406,33 @@ export interface ICreateAddressRequest {
     republicId?: string;
     provinceId?: string | undefined;
     communityId?: string | undefined;
-    streetAndNumber?: string | undefined;
+    streetAndNumber?: string;
 }
 
 export class FullPersonRequest implements IFullPersonRequest {
     language?: Language;
-    firstname?: string | undefined;
-    lastname?: string | undefined;
-    middlename?: string | undefined;
-    socialCard?: string | undefined;
+    firstname?: string;
+    lastname?: string;
+    middlename?: string;
+    socialCard?: string;
     birthdate?: Date;
-    phoneNumber?: string | undefined;
-    email?: string | undefined;
-    identifierNumber?: string | undefined;
+    phoneNumber?: string;
+    email?: string;
     identityDocumentType?: IdentityDocumentType;
-    identityDocumentNumber?: string | undefined;
+    identityDocumentNumber?: string;
     documentIssueDate?: Date;
     documentExpiryDate?: Date;
-    documentIssuer?: string | undefined;
+    documentIssuer?: string;
     gender?: Gender;
-    registrationAddress?: CreateAddressRequest | undefined;
-    residentialAddress?: CreateAddressRequest | undefined;
-    birthplace?: CreateAddressRequest | undefined;
-    education?: string | undefined;
-    degree?: string | undefined;
-    profession?: string | undefined;
-    occupation?: string | undefined;
-    studyInstitution?: string | undefined;
-    healthCondition?: string | undefined;
+    registrationAddress?: CreateAddressRequest;
+    residentialAddress?: CreateAddressRequest;
+    birthplace?: CreateAddressRequest;
+    education?: string;
+    degree?: string;
+    profession?: string;
+    occupation?: string;
+    studyInstitution?: string;
+    healthCondition?: string;
     dependentsCount?: number;
     isWillingToReturnToHomeland?: boolean;
     needsFinancialAssistance?: boolean;
@@ -2405,7 +2458,6 @@ export class FullPersonRequest implements IFullPersonRequest {
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
             this.phoneNumber = _data["phoneNumber"];
             this.email = _data["email"];
-            this.identifierNumber = _data["identifierNumber"];
             this.identityDocumentType = _data["identityDocumentType"];
             this.identityDocumentNumber = _data["identityDocumentNumber"];
             this.documentIssueDate = _data["documentIssueDate"] ? new Date(_data["documentIssueDate"].toString()) : <any>undefined;
@@ -2446,7 +2498,6 @@ export class FullPersonRequest implements IFullPersonRequest {
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         data["phoneNumber"] = this.phoneNumber;
         data["email"] = this.email;
-        data["identifierNumber"] = this.identifierNumber;
         data["identityDocumentType"] = this.identityDocumentType;
         data["identityDocumentNumber"] = this.identityDocumentNumber;
         data["documentIssueDate"] = this.documentIssueDate ? this.documentIssueDate.toISOString() : <any>undefined;
@@ -2473,29 +2524,28 @@ export class FullPersonRequest implements IFullPersonRequest {
 
 export interface IFullPersonRequest {
     language?: Language;
-    firstname?: string | undefined;
-    lastname?: string | undefined;
-    middlename?: string | undefined;
-    socialCard?: string | undefined;
+    firstname?: string;
+    lastname?: string;
+    middlename?: string;
+    socialCard?: string;
     birthdate?: Date;
-    phoneNumber?: string | undefined;
-    email?: string | undefined;
-    identifierNumber?: string | undefined;
+    phoneNumber?: string;
+    email?: string;
     identityDocumentType?: IdentityDocumentType;
-    identityDocumentNumber?: string | undefined;
+    identityDocumentNumber?: string;
     documentIssueDate?: Date;
     documentExpiryDate?: Date;
-    documentIssuer?: string | undefined;
+    documentIssuer?: string;
     gender?: Gender;
-    registrationAddress?: CreateAddressRequest | undefined;
-    residentialAddress?: CreateAddressRequest | undefined;
-    birthplace?: CreateAddressRequest | undefined;
-    education?: string | undefined;
-    degree?: string | undefined;
-    profession?: string | undefined;
-    occupation?: string | undefined;
-    studyInstitution?: string | undefined;
-    healthCondition?: string | undefined;
+    registrationAddress?: CreateAddressRequest;
+    residentialAddress?: CreateAddressRequest;
+    birthplace?: CreateAddressRequest;
+    education?: string;
+    degree?: string;
+    profession?: string;
+    occupation?: string;
+    studyInstitution?: string;
+    healthCondition?: string;
     dependentsCount?: number;
     isWillingToReturnToHomeland?: boolean;
     needsFinancialAssistance?: boolean;
@@ -2505,14 +2555,14 @@ export interface IFullPersonRequest {
 
 export class PersonResponse implements IPersonResponse {
     id?: string;
-    firstname?: string | undefined;
-    lastname?: string | undefined;
-    middlename?: string | undefined;
-    socialCard?: string | undefined;
-    identifierNumber?: string | undefined;
+    firstname?: string;
+    lastname?: string;
+    middlename?: string;
+    socialCard?: string;
+    identityDocumentNumber?: string;
     birthdate?: Date;
-    phoneNumber?: string | undefined;
-    email?: string | undefined;
+    phoneNumber?: string;
+    email?: string;
 
     constructor(data?: IPersonResponse) {
         if (data) {
@@ -2530,7 +2580,7 @@ export class PersonResponse implements IPersonResponse {
             this.lastname = _data["lastname"];
             this.middlename = _data["middlename"];
             this.socialCard = _data["socialCard"];
-            this.identifierNumber = _data["identifierNumber"];
+            this.identityDocumentNumber = _data["identityDocumentNumber"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
             this.phoneNumber = _data["phoneNumber"];
             this.email = _data["email"];
@@ -2551,7 +2601,7 @@ export class PersonResponse implements IPersonResponse {
         data["lastname"] = this.lastname;
         data["middlename"] = this.middlename;
         data["socialCard"] = this.socialCard;
-        data["identifierNumber"] = this.identifierNumber;
+        data["identityDocumentNumber"] = this.identityDocumentNumber;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         data["phoneNumber"] = this.phoneNumber;
         data["email"] = this.email;
@@ -2561,14 +2611,156 @@ export class PersonResponse implements IPersonResponse {
 
 export interface IPersonResponse {
     id?: string;
-    firstname?: string | undefined;
-    lastname?: string | undefined;
-    middlename?: string | undefined;
-    socialCard?: string | undefined;
-    identifierNumber?: string | undefined;
+    firstname?: string;
+    lastname?: string;
+    middlename?: string;
+    socialCard?: string;
+    identityDocumentNumber?: string;
     birthdate?: Date;
-    phoneNumber?: string | undefined;
-    email?: string | undefined;
+    phoneNumber?: string;
+    email?: string;
+}
+
+export class Result implements IResult {
+    succeeded?: boolean;
+    errors?: string[];
+
+    constructor(data?: IResult) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.succeeded = _data["succeeded"];
+            if (Array.isArray(_data["errors"])) {
+                this.errors = [] as any;
+                for (let item of _data["errors"])
+                    this.errors!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): Result {
+        data = typeof data === 'object' ? data : {};
+        let result = new Result();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["succeeded"] = this.succeeded;
+        if (Array.isArray(this.errors)) {
+            data["errors"] = [];
+            for (let item of this.errors)
+                data["errors"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface IResult {
+    succeeded?: boolean;
+    errors?: string[];
+}
+
+export class AddFamilyMembersRequest implements IAddFamilyMembersRequest {
+    familyMembers?: AddFamilyMemberRequest[];
+
+    constructor(data?: IAddFamilyMembersRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["familyMembers"])) {
+                this.familyMembers = [] as any;
+                for (let item of _data["familyMembers"])
+                    this.familyMembers!.push(AddFamilyMemberRequest.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): AddFamilyMembersRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new AddFamilyMembersRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.familyMembers)) {
+            data["familyMembers"] = [];
+            for (let item of this.familyMembers)
+                data["familyMembers"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IAddFamilyMembersRequest {
+    familyMembers?: AddFamilyMemberRequest[];
+}
+
+export class AddFamilyMemberRequest implements IAddFamilyMemberRequest {
+    person?: FullPersonRequest;
+    relationshipType?: RelationshipType;
+
+    constructor(data?: IAddFamilyMemberRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.person = _data["person"] ? FullPersonRequest.fromJS(_data["person"]) : <any>undefined;
+            this.relationshipType = _data["relationshipType"];
+        }
+    }
+
+    static fromJS(data: any): AddFamilyMemberRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new AddFamilyMemberRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["person"] = this.person ? this.person.toJSON() : <any>undefined;
+        data["relationshipType"] = this.relationshipType;
+        return data;
+    }
+}
+
+export interface IAddFamilyMemberRequest {
+    person?: FullPersonRequest;
+    relationshipType?: RelationshipType;
+}
+
+export enum RelationshipType {
+    Parent = 1,
+    Child = 2,
+    Sibling = 3,
+    Spouse = 4,
+    Relative = 5,
+    Guardian = 6,
+    Other = 7,
 }
 
 export class SwaggerException extends Error {

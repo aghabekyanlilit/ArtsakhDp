@@ -26,29 +26,21 @@ public static partial class PersonEndpoints
 
         app.MapPost(PersonUris.CompleteProfile, CompletePersonProfileEndpoint.ExecuteAsync)
             .WithName(nameof(PersonUris.CompleteProfile))
-            .WithTags(PersonGroupName)
-            .Produces(StatusCodes.Status204NoContent)
-            .RequireAuthorization();
+            .WithTags(PersonGroupName);
 
         app.MapPost(PersonUris.Create, CreatePersonEndpoint.ExecuteAsync)
             .WithName(nameof(PersonUris.Create))
             .WithTags(PersonGroupName)
-            .Produces<Guid>()
-            .Produces(StatusCodes.Status400BadRequest)
-            .RequireAuthorization();
+            .Produces<Guid>();
 
         app.MapGet(PersonUris.BySocialCard, GetPersonBySocialCardEndpoint.ExecuteAsync)
             .WithName(nameof(PersonUris.BySocialCard))
             .WithTags(PersonGroupName)
-            .Produces<PersonResponse>()
-            .Produces(StatusCodes.Status404NotFound)
-            .RequireAuthorization();
+            .Produces<PersonResponse>();
 
         app.MapGet(PersonUris.ByIdentifierNumber, GetPersonByIdentifierNumberEndpoint.ExecuteAsync)
             .WithName(nameof(PersonUris.ByIdentifierNumber))
             .WithTags(PersonGroupName)
-            .Produces<PersonResponse>()
-            .Produces(StatusCodes.Status404NotFound)
-            .RequireAuthorization();
+            .Produces<PersonResponse>(); ;
     }
 }

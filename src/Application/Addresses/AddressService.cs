@@ -14,8 +14,8 @@ public class AddressService(
                                             .ThenInclude(p => p!.Republic)
                                         .Select(x => new AddressBrief
                                         {
-                                            Republic = x.Province != null && x.Province.Republic != null ? x.Province.Republic.Name : null,
-                                            Province = x.Province != null ? x.Province.Name : null,
+                                            Republic = x.Province.Republic.Name,
+                                            Province = x.Province.Name,
                                             Community = x.Name,
                                             StreetAndNumber = request.StreetAndNumber
                                         }).FirstOrDefaultAsync(cancellationToken) ?? throw new InvalidOperationException("Community not found.");

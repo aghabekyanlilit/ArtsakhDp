@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.Communities;
 using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.Provinces;
 using ArtsakhApp.Application.Republics;
 using Microsoft.Extensions.Hosting;
@@ -16,5 +17,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<IRepublicService, RepublicService>();
         builder.Services.AddScoped<IProvinceService, ProvinceService>();
         builder.Services.AddScoped<ICommunityService, CommunityService>();
+        builder.Services.AddScoped<IPersonRelationshipService, PersonRelationshipService>();
     }
 }

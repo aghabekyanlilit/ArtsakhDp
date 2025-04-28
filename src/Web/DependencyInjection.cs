@@ -16,6 +16,7 @@ public static class DependencyInjection
         app.RegisterProvinceEndpoints();
         app.RegisterCommunityEndpoints();
         app.RegisterPersonEndpoints();
+        app.RegisterPersonRelationshipEndpoints();
     }
 
     public static void AddWebServices(this IHostApplicationBuilder builder)

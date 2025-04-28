@@ -768,7 +768,7 @@
           "x-position": 1
         },
         "responses": {
-          "204": {
+          "200": {
             "description": ""
           }
         }
@@ -803,9 +803,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": ""
           }
         }
       }
@@ -837,9 +834,6 @@
                 }
               }
             }
-          },
-          "404": {
-            "description": ""
           }
         }
       }
@@ -871,9 +865,38 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/person-relationships/family-member": {
+      "post": {
+        "tags": [
+          "PersonRelationships"
+        ],
+        "operationId": "AddFamilyMember",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddFamilyMembersRequest"
+              }
+            }
           },
-          "404": {
-            "description": ""
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
           }
         }
       }
@@ -886,8 +909,7 @@
         "additionalProperties": false,
         "properties": {
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "republicType": {
             "$ref": "#/components/schemas/RepublicType"
@@ -917,8 +939,7 @@
             "format": "guid"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "republicType": {
             "$ref": "#/components/schemas/RepublicType"
@@ -934,8 +955,7 @@
             "format": "guid"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "republicType": {
             "$ref": "#/components/schemas/RepublicType"
@@ -982,8 +1002,7 @@
         "additionalProperties": false,
         "properties": {
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "republicId": {
             "type": "string",
@@ -1000,8 +1019,7 @@
             "format": "guid"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "republicId": {
             "type": "string",
@@ -1018,16 +1036,14 @@
             "format": "guid"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "republicId": {
             "type": "string",
             "format": "guid"
           },
           "republicName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "disableTime": {
             "type": "string",
@@ -1071,8 +1087,7 @@
         "additionalProperties": false,
         "properties": {
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "provinceId": {
             "type": "string",
@@ -1104,8 +1119,7 @@
             "format": "guid"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "provinceId": {
             "type": "string",
@@ -1125,8 +1139,7 @@
             "format": "guid"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "provinceId": {
             "type": "string",
@@ -1174,32 +1187,26 @@
         "additionalProperties": false,
         "properties": {
           "firstname": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "lastname": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "middlename": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "socialCard": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "birthdate": {
             "type": "string",
             "format": "date-time"
           },
           "phoneNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "language": {
             "$ref": "#/components/schemas/Language"
@@ -1228,16 +1235,11 @@
             "type": "string",
             "format": "guid"
           },
-          "identifierNumber": {
-            "type": "string",
-            "nullable": true
-          },
           "identityDocumentType": {
             "$ref": "#/components/schemas/IdentityDocumentType"
           },
           "identityDocumentNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "documentIssueDate": {
             "type": "string",
@@ -1248,59 +1250,37 @@
             "format": "date-time"
           },
           "documentIssuer": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "gender": {
             "$ref": "#/components/schemas/Gender"
           },
           "registrationAddress": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/CreateAddressRequest"
-              }
-            ]
+            "$ref": "#/components/schemas/CreateAddressRequest"
           },
           "residentialAddress": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/CreateAddressRequest"
-              }
-            ]
+            "$ref": "#/components/schemas/CreateAddressRequest"
           },
           "birthplace": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/CreateAddressRequest"
-              }
-            ]
+            "$ref": "#/components/schemas/CreateAddressRequest"
           },
           "education": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "degree": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "profession": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "occupation": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "studyInstitution": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "healthCondition": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "dependentsCount": {
             "type": "integer",
@@ -1363,8 +1343,7 @@
             "nullable": true
           },
           "streetAndNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -1376,43 +1355,32 @@
             "$ref": "#/components/schemas/Language"
           },
           "firstname": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "lastname": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "middlename": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "socialCard": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "birthdate": {
             "type": "string",
             "format": "date-time"
           },
           "phoneNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "identifierNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "identityDocumentType": {
             "$ref": "#/components/schemas/IdentityDocumentType"
           },
           "identityDocumentNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "documentIssueDate": {
             "type": "string",
@@ -1423,59 +1391,37 @@
             "format": "date-time"
           },
           "documentIssuer": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "gender": {
             "$ref": "#/components/schemas/Gender"
           },
           "registrationAddress": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/CreateAddressRequest"
-              }
-            ]
+            "$ref": "#/components/schemas/CreateAddressRequest"
           },
           "residentialAddress": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/CreateAddressRequest"
-              }
-            ]
+            "$ref": "#/components/schemas/CreateAddressRequest"
           },
           "birthplace": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/CreateAddressRequest"
-              }
-            ]
+            "$ref": "#/components/schemas/CreateAddressRequest"
           },
           "education": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "degree": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "profession": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "occupation": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "studyInstitution": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "healthCondition": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "dependentsCount": {
             "type": "integer",
@@ -1504,38 +1450,92 @@
             "format": "guid"
           },
           "firstname": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "lastname": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "middlename": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "socialCard": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
-          "identifierNumber": {
-            "type": "string",
-            "nullable": true
+          "identityDocumentNumber": {
+            "type": "string"
           },
           "birthdate": {
             "type": "string",
             "format": "date-time"
           },
           "phoneNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
+      },
+      "Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "succeeded": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AddFamilyMembersRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "familyMembers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddFamilyMemberRequest"
+            }
+          }
+        }
+      },
+      "AddFamilyMemberRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "person": {
+            "$ref": "#/components/schemas/FullPersonRequest"
+          },
+          "relationshipType": {
+            "$ref": "#/components/schemas/RelationshipType"
+          }
+        }
+      },
+      "RelationshipType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Parent",
+          "Child",
+          "Sibling",
+          "Spouse",
+          "Relative",
+          "Guardian",
+          "Other"
+        ],
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       }
     }
   }

@@ -12,4 +12,6 @@ public interface IApplicationDbContext
     DbSet<Address> Addresses { get; }
     DbSet<PersonRelationship> PersonRelationships { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
+    Task BeginTransactionAsync();
+    Task CommitTransactionAsync();
 }

@@ -4,7 +4,7 @@ namespace ArtsakhApp.Application.Republics.Responses;
 public class RepublicResponse
 {
     public Guid Id { get; set; }
-    public string? Name { get; set; }
+    public string Name { get; set; }
     public RepublicType RepublicType { get; set; }
     public DateTime? DisableTime { get; set; }
 }

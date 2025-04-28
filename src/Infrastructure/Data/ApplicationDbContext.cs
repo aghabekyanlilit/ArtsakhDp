@@ -1,10 +1,11 @@
-﻿using System.Reflection;
-using System.Reflection.Emit;
+﻿using System.Data;
+using System.Reflection;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Newtonsoft.Json;
 
 namespace ArtsakhApp.Infrastructure.Data;
@@ -12,7 +13,7 @@ namespace ArtsakhApp.Infrastructure.Data;
 public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplicationDbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
-
+    private IDbContextTransaction? _currentTransaction;
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -59,4 +60,59 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
     public DbSet<Community> Communities => Set<Community>();
     public DbSet<Address> Addresses => Set<Address>();
     public DbSet<PersonRelationship> PersonRelationships => Set<PersonRelationship>();
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        return await base.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task BeginTransactionAsync()
+    {
+        if (_currentTransaction != null)
+        {
+            return;
+        }
+
+        _currentTransaction = await base.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted)
+            .ConfigureAwait(false);
+    }
+
+    public async Task CommitTransactionAsync()
+    {
+        try
+        {
+            await SaveChangesAsync().ConfigureAwait(false);
+
+            _currentTransaction?.Commit();
+        }
+        catch
+        {
+            RollbackTransaction();
+            throw;
+        }
+        finally
+        {
+            if (_currentTransaction != null)
+            {
+                _currentTransaction.Dispose();
+                _currentTransaction = null;
+            }
+        }
+    }
+
+    private void RollbackTransaction()
+    {
+        try
+        {
+            _currentTransaction?.Rollback();
+        }
+        finally
+        {
+            if (_currentTransaction != null)
+            {
+                _currentTransaction.Dispose();
+                _currentTransaction = null;
+            }
+        }
+    }
 }
