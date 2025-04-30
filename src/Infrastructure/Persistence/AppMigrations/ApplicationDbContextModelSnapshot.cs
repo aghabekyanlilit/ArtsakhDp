@@ -193,6 +193,14 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("FinancialAssistanceNeedComment")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FinancialAssistanceOfferComment")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Dictionary<string, string>>("Firstname")
                         .IsRequired()
                         .HasColumnType("hstore");
@@ -256,6 +264,10 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                     b.Property<string>("ResidentialBrief")
                         .HasColumnType("text")
                         .HasColumnName("ResidentialBrief");
+
+                    b.Property<string>("ReturnToHomelandComment")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("SocialCard")
                         .IsRequired()

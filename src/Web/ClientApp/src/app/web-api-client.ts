@@ -2431,8 +2431,11 @@ export class PersonExtendedRequest implements IPersonExtendedRequest {
     healthCondition?: string;
     dependentsCount?: number;
     isWillingToReturnToHomeland?: boolean;
+    returnToHomelandComment?: string;
     needsFinancialAssistance?: boolean;
+    financialAssistanceNeedComment?: string;
     isWillingToProvideFinancialAssistance?: boolean;
+    financialAssistanceOfferComment?: string;
     hasPropertyInArtsakh?: boolean;
 
     constructor(data?: IPersonExtendedRequest) {
@@ -2465,8 +2468,11 @@ export class PersonExtendedRequest implements IPersonExtendedRequest {
             this.healthCondition = _data["healthCondition"];
             this.dependentsCount = _data["dependentsCount"];
             this.isWillingToReturnToHomeland = _data["isWillingToReturnToHomeland"];
+            this.returnToHomelandComment = _data["returnToHomelandComment"];
             this.needsFinancialAssistance = _data["needsFinancialAssistance"];
+            this.financialAssistanceNeedComment = _data["financialAssistanceNeedComment"];
             this.isWillingToProvideFinancialAssistance = _data["isWillingToProvideFinancialAssistance"];
+            this.financialAssistanceOfferComment = _data["financialAssistanceOfferComment"];
             this.hasPropertyInArtsakh = _data["hasPropertyInArtsakh"];
         }
     }
@@ -2499,8 +2505,11 @@ export class PersonExtendedRequest implements IPersonExtendedRequest {
         data["healthCondition"] = this.healthCondition;
         data["dependentsCount"] = this.dependentsCount;
         data["isWillingToReturnToHomeland"] = this.isWillingToReturnToHomeland;
+        data["returnToHomelandComment"] = this.returnToHomelandComment;
         data["needsFinancialAssistance"] = this.needsFinancialAssistance;
+        data["financialAssistanceNeedComment"] = this.financialAssistanceNeedComment;
         data["isWillingToProvideFinancialAssistance"] = this.isWillingToProvideFinancialAssistance;
+        data["financialAssistanceOfferComment"] = this.financialAssistanceOfferComment;
         data["hasPropertyInArtsakh"] = this.hasPropertyInArtsakh;
         return data;
     }
@@ -2526,8 +2535,11 @@ export interface IPersonExtendedRequest {
     healthCondition?: string;
     dependentsCount?: number;
     isWillingToReturnToHomeland?: boolean;
+    returnToHomelandComment?: string;
     needsFinancialAssistance?: boolean;
+    financialAssistanceNeedComment?: string;
     isWillingToProvideFinancialAssistance?: boolean;
+    financialAssistanceOfferComment?: string;
     hasPropertyInArtsakh?: boolean;
 }
 
@@ -2616,8 +2628,11 @@ export class FullPersonRequest implements IFullPersonRequest {
     healthCondition?: string;
     dependentsCount?: number;
     isWillingToReturnToHomeland?: boolean;
+    returnToHomelandComment?: string;
     needsFinancialAssistance?: boolean;
+    financialAssistanceNeedComment?: string;
     isWillingToProvideFinancialAssistance?: boolean;
+    financialAssistanceOfferComment?: string;
     hasPropertyInArtsakh?: boolean;
 
     constructor(data?: IFullPersonRequest) {
@@ -2657,8 +2672,11 @@ export class FullPersonRequest implements IFullPersonRequest {
             this.healthCondition = _data["healthCondition"];
             this.dependentsCount = _data["dependentsCount"];
             this.isWillingToReturnToHomeland = _data["isWillingToReturnToHomeland"];
+            this.returnToHomelandComment = _data["returnToHomelandComment"];
             this.needsFinancialAssistance = _data["needsFinancialAssistance"];
+            this.financialAssistanceNeedComment = _data["financialAssistanceNeedComment"];
             this.isWillingToProvideFinancialAssistance = _data["isWillingToProvideFinancialAssistance"];
+            this.financialAssistanceOfferComment = _data["financialAssistanceOfferComment"];
             this.hasPropertyInArtsakh = _data["hasPropertyInArtsakh"];
         }
     }
@@ -2698,8 +2716,11 @@ export class FullPersonRequest implements IFullPersonRequest {
         data["healthCondition"] = this.healthCondition;
         data["dependentsCount"] = this.dependentsCount;
         data["isWillingToReturnToHomeland"] = this.isWillingToReturnToHomeland;
+        data["returnToHomelandComment"] = this.returnToHomelandComment;
         data["needsFinancialAssistance"] = this.needsFinancialAssistance;
+        data["financialAssistanceNeedComment"] = this.financialAssistanceNeedComment;
         data["isWillingToProvideFinancialAssistance"] = this.isWillingToProvideFinancialAssistance;
+        data["financialAssistanceOfferComment"] = this.financialAssistanceOfferComment;
         data["hasPropertyInArtsakh"] = this.hasPropertyInArtsakh;
         return data;
     }
@@ -2732,8 +2753,11 @@ export interface IFullPersonRequest {
     healthCondition?: string;
     dependentsCount?: number;
     isWillingToReturnToHomeland?: boolean;
+    returnToHomelandComment?: string;
     needsFinancialAssistance?: boolean;
+    financialAssistanceNeedComment?: string;
     isWillingToProvideFinancialAssistance?: boolean;
+    financialAssistanceOfferComment?: string;
     hasPropertyInArtsakh?: boolean;
 }
 

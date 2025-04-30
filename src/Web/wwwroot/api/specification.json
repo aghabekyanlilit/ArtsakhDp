@@ -1398,11 +1398,20 @@
           "isWillingToReturnToHomeland": {
             "type": "boolean"
           },
+          "returnToHomelandComment": {
+            "type": "string"
+          },
           "needsFinancialAssistance": {
             "type": "boolean"
           },
+          "financialAssistanceNeedComment": {
+            "type": "string"
+          },
           "isWillingToProvideFinancialAssistance": {
             "type": "boolean"
+          },
+          "financialAssistanceOfferComment": {
+            "type": "string"
           },
           "hasPropertyInArtsakh": {
             "type": "boolean"
@@ -1543,11 +1552,20 @@
           "isWillingToReturnToHomeland": {
             "type": "boolean"
           },
+          "returnToHomelandComment": {
+            "type": "string"
+          },
           "needsFinancialAssistance": {
             "type": "boolean"
           },
+          "financialAssistanceNeedComment": {
+            "type": "string"
+          },
           "isWillingToProvideFinancialAssistance": {
             "type": "boolean"
+          },
+          "financialAssistanceOfferComment": {
+            "type": "string"
           },
           "hasPropertyInArtsakh": {
             "type": "boolean"

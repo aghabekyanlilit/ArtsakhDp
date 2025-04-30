@@ -36,8 +36,11 @@ public class Person : BaseEntity
     public string HealthCondition { get; set; }
     public int DependentsCount { get; set; }
     public bool IsWillingToReturnToHomeland { get; set; }
+    public string ReturnToHomelandComment { get; set; }
     public bool NeedsFinancialAssistance { get; set; }
+    public string FinancialAssistanceNeedComment { get; set; }
     public bool IsWillingToProvideFinancialAssistance { get; set; }
+    public string FinancialAssistanceOfferComment { get; set; }
     public bool HasPropertyInArtsakh { get; set; }
     public ICollection<PersonRelationship> RelationshipsFrom { get; set; }
     public ICollection<PersonRelationship> RelationshipsTo { get; set; }

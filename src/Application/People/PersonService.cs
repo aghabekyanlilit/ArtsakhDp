@@ -8,7 +8,6 @@ using ArtsakhApp.Application.PeopleFileBases;
 using ArtsakhApp.Application.PeopleFileBases.Models;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.People;
 public class PersonService(
@@ -56,8 +55,11 @@ public class PersonService(
         person.HealthCondition = request.HealthCondition;
         person.DependentsCount = request.DependentsCount;
         person.IsWillingToReturnToHomeland = request.IsWillingToReturnToHomeland;
+        person.ReturnToHomelandComment = request.ReturnToHomelandComment;
         person.NeedsFinancialAssistance = request.NeedsFinancialAssistance;
+        person.FinancialAssistanceNeedComment = request.FinancialAssistanceNeedComment;
         person.IsWillingToProvideFinancialAssistance = request.IsWillingToProvideFinancialAssistance;
+        person.FinancialAssistanceOfferComment = request.FinancialAssistanceOfferComment;
         person.HasPropertyInArtsakh = request.HasPropertyInArtsakh;
 
         if (request.RegistrationAddress != null)
@@ -116,8 +118,11 @@ public class PersonService(
             HealthCondition = request.HealthCondition,
             DependentsCount = request.DependentsCount,
             IsWillingToReturnToHomeland = request.IsWillingToReturnToHomeland,
+            ReturnToHomelandComment = request.ReturnToHomelandComment,
             NeedsFinancialAssistance = request.NeedsFinancialAssistance,
+            FinancialAssistanceNeedComment = request.FinancialAssistanceNeedComment,
             IsWillingToProvideFinancialAssistance = request.IsWillingToProvideFinancialAssistance,
+            FinancialAssistanceOfferComment = request.FinancialAssistanceOfferComment,
             HasPropertyInArtsakh = request.HasPropertyInArtsakh
         };
 
