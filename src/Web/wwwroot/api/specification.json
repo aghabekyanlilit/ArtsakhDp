@@ -900,6 +900,111 @@
           }
         }
       }
+    },
+    "/file-bases": {
+      "post": {
+        "tags": [
+          "FileBases"
+        ],
+        "operationId": "CreateFileBase",
+        "parameters": [
+          {
+            "name": "fileType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FileType"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/file-bases/{id}": {
+      "delete": {
+        "tags": [
+          "FileBases"
+        ],
+        "operationId": "DeleteFileBase",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/file-bases/{id}/download": {
+      "get": {
+        "tags": [
+          "FileBases"
+        ],
+        "operationId": "DownloadFileBase",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadFileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1252,6 +1357,10 @@
           "documentIssuer": {
             "type": "string"
           },
+          "fileBaseId": {
+            "type": "string",
+            "format": "guid"
+          },
           "gender": {
             "$ref": "#/components/schemas/Gender"
           },
@@ -1392,6 +1501,10 @@
           },
           "documentIssuer": {
             "type": "string"
+          },
+          "fileBaseId": {
+            "type": "string",
+            "format": "guid"
           },
           "gender": {
             "$ref": "#/components/schemas/Gender"
@@ -1536,6 +1649,35 @@
           6,
           7
         ]
+      },
+      "FileType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "Passport",
+          "BirthCertificate"
+        ],
+        "enum": [
+          0,
+          1,
+          2
+        ]
+      },
+      "DownloadFileResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          }
+        }
       }
     }
   }

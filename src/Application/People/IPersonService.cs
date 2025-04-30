@@ -1,6 +1,5 @@
 ﻿using ArtsakhApp.Application.People.Models;
 using ArtsakhApp.Application.People.Responses;
-using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.People;
 public interface IPersonService

@@ -1554,6 +1554,182 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
     }
 }
 
+export interface IFileBasesClient {
+    createFileBase(fileType: FileType, file: FileParameter | null | undefined): Observable<string>;
+    deleteFileBase(id: string): Observable<void>;
+    downloadFileBase(id: string): Observable<DownloadFileResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class FileBasesClient implements IFileBasesClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    createFileBase(fileType: FileType, file: FileParameter | null | undefined): Observable<string> {
+        let url_ = this.baseUrl + "/file-bases?";
+        if (fileType === undefined || fileType === null)
+            throw new Error("The parameter 'fileType' must be defined and cannot be null.");
+        else
+            url_ += "fileType=" + encodeURIComponent("" + fileType) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (file !== null && file !== undefined)
+            content_.append("file", file.data, file.fileName ? file.fileName : "file");
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCreateFileBase(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCreateFileBase(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processCreateFileBase(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    deleteFileBase(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/file-bases/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processDeleteFileBase(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processDeleteFileBase(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processDeleteFileBase(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    downloadFileBase(id: string): Observable<DownloadFileResponse> {
+        let url_ = this.baseUrl + "/file-bases/{id}/download";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processDownloadFileBase(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processDownloadFileBase(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<DownloadFileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<DownloadFileResponse>;
+        }));
+    }
+
+    protected processDownloadFileBase(response: HttpResponseBase): Observable<DownloadFileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = DownloadFileResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
 export class CreateRepublicRequest implements ICreateRepublicRequest {
     name?: string;
     republicType?: RepublicType;
@@ -2242,6 +2418,7 @@ export class PersonExtendedRequest implements IPersonExtendedRequest {
     documentIssueDate?: Date;
     documentExpiryDate?: Date;
     documentIssuer?: string;
+    fileBaseId?: string;
     gender?: Gender;
     registrationAddress?: CreateAddressRequest;
     residentialAddress?: CreateAddressRequest;
@@ -2275,6 +2452,7 @@ export class PersonExtendedRequest implements IPersonExtendedRequest {
             this.documentIssueDate = _data["documentIssueDate"] ? new Date(_data["documentIssueDate"].toString()) : <any>undefined;
             this.documentExpiryDate = _data["documentExpiryDate"] ? new Date(_data["documentExpiryDate"].toString()) : <any>undefined;
             this.documentIssuer = _data["documentIssuer"];
+            this.fileBaseId = _data["fileBaseId"];
             this.gender = _data["gender"];
             this.registrationAddress = _data["registrationAddress"] ? CreateAddressRequest.fromJS(_data["registrationAddress"]) : <any>undefined;
             this.residentialAddress = _data["residentialAddress"] ? CreateAddressRequest.fromJS(_data["residentialAddress"]) : <any>undefined;
@@ -2308,6 +2486,7 @@ export class PersonExtendedRequest implements IPersonExtendedRequest {
         data["documentIssueDate"] = this.documentIssueDate ? this.documentIssueDate.toISOString() : <any>undefined;
         data["documentExpiryDate"] = this.documentExpiryDate ? this.documentExpiryDate.toISOString() : <any>undefined;
         data["documentIssuer"] = this.documentIssuer;
+        data["fileBaseId"] = this.fileBaseId;
         data["gender"] = this.gender;
         data["registrationAddress"] = this.registrationAddress ? this.registrationAddress.toJSON() : <any>undefined;
         data["residentialAddress"] = this.residentialAddress ? this.residentialAddress.toJSON() : <any>undefined;
@@ -2334,6 +2513,7 @@ export interface IPersonExtendedRequest {
     documentIssueDate?: Date;
     documentExpiryDate?: Date;
     documentIssuer?: string;
+    fileBaseId?: string;
     gender?: Gender;
     registrationAddress?: CreateAddressRequest;
     residentialAddress?: CreateAddressRequest;
@@ -2423,6 +2603,7 @@ export class FullPersonRequest implements IFullPersonRequest {
     documentIssueDate?: Date;
     documentExpiryDate?: Date;
     documentIssuer?: string;
+    fileBaseId?: string;
     gender?: Gender;
     registrationAddress?: CreateAddressRequest;
     residentialAddress?: CreateAddressRequest;
@@ -2463,6 +2644,7 @@ export class FullPersonRequest implements IFullPersonRequest {
             this.documentIssueDate = _data["documentIssueDate"] ? new Date(_data["documentIssueDate"].toString()) : <any>undefined;
             this.documentExpiryDate = _data["documentExpiryDate"] ? new Date(_data["documentExpiryDate"].toString()) : <any>undefined;
             this.documentIssuer = _data["documentIssuer"];
+            this.fileBaseId = _data["fileBaseId"];
             this.gender = _data["gender"];
             this.registrationAddress = _data["registrationAddress"] ? CreateAddressRequest.fromJS(_data["registrationAddress"]) : <any>undefined;
             this.residentialAddress = _data["residentialAddress"] ? CreateAddressRequest.fromJS(_data["residentialAddress"]) : <any>undefined;
@@ -2503,6 +2685,7 @@ export class FullPersonRequest implements IFullPersonRequest {
         data["documentIssueDate"] = this.documentIssueDate ? this.documentIssueDate.toISOString() : <any>undefined;
         data["documentExpiryDate"] = this.documentExpiryDate ? this.documentExpiryDate.toISOString() : <any>undefined;
         data["documentIssuer"] = this.documentIssuer;
+        data["fileBaseId"] = this.fileBaseId;
         data["gender"] = this.gender;
         data["registrationAddress"] = this.registrationAddress ? this.registrationAddress.toJSON() : <any>undefined;
         data["residentialAddress"] = this.residentialAddress ? this.residentialAddress.toJSON() : <any>undefined;
@@ -2536,6 +2719,7 @@ export interface IFullPersonRequest {
     documentIssueDate?: Date;
     documentExpiryDate?: Date;
     documentIssuer?: string;
+    fileBaseId?: string;
     gender?: Gender;
     registrationAddress?: CreateAddressRequest;
     residentialAddress?: CreateAddressRequest;
@@ -2761,6 +2945,61 @@ export enum RelationshipType {
     Relative = 5,
     Guardian = 6,
     Other = 7,
+}
+
+export enum FileType {
+    None = 0,
+    Passport = 1,
+    BirthCertificate = 2,
+}
+
+export class DownloadFileResponse implements IDownloadFileResponse {
+    filename?: string;
+    path?: string;
+    contentType?: string;
+
+    constructor(data?: IDownloadFileResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.filename = _data["filename"];
+            this.path = _data["path"];
+            this.contentType = _data["contentType"];
+        }
+    }
+
+    static fromJS(data: any): DownloadFileResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new DownloadFileResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["filename"] = this.filename;
+        data["path"] = this.path;
+        data["contentType"] = this.contentType;
+        return data;
+    }
+}
+
+export interface IDownloadFileResponse {
+    filename?: string;
+    path?: string;
+    contentType?: string;
+}
+
+export interface FileParameter {
+    data: any;
+    fileName: string;
 }
 
 export class SwaggerException extends Error {

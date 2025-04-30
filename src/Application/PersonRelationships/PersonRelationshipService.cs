@@ -80,7 +80,6 @@ public class PersonRelationshipService(
             context.PersonRelationships.Add(relationship);
         }
 
-        await context.SaveChangesAsync(cancellationToken);
         await context.CommitTransactionAsync();
 
         return Result.Success();

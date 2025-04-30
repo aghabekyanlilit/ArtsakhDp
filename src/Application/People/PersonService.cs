@@ -4,13 +4,17 @@ using ArtsakhApp.Application.Common.Helpers;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.People.Models;
 using ArtsakhApp.Application.People.Responses;
+using ArtsakhApp.Application.PeopleFileBases;
+using ArtsakhApp.Application.PeopleFileBases.Models;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.People;
 public class PersonService(
     IApplicationDbContext context, 
-    IAddressService addressService) : IPersonService
+    IAddressService addressService,
+    IPersonFileBaseService personFileBaseService) : IPersonService
 {
     public async Task<Guid> StartPersonProfileAsync(PersonBasicRequest request, CancellationToken cancellationToken)
     {
@@ -77,6 +81,12 @@ public class PersonService(
             person.BirthplaceBrief = birthplace.Item2;
         }
 
+        await personFileBaseService.CreatePersonFileBaseAsync(new CreatePersonFileBaseRequest
+        {
+            PersonId = person.Id,
+            FileBaseId = request.FileBaseId
+        }, cancellationToken);
+
         await context.SaveChangesAsync(cancellationToken);
     }
     public async Task<Guid> CreatePersonAsync(FullPersonRequest request, CancellationToken cancellationToken)
@@ -133,7 +143,17 @@ public class PersonService(
         }
 
         await context.People.AddAsync(person, cancellationToken);
+
+        await context.BeginTransactionAsync();
         await context.SaveChangesAsync(cancellationToken);
+
+        await personFileBaseService.CreatePersonFileBaseAsync(new CreatePersonFileBaseRequest
+        {
+            PersonId = person.Id,
+            FileBaseId = request.FileBaseId
+        }, cancellationToken);
+
+        await context.CommitTransactionAsync();
 
         return person.Id;
     }

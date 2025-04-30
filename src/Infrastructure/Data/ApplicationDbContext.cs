@@ -60,6 +60,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
     public DbSet<Community> Communities => Set<Community>();
     public DbSet<Address> Addresses => Set<Address>();
     public DbSet<PersonRelationship> PersonRelationships => Set<PersonRelationship>();
+    public DbSet<FileBase> FileBases => Set<FileBase>();
+    public DbSet<PersonFileBase> PersonFileBases => Set<PersonFileBase>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

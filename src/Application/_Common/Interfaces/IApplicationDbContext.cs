@@ -11,6 +11,8 @@ public interface IApplicationDbContext
     DbSet<Community> Communities { get; }
     DbSet<Address> Addresses { get; }
     DbSet<PersonRelationship> PersonRelationships { get; }
+    DbSet<FileBase> FileBases { get; }
+    DbSet<PersonFileBase> PersonFileBases { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();
