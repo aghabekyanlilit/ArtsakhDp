@@ -8,14 +8,14 @@ namespace ArtsakhApp.Infrastructure.Data.Interceptors;
 
 public class AuditableEntityInterceptor : SaveChangesInterceptor
 {
-    private readonly IUser _user;
+    private readonly ICurrentUser _currentUser;
     private readonly TimeProvider _dateTime;
 
     public AuditableEntityInterceptor(
-        IUser user,
+        ICurrentUser currentUser,
         TimeProvider dateTime)
     {
-        _user = user;
+        _currentUser = currentUser;
         _dateTime = dateTime;
     }
 
@@ -44,10 +44,10 @@ public class AuditableEntityInterceptor : SaveChangesInterceptor
                 var utcNow = _dateTime.GetUtcNow();
                 if (entry.State == EntityState.Added)
                 {
-                    entry.Entity.CreatedBy = _user.Id.ToString();
+                    entry.Entity.CreatedBy = _currentUser.Id;
                     entry.Entity.Created = utcNow;
                 } 
-                entry.Entity.LastModifiedBy = _user.Id.ToString();
+                entry.Entity.LastModifiedBy = _currentUser.Id;
                 entry.Entity.LastModified = utcNow;
             }
         }

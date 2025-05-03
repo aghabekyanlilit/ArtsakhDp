@@ -1,6 +1,6 @@
 ﻿namespace ArtsakhApp.Application.Common.Interfaces;
 
-public interface IUser
+public interface ICurrentUser
 {
-    Guid? Id { get; }
+    string? Id { get; }
 }

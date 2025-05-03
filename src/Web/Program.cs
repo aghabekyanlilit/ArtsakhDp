@@ -1,4 +1,5 @@
 using ArtsakhApp.Infrastructure.Data;
+using ArtsakhApp.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,7 +10,6 @@ var environment = builder.Environment;
 #endregion
 
 // Add services to the container.
-builder.AddKeyVaultIfConfigured();
 builder.AddApplicationServices();
 builder.AddInfrastructureServices();
 builder.AddWebServices();

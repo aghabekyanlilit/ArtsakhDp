@@ -1,12 +1,11 @@
-﻿using Azure.Identity;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Infrastructure.Data;
-using ArtsakhApp.Web.Services;
-using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Web.EndpointRegistrations;
+using ArtsakhApp.WebIdentity.Services;
+using Microsoft.AspNetCore.Mvc;
 
-
-namespace Microsoft.Extensions.DependencyInjection;
+namespace ArtsakhApp.Web;
 
 public static class DependencyInjection
 {
@@ -24,7 +23,7 @@ public static class DependencyInjection
     {
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-        builder.Services.AddScoped<IUser, CurrentUser>();
+        builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddHealthChecks()
@@ -47,16 +46,5 @@ public static class DependencyInjection
             configure.Title = "ArtsakhApp API";
 
         });
-    }
-
-    public static void AddKeyVaultIfConfigured(this IHostApplicationBuilder builder)
-    {
-        var keyVaultUri = builder.Configuration["AZURE_KEY_VAULT_ENDPOINT"];
-        if (!string.IsNullOrWhiteSpace(keyVaultUri))
-        {
-            builder.Configuration.AddAzureKeyVault(
-                new Uri(keyVaultUri),
-                new DefaultAzureCredential());
-        }
     }
 }

@@ -11,11 +11,11 @@ namespace ArtsakhApp.Application.PersonRelationships;
 public class PersonRelationshipService(
     IApplicationDbContext context,
     IPersonService personService,
-    IUser userProvider) : IPersonRelationshipService
+    ICurrentUser currentUserProvider) : IPersonRelationshipService
 {
     public async Task<Result> AddFamilyMembersAsync(AddFamilyMembersRequest request, CancellationToken cancellationToken)
     {
-        if (!userProvider.Id.HasValue)
+        if (string.IsNullOrWhiteSpace(currentUserProvider.Id))
         {
             throw new NotFoundException("CurrentUser is null.");
         }
@@ -71,7 +71,7 @@ public class PersonRelationshipService(
 
             var relationship = new PersonRelationship
             {
-                FromPersonId = userProvider.Id.Value,
+                FromPersonId = Guid.Parse(currentUserProvider.Id),
                 ToPersonId = familyMemberId,
                 RelationshipType = memberRequest.RelationshipType,
                 Language = personRequest.Language

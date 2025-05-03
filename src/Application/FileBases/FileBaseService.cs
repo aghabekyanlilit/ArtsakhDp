@@ -1,5 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
-using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Common.Exceptions;
@@ -7,6 +6,7 @@ using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.FileBases.Models;
 using ArtsakhApp.Application.FileBases.Responses;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhBankLoans.Application._Common.Constants;
 
 namespace ArtsakhApp.Application.FileBases;
 public class FileBaseService(

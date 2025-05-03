@@ -1,0 +1,497 @@
+@page
+@model OpeniddictServer.Areas.Identity.Pages.Account.Registration
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+
+@{
+    ViewData["Title"] = "Գրանցում";
+}
+
+<style>
+    .auth-container {
+        border-radius: 5px;
+        background-color: white;
+        border-top: 10px #236A4C solid;
+        padding: 2% 4%;
+        gap: 10px;
+        width: 65%;
+        box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.2);
+        font-weight: 500;
+    }
+
+    .reg-title{
+        color: #236A4C;
+        display: flex;
+        justify-content: flex-start;
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 5px 0 20px 0;
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 400;
+    }
+    
+    .form-container{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    /* Input fields with outline style */
+    .form-field {
+        position: relative;
+        flex: 1 1 calc(50% - 20px);
+    }
+
+    .form-field input {
+        width: 100%;
+        padding: 14px 16px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        outline: none;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-field input:focus {
+        border-color: #236A4C;
+    }
+
+    .form-field label {
+        position: absolute;
+        top: 14px;
+        left: 16px;
+        font-size: 16px;
+        color: #666;
+        transition: 0.2s ease all;
+        pointer-events: none;
+    }
+
+    /* Move label on focus */
+    .form-field input:focus + label,
+    .form-field input:not(:placeholder-shown) + label {
+        top: -8px;
+        left: 12px;
+        font-size: 12px;
+        color: #236A4C;
+        background-color: #fff;
+        padding: 0 4px;
+    }
+
+    /* Eye icon for password field */
+    .form-field .icon {
+        position: absolute;
+        top: 16px;
+        right: 12px;
+        cursor: pointer;
+        color: rgba(0, 0, 0, 0.6);
+    }
+
+    .input-group-text{
+        border-right: 0;;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .phone-field input{
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+    }
+
+    .phone-field label{
+        left: 75px;
+    }
+
+    .phone-field input:focus + label,
+    .phone-field input:not(:placeholder-shown) + label {
+        left: 70px;
+    }
+
+    /* Material Checkbox Container */
+    .material-checkbox {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        position: relative;
+        flex: 1 1 calc(50% - 20px);
+    }
+
+    /* Hide the default checkbox */
+    .material-checkbox input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        width: 0;
+        height: 0;
+        position: absolute;
+        opacity: 0;
+        margin: 0;
+        z-index: -1;
+    }
+
+    /* Custom checkbox design */
+    .material-checkbox label {
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding-left: 32px;
+        cursor: pointer;
+        color: #3c3a3a;
+        font-size: 15px;
+    }
+
+    .material-checkbox label::before {
+        content: '';
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(0, 0, 0, 0.54);
+        border-radius: 2px;
+        background-color: white;
+        transition: background-color 0.2s, border-color 0.2s;
+        position: absolute;
+        left: 0;
+    }
+
+    /* Checkmark when checked */
+    .material-checkbox input[type="checkbox"]:checked + label::before {
+        background-color: #236A4C; /* Primary color */
+        border-color: #236A4C;
+    }
+
+    .material-checkbox input[type="checkbox"]:checked + label::after {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 4px;
+        width: 6px;
+        height: 12px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+
+    /* Hover effect */
+    .material-checkbox label:hover::before {
+        border-color: black;
+    }
+
+    .password-hint{
+        color: rgba(67, 71, 78, 1);
+        font-size: 10px;
+        margin: 5px 15px;
+    }
+
+    /* Sign in button */
+    .btn-sign-in {
+        padding: 12px;
+        font-size: 16px;
+        color: #fff;
+        background-color: #236A4C;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        text-transform: uppercase;
+    }
+
+    .btn-sign-in:hover {
+        background-color: #1c523b;
+    }
+
+    .btn-sign-in:disabled {
+        background-color: #ccc; /* light gray or any muted color */
+        color: #888; /* faded text */
+        cursor: not-allowed;
+        pointer-events: none;
+        opacity: 0.6; /* optional, makes it look visually 'inactive' */
+    }
+
+    .login-btn{
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .invalid-field{
+        color: #dc3545!important;
+    }
+
+    .invalid-field input{
+        border-color: #dc3545 !important;
+    }
+
+    .invalid-field label{
+        color: #dc3545 !important;
+    }
+    
+    .error-message{
+        margin: 10px 15px;
+        font-size: 11px;
+        color: #dc3545 !important;
+    }
+
+    .input-validation-error + label{
+        color: #dc3545 !important;
+    }
+
+    .input-group-prepend:has(input.input-validation-error) .input-group-text {
+        color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .new-account{
+        font-size: 14px;
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .create-account{
+        color: rgba(35, 106, 76, 1);
+        text-transform: uppercase;
+    }
+    
+    .input-validation-error{
+        color: #dc3545 !important;
+        border-color: #dc3545 !important;
+    }
+
+    .strength-row {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-top: 10px;
+    }
+
+    .strength-row div {
+        border-radius: 3px;
+        height: 5px;
+        width: 33%;
+        background-color: #E6E1E2;
+    }
+    
+    .strength-message{
+        color: #43474E; 
+        font-weight: 500; 
+        margin-top: 5px; 
+        font-size: 12px
+    }
+    
+    @@media (max-width: 1024px) {
+        .form-field {
+            flex: 1 1 100%;
+        }
+
+        .material-checkbox{
+            flex: 1 1 100%;
+        }
+        
+        .auth-container{
+            width: 98%;
+        }
+    }
+</style>
+
+<div class="auth-container mat-elevation-z4">
+    <div class="reg-title">
+        <div>Ստեղծել օգտահաշիվ</div>
+    </div>
+    <form id="account" method="post"  class="form-container">
+        <div class="form-field @(ViewData.ModelState["Command.Firstname"]?.Errors.Count > 0 ? "invalid-field" : "")">
+            <input asp-for="Command.Firstname" placeholder="" />
+            <label asp-for="Command.Firstname">Անուն *</label>
+            <span asp-validation-for="Command.Firstname" class="error-message">
+                 @Html.Raw(ViewData.ModelState["Command.Firstname"]?.Errors.FirstOrDefault()?.ErrorMessage)
+            </span>
+        </div>
+
+        <div class="form-field @(ViewData.ModelState["Command.Lastname"]?.Errors.Count > 0 ? "invalid-field" : "")">
+            <input asp-for="Command.Lastname" type="text" placeholder="" />
+            <label asp-for="Command.Lastname">Ազգանուն *</label>
+            <span asp-validation-for="Command.Lastname" class="error-message">
+                @Html.Raw(ViewData.ModelState["Command.Lastname"]?.Errors.FirstOrDefault()?.ErrorMessage)
+            </span>
+        </div>
+
+        <div class="form-field @(ViewData.ModelState["Command.SocialCard"]?.Errors.Count > 0 ? "invalid-field" : "")">
+            <input asp-for="Command.SocialCard" type="text" placeholder="" />
+            <label asp-for="Command.SocialCard">ՀԾՀ *</label>
+            <span asp-validation-for="Command.SocialCard" class="error-message">
+                @Html.Raw(ViewData.ModelState["Command.SocialCard"]?.Errors.FirstOrDefault()?.ErrorMessage)
+            </span>
+        </div>
+
+        <div class="form-field @(ViewData.ModelState["Command.Email"]?.Errors.Count > 0 ? "invalid-field" : "")">
+            <input asp-for="Command.Email" type="email" id="email"  placeholder="" />
+            <label asp-for="Command.Email">Էլ․ հասցե *</label>
+            <span asp-validation-for="Command.Email" class="error-message">
+                @Html.Raw(ViewData.ModelState["Command.Email"]?.Errors.FirstOrDefault()?.ErrorMessage)
+            </span>
+        </div>
+
+        <div class="form-field phone-field @(ViewData.ModelState["Command.Phone"]?.Errors.Count > 0 ? "invalid-field" : "")">
+            <div class="input-group-prepend">
+                <span class="input-group-text">+374</span>
+                <input asp-for="Command.Phone" type="tel" id="phone"  placeholder="" />
+                <label asp-for="Command.Phone">Հեռախոսահամար *</label>
+            </div>
+            <span asp-validation-for="Command.Phone" class="error-message">
+                @Html.Raw(ViewData.ModelState["Command.Phone"]?.Errors.FirstOrDefault()?.ErrorMessage)
+            </span>
+        </div>
+
+        <div class="form-field">
+        </div>
+
+        <div class="form-field @(ViewData.ModelState["Command.Password"]?.Errors.Count > 0 ? "invalid-field" : "")">
+            <input asp-for="Command.Password" type="password" id="password"  placeholder="" oncopy="return false;"
+                   oninput="checkStrength(this.value, @Model.PasswordOptions.MinLength)" />
+            <label asp-for="Command.Password">Գաղտնաբառ *</label>
+            <span class="material-icons icon toggle-password" onclick="togglePasswordVisibility()">visibility_off</span>
+            <span asp-validation-for="Command.Password" class="error-message">
+                @Html.Raw(ViewData.ModelState["Command.Password"]?.Errors.FirstOrDefault()?.ErrorMessage)
+            </span>
+            <div class="strength-row">
+                <div id="bar1"></div>
+                <div id="bar2"></div>
+                <div id="bar3"></div>
+            </div>
+            <div id="strengthMessage" class="strength-message"></div>
+            <p class="password-hint">Օգտագործեք մեծատառեր, փոքրատառեր, թվանշաններ և հատուկ սիմվոլներ, պետք է պարունակի
+                առնվազն @Model.PasswordOptions.MinLength նիշ</p>
+        </div>
+
+        <div class="form-field @(ViewData.ModelState["Command.ConfirmPassword"]?.Errors.Count > 0 ? "invalid-field" : "")">
+            <input asp-for="Command.ConfirmPassword" type="password" id="confirmPassword" placeholder="" />
+            <label asp-for="Command.ConfirmPassword">Հաստատել գաղտնաբառը *</label>
+            <span class="material-icons icon toggle-password2" onclick="togglePasswordVisibility2()">visibility_off</span>
+            <span asp-validation-for="Command.ConfirmPassword" class="error-message">
+                @Html.Raw(ViewData.ModelState["Command.ConfirmPassword"]?.Errors.FirstOrDefault()?.ErrorMessage)
+            </span>
+        </div>
+
+        <div class="material-checkbox @(ViewData.ModelState["Command.Agreement"]?.Errors.Count > 0 ? "invalid-field" : "")">
+            <input asp-for="Command.Agreement" type="checkbox" id="agreement"  />
+            <label asp-for="Command.Agreement" for="agreement">Համաձայն եմ Էջի բացման պայմաններին և կանոններին</label>
+            <span asp-validation-for="Command.Agreement" class="error-message">
+                 @Html.Raw(ViewData.ModelState["Command.Agreement"]?.Errors.FirstOrDefault()?.ErrorMessage)
+             </span>
+        </div>
+        
+        @* <input type="hidden" id="g-recaptcha-response" asp-for="Command.RecaptchaToken"> *@
+
+        @if (ViewData["ErrorMessage"] != null)
+        {
+            <div style="color: red;">@ViewData["ErrorMessage"]</div>
+        }
+
+        <div class="login-btn">
+            <div class="new-account">
+                <span>Արդեն ունե՞ք օգտահաշիվ: <a class="create-account" asp-page="Login">Մուտք գործել</a></span>
+            </div>
+            <button id="login-submit" type="submit" class="btn-sign-in" disabled>Գրանցվել</button>
+        </div>
+    </form>
+</div>
+
+@* <script src="https://www.google.com/recaptcha/api.js?render=@Configuration["Recaptcha:ClientKey"]"></script> *@
+@* <script> *@
+@*     grecaptcha.ready(function () { *@
+@*         grecaptcha.execute('@Configuration["Recaptcha:ClientKey"]', { action: 'submit' }).then(function (token) { *@
+@*             document.getElementById('g-recaptcha-response').value = token; *@
+@*         }); *@
+@*     }); *@
+@* </script> *@
+<script>
+    const myForm = document.getElementById('account');
+    const checkbox = document.getElementById('agreement');
+    const confPasswordInp = document.getElementById('confirmPassword');
+    const submitBtn = document.getElementById('login-submit');
+
+    checkbox.checked = false;
+
+    // Listen to checkbox change event
+    checkbox.addEventListener('change', function () {
+        submitBtn.disabled = !checkbox.checked;
+    });
+
+    myForm.addEventListener("submit", function () {
+        if (!myForm.checkValidity()) {
+            // Prevent form from submitting if invalid
+            e.preventDefault();
+            form.reportValidity(); // Optional: show validation messages
+            return;
+        }
+        
+        submitBtn.disabled = true;
+    });
+
+    document.getElementById('password').addEventListener('copy', e => e.preventDefault());
+    confPasswordInp.addEventListener('paste', e => e.preventDefault());
+    
+    function togglePasswordVisibility() {
+        const passwordInput = document.getElementById('password');
+        const toggleButton = document.querySelector('.toggle-password');
+
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleButton.textContent = 'visibility';
+        } else {
+            passwordInput.type = 'password';
+            toggleButton.textContent = 'visibility_off';
+        }
+    }
+
+    function togglePasswordVisibility2() {
+        const passwordInput = document.getElementById('confirmPassword');
+        const toggleButton = document.querySelector('.toggle-password2');
+
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleButton.textContent = 'visibility';
+        } else {
+            passwordInput.type = 'password';
+            toggleButton.textContent = 'visibility_off';
+        }
+    }
+
+    function checkStrength(password, minLength) {
+        const lowerLetters = /[a-z]+/.test(password);
+        const upperLetters = /[A-Z]+/.test(password);
+        const numbers = /[0-9]+/.test(password);
+        const symbols = /[\W_]/.test(password);
+        const isLongEnough = password.length >= minLength;
+        let score = [lowerLetters, upperLetters, numbers, symbols].filter(Boolean).length;
+        score = isLongEnough ? score + 1 : 1;
+        
+        const messageEl = document.getElementById("strengthMessage");
+
+        if (score === 0 || password.length === 0){
+            document.getElementById("bar1").style.backgroundColor = "#E6E1E2";
+            document.getElementById("bar2").style.backgroundColor = "#E6E1E2";
+            document.getElementById("bar3").style.backgroundColor = "#E6E1E2";
+        }
+        else if (score <= 2 || !isLongEnough) {
+            document.getElementById("bar1").style.backgroundColor = "#FF5252";
+            document.getElementById("bar2").style.backgroundColor = "#E6E1E2";
+            document.getElementById("bar3").style.backgroundColor = "#E6E1E2";
+            messageEl.innerText = "Գաղտնաբառի հուսալիությունը թույլ է";
+        }
+        else if (score <= 4) {
+            document.getElementById("bar1").style.backgroundColor = "#FFA000";
+            document.getElementById("bar2").style.backgroundColor = "#FFA000";
+            document.getElementById("bar3").style.backgroundColor = "#E6E1E2";
+            messageEl.innerText = "Գաղտնաբառի հուսալիությունը նորմալ է";
+        }
+        else{
+            document.getElementById("bar1").style.backgroundColor = "#4CAF50";
+            document.getElementById("bar2").style.backgroundColor = "#4CAF50";
+            document.getElementById("bar3").style.backgroundColor = "#4CAF50";
+            messageEl.innerText = "Գաղտնաբառի հուսալիությունը ուժեղ է";
+        }
+    }
+
+
+</script>

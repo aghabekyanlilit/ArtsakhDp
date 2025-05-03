@@ -1,0 +1,91 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
+using ArtsakhBankLoans.Application._Common.Constants;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using WebIdentityCore.Models;
+
+namespace OpeniddictServer.Areas.Identity.Pages.Account;
+
+public class CreateCustomerCommand 
+{
+    [Required(ErrorMessage = ValidationMessage.Required)]
+    [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
+    public string Firstname { set; get; }
+    
+    [Required(ErrorMessage = ValidationMessage.Required)]
+    [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
+    public string Lastname { set; get; }
+    
+    [Required(ErrorMessage = ValidationMessage.Required)]
+    [RegularExpression(@"^\d{10}$", ErrorMessage = ValidationMessage.InvalidSocialCardFormat)]
+    public string SocialCard { set; get; }
+    
+    [Required(ErrorMessage = ValidationMessage.Required)]
+    [RegularExpression(@"^\d+$", ErrorMessage = ValidationMessage.InvalidPhoneFormat)]
+    public string Phone { set; get; }
+    
+    [Required(ErrorMessage = ValidationMessage.Required)]
+    [EmailAddress(ErrorMessage = ValidationMessage.InvalidEmailFormat)]
+    [RegularExpression(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$", ErrorMessage = ValidationMessage.InvalidEmailFormat)]
+    public string Email { set; get; }
+    
+    [Required(ErrorMessage = ValidationMessage.Required)]
+    public string Password { set; get; }
+    
+    [Required(ErrorMessage = ValidationMessage.Required)]
+    [Compare("Password", ErrorMessage = ValidationMessage.InvalidPasswordConfirm)]
+    public string ConfirmPassword { set; get; }
+    public bool BankCustomer { set; get; }
+    
+    [Required(ErrorMessage = ValidationMessage.Required)]
+    public string RecaptchaToken {set;get;}
+    public bool Agreement { set; get; }
+}
+
+public class Registration : PageModel
+{
+    private readonly IConfiguration _configuration;
+
+    public Registration( IConfiguration configuration)
+    {
+        _configuration = configuration;
+    }
+
+    public void OnGet()
+    {
+    }
+
+    [BindProperty] public CreateCustomerCommand Command { get; set; }
+    [BindProperty] public PasswordOptionsResponse PasswordOptions { get; set; }
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+         // var recaptchaResponse = await _recaptchaService.RecaptchaValid(Command.RecaptchaToken);
+        //
+        // if (!recaptchaResponse.Success)
+        // {
+        //     ModelState.AddModelError($"Command.Recaptcha", "Invalid recaptcha");
+        //     return Page();
+        // }
+
+        await Task.Delay(1000);
+
+        try
+        {
+          //  await _mediator.Send(Command);
+            return Redirect(_configuration["Urls:CustomerUrl"]!);
+        }
+        catch (Exception ex)
+        {
+            ViewData["ErrorMessage"] = ex.Message;
+            return Page();
+        }
+    }
+    
+    private bool IsStrongPassword(string password)
+    {
+        string pattern = $@"^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{{{PasswordOptions.MinLength},}}$";
+        return Regex.IsMatch(password ?? string.Empty, pattern);
+    }
+}

@@ -10,7 +10,7 @@ using Newtonsoft.Json;
 
 namespace ArtsakhApp.Infrastructure.Data;
 
-public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplicationDbContext
+public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
     private IDbContextTransaction? _currentTransaction;

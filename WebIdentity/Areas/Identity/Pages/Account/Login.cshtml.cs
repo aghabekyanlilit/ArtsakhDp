@@ -1,0 +1,136 @@
+﻿using System.ComponentModel.DataAnnotations;
+using ArtsakhApp.Domain.Entities;
+using ArtsakhBankLoans.Application._Common.Constants;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
+{
+    public class LoginModel : PageModel
+    {
+        private readonly SignInManager<User> _signInManager;
+        private readonly UserManager<User> _userManager;
+        private readonly IConfiguration _configuration;
+        private readonly ILogger<LoginModel> _logger;
+
+        public const int TwoFactorCodeSendLimitMinutes = 2;
+
+        public LoginModel(SignInManager<User> signInManager,
+            ILogger<LoginModel> logger, UserManager<User> userManager, IConfiguration configuration)
+        {
+            _signInManager = signInManager;
+            _logger = logger;
+            _userManager = userManager;
+            _configuration = configuration;
+        }
+
+        /// <summary>
+        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+        ///     directly from your code. This API may change or be removed in future releases.
+        /// </summary>
+        [BindProperty]
+        public InputModel Input { get; set; }
+
+        /// <summary>
+        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+        ///     directly from your code. This API may change or be removed in future releases.
+        /// </summary>
+        public IList<AuthenticationScheme> ExternalLogins { get; set; }
+
+        /// <summary>
+        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+        ///     directly from your code. This API may change or be removed in future releases.
+        /// </summary>
+        public string ReturnUrl { get; set; }
+
+        /// <summary>
+        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+        ///     directly from your code. This API may change or be removed in future releases.
+        /// </summary>
+        [TempData]
+        public string ErrorMessage { get; set; }
+
+        /// <summary>
+        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+        ///     directly from your code. This API may change or be removed in future releases.
+        /// </summary>
+        public class InputModel
+        {
+            [Required(ErrorMessage = ValidationMessage.Required)]
+            public string Username { get; set; }
+
+            [Required(ErrorMessage = ValidationMessage.Required)]
+            [DataType(DataType.Password)]
+            public string Password { get; set; }
+
+            [Display(Name = "Remember me?")] public bool RememberMe { get; set; }
+        }
+
+        public async Task OnGetAsync(string? returnUrl = null)
+        {
+            if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                ModelState.AddModelError("Input.Password", ErrorMessage);
+            }
+
+            returnUrl ??= Url.Content("~/");
+
+            // Clear the existing external cookie to ensure a clean login process
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+
+            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+
+            ReturnUrl = returnUrl;
+        }
+
+        public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
+        {
+            returnUrl ??= Url.Content("~/");
+
+            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+
+            if (!ModelState.IsValid)
+            {
+                return Page();
+            }
+
+            var user = await _userManager.FindByNameAsync(Input.Username);
+
+            if (user == null)
+            {
+                ModelState.AddModelError("Input.Password", ValidationMessage.InvalidCredentials);
+                return Page();
+            }
+
+            var result = await _signInManager.PasswordSignInAsync(Input.Username, Input.Password, Input.RememberMe,
+                lockoutOnFailure: true);
+
+            if (result.Succeeded)
+            {
+                _logger.LogInformation("User logged in.");
+                return !string.IsNullOrWhiteSpace(returnUrl)
+                    ? LocalRedirect(returnUrl)
+                    : Redirect($"{_configuration["Urls:CustomerUrl"]!}");
+            }
+
+            if (result.RequiresTwoFactor)
+            {
+                return RedirectToPage($"./LoginWith2fa", new { ReturnUrl = returnUrl });
+            }
+
+            if (result.IsLockedOut)
+            {
+                _logger.LogWarning("User account locked out.");
+                ModelState.AddModelError("Input.Password", ValidationMessage.AccountLockout);
+                return Page();
+            }
+
+            ModelState.AddModelError("Input.Password", ValidationMessage.InvalidCredentials);
+            return Page();
+
+            // If we got this far, something failed, redisplay form
+        }
+    }
+}

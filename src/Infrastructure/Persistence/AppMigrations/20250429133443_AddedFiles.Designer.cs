@@ -419,7 +419,7 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                     b.ToTable("Republics");
                 });
 
-            modelBuilder.Entity("ArtsakhApp.Infrastructure.Identity.ApplicationUser", b =>
+            modelBuilder.Entity("ArtsakhApp.Infrastructure.Identity.User", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text");
@@ -734,7 +734,7 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("ArtsakhApp.Infrastructure.Identity.ApplicationUser", null)
+                    b.HasOne("ArtsakhApp.Infrastructure.Identity.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -743,7 +743,7 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("ArtsakhApp.Infrastructure.Identity.ApplicationUser", null)
+                    b.HasOne("ArtsakhApp.Infrastructure.Identity.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -758,7 +758,7 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ArtsakhApp.Infrastructure.Identity.ApplicationUser", null)
+                    b.HasOne("ArtsakhApp.Infrastructure.Identity.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -767,7 +767,7 @@ namespace ArtsakhApp.Infrastructure.Persistence.AppMigrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("ArtsakhApp.Infrastructure.Identity.ApplicationUser", null)
+                    b.HasOne("ArtsakhApp.Infrastructure.Identity.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)

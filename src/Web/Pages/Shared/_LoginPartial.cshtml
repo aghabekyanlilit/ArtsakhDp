@@ -1,7 +1,9 @@
-﻿@using ArtsakhApp.Infrastructure.Identity
+﻿@using ArtsakhApp.Domain.Entities
+@using ArtsakhApp.Infrastructure.Identity
 @using Microsoft.AspNetCore.Identity
-@inject SignInManager<ApplicationUser> SignInManager
-@inject UserManager<ApplicationUser> UserManager
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@inject SignInManager<User> SignInManager
+@inject UserManager<User> UserManager
 
 @{
     string? returnUrl = null;
