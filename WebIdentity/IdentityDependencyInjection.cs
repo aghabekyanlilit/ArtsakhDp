@@ -30,7 +30,15 @@ public static class IdentityDependencyInjection
 
         builder.Services.AddRazorPages();
 
-        builder.Services.AddCors();
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("AllowAll", policy =>
+            {
+                policy.AllowAnyOrigin()
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+            });
+        });
 
         builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
@@ -43,10 +51,10 @@ public static class IdentityDependencyInjection
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
         builder.Services.AddExceptionHandler<CustomExceptionHandler>();
         
-        builder.Services
-            .AddDefaultIdentity<User>()
-            .AddRoles<IdentityRole>()
-            .AddEntityFrameworkStores<ApplicationDbContext>();
+        // builder.Services
+        //     .AddDefaultIdentity<User>()
+        //     .AddRoles<IdentityRole>()
+        //     .AddEntityFrameworkStores<ApplicationDbContext>();
         
         builder.Services.AddIdentity<User, IdentityRole>(options =>
             {
@@ -65,6 +73,7 @@ public static class IdentityDependencyInjection
         });
 
         builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
+        builder.Services.AddScoped<ApplicationDbContextInitialiser>();
 
         builder.Services.AddOpenIddict()
             .AddCore(options =>
@@ -164,12 +173,8 @@ public static class IdentityDependencyInjection
 
     public static IApplicationBuilder UseWebIdentityCore(this IApplicationBuilder app, IWebHostEnvironment env)
     {
-        app.UseCors(c => c
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials()
-            .SetIsOriginAllowed(_ => true)
-        );
+        
+        app.UseCors("AllowAll");
 
         if (env.IsDevelopment())
         {

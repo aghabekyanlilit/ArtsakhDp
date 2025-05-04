@@ -14,16 +14,20 @@ builder.AddApplicationServices();
 builder.AddInfrastructureServices();
 builder.AddWebServices();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+
 var app = builder.Build();
 
-await app.InitialiseDatabaseAsync();
-
-app.UseCors(c => c
-    .AllowAnyHeader()
-    .AllowAnyMethod()
-    .AllowCredentials()
-    .SetIsOriginAllowed(_ => true)
-);
+app.UseCors("AllowAll");
 
 app.UseHealthChecks("/health");
 app.UseHttpsRedirection();

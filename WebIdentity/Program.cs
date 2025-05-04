@@ -1,18 +1,5 @@
-using System.Reflection;
-using ArtsakhApp.Application.Common.Interfaces;
-using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.WebIdentity;
-using ArtsakhApp.WebIdentity.Services;
-using FluentValidation;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.FileProviders;
-using Microsoft.IdentityModel.Tokens;
-using NSwag;
-using NSwag.Generation.Processors.Security;
-using OpenIddict.Abstractions;
-using Quartz;
-using WebIdentityCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +20,7 @@ builder.AddWebIdentityCore();
 var app = builder.Build();
 
 app.UseWebIdentityCore(builder.Environment);
+//await app.InitialiseDatabaseAsync();
 
 app.UseStaticFiles();
 app.UseRouting();
