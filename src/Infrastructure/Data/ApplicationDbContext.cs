@@ -52,6 +52,15 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
                 .HasForeignKey(pr => pr.ToPersonId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+
+        builder.Entity<Building>(building =>
+        {
+            building.Property(x => x.RegistrationBrief)
+                .HasColumnName("RegistrationBrief")
+                .HasConversion(
+                    entity => JsonConvert.SerializeObject(entity),
+                    value => JsonConvert.DeserializeObject<AddressBrief>(value));
+        });
     }
 
     public DbSet<Person> People => Set<Person>();
@@ -62,6 +71,9 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<PersonRelationship> PersonRelationships => Set<PersonRelationship>();
     public DbSet<FileBase> FileBases => Set<FileBase>();
     public DbSet<PersonFileBase> PersonFileBases => Set<PersonFileBase>();
+    public DbSet<Building> Buildings => Set<Building>();
+    public DbSet<BuildingFileBase> BuildingFileBases => Set<BuildingFileBase>();
+    public DbSet<AssetCoOwnership> AssetCoOwnerships => Set<AssetCoOwnership>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

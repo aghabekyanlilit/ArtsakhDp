@@ -34,7 +34,8 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
-app.RegisterEndpoints();
+app.MapControllers();
+app.MapDefaultControllerRoute();
 
 if (environment.IsDevelopment())
 {

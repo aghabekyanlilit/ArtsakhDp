@@ -3,5 +3,6 @@ public enum FileType
 {
     None,
     Passport,
-    BirthCertificate
+    BirthCertificate,
+    BuildingCertificate
 }

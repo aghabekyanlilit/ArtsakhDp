@@ -10,6 +10,7 @@ using WebIdentityCore.Models;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
 
+[ApiExplorerSettings(IgnoreApi = true)]
 [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class UserController(UserManager<User> userManager, ICurrentUser currentUser) : ApiControllerBase
 {

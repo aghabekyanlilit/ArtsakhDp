@@ -8,5 +8,4 @@ public class CreateFileBaseRequest
     public string ContentType { set; get; }
     public string Extenstion { set; get; }
     public long FileSize { set; get; }
-    public FileType FileType { set; get; }
 }

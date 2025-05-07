@@ -13,4 +13,6 @@ public class CurrentUser : ICurrentUser
     }
 
     public string? Id => _httpContextAccessor.HttpContext?.User?.Claims?.FirstOrDefault(c => c.Type == OpenIddictConstants.Claims.Subject)?.Value;
+
+    //ToDo : get user's personId
 }
