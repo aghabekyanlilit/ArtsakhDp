@@ -13,6 +13,7 @@ using ArtsakhApp.Application.PersonFileBases;
 using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.Provinces;
 using ArtsakhApp.Application.Republics;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -20,7 +21,7 @@ namespace ArtsakhApp.Application;
 
 public static class DependencyInjection
 {
-    public static void AddApplicationServices(this IHostApplicationBuilder builder)
+    public static void AddApplicationServices(this IHostApplicationBuilder builder, IConfiguration configuration)
     {
         builder.Services.AddTransient<IFileStorageService, AzureBlobStorageService>();
 

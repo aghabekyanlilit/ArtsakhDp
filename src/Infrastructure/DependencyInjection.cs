@@ -12,7 +12,7 @@ namespace ArtsakhApp.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static void AddInfrastructureServices(this IHostApplicationBuilder builder)
+    public static void AddInfrastructureServices(this IHostApplicationBuilder builder, IConfiguration configuration)
     {
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
                                throw new NullReferenceException("Database connection string is null");

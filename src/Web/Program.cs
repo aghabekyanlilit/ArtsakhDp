@@ -18,8 +18,8 @@ IConfiguration configuration = new ConfigurationBuilder()
 #endregion
 
 // Add services to the container.
-builder.AddApplicationServices();
-builder.AddInfrastructureServices();
+builder.AddApplicationServices(configuration);
+builder.AddInfrastructureServices(configuration);
 builder.AddWebServices(configuration);
 
 builder.Services.AddCors(options =>

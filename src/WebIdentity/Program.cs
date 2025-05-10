@@ -3,7 +3,13 @@ using ArtsakhApp.WebIdentity;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.AddWebIdentity();
+IConfiguration configuration = new ConfigurationBuilder()
+    .SetBasePath(builder.Environment.ContentRootPath)
+    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", true, true)
+    .AddEnvironmentVariables()
+    .Build();
+
+builder.AddWebIdentity(configuration);
 
 var app = builder.Build();
 

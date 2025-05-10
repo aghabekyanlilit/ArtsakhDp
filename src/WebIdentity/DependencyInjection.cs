@@ -12,19 +12,13 @@ using NSwag;
 using NSwag.Generation.Processors.Security;
 using OpenIddict.Abstractions;
 using Quartz;
-using WebIdentityCore;
 
 namespace ArtsakhApp.WebIdentity;
 
 public static class DependencyInjection
 {
-    public static WebApplicationBuilder AddWebIdentity(this WebApplicationBuilder builder)
+    public static WebApplicationBuilder AddWebIdentity(this WebApplicationBuilder builder, IConfiguration configuration)
     {
-        IConfiguration configuration = new ConfigurationBuilder()
-            .SetBasePath(builder.Environment.ContentRootPath)
-            .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", true, true)
-            .AddEnvironmentVariables()
-            .Build();
 
         Console.WriteLine($"Environment: {builder.Environment.EnvironmentName}");
 
@@ -41,12 +35,11 @@ public static class DependencyInjection
             });
         });
 
-        builder.AddApplicationServices();
-
+        builder.AddApplicationServices(configuration);
+        builder.AddInfrastructureServices(configuration);
+        
         builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-
-        builder.AddInfrastructureServices();
-
+        
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
         builder.Services.AddExceptionHandler<CustomExceptionHandler>();
 
