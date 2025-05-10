@@ -8,7 +8,8 @@ import { inject } from '@angular/core';
 })
 export class NavMenuComponent {
   isExpanded = false;
-  oidcSecurityService = inject(OidcSecurityService)
+  oidcSecurityService = inject(OidcSecurityService);
+  user$ = this.oidcSecurityService.userData$;
 
   collapse() {
     this.isExpanded = false;
@@ -16,6 +17,9 @@ export class NavMenuComponent {
 
   login() {
     this.oidcSecurityService.authorize();
+  }
+  logout() {
+    this.oidcSecurityService.logoff().subscribe();
   }
   toggle() {
     this.isExpanded = !this.isExpanded;

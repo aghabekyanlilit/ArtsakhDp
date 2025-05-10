@@ -38,14 +38,19 @@ public class IdentityWorker : IHostedService
                 {
                     new Uri("https://localhost:5003"),
                     new Uri("http://localhost:5002"),
+                    new Uri("http://localhost:5000"),
+                    new Uri("https://localhost:5001"),
                     new Uri("https://localhost:44448"),
                     new Uri("https://localhost:44447"),
-                    
+                    new Uri("https://localhost:6001"),
                 },
                 PostLogoutRedirectUris =
                 {
                     new Uri("https://localhost:5003"),
                     new Uri("http://localhost:5002"),
+                    new Uri("http://localhost:5000"),
+                    new Uri("https://localhost:5001"),
+                    new Uri("https://localhost:6001"),
                     new Uri("https://localhost:44448"),
                     new Uri("https://localhost:44447"),
                 },
@@ -53,6 +58,7 @@ public class IdentityWorker : IHostedService
                 {
                     Permissions.Endpoints.Authorization,
                     Permissions.Endpoints.Token,
+                    Permissions.Endpoints.EndSession,
                     //
                     Permissions.GrantTypes.AuthorizationCode,
                     Permissions.GrantTypes.RefreshToken,

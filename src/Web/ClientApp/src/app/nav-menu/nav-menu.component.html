@@ -34,8 +34,14 @@
             <a class="nav-link text-dark" href="/api" target="_blank">API</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link text-dark" (click)="login()">Login</a>
+            <ng-container *ngIf="user$ | async as user; else loginTemplate">
+              <a class="nav-link text-dark" (click)="logout()">{{ user.userData?.name }} - Logout</a>
+            </ng-container>
+            <ng-template #loginTemplate>
+              <a class="nav-link text-dark" (click)="login()">Login</a>
+            </ng-template>
           </li>
+
         </ul>
       </div>
     </div>

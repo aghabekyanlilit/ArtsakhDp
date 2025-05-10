@@ -46,11 +46,13 @@ export function appInitialize(appInitializeService: AppInitializeService) {
         scope: 'openid client offline_access',
         responseType: 'code',
         silentRenew: true,
+        renewTimeBeforeTokenExpiresInSeconds: 10,
         ignoreNonceAfterRefresh: true,
         useRefreshToken: true,
         autoUserInfo: false,
         historyCleanupOff: false,
         logLevel: LogLevel.Debug,
+        renewUserInfoAfterTokenRenew: true
       },
     }),
     BrowserAnimationsModule,

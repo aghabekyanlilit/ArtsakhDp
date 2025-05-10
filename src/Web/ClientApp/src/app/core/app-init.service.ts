@@ -2,6 +2,7 @@ import {Injectable} from '@angular/core';
 import {Router} from "@angular/router";
 import {OidcSecurityService} from "angular-auth-oidc-client";
 import {tap} from "rxjs/operators";
+import {log} from "@angular-devkit/build-angular/src/builders/ssr-dev-server";
 
 @Injectable()
 export class AppInitializeService {
@@ -24,6 +25,8 @@ export class AppInitializeService {
             if (!token) {
               this.authorize();
             }
+
+            this.oidc.userData$.subscribe(user => console.log(user));
 
             console.log("TOKEN", token);
             const returnPath = localStorage.getItem("return_path");

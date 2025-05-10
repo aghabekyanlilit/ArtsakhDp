@@ -83,9 +83,10 @@ public static class DependencyInjection
                 options.SetAuthorizationEndpointUris("connect/authorize")
                     .SetTokenEndpointUris("connect/token")
                     .SetUserInfoEndpointUris("connect/userinfo")
-                    .SetIntrospectionEndpointUris("connect/introspect");
+                    .SetIntrospectionEndpointUris("connect/introspect")
+                    .SetEndSessionEndpointUris("connect/logout");
 
-                options.RegisterScopes(OpenIddictConstants.Permissions.Scopes.Email,
+                options.RegisterScopes(OpenIddictConstants.Permissions.Scopes.Email, OpenIddictConstants.Permissions.Endpoints.EndSession,
                     OpenIddictConstants.Permissions.Scopes.Profile, OpenIddictConstants.Permissions.Scopes.Roles);
 
                 options
@@ -108,6 +109,7 @@ public static class DependencyInjection
                     options.UseAspNetCore()
                         .EnableAuthorizationEndpointPassthrough()
                         .EnableTokenEndpointPassthrough()
+                        .EnableEndSessionEndpointPassthrough()
                         .EnableUserInfoEndpointPassthrough();
                 }
                 else
@@ -121,6 +123,7 @@ public static class DependencyInjection
                         .EnableAuthorizationEndpointPassthrough()
                         .EnableTokenEndpointPassthrough()
                         .EnableUserInfoEndpointPassthrough()
+                        .EnableEndSessionEndpointPassthrough()
                         .DisableTransportSecurityRequirement();
                 }
             })
