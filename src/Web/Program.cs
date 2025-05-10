@@ -9,12 +9,18 @@ var builder = WebApplication.CreateBuilder(args);
 
 var environment = builder.Environment;
 
+IConfiguration configuration = new ConfigurationBuilder()
+    .SetBasePath(environment.ContentRootPath)
+    .AddJsonFile($"appsettings.{environment.EnvironmentName}.json", true, true)
+    .AddEnvironmentVariables()
+    .Build();
+
 #endregion
 
 // Add services to the container.
 builder.AddApplicationServices();
 builder.AddInfrastructureServices();
-builder.AddWebServices();
+builder.AddWebServices(configuration);
 
 builder.Services.AddCors(options =>
 {
@@ -31,32 +37,51 @@ var app = builder.Build();
 
 app.UseCors("AllowAll");
 
-app.UseHealthChecks("/health");
-app.UseHttpsRedirection();
-app.UseStaticFiles();
-app.UseRouting();
-
-app.MapControllers();
-app.MapDefaultControllerRoute();
-
-if (environment.IsDevelopment())
+if (!app.Environment.IsDevelopment())
 {
-    app.UseDeveloperExceptionPage();
-    app.UseSwaggerUi(settings =>
+    app.UseHsts();
+    app.Use(async (context, next) =>
     {
-        settings.Path = "/api";
-        settings.DocumentPath = "/api/specification.json";
+        context.Response.Headers.Append("X-Frame-Options", "DENY");
+        context.Response.Headers.Append("Content-Security-Policy", "frame-ancestors 'none'");
+        await next(context);
     });
+    
 }
 
-app.MapRazorPages();
+app.UseHealthChecks("/health");
+app.UseStaticFiles();
+
+app.UseCors(c => c
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .AllowCredentials()
+    .SetIsOriginAllowed(_ => true)
+);
+
+app.UseSwaggerUi(settings =>
+{
+    settings.Path = "/api";
+    settings.DocumentPath = "/api/specification.json";
+});
+
+
+app.UseExceptionHandler(options => {});
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller}/{action=Index}/{id?}");
+
 
 app.MapFallbackToFile("index.html");
-
-app.UseExceptionHandler(options => { });
-
 
 
 app.Run();
 
-public partial class Program { }
+public partial class Program
+{
+}

@@ -6,9 +6,11 @@ using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.Buildings.Responses;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Domain.Common;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize]
 public class BuildingsController : ApiControllerBase
 {
     private readonly IBuildingService _buildingService;
@@ -19,6 +21,8 @@ public class BuildingsController : ApiControllerBase
         _buildingService = buildingService;
         _fileMetadataService = fileMetadataService;
     }
+    
+    
 
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
