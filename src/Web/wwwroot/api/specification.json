@@ -1416,7 +1416,7 @@
           "fileBases": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/FileBaseResponse"
+              "$ref": "#/components/schemas/FileMetadataResponse"
             }
           }
         }
@@ -1453,7 +1453,7 @@
           }
         }
       },
-      "FileBaseResponse": {
+      "FileMetadataResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {

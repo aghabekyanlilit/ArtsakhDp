@@ -2,13 +2,13 @@
 using ArtsakhApp.Application.Communities;
 using ArtsakhApp.Application.Communities.Models;
 using ArtsakhApp.Application.Communities.Responses;
+using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Web.Controllers.Base;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class CommunitiesController : ApiBaseController
+public class CommunitiesController : ApiControllerBase
 {
     private readonly ICommunityService _communityService;
 

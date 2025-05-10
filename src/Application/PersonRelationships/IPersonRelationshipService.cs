@@ -6,5 +6,5 @@ namespace ArtsakhApp.Application.PersonRelationships;
 public interface IPersonRelationshipService
 {
     Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken);
-    Task<Result> AddFamilyMemberAsync(AddFamilyMemberRequest request, List<CreateFileBaseRequest> createFileBaseRequests, CancellationToken cancellationToken);
+    Task<Result> AddFamilyMemberAsync(AddFamilyMemberRequest request, List<CreateFileMetadataRequest> createFileBaseRequests, CancellationToken cancellationToken);
 }

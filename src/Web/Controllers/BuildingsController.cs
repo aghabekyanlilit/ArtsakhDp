@@ -2,23 +2,22 @@
 using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.FileBases;
 using Microsoft.AspNetCore.Mvc;
-using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.Buildings.Responses;
 using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Web.Controllers.Base;
+using ArtsakhApp.Domain.Common;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class BuildingsController : ApiBaseController
+public class BuildingsController : ApiControllerBase
 {
     private readonly IBuildingService _buildingService;
-    private readonly IFileBaseService _fileBaseService;
+    private readonly IFileMetadataService _fileMetadataService;
 
-    public BuildingsController(IBuildingService buildingService, IFileBaseService fileBaseService)
+    public BuildingsController(IBuildingService buildingService, IFileMetadataService fileMetadataService)
     {
         _buildingService = buildingService;
-        _fileBaseService = fileBaseService;
+        _fileMetadataService = fileMetadataService;
     }
 
     [HttpPost]
@@ -27,7 +26,7 @@ public class BuildingsController : ApiBaseController
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var fileBaseRequests = _fileBaseService.PrepareFileBaseRequests(files);
+        var fileBaseRequests = _fileMetadataService.PrepareFileBaseRequests(files);
 
         var parsedRequest = new ParsedCreateBuildingRequest
         {
@@ -71,7 +70,7 @@ public class BuildingsController : ApiBaseController
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var fileBaseRequests = _fileBaseService.PrepareFileBaseRequests(files);
+        var fileBaseRequests = _fileMetadataService.PrepareFileBaseRequests(files);
 
         var parsedRequest = new ParsedUpdateBuildingRequest
         {

@@ -11,5 +11,5 @@ public class ParsedCreateBuildingRequest
     public string CertificateNumber { get; set; }
     public string CertificateDetails { get; set; }
     public List<Guid> CoOwnerIds { get; set; }
-    public List<CreateFileBaseRequest> FileBaseRequests { get; set; }
+    public List<CreateFileMetadataRequest> FileBaseRequests { get; set; }
 }

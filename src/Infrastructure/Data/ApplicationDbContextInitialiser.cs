@@ -1,6 +1,5 @@
 ﻿using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Infrastructure.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

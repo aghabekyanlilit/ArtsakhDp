@@ -11,9 +11,9 @@ namespace ArtsakhApp.Application.PersonRelationships;
 public class PersonRelationshipService(
     IApplicationDbContext context,
     IPersonService personService,
-    ICurrentUser currentUserProvider) : IPersonRelationshipService
+    ICurrentUserService currentUserServiceProvider) : IPersonRelationshipService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserProvider.Id ?? throw new NotFoundException("CurrentUser is null."));
+    private Guid CurrentUserId => Guid.Parse(currentUserServiceProvider.Id ?? throw new NotFoundException("CurrentUser is null."));
 
     public async Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {
@@ -32,7 +32,7 @@ public class PersonRelationshipService(
         return Result.Success();
     }
 
-    public async Task<Result> AddFamilyMemberAsync(AddFamilyMemberRequest request, List<CreateFileBaseRequest> createFileBaseRequests, CancellationToken cancellationToken)
+    public async Task<Result> AddFamilyMemberAsync(AddFamilyMemberRequest request, List<CreateFileMetadataRequest> createFileBaseRequests, CancellationToken cancellationToken)
     {
         if (request.Person == null)
         {

@@ -1,21 +1,21 @@
 ﻿using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.PersonRelationships.Models;
 using ArtsakhApp.Application.PersonRelationships;
-using ArtsakhApp.Web.Controllers.Base;
 using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.FileBases;
+using ArtsakhApp.Domain.Common;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class PersonRelationshipsController : ApiBaseController
+public class PersonRelationshipsController : ApiControllerBase
 {
     private readonly IPersonRelationshipService _personRelationshipService;
-    private readonly IFileBaseService _fileBaseService;
+    private readonly IFileMetadataService _fileMetadataService;
 
-    public PersonRelationshipsController(IPersonRelationshipService personRelationshipService, IFileBaseService fileBaseService)
+    public PersonRelationshipsController(IPersonRelationshipService personRelationshipService, IFileMetadataService fileMetadataService)
     {
         _personRelationshipService = personRelationshipService;
-        _fileBaseService = fileBaseService;
+        _fileMetadataService = fileMetadataService;
     }
 
     [HttpPost("family-member/attach")]
@@ -32,7 +32,7 @@ public class PersonRelationshipsController : ApiBaseController
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var fileBaseRequests = _fileBaseService.PrepareFileBaseRequests(files);
+        var fileBaseRequests = _fileMetadataService.PrepareFileBaseRequests(files);
 
         var result = await _personRelationshipService.AddFamilyMemberAsync(request, fileBaseRequests, cancellationToken);
         return Ok(result);

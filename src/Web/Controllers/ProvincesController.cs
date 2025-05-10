@@ -2,12 +2,12 @@
 using ArtsakhApp.Application.Provinces;
 using ArtsakhApp.Application.Provinces.Models;
 using ArtsakhApp.Application.Provinces.Responses;
-using ArtsakhApp.Web.Controllers.Base;
+using ArtsakhApp.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class ProvincesController : ApiBaseController
+public class ProvincesController : ApiControllerBase
 {
     private readonly IProvinceService _provinceService;
 

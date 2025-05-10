@@ -2,12 +2,12 @@
 using ArtsakhApp.Application.Republics.Models;
 using ArtsakhApp.Application.Republics.Responses;
 using ArtsakhApp.Application.Republics;
+using ArtsakhApp.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
-using ArtsakhApp.Web.Controllers.Base;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class RepublicsController : ApiBaseController
+public class RepublicsController : ApiControllerBase
 {
     private readonly IRepublicService _republicService;
 

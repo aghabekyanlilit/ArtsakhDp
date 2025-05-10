@@ -14,6 +14,6 @@ public class ParsedUpdateBuildingRequest
 
     public List<Guid> CoOwnerIds { get; set; }
     public List<Guid> DeletedFileBaseIds { get; set; }
-    public List<CreateFileBaseRequest> FileBaseRequests { get; set; }
+    public List<CreateFileMetadataRequest> FileBaseRequests { get; set; }
 }
 

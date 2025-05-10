@@ -11,5 +11,5 @@ public class BuildingResponse
     public AddressBrief? RegistrationBrief { get; set; }
     public string CertificateNumber { get; set; }
     public string CertificateDetails { get; set; }
-    public List<FileBaseResponse> FileBases { get; set; }
+    public List<FileMetadataResponse> FileBases { get; set; }
 }

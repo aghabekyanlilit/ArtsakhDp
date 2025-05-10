@@ -2,21 +2,20 @@
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models;
 using ArtsakhApp.Application.People.Responses;
-using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Web.Controllers.Base;
+using ArtsakhApp.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class PeopleController : ApiBaseController
+public class PeopleController : ApiControllerBase
 {
     private readonly IPersonService _personService;
-    private readonly IFileBaseService _fileBaseService;
+    private readonly IFileMetadataService _fileMetadataService;
 
-    public PeopleController(IPersonService personService, IFileBaseService fileBaseService)
+    public PeopleController(IPersonService personService, IFileMetadataService fileMetadataService)
     {
         _personService = personService;
-        _fileBaseService = fileBaseService;
+        _fileMetadataService = fileMetadataService;
     }
 
     [HttpPost("start-profile")]
@@ -34,7 +33,7 @@ public class PeopleController : ApiBaseController
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var fileBaseRequests = _fileBaseService.PrepareFileBaseRequests(files);
+        var fileBaseRequests = _fileMetadataService.PrepareFileBaseRequests(files);
 
         await _personService.CompletePersonProfileAsync(request, fileBaseRequests, cancellationToken);
         return Ok();

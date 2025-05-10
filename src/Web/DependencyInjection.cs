@@ -1,7 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Infrastructure.Data;
-using ArtsakhApp.WebIdentity.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web;
@@ -11,8 +9,6 @@ public static class DependencyInjection
     public static void AddWebServices(this IHostApplicationBuilder builder)
     {
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-
-        builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddHealthChecks()

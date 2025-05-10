@@ -6,8 +6,8 @@ namespace ArtsakhApp.Application.People;
 public interface IPersonService
 {
     Task<Guid> StartPersonProfileAsync(PersonBasicRequest request, CancellationToken cancellationToken); // phase 1
-    Task CompletePersonProfileAsync(PersonExtendedRequest request, List<CreateFileBaseRequest> createFileBaseRequests, CancellationToken cancellationToken); // phase 2
-    Task<Guid> CreatePersonAsync(FullPersonRequest request, List<CreateFileBaseRequest> createFileBaseRequests, CancellationToken cancellationToken); // full family member creation
+    Task CompletePersonProfileAsync(PersonExtendedRequest request, List<CreateFileMetadataRequest> createFileBaseRequests, CancellationToken cancellationToken); // phase 2
+    Task<Guid> CreatePersonAsync(FullPersonRequest request, List<CreateFileMetadataRequest> createFileBaseRequests, CancellationToken cancellationToken); // full family member creation
     Task<PersonResponse?> GetBySocialCardAsync(string socialCard, CancellationToken cancellationToken);
     Task<PersonResponse?> GetByIdentifierNumberAsync(string identifierNumber, CancellationToken cancellationToken);
     Task EnsureLanguageFieldsExistAsync(Guid personId, PersonNameRequest request, CancellationToken cancellationToken);

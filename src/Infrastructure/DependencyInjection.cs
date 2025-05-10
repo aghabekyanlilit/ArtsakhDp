@@ -2,14 +2,13 @@
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Infrastructure.Data.Interceptors;
-using ArtsakhApp.Infrastructure.Identity;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace Microsoft.Extensions.DependencyInjection;
+namespace ArtsakhApp.Infrastructure;
 
 public static class DependencyInjection
 {
@@ -23,16 +22,14 @@ public static class DependencyInjection
         builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
             options.AddInterceptors(sp.GetServices<ISaveChangesInterceptor>());
+            options.UseOpenIddict();
             options.UseNpgsql(connectionString);
         });
         
         builder.Services.AddScoped<IApplicationDbContext>(provider =>
             provider.GetRequiredService<ApplicationDbContext>());
 
-       //
-
         builder.Services.AddSingleton(TimeProvider.System);
-       // builder.Services.AddTransient<IIdentityService, IdentityService>();
 
         builder.Services.AddAuthorization(options =>
             options.AddPolicy(Policies.CanPurge, policy => policy.RequireRole(Roles.Admin)));

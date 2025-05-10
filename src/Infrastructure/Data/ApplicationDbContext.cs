@@ -2,7 +2,6 @@
 using System.Reflection;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;

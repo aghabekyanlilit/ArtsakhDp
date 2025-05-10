@@ -2118,7 +2118,7 @@ export class BuildingResponse implements IBuildingResponse {
     registrationBrief?: AddressBrief | undefined;
     certificateNumber?: string;
     certificateDetails?: string;
-    fileBases?: FileBaseResponse[];
+    fileBases?: FileMetadataResponse[];
 
     constructor(data?: IBuildingResponse) {
         if (data) {
@@ -2140,7 +2140,7 @@ export class BuildingResponse implements IBuildingResponse {
             if (Array.isArray(_data["fileBases"])) {
                 this.fileBases = [] as any;
                 for (let item of _data["fileBases"])
-                    this.fileBases!.push(FileBaseResponse.fromJS(item));
+                    this.fileBases!.push(FileMetadataResponse.fromJS(item));
             }
         }
     }
@@ -2176,7 +2176,7 @@ export interface IBuildingResponse {
     registrationBrief?: AddressBrief | undefined;
     certificateNumber?: string;
     certificateDetails?: string;
-    fileBases?: FileBaseResponse[];
+    fileBases?: FileMetadataResponse[];
 }
 
 export enum BuildingType {
@@ -2233,14 +2233,14 @@ export interface IAddressBrief {
     streetAndNumber?: string;
 }
 
-export class FileBaseResponse implements IFileBaseResponse {
+export class FileMetadataResponse implements IFileMetadataResponse {
     filename?: string;
     path?: string;
     extenstion?: string;
     fileSize?: number;
     copyPath?: string;
 
-    constructor(data?: IFileBaseResponse) {
+    constructor(data?: IFileMetadataResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -2259,9 +2259,9 @@ export class FileBaseResponse implements IFileBaseResponse {
         }
     }
 
-    static fromJS(data: any): FileBaseResponse {
+    static fromJS(data: any): FileMetadataResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new FileBaseResponse();
+        let result = new FileMetadataResponse();
         result.init(data);
         return result;
     }
@@ -2277,7 +2277,7 @@ export class FileBaseResponse implements IFileBaseResponse {
     }
 }
 
-export interface IFileBaseResponse {
+export interface IFileMetadataResponse {
     filename?: string;
     path?: string;
     extenstion?: string;

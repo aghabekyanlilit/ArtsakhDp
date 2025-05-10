@@ -1,7 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.Common.Exceptions;
-using ArtsakhApp.Application.Common.Helpers;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.FileBases;
 using ArtsakhApp.Application.FileBases.Models;
@@ -17,7 +17,7 @@ public class PersonService(
     IApplicationDbContext context, 
     IAddressService addressService,
     IPersonFileBaseService personFileBaseService,
-    IFileBaseService fileBaseService) : IPersonService
+    IFileMetadataService fileMetadataService) : IPersonService
 {
     public async Task<Guid> StartPersonProfileAsync(PersonBasicRequest request, CancellationToken cancellationToken)
     {
@@ -39,7 +39,7 @@ public class PersonService(
 
         return person.Id;
     }
-    public async Task CompletePersonProfileAsync(PersonExtendedRequest request, List<CreateFileBaseRequest> createFileBaseRequests, CancellationToken cancellationToken)
+    public async Task CompletePersonProfileAsync(PersonExtendedRequest request, List<CreateFileMetadataRequest> createFileBaseRequests, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
         bool hasFiles = createFileBaseRequests?.Count > 0;
@@ -50,7 +50,7 @@ public class PersonService(
         {
             if (hasFiles)
             {
-                uploadedFileIds = await fileBaseService.CreateFileBasesAsync(createFileBaseRequests!, fileType, cancellationToken);
+                uploadedFileIds = await fileMetadataService.CreateFileBasesAsync(createFileBaseRequests!, fileType, cancellationToken);
             }
 
             await context.BeginTransactionAsync();
@@ -113,14 +113,14 @@ public class PersonService(
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileBaseService.DeleteFileBaseAsync(fileId, cancellationToken));
+                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileBaseAsync(fileId, cancellationToken));
                 await Task.WhenAll(deletionTasks);
             }
 
             throw new RestApiResponseException($"Error while creating building: {ex.Message}");
         }
     }
-    public async Task<Guid> CreatePersonAsync(FullPersonRequest request, List<CreateFileBaseRequest> createFileBaseRequests, CancellationToken cancellationToken)
+    public async Task<Guid> CreatePersonAsync(FullPersonRequest request, List<CreateFileMetadataRequest> createFileBaseRequests, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
         bool hasFiles = createFileBaseRequests?.Count > 0;
@@ -131,7 +131,7 @@ public class PersonService(
         {
             if (hasFiles)
             {
-                uploadedFileIds = await fileBaseService.CreateFileBasesAsync(createFileBaseRequests!, fileType, cancellationToken);
+                uploadedFileIds = await fileMetadataService.CreateFileBasesAsync(createFileBaseRequests!, fileType, cancellationToken);
             }
 
             await context.BeginTransactionAsync();
@@ -208,7 +208,7 @@ public class PersonService(
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileBaseService.DeleteFileBaseAsync(fileId, cancellationToken));
+                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileBaseAsync(fileId, cancellationToken));
                 await Task.WhenAll(deletionTasks);
             }
 

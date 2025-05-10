@@ -1,0 +1,240 @@
+﻿@page
+@model ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account.LoginModel
+
+@{
+    ViewData["Title"] = "Մուտք";
+}
+
+<style>
+    .auth-container {
+        border-radius: 5px;
+        background-color: white;
+        border-top: 10px #236A4C solid;
+        padding: 20px 40px;
+        gap: 10px;
+        width: 420px;
+        box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.2);
+        font-weight: 500;
+    }
+    
+    .login-title{
+        color: #236A4C;
+        font-weight: 500;
+        font-size: 22px;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: flex-start;
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 5px 0 20px 0;
+    }
+
+    .form-container {
+        width: 100%;
+    }
+
+    /* Input fields with outline style */
+    .form-field {
+        position: relative;
+        margin-bottom: 20px;
+        flex: 1 1 100%;
+    }
+    
+    .error-message {
+        margin-bottom: 8px;
+    }
+
+    .form-field input {
+        width: 100%;
+        padding: 14px 16px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        outline: none;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-field input:focus {
+        border-color: #236A4C;
+    }
+
+    .form-field label {
+        position: absolute;
+        top: 14px;
+        left: 16px;
+        font-size: 16px;
+        color: #666;
+        transition: 0.2s ease all;
+        pointer-events: none;
+    }
+
+    /* Move label on focus */
+    .form-field input:focus + label,
+    .form-field input:not(:placeholder-shown) + label {
+        top: -8px;
+        left: 12px;
+        font-size: 12px;
+        color: #236A4C;
+        background-color: #fff;
+        padding: 0 4px;
+    }
+
+    /* Eye icon for password field */
+    .form-field .icon {
+        position: absolute;
+        top: 16px;
+        right: 12px;
+        cursor: pointer;
+        color: #666;
+    }
+
+    /* Forgot password link */
+    .forgot-password {
+        display: block;
+        text-align: center;
+        color: #236A4C;
+        text-decoration: none;
+    }
+
+    /* Sign in button */
+    .btn-sign-in {
+        padding: 12px;
+        font-size: 16px;
+        color: #fff;
+        background-color: #236A4C;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-sign-in:hover {
+        background-color: #1c523b;
+    }
+    
+    .login-btn{
+        display: flex; 
+        justify-content: flex-end;
+        gap: 15px;
+        align-items: center;
+    }
+    
+    .new-account{
+        font-size: 14px;
+        text-align: center;
+        margin: 20px 0;
+    }
+    
+    .create-account{
+        color: rgba(35, 106, 76, 1);
+        text-transform: uppercase;
+    }
+
+    .field-validation-error{
+        margin: 10px 15px;
+        font-size: 12px;
+        color: #dc3545;
+    }
+
+    .input-validation-error{
+        border-color: #dc3545 !important;
+    }
+
+    .input-validation-error + label{
+        color: #dc3545 !important;
+    }
+
+    .input-group-text{
+        border-right: 0;;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .phone-field input{
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+    }
+
+    .phone-field label{
+        left: 75px;
+    }
+
+    .phone-field input:focus + label,
+    .phone-field input:not(:placeholder-shown) + label {
+        left: 70px;
+    }
+
+    .input-group-prepend:has(input.input-validation-error) .input-group-text {
+        color: #dc3545;
+        border-color: #dc3545;
+    }
+    
+    @@media (max-width: 1024px) {
+        .form-field {
+            flex: 1 1 100%;
+        }
+
+        .auth-container{
+            width: 98%;
+        }
+    }
+
+</style>
+
+<div class="auth-container mat-elevation-z4">
+    <div class="login-title">
+        <div>Մուտք գործել</div>
+    </div>
+    <form id="account" method="post" class="form-container">
+        <!-- Phone Field -->
+        <div class="form-field phone-field">
+            <div class="input-group-prepend">
+                <span class="input-group-text">+374</span>
+                <input type="text" id="phone" asp-for="Input.Username" placeholder=""/>
+                <label for="phone">Բջջային հեռախոս</label>
+            </div>
+            <span asp-validation-for="Input.Username" class="text-danger"></span>
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-field">
+            <input type="password" id="password" asp-for="Input.Password" placeholder="" />
+            <label for="password">Գաղտնաբառ</label>
+            <span class="material-icons icon toggle-password" onclick="togglePasswordVisibility()">visibility_off</span>
+            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        </div>
+        <div asp-validation-for="Input.Username" class="error-message">
+            <span class="text-danger"> @Html.Raw(ViewData.ModelState["Default"]?.Errors.FirstOrDefault()?.ErrorMessage)</span>
+        </div>
+
+        @if (ViewData["ErrorMessage"] != null)
+        {
+            <div style="color: red;">@ViewData["ErrorMessage"]</div>
+        }
+        
+        <div class="login-btn">
+            @* <a href="#" class="forgot-password">Մոռացե՞լ եք գաղտնաբառը։</a> *@
+            <button id="login-submit" type="submit" class="btn-sign-in">Մուտք</button>
+        </div>
+    </form>
+    <div class="new-account">
+        <span>Դեռ օգտահաշիվ չունե՞ք: <a class="create-account" asp-page="Registration">Ստեղծել օգտահաշիվ</a></span>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleButton = document.querySelector('.toggle-password');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleButton.textContent = 'visibility';
+            } else {
+                passwordInput.type = 'password';
+                toggleButton.textContent = 'visibility_off';
+            }
+        }
+    </script>
+}

@@ -23,10 +23,10 @@ public class BuildingService(
     IBuildingFileBaseService buildingFileBaseService,
     IAssetCoOwnershipService assetCoOwnershipService,
     IHttpContextAccessor httpContextAccessor, 
-    IFileBaseService fileBaseService,
-    ICurrentUser currentUserProvider) : IBuildingService
+    IFileMetadataService fileMetadataService,
+    ICurrentUserService currentUserServiceProvider) : IBuildingService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserProvider.Id ?? throw new NotFoundException("CurrentUser is null."));
+    private Guid CurrentUserId => Guid.Parse(currentUserServiceProvider.Id ?? throw new NotFoundException("CurrentUser is null."));
 
     public async Task<Guid> CreateBuildingAsync(ParsedCreateBuildingRequest request, CancellationToken cancellationToken)
     {
@@ -37,7 +37,7 @@ public class BuildingService(
         {
             if (hasFiles)
             {
-                uploadedFileIds = await fileBaseService.CreateFileBasesAsync(request.FileBaseRequests!, FileType.BuildingCertificate, cancellationToken);
+                uploadedFileIds = await fileMetadataService.CreateFileBasesAsync(request.FileBaseRequests!, FileType.BuildingCertificate, cancellationToken);
             }
 
             await context.BeginTransactionAsync();
@@ -81,7 +81,7 @@ public class BuildingService(
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileBaseService.DeleteFileBaseAsync(fileId, cancellationToken));
+                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileBaseAsync(fileId, cancellationToken));
                 await Task.WhenAll(deletionTasks);
             }
 
@@ -99,7 +99,7 @@ public class BuildingService(
         {
             if (hasNewFiles)
             {
-                uploadedFileIds = await fileBaseService.CreateFileBasesAsync(request.FileBaseRequests!, FileType.BuildingCertificate, cancellationToken);
+                uploadedFileIds = await fileMetadataService.CreateFileBasesAsync(request.FileBaseRequests!, FileType.BuildingCertificate, cancellationToken);
             }
 
             await context.BeginTransactionAsync();
@@ -128,7 +128,7 @@ public class BuildingService(
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileBaseService.DeleteFileBaseAsync(fileId, cancellationToken));
+                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileBaseAsync(fileId, cancellationToken));
                 await Task.WhenAll(deletionTasks);
             }
 
@@ -256,7 +256,7 @@ public class BuildingService(
             RegistrationBrief = building.RegistrationBrief,
             CertificateNumber = building.CertificateNumber,
             CertificateDetails = building.CertificateDetails,
-            FileBases = [.. building.BuildingFileBases.Select(x => new FileBaseResponse
+            FileBases = [.. building.BuildingFileBases.Select(x => new FileMetadataResponse
             {
                 Filename = x.FileBase.Filename,
                 Path = x.FileBase.Path,
@@ -287,7 +287,7 @@ public class BuildingService(
                 RegistrationBrief = b.RegistrationBrief,
                 CertificateNumber = b.CertificateNumber,
                 CertificateDetails = b.CertificateDetails,
-                FileBases = b.BuildingFileBases.Select(x => new FileBaseResponse
+                FileBases = b.BuildingFileBases.Select(x => new FileMetadataResponse
                 {
                     Filename = x.FileBase.Filename,
                     Path = x.FileBase.Path,

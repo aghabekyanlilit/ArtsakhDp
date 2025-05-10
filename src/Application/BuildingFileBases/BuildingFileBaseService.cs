@@ -6,7 +6,7 @@ using ArtsakhApp.Application.FileBases;
 namespace ArtsakhApp.Application.BuildingFileBases;
 public class BuildingFileBaseService(
     IApplicationDbContext context,
-    IFileBaseService fileBaseService) : IBuildingFileBaseService
+    IFileMetadataService fileMetadataService) : IBuildingFileBaseService
 {
     public async Task CreateBuildingFileBasesAsync(CreateBuildingFileBasesRequest request, CancellationToken cancellationToken)
     {
@@ -34,7 +34,7 @@ public class BuildingFileBaseService(
 
         foreach (var fileBase in existingFileBases)
         {
-            await fileBaseService.DeleteFileBaseAsync(fileBase.FileBaseId, cancellationToken);
+            await fileMetadataService.DeleteFileBaseAsync(fileBase.FileBaseId, cancellationToken);
         }
 
         await context.SaveChangesAsync(cancellationToken);
