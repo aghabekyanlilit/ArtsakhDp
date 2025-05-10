@@ -48,6 +48,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="_Common\" />
     <Folder Include="wwwroot\api\" />
   </ItemGroup>
 

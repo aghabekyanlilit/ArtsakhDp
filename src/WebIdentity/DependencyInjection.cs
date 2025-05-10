@@ -4,6 +4,7 @@ using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Data;
+using ArtsakhApp.WebIdentity._Common.Workers;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -15,9 +16,9 @@ using WebIdentityCore;
 
 namespace ArtsakhApp.WebIdentity;
 
-public static class IdentityDependencyInjection
+public static class DependencyInjection
 {
-    public static WebApplicationBuilder AddWebIdentityCore(this WebApplicationBuilder builder)
+    public static WebApplicationBuilder AddWebIdentity(this WebApplicationBuilder builder)
     {
         IConfiguration configuration = new ConfigurationBuilder()
             .SetBasePath(builder.Environment.ContentRootPath)
@@ -146,8 +147,7 @@ public static class IdentityDependencyInjection
 
         builder.Services.AddOpenApiDocument((configure, sp) =>
         {
-            configure.Title = "Identity ArtsakhBankLoans Customer API";
-
+            configure.Title = "Identity API";
 
             configure.AddSecurity("JWT", Enumerable.Empty<string>(),
                 new OpenApiSecurityScheme
@@ -164,7 +164,7 @@ public static class IdentityDependencyInjection
         return builder;
     }
 
-    public static IApplicationBuilder UseWebIdentityCore(this IApplicationBuilder app, IWebHostEnvironment env)
+    public static IApplicationBuilder UseWebIdentity(this IApplicationBuilder app, IWebHostEnvironment env)
     {
         
         app.UseCors("AllowAll");

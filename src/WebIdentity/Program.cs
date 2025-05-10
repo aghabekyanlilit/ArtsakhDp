@@ -1,13 +1,14 @@
+using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.WebIdentity;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.AddWebIdentityCore();
+builder.AddWebIdentity();
 
 var app = builder.Build();
 
-app.UseWebIdentityCore(builder.Environment);
-//await app.InitialiseDatabaseAsync();
+app.UseWebIdentity(builder.Environment);
+await app.InitialiseDatabaseAsync();
 app.MapRazorPages();
 
 app.Run();

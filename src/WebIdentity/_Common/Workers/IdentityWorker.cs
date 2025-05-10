@@ -2,7 +2,7 @@ using ArtsakhApp.Infrastructure.Data;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
-namespace WebIdentityCore;
+namespace ArtsakhApp.WebIdentity._Common.Workers;
 
 public class IdentityWorker : IHostedService
 {
@@ -40,8 +40,6 @@ public class IdentityWorker : IHostedService
                     new Uri("http://localhost:5002"),
                     new Uri("https://localhost:44448"),
                     new Uri("https://localhost:44447"),
-                    new Uri("https://ab-loans-admin.azurewebsites.net"),
-                    new Uri("https://ab-loans.azurewebsites.net")
                     
                 },
                 PostLogoutRedirectUris =
@@ -50,8 +48,6 @@ public class IdentityWorker : IHostedService
                     new Uri("http://localhost:5002"),
                     new Uri("https://localhost:44448"),
                     new Uri("https://localhost:44447"),
-                    new Uri("https://ab-loans-admin.azurewebsites.net"),
-                    new Uri("https://ab-loans.azurewebsites.net")
                 },
                 Permissions =
                 {
