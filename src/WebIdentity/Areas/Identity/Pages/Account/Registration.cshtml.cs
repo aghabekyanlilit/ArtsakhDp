@@ -74,7 +74,7 @@ public class Registration : PageModel
         try
         {
           //  await _mediator.Send(Command);
-            return Redirect(_configuration["Urls:CustomerUrl"]!);
+            return Page();
         }
         catch (Exception ex)
         {
