@@ -3,26 +3,46 @@ using System.Text.RegularExpressions;
 using ArtsakhBankLoans.Application._Common.Constants;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using WebIdentityCore.Models;
 
 namespace OpeniddictServer.Areas.Identity.Pages.Account;
 
 public class CreateCustomerCommand 
 {
+    public string Language { set; get; }
+    
     [Required(ErrorMessage = ValidationMessage.Required)]
+    /*
     [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
+    */
     public string Firstname { set; get; }
     
     [Required(ErrorMessage = ValidationMessage.Required)]
+    /*
     [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
+    */
     public string Lastname { set; get; }
+    
+    [Required(ErrorMessage = ValidationMessage.Required)]
+    /*
+    [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
+    */
+    public string Patronymic { set; get; }
+    [Required(ErrorMessage = ValidationMessage.Required)]
+
+    public DateTime Birthdate { set; get; }
+    public Boolean IsArmenianCitizen { set; get; }
+    [Required(ErrorMessage = ValidationMessage.Required)]
+
+    public Boolean HasAcceptedTerms { set; get; }
     
     [Required(ErrorMessage = ValidationMessage.Required)]
     [RegularExpression(@"^\d{10}$", ErrorMessage = ValidationMessage.InvalidSocialCardFormat)]
     public string SocialCard { set; get; }
     
     [Required(ErrorMessage = ValidationMessage.Required)]
-    [RegularExpression(@"^\d+$", ErrorMessage = ValidationMessage.InvalidPhoneFormat)]
+    /*[RegularExpression(@"^\d+$", ErrorMessage = ValidationMessage.InvalidPhoneFormat)]*/
     public string Phone { set; get; }
     
     [Required(ErrorMessage = ValidationMessage.Required)]
@@ -36,11 +56,9 @@ public class CreateCustomerCommand
     [Required(ErrorMessage = ValidationMessage.Required)]
     [Compare("Password", ErrorMessage = ValidationMessage.InvalidPasswordConfirm)]
     public string ConfirmPassword { set; get; }
-    public bool BankCustomer { set; get; }
     
     [Required(ErrorMessage = ValidationMessage.Required)]
     public string RecaptchaToken {set;get;}
-    public bool Agreement { set; get; }
 }
 
 public class Registration : PageModel
@@ -58,6 +76,12 @@ public class Registration : PageModel
 
     [BindProperty] public CreateCustomerCommand Command { get; set; }
     [BindProperty] public PasswordOptionsResponse PasswordOptions { get; set; }
+    public List<SelectListItem> Languages { get; } = new List<SelectListItem>
+    {
+        new SelectListItem("Russian", "ru"),
+        new SelectListItem("Armenian", "am"),
+        new  SelectListItem("English", "en"),
+    };
 
     public async Task<IActionResult> OnPostAsync()
     {
@@ -74,7 +98,8 @@ public class Registration : PageModel
         try
         {
           //  await _mediator.Send(Command);
-            return Page();
+         //   return Page();
+         return RedirectToPage($"./PhoneVerification");
         }
         catch (Exception ex)
         {

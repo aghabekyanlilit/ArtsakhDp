@@ -1,4 +1,254 @@
 @page
 @model OpeniddictServer.Areas.Identity.Pages.Account.Registration
 
-<h1>hi register</h1>
+@{
+    ViewData["Title"] = "Регистрация";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
+
+<div class="auth-container">
+    <div class="left-side-container"></div>
+    <div class="form-container">
+        <div class="display-medium text-start">
+            <div>Регистрация</div>
+        </div>
+        <form id="form" method="post">
+            <div class="f-1-100">
+                <div
+                    class="form-field max-50 @(ViewData.ModelState["Command.Language"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                    <select asp-for="Command.Language" asp-items="Model.Languages" placeholder=""></select>
+                    <label asp-for="Command.Language">Язык заполнения *</label>
+                    <span asp-validation-for="Command.Language" class="error-message">
+                        @Html.Raw(ViewData.ModelState["Command.Language"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                    </span>
+                </div>
+            </div>
+            <div
+                class="form-field @(ViewData.ModelState["Command.Firstname"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="Command.Firstname" placeholder=""/>
+                <label asp-for="Command.Firstname">Имя *</label>
+                <span asp-validation-for="Command.Firstname" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.Firstname"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+            </div>
+
+            <div class="form-field @(ViewData.ModelState["Command.Lastname"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="Command.Lastname" type="text" placeholder=""/>
+                <label asp-for="Command.Lastname">Фамилия *</label>
+                <span asp-validation-for="Command.Lastname" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.Lastname"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+            </div>
+            <div
+                class="form-field @(ViewData.ModelState["Command.Patronymic"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="Command.Patronymic" type="text" placeholder=""/>
+                <label asp-for="Command.Patronymic">Отчество *</label>
+                <span asp-validation-for="Command.Patronymic" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.Patronymic"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+            </div>
+            <div
+                class="form-field @(ViewData.ModelState["Command.Birthdate"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="Command.Birthdate" type="date" placeholder=""/>
+                <label asp-for="Command.Birthdate">Дата рождения *</label>
+                <span asp-validation-for="Command.Birthdate" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.Birthdate"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+            </div>
+            <div class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.IsArmenianCitizen"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input class="inp-cbx" asp-for="Command.IsArmenianCitizen" type="checkbox" id="isArmenianCitizen" />
+                <label class="cbx" for="isArmenianCitizen" asp-for="Command.IsArmenianCitizen">
+                    <span>
+                        <svg width="12px" height="10px" viewbox="0 0 12 10">
+                            <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+                        </svg>
+                    </span>
+                    <span>Я являюсь гражданином Республики Армения или Республики Арцах</span>
+                </label>
+                <span asp-validation-for="Command.IsArmenianCitizen" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.IsArmenianCitizen"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+            </div>
+            <div
+                id="ssn" style="display: none"
+                class="form-field f-1-100 @(ViewData.ModelState["Command.SocialCard"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="Command.SocialCard" type="text" placeholder=""/>
+                <label asp-for="Command.SocialCard">Номерной знак общественных услуг (НЗОУ) *</label>
+                <span asp-validation-for="Command.SocialCard" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.SocialCard"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+            </div>
+            <div
+                class="form-field phone-field @(ViewData.ModelState["Command.Phone"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="Command.Phone" id="phone" placeholder=""/>
+                <label asp-for="Command.Phone">Номер телефона *</label>
+                <span asp-validation-for="Command.Phone" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.Phone"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+            </div>
+            <div class="form-field @(ViewData.ModelState["Command.Email"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="Command.Email" type="email" id="email" placeholder=""/>
+                <label asp-for="Command.Email">Электронная почта *</label>
+                <span asp-validation-for="Command.Email" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.Email"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+            </div>
+            <div class="form-field @(ViewData.ModelState["Command.Password"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="Command.Password" type="password" id="password" placeholder="" 
+                       oncopy="return false;"
+                       oninput="checkStrength(this.value, 8)" />
+                <label asp-for="Command.Password">Пароль *</label>
+                <span class="material-icons icon toggle-password"
+                      onclick="togglePasswordVisibility()">visibility_off</span>
+                <span asp-validation-for="Command.Password" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.Password"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+                <div class="strength-row">
+                    <div id="bar1"></div>
+                    <div id="bar2"></div>
+                    <div id="bar3"></div>
+                </div>
+                <div id="strengthMessage" class="strength-message"></div>
+            </div>
+            <div
+                class="form-field @(ViewData.ModelState["Command.ConfirmPassword"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="Command.ConfirmPassword" type="password" id="confirmPassword" placeholder=""/>
+                <label asp-for="Command.ConfirmPassword">Подтверждение пароля *</label>
+                <span class="material-icons icon toggle-password2"
+                      onclick="togglePasswordVisibility2()">visibility_off</span>
+                <span asp-validation-for="Command.ConfirmPassword" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.ConfirmPassword"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+            </div>
+            <div class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input class="inp-cbx" asp-for="Command.HasAcceptedTerms" type="checkbox" id="terms" />
+                <label class="cbx" for="terms" asp-for="Command.HasAcceptedTerms">
+                    <span>
+                        <svg width="12px" height="10px" viewbox="0 0 12 10">
+                            <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+                        </svg>
+                    </span>
+                    <span>Я принимаю условия регистрации</span>
+                </label>
+                <span asp-validation-for="Command.HasAcceptedTerms" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                </span>
+            </div>
+
+
+            @*<input type="hidden" id="g-recaptcha-response" asp-for="Command.RecaptchaToken">*@
+
+            @if (ViewData["ErrorMessage"] != null)
+            {
+                <div style="color: red;">@ViewData["ErrorMessage"]</div>
+            }
+            <button id="submit" type="submit" class="btn-submit">Зарегистрироваться</button>
+
+            <div class="login-btn w-100">
+                <div class="flex-center">
+                    <span>Уже есть аккаунт?</span>
+                    <a class="text-button" asp-page="Login">Войти</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+
+    const input = document.querySelector("#phone");
+    window.intlTelInput(input, {
+        initialCountry: "am",
+        loadUtils: () => import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
+    });
+
+    const form = document.getElementById('form');
+    const submitBtn = document.getElementById('submit');
+    const confPasswordInp = document.getElementById('confirmPassword');
+
+    const ssn = document.getElementById('ssn');
+    const checkbox = document.getElementById('isArmenianCitizen');
+    checkbox.checked = false;
+
+    // Listen to checkbox change event
+    checkbox.addEventListener('change', function () {
+        ssn.style.display = checkbox.checked ? "block" : "none";
+    });
+    
+    @*form.addEventListener("submit", function (e) {
+        if (!form.checkValidity()) {
+            // Prevent form from submitting if invalid
+            e.preventDefault();
+            form.reportValidity(); // Optional: show validation messages
+            return;
+        }
+
+        submitBtn.disabled = true;
+    });*@
+
+    document.getElementById('password').addEventListener('copy', e => e.preventDefault());
+    confPasswordInp.addEventListener('paste', e => e.preventDefault());
+
+    function togglePasswordVisibility() {
+        const passwordInput = document.getElementById('password');
+        const toggleButton = document.querySelector('.toggle-password');
+
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleButton.textContent = 'visibility';
+        } else {
+            passwordInput.type = 'password';
+            toggleButton.textContent = 'visibility_off';
+        }
+    }
+
+    function togglePasswordVisibility2() {
+        const passwordInput = document.getElementById('confirmPassword');
+        const toggleButton = document.querySelector('.toggle-password2');
+
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleButton.textContent = 'visibility';
+        } else {
+            passwordInput.type = 'password';
+            toggleButton.textContent = 'visibility_off';
+        }
+    }
+
+    function checkStrength(password, minLength) {
+        const lowerLetters = /[a-z]+/.test(password);
+        const upperLetters = /[A-Z]+/.test(password);
+        const numbers = /[0-9]+/.test(password);
+        const symbols = /[\W_]/.test(password);
+        const isLongEnough = password.length >= minLength;
+        let score = [lowerLetters, upperLetters, numbers, symbols].filter(Boolean).length;
+        score = isLongEnough ? score + 1 : 1;
+
+        const messageEl = document.getElementById("strengthMessage");
+
+        if (score === 0 || password.length === 0) {
+            document.getElementById("bar1").style.backgroundColor = "#E6E1E2";
+            document.getElementById("bar2").style.backgroundColor = "#E6E1E2";
+            document.getElementById("bar3").style.backgroundColor = "#E6E1E2";
+        } else if (score <= 2 || !isLongEnough) {
+            document.getElementById("bar1").style.backgroundColor = "#FF5252";
+            document.getElementById("bar2").style.backgroundColor = "#E6E1E2";
+            document.getElementById("bar3").style.backgroundColor = "#E6E1E2";
+            messageEl.innerText = "Низкая надёжность пароля";
+        } else if (score <= 4) {
+            document.getElementById("bar1").style.backgroundColor = "#FFA000";
+            document.getElementById("bar2").style.backgroundColor = "#FFA000";
+            document.getElementById("bar3").style.backgroundColor = "#E6E1E2";
+            messageEl.innerText = "Средняя надёжность пароля";
+        } else {
+            document.getElementById("bar1").style.backgroundColor = "#4CAF50";
+            document.getElementById("bar2").style.backgroundColor = "#4CAF50";
+            document.getElementById("bar3").style.backgroundColor = "#4CAF50";
+            messageEl.innerText = "Высокая надёжность пароля";
+        }
+    }
+    
+</script>
+
