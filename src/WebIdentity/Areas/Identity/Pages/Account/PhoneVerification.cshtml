@@ -1,0 +1,78 @@
+@page
+@model ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account.PhoneVerification
+
+@{
+    ViewData["Title"] = "Подтверждение регистрации";
+}
+<div class="auth-container">
+    <div class="left-side-container"></div>
+    <div class="form-container">
+        <div class="display-small">Подтверждение регистрации</div>
+        <div class="phone-infographic">
+            <span class="material-icons icon">send_to_mobile</span>
+        </div>
+        <div class="title-large">Для защиты вашего профиля мы отправим бесплатное SMS-сообщение с кодом на указанный
+            номер телефона.
+        </div>
+        <div class="display-small">+374 97 00 00 00</div>
+        <div class="title-large">Введите полученный код:</div>
+        <form id="form" class="phone-verification-form" method="post">
+            <div class="otp-container form-field">
+                @for (int i = 0; i < 6; i++)
+                {
+                    <input id="otp-@i"
+                           name="OtpDigits"
+                           maxlength="1"
+                           class="otp-box"
+                           oninput="moveToNext(@i)"
+                           onkeydown="moveToPrev(event, @i)"
+                           onpaste="handlePaste(event)" />
+                }
+            </div>
+            <input type="hidden" id="OtpCode" name="OtpCode"/>
+            <button id="submit" type="submit" class="btn-submit">Продолжить</button>
+        </form>
+        <div class="title-medium text-center">Запросить новый код можно через 30 секунд</div>
+        <div class="flex-center">
+            <button class="text-button">Запросить новый код</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function moveToNext(index) {
+        const current = document.getElementById('otp-' + index);
+        if (current.value.length === 1 && index < 5) {
+            document.getElementById('otp-' + (index + 1)).focus();
+        }
+    }
+
+    function moveToPrev(e, index) {
+        const current = document.getElementById('otp-' + index);
+        if (e.key === "Backspace" && current.value === "" && index > 0) {
+            document.getElementById('otp-' + (index - 1)).focus();
+        }
+    }
+
+    function handlePaste(event) {
+        const paste = (event.clipboardData || window.clipboardData).getData('text');
+        const digits = paste.replace(/\D/g, '').slice(0, 6).split('');
+
+        for (let i = 0; i < digits.length; i++) {
+            const input = document.getElementById('otp-' + i);
+            if (input) {
+                input.value = digits[i];
+            }
+        }
+
+        event.preventDefault(); // Prevent default paste behavior
+    }
+
+    function combineOtp() {
+        let code = "";
+        for (let i = 0; i < 6; i++) {
+            code += document.getElementById('otp-' + i).value;
+        }
+        document.getElementById('OtpCode').value = code;
+    }
+</script>
