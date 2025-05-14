@@ -1,36 +1,25 @@
 ﻿using ArtsakhApp.Application.Buildings.Models;
 using ArtsakhApp.Application.Buildings;
-using ArtsakhApp.Application.FileBases;
 using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.Buildings.Responses;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
+using ArtsakhApp.Application.FileMetadataEntries;
 
 namespace ArtsakhApp.Web.Controllers;
 
-[Authorize]
-public class BuildingsController : ApiControllerBase
+//[Authorize]
+public class BuildingsController(IBuildingService buildingService, IFileMetadataService fileMetadataService) : ApiControllerBase
 {
-    private readonly IBuildingService _buildingService;
-    private readonly IFileMetadataService _fileMetadataService;
-
-    public BuildingsController(IBuildingService buildingService, IFileMetadataService fileMetadataService)
-    {
-        _buildingService = buildingService;
-        _fileMetadataService = fileMetadataService;
-    }
-    
-    
-
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
         [FromForm] CreateBuildingRequest request,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var fileBaseRequests = _fileMetadataService.PrepareFileBaseRequests(files);
+        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
 
         var parsedRequest = new ParsedCreateBuildingRequest
         {
@@ -40,18 +29,44 @@ public class BuildingsController : ApiControllerBase
             CertificateNumber = request.CertificateNumber,
             CertificateDetails = request.CertificateDetails,
             CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
-            FileBaseRequests = fileBaseRequests
+            FileMetadataRequests = fileMetadataRequests
         };
 
-        var id = await _buildingService.CreateBuildingAsync(parsedRequest, cancellationToken);
+        var id = await buildingService.CreateBuildingAsync(parsedRequest, cancellationToken);
 
         return Ok(id);
+    }
+
+    [HttpPut]
+    public async Task<IActionResult> Update(
+        [FromForm] UpdateBuildingRequest request,
+        List<IFormFile> files,
+        CancellationToken cancellationToken)
+    {
+        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+
+        var parsedRequest = new ParsedUpdateBuildingRequest
+        {
+            Id = request.Id,
+            BuildingType = request.BuildingType,
+            Area = request.Area,
+            RegistrationAddress = request.RegistrationAddress,
+            CertificateNumber = request.CertificateNumber,
+            CertificateDetails = request.CertificateDetails,
+            CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
+            DeletedFileMetadataIds = GuidParserHelper.ParseGuids(request.DeletedFileMetadataIds),
+            FileMetadataRequests = fileMetadataRequests
+        };
+
+        await buildingService.UpdateBuildingAsync(parsedRequest, cancellationToken);
+
+        return NoContent();
     }
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<BuildingResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var building = await _buildingService.GetByIdAsync(id, cancellationToken);
+        var building = await buildingService.GetByIdAsync(id, cancellationToken);
         if (building == null)
             return NotFound();
 
@@ -63,34 +78,8 @@ public class BuildingsController : ApiControllerBase
         [FromQuery] PaginatedQuery query,
         CancellationToken cancellationToken)
     {
-        var result = await _buildingService.GetAllPaginatedAsync(query, cancellationToken);
+        var result = await buildingService.GetAllPaginatedAsync(query, cancellationToken);
 
         return Ok(result);
-    }
-
-    [HttpPut]
-    public async Task<IActionResult> Update(
-        [FromForm] UpdateBuildingRequest request,
-        List<IFormFile> files,
-        CancellationToken cancellationToken)
-    {
-        var fileBaseRequests = _fileMetadataService.PrepareFileBaseRequests(files);
-
-        var parsedRequest = new ParsedUpdateBuildingRequest
-        {
-            Id = request.Id,
-            BuildingType = request.BuildingType,
-            Area = request.Area,
-            RegistrationAddress = request.RegistrationAddress,
-            CertificateNumber = request.CertificateNumber,
-            CertificateDetails = request.CertificateDetails,
-            CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
-            DeletedFileBaseIds = GuidParserHelper.ParseGuids(request.DeletedFileBaseIds),
-            FileBaseRequests = fileBaseRequests
-        };
-
-        await _buildingService.UpdateBuildingAsync(parsedRequest, cancellationToken);
-
-        return NoContent();
     }
 }

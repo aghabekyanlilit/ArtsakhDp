@@ -1,0 +1,381 @@
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application.AssetCoOwnerships.Models;
+using ArtsakhApp.Application.AssetCoOwnerships;
+using ArtsakhApp.Application.Common.Exceptions;
+using ArtsakhApp.Application.Common.Interfaces;
+using ArtsakhApp.Application.Common.Models;
+using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.Application.LegalPeople.Models;
+using ArtsakhApp.Application.Addresses;
+using ArtsakhApp.Application.LegalPeople.Responses;
+using ArtsakhApp.Application.Common.Mappings;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.LegalPersonFiles;
+using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.LegalPersonFiles.Models;
+using ArtsakhApp.Application.FileMetadataEntries.Responses;
+using ArtsakhApp.Application.Addresses.Responses;
+
+namespace ArtsakhApp.Application.LegalPeople;
+public class LegalPersonService(
+    IApplicationDbContext context,
+    IAddressService addressService,
+    ILegalPersonFileService legalPersonFileService,
+    IAssetCoOwnershipService assetCoOwnershipService,
+    IFileMetadataService fileMetadataService,
+    ICurrentUserService currentUserService,
+    IFileMetadataUrlHelper fileMetadataUrlHelper) : ILegalPersonService
+{
+    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException("CurrentUser is null."));
+
+    public async Task<Guid> CreateAsync(ParsedCreateLegalPersonRequest request, CancellationToken cancellationToken)
+    {
+        var uploadedFileIdsMap = new Dictionary<LegalPersonFileType, List<Guid>>();
+
+        try
+        {
+            if (request.RegistrationCertificatesFileRequests != null && request.RegistrationCertificatesFileRequests.Count > 0)
+            {
+                uploadedFileIdsMap[LegalPersonFileType.RegistrationCertificate] =
+                    await fileMetadataService.CreateFileMetadataEntriesAsync(request.RegistrationCertificatesFileRequests, cancellationToken);
+            }
+
+            if (request.RegistryExtractsFileRequests != null && request.RegistryExtractsFileRequests.Count > 0)
+            {
+                uploadedFileIdsMap[LegalPersonFileType.RegistryExtract] =
+                    await fileMetadataService.CreateFileMetadataEntriesAsync(request.RegistryExtractsFileRequests, cancellationToken);
+            }
+
+            await context.BeginTransactionAsync();
+
+            var personId = await context.People
+                .AsNoTracking()
+                .Where(x => x.Id == CurrentUserId)
+                .Select(x => x.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            var address = await addressService.CreateAddressAsync(request.Address, false, cancellationToken);
+
+            var legalPerson = new LegalPerson
+            {
+                PersonId = personId,
+                Name = request.Name,
+                TaxNumber = request.TaxNumber,
+                OrganizationType = request.OrganizationType,
+                RegistrationNumber = request.RegistrationNumber,
+                RegistrationDate = request.RegistrationDate,
+                AddressId = address.Id,
+                OwnershipPercentage = request.OwnershipPercentage,
+                LastYearTurnover = request.LastYearTurnover,
+                AssetsValue = request.AssetsValue,
+                BusinessEstimatedValue = request.BusinessEstimatedValue
+            };
+
+            await context.LegalPeople.AddAsync(legalPerson, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+
+            if (request.CoOwners.Count > 0)
+            {
+                await HandleCoOwnershipsAsync(legalPerson, request.CoOwners, cancellationToken);
+            }
+
+            foreach (var (fileType, fileIds) in uploadedFileIdsMap)
+            {
+                await HandleFilesAsync(legalPerson, fileIds, fileType, cancellationToken);
+            }
+
+            await context.CommitTransactionAsync();
+            return legalPerson.Id;
+        }
+        catch (Exception ex)
+        {
+            var deleteTasks = uploadedFileIdsMap.Values
+                .SelectMany(ids => ids)
+                .Select(id => fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken));
+
+            await Task.WhenAll(deleteTasks);
+
+            throw new RestApiResponseException($"Error while creating legal person: {ex.Message}");
+        }
+    }
+
+    public async Task UpdateAsync(ParsedUpdateLegalPersonRequest request, CancellationToken cancellationToken)
+    {
+        var uploadedFileIdsMap = new Dictionary<LegalPersonFileType, List<Guid>>();
+
+        bool hasDeletedFiles = request.DeletedFileMetadataIds?.Count > 0;
+
+        try
+        {
+            if (request.RegistrationCertificatesFileRequests != null && request.RegistrationCertificatesFileRequests.Count > 0)
+            {
+                uploadedFileIdsMap[LegalPersonFileType.RegistrationCertificate] =
+                    await fileMetadataService.CreateFileMetadataEntriesAsync(request.RegistrationCertificatesFileRequests, cancellationToken);
+            }
+
+            if (request.RegistryExtractsFileRequests != null && request.RegistryExtractsFileRequests.Count > 0)
+            {
+                uploadedFileIdsMap[LegalPersonFileType.RegistryExtract] =
+                    await fileMetadataService.CreateFileMetadataEntriesAsync(request.RegistryExtractsFileRequests, cancellationToken);
+            }
+
+            await context.BeginTransactionAsync();
+
+            var legalPerson = await context.LegalPeople
+                .Include(x => x.CoOwners)
+                .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
+                ?? throw new NotFoundException(nameof(LegalPerson));
+
+            await UpdateLegalPersonDetailsAsync(request, legalPerson, cancellationToken);
+
+            if (request.CoOwners != null)
+            {
+                await UpdateCoOwnersAsync(legalPerson, request.CoOwners, cancellationToken);
+            }
+
+            if (hasDeletedFiles)
+            {
+                await DeleteFilesAsync(request.Id, request.DeletedFileMetadataIds ?? [], cancellationToken);
+            }
+
+            foreach (var (fileType, fileIds) in uploadedFileIdsMap)
+            {
+                await HandleFilesAsync(legalPerson, fileIds, fileType, cancellationToken);
+            }
+
+            await context.CommitTransactionAsync();
+        }
+        catch (Exception ex)
+        {
+            var deleteTasks = uploadedFileIdsMap.Values
+                .SelectMany(ids => ids)
+                .Select(id => fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken));
+
+            await Task.WhenAll(deleteTasks);
+
+            throw new RestApiResponseException($"Error while creating movable property: {ex.Message}");
+        }
+    }
+
+    private async Task HandleCoOwnershipsAsync(LegalPerson legalPerson, List<CoOwnerWithPercentage> coOwners, CancellationToken cancellationToken)
+    {
+        var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipWithPercentageRequest
+        {
+            AssetId = legalPerson.Id,
+            AssetType = AssetType.LegalPerson,
+            CoOwners = coOwners,
+        };
+
+        await assetCoOwnershipService.CreateAssetCoOwnershipsWithPercentagesAsync(createAssetCoOwnershipRequest, cancellationToken);
+    }
+
+    private async Task HandleFilesAsync(LegalPerson legalPerson, List<Guid> fileMetadataIds, LegalPersonFileType fileType, CancellationToken cancellationToken)
+    {
+        var createLegalPersonFilesRequest = new CreateLegalPersonFilesRequest
+        {
+            LegalPersonId = legalPerson.Id,
+            FileMetadataIds = fileMetadataIds,
+            FileType = fileType
+        };
+
+        await legalPersonFileService.CreateLegalPersonFilesAsync(createLegalPersonFilesRequest, cancellationToken);
+    }
+
+    private async Task UpdateLegalPersonDetailsAsync(ParsedUpdateLegalPersonRequest request, LegalPerson legalPerson, CancellationToken cancellationToken)
+    {
+        legalPerson.Name = request.Name;
+        legalPerson.TaxNumber = request.TaxNumber;
+        legalPerson.OrganizationType = request.OrganizationType;
+        legalPerson.RegistrationNumber = request.RegistrationNumber;
+        legalPerson.RegistrationDate = request.RegistrationDate;
+        legalPerson.OwnershipPercentage = request.OwnershipPercentage;
+        legalPerson.LastYearTurnover = request.LastYearTurnover;
+        legalPerson.AssetsValue = request.AssetsValue;
+        legalPerson.BusinessEstimatedValue = request.BusinessEstimatedValue;
+
+        context.LegalPeople.Update(legalPerson);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task UpdateCoOwnersAsync(LegalPerson legalPerson, List<CoOwnerWithPercentage> coOwners, CancellationToken cancellationToken)
+    {
+        var existingCoOwnerIds = legalPerson.CoOwners.Select(p => p.Id).ToList();
+        var newCoOwnerIds = coOwners.Select(c => c.CoOwnerId).ToList();
+
+        var toAdd = newCoOwnerIds.Except(existingCoOwnerIds).ToList();
+        var toRemove = existingCoOwnerIds.Except(newCoOwnerIds).ToList();
+
+        if (toRemove.Count > 0)
+        {
+            var deleteRequest = new DeleteAssetCoOwnershipRequest
+            {
+                AssetId = legalPerson.Id,
+                AssetType = AssetType.LegalPerson,
+                CoOwnerIds = toRemove
+            };
+            await assetCoOwnershipService.DeleteAssetCoOwnershipsAsync(deleteRequest, cancellationToken);
+        }
+
+        if (toAdd.Count > 0)
+        {
+            var coOwnersToAdd = coOwners.Where(co => toAdd.Contains(co.CoOwnerId)).ToList();
+
+            var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipWithPercentageRequest
+            {
+                AssetId = legalPerson.Id,
+                AssetType = AssetType.LegalPerson,
+                CoOwners = coOwnersToAdd
+            };
+
+            await assetCoOwnershipService.CreateAssetCoOwnershipsWithPercentagesAsync(createAssetCoOwnershipRequest, cancellationToken);
+        }
+    }
+
+    private async Task DeleteFilesAsync(Guid legalPersonId, List<Guid> deletedFileIds, CancellationToken cancellationToken)
+    {
+        if (deletedFileIds?.Count > 0)
+        {
+            var deleteRequest = new DeleteLegalPersonFilesRequest
+            {
+                LegalPersonId = legalPersonId,
+                FileMetadataIds = deletedFileIds
+            };
+
+            await legalPersonFileService.DeleteLegalPersonFilesAsync(deleteRequest, cancellationToken);
+        }
+    }
+
+    public async Task<LegalPersonResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+        var legalPerson = await context.LegalPeople
+            .AsNoTracking()
+            .Where(lp => lp.Id == id)
+            .Select(lp => new
+            {
+                lp.Id,
+                lp.Name,
+                lp.TaxNumber,
+                lp.OrganizationType,
+                lp.RegistrationNumber,
+                lp.RegistrationDate,
+                lp.OwnershipPercentage,
+                lp.LastYearTurnover,
+                lp.AssetsValue,
+                lp.BusinessEstimatedValue,
+                Address = lp.Address == null ? null : new AddressResponse
+                {
+                    Id = lp.AddressId,
+                    RepublicName = lp.Address.Republic.Name,
+                    ProvinceName = lp.Address.Province.Name,
+                    CommunityName = lp.Address.Community.Name,
+                    StreetAndNumber = lp.Address.StreetAndNumber
+                },
+                Files = lp.LegalPersonFiles.Select(f => new
+                {
+                    f.FileType,
+                    f.FileMetadata.Filename,
+                    f.FileMetadata.Path,
+                    f.FileMetadata.FileSize,
+                    f.FileMetadata.Extenstion
+                }).ToList()
+            })
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new NotFoundException(nameof(LegalPerson));
+
+        var registrationCertificateFiles = legalPerson.Files
+            .Where(f => f.FileType == LegalPersonFileType.RegistrationCertificate)
+            .Select(f => new FileMetadataResponse
+            {
+                Filename = f.Filename,
+                Path = f.Path,
+                FileSize = f.FileSize,
+                Extenstion = f.Extenstion,
+                CopyPath = $"{copyPath}/{f.Path}"
+            }).ToList();
+
+        var registryExtractFiles = legalPerson.Files
+            .Where(f => f.FileType == LegalPersonFileType.RegistryExtract)
+            .Select(f => new FileMetadataResponse
+            {
+                Filename = f.Filename,
+                Path = f.Path,
+                FileSize = f.FileSize,
+                Extenstion = f.Extenstion,
+                CopyPath = $"{copyPath}/{f.Path}"
+            }).ToList();
+
+        return new LegalPersonResponse
+        {
+            Id = legalPerson.Id,
+            Name = legalPerson.Name,
+            TaxNumber = legalPerson.TaxNumber,
+            OrganizationType = legalPerson.OrganizationType,
+            RegistrationNumber = legalPerson.RegistrationNumber,
+            RegistrationDate = legalPerson.RegistrationDate,
+            OwnershipPercentage = legalPerson.OwnershipPercentage,
+            LastYearTurnover = legalPerson.LastYearTurnover,
+            AssetsValue = legalPerson.AssetsValue,
+            BusinessEstimatedValue = legalPerson.BusinessEstimatedValue,
+            Address = legalPerson.Address,
+            RegistrationCertificatesFiles = registrationCertificateFiles,
+            RegistryExtractsFiles = registryExtractFiles
+        };
+    }
+
+    public async Task<PaginatedList<LegalPersonResponse>> GetAllPaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+        return await context.LegalPeople
+            .AsNoTracking()
+            .Include(x => x.LegalPersonFiles)
+                .ThenInclude(f => f.FileMetadata)
+            .OrderByDescending(b => b.Created)
+            .Select(b => new LegalPersonResponse
+            {
+                Id = b.Id,
+                Name = b.Name,
+                TaxNumber = b.TaxNumber,
+                OrganizationType = b.OrganizationType,
+                RegistrationNumber = b.RegistrationNumber,
+                RegistrationDate = b.RegistrationDate,
+                OwnershipPercentage = b.OwnershipPercentage,
+                LastYearTurnover = b.LastYearTurnover,
+                AssetsValue = b.AssetsValue,
+                BusinessEstimatedValue = b.BusinessEstimatedValue,
+                Address = new AddressResponse
+                {
+                    Id = b.AddressId,
+                    RepublicName = b.Address.Republic.Name,
+                    ProvinceName = b.Address.Province.Name,
+                    CommunityName = b.Address.Community.Name,
+                    StreetAndNumber = b.Address.StreetAndNumber
+                },
+                RegistrationCertificatesFiles = MapToFileMetadataResponse(
+                    b.LegalPersonFiles.Where(x => x.FileType == LegalPersonFileType.RegistrationCertificate),
+                    copyPath
+                ),
+                RegistryExtractsFiles = MapToFileMetadataResponse(
+                    b.LegalPersonFiles.Where(x => x.FileType == LegalPersonFileType.RegistryExtract),
+                    copyPath
+                )
+            })
+           .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+    }
+
+    private static List<FileMetadataResponse> MapToFileMetadataResponse(IEnumerable<LegalPersonFile> files, string copyPath)
+    {
+        return [.. files.Select(x => new FileMetadataResponse
+        {
+            Filename = x.FileMetadata.Filename,
+            Path = x.FileMetadata.Path,
+            FileSize = x.FileMetadata.FileSize,
+            Extenstion = x.FileMetadata.Extenstion,
+            CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
+        })];
+    }
+}

@@ -1,8 +1,6 @@
 ﻿using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models;
 using ArtsakhApp.Application.AssetCoOwnerships;
-using ArtsakhApp.Application.BuildingFileBases;
-using ArtsakhApp.Application.BuildingFileBases.Models;
 using ArtsakhApp.Application.Buildings.Models;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Domain.Entities;
@@ -11,33 +9,37 @@ using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.Buildings.Responses;
-using ArtsakhApp.Application.FileBases.Responses;
-using Microsoft.AspNetCore.Http;
-using ArtsakhApp.Application.FileBases;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.BuildingFiles.Models;
+using ArtsakhApp.Application.BuildingFiles;
+using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application.FileMetadataEntries.Responses;
+using ArtsakhApp.Application.Addresses.Responses;
 
 namespace ArtsakhApp.Application.Buildings;
 public class BuildingService(
     IApplicationDbContext context,
     IAddressService addressService,
-    IBuildingFileBaseService buildingFileBaseService,
+    IBuildingFileService buildingFileService,
     IAssetCoOwnershipService assetCoOwnershipService,
-    IHttpContextAccessor httpContextAccessor, 
     IFileMetadataService fileMetadataService,
-    ICurrentUserService currentUserServiceProvider) : IBuildingService
+    ICurrentUserService currentUserService,
+    IFileMetadataUrlHelper fileMetadataUrlHelper) : IBuildingService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserServiceProvider.Id ?? throw new NotFoundException("CurrentUser is null."));
+    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException("CurrentUser is null."));
 
     public async Task<Guid> CreateBuildingAsync(ParsedCreateBuildingRequest request, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
-        bool hasFiles = request.FileBaseRequests?.Count > 0;
+        bool hasFiles = request.FileMetadataRequests?.Count > 0;
 
         try
         {
             if (hasFiles)
             {
-                uploadedFileIds = await fileMetadataService.CreateFileBasesAsync(request.FileBaseRequests!, FileType.BuildingCertificate, cancellationToken);
+                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.FileMetadataRequests!, cancellationToken);
             }
 
             await context.BeginTransactionAsync();
@@ -48,7 +50,7 @@ public class BuildingService(
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            var (addressId, addressBrief) = await addressService.CreateAddressAsync(request.RegistrationAddress, cancellationToken);
+            var address = await addressService.CreateAddressAsync(request.RegistrationAddress, false, cancellationToken);
 
             var building = new Building
             {
@@ -57,8 +59,7 @@ public class BuildingService(
                 Area = request.Area,
                 CertificateNumber = request.CertificateNumber,
                 CertificateDetails = request.CertificateDetails,
-                RegistrationAddressId = addressId,
-                RegistrationBrief = addressBrief
+                RegistrationAddressId = address.Id,
             };
 
             await context.Buildings.AddAsync(building, cancellationToken);
@@ -71,7 +72,7 @@ public class BuildingService(
 
             if (hasFiles)
             {
-                await HandleFileBasesAsync(building, uploadedFileIds, cancellationToken);
+                await HandleFilesAsync(building, uploadedFileIds, cancellationToken);
             }
 
             await context.CommitTransactionAsync();
@@ -81,7 +82,7 @@ public class BuildingService(
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileBaseAsync(fileId, cancellationToken));
+                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken));
                 await Task.WhenAll(deletionTasks);
             }
 
@@ -92,14 +93,14 @@ public class BuildingService(
     public async Task UpdateBuildingAsync(ParsedUpdateBuildingRequest request, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
-        bool hasNewFiles = request.FileBaseRequests?.Count > 0;
-        bool hasDeleted = request.DeletedFileBaseIds?.Count > 0;
+        bool hasNewFiles = request.FileMetadataRequests?.Count > 0;
+        bool hasDeleted = request.DeletedFileMetadataIds?.Count > 0;
 
         try
         {
             if (hasNewFiles)
             {
-                uploadedFileIds = await fileMetadataService.CreateFileBasesAsync(request.FileBaseRequests!, FileType.BuildingCertificate, cancellationToken);
+                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.FileMetadataRequests!, cancellationToken);
             }
 
             await context.BeginTransactionAsync();
@@ -109,8 +110,12 @@ public class BuildingService(
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException("Building not found");
 
-            await UpdateAddressAsync(request, building, cancellationToken);
             await UpdateBuildingDetailsAsync(request, building, cancellationToken);
+
+            if (request.RegistrationAddress != null)
+            {
+                await addressService.UpdateAddressAsync(request.RegistrationAddress, false, cancellationToken);
+            }
 
             if (request.CoOwnerIds != null)
             {
@@ -119,7 +124,7 @@ public class BuildingService(
 
             if (hasDeleted || hasNewFiles)
             {
-                await UpdateFileBasesAsync(building, uploadedFileIds, request.DeletedFileBaseIds ?? [], cancellationToken);
+                await UpdateFilesAsync(building, uploadedFileIds, request.DeletedFileMetadataIds ?? [], cancellationToken);
             }
 
             await context.CommitTransactionAsync();
@@ -128,7 +133,7 @@ public class BuildingService(
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileBaseAsync(fileId, cancellationToken));
+                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken));
                 await Task.WhenAll(deletionTasks);
             }
 
@@ -148,24 +153,15 @@ public class BuildingService(
         await assetCoOwnershipService.CreateAssetCoOwnershipsAsync(createAssetCoOwnershipRequest, cancellationToken);
     }
 
-    private async Task HandleFileBasesAsync(Building building, List<Guid> fileBaseIds, CancellationToken cancellationToken)
+    private async Task HandleFilesAsync(Building building, List<Guid> fileMetadataIds, CancellationToken cancellationToken)
     {
-        var createBuildingFileBaseRequest = new CreateBuildingFileBasesRequest
+        var createBuildingFileRequest = new CreateBuildingFilesRequest
         {
             BuildingId = building.Id,
-            FileBaseIds = fileBaseIds
+            FileMetadataIds = fileMetadataIds
         };
 
-        await buildingFileBaseService.CreateBuildingFileBasesAsync(createBuildingFileBaseRequest, cancellationToken);
-    }
-
-    private async Task UpdateAddressAsync(ParsedUpdateBuildingRequest request, Building building, CancellationToken cancellationToken)
-    {
-        if (request.RegistrationAddress != null)
-        {
-            var addressBrief = await addressService.UpdateAddressAsync(request.RegistrationAddress, cancellationToken);
-            building.RegistrationBrief = addressBrief;
-        }
+        await buildingFileService.CreateBuildingFilesAsync(createBuildingFileRequest, cancellationToken);
     }
 
     private async Task UpdateBuildingDetailsAsync(ParsedUpdateBuildingRequest request, Building building, CancellationToken cancellationToken)
@@ -209,72 +205,73 @@ public class BuildingService(
         }
     }
 
-    private async Task UpdateFileBasesAsync(
+    private async Task UpdateFilesAsync(
         Building building,
-        List<Guid> newFileBaseIds,
-        List<Guid> deletedFileBaseIds,
+        List<Guid> newFileMetadataIds,
+        List<Guid> deletedFileMetadataIds,
         CancellationToken cancellationToken)
     {
-        if (deletedFileBaseIds?.Count > 0)
+        if (deletedFileMetadataIds?.Count > 0)
         {
-            var deleteRequest = new DeleteBuildingFileBasesRequest
+            var deleteRequest = new DeleteBuildingFilesRequest
             {
                 BuildingId = building.Id,
-                FileBaseIds = deletedFileBaseIds
+                FileMetadataIds = deletedFileMetadataIds
             };
-            await buildingFileBaseService.DeleteBuildingFileBasesAsync(deleteRequest, cancellationToken);
+            await buildingFileService.DeleteBuildingFilesAsync(deleteRequest, cancellationToken);
         }
 
-        if (newFileBaseIds?.Count > 0)
+        if (newFileMetadataIds?.Count > 0)
         {
-            var addRequest = new CreateBuildingFileBasesRequest
+            var addRequest = new CreateBuildingFilesRequest
             {
                 BuildingId = building.Id,
-                FileBaseIds = newFileBaseIds
+                FileMetadataIds = newFileMetadataIds
             };
-            await buildingFileBaseService.CreateBuildingFileBasesAsync(addRequest, cancellationToken);
+            await buildingFileService.CreateBuildingFilesAsync(addRequest, cancellationToken);
         }
     }
 
     public async Task<BuildingResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
         var building = await context.Buildings
             .AsNoTracking()
-            .FirstOrDefaultAsync(b => b.Id == id, cancellationToken)
-            ?? throw new NotFoundException("Building not found");
-
-        var httpContextRequest = httpContextAccessor.HttpContext?.Request;
-        var baseUri = $"{httpContextRequest?.Scheme}://{httpContextRequest?.Host}";
-
-        var copyPath = $"{baseUri}/api/FileBases/download";
-
-        var response = new BuildingResponse
-        {
-            Id = building.Id,
-            BuildingType = building.BuildingType,
-            Area = building.Area,
-            RegistrationBrief = building.RegistrationBrief,
-            CertificateNumber = building.CertificateNumber,
-            CertificateDetails = building.CertificateDetails,
-            FileBases = [.. building.BuildingFileBases.Select(x => new FileMetadataResponse
+            .Where(b => b.Id == id)
+            .Select(b => new BuildingResponse
             {
-                Filename = x.FileBase.Filename,
-                Path = x.FileBase.Path,
-                FileSize = x.FileBase.FileSize,
-                Extenstion = x.FileBase.Extenstion,
-                CopyPath = $"{copyPath}/{x.FileBase.Path}"
-            })],
-        };
+                Id = b.Id,
+                BuildingType = b.BuildingType,
+                Area = b.Area,
+                CertificateNumber = b.CertificateNumber,
+                CertificateDetails = b.CertificateDetails,
+                Address = new AddressResponse
+                {
+                    Id = b.RegistrationAddress.Id,
+                    RepublicName = b.RegistrationAddress.Community.Province.Republic.Name,
+                    ProvinceName = b.RegistrationAddress.Community.Province.Name,
+                    CommunityName = b.RegistrationAddress.Community.Name,
+                    StreetAndNumber = b.RegistrationAddress.StreetAndNumber
+                },
+                Files = b.BuildingFiles.Select(x => new FileMetadataResponse
+                {
+                    Filename = x.FileMetadata.Filename,
+                    Path = x.FileMetadata.Path,
+                    FileSize = x.FileMetadata.FileSize,
+                    Extenstion = x.FileMetadata.Extenstion,
+                    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
+                }).ToList()
+            })
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new NotFoundException(nameof(Building));
 
-        return response;
+        return building;
     }
 
     public async Task<PaginatedList<BuildingResponse>> GetAllPaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
     {
-        var httpContextRequest = httpContextAccessor.HttpContext?.Request;
-        var baseUri = $"{httpContextRequest?.Scheme}://{httpContextRequest?.Host}";
-
-        var copyPath = $"{baseUri}/api/FileBases/download-by-path";
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
 
         return await context.Buildings
             .AsNoTracking()
@@ -284,16 +281,23 @@ public class BuildingService(
                 Id = b.Id,
                 BuildingType = b.BuildingType,
                 Area = b.Area,
-                RegistrationBrief = b.RegistrationBrief,
                 CertificateNumber = b.CertificateNumber,
                 CertificateDetails = b.CertificateDetails,
-                FileBases = b.BuildingFileBases.Select(x => new FileMetadataResponse
+                Address = new AddressResponse
                 {
-                    Filename = x.FileBase.Filename,
-                    Path = x.FileBase.Path,
-                    FileSize = x.FileBase.FileSize,
-                    Extenstion = x.FileBase.Extenstion,
-                    CopyPath = $"{copyPath}?path={Uri.EscapeDataString(x.FileBase.Path)}"
+                    Id = b.RegistrationAddress.Id,
+                    RepublicName = b.RegistrationAddress.Republic.Name,
+                    ProvinceName = b.RegistrationAddress.Province.Name,
+                    CommunityName = b.RegistrationAddress.Community.Name,
+                    StreetAndNumber = b.RegistrationAddress.StreetAndNumber
+                },
+                Files = b.BuildingFiles.Select(x => new FileMetadataResponse
+                {
+                    Filename = x.FileMetadata.Filename,
+                    Path = x.FileMetadata.Path,
+                    FileSize = x.FileMetadata.FileSize,
+                    Extenstion = x.FileMetadata.Extenstion,
+                    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
                 }).ToList()
             })
            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);

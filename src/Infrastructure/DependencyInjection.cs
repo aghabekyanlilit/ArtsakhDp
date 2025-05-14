@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.Common.Interfaces;
+﻿using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Infrastructure.Data.Interceptors;

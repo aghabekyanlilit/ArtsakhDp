@@ -2,39 +2,30 @@
 using ArtsakhApp.Application.PersonRelationships.Models;
 using ArtsakhApp.Application.PersonRelationships;
 using Microsoft.AspNetCore.Mvc;
-using ArtsakhApp.Application.FileBases;
 using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Application.FileMetadataEntries;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class PersonRelationshipsController : ApiControllerBase
+public class PersonRelationshipsController(IPersonRelationshipService personRelationshipService, IFileMetadataService fileMetadataService) : ApiControllerBase
 {
-    private readonly IPersonRelationshipService _personRelationshipService;
-    private readonly IFileMetadataService _fileMetadataService;
-
-    public PersonRelationshipsController(IPersonRelationshipService personRelationshipService, IFileMetadataService fileMetadataService)
-    {
-        _personRelationshipService = personRelationshipService;
-        _fileMetadataService = fileMetadataService;
-    }
-
     [HttpPost("family-member/attach")]
     public async Task<ActionResult<Result>> AttachFamilyMember(
          [FromBody] AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {
-        var result = await _personRelationshipService.AttachFamilyMemberAsync(request, cancellationToken);
+        var result = await personRelationshipService.AttachFamilyMemberAsync(request, cancellationToken);
         return Ok(result);
     }
 
     [HttpPost("family-member")]
     public async Task<ActionResult<Result>> AddFamilyMember(
-        [FromBody] AddFamilyMemberRequest request,
+        [FromForm] AddFamilyMemberRequest request,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var fileBaseRequests = _fileMetadataService.PrepareFileBaseRequests(files);
+        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
 
-        var result = await _personRelationshipService.AddFamilyMemberAsync(request, fileBaseRequests, cancellationToken);
+        var result = await personRelationshipService.AddFamilyMemberAsync(request, fileMetadataRequests, cancellationToken);
         return Ok(result);
     }
 }

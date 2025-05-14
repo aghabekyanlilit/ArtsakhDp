@@ -8,28 +8,21 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class CommunitiesController : ApiControllerBase
+public class CommunitiesController(ICommunityService communityService) : ApiControllerBase
 {
-    private readonly ICommunityService _communityService;
-
-    public CommunitiesController(ICommunityService communityService)
-    {
-        _communityService = communityService;
-    }
-
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
         [FromBody] CreateCommunityRequest request, 
         CancellationToken cancellationToken)
     {
-        var id = await _communityService.CreateAsync(request, cancellationToken);
+        var id = await communityService.CreateAsync(request, cancellationToken);
         return Ok(id);
     }
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<CommunityResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var community = await _communityService.GetByIdAsync(id, cancellationToken);
+        var community = await communityService.GetByIdAsync(id, cancellationToken);
         if (community == null)
             return NotFound();
         return Ok(community);
@@ -40,7 +33,7 @@ public class CommunitiesController : ApiControllerBase
         [FromQuery] PaginatedQuery query, 
         CancellationToken cancellationToken)
     {
-        var result = await _communityService.GetAllPaginatedAsync(query, cancellationToken);
+        var result = await communityService.GetAllPaginatedAsync(query, cancellationToken);
         return Ok(result);
     }
 
@@ -49,7 +42,7 @@ public class CommunitiesController : ApiControllerBase
         [FromQuery] PaginatedQuery query, 
         CancellationToken cancellationToken)
     {
-        var result = await _communityService.GetActivePaginatedAsync(query, cancellationToken);
+        var result = await communityService.GetActivePaginatedAsync(query, cancellationToken);
         return Ok(result);
     }
 
@@ -57,7 +50,7 @@ public class CommunitiesController : ApiControllerBase
     public async Task<ActionResult<List<CommunityResponse>>> GetByProvince(
         Guid provinceId, CancellationToken cancellationToken)
     {
-        var communities = await _communityService.GetByProvinceIdAsync(provinceId, cancellationToken);
+        var communities = await communityService.GetByProvinceIdAsync(provinceId, cancellationToken);
         return Ok(communities);
     }
 
@@ -65,7 +58,7 @@ public class CommunitiesController : ApiControllerBase
     public async Task<ActionResult<List<CommunityResponse>>> GetByType(
         CommunityType communityType, CancellationToken cancellationToken)
     {
-        var communities = await _communityService.GetByCommunityTypeAsync(communityType, cancellationToken);
+        var communities = await communityService.GetByCommunityTypeAsync(communityType, cancellationToken);
         return Ok(communities);
     }
 
@@ -74,14 +67,14 @@ public class CommunitiesController : ApiControllerBase
         [FromBody] UpdateCommunityRequest request, 
         CancellationToken cancellationToken)
     {
-        await _communityService.UpdateAsync(request, cancellationToken);
+        await communityService.UpdateAsync(request, cancellationToken);
         return NoContent();
     }
 
     [HttpPut("disable/{id:guid}")]
     public async Task<IActionResult> Disable(Guid id, CancellationToken cancellationToken)
     {
-        await _communityService.DisableAsync(id, cancellationToken);
+        await communityService.DisableAsync(id, cancellationToken);
         return NoContent();
     }
 }

@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.FileBases;
+﻿using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models;
 using ArtsakhApp.Application.People.Responses;
@@ -7,23 +7,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class PeopleController : ApiControllerBase
+public class PeopleController(IPersonService personService, IFileMetadataService fileMetadataService) : ApiControllerBase
 {
-    private readonly IPersonService _personService;
-    private readonly IFileMetadataService _fileMetadataService;
-
-    public PeopleController(IPersonService personService, IFileMetadataService fileMetadataService)
-    {
-        _personService = personService;
-        _fileMetadataService = fileMetadataService;
-    }
-
     [HttpPost("start-profile")]
     public async Task<ActionResult<Guid>> StartProfile(
         [FromBody] PersonBasicRequest request, 
         CancellationToken cancellationToken)
     {
-        var id = await _personService.StartPersonProfileAsync(request, cancellationToken);
+        var id = await personService.StartPersonProfileAsync(request, cancellationToken);
         return Ok(id);
     }
 
@@ -33,9 +24,9 @@ public class PeopleController : ApiControllerBase
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var fileBaseRequests = _fileMetadataService.PrepareFileBaseRequests(files);
+        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
 
-        await _personService.CompletePersonProfileAsync(request, fileBaseRequests, cancellationToken);
+        await personService.CompletePersonProfileAsync(request, fileMetadataRequests, cancellationToken);
         return Ok();
     }
 
@@ -50,7 +41,7 @@ public class PeopleController : ApiControllerBase
     public async Task<ActionResult<PersonResponse>> GetBySocialCard(
         string socialCard, CancellationToken cancellationToken)
     {
-        var person = await _personService.GetBySocialCardAsync(socialCard, cancellationToken);
+        var person = await personService.GetBySocialCardAsync(socialCard, cancellationToken);
         return person is null ? NotFound() : Ok(person);
     }
 
@@ -58,7 +49,7 @@ public class PeopleController : ApiControllerBase
     public async Task<ActionResult<PersonResponse>> GetByIdentifierNumber(
         string identifierNumber, CancellationToken cancellationToken)
     {
-        var person = await _personService.GetByIdentifierNumberAsync(identifierNumber, cancellationToken);
+        var person = await personService.GetByIdentifierNumberAsync(identifierNumber, cancellationToken);
         return person is null ? NotFound() : Ok(person);
     }
 }

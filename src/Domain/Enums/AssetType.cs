@@ -3,5 +3,6 @@ public enum AssetType
 {
     Building = 1,
     Land = 2,
-    Vehicle = 3,
+    MovableProperty = 3,
+    LegalPerson = 4,
 }

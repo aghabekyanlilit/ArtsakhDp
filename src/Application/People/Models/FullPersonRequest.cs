@@ -17,7 +17,6 @@ public class FullPersonRequest
     public DateTime DocumentIssueDate { get; set; }
     public DateTime DocumentExpiryDate { get; set; }
     public string DocumentIssuer { get; set; }
-    public Guid FileBaseId { get; set; }
     public Gender Gender { get; set; }
     public CreateAddressRequest RegistrationAddress { get; set; }
     public CreateAddressRequest ResidentialAddress { get; set; }

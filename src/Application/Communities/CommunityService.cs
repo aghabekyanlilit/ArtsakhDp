@@ -1,9 +1,9 @@
 ﻿using ArtsakhApp.Application.Common.Exceptions;
-using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.Communities.Models;
 using ArtsakhApp.Application.Communities.Responses;
+using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 

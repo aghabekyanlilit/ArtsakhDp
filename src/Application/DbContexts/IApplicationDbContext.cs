@@ -1,7 +1,6 @@
-﻿
-using ArtsakhApp.Domain.Entities;
+﻿using ArtsakhApp.Domain.Entities;
 
-namespace ArtsakhApp.Application.Common.Interfaces;
+namespace ArtsakhApp.Application.DbContexts;
 
 public interface IApplicationDbContext
 {
@@ -11,11 +10,18 @@ public interface IApplicationDbContext
     DbSet<Community> Communities { get; }
     DbSet<Address> Addresses { get; }
     DbSet<PersonRelationship> PersonRelationships { get; }
-    DbSet<FileBase> FileBases { get; }
-    DbSet<PersonFileBase> PersonFileBases { get; }
+    DbSet<FileMetadata> FileMetadataEntries { get; }
+    DbSet<PersonFile> PersonFiles { get; }
     DbSet<Building> Buildings { get; }
-    DbSet<BuildingFileBase> BuildingFileBases { get; }
+    DbSet<BuildingFile> BuildingFiles { get; }
     DbSet<AssetCoOwnership> AssetCoOwnerships { get; }
+    DbSet<Land> Lands { get; }
+    DbSet<LandFile> LandFiles { get; }
+    DbSet<MovableProperty> MovableProperties { get; }
+    DbSet<MovablePropertyFile> MovablePropertyFiles { get; }
+    DbSet<LegalPerson> LegalPeople { get; }
+    DbSet<LegalPersonFile> LegalPersonFiles { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();

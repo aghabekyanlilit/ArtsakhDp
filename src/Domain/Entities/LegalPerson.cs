@@ -1,0 +1,20 @@
+﻿namespace ArtsakhApp.Domain.Entities;
+public class LegalPerson : BaseAuditableEntity
+{
+    public string Name { get; set; }
+    public string TaxNumber { get; set; }
+    public OrganizationType OrganizationType { get; set; }
+    public string RegistrationNumber { get; set; }
+    public DateTime RegistrationDate { get; set; }
+    public Guid AddressId { get; set; }
+    public Address Address { get; set; }
+    public decimal OwnershipPercentage { get; set; }
+    public decimal? LastYearTurnover { get; set; }
+    public decimal? AssetsValue { get; set; }
+    public decimal? BusinessEstimatedValue { get; set; }
+    public Guid PersonId { get; set; }
+    public Person Person { get; set; }
+    public ICollection<LegalPersonFile> LegalPersonFiles { get; set; }
+    public ICollection<Person> CoOwners { get; set; }
+}
+

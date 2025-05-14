@@ -1,7 +1,7 @@
 ﻿using ArtsakhApp.Application.Common.Exceptions;
-using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.Application.Common.Models;
+using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.Provinces.Models;
 using ArtsakhApp.Application.Provinces.Responses;
 using ArtsakhApp.Domain.Entities;

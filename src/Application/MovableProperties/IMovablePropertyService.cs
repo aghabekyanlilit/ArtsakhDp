@@ -1,0 +1,16 @@
+﻿using ArtsakhApp.Application.Common.Models;
+using ArtsakhApp.Application.MovableProperties.Models;
+using ArtsakhApp.Application.MovableProperties.Responses;
+
+namespace ArtsakhApp.Application.MovableProperties;
+public interface IMovablePropertyService
+{
+    Task<Guid> CreateAsync(ParsedCreateMovablePropertyRequest request, CancellationToken cancellationToken);
+    Task UpdateAsync(ParsedUpdateMovablePropertyRequest request, CancellationToken cancellationToken);
+    Task<MovablePropertyResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<PaginatedList<MovablePropertyResponse>> GetAllPaginatedAsync(
+        PaginatedQuery query,
+        CancellationToken cancellationToken);
+}
+
+

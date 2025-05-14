@@ -16,9 +16,9 @@ import { HttpClient, HttpHeaders, HttpResponse, HttpResponseBase } from '@angula
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
 
 export interface IBuildingsClient {
-    buildings_Create(buildingType: string | null | undefined, area: number | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, coOwnerIds: string | null | undefined, files: FileParameter[] | null | undefined): Observable<string>;
+    buildings_Create(coOwnerIds: string | null | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, files: FileParameter[] | null | undefined): Observable<string>;
+    buildings_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_Id: string | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     buildings_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingResponse>;
-    buildings_Update(id: string | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_Id: string | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, coOwnerIds: string | null | undefined, deletedFileBaseIds: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     buildings_GetById(id: string): Observable<BuildingResponse>;
 }
 
@@ -35,11 +35,13 @@ export class BuildingsClient implements IBuildingsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    buildings_Create(buildingType: string | null | undefined, area: number | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, coOwnerIds: string | null | undefined, files: FileParameter[] | null | undefined): Observable<string> {
+    buildings_Create(coOwnerIds: string | null | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, files: FileParameter[] | null | undefined): Observable<string> {
         let url_ = this.baseUrl + "/api/Buildings";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
+        if (coOwnerIds !== null && coOwnerIds !== undefined)
+            content_.append("CoOwnerIds", coOwnerIds.toString());
         if (buildingType !== null && buildingType !== undefined)
             content_.append("BuildingType", buildingType.toString());
         if (area === null || area === undefined)
@@ -60,8 +62,6 @@ export class BuildingsClient implements IBuildingsClient {
             content_.append("CertificateNumber", certificateNumber.toString());
         if (certificateDetails !== null && certificateDetails !== undefined)
             content_.append("CertificateDetails", certificateDetails.toString());
-        if (coOwnerIds !== null && coOwnerIds !== undefined)
-            content_.append("CoOwnerIds", coOwnerIds.toString());
         if (files !== null && files !== undefined)
             files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
 
@@ -103,6 +103,95 @@ export class BuildingsClient implements IBuildingsClient {
     
             return _observableOf(result200);
             }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    buildings_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_Id: string | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Buildings";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (coOwnerIds !== null && coOwnerIds !== undefined)
+            content_.append("CoOwnerIds", coOwnerIds.toString());
+        if (deletedFileMetadataIds !== null && deletedFileMetadataIds !== undefined)
+            content_.append("DeletedFileMetadataIds", deletedFileMetadataIds.toString());
+        if (id === null || id === undefined)
+            throw new Error("The parameter 'id' cannot be null.");
+        else
+            content_.append("Id", id.toString());
+        if (buildingType !== null && buildingType !== undefined)
+            content_.append("BuildingType", buildingType.toString());
+        if (area === null || area === undefined)
+            throw new Error("The parameter 'area' cannot be null.");
+        else
+            content_.append("Area", area.toString());
+        if (registrationAddress_Id === null || registrationAddress_Id === undefined)
+            throw new Error("The parameter 'registrationAddress_Id' cannot be null.");
+        else
+            content_.append("RegistrationAddress.Id", registrationAddress_Id.toString());
+        if (registrationAddress_RepublicId === null || registrationAddress_RepublicId === undefined)
+            throw new Error("The parameter 'registrationAddress_RepublicId' cannot be null.");
+        else
+            content_.append("RegistrationAddress.RepublicId", registrationAddress_RepublicId.toString());
+        if (registrationAddress_ProvinceId !== null && registrationAddress_ProvinceId !== undefined)
+            content_.append("RegistrationAddress.ProvinceId", registrationAddress_ProvinceId.toString());
+        if (registrationAddress_CommunityId !== null && registrationAddress_CommunityId !== undefined)
+            content_.append("RegistrationAddress.CommunityId", registrationAddress_CommunityId.toString());
+        if (registrationAddress_StreetAndNumber !== null && registrationAddress_StreetAndNumber !== undefined)
+            content_.append("RegistrationAddress.StreetAndNumber", registrationAddress_StreetAndNumber.toString());
+        if (certificateNumber !== null && certificateNumber !== undefined)
+            content_.append("CertificateNumber", certificateNumber.toString());
+        if (certificateDetails !== null && certificateDetails !== undefined)
+            content_.append("CertificateDetails", certificateDetails.toString());
+        if (files !== null && files !== undefined)
+            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processBuildings_Update(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processBuildings_Update(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processBuildings_Update(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -159,95 +248,6 @@ export class BuildingsClient implements IBuildingsClient {
             result200 = PaginatedListOfBuildingResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    buildings_Update(id: string | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_Id: string | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, coOwnerIds: string | null | undefined, deletedFileBaseIds: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse> {
-        let url_ = this.baseUrl + "/api/Buildings";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = new FormData();
-        if (id === null || id === undefined)
-            throw new Error("The parameter 'id' cannot be null.");
-        else
-            content_.append("Id", id.toString());
-        if (buildingType !== null && buildingType !== undefined)
-            content_.append("BuildingType", buildingType.toString());
-        if (area === null || area === undefined)
-            throw new Error("The parameter 'area' cannot be null.");
-        else
-            content_.append("Area", area.toString());
-        if (registrationAddress_Id === null || registrationAddress_Id === undefined)
-            throw new Error("The parameter 'registrationAddress_Id' cannot be null.");
-        else
-            content_.append("RegistrationAddress.Id", registrationAddress_Id.toString());
-        if (registrationAddress_RepublicId === null || registrationAddress_RepublicId === undefined)
-            throw new Error("The parameter 'registrationAddress_RepublicId' cannot be null.");
-        else
-            content_.append("RegistrationAddress.RepublicId", registrationAddress_RepublicId.toString());
-        if (registrationAddress_ProvinceId !== null && registrationAddress_ProvinceId !== undefined)
-            content_.append("RegistrationAddress.ProvinceId", registrationAddress_ProvinceId.toString());
-        if (registrationAddress_CommunityId !== null && registrationAddress_CommunityId !== undefined)
-            content_.append("RegistrationAddress.CommunityId", registrationAddress_CommunityId.toString());
-        if (registrationAddress_StreetAndNumber !== null && registrationAddress_StreetAndNumber !== undefined)
-            content_.append("RegistrationAddress.StreetAndNumber", registrationAddress_StreetAndNumber.toString());
-        if (certificateNumber !== null && certificateNumber !== undefined)
-            content_.append("CertificateNumber", certificateNumber.toString());
-        if (certificateDetails !== null && certificateDetails !== undefined)
-            content_.append("CertificateDetails", certificateDetails.toString());
-        if (coOwnerIds !== null && coOwnerIds !== undefined)
-            content_.append("CoOwnerIds", coOwnerIds.toString());
-        if (deletedFileBaseIds !== null && deletedFileBaseIds !== undefined)
-            content_.append("DeletedFileBaseIds", deletedFileBaseIds.toString());
-        if (files !== null && files !== undefined)
-            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
-
-        let options_ : any = {
-            body: content_,
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
-            })
-        };
-
-        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processBuildings_Update(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processBuildings_Update(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
-        }));
-    }
-
-    protected processBuildings_Update(response: HttpResponseBase): Observable<FileResponse> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -776,15 +776,15 @@ export class CommunitiesClient implements ICommunitiesClient {
     }
 }
 
-export interface IFileBasesClient {
-    fileBases_DownloadFileBase(id: string): Observable<FileResponse>;
-    fileBases_DownloadFileBaseByPath(path: string | undefined): Observable<FileResponse>;
+export interface IFileMetadataEntriesClient {
+    fileMetadataEntries_DownloadFileMetadata(id: string): Observable<FileResponse>;
+    fileMetadataEntries_DownloadFileMetadataByPath(path: string): Observable<FileResponse>;
 }
 
 @Injectable({
     providedIn: 'root'
 })
-export class FileBasesClient implements IFileBasesClient {
+export class FileMetadataEntriesClient implements IFileMetadataEntriesClient {
     private http: HttpClient;
     private baseUrl: string;
     protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
@@ -794,8 +794,8 @@ export class FileBasesClient implements IFileBasesClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    fileBases_DownloadFileBase(id: string): Observable<FileResponse> {
-        let url_ = this.baseUrl + "/api/FileBases/download/{id}";
+    fileMetadataEntries_DownloadFileMetadata(id: string): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/FileMetadataEntries/download/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
@@ -810,11 +810,11 @@ export class FileBasesClient implements IFileBasesClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processFileBases_DownloadFileBase(response_);
+            return this.processFileMetadataEntries_DownloadFileMetadata(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processFileBases_DownloadFileBase(response_ as any);
+                    return this.processFileMetadataEntries_DownloadFileMetadata(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<FileResponse>;
                 }
@@ -823,7 +823,7 @@ export class FileBasesClient implements IFileBasesClient {
         }));
     }
 
-    protected processFileBases_DownloadFileBase(response: HttpResponseBase): Observable<FileResponse> {
+    protected processFileMetadataEntries_DownloadFileMetadata(response: HttpResponseBase): Observable<FileResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -849,12 +849,11 @@ export class FileBasesClient implements IFileBasesClient {
         return _observableOf(null as any);
     }
 
-    fileBases_DownloadFileBaseByPath(path: string | undefined): Observable<FileResponse> {
-        let url_ = this.baseUrl + "/api/FileBases/download-by-path?";
-        if (path === null)
-            throw new Error("The parameter 'path' cannot be null.");
-        else if (path !== undefined)
-            url_ += "path=" + encodeURIComponent("" + path) + "&";
+    fileMetadataEntries_DownloadFileMetadataByPath(path: string): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/FileMetadataEntries/download-by-path/{path}";
+        if (path === undefined || path === null)
+            throw new Error("The parameter 'path' must be defined.");
+        url_ = url_.replace("{path}", encodeURIComponent("" + path));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -866,11 +865,11 @@ export class FileBasesClient implements IFileBasesClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processFileBases_DownloadFileBaseByPath(response_);
+            return this.processFileMetadataEntries_DownloadFileMetadataByPath(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processFileBases_DownloadFileBaseByPath(response_ as any);
+                    return this.processFileMetadataEntries_DownloadFileMetadataByPath(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<FileResponse>;
                 }
@@ -879,7 +878,7 @@ export class FileBasesClient implements IFileBasesClient {
         }));
     }
 
-    protected processFileBases_DownloadFileBaseByPath(response: HttpResponseBase): Observable<FileResponse> {
+    protected processFileMetadataEntries_DownloadFileMetadataByPath(response: HttpResponseBase): Observable<FileResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -897,6 +896,889 @@ export class FileBasesClient implements IFileBasesClient {
                 fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
             }
             return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface ILandsClient {
+    lands_Create(coOwnerIds: string | null | undefined, landType: string | null | undefined, address_RepublicId: string | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, area: number | undefined, files: FileParameter[] | null | undefined): Observable<string>;
+    lands_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, landType: string | null | undefined, address_Id: string | undefined, address_RepublicId: string | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, area: number | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
+    lands_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandResponse>;
+    lands_GetById(id: string): Observable<BuildingResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class LandsClient implements ILandsClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    lands_Create(coOwnerIds: string | null | undefined, landType: string | null | undefined, address_RepublicId: string | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, area: number | undefined, files: FileParameter[] | null | undefined): Observable<string> {
+        let url_ = this.baseUrl + "/api/Lands";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (coOwnerIds !== null && coOwnerIds !== undefined)
+            content_.append("CoOwnerIds", coOwnerIds.toString());
+        if (landType !== null && landType !== undefined)
+            content_.append("LandType", landType.toString());
+        if (address_RepublicId === null || address_RepublicId === undefined)
+            throw new Error("The parameter 'address_RepublicId' cannot be null.");
+        else
+            content_.append("Address.RepublicId", address_RepublicId.toString());
+        if (address_ProvinceId !== null && address_ProvinceId !== undefined)
+            content_.append("Address.ProvinceId", address_ProvinceId.toString());
+        if (address_CommunityId !== null && address_CommunityId !== undefined)
+            content_.append("Address.CommunityId", address_CommunityId.toString());
+        if (address_StreetAndNumber !== null && address_StreetAndNumber !== undefined)
+            content_.append("Address.StreetAndNumber", address_StreetAndNumber.toString());
+        if (area === null || area === undefined)
+            throw new Error("The parameter 'area' cannot be null.");
+        else
+            content_.append("Area", area.toString());
+        if (files !== null && files !== undefined)
+            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLands_Create(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLands_Create(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processLands_Create(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    lands_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, landType: string | null | undefined, address_Id: string | undefined, address_RepublicId: string | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, area: number | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Lands";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (coOwnerIds !== null && coOwnerIds !== undefined)
+            content_.append("CoOwnerIds", coOwnerIds.toString());
+        if (deletedFileMetadataIds !== null && deletedFileMetadataIds !== undefined)
+            content_.append("DeletedFileMetadataIds", deletedFileMetadataIds.toString());
+        if (id === null || id === undefined)
+            throw new Error("The parameter 'id' cannot be null.");
+        else
+            content_.append("Id", id.toString());
+        if (landType !== null && landType !== undefined)
+            content_.append("LandType", landType.toString());
+        if (address_Id === null || address_Id === undefined)
+            throw new Error("The parameter 'address_Id' cannot be null.");
+        else
+            content_.append("Address.Id", address_Id.toString());
+        if (address_RepublicId === null || address_RepublicId === undefined)
+            throw new Error("The parameter 'address_RepublicId' cannot be null.");
+        else
+            content_.append("Address.RepublicId", address_RepublicId.toString());
+        if (address_ProvinceId !== null && address_ProvinceId !== undefined)
+            content_.append("Address.ProvinceId", address_ProvinceId.toString());
+        if (address_CommunityId !== null && address_CommunityId !== undefined)
+            content_.append("Address.CommunityId", address_CommunityId.toString());
+        if (address_StreetAndNumber !== null && address_StreetAndNumber !== undefined)
+            content_.append("Address.StreetAndNumber", address_StreetAndNumber.toString());
+        if (area === null || area === undefined)
+            throw new Error("The parameter 'area' cannot be null.");
+        else
+            content_.append("Area", area.toString());
+        if (files !== null && files !== undefined)
+            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLands_Update(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLands_Update(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processLands_Update(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    lands_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandResponse> {
+        let url_ = this.baseUrl + "/api/Lands?";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLands_GetPaginated(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLands_GetPaginated(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfLandResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfLandResponse>;
+        }));
+    }
+
+    protected processLands_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfLandResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfLandResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    lands_GetById(id: string): Observable<BuildingResponse> {
+        let url_ = this.baseUrl + "/api/Lands/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLands_GetById(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLands_GetById(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<BuildingResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<BuildingResponse>;
+        }));
+    }
+
+    protected processLands_GetById(response: HttpResponseBase): Observable<BuildingResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = BuildingResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface ILegalPeopleClient {
+    legalPeople_Create(coOwnersJson: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: string | null | undefined, registrationNumber: string | null | undefined, registrationDate: Date | undefined, address_RepublicId: string | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, ownershipPercentage: number | undefined, lastYearTurnover: number | null | undefined, assetsValue: number | null | undefined, businessEstimatedValue: number | null | undefined, registrationCertificateFiles: FileParameter[] | null | undefined, registryExtractFiles: FileParameter[] | null | undefined): Observable<string>;
+    legalPeople_Update(coOwnersJson: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: string | null | undefined, registrationNumber: string | null | undefined, registrationDate: Date | undefined, address_Id: string | undefined, address_RepublicId: string | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, ownershipPercentage: number | undefined, lastYearTurnover: number | null | undefined, assetsValue: number | null | undefined, businessEstimatedValue: number | null | undefined, registrationCertificateFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<FileResponse>;
+    legalPeople_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyResponse>;
+    legalPeople_GetById(id: string): Observable<MovablePropertyResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class LegalPeopleClient implements ILegalPeopleClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    legalPeople_Create(coOwnersJson: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: string | null | undefined, registrationNumber: string | null | undefined, registrationDate: Date | undefined, address_RepublicId: string | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, ownershipPercentage: number | undefined, lastYearTurnover: number | null | undefined, assetsValue: number | null | undefined, businessEstimatedValue: number | null | undefined, registrationCertificateFiles: FileParameter[] | null | undefined, registryExtractFiles: FileParameter[] | null | undefined): Observable<string> {
+        let url_ = this.baseUrl + "/api/LegalPeople";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (coOwnersJson !== null && coOwnersJson !== undefined)
+            content_.append("CoOwnersJson", coOwnersJson.toString());
+        if (name !== null && name !== undefined)
+            content_.append("Name", name.toString());
+        if (taxNumber !== null && taxNumber !== undefined)
+            content_.append("TaxNumber", taxNumber.toString());
+        if (organizationType !== null && organizationType !== undefined)
+            content_.append("OrganizationType", organizationType.toString());
+        if (registrationNumber !== null && registrationNumber !== undefined)
+            content_.append("RegistrationNumber", registrationNumber.toString());
+        if (registrationDate === null || registrationDate === undefined)
+            throw new Error("The parameter 'registrationDate' cannot be null.");
+        else
+            content_.append("RegistrationDate", registrationDate.toJSON());
+        if (address_RepublicId === null || address_RepublicId === undefined)
+            throw new Error("The parameter 'address_RepublicId' cannot be null.");
+        else
+            content_.append("Address.RepublicId", address_RepublicId.toString());
+        if (address_ProvinceId !== null && address_ProvinceId !== undefined)
+            content_.append("Address.ProvinceId", address_ProvinceId.toString());
+        if (address_CommunityId !== null && address_CommunityId !== undefined)
+            content_.append("Address.CommunityId", address_CommunityId.toString());
+        if (address_StreetAndNumber !== null && address_StreetAndNumber !== undefined)
+            content_.append("Address.StreetAndNumber", address_StreetAndNumber.toString());
+        if (ownershipPercentage === null || ownershipPercentage === undefined)
+            throw new Error("The parameter 'ownershipPercentage' cannot be null.");
+        else
+            content_.append("OwnershipPercentage", ownershipPercentage.toString());
+        if (lastYearTurnover !== null && lastYearTurnover !== undefined)
+            content_.append("LastYearTurnover", lastYearTurnover.toString());
+        if (assetsValue !== null && assetsValue !== undefined)
+            content_.append("AssetsValue", assetsValue.toString());
+        if (businessEstimatedValue !== null && businessEstimatedValue !== undefined)
+            content_.append("BusinessEstimatedValue", businessEstimatedValue.toString());
+        if (registrationCertificateFiles !== null && registrationCertificateFiles !== undefined)
+            registrationCertificateFiles.forEach(item_ => content_.append("registrationCertificateFiles", item_.data, item_.fileName ? item_.fileName : "registrationCertificateFiles") );
+        if (registryExtractFiles !== null && registryExtractFiles !== undefined)
+            registryExtractFiles.forEach(item_ => content_.append("registryExtractFiles", item_.data, item_.fileName ? item_.fileName : "registryExtractFiles") );
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLegalPeople_Create(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLegalPeople_Create(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processLegalPeople_Create(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    legalPeople_Update(coOwnersJson: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: string | null | undefined, registrationNumber: string | null | undefined, registrationDate: Date | undefined, address_Id: string | undefined, address_RepublicId: string | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, ownershipPercentage: number | undefined, lastYearTurnover: number | null | undefined, assetsValue: number | null | undefined, businessEstimatedValue: number | null | undefined, registrationCertificateFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/LegalPeople";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (coOwnersJson !== null && coOwnersJson !== undefined)
+            content_.append("CoOwnersJson", coOwnersJson.toString());
+        if (deletedFileMetadataIds !== null && deletedFileMetadataIds !== undefined)
+            content_.append("DeletedFileMetadataIds", deletedFileMetadataIds.toString());
+        if (id === null || id === undefined)
+            throw new Error("The parameter 'id' cannot be null.");
+        else
+            content_.append("Id", id.toString());
+        if (name !== null && name !== undefined)
+            content_.append("Name", name.toString());
+        if (taxNumber !== null && taxNumber !== undefined)
+            content_.append("TaxNumber", taxNumber.toString());
+        if (organizationType !== null && organizationType !== undefined)
+            content_.append("OrganizationType", organizationType.toString());
+        if (registrationNumber !== null && registrationNumber !== undefined)
+            content_.append("RegistrationNumber", registrationNumber.toString());
+        if (registrationDate === null || registrationDate === undefined)
+            throw new Error("The parameter 'registrationDate' cannot be null.");
+        else
+            content_.append("RegistrationDate", registrationDate.toJSON());
+        if (address_Id === null || address_Id === undefined)
+            throw new Error("The parameter 'address_Id' cannot be null.");
+        else
+            content_.append("Address.Id", address_Id.toString());
+        if (address_RepublicId === null || address_RepublicId === undefined)
+            throw new Error("The parameter 'address_RepublicId' cannot be null.");
+        else
+            content_.append("Address.RepublicId", address_RepublicId.toString());
+        if (address_ProvinceId !== null && address_ProvinceId !== undefined)
+            content_.append("Address.ProvinceId", address_ProvinceId.toString());
+        if (address_CommunityId !== null && address_CommunityId !== undefined)
+            content_.append("Address.CommunityId", address_CommunityId.toString());
+        if (address_StreetAndNumber !== null && address_StreetAndNumber !== undefined)
+            content_.append("Address.StreetAndNumber", address_StreetAndNumber.toString());
+        if (ownershipPercentage === null || ownershipPercentage === undefined)
+            throw new Error("The parameter 'ownershipPercentage' cannot be null.");
+        else
+            content_.append("OwnershipPercentage", ownershipPercentage.toString());
+        if (lastYearTurnover !== null && lastYearTurnover !== undefined)
+            content_.append("LastYearTurnover", lastYearTurnover.toString());
+        if (assetsValue !== null && assetsValue !== undefined)
+            content_.append("AssetsValue", assetsValue.toString());
+        if (businessEstimatedValue !== null && businessEstimatedValue !== undefined)
+            content_.append("BusinessEstimatedValue", businessEstimatedValue.toString());
+        if (registrationCertificateFiles !== null && registrationCertificateFiles !== undefined)
+            registrationCertificateFiles.forEach(item_ => content_.append("registrationCertificateFiles", item_.data, item_.fileName ? item_.fileName : "registrationCertificateFiles") );
+        if (ownershipDocumentFiles !== null && ownershipDocumentFiles !== undefined)
+            ownershipDocumentFiles.forEach(item_ => content_.append("ownershipDocumentFiles", item_.data, item_.fileName ? item_.fileName : "ownershipDocumentFiles") );
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLegalPeople_Update(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLegalPeople_Update(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processLegalPeople_Update(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    legalPeople_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyResponse> {
+        let url_ = this.baseUrl + "/api/LegalPeople?";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLegalPeople_GetPaginated(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLegalPeople_GetPaginated(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfMovablePropertyResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfMovablePropertyResponse>;
+        }));
+    }
+
+    protected processLegalPeople_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfMovablePropertyResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfMovablePropertyResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    legalPeople_GetById(id: string): Observable<MovablePropertyResponse> {
+        let url_ = this.baseUrl + "/api/LegalPeople/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLegalPeople_GetById(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLegalPeople_GetById(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<MovablePropertyResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<MovablePropertyResponse>;
+        }));
+    }
+
+    protected processLegalPeople_GetById(response: HttpResponseBase): Observable<MovablePropertyResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = MovablePropertyResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface IMovablePropertiesClient {
+    movableProperties_Create(coOwnerIds: string | null | undefined, type: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDate: Date | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, technicalPassportFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<string>;
+    movableProperties_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, type: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDate: Date | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, technicalPassportFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<FileResponse>;
+    movableProperties_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyResponse>;
+    movableProperties_GetById(id: string): Observable<MovablePropertyResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class MovablePropertiesClient implements IMovablePropertiesClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    movableProperties_Create(coOwnerIds: string | null | undefined, type: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDate: Date | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, technicalPassportFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<string> {
+        let url_ = this.baseUrl + "/api/MovableProperties";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (coOwnerIds !== null && coOwnerIds !== undefined)
+            content_.append("CoOwnerIds", coOwnerIds.toString());
+        if (type !== null && type !== undefined)
+            content_.append("Type", type.toString());
+        if (brand !== null && brand !== undefined)
+            content_.append("Brand", brand.toString());
+        if (bodyType !== null && bodyType !== undefined)
+            content_.append("BodyType", bodyType.toString());
+        if (releaseDate !== null && releaseDate !== undefined)
+            content_.append("ReleaseDate", releaseDate.toJSON());
+        if (vinCode !== null && vinCode !== undefined)
+            content_.append("VinCode", vinCode.toString());
+        if (registrationNumber !== null && registrationNumber !== undefined)
+            content_.append("RegistrationNumber", registrationNumber.toString());
+        if (technicalPassportFiles !== null && technicalPassportFiles !== undefined)
+            technicalPassportFiles.forEach(item_ => content_.append("technicalPassportFiles", item_.data, item_.fileName ? item_.fileName : "technicalPassportFiles") );
+        if (ownershipDocumentFiles !== null && ownershipDocumentFiles !== undefined)
+            ownershipDocumentFiles.forEach(item_ => content_.append("ownershipDocumentFiles", item_.data, item_.fileName ? item_.fileName : "ownershipDocumentFiles") );
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMovableProperties_Create(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMovableProperties_Create(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processMovableProperties_Create(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    movableProperties_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, type: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDate: Date | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, technicalPassportFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/MovableProperties";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (coOwnerIds !== null && coOwnerIds !== undefined)
+            content_.append("CoOwnerIds", coOwnerIds.toString());
+        if (deletedFileMetadataIds !== null && deletedFileMetadataIds !== undefined)
+            content_.append("DeletedFileMetadataIds", deletedFileMetadataIds.toString());
+        if (id === null || id === undefined)
+            throw new Error("The parameter 'id' cannot be null.");
+        else
+            content_.append("Id", id.toString());
+        if (type !== null && type !== undefined)
+            content_.append("Type", type.toString());
+        if (brand !== null && brand !== undefined)
+            content_.append("Brand", brand.toString());
+        if (bodyType !== null && bodyType !== undefined)
+            content_.append("BodyType", bodyType.toString());
+        if (releaseDate !== null && releaseDate !== undefined)
+            content_.append("ReleaseDate", releaseDate.toJSON());
+        if (vinCode !== null && vinCode !== undefined)
+            content_.append("VinCode", vinCode.toString());
+        if (registrationNumber !== null && registrationNumber !== undefined)
+            content_.append("RegistrationNumber", registrationNumber.toString());
+        if (technicalPassportFiles !== null && technicalPassportFiles !== undefined)
+            technicalPassportFiles.forEach(item_ => content_.append("technicalPassportFiles", item_.data, item_.fileName ? item_.fileName : "technicalPassportFiles") );
+        if (ownershipDocumentFiles !== null && ownershipDocumentFiles !== undefined)
+            ownershipDocumentFiles.forEach(item_ => content_.append("ownershipDocumentFiles", item_.data, item_.fileName ? item_.fileName : "ownershipDocumentFiles") );
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMovableProperties_Update(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMovableProperties_Update(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processMovableProperties_Update(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    movableProperties_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyResponse> {
+        let url_ = this.baseUrl + "/api/MovableProperties?";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMovableProperties_GetPaginated(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMovableProperties_GetPaginated(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfMovablePropertyResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfMovablePropertyResponse>;
+        }));
+    }
+
+    protected processMovableProperties_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfMovablePropertyResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfMovablePropertyResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    movableProperties_GetById(id: string): Observable<MovablePropertyResponse> {
+        let url_ = this.baseUrl + "/api/MovableProperties/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMovableProperties_GetById(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMovableProperties_GetById(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<MovablePropertyResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<MovablePropertyResponse>;
+        }));
+    }
+
+    protected processMovableProperties_GetById(response: HttpResponseBase): Observable<MovablePropertyResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = MovablePropertyResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1229,7 +2111,7 @@ export class PeopleClient implements IPeopleClient {
 
 export interface IPersonRelationshipsClient {
     personRelationships_AttachFamilyMember(request: AttachFamilyMemberRequest): Observable<Result>;
-    personRelationships_AddFamilyMember(request: AddFamilyMemberRequest, files: FileParameter[] | null | undefined): Observable<Result>;
+    personRelationships_AddFamilyMember(person_Language: string | null | undefined, person_Firstname: string | null | undefined, person_Lastname: string | null | undefined, person_Middlename: string | null | undefined, person_SocialCard: string | null | undefined, person_Birthdate: Date | undefined, person_PhoneNumber: string | null | undefined, person_Email: string | null | undefined, person_IdentityDocumentType: string | null | undefined, person_IdentityDocumentNumber: string | null | undefined, person_DocumentIssueDate: Date | undefined, person_DocumentExpiryDate: Date | undefined, person_DocumentIssuer: string | null | undefined, person_Gender: string | null | undefined, person_RegistrationAddress_RepublicId: string | undefined, person_RegistrationAddress_ProvinceId: string | null | undefined, person_RegistrationAddress_CommunityId: string | null | undefined, person_RegistrationAddress_StreetAndNumber: string | null | undefined, person_ResidentialAddress_RepublicId: string | undefined, person_ResidentialAddress_ProvinceId: string | null | undefined, person_ResidentialAddress_CommunityId: string | null | undefined, person_ResidentialAddress_StreetAndNumber: string | null | undefined, person_Birthplace_RepublicId: string | undefined, person_Birthplace_ProvinceId: string | null | undefined, person_Birthplace_CommunityId: string | null | undefined, person_Birthplace_StreetAndNumber: string | null | undefined, person_Education: string | null | undefined, person_Degree: string | null | undefined, person_Profession: string | null | undefined, person_Occupation: string | null | undefined, person_StudyInstitution: string | null | undefined, person_HealthCondition: string | null | undefined, person_DependentsCount: number | undefined, person_IsWillingToReturnToHomeland: boolean | undefined, person_ReturnToHomelandComment: string | null | undefined, person_NeedsFinancialAssistance: boolean | undefined, person_FinancialAssistanceNeedComment: string | null | undefined, person_IsWillingToProvideFinancialAssistance: boolean | undefined, person_FinancialAssistanceOfferComment: string | null | undefined, person_HasPropertyInArtsakh: boolean | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
 }
 
 @Injectable({
@@ -1297,11 +2179,115 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
         return _observableOf(null as any);
     }
 
-    personRelationships_AddFamilyMember(request: AddFamilyMemberRequest, files: FileParameter[] | null | undefined): Observable<Result> {
+    personRelationships_AddFamilyMember(person_Language: string | null | undefined, person_Firstname: string | null | undefined, person_Lastname: string | null | undefined, person_Middlename: string | null | undefined, person_SocialCard: string | null | undefined, person_Birthdate: Date | undefined, person_PhoneNumber: string | null | undefined, person_Email: string | null | undefined, person_IdentityDocumentType: string | null | undefined, person_IdentityDocumentNumber: string | null | undefined, person_DocumentIssueDate: Date | undefined, person_DocumentExpiryDate: Date | undefined, person_DocumentIssuer: string | null | undefined, person_Gender: string | null | undefined, person_RegistrationAddress_RepublicId: string | undefined, person_RegistrationAddress_ProvinceId: string | null | undefined, person_RegistrationAddress_CommunityId: string | null | undefined, person_RegistrationAddress_StreetAndNumber: string | null | undefined, person_ResidentialAddress_RepublicId: string | undefined, person_ResidentialAddress_ProvinceId: string | null | undefined, person_ResidentialAddress_CommunityId: string | null | undefined, person_ResidentialAddress_StreetAndNumber: string | null | undefined, person_Birthplace_RepublicId: string | undefined, person_Birthplace_ProvinceId: string | null | undefined, person_Birthplace_CommunityId: string | null | undefined, person_Birthplace_StreetAndNumber: string | null | undefined, person_Education: string | null | undefined, person_Degree: string | null | undefined, person_Profession: string | null | undefined, person_Occupation: string | null | undefined, person_StudyInstitution: string | null | undefined, person_HealthCondition: string | null | undefined, person_DependentsCount: number | undefined, person_IsWillingToReturnToHomeland: boolean | undefined, person_ReturnToHomelandComment: string | null | undefined, person_NeedsFinancialAssistance: boolean | undefined, person_FinancialAssistanceNeedComment: string | null | undefined, person_IsWillingToProvideFinancialAssistance: boolean | undefined, person_FinancialAssistanceOfferComment: string | null | undefined, person_HasPropertyInArtsakh: boolean | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result> {
         let url_ = this.baseUrl + "/api/PersonRelationships/family-member";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
+        if (person_Language !== null && person_Language !== undefined)
+            content_.append("Person.Language", person_Language.toString());
+        if (person_Firstname !== null && person_Firstname !== undefined)
+            content_.append("Person.Firstname", person_Firstname.toString());
+        if (person_Lastname !== null && person_Lastname !== undefined)
+            content_.append("Person.Lastname", person_Lastname.toString());
+        if (person_Middlename !== null && person_Middlename !== undefined)
+            content_.append("Person.Middlename", person_Middlename.toString());
+        if (person_SocialCard !== null && person_SocialCard !== undefined)
+            content_.append("Person.SocialCard", person_SocialCard.toString());
+        if (person_Birthdate === null || person_Birthdate === undefined)
+            throw new Error("The parameter 'person_Birthdate' cannot be null.");
+        else
+            content_.append("Person.Birthdate", person_Birthdate.toJSON());
+        if (person_PhoneNumber !== null && person_PhoneNumber !== undefined)
+            content_.append("Person.PhoneNumber", person_PhoneNumber.toString());
+        if (person_Email !== null && person_Email !== undefined)
+            content_.append("Person.Email", person_Email.toString());
+        if (person_IdentityDocumentType !== null && person_IdentityDocumentType !== undefined)
+            content_.append("Person.IdentityDocumentType", person_IdentityDocumentType.toString());
+        if (person_IdentityDocumentNumber !== null && person_IdentityDocumentNumber !== undefined)
+            content_.append("Person.IdentityDocumentNumber", person_IdentityDocumentNumber.toString());
+        if (person_DocumentIssueDate === null || person_DocumentIssueDate === undefined)
+            throw new Error("The parameter 'person_DocumentIssueDate' cannot be null.");
+        else
+            content_.append("Person.DocumentIssueDate", person_DocumentIssueDate.toJSON());
+        if (person_DocumentExpiryDate === null || person_DocumentExpiryDate === undefined)
+            throw new Error("The parameter 'person_DocumentExpiryDate' cannot be null.");
+        else
+            content_.append("Person.DocumentExpiryDate", person_DocumentExpiryDate.toJSON());
+        if (person_DocumentIssuer !== null && person_DocumentIssuer !== undefined)
+            content_.append("Person.DocumentIssuer", person_DocumentIssuer.toString());
+        if (person_Gender !== null && person_Gender !== undefined)
+            content_.append("Person.Gender", person_Gender.toString());
+        if (person_RegistrationAddress_RepublicId === null || person_RegistrationAddress_RepublicId === undefined)
+            throw new Error("The parameter 'person_RegistrationAddress_RepublicId' cannot be null.");
+        else
+            content_.append("Person.RegistrationAddress.RepublicId", person_RegistrationAddress_RepublicId.toString());
+        if (person_RegistrationAddress_ProvinceId !== null && person_RegistrationAddress_ProvinceId !== undefined)
+            content_.append("Person.RegistrationAddress.ProvinceId", person_RegistrationAddress_ProvinceId.toString());
+        if (person_RegistrationAddress_CommunityId !== null && person_RegistrationAddress_CommunityId !== undefined)
+            content_.append("Person.RegistrationAddress.CommunityId", person_RegistrationAddress_CommunityId.toString());
+        if (person_RegistrationAddress_StreetAndNumber !== null && person_RegistrationAddress_StreetAndNumber !== undefined)
+            content_.append("Person.RegistrationAddress.StreetAndNumber", person_RegistrationAddress_StreetAndNumber.toString());
+        if (person_ResidentialAddress_RepublicId === null || person_ResidentialAddress_RepublicId === undefined)
+            throw new Error("The parameter 'person_ResidentialAddress_RepublicId' cannot be null.");
+        else
+            content_.append("Person.ResidentialAddress.RepublicId", person_ResidentialAddress_RepublicId.toString());
+        if (person_ResidentialAddress_ProvinceId !== null && person_ResidentialAddress_ProvinceId !== undefined)
+            content_.append("Person.ResidentialAddress.ProvinceId", person_ResidentialAddress_ProvinceId.toString());
+        if (person_ResidentialAddress_CommunityId !== null && person_ResidentialAddress_CommunityId !== undefined)
+            content_.append("Person.ResidentialAddress.CommunityId", person_ResidentialAddress_CommunityId.toString());
+        if (person_ResidentialAddress_StreetAndNumber !== null && person_ResidentialAddress_StreetAndNumber !== undefined)
+            content_.append("Person.ResidentialAddress.StreetAndNumber", person_ResidentialAddress_StreetAndNumber.toString());
+        if (person_Birthplace_RepublicId === null || person_Birthplace_RepublicId === undefined)
+            throw new Error("The parameter 'person_Birthplace_RepublicId' cannot be null.");
+        else
+            content_.append("Person.Birthplace.RepublicId", person_Birthplace_RepublicId.toString());
+        if (person_Birthplace_ProvinceId !== null && person_Birthplace_ProvinceId !== undefined)
+            content_.append("Person.Birthplace.ProvinceId", person_Birthplace_ProvinceId.toString());
+        if (person_Birthplace_CommunityId !== null && person_Birthplace_CommunityId !== undefined)
+            content_.append("Person.Birthplace.CommunityId", person_Birthplace_CommunityId.toString());
+        if (person_Birthplace_StreetAndNumber !== null && person_Birthplace_StreetAndNumber !== undefined)
+            content_.append("Person.Birthplace.StreetAndNumber", person_Birthplace_StreetAndNumber.toString());
+        if (person_Education !== null && person_Education !== undefined)
+            content_.append("Person.Education", person_Education.toString());
+        if (person_Degree !== null && person_Degree !== undefined)
+            content_.append("Person.Degree", person_Degree.toString());
+        if (person_Profession !== null && person_Profession !== undefined)
+            content_.append("Person.Profession", person_Profession.toString());
+        if (person_Occupation !== null && person_Occupation !== undefined)
+            content_.append("Person.Occupation", person_Occupation.toString());
+        if (person_StudyInstitution !== null && person_StudyInstitution !== undefined)
+            content_.append("Person.StudyInstitution", person_StudyInstitution.toString());
+        if (person_HealthCondition !== null && person_HealthCondition !== undefined)
+            content_.append("Person.HealthCondition", person_HealthCondition.toString());
+        if (person_DependentsCount === null || person_DependentsCount === undefined)
+            throw new Error("The parameter 'person_DependentsCount' cannot be null.");
+        else
+            content_.append("Person.DependentsCount", person_DependentsCount.toString());
+        if (person_IsWillingToReturnToHomeland === null || person_IsWillingToReturnToHomeland === undefined)
+            throw new Error("The parameter 'person_IsWillingToReturnToHomeland' cannot be null.");
+        else
+            content_.append("Person.IsWillingToReturnToHomeland", person_IsWillingToReturnToHomeland.toString());
+        if (person_ReturnToHomelandComment !== null && person_ReturnToHomelandComment !== undefined)
+            content_.append("Person.ReturnToHomelandComment", person_ReturnToHomelandComment.toString());
+        if (person_NeedsFinancialAssistance === null || person_NeedsFinancialAssistance === undefined)
+            throw new Error("The parameter 'person_NeedsFinancialAssistance' cannot be null.");
+        else
+            content_.append("Person.NeedsFinancialAssistance", person_NeedsFinancialAssistance.toString());
+        if (person_FinancialAssistanceNeedComment !== null && person_FinancialAssistanceNeedComment !== undefined)
+            content_.append("Person.FinancialAssistanceNeedComment", person_FinancialAssistanceNeedComment.toString());
+        if (person_IsWillingToProvideFinancialAssistance === null || person_IsWillingToProvideFinancialAssistance === undefined)
+            throw new Error("The parameter 'person_IsWillingToProvideFinancialAssistance' cannot be null.");
+        else
+            content_.append("Person.IsWillingToProvideFinancialAssistance", person_IsWillingToProvideFinancialAssistance.toString());
+        if (person_FinancialAssistanceOfferComment !== null && person_FinancialAssistanceOfferComment !== undefined)
+            content_.append("Person.FinancialAssistanceOfferComment", person_FinancialAssistanceOfferComment.toString());
+        if (person_HasPropertyInArtsakh === null || person_HasPropertyInArtsakh === undefined)
+            throw new Error("The parameter 'person_HasPropertyInArtsakh' cannot be null.");
+        else
+            content_.append("Person.HasPropertyInArtsakh", person_HasPropertyInArtsakh.toString());
+        if (relationshipType !== null && relationshipType !== undefined)
+            content_.append("RelationshipType", relationshipType.toString());
         if (files !== null && files !== undefined)
             files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
 
@@ -1310,7 +2296,6 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Content-Type": "application/json",
                 "Accept": "application/json"
             })
         };
@@ -2115,10 +3100,10 @@ export class BuildingResponse implements IBuildingResponse {
     id?: string;
     buildingType?: BuildingType;
     area?: number;
-    registrationBrief?: AddressBrief | undefined;
+    address?: AddressResponse | undefined;
     certificateNumber?: string;
     certificateDetails?: string;
-    fileBases?: FileMetadataResponse[];
+    files?: FileMetadataResponse[];
 
     constructor(data?: IBuildingResponse) {
         if (data) {
@@ -2134,13 +3119,13 @@ export class BuildingResponse implements IBuildingResponse {
             this.id = _data["id"];
             this.buildingType = _data["buildingType"];
             this.area = _data["area"];
-            this.registrationBrief = _data["registrationBrief"] ? AddressBrief.fromJS(_data["registrationBrief"]) : <any>undefined;
+            this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
             this.certificateNumber = _data["certificateNumber"];
             this.certificateDetails = _data["certificateDetails"];
-            if (Array.isArray(_data["fileBases"])) {
-                this.fileBases = [] as any;
-                for (let item of _data["fileBases"])
-                    this.fileBases!.push(FileMetadataResponse.fromJS(item));
+            if (Array.isArray(_data["files"])) {
+                this.files = [] as any;
+                for (let item of _data["files"])
+                    this.files!.push(FileMetadataResponse.fromJS(item));
             }
         }
     }
@@ -2157,13 +3142,13 @@ export class BuildingResponse implements IBuildingResponse {
         data["id"] = this.id;
         data["buildingType"] = this.buildingType;
         data["area"] = this.area;
-        data["registrationBrief"] = this.registrationBrief ? this.registrationBrief.toJSON() : <any>undefined;
+        data["address"] = this.address ? this.address.toJSON() : <any>undefined;
         data["certificateNumber"] = this.certificateNumber;
         data["certificateDetails"] = this.certificateDetails;
-        if (Array.isArray(this.fileBases)) {
-            data["fileBases"] = [];
-            for (let item of this.fileBases)
-                data["fileBases"].push(item.toJSON());
+        if (Array.isArray(this.files)) {
+            data["files"] = [];
+            for (let item of this.files)
+                data["files"].push(item.toJSON());
         }
         return data;
     }
@@ -2173,10 +3158,10 @@ export interface IBuildingResponse {
     id?: string;
     buildingType?: BuildingType;
     area?: number;
-    registrationBrief?: AddressBrief | undefined;
+    address?: AddressResponse | undefined;
     certificateNumber?: string;
     certificateDetails?: string;
-    fileBases?: FileMetadataResponse[];
+    files?: FileMetadataResponse[];
 }
 
 export enum BuildingType {
@@ -2185,13 +3170,14 @@ export enum BuildingType {
     Garage = 3,
 }
 
-export class AddressBrief implements IAddressBrief {
-    republic?: string;
-    province?: string;
-    community?: string;
-    streetAndNumber?: string;
+export class AddressResponse implements IAddressResponse {
+    id?: string;
+    republicName?: string | undefined;
+    provinceName?: string | undefined;
+    communityName?: string | undefined;
+    streetAndNumber?: string | undefined;
 
-    constructor(data?: IAddressBrief) {
+    constructor(data?: IAddressResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -2202,35 +3188,38 @@ export class AddressBrief implements IAddressBrief {
 
     init(_data?: any) {
         if (_data) {
-            this.republic = _data["republic"];
-            this.province = _data["province"];
-            this.community = _data["community"];
+            this.id = _data["id"];
+            this.republicName = _data["republicName"];
+            this.provinceName = _data["provinceName"];
+            this.communityName = _data["communityName"];
             this.streetAndNumber = _data["streetAndNumber"];
         }
     }
 
-    static fromJS(data: any): AddressBrief {
+    static fromJS(data: any): AddressResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new AddressBrief();
+        let result = new AddressResponse();
         result.init(data);
         return result;
     }
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["republic"] = this.republic;
-        data["province"] = this.province;
-        data["community"] = this.community;
+        data["id"] = this.id;
+        data["republicName"] = this.republicName;
+        data["provinceName"] = this.provinceName;
+        data["communityName"] = this.communityName;
         data["streetAndNumber"] = this.streetAndNumber;
         return data;
     }
 }
 
-export interface IAddressBrief {
-    republic?: string;
-    province?: string;
-    community?: string;
-    streetAndNumber?: string;
+export interface IAddressResponse {
+    id?: string;
+    republicName?: string | undefined;
+    provinceName?: string | undefined;
+    communityName?: string | undefined;
+    streetAndNumber?: string | undefined;
 }
 
 export class FileMetadataResponse implements IFileMetadataResponse {
@@ -2558,6 +3547,297 @@ export interface IUpdateCommunityRequest {
     communityType?: CommunityType;
 }
 
+export class PaginatedListOfLandResponse implements IPaginatedListOfLandResponse {
+    items?: LandResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfLandResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(LandResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfLandResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfLandResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfLandResponse {
+    items?: LandResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class LandResponse implements ILandResponse {
+    id?: string;
+    landType?: LandType;
+    area?: number;
+    address?: AddressResponse | undefined;
+    files?: FileMetadataResponse[];
+
+    constructor(data?: ILandResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.landType = _data["landType"];
+            this.area = _data["area"];
+            this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
+            if (Array.isArray(_data["files"])) {
+                this.files = [] as any;
+                for (let item of _data["files"])
+                    this.files!.push(FileMetadataResponse.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): LandResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new LandResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["landType"] = this.landType;
+        data["area"] = this.area;
+        data["address"] = this.address ? this.address.toJSON() : <any>undefined;
+        if (Array.isArray(this.files)) {
+            data["files"] = [];
+            for (let item of this.files)
+                data["files"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface ILandResponse {
+    id?: string;
+    landType?: LandType;
+    area?: number;
+    address?: AddressResponse | undefined;
+    files?: FileMetadataResponse[];
+}
+
+export enum LandType {
+    ResidentialPlot = 1,
+    Orchard = 2,
+    VegetableGarden = 3,
+    ArableLand = 4,
+    Pasture = 5,
+    Industrial = 6,
+    PrivateHousing = 7,
+    Other = 99,
+}
+
+export class MovablePropertyResponse implements IMovablePropertyResponse {
+    id?: string;
+    type?: MovablePropertyType;
+    brand?: string;
+    bodyType?: string;
+    releaseDate?: Date | undefined;
+    vinCode?: string;
+    registrationNumber?: string;
+    technicalPassportFiles?: FileMetadataResponse[];
+    ownershipDocumentFiles?: FileMetadataResponse[];
+
+    constructor(data?: IMovablePropertyResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.type = _data["type"];
+            this.brand = _data["brand"];
+            this.bodyType = _data["bodyType"];
+            this.releaseDate = _data["releaseDate"] ? new Date(_data["releaseDate"].toString()) : <any>undefined;
+            this.vinCode = _data["vinCode"];
+            this.registrationNumber = _data["registrationNumber"];
+            if (Array.isArray(_data["technicalPassportFiles"])) {
+                this.technicalPassportFiles = [] as any;
+                for (let item of _data["technicalPassportFiles"])
+                    this.technicalPassportFiles!.push(FileMetadataResponse.fromJS(item));
+            }
+            if (Array.isArray(_data["ownershipDocumentFiles"])) {
+                this.ownershipDocumentFiles = [] as any;
+                for (let item of _data["ownershipDocumentFiles"])
+                    this.ownershipDocumentFiles!.push(FileMetadataResponse.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): MovablePropertyResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new MovablePropertyResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["type"] = this.type;
+        data["brand"] = this.brand;
+        data["bodyType"] = this.bodyType;
+        data["releaseDate"] = this.releaseDate ? this.releaseDate.toISOString() : <any>undefined;
+        data["vinCode"] = this.vinCode;
+        data["registrationNumber"] = this.registrationNumber;
+        if (Array.isArray(this.technicalPassportFiles)) {
+            data["technicalPassportFiles"] = [];
+            for (let item of this.technicalPassportFiles)
+                data["technicalPassportFiles"].push(item.toJSON());
+        }
+        if (Array.isArray(this.ownershipDocumentFiles)) {
+            data["ownershipDocumentFiles"] = [];
+            for (let item of this.ownershipDocumentFiles)
+                data["ownershipDocumentFiles"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IMovablePropertyResponse {
+    id?: string;
+    type?: MovablePropertyType;
+    brand?: string;
+    bodyType?: string;
+    releaseDate?: Date | undefined;
+    vinCode?: string;
+    registrationNumber?: string;
+    technicalPassportFiles?: FileMetadataResponse[];
+    ownershipDocumentFiles?: FileMetadataResponse[];
+}
+
+export enum MovablePropertyType {
+    Vehicle = 1,
+    SpecialEquipment = 2,
+    ConstructionEquipment = 3,
+    AgriculturalEquipment = 4,
+    Other = 5,
+}
+
+export class PaginatedListOfMovablePropertyResponse implements IPaginatedListOfMovablePropertyResponse {
+    items?: MovablePropertyResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfMovablePropertyResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(MovablePropertyResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfMovablePropertyResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfMovablePropertyResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfMovablePropertyResponse {
+    items?: MovablePropertyResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
 export class PersonBasicRequest implements IPersonBasicRequest {
     firstname?: string;
     lastname?: string;
@@ -2634,7 +3914,7 @@ export class PersonResponse implements IPersonResponse {
     lastname?: string;
     middlename?: string;
     socialCard?: string;
-    identityDocumentNumber?: string;
+    identityDocumentNumber?: string | undefined;
     birthdate?: Date;
     phoneNumber?: string;
     email?: string;
@@ -2690,7 +3970,7 @@ export interface IPersonResponse {
     lastname?: string;
     middlename?: string;
     socialCard?: string;
-    identityDocumentNumber?: string;
+    identityDocumentNumber?: string | undefined;
     birthdate?: Date;
     phoneNumber?: string;
     email?: string;
@@ -2792,264 +4072,6 @@ export enum RelationshipType {
     Relative = 5,
     Guardian = 6,
     Other = 7,
-}
-
-export class AddFamilyMemberRequest implements IAddFamilyMemberRequest {
-    person?: FullPersonRequest;
-    relationshipType?: RelationshipType;
-
-    constructor(data?: IAddFamilyMemberRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.person = _data["person"] ? FullPersonRequest.fromJS(_data["person"]) : <any>undefined;
-            this.relationshipType = _data["relationshipType"];
-        }
-    }
-
-    static fromJS(data: any): AddFamilyMemberRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new AddFamilyMemberRequest();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["person"] = this.person ? this.person.toJSON() : <any>undefined;
-        data["relationshipType"] = this.relationshipType;
-        return data;
-    }
-}
-
-export interface IAddFamilyMemberRequest {
-    person?: FullPersonRequest;
-    relationshipType?: RelationshipType;
-}
-
-export class FullPersonRequest implements IFullPersonRequest {
-    language?: Language;
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
-    socialCard?: string;
-    birthdate?: Date;
-    phoneNumber?: string;
-    email?: string;
-    identityDocumentType?: IdentityDocumentType;
-    identityDocumentNumber?: string;
-    documentIssueDate?: Date;
-    documentExpiryDate?: Date;
-    documentIssuer?: string;
-    fileBaseId?: string;
-    gender?: Gender;
-    registrationAddress?: CreateAddressRequest;
-    residentialAddress?: CreateAddressRequest;
-    birthplace?: CreateAddressRequest;
-    education?: string;
-    degree?: string;
-    profession?: string;
-    occupation?: string;
-    studyInstitution?: string;
-    healthCondition?: string;
-    dependentsCount?: number;
-    isWillingToReturnToHomeland?: boolean;
-    returnToHomelandComment?: string;
-    needsFinancialAssistance?: boolean;
-    financialAssistanceNeedComment?: string;
-    isWillingToProvideFinancialAssistance?: boolean;
-    financialAssistanceOfferComment?: string;
-    hasPropertyInArtsakh?: boolean;
-
-    constructor(data?: IFullPersonRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.language = _data["language"];
-            this.firstname = _data["firstname"];
-            this.lastname = _data["lastname"];
-            this.middlename = _data["middlename"];
-            this.socialCard = _data["socialCard"];
-            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
-            this.phoneNumber = _data["phoneNumber"];
-            this.email = _data["email"];
-            this.identityDocumentType = _data["identityDocumentType"];
-            this.identityDocumentNumber = _data["identityDocumentNumber"];
-            this.documentIssueDate = _data["documentIssueDate"] ? new Date(_data["documentIssueDate"].toString()) : <any>undefined;
-            this.documentExpiryDate = _data["documentExpiryDate"] ? new Date(_data["documentExpiryDate"].toString()) : <any>undefined;
-            this.documentIssuer = _data["documentIssuer"];
-            this.fileBaseId = _data["fileBaseId"];
-            this.gender = _data["gender"];
-            this.registrationAddress = _data["registrationAddress"] ? CreateAddressRequest.fromJS(_data["registrationAddress"]) : <any>undefined;
-            this.residentialAddress = _data["residentialAddress"] ? CreateAddressRequest.fromJS(_data["residentialAddress"]) : <any>undefined;
-            this.birthplace = _data["birthplace"] ? CreateAddressRequest.fromJS(_data["birthplace"]) : <any>undefined;
-            this.education = _data["education"];
-            this.degree = _data["degree"];
-            this.profession = _data["profession"];
-            this.occupation = _data["occupation"];
-            this.studyInstitution = _data["studyInstitution"];
-            this.healthCondition = _data["healthCondition"];
-            this.dependentsCount = _data["dependentsCount"];
-            this.isWillingToReturnToHomeland = _data["isWillingToReturnToHomeland"];
-            this.returnToHomelandComment = _data["returnToHomelandComment"];
-            this.needsFinancialAssistance = _data["needsFinancialAssistance"];
-            this.financialAssistanceNeedComment = _data["financialAssistanceNeedComment"];
-            this.isWillingToProvideFinancialAssistance = _data["isWillingToProvideFinancialAssistance"];
-            this.financialAssistanceOfferComment = _data["financialAssistanceOfferComment"];
-            this.hasPropertyInArtsakh = _data["hasPropertyInArtsakh"];
-        }
-    }
-
-    static fromJS(data: any): FullPersonRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new FullPersonRequest();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["language"] = this.language;
-        data["firstname"] = this.firstname;
-        data["lastname"] = this.lastname;
-        data["middlename"] = this.middlename;
-        data["socialCard"] = this.socialCard;
-        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
-        data["phoneNumber"] = this.phoneNumber;
-        data["email"] = this.email;
-        data["identityDocumentType"] = this.identityDocumentType;
-        data["identityDocumentNumber"] = this.identityDocumentNumber;
-        data["documentIssueDate"] = this.documentIssueDate ? this.documentIssueDate.toISOString() : <any>undefined;
-        data["documentExpiryDate"] = this.documentExpiryDate ? this.documentExpiryDate.toISOString() : <any>undefined;
-        data["documentIssuer"] = this.documentIssuer;
-        data["fileBaseId"] = this.fileBaseId;
-        data["gender"] = this.gender;
-        data["registrationAddress"] = this.registrationAddress ? this.registrationAddress.toJSON() : <any>undefined;
-        data["residentialAddress"] = this.residentialAddress ? this.residentialAddress.toJSON() : <any>undefined;
-        data["birthplace"] = this.birthplace ? this.birthplace.toJSON() : <any>undefined;
-        data["education"] = this.education;
-        data["degree"] = this.degree;
-        data["profession"] = this.profession;
-        data["occupation"] = this.occupation;
-        data["studyInstitution"] = this.studyInstitution;
-        data["healthCondition"] = this.healthCondition;
-        data["dependentsCount"] = this.dependentsCount;
-        data["isWillingToReturnToHomeland"] = this.isWillingToReturnToHomeland;
-        data["returnToHomelandComment"] = this.returnToHomelandComment;
-        data["needsFinancialAssistance"] = this.needsFinancialAssistance;
-        data["financialAssistanceNeedComment"] = this.financialAssistanceNeedComment;
-        data["isWillingToProvideFinancialAssistance"] = this.isWillingToProvideFinancialAssistance;
-        data["financialAssistanceOfferComment"] = this.financialAssistanceOfferComment;
-        data["hasPropertyInArtsakh"] = this.hasPropertyInArtsakh;
-        return data;
-    }
-}
-
-export interface IFullPersonRequest {
-    language?: Language;
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
-    socialCard?: string;
-    birthdate?: Date;
-    phoneNumber?: string;
-    email?: string;
-    identityDocumentType?: IdentityDocumentType;
-    identityDocumentNumber?: string;
-    documentIssueDate?: Date;
-    documentExpiryDate?: Date;
-    documentIssuer?: string;
-    fileBaseId?: string;
-    gender?: Gender;
-    registrationAddress?: CreateAddressRequest;
-    residentialAddress?: CreateAddressRequest;
-    birthplace?: CreateAddressRequest;
-    education?: string;
-    degree?: string;
-    profession?: string;
-    occupation?: string;
-    studyInstitution?: string;
-    healthCondition?: string;
-    dependentsCount?: number;
-    isWillingToReturnToHomeland?: boolean;
-    returnToHomelandComment?: string;
-    needsFinancialAssistance?: boolean;
-    financialAssistanceNeedComment?: string;
-    isWillingToProvideFinancialAssistance?: boolean;
-    financialAssistanceOfferComment?: string;
-    hasPropertyInArtsakh?: boolean;
-}
-
-export enum IdentityDocumentType {
-    Passport = 1,
-    BirthCertificate = 2,
-}
-
-export enum Gender {
-    Male = 1,
-    Female = 2,
-}
-
-export class CreateAddressRequest implements ICreateAddressRequest {
-    republicId?: string;
-    provinceId?: string | undefined;
-    communityId?: string | undefined;
-    streetAndNumber?: string;
-
-    constructor(data?: ICreateAddressRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.republicId = _data["republicId"];
-            this.provinceId = _data["provinceId"];
-            this.communityId = _data["communityId"];
-            this.streetAndNumber = _data["streetAndNumber"];
-        }
-    }
-
-    static fromJS(data: any): CreateAddressRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new CreateAddressRequest();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["republicId"] = this.republicId;
-        data["provinceId"] = this.provinceId;
-        data["communityId"] = this.communityId;
-        data["streetAndNumber"] = this.streetAndNumber;
-        return data;
-    }
-}
-
-export interface ICreateAddressRequest {
-    republicId?: string;
-    provinceId?: string | undefined;
-    communityId?: string | undefined;
-    streetAndNumber?: string;
 }
 
 export class CreateProvinceRequest implements ICreateProvinceRequest {

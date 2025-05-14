@@ -1,7 +1,8 @@
 ﻿using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.FileBases.Models;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.FileMetadataEntries.Models;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.PersonRelationships.Models;
 using ArtsakhApp.Domain.Entities;
@@ -11,9 +12,9 @@ namespace ArtsakhApp.Application.PersonRelationships;
 public class PersonRelationshipService(
     IApplicationDbContext context,
     IPersonService personService,
-    ICurrentUserService currentUserServiceProvider) : IPersonRelationshipService
+    ICurrentUserService currentUserService) : IPersonRelationshipService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserServiceProvider.Id ?? throw new NotFoundException("CurrentUser is null."));
+    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException("CurrentUser is null."));
 
     public async Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {
@@ -32,7 +33,7 @@ public class PersonRelationshipService(
         return Result.Success();
     }
 
-    public async Task<Result> AddFamilyMemberAsync(AddFamilyMemberRequest request, List<CreateFileMetadataRequest> createFileBaseRequests, CancellationToken cancellationToken)
+    public async Task<Result> AddFamilyMemberAsync(AddFamilyMemberRequest request, List<CreateFileMetadataRequest> createFileRequests, CancellationToken cancellationToken)
     {
         if (request.Person == null)
         {
@@ -42,7 +43,7 @@ public class PersonRelationshipService(
         await context.BeginTransactionAsync();
 
         var personRequest = request.Person;
-        Guid familyMemberId = await personService.CreatePersonAsync(personRequest, createFileBaseRequests, cancellationToken);
+        Guid familyMemberId = await personService.CreatePersonAsync(personRequest, createFileRequests, cancellationToken);
 
         var relationship = CreatePersonRelationship(familyMemberId, request.RelationshipType, request.Person.Language);
         context.PersonRelationships.Add(relationship);

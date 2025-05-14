@@ -2,13 +2,13 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.Common.Exceptions;
-using ArtsakhApp.Application.Common.Interfaces;
-using ArtsakhApp.Application.FileBases;
-using ArtsakhApp.Application.FileBases.Models;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.FileMetadataEntries.Models;
 using ArtsakhApp.Application.People.Models;
 using ArtsakhApp.Application.People.Responses;
-using ArtsakhApp.Application.PersonFileBases;
-using ArtsakhApp.Application.PersonFileBases.Models;
+using ArtsakhApp.Application.PersonFiles;
+using ArtsakhApp.Application.PersonFiles.Models;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -16,7 +16,7 @@ namespace ArtsakhApp.Application.People;
 public class PersonService(
     IApplicationDbContext context, 
     IAddressService addressService,
-    IPersonFileBaseService personFileBaseService,
+    IPersonFileService personFileService,
     IFileMetadataService fileMetadataService) : IPersonService
 {
     public async Task<Guid> StartPersonProfileAsync(PersonBasicRequest request, CancellationToken cancellationToken)
@@ -39,18 +39,16 @@ public class PersonService(
 
         return person.Id;
     }
-    public async Task CompletePersonProfileAsync(PersonExtendedRequest request, List<CreateFileMetadataRequest> createFileBaseRequests, CancellationToken cancellationToken)
+    public async Task CompletePersonProfileAsync(PersonExtendedRequest request, List<CreateFileMetadataRequest> createFileMetadataRequests, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
-        bool hasFiles = createFileBaseRequests?.Count > 0;
-
-        FileType fileType = DetermineFileType(request.IdentityDocumentType);
+        bool hasFiles = createFileMetadataRequests?.Count > 0;
 
         try
         {
             if (hasFiles)
             {
-                uploadedFileIds = await fileMetadataService.CreateFileBasesAsync(createFileBaseRequests!, fileType, cancellationToken);
+                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(createFileMetadataRequests!, cancellationToken);
             }
 
             await context.BeginTransactionAsync();
@@ -82,29 +80,30 @@ public class PersonService(
 
             if (request.RegistrationAddress != null)
             {
-                var registrationAddress = await addressService.CreateAddressAsync(request.RegistrationAddress, cancellationToken);
-                person.RegistrationAddressId = registrationAddress.Item1;
-                person.RegistrationBrief = registrationAddress.Item2;
+                var (id, brief) = await addressService.CreateAddressAsync(request.RegistrationAddress, true, cancellationToken);
+                person.RegistrationAddressId = id;
+                person.RegistrationBrief = brief;
             }
 
             if (request.ResidentialAddress != null)
             {
-                var residentialAddress = await addressService.CreateAddressAsync(request.ResidentialAddress, cancellationToken);
-                person.ResidentialAddressId = residentialAddress.Item1;
-                person.RegistrationBrief = residentialAddress.Item2;
+                var (id, brief) = await addressService.CreateAddressAsync(request.ResidentialAddress, true, cancellationToken);
+                person.ResidentialAddressId = id;
+                person.RegistrationBrief = brief;
             }
 
             if (request.Birthplace != null)
             {
-                var birthplace = await addressService.CreateAddressAsync(request.Birthplace, cancellationToken);
-                person.BirthplaceId = birthplace.Item1;
-                person.BirthplaceBrief = birthplace.Item2;
+                var (id, brief) = await addressService.CreateAddressAsync(request.Birthplace, true, cancellationToken);
+                person.BirthplaceId = id;
+                person.BirthplaceBrief = brief;
             }
 
-            await personFileBaseService.CreatePersonFileBasesAsync(new CreatePersonFileBasesRequest
+            await personFileService.CreatePersonFilesAsync(new CreatePersonFilesRequest
             {
                 PersonId = person.Id,
-                FileBaseIds = uploadedFileIds
+                FileMetadataIds = uploadedFileIds,
+                FileType = DeterminePersonFileType(request.IdentityDocumentType)
             }, cancellationToken);
 
             await context.CommitTransactionAsync();
@@ -113,25 +112,23 @@ public class PersonService(
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileBaseAsync(fileId, cancellationToken));
+                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken));
                 await Task.WhenAll(deletionTasks);
             }
 
             throw new RestApiResponseException($"Error while creating building: {ex.Message}");
         }
     }
-    public async Task<Guid> CreatePersonAsync(FullPersonRequest request, List<CreateFileMetadataRequest> createFileBaseRequests, CancellationToken cancellationToken)
+    public async Task<Guid> CreatePersonAsync(FullPersonRequest request, List<CreateFileMetadataRequest> createFileMetadataRequests, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
-        bool hasFiles = createFileBaseRequests?.Count > 0;
-
-        FileType fileType = DetermineFileType(request.IdentityDocumentType);
+        bool hasFiles = createFileMetadataRequests?.Count > 0;
 
         try
         {
             if (hasFiles)
             {
-                uploadedFileIds = await fileMetadataService.CreateFileBasesAsync(createFileBaseRequests!, fileType, cancellationToken);
+                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(createFileMetadataRequests!, cancellationToken);
             }
 
             await context.BeginTransactionAsync();
@@ -170,23 +167,23 @@ public class PersonService(
 
             if (request.RegistrationAddress != null)
             {
-                var registrationAddress = await addressService.CreateAddressAsync(request.RegistrationAddress, cancellationToken);
-                person.RegistrationAddressId = registrationAddress.Item1;
-                person.RegistrationBrief = registrationAddress.Item2;
+                var (id, brief) = await addressService.CreateAddressAsync(request.RegistrationAddress, true, cancellationToken);
+                person.RegistrationAddressId = id;
+                person.RegistrationBrief = brief;
             }
 
             if (request.ResidentialAddress != null)
             {
-                var residentialAddress = await addressService.CreateAddressAsync(request.ResidentialAddress, cancellationToken);
-                person.ResidentialAddressId = residentialAddress.Item1;
-                person.RegistrationBrief = residentialAddress.Item2;
+                var (id, brief) = await addressService.CreateAddressAsync(request.ResidentialAddress, true, cancellationToken);
+                person.ResidentialAddressId = id;
+                person.RegistrationBrief = brief;
             }
 
             if (request.Birthplace != null)
             {
-                var birthplace = await addressService.CreateAddressAsync(request.Birthplace, cancellationToken);
-                person.BirthplaceId = birthplace.Item1;
-                person.BirthplaceBrief = birthplace.Item2;
+                var (id, brief) = await addressService.CreateAddressAsync(request.Birthplace, true, cancellationToken);
+                person.BirthplaceId = id;
+                person.BirthplaceBrief = brief;
             }
 
             await context.People.AddAsync(person, cancellationToken);
@@ -194,10 +191,10 @@ public class PersonService(
             await context.BeginTransactionAsync();
             await context.SaveChangesAsync(cancellationToken);
 
-            await personFileBaseService.CreatePersonFileBasesAsync(new CreatePersonFileBasesRequest
+            await personFileService.CreatePersonFilesAsync(new CreatePersonFilesRequest
             {
                 PersonId = person.Id,
-                FileBaseIds = uploadedFileIds
+                FileMetadataIds = uploadedFileIds
             }, cancellationToken);
 
             await context.CommitTransactionAsync();
@@ -208,7 +205,7 @@ public class PersonService(
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileBaseAsync(fileId, cancellationToken));
+                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken));
                 await Task.WhenAll(deletionTasks);
             }
 
@@ -283,12 +280,12 @@ public class PersonService(
         };
     }
 
-    private static FileType DetermineFileType(IdentityDocumentType identityDocumentType)
+    private static PersonFileType DeterminePersonFileType(IdentityDocumentType identityDocumentType)
     {
         return identityDocumentType switch
         {
-            IdentityDocumentType.Passport => FileType.Passport,
-            IdentityDocumentType.BirthCertificate => FileType.BirthCertificate,
+            IdentityDocumentType.Passport => PersonFileType.Passport,
+            IdentityDocumentType.BirthCertificate => PersonFileType.BirthCertificate,
             _ => throw new ArgumentException("Invalid IdentityDocumentType.")
         };
     }

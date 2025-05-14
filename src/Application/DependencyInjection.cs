@@ -1,15 +1,22 @@
-﻿using ArtsakhApp.Application._Common.Interfaces;
+﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.AssetCoOwnerships;
-using ArtsakhApp.Application.BuildingFileBases;
+using ArtsakhApp.Application.BuildingFiles;
 using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Communities;
 using ArtsakhApp.Application.CurrentUsers;
-using ArtsakhApp.Application.FileBases;
+using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.LandFiles;
+using ArtsakhApp.Application.Lands;
+using ArtsakhApp.Application.LegalPeople;
+using ArtsakhApp.Application.LegalPersonFiles;
+using ArtsakhApp.Application.MovableProperties;
+using ArtsakhApp.Application.MovablePropertyFiles;
 using ArtsakhApp.Application.People;
-using ArtsakhApp.Application.PersonFileBases;
+using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.Provinces;
 using ArtsakhApp.Application.Republics;
@@ -24,6 +31,7 @@ public static class DependencyInjection
     public static void AddApplicationServices(this IHostApplicationBuilder builder, IConfiguration configuration)
     {
         builder.Services.AddTransient<IFileStorageService, AzureBlobStorageService>();
+        builder.Services.AddSingleton<IFileMetadataUrlHelper, FileMetadataUrlHelper>();
 
         builder.Services.AddScoped<IPersonService, PersonService>();
         builder.Services.AddScoped<IAddressService, AddressService>();
@@ -32,10 +40,16 @@ public static class DependencyInjection
         builder.Services.AddScoped<ICommunityService, CommunityService>();
         builder.Services.AddScoped<IPersonRelationshipService, PersonRelationshipService>();
         builder.Services.AddScoped<IFileMetadataService, FileMetadataService>();
-        builder.Services.AddScoped<IPersonFileBaseService, PersonFileBaseService>();
+        builder.Services.AddScoped<IPersonFileService, PersonFileService>();
         builder.Services.AddScoped<IBuildingService, BuildingService>();
-        builder.Services.AddScoped<IBuildingFileBaseService, BuildingFileBaseService>();
+        builder.Services.AddScoped<IBuildingFileService, BuildingFileService>();
         builder.Services.AddScoped<IAssetCoOwnershipService, AssetCoOwnershipService>();
         builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+        builder.Services.AddScoped<ILandService, LandService>();
+        builder.Services.AddScoped<ILandFileService, LandFileService>();
+        builder.Services.AddScoped<IMovablePropertyService, MovablePropertyService>();
+        builder.Services.AddScoped<IMovablePropertyFileService, MovablePropertyFileService>();
+        builder.Services.AddScoped<ILegalPersonService, LegalPersonService>();
+        builder.Services.AddScoped<ILegalPersonFileService, LegalPersonFileService>();
     }
 }

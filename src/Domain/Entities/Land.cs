@@ -1,0 +1,12 @@
+﻿namespace ArtsakhApp.Domain.Entities;
+public class Land : BaseAuditableEntity
+{
+    public LandType LandType { get; set; }
+    public decimal Area { get; set; }
+    public Guid AddressId { get; set; }
+    public Address Address { get; set; }
+    public Guid PersonId { get; set; }
+    public Person Person { get; set; }
+    public ICollection<LandFile> LandFiles { get; set; }
+    public ICollection<Person> CoOwners { get; set; }
+}

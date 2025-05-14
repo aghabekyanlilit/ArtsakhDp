@@ -7,12 +7,11 @@ public class Building : BaseAuditableEntity
 
     public Guid RegistrationAddressId { get; set; }
     public Address RegistrationAddress { get; set; }
-    public AddressBrief? RegistrationBrief { get; set; }
 
     public string CertificateNumber { get; set; }
     public string CertificateDetails { get; set; }
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
-    public ICollection<BuildingFileBase> BuildingFileBases { get; set; }
+    public ICollection<BuildingFile> BuildingFiles { get; set; }
     public ICollection<Person> CoOwners { get; set; }
 }

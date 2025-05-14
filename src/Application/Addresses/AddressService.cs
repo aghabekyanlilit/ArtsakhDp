@@ -1,24 +1,15 @@
-﻿using ArtsakhApp.Application.Common.Interfaces;
-using ArtsakhApp.Domain.Entities;
+﻿using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Application.Addresses.Models;
+using ArtsakhApp.Application.DbContexts;
 
 namespace ArtsakhApp.Application.Addresses;
-public class AddressService(
-    IApplicationDbContext context) : IAddressService
+public class AddressService(IApplicationDbContext context) : IAddressService
 {
-    public async Task<Tuple<Guid, AddressBrief>> CreateAddressAsync(CreateAddressRequest request, CancellationToken cancellationToken)
+    public async Task<(Guid Id, AddressBrief? Brief)> CreateAddressAsync(
+        CreateAddressRequest request,
+        bool withBrief,
+        CancellationToken cancellationToken)
     {
-        var addressRead = await context.Communities
-                                        .Where(x => x.Id == request.CommunityId)
-                                        .Include(x => x.Province)
-                                            .ThenInclude(p => p!.Republic)
-                                        .Select(x => new AddressBrief
-                                        {
-                                            Republic = x.Province.Republic.Name,
-                                            Province = x.Province.Name,
-                                            Community = x.Name,
-                                            StreetAndNumber = request.StreetAndNumber
-                                        }).FirstOrDefaultAsync(cancellationToken) ?? throw new InvalidOperationException("Community not found.");
         var address = new Address
         {
             RepublicId = request.RepublicId,
@@ -30,13 +21,22 @@ public class AddressService(
         await context.Addresses.AddAsync(address, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        return new Tuple<Guid, AddressBrief>(address.Id, addressRead);
+        AddressBrief? brief = null;
+        if (withBrief)
+        {
+            brief = await CreateBriefAsync(request.RepublicId, request.ProvinceId, request.CommunityId, request.StreetAndNumber, cancellationToken);
+        }
+
+        return (address.Id, brief);
     }
 
-    public async Task<AddressBrief> UpdateAddressAsync(UpdateAddressRequest request, CancellationToken cancellationToken)
+    public async Task<(Guid Id, AddressBrief? Brief)> UpdateAddressAsync(
+        UpdateAddressRequest request,
+        bool withBrief,
+        CancellationToken cancellationToken)
     {
         var address = await context.Addresses
-            .FirstOrDefaultAsync(a => a.Id == request.Id, cancellationToken) 
+            .FirstOrDefaultAsync(a => a.Id == request.Id, cancellationToken)
             ?? throw new InvalidOperationException("Address not found.");
 
         address.RepublicId = request.RepublicId;
@@ -46,18 +46,77 @@ public class AddressService(
 
         await context.SaveChangesAsync(cancellationToken);
 
-        var addressBrief = await context.Communities
-            .Where(x => x.Id == request.CommunityId)
-            .Include(x => x.Province)
-                .ThenInclude(p => p!.Republic)
-            .Select(x => new AddressBrief
-            {
-                Republic = x.Province.Republic.Name,
-                Province = x.Province.Name,
-                Community = x.Name,
-                StreetAndNumber = request.StreetAndNumber
-            }).FirstOrDefaultAsync(cancellationToken) ?? throw new InvalidOperationException("Community not found.");
+        AddressBrief? brief = null;
+        if (withBrief)
+        {
+            brief = await CreateBriefAsync(request.RepublicId, request.ProvinceId, request.CommunityId, request.StreetAndNumber, cancellationToken);
+        }
 
-        return addressBrief;
+        return (address.Id, brief);
+    }
+
+    private async Task<AddressBrief> CreateBriefAsync(
+        Guid republicId,
+        Guid? provinceId,
+        Guid? communityId,
+        string street,
+        CancellationToken cancellationToken)
+    {
+        var brief = new AddressBrief { StreetAndNumber = street };
+
+        if (communityId.HasValue)
+        {
+            var community = await context.Communities
+                .Where(x => x.Id == communityId.Value)
+                .Select(x => new
+                {
+                    CommunityName = x.Name,
+                    ProvinceName = x.Province.Name,
+                    RepublicName = x.Province.Republic.Name
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (community == null)
+                throw new InvalidOperationException("Community not found.");
+
+            brief.Community = community.CommunityName;
+            brief.Province = community.ProvinceName;
+            brief.Republic = community.RepublicName;
+        }
+        else if (provinceId.HasValue)
+        {
+            var province = await context.Provinces
+                .Where(x => x.Id == provinceId.Value)
+                .Select(x => new
+                {
+                    ProvinceName = x.Name,
+                    RepublicName = x.Republic.Name
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (province == null)
+                throw new InvalidOperationException("Province not found.");
+
+            brief.Province = province.ProvinceName;
+            brief.Republic = province.RepublicName;
+        }
+        else
+        {
+            var republic = await context.Republics
+                .Where(x => x.Id == republicId)
+                .Select(x => new
+                {
+                    RepublicName = x.Name
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (republic == null)
+                throw new InvalidOperationException("Republic not found.");
+
+            brief.Republic = republic.RepublicName;
+        }
+
+        return brief;
     }
 }
+
