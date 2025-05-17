@@ -4,16 +4,11 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace ArtsakhApp.WebIdentity._Common.Workers;
 
-public class IdentityWorker : IHostedService
+public class IdentityWorker(IServiceProvider serviceProvider) : IHostedService
 {
-    private readonly IServiceProvider _serviceProvider;
-
-    public IdentityWorker(IServiceProvider serviceProvider)
-        => _serviceProvider = serviceProvider;
-
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        await using var serviceScope = _serviceProvider.CreateAsyncScope();
+        await using var serviceScope = serviceProvider.CreateAsyncScope();
 
         var context = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var configuration = serviceScope.ServiceProvider.GetRequiredService<IConfiguration>();

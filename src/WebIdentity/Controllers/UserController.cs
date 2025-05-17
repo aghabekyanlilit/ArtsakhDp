@@ -1,11 +1,11 @@
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.WebIdentity._Common.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
-using WebIdentityCore.Models;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
 

@@ -6,8 +6,6 @@ public class Person : BaseEntity
     public Dictionary<string, string> Middlename { get; set; }
     public string SocialCard { get; set; }
     public DateTime Birthdate { get; set; }
-    public string PhoneNumber { get; set; }
-    public string Email { get; set; }
     public IdentityDocumentType IdentityDocumentType { get; set; }
     public string? IdentityDocumentNumber { get; set; }
     public DateTime? DocumentIssueDate { get; set; }
@@ -46,5 +44,8 @@ public class Person : BaseEntity
     public ICollection<PersonRelationship> RelationshipsTo { get; set; }
     public ICollection<PersonFile> PersonFiles { get; set; }
     public ICollection<AssetCoOwnership> AssetCoOwnerships { get; set; }
+    
+    public User User { get; set; }
+    public string UserId { get; set; }
 }
 

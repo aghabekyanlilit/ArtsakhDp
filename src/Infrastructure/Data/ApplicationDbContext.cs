@@ -11,7 +11,11 @@ namespace ArtsakhApp.Infrastructure.Data;
 
 public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbContext
 {
-    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
+    {
+        AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+    }
+    
     private IDbContextTransaction? _currentTransaction;
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -59,11 +63,11 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
         {
             await SaveChangesAsync().ConfigureAwait(false);
 
-            _currentTransaction?.Commit();
+            _currentTransaction?.CommitAsync();
         }
         catch
         {
-            RollbackTransaction();
+            await RollbackTransactionAsync().ConfigureAwait(false);
             throw;
         }
         finally
@@ -76,17 +80,17 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
         }
     }
 
-    private void RollbackTransaction()
+    public async Task RollbackTransactionAsync()
     {
         try
         {
-            _currentTransaction?.Rollback();
+            _currentTransaction?.RollbackAsync();
         }
         finally
         {
             if (_currentTransaction != null)
             {
-                _currentTransaction.Dispose();
+                await _currentTransaction.DisposeAsync();
                 _currentTransaction = null;
             }
         }

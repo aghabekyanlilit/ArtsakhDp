@@ -25,4 +25,5 @@ public interface IApplicationDbContext
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();
+    Task RollbackTransactionAsync();
 }

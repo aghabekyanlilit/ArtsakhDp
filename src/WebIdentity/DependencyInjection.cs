@@ -1,10 +1,12 @@
 ﻿using System.Reflection;
 using ArtsakhApp.Application;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application.Identity.Registration;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.WebIdentity._Common.Workers;
+using ArtsakhApp.WebIdentity.Identity.Registration;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -19,7 +21,6 @@ public static class DependencyInjection
 {
     public static WebApplicationBuilder AddWebIdentity(this WebApplicationBuilder builder, IConfiguration configuration)
     {
-
         Console.WriteLine($"Environment: {builder.Environment.EnvironmentName}");
 
         builder.Services.AddRazorPages();
@@ -35,11 +36,8 @@ public static class DependencyInjection
             });
         });
 
-        builder.AddApplicationServices(configuration);
-        builder.AddInfrastructureServices(configuration);
-        
         builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-        
+
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
         builder.Services.AddExceptionHandler<CustomExceptionHandler>();
 
@@ -61,6 +59,7 @@ public static class DependencyInjection
 
         builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
         builder.Services.AddScoped<ApplicationDbContextInitialiser>();
+        builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 
         builder.Services.AddOpenIddict()
             .AddCore(options =>
@@ -70,7 +69,6 @@ public static class DependencyInjection
 
                 options.UseQuartz();
             })
-
             .AddServer(options =>
             {
                 options.SetAuthorizationEndpointUris("connect/authorize")
@@ -79,7 +77,8 @@ public static class DependencyInjection
                     .SetIntrospectionEndpointUris("connect/introspect")
                     .SetEndSessionEndpointUris("connect/logout");
 
-                options.RegisterScopes(OpenIddictConstants.Permissions.Scopes.Email, OpenIddictConstants.Permissions.Endpoints.EndSession,
+                options.RegisterScopes(OpenIddictConstants.Permissions.Scopes.Email,
+                    OpenIddictConstants.Permissions.Endpoints.EndSession,
                     OpenIddictConstants.Permissions.Scopes.Profile, OpenIddictConstants.Permissions.Scopes.Roles);
 
                 options
@@ -120,7 +119,6 @@ public static class DependencyInjection
                         .DisableTransportSecurityRequirement();
                 }
             })
-
             .AddValidation(options =>
             {
                 options.SetIssuer(configuration["Identity:Issuer"]!);
@@ -162,31 +160,17 @@ public static class DependencyInjection
 
     public static IApplicationBuilder UseWebIdentity(this IApplicationBuilder app, IWebHostEnvironment env)
     {
-        
         app.UseCors("AllowAll");
-
-        if (env.IsDevelopment())
-        {
-            app.UseDeveloperExceptionPage();
-            app.UseMigrationsEndPoint();
-
-            app.UseSwaggerUi(settings =>
-            {
-                settings.Path = "/api";
-                settings.DocumentPath = "/api/specification.json";
-            });
-        }
-        else
-        {
-            app.UseStatusCodePagesWithReExecute("~/error");
-        }
-
+        
+        app.InjectIfDevelopment(env);
+        app.InjectIfProduction(env);
+        
         app.UseHttpsRedirection();
         app.UseStaticFiles();
 
         app.UseRouting();
 
-        app.UseExceptionHandler(options => { });
+        app.UseExceptionHandler(_ => { });
 
         app.UseAuthentication();
         app.UseAuthorization();
@@ -197,6 +181,37 @@ public static class DependencyInjection
             endpoints.MapDefaultControllerRoute();
             endpoints.MapRazorPages();
         });
+
+        return app;
+    }
+
+    private static IApplicationBuilder InjectIfDevelopment(this IApplicationBuilder app, IWebHostEnvironment env)
+    {
+        if (!env.IsDevelopment())
+        {
+            return app;
+        }
+
+        app.UseDeveloperExceptionPage();
+        app.UseMigrationsEndPoint();
+
+        app.UseSwaggerUi(settings =>
+        {
+            settings.Path = "/api";
+            settings.DocumentPath = "/api/specification.json";
+        });
+
+        return app;
+    }
+
+    private static IApplicationBuilder InjectIfProduction(this IApplicationBuilder app, IWebHostEnvironment env)
+    {
+        if (!env.IsProduction())
+        {
+            return app;
+        }
+
+        app.UseStatusCodePagesWithReExecute("~/error");
 
         return app;
     }

@@ -561,10 +561,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("Education")
                         .HasColumnType("text");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<string>("FinancialAssistanceNeedComment")
                         .HasColumnType("text");
 
@@ -622,11 +618,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("Occupation")
                         .HasColumnType("text");
 
-                    b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
                     b.Property<string>("Profession")
                         .HasColumnType("text");
 
@@ -656,6 +647,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("StudyInstitution")
                         .HasColumnType("text");
 
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BirthplaceId");
@@ -674,6 +669,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasIndex("SocialCard")
                         .IsUnique();
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("People");
                 });
@@ -1449,11 +1446,19 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("ResidentialAddressId");
 
+                    b.HasOne("ArtsakhApp.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Birthplace");
 
                     b.Navigation("RegistrationAddress");
 
                     b.Navigation("ResidentialAddress");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonFile", b =>

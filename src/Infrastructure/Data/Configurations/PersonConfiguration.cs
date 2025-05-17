@@ -14,8 +14,8 @@ public class PersonConfiguration : IEntityTypeConfiguration<Person>
             .HasMaxLength(40);
         builder.Property(t => t.Middlename)
            .HasMaxLength(40);
-        builder.Property(t => t.PhoneNumber)
-            .HasMaxLength(20);
+        // builder.Property(t => t.PhoneNumber)
+        //     .HasMaxLength(20);
 
         builder.Property(c => c.SocialCard)
             .HasMaxLength(10)

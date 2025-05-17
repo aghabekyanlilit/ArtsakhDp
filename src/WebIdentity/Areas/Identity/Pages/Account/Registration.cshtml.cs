@@ -1,91 +1,102 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
+using ArtsakhApp.Application.Identity.Registration;
+using ArtsakhApp.Application.Identity.Registration.Models;
+using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.WebIdentity._Common.Models;
+using ArtsakhApp.WebIdentity.Identity.Registration;
 using ArtsakhBankLoans.Application._Common.Constants;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using WebIdentityCore.Models;
 
 namespace OpeniddictServer.Areas.Identity.Pages.Account;
 
-public class CreateCustomerCommand 
+public class RegistrationModel
 {
     public string Language { set; get; }
-    
+
     [Required(ErrorMessage = ValidationMessage.Required)]
     /*
     [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
     */
     public string Firstname { set; get; }
-    
+
     [Required(ErrorMessage = ValidationMessage.Required)]
     /*
     [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
     */
     public string Lastname { set; get; }
-    
+
     [Required(ErrorMessage = ValidationMessage.Required)]
     /*
     [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
     */
     public string Patronymic { set; get; }
+
     [Required(ErrorMessage = ValidationMessage.Required)]
 
     public DateTime Birthdate { set; get; }
+
     public Boolean IsArmenianCitizen { set; get; }
+
     [Required(ErrorMessage = ValidationMessage.Required)]
 
     public Boolean HasAcceptedTerms { set; get; }
-    
+
     [Required(ErrorMessage = ValidationMessage.Required)]
     [RegularExpression(@"^\d{10}$", ErrorMessage = ValidationMessage.InvalidSocialCardFormat)]
     public string SocialCard { set; get; }
-    
+
     [Required(ErrorMessage = ValidationMessage.Required)]
     /*[RegularExpression(@"^\d+$", ErrorMessage = ValidationMessage.InvalidPhoneFormat)]*/
     public string Phone { set; get; }
-    
+
     [Required(ErrorMessage = ValidationMessage.Required)]
     [EmailAddress(ErrorMessage = ValidationMessage.InvalidEmailFormat)]
-    [RegularExpression(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$", ErrorMessage = ValidationMessage.InvalidEmailFormat)]
+    [RegularExpression(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
+        ErrorMessage = ValidationMessage.InvalidEmailFormat)]
     public string Email { set; get; }
-    
+
     [Required(ErrorMessage = ValidationMessage.Required)]
     public string Password { set; get; }
-    
+
     [Required(ErrorMessage = ValidationMessage.Required)]
     [Compare("Password", ErrorMessage = ValidationMessage.InvalidPasswordConfirm)]
     public string ConfirmPassword { set; get; }
-    
+
     [Required(ErrorMessage = ValidationMessage.Required)]
-    public string RecaptchaToken {set;get;}
+    public string RecaptchaToken { set; get; }
 }
 
 public class Registration : PageModel
 {
     private readonly IConfiguration _configuration;
+    private readonly IRegistrationService _registrationService;
 
-    public Registration( IConfiguration configuration)
+    public Registration(IConfiguration configuration, IRegistrationService registrationService)
     {
         _configuration = configuration;
+        _registrationService = registrationService;
     }
 
     public void OnGet()
     {
     }
 
-    [BindProperty] public CreateCustomerCommand Command { get; set; }
+    [BindProperty] public RegistrationModel RegistrationModel { get; set; }
     [BindProperty] public PasswordOptionsResponse PasswordOptions { get; set; }
+
     public List<SelectListItem> Languages { get; } = new List<SelectListItem>
     {
         new SelectListItem("Russian", "ru"),
         new SelectListItem("Armenian", "am"),
-        new  SelectListItem("English", "en"),
+        new SelectListItem("English", "en"),
     };
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken = default)
     {
-         // var recaptchaResponse = await _recaptchaService.RecaptchaValid(Command.RecaptchaToken);
+        // var recaptchaResponse = await _recaptchaService.RecaptchaValid(Command.RecaptchaToken);
         //
         // if (!recaptchaResponse.Success)
         // {
@@ -95,11 +106,24 @@ public class Registration : PageModel
 
         await Task.Delay(1000);
 
+        var registrationRequest = new RegistrationRequest
+        {
+            Firstname = RegistrationModel.Firstname,
+            Lastname = RegistrationModel.Lastname,
+            Middlename = RegistrationModel.Patronymic,
+            SocialCard = RegistrationModel.SocialCard,
+            Birthdate = RegistrationModel.Birthdate,
+            Language = Enum.Parse<Language>(RegistrationModel.Language, ignoreCase: true),
+            Email = RegistrationModel.Email,
+            Password = RegistrationModel.Password,
+            PhoneNumber = RegistrationModel.Phone
+        };
+
         try
         {
-          //  await _mediator.Send(Command);
-         //   return Page();
-         return RedirectToPage($"./PhoneVerification");
+            var userId = await _registrationService.RegisterAsync(registrationRequest, cancellationToken);
+            //TODO ADD SMS SENDER
+            return RedirectToPage($"./PhoneVerification");
         }
         catch (Exception ex)
         {
@@ -107,7 +131,7 @@ public class Registration : PageModel
             return Page();
         }
     }
-    
+
     private bool IsStrongPassword(string password)
     {
         string pattern = $@"^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{{{PasswordOptions.MinLength},}}$";

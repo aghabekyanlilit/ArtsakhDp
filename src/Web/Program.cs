@@ -1,23 +1,14 @@
 using ArtsakhApp.Application;
+using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
-#region --- Environment configuration
 
-var environment = builder.Environment;
+var configuration = builder.BuildConfiguration();
 
-IConfiguration configuration = new ConfigurationBuilder()
-    .SetBasePath(environment.ContentRootPath)
-    .AddJsonFile($"appsettings.{environment.EnvironmentName}.json", true, true)
-    .AddEnvironmentVariables()
-    .Build();
-
-#endregion
-
-// Add services to the container.
 builder.AddApplicationServices(configuration);
 builder.AddInfrastructureServices(configuration);
 builder.AddWebServices(configuration);

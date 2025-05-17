@@ -1789,7 +1789,6 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
 }
 
 export interface IPeopleClient {
-    people_StartProfile(request: PersonBasicRequest): Observable<string>;
     people_CompleteProfile(personId: string | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | null | undefined, documentIssueDate: Date | undefined, documentExpiryDate: Date | undefined, documentIssuer: string | null | undefined, gender: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_RepublicId: string | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_RepublicId: string | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | undefined, isWillingToReturnToHomeland: boolean | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     people_GetBySocialCard(socialCard: string): Observable<PersonResponse>;
     people_GetByIdentifierNumber(identifierNumber: string): Observable<PersonResponse>;
@@ -1806,59 +1805,6 @@ export class PeopleClient implements IPeopleClient {
     constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
         this.http = http;
         this.baseUrl = baseUrl ?? "";
-    }
-
-    people_StartProfile(request: PersonBasicRequest): Observable<string> {
-        let url_ = this.baseUrl + "/api/People/start-profile";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(request);
-
-        let options_ : any = {
-            body: content_,
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_StartProfile(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPeople_StartProfile(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<string>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<string>;
-        }));
-    }
-
-    protected processPeople_StartProfile(response: HttpResponseBase): Observable<string> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-                result200 = resultData200 !== undefined ? resultData200 : <any>null;
-    
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
     }
 
     people_CompleteProfile(personId: string | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | null | undefined, documentIssueDate: Date | undefined, documentExpiryDate: Date | undefined, documentIssuer: string | null | undefined, gender: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_RepublicId: string | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_RepublicId: string | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | undefined, isWillingToReturnToHomeland: boolean | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse> {
@@ -3836,76 +3782,6 @@ export interface IPaginatedListOfMovablePropertyResponse {
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
-}
-
-export class PersonBasicRequest implements IPersonBasicRequest {
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
-    socialCard?: string;
-    birthdate?: Date;
-    phoneNumber?: string;
-    email?: string;
-    language?: Language;
-
-    constructor(data?: IPersonBasicRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.firstname = _data["firstname"];
-            this.lastname = _data["lastname"];
-            this.middlename = _data["middlename"];
-            this.socialCard = _data["socialCard"];
-            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
-            this.phoneNumber = _data["phoneNumber"];
-            this.email = _data["email"];
-            this.language = _data["language"];
-        }
-    }
-
-    static fromJS(data: any): PersonBasicRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new PersonBasicRequest();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["firstname"] = this.firstname;
-        data["lastname"] = this.lastname;
-        data["middlename"] = this.middlename;
-        data["socialCard"] = this.socialCard;
-        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
-        data["phoneNumber"] = this.phoneNumber;
-        data["email"] = this.email;
-        data["language"] = this.language;
-        return data;
-    }
-}
-
-export interface IPersonBasicRequest {
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
-    socialCard?: string;
-    birthdate?: Date;
-    phoneNumber?: string;
-    email?: string;
-    language?: Language;
-}
-
-export enum Language {
-    Hy = 1,
-    Ru = 2,
-    En = 3,
 }
 
 export class PersonResponse implements IPersonResponse {

@@ -32,7 +32,7 @@ public static class DependencyInjection
     {
         builder.Services.AddTransient<IFileStorageService, AzureBlobStorageService>();
         builder.Services.AddSingleton<IFileMetadataUrlHelper, FileMetadataUrlHelper>();
-
+        
         builder.Services.AddScoped<IPersonService, PersonService>();
         builder.Services.AddScoped<IAddressService, AddressService>();
         builder.Services.AddScoped<IRepublicService, RepublicService>();

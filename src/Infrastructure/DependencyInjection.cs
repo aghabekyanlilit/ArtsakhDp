@@ -14,8 +14,7 @@ public static class DependencyInjection
 {
     public static void AddInfrastructureServices(this IHostApplicationBuilder builder, IConfiguration configuration)
     {
-        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
-                               throw new NullReferenceException("Database connection string is null");
+        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
 
         builder.Services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
 

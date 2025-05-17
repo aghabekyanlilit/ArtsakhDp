@@ -9,14 +9,14 @@ namespace ArtsakhApp.Web.Controllers;
 
 public class PeopleController(IPersonService personService, IFileMetadataService fileMetadataService) : ApiControllerBase
 {
-    [HttpPost("start-profile")]
-    public async Task<ActionResult<Guid>> StartProfile(
-        [FromBody] PersonBasicRequest request, 
-        CancellationToken cancellationToken)
-    {
-        var id = await personService.StartPersonProfileAsync(request, cancellationToken);
-        return Ok(id);
-    }
+    // [HttpPost("start-profile")]
+    // public async Task<ActionResult<Guid>> StartProfile(
+    //     [FromBody] PersonBasicRequest request, 
+    //     CancellationToken cancellationToken)
+    // {
+    //     var id = await personService.StartPersonProfileAsync(request, cancellationToken);
+    //     return Ok(id);
+    // }
 
     [HttpPost("complete-profile")]
     public async Task<IActionResult> CompleteProfile(

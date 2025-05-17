@@ -18,48 +18,48 @@
             <div class="f-1-100">
                 <div
                     class="form-field max-50 @(ViewData.ModelState["Command.Language"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                    <select asp-for="Command.Language" asp-items="Model.Languages" placeholder=""></select>
-                    <label asp-for="Command.Language">Язык заполнения *</label>
-                    <span asp-validation-for="Command.Language" class="error-message">
+                    <select asp-for="RegistrationModel.Language" asp-items="Model.Languages" placeholder=""></select>
+                    <label asp-for="RegistrationModel.Language">Язык заполнения *</label>
+                    <span asp-validation-for="RegistrationModel.Language" class="error-message">
                         @Html.Raw(ViewData.ModelState["Command.Language"]?.Errors.FirstOrDefault()?.ErrorMessage)
                     </span>
                 </div>
             </div>
             <div
                 class="form-field @(ViewData.ModelState["Command.Firstname"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="Command.Firstname" placeholder=""/>
-                <label asp-for="Command.Firstname">Имя *</label>
-                <span asp-validation-for="Command.Firstname" class="error-message">
+                <input asp-for="RegistrationModel.Firstname" placeholder=""/>
+                <label asp-for="RegistrationModel.Firstname">Имя *</label>
+                <span asp-validation-for="RegistrationModel.Firstname" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Firstname"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
 
             <div class="form-field @(ViewData.ModelState["Command.Lastname"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="Command.Lastname" type="text" placeholder=""/>
-                <label asp-for="Command.Lastname">Фамилия *</label>
-                <span asp-validation-for="Command.Lastname" class="error-message">
+                <input asp-for="RegistrationModel.Lastname" type="text" placeholder=""/>
+                <label asp-for="RegistrationModel.Lastname">Фамилия *</label>
+                <span asp-validation-for="RegistrationModel.Lastname" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Lastname"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div
                 class="form-field @(ViewData.ModelState["Command.Patronymic"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="Command.Patronymic" type="text" placeholder=""/>
-                <label asp-for="Command.Patronymic">Отчество *</label>
-                <span asp-validation-for="Command.Patronymic" class="error-message">
+                <input asp-for="RegistrationModel.Patronymic" type="text" placeholder=""/>
+                <label asp-for="RegistrationModel.Patronymic">Отчество *</label>
+                <span asp-validation-for="RegistrationModel.Patronymic" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Patronymic"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div
                 class="form-field @(ViewData.ModelState["Command.Birthdate"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="Command.Birthdate" type="date" placeholder=""/>
-                <label asp-for="Command.Birthdate">Дата рождения *</label>
-                <span asp-validation-for="Command.Birthdate" class="error-message">
+                <input asp-for="RegistrationModel.Birthdate" type="date" placeholder=""/>
+                <label asp-for="RegistrationModel.Birthdate">Дата рождения *</label>
+                <span asp-validation-for="RegistrationModel.Birthdate" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Birthdate"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.IsArmenianCitizen"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input class="inp-cbx" asp-for="Command.IsArmenianCitizen" type="checkbox" id="isArmenianCitizen" />
-                <label class="cbx" for="isArmenianCitizen" asp-for="Command.IsArmenianCitizen">
+                <input class="inp-cbx" asp-for="RegistrationModel.IsArmenianCitizen" type="checkbox" id="isArmenianCitizen" />
+                <label class="cbx" for="isArmenianCitizen" asp-for="RegistrationModel.IsArmenianCitizen">
                     <span>
                         <svg width="12px" height="10px" viewbox="0 0 12 10">
                             <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
@@ -67,42 +67,42 @@
                     </span>
                     <span>Я являюсь гражданином Республики Армения или Республики Арцах</span>
                 </label>
-                <span asp-validation-for="Command.IsArmenianCitizen" class="error-message">
+                <span asp-validation-for="RegistrationModel.IsArmenianCitizen" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.IsArmenianCitizen"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div
                 id="ssn" style="display: none"
                 class="form-field f-1-100 @(ViewData.ModelState["Command.SocialCard"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="Command.SocialCard" type="text" placeholder=""/>
-                <label asp-for="Command.SocialCard">Номерной знак общественных услуг (НЗОУ) *</label>
-                <span asp-validation-for="Command.SocialCard" class="error-message">
+                <input asp-for="RegistrationModel.SocialCard" type="text" placeholder=""/>
+                <label asp-for="RegistrationModel.SocialCard">Номерной знак общественных услуг (НЗОУ) *</label>
+                <span asp-validation-for="RegistrationModel.SocialCard" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.SocialCard"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div
                 class="form-field phone-field @(ViewData.ModelState["Command.Phone"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="Command.Phone" id="phone" placeholder=""/>
-                <label asp-for="Command.Phone">Номер телефона *</label>
-                <span asp-validation-for="Command.Phone" class="error-message">
+                <input asp-for="RegistrationModel.Phone" id="phone" placeholder=""/>
+                <label asp-for="RegistrationModel.Phone">Номер телефона *</label>
+                <span asp-validation-for="RegistrationModel.Phone" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Phone"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div class="form-field @(ViewData.ModelState["Command.Email"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="Command.Email" type="email" id="email" placeholder=""/>
-                <label asp-for="Command.Email">Электронная почта *</label>
-                <span asp-validation-for="Command.Email" class="error-message">
+                <input asp-for="RegistrationModel.Email" type="email" id="email" placeholder=""/>
+                <label asp-for="RegistrationModel.Email">Электронная почта *</label>
+                <span asp-validation-for="RegistrationModel.Email" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Email"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div class="form-field @(ViewData.ModelState["Command.Password"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="Command.Password" type="password" id="password" placeholder="" 
+                <input asp-for="RegistrationModel.Password" type="password" id="password" placeholder="" 
                        oncopy="return false;"
                        oninput="checkStrength(this.value, 8)" />
-                <label asp-for="Command.Password">Пароль *</label>
+                <label asp-for="RegistrationModel.Password">Пароль *</label>
                 <span class="material-icons icon toggle-password"
                       onclick="togglePasswordVisibility()">visibility_off</span>
-                <span asp-validation-for="Command.Password" class="error-message">
+                <span asp-validation-for="RegistrationModel.Password" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Password"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
                 <div class="strength-row">
@@ -114,17 +114,17 @@
             </div>
             <div
                 class="form-field @(ViewData.ModelState["Command.ConfirmPassword"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="Command.ConfirmPassword" type="password" id="confirmPassword" placeholder=""/>
-                <label asp-for="Command.ConfirmPassword">Подтверждение пароля *</label>
+                <input asp-for="RegistrationModel.ConfirmPassword" type="password" id="confirmPassword" placeholder=""/>
+                <label asp-for="RegistrationModel.ConfirmPassword">Подтверждение пароля *</label>
                 <span class="material-icons icon toggle-password2"
                       onclick="togglePasswordVisibility2()">visibility_off</span>
-                <span asp-validation-for="Command.ConfirmPassword" class="error-message">
+                <span asp-validation-for="RegistrationModel.ConfirmPassword" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.ConfirmPassword"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input class="inp-cbx" asp-for="Command.HasAcceptedTerms" type="checkbox" id="terms" />
-                <label class="cbx" for="terms" asp-for="Command.HasAcceptedTerms">
+                <input class="inp-cbx" asp-for="RegistrationModel.HasAcceptedTerms" type="checkbox" id="terms" />
+                <label class="cbx" for="terms" asp-for="RegistrationModel.HasAcceptedTerms">
                     <span>
                         <svg width="12px" height="10px" viewbox="0 0 12 10">
                             <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
@@ -132,7 +132,7 @@
                     </span>
                     <span>Я принимаю условия регистрации</span>
                 </label>
-                <span asp-validation-for="Command.HasAcceptedTerms" class="error-message">
+                <span asp-validation-for="RegistrationModel.HasAcceptedTerms" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>

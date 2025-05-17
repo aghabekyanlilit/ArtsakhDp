@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.ActionConstraints;
 
-namespace ArtsakhApp.WebIdentity.Helpers;
+namespace ArtsakhApp.WebIdentity._Common.Attributes;
 
 public sealed class FormValueRequiredAttribute : ActionMethodSelectorAttribute
 {

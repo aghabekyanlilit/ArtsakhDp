@@ -19,7 +19,7 @@ public class PersonService(
     IPersonFileService personFileService,
     IFileMetadataService fileMetadataService) : IPersonService
 {
-    public async Task<Guid> StartPersonProfileAsync(PersonBasicRequest request, CancellationToken cancellationToken)
+    public async Task<Guid> StartPersonProfileAsync(string userId, PersonBasicRequest request, CancellationToken cancellationToken)
     {
         var lang = LanguageHelper.ToCode(request.Language);
 
@@ -30,8 +30,7 @@ public class PersonService(
             Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
             SocialCard = request.SocialCard,
             Birthdate = request.Birthdate,
-            PhoneNumber = request.PhoneNumber,
-            Email = request.Email
+            UserId = userId,
         };
 
         await context.People.AddAsync(person, cancellationToken);
@@ -141,8 +140,6 @@ public class PersonService(
                 Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
                 SocialCard = request.SocialCard,
                 Birthdate = request.Birthdate,
-                PhoneNumber = request.PhoneNumber,
-                Email = request.Email,
                 IdentityDocumentType = request.IdentityDocumentType,
                 IdentityDocumentNumber = request.IdentityDocumentNumber,
                 DocumentIssueDate = request.DocumentIssueDate,
@@ -275,8 +272,6 @@ public class PersonService(
             SocialCard = person.SocialCard,
             IdentityDocumentNumber = person.IdentityDocumentNumber,
             Birthdate = person.Birthdate,
-            PhoneNumber = person.PhoneNumber,
-            Email = person.Email
         };
     }
 

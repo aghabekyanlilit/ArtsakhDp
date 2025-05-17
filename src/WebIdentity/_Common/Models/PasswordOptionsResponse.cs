@@ -1,4 +1,4 @@
-﻿namespace WebIdentityCore.Models;
+﻿namespace ArtsakhApp.WebIdentity._Common.Models;
 
 public class PasswordOptionsResponse
 {

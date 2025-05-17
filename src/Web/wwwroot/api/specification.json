@@ -1331,39 +1331,6 @@
         }
       }
     },
-    "/api/People/start-profile": {
-      "post": {
-        "tags": [
-          "People"
-        ],
-        "operationId": "People_StartProfile",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PersonBasicRequest"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string",
-                  "format": "guid"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/People/complete-profile": {
       "post": {
         "tags": [
@@ -2694,51 +2661,6 @@
             "type": "boolean"
           }
         }
-      },
-      "PersonBasicRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "firstname": {
-            "type": "string"
-          },
-          "lastname": {
-            "type": "string"
-          },
-          "middlename": {
-            "type": "string"
-          },
-          "socialCard": {
-            "type": "string"
-          },
-          "birthdate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "phoneNumber": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "language": {
-            "$ref": "#/components/schemas/Language"
-          }
-        }
-      },
-      "Language": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Hy",
-          "Ru",
-          "En"
-        ],
-        "enum": [
-          1,
-          2,
-          3
-        ]
       },
       "PersonResponse": {
         "type": "object",

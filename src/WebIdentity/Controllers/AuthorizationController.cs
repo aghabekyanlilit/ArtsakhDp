@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.WebIdentity.Helpers;
+using ArtsakhApp.WebIdentity._Common.Attributes;
+using ArtsakhApp.WebIdentity._Common.Helpers;
 using ArtsakhApp.WebIdentity.ViewModels.Authorization;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
