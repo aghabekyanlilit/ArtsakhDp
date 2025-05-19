@@ -1,29 +1,119 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
 
-/* Provide sufficient contrast against white background */
-a {
-  color: #0366d6;
+$theme: mat.define-theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$spring-green-palette,
+      ),
+    )
+);
+$typography: mat.define-typography();
+
+html, body {
+  height: 100%;
 }
+
+body {
+  margin: 0;
+  font-family: Roboto, "Roboto", sans-serif;
+  @include mat.all-component-themes($theme);
+  @include mat.typography-hierarchy($typography);
+}
+
+@include mat.core();
+@include mat.color-variants-backwards-compatibility($theme);
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
-code {
-  color: #e01a76;
-}
 
-.btn-primary {
-  color: #fff;
-  background-color: #1b6ec2;
-  border-color: #1861ac;
-}
+@import "bootstrap/scss/bootstrap.scss";
 
 /* Importing Bootstrap SCSS file. */
-@import "node_modules/bootstrap/scss/bootstrap";
+/*@import "node_modules/bootstrap/scss/bootstrap";
 
-/* Importing Datepicker SCSS file. */
+!* Importing Datepicker SCSS file. *!
 @import "node_modules/ngx-bootstrap/datepicker/bs-datepicker";
 
-/* Importing Bootstrap Icons SCSS file. */
-@import "node_modules/bootstrap-icons/font/bootstrap-icons";
+!* Importing Bootstrap Icons SCSS file. *!
+@import "node_modules/bootstrap-icons/font/bootstrap-icons";*/
+.container {
+  max-width: 1400px!important;
+}
+
+.flex-row {
+  display: flex;
+  flex-direction: row;
+
+  &-wrap {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  &-center {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  &-between {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+
+  &-center {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+.gap {
+  &-5 {
+    gap: 5px;
+  }
+
+  &-10 {
+    gap: 10px;
+  }
+
+  &-16 {
+    gap: 16px;
+  }
+
+  &-20 {
+    gap: 20px;
+  }
+
+  &-30 {
+    gap: 30px;
+  }
+}
+
+.mat-mdc-form-field {
+  width: 300px;
+}
+
+.main-container {
+  padding: 30px 40px;
+  gap: 40px;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.bg-gradient {
+  background: linear-gradient(270.66deg, #13A342 14.48%, #0E6948 96.6%) !important;
+}
