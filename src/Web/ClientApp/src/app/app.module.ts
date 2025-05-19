@@ -1,8 +1,8 @@
 import {BrowserModule} from '@angular/platform-browser';
-import {APP_ID, APP_INITIALIZER, NgModule} from '@angular/core';
+import {APP_ID, APP_INITIALIZER, importProvidersFrom, inject, NgModule} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {RouterModule} from '@angular/router';
-import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
+import {HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
 
 import {ModalModule} from 'ngx-bootstrap/modal';
 
@@ -14,7 +14,17 @@ import {AuthorizeInterceptor} from 'src/api-authorization/authorize.interceptor'
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {AuthModule, LogLevel} from "angular-auth-oidc-client";
 import {AppInitializeService} from "./core/app-init.service";
-
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import {MatButton} from "@angular/material/button";
+import {HeadDataFormComponent} from "./head-data-form/head-data-form.component";
+import {TranslateLoader, TranslateModule} from "@ngx-translate/core";
+import {LanguageSupportService} from "./core/services/language-support.service";
+import {TranslateHttpLoader} from "@ngx-translate/http-loader";
+import {FamilyComponent} from "./family/family.component";
+import {MatIconModule} from "@angular/material/icon";
+import {MatDividerModule} from "@angular/material/divider";
+import {FamilyMemberFormComponent} from "./family/family-member-form/family-member-form.component";
+import {LostPropertiesComponent} from "./lost-properties/lost-properties.component";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -22,20 +32,30 @@ export function appInitialize(appInitializeService: AppInitializeService) {
   }
 }
 
+export function createTranslateLoader(http: HttpClient) {
+  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
+}
+
+export function initializeLanguageService(languageService: LanguageSupportService): () => void {
+  return () => languageService.initLanguage();
+}
+
 @NgModule({
-  declarations: [
-    AppComponent,
-    NavMenuComponent,
-    HomeComponent,
-    CounterComponent,
-  ],
+    declarations: [
+        AppComponent,
+        HomeComponent,
+        CounterComponent
+    ],
   bootstrap: [AppComponent],
   imports: [
     BrowserModule,
     FormsModule,
     RouterModule.forRoot([
       {path: '', component: HomeComponent, pathMatch: 'full'},
-      {path: 'counter', component: CounterComponent},
+      {path: 'head-data-form', component: HeadDataFormComponent},
+      {path: 'family', component: FamilyComponent},
+      {path: 'family/family-member-form', component: FamilyMemberFormComponent},
+      {path: 'lost-properties', component: LostPropertiesComponent}
     ]),
     AuthModule.forRoot({
       config: {
@@ -56,14 +76,32 @@ export function appInitialize(appInitializeService: AppInitializeService) {
       },
     }),
     BrowserAnimationsModule,
-    ModalModule.forRoot()],
+    ModalModule.forRoot(),
+    MatButton,
+    NavMenuComponent,
+    TranslateModule,
+    MatIconModule,
+    MatDividerModule
+
+  ],
   providers: [
     AppInitializeService,
     {provide: APP_INITIALIZER, useFactory: appInitialize, deps: [AppInitializeService], multi: true},
+    {provide: APP_INITIALIZER, useFactory: initializeLanguageService, deps: [LanguageSupportService], multi: true},
     {provide: APP_ID, useValue: 'ng-cli-universal'},
     {provide: HTTP_INTERCEPTORS, useClass: AuthorizeInterceptor, multi: true},
-    provideHttpClient(withInterceptorsFromDi())
+    provideHttpClient(withInterceptorsFromDi()),
+    provideAnimationsAsync(),
+    importProvidersFrom(
+      TranslateModule.forRoot({
+        loader: {
+          provide: TranslateLoader,
+          useFactory: createTranslateLoader,
+          deps: [HttpClient],
+        }
+      })),
   ]
 })
 export class AppModule {
 }
+
