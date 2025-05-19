@@ -8,5 +8,4 @@ public class Land : BaseAuditableEntity
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
     public ICollection<LandFile> LandFiles { get; set; }
-    public ICollection<Person> CoOwners { get; set; }
 }

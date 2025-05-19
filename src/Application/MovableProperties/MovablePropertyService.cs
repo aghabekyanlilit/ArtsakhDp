@@ -115,7 +115,6 @@ public class MovablePropertyService(
             await context.BeginTransactionAsync();
 
             var movableProperty = await context.MovableProperties
-                .Include(x => x.CoOwners)
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(Land));
 
@@ -123,7 +122,7 @@ public class MovablePropertyService(
 
             if (request.CoOwnerIds != null)
             {
-                await UpdateCoOwnersAsync(movableProperty, request.CoOwnerIds, cancellationToken);
+                await UpdateCoOwnersAsync(movableProperty.Id, request.CoOwnerIds, cancellationToken);
             }
 
             if (hasDeletedFiles)
@@ -187,9 +186,12 @@ public class MovablePropertyService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task UpdateCoOwnersAsync(MovableProperty movableProperty, List<Guid> newCoOwnerIds, CancellationToken cancellationToken)
+    private async Task UpdateCoOwnersAsync(Guid movablePropertyId, List<Guid> newCoOwnerIds, CancellationToken cancellationToken)
     {
-        var existingCoOwnerIds = movableProperty.CoOwners.Select(p => p.Id).ToList();
+        var existingCoOwnerIds = await context.AssetCoOwnerships
+            .Where(x => x.AssetId == movablePropertyId)
+            .Select(x => x.PersonId)
+            .ToListAsync(cancellationToken);
 
         var toAdd = newCoOwnerIds.Except(existingCoOwnerIds).ToList();
         var toRemove = existingCoOwnerIds.Except(newCoOwnerIds).ToList();
@@ -198,7 +200,7 @@ public class MovablePropertyService(
         {
             var deleteRequest = new DeleteAssetCoOwnershipRequest
             {
-                AssetId = movableProperty.Id,
+                AssetId = movablePropertyId,
                 AssetType = AssetType.MovableProperty,
                 CoOwnerIds = toRemove
             };
@@ -209,7 +211,7 @@ public class MovablePropertyService(
         {
             var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipRequest
             {
-                AssetId = movableProperty.Id,
+                AssetId = movablePropertyId,
                 AssetType = AssetType.MovableProperty,
                 CoOwnerIds = toAdd
             };

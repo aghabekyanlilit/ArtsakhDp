@@ -13,5 +13,4 @@ public class Building : BaseAuditableEntity
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
     public ICollection<BuildingFile> BuildingFiles { get; set; }
-    public ICollection<Person> CoOwners { get; set; }
 }

@@ -1371,6 +1371,9 @@
                     "type": "string",
                     "nullable": true
                   },
+                  "AddressNotMatch": {
+                    "type": "boolean"
+                  },
                   "RegistrationAddress.RepublicId": {
                     "type": "string",
                     "format": "guid"
@@ -1666,6 +1669,9 @@
                   "Person.Gender": {
                     "type": "string",
                     "nullable": true
+                  },
+                  "Person.AddressNotMatch": {
+                    "type": "boolean"
                   },
                   "Person.RegistrationAddress.RepublicId": {
                     "type": "string",
@@ -2689,12 +2695,6 @@
           "birthdate": {
             "type": "string",
             "format": "date-time"
-          },
-          "phoneNumber": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
           }
         }
       },
