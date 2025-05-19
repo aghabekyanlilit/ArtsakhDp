@@ -8,12 +8,20 @@ html {
   font-size: 14px;
 }
 
+.box-shadow {
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+}
+
+.mat-mdc-menu-item {
+  flex-direction: row-reverse!important;
+}
+.mat-mdc-menu-item .mat-icon {
+  margin-left: var(--mat-menu-item-spacing);
+  margin-right: 0;
+}
+
 @media (min-width: 768px) {
   html {
     font-size: 16px;
   }
-}
-
-.box-shadow {
-  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
 }

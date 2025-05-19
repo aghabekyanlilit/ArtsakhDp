@@ -1,7 +1,7 @@
 <header>
   <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
     <div class="container">
-      <a class="navbar-brand" [routerLink]="['/']">ArtsakhApp.Web</a>
+      <a class="navbar-brand" [routerLink]="['/']"><img src="assets/images/logo.png" height="60"/>Artsakh</a>
       <button
         class="navbar-toggler"
         type="button"
@@ -19,26 +19,41 @@
           <li class="nav-item"
               [routerLinkActive]="['link-active']"
               [routerLinkActiveOptions]="{ exact: true }">
-            <a class="nav-link text-dark" [routerLink]="['/']">Home</a>
+            <a class="nav-link text-dark" [routerLink]="['/family']">{{ 'navbar.family' | translate }}</a>
           </li>
           <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link text-dark" [routerLink]="['/counter']">Counter</a>
-          </li>
-          <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link text-dark" [routerLink]="['/fetch-data']">Fetch data</a>
-          </li>
-          <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link text-dark" [routerLink]="['/todo']">Todo</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-dark" href="/api" target="_blank">API</a>
+            <a class="nav-link text-dark" [routerLink]="['/lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
           </li>
           <li class="nav-item">
             <ng-container *ngIf="user$ | async as user; else loginTemplate">
-              <a class="nav-link text-dark" (click)="logout()">{{ user.userData?.name }} - Logout</a>
+              <button mat-button [matMenuTriggerFor]="menu">
+                <mat-icon class="material-icons-outlined">account_circle</mat-icon>
+                {{ user.userData?.name }}
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="logout()">{{ 'navbar.logout' | translate }}</button>
+                <button mat-menu-item [routerLink]="['/head-data-form']">{{ 'navbar.dataForm' | translate }}</button>
+              </mat-menu>
             </ng-container>
+          </li>
+          <li class="nav-item">
+            <button mat-icon-button [matMenuTriggerFor]="language">
+              <mat-icon>language</mat-icon>
+            </button>
+            <mat-menu #language="matMenu">
+              @for (language of languages; track language.key) {
+                <button mat-menu-item (click)="setLanguage(language.key)">
+                  <div>{{ language.value }}</div>
+                  @if (language.key === selectedLanguage) {
+                    <mat-icon>done</mat-icon>
+                  }
+                </button>
+              }
+            </mat-menu>
+          </li>
+          <li class="nav-item">
             <ng-template #loginTemplate>
-              <a class="nav-link text-dark" (click)="login()">Login</a>
+              <a class="nav-link text-dark" (click)="login()">{{ 'navbar.login' | translate }}</a>
             </ng-template>
           </li>
 
