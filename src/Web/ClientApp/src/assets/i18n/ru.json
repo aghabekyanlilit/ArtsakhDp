@@ -1,0 +1,91 @@
+{
+  "save": "Сохранить",
+  "edit": "Редактировать",
+  "details": "Подробности",
+  "navbar": {
+    "family": "Семья",
+    "lostProperty": "Утерянное имущество",
+    "dataForm": "Анкета данных",
+    "logout": "Выйти",
+    "login": "Войти"
+  },
+  "breadcrumb": {
+    "test": "Test"
+  },
+  "person": {
+    "dataForm": "Анкета данных",
+    "chooseDocumentType": "Пожалуйста, выберите тип документа, удостоверяющего личность, который вы собираетесь предоставить:",
+    "passport": "Паспорт",
+    "birthCertificate": "Свидетельство о рождении",
+    "identityDocumentNumber": "Серия",
+    "documentIssueDate": "Дата выдачи",
+    "documentExpiryDate": "Срок действия",
+    "documentIssuer": "Кем выдан",
+    "gender": "Пол",
+    "female": "Женский",
+    "male": "Мужской",
+    "residentialAddress": "Адрес места жительства",
+    "registrationAddress": "Адрес регистрации",
+    "addressNotMatch": "Адрес регистрации совпадает с адресом места жительства",
+    "birthplace": "Адрес места рождения",
+    "additionalData": "Дополнительные данные",
+    "education": "Образование",
+    "degree": "Ученая степень",
+    "profession": "Специальность",
+    "occupation": "Занятость",
+    "studyInstitution": "Место учебы",
+    "healthCondition": "Состояние здоровья",
+    "dependentsCount": "Количество людей, находящихся на иждивении",
+    "isWillingToReturnToHomeland": "Готовность к возвращению на Родину",
+    "returnToHomelandComment": "Поясните свою позицию и условия возможного возвращения",
+    "needsFinancialAssistance": "Потребность в материальной помощи",
+    "financialAssistanceNeedComment": "Опишите, какая помощь требуется",
+    "isWillingToProvideFinancialAssistance": "Готовность оказывать материальную помощь",
+    "financialAssistanceOfferComment": "Опишите, какую помощь вы готовы предоставить",
+    "hasPropertyInArtsakh": "Наличие имущества, оставленного в Арцахе или других районах бывшей Азерб.ССР"
+  },
+  "address": {
+    "republic": "Государство",
+    "province": "Регион",
+    "community": "Община (город, село)",
+    "streetAndNumber": "Улица, здание, квартира, дом"
+  },
+  "family": {
+    "head": "Главный",
+    "family": "Семья",
+    "addFamilyMember": "Добавить члена семьи",
+    "noFamilyMembersYet": "Вы пока не добавили ни одного члена семьи.",
+    "relations": {
+      "father": "Отец",
+      "mother": "Мать",
+      "son": "Сын",
+      "daughter": "Дочь",
+      "brother": "Брат",
+      "sister": "Сестра",
+      "grandfather": "Дедушка",
+      "grandmother": "Бабушка",
+      "grandson": "Внук",
+      "granddaughter": "Внучка",
+      "uncle": "Дядя",
+      "aunt": "Тётя",
+      "nephew": "Племянник",
+      "niece": "Племянница",
+      "cousin_male": "Двоюродный брат",
+      "cousin_female": "Двоюродная сестра",
+      "husband": "Муж",
+      "wife": "Жена",
+      "father_in_law": "Тесть / Свёкор",
+      "mother_in_law": "Тёща / Свекровь",
+      "son_in_law": "Зять",
+      "daughter_in_law": "Невестка",
+      "brother_in_law": "Шурин / Деверь / Зять"
+    }
+  },
+  "lostProperties": {
+    "lostProperties": "Категории утерянного имущества",
+    "buildings": "Строения",
+    "landPlots": "Земельные участки",
+    "movableProperty": "Движимое имущество",
+    "legalEntities": "Юридические лица"
+  }
+}
