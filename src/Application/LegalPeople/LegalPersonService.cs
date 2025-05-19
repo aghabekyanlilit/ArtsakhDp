@@ -17,6 +17,7 @@ using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.LegalPersonFiles.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Application.Addresses.Responses;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public class LegalPersonService(
@@ -124,7 +125,6 @@ public class LegalPersonService(
             await context.BeginTransactionAsync();
 
             var legalPerson = await context.LegalPeople
-                .Include(x => x.CoOwners)
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(LegalPerson));
 
@@ -132,7 +132,7 @@ public class LegalPersonService(
 
             if (request.CoOwners != null)
             {
-                await UpdateCoOwnersAsync(legalPerson, request.CoOwners, cancellationToken);
+                await UpdateCoOwnersAsync(legalPerson.Id, request.CoOwners, cancellationToken);
             }
 
             if (hasDeletedFiles)
@@ -199,9 +199,13 @@ public class LegalPersonService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task UpdateCoOwnersAsync(LegalPerson legalPerson, List<CoOwnerWithPercentage> coOwners, CancellationToken cancellationToken)
+    private async Task UpdateCoOwnersAsync(Guid legalPersonId, List<CoOwnerWithPercentage> coOwners, CancellationToken cancellationToken)
     {
-        var existingCoOwnerIds = legalPerson.CoOwners.Select(p => p.Id).ToList();
+        var existingCoOwnerIds = await context.AssetCoOwnerships
+           .Where(x => x.AssetId == legalPersonId && x.AssetType == AssetType.LegalPerson)
+           .Select(x => x.PersonId)
+           .ToListAsync(cancellationToken);
+
         var newCoOwnerIds = coOwners.Select(c => c.CoOwnerId).ToList();
 
         var toAdd = newCoOwnerIds.Except(existingCoOwnerIds).ToList();
@@ -211,7 +215,7 @@ public class LegalPersonService(
         {
             var deleteRequest = new DeleteAssetCoOwnershipRequest
             {
-                AssetId = legalPerson.Id,
+                AssetId = legalPersonId,
                 AssetType = AssetType.LegalPerson,
                 CoOwnerIds = toRemove
             };
@@ -224,7 +228,7 @@ public class LegalPersonService(
 
             var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipWithPercentageRequest
             {
-                AssetId = legalPerson.Id,
+                AssetId = legalPersonId,
                 AssetType = AssetType.LegalPerson,
                 CoOwners = coOwnersToAdd
             };

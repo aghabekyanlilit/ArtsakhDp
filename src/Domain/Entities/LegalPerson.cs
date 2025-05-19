@@ -15,6 +15,5 @@ public class LegalPerson : BaseAuditableEntity
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
     public ICollection<LegalPersonFile> LegalPersonFiles { get; set; }
-    public ICollection<Person> CoOwners { get; set; }
 }
 

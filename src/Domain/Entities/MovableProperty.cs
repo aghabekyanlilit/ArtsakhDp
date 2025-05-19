@@ -10,6 +10,5 @@ public class MovableProperty : BaseAuditableEntity
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
     public ICollection<MovablePropertyFile> MovablePropertyFiles { get; set; }
-    public ICollection<Person> CoOwners { get; set; }
 }
 

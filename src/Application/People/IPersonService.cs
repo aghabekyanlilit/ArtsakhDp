@@ -11,4 +11,5 @@ public interface IPersonService
     Task<PersonResponse?> GetBySocialCardAsync(string socialCard, CancellationToken cancellationToken);
     Task<PersonResponse?> GetByIdentifierNumberAsync(string identifierNumber, CancellationToken cancellationToken);
     Task EnsureLanguageFieldsExistAsync(Guid personId, PersonNameRequest request, CancellationToken cancellationToken);
+    //Task<PersonDetailResponse> GetPersonDetailByIdAsync(Guid personId, CancellationToken cancellationToken);
 }

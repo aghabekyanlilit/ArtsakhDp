@@ -11,6 +11,7 @@ public class PersonExtendedRequest
     public DateTime DocumentExpiryDate { get; set; }
     public string DocumentIssuer { get; set; }
     public Gender Gender { get; set; }
+    public bool AddressNotMatch { get; set; }
     public CreateAddressRequest RegistrationAddress { get; set; }
     public CreateAddressRequest ResidentialAddress { get; set; }
     public CreateAddressRequest Birthplace { get; set; }

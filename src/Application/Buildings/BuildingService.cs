@@ -17,6 +17,7 @@ using ArtsakhApp.Application.BuildingFiles;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Application.Addresses.Responses;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.Buildings;
 public class BuildingService(
@@ -106,7 +107,6 @@ public class BuildingService(
             await context.BeginTransactionAsync();
 
             var building = await context.Buildings
-                .Include(x => x.CoOwners)
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException("Building not found");
 
@@ -119,7 +119,7 @@ public class BuildingService(
 
             if (request.CoOwnerIds != null)
             {
-                await UpdateCoOwnersAsync(building, request.CoOwnerIds, cancellationToken);
+                await UpdateCoOwnersAsync(building.Id, request.CoOwnerIds, cancellationToken);
             }
 
             if (hasDeleted || hasNewFiles)
@@ -175,35 +175,39 @@ public class BuildingService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task UpdateCoOwnersAsync(Building building, List<Guid> newCoOwnerIds, CancellationToken cancellationToken)
+    private async Task UpdateCoOwnersAsync(Guid buildingId, List<Guid> newCoOwnerIds, CancellationToken cancellationToken)
     {
-        var existingCoOwnerIds = building.CoOwners.Select(p => p.Id).ToList();
+        var existingCoOwnerIds = await context.AssetCoOwnerships
+            .Where(x => x.AssetId == buildingId)
+            .Select(x => x.PersonId)
+            .ToListAsync(cancellationToken);
 
         var toAdd = newCoOwnerIds.Except(existingCoOwnerIds).ToList();
         var toRemove = existingCoOwnerIds.Except(newCoOwnerIds).ToList();
 
-        if (toRemove.Count != 0)
+        if (toRemove.Count > 0)
         {
             var deleteRequest = new DeleteAssetCoOwnershipRequest
             {
-                AssetId = building.Id,
+                AssetId = buildingId,
                 AssetType = AssetType.Building,
                 CoOwnerIds = toRemove
             };
             await assetCoOwnershipService.DeleteAssetCoOwnershipsAsync(deleteRequest, cancellationToken);
         }
 
-        if (toAdd.Count != 0)
+        if (toAdd.Count > 0)
         {
-            var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipRequest
+            var createRequest = new CreateAssetCoOwnershipRequest
             {
-                AssetId = building.Id,
+                AssetId = buildingId,
                 AssetType = AssetType.Building,
                 CoOwnerIds = toAdd
             };
-            await assetCoOwnershipService.CreateAssetCoOwnershipsAsync(createAssetCoOwnershipRequest, cancellationToken);
+            await assetCoOwnershipService.CreateAssetCoOwnershipsAsync(createRequest, cancellationToken);
         }
     }
+
 
     private async Task UpdateFilesAsync(
         Building building,

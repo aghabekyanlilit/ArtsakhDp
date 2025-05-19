@@ -104,7 +104,6 @@ public class LandService(
             await context.BeginTransactionAsync();
 
             var land = await context.Lands
-                .Include(x => x.CoOwners)
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(Land));
 
@@ -117,7 +116,7 @@ public class LandService(
 
             if (request.CoOwnerIds != null)
             {
-                await UpdateCoOwnersAsync(land, request.CoOwnerIds, cancellationToken);
+                await UpdateCoOwnersAsync(land.Id, request.CoOwnerIds, cancellationToken);
             }
 
             if (hasDeleted || hasNewFiles)
@@ -171,9 +170,12 @@ public class LandService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task UpdateCoOwnersAsync(Land land, List<Guid> newCoOwnerIds, CancellationToken cancellationToken)
+    private async Task UpdateCoOwnersAsync(Guid landId, List<Guid> newCoOwnerIds, CancellationToken cancellationToken)
     {
-        var existingCoOwnerIds = land.CoOwners.Select(p => p.Id).ToList();
+        var existingCoOwnerIds = await context.AssetCoOwnerships
+                   .Where(x => x.AssetId == landId)
+                   .Select(x => x.PersonId)
+                   .ToListAsync(cancellationToken);
 
         var toAdd = newCoOwnerIds.Except(existingCoOwnerIds).ToList();
         var toRemove = existingCoOwnerIds.Except(newCoOwnerIds).ToList();
@@ -182,7 +184,7 @@ public class LandService(
         {
             var deleteRequest = new DeleteAssetCoOwnershipRequest
             {
-                AssetId = land.Id,
+                AssetId = landId,
                 AssetType = AssetType.Land,
                 CoOwnerIds = toRemove
             };
@@ -193,7 +195,7 @@ public class LandService(
         {
             var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipRequest
             {
-                AssetId = land.Id,
+                AssetId = landId,
                 AssetType = AssetType.Land,
                 CoOwnerIds = toAdd
             };

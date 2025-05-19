@@ -199,7 +199,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("DisableTime")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -380,7 +380,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("RegistrationDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("RegistrationNumber")
                         .IsRequired()
@@ -469,7 +469,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("ReleaseDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");
@@ -531,16 +531,13 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<DateTime>("Birthdate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("BirthplaceBrief")
                         .HasColumnType("text")
                         .HasColumnName("BirthplaceBrief");
 
                     b.Property<Guid?>("BirthplaceId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("BuildingId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Degree")
@@ -550,10 +547,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("DocumentExpiryDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("DocumentIssueDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("DocumentIssuer")
                         .HasColumnType("text");
@@ -593,24 +590,15 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<bool?>("IsWillingToReturnToHomeland")
                         .HasColumnType("boolean");
 
-                    b.Property<Guid?>("LandId")
-                        .HasColumnType("uuid");
-
                     b.Property<Dictionary<string, string>>("Lastname")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("hstore");
 
-                    b.Property<Guid?>("LegalPersonId")
-                        .HasColumnType("uuid");
-
                     b.Property<Dictionary<string, string>>("Middlename")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("hstore");
-
-                    b.Property<Guid?>("MovablePropertyId")
-                        .HasColumnType("uuid");
 
                     b.Property<bool?>("NeedsFinancialAssistance")
                         .HasColumnType("boolean");
@@ -654,14 +642,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BirthplaceId");
-
-                    b.HasIndex("BuildingId");
-
-                    b.HasIndex("LandId");
-
-                    b.HasIndex("LegalPersonId");
-
-                    b.HasIndex("MovablePropertyId");
 
                     b.HasIndex("RegistrationAddressId");
 
@@ -763,7 +743,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("DisableTime")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -799,7 +779,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("DisableTime")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -1099,7 +1079,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Properties")
                         .HasColumnType("text");
@@ -1185,10 +1165,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("ExpirationDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Payload")
                         .HasColumnType("text");
@@ -1197,7 +1177,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("RedemptionDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("ReferenceId")
                         .HasMaxLength(100)
@@ -1422,22 +1402,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("BirthplaceId");
 
-                    b.HasOne("ArtsakhApp.Domain.Entities.Building", null)
-                        .WithMany("CoOwners")
-                        .HasForeignKey("BuildingId");
-
-                    b.HasOne("ArtsakhApp.Domain.Entities.Land", null)
-                        .WithMany("CoOwners")
-                        .HasForeignKey("LandId");
-
-                    b.HasOne("ArtsakhApp.Domain.Entities.LegalPerson", null)
-                        .WithMany("CoOwners")
-                        .HasForeignKey("LegalPersonId");
-
-                    b.HasOne("ArtsakhApp.Domain.Entities.MovableProperty", null)
-                        .WithMany("CoOwners")
-                        .HasForeignKey("MovablePropertyId");
-
                     b.HasOne("ArtsakhApp.Domain.Entities.Address", "RegistrationAddress")
                         .WithMany()
                         .HasForeignKey("RegistrationAddressId");
@@ -1588,28 +1552,20 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Building", b =>
                 {
                     b.Navigation("BuildingFiles");
-
-                    b.Navigation("CoOwners");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Land", b =>
                 {
-                    b.Navigation("CoOwners");
-
                     b.Navigation("LandFiles");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.LegalPerson", b =>
                 {
-                    b.Navigation("CoOwners");
-
                     b.Navigation("LegalPersonFiles");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.MovableProperty", b =>
                 {
-                    b.Navigation("CoOwners");
-
                     b.Navigation("MovablePropertyFiles");
                 });
 
