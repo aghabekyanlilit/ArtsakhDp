@@ -1,7 +1,9 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Addresses;
+using ArtsakhApp.Application.Addresses.Responses;
 using ArtsakhApp.Application.Common.Exceptions;
+using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.FileMetadataEntries.Models;
@@ -19,8 +21,11 @@ public class PersonService(
     IAddressService addressService,
     IPersonFileService personFileService,
     IFileMetadataService fileMetadataService,
+    ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : IPersonService
 {
+    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
+
     public async Task<Guid> StartPersonProfileAsync(string userId, PersonBasicRequest request, CancellationToken cancellationToken)
     {
         var lang = LanguageHelper.ToCode(request.Language);
@@ -58,9 +63,8 @@ public class PersonService(
 
             await context.BeginTransactionAsync();
 
-            var person = await context.People.FindAsync(request.PersonId, cancellationToken);
-            if (person == null)
-                throw new NotFoundException("Person not found");
+            var person = await context.People.FindAsync(request.PersonId, cancellationToken)
+                            ?? throw new NotFoundException(nameof(Person), request.PersonId);
 
             person.IdentityDocumentType = request.IdentityDocumentType;
             person.IdentityDocumentNumber = request.IdentityDocumentNumber;
@@ -344,29 +348,32 @@ public class PersonService(
         }
     }
 
-    public async Task<PersonResponse?> GetBySocialCardAsync(string socialCard, CancellationToken cancellationToken)
+    public async Task<PersonDetailResponse?> GetBySocialCardAsync(GetPersonBySocialCardRequest request, CancellationToken cancellationToken)
     {
         var person = await context.People
             .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.SocialCard == socialCard, cancellationToken);
+            .Include(x => x.RegistrationAddress)
+            .Include(p => p.ResidentialAddress)
+            .Include(p => p.Birthplace)
+            .Include(p => p.PersonFiles)
+                .ThenInclude(pf => pf.FileMetadata)
+            .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken) 
+            ?? throw new NotFoundException(nameof(Person), request.SocialCard);
 
-        return person == null ? null : MapToResponse(person, Language.Hy);
-    }
+        var response = MapBaseResponse(person, request.Language);
 
-    public async Task<PersonResponse?> GetByIdentifierNumberAsync(string identifierNumber, CancellationToken cancellationToken)
-    {
-        var person = await context.People
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.IdentityDocumentNumber == identifierNumber, cancellationToken);
+        response.RegistrationAddressResponse = MapAddress(person.RegistrationAddress, person.RegistrationAddressId);
+        response.ResidentialAddressResponse = MapAddress(person.ResidentialAddress, person.ResidentialAddressId);
+        response.BirthplaceResponse = MapAddress(person.Birthplace, person.BirthplaceId);
 
-        return person == null ? null : MapToResponse(person, Language.Hy);
+        return response;
     }
 
     public async Task UpdateLanguageNamesAsync(UpdatePersonNameRequest request, CancellationToken cancellationToken)
     {
-        var person = await context.People.FindAsync(request.PersonId, cancellationToken);
-        if (person == null) return;
-
+        var person = await context.People.FindAsync(request.PersonId, cancellationToken)
+                        ?? throw new NotFoundException(nameof(Person), request.PersonId);
+      
         var lang = LanguageHelper.ToCode(request.Language);
 
         if (!string.IsNullOrWhiteSpace(request.Firstname))
@@ -400,19 +407,34 @@ public class PersonService(
             .AsNoTracking()
             .Include(p => p.PersonFiles)
                 .ThenInclude(pf => pf.FileMetadata)
-            .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken) 
+            ?? throw new NotFoundException(nameof(Person), personId);
+            
+        var language = await context.PersonRelationships
+            .AsNoTracking()
+            .Where(r => r.ToPersonId == personId && r.FromPersonId == CurrentUserId)
+            .Select(r => r.Language)
+            .FirstOrDefaultAsync(cancellationToken);
 
-        if (person == null)
-            throw new NotFoundException(nameof(Person), personId);
+        var response = MapBaseResponse(person, language);
 
-        var langCode = LanguageHelper.ToCode(Language.Hy);
+        response.RegistrationBrief = person.RegistrationBrief;
+        response.ResidentialBrief = person.ResidentialBrief;
+        response.BirthplaceBrief = person.BirthplaceBrief;
+
+        return response;
+    }
+
+    private PersonDetailResponse MapBaseResponse(Person person, Language language)
+    {
+        var langCode = LanguageHelper.ToCode(language);
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
 
         return new PersonDetailResponse
         {
-            Firstname = person.Firstname[langCode],
-            Lastname = person.Lastname[langCode],
-            Middlename = person.Middlename[langCode],
+            Firstname = GetLocalizedValue(person.Firstname, langCode),
+            Lastname = GetLocalizedValue(person.Lastname, langCode),
+            Middlename = GetLocalizedValue(person.Middlename, langCode),
             SocialCard = person.SocialCard,
             Birthdate = person.Birthdate,
             IdentityDocumentType = person.IdentityDocumentType,
@@ -422,9 +444,6 @@ public class PersonService(
             DocumentIssuer = person.DocumentIssuer,
             Gender = person.Gender,
             AddressNotMatch = person.AddressNotMatch,
-            RegistrationBrief = person.RegistrationBrief,
-            ResidentialBrief = person.ResidentialBrief,
-            BirthplaceBrief = person.BirthplaceBrief,
             Education = person.Education,
             Degree = person.Degree,
             Profession = person.Profession,
@@ -449,19 +468,25 @@ public class PersonService(
             }).ToList()
         };
     }
-    private static PersonResponse MapToResponse(Person person, Language language)
-    {
-        var langCode = LanguageHelper.ToCode(language);
 
-        return new PersonResponse
+    public async Task<PersonNameResponse?> GetNameBySocialCardAsync(GetPersonBySocialCardRequest request, CancellationToken cancellationToken)
+    {
+        var person = await context.People
+            .AsNoTracking()
+            .Where(p => p.SocialCard == request.SocialCard)
+            .Select(p => new { p.Firstname, p.Lastname })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (person == null) return null;
+
+        var langCode = LanguageHelper.ToCode(request.Language);
+        var firstname = GetLocalizedValue(person.Firstname, langCode);
+        var lastname = GetLocalizedValue(person.Lastname, langCode);
+
+        return new PersonNameResponse
         {
-            Id = person.Id,
-            Firstname = person.Firstname.TryGetValue(langCode, out var fname) ? fname : string.Empty,
-            Lastname = person.Lastname.TryGetValue(langCode, out var lname) ? lname : string.Empty,
-            Middlename = person.Middlename.TryGetValue(langCode, out var mname) ? mname : string.Empty,
-            SocialCard = person.SocialCard,
-            IdentityDocumentNumber = person.IdentityDocumentNumber,
-            Birthdate = person.Birthdate,
+            Firstname = firstname,
+            Lastname = lastname
         };
     }
 
@@ -472,6 +497,32 @@ public class PersonService(
             IdentityDocumentType.Passport => PersonFileType.Passport,
             IdentityDocumentType.BirthCertificate => PersonFileType.BirthCertificate,
             _ => throw new ArgumentException("Invalid IdentityDocumentType.")
+        };
+    }
+
+    private static string GetLocalizedValue(Dictionary<string, string>? values, string preferredLanguage)
+    {
+        if (values == null || values.Count == 0)
+            return string.Empty;
+
+        if (values.TryGetValue(preferredLanguage, out var exactMatch))
+            return exactMatch;
+
+        return values.Values.FirstOrDefault() ?? string.Empty;
+    }
+
+    private static AddressResponse? MapAddress(Address? address, Guid? addressId)
+    {
+        if (address == null)
+            return null;
+
+        return new AddressResponse
+        {
+            Id = addressId ?? Guid.Empty,
+            RepublicId = address.RepublicId,
+            ProvinceId = address.ProvinceId,
+            CommunityId = address.CommunityId,
+            StreetAndNumber = address.StreetAndNumber
         };
     }
 }

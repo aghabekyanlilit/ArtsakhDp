@@ -47,19 +47,11 @@ public class PeopleController(IPersonService personService) : ApiControllerBase
         return NoContent();
     }
 
-    [HttpGet("by-social-card/{socialCard}")]
-    public async Task<ActionResult<PersonResponse>> GetBySocialCard(
-        string socialCard, CancellationToken cancellationToken)
+    [HttpGet("by-social-card")]
+    public async Task<ActionResult<PersonDetailResponse>> GetBySocialCard(
+        [FromQuery] GetPersonBySocialCardRequest request, CancellationToken cancellationToken)
     {
-        var person = await personService.GetBySocialCardAsync(socialCard, cancellationToken);
-        return person is null ? NotFound() : Ok(person);
-    }
-
-    [HttpGet("by-identifier-number/{identifierNumber}")]
-    public async Task<ActionResult<PersonResponse>> GetByIdentifierNumber(
-        string identifierNumber, CancellationToken cancellationToken)
-    {
-        var person = await personService.GetByIdentifierNumberAsync(identifierNumber, cancellationToken);
+        var person = await personService.GetBySocialCardAsync(request, cancellationToken);
         return person is null ? NotFound() : Ok(person);
     }
 
@@ -69,5 +61,14 @@ public class PeopleController(IPersonService personService) : ApiControllerBase
     {
         var person = await personService.GetPersonDetailByIdAsync(personId, cancellationToken);
         return Ok(person);
+    }
+
+    [HttpGet("by-social-card/name")]
+    public async Task<ActionResult<PersonNameResponse>> GetNameBySocialCardAsync(
+        [FromQuery] GetPersonBySocialCardRequest request, CancellationToken cancellationToken)
+    {
+        var result = await personService.GetNameBySocialCardAsync(request, cancellationToken);
+        if (result == null) return NotFound();
+        return Ok(result);
     }
 }

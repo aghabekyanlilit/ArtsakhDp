@@ -25,7 +25,7 @@ public class MovablePropertyService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : IMovablePropertyService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException("CurrentUser is null."));
+    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
 
     public async Task<Guid> CreateAsync(ParsedCreateMovablePropertyRequest request, CancellationToken cancellationToken)
     {
@@ -116,7 +116,7 @@ public class MovablePropertyService(
 
             var movableProperty = await context.MovableProperties
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
-                ?? throw new NotFoundException(nameof(Land));
+                ?? throw new NotFoundException(nameof(MovableProperty));
 
             await UpdateMovablePropertyDetailsAsync(request, movableProperty, cancellationToken);
 

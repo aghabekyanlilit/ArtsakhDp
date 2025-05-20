@@ -1,5 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.Common.Exceptions;
+﻿using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.DbContexts;
@@ -16,7 +15,7 @@ public class PersonRelationshipService(
     IPersonService personService,
     ICurrentUserService currentUserService) : IPersonRelationshipService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException("CurrentUser is null."));
+    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
 
     public async Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {
@@ -28,7 +27,7 @@ public class PersonRelationshipService(
             throw new NotFoundException($"Person with ID {request.PersonId} not found.");
         }
 
-        var relationship = CreatePersonRelationship(request.PersonId, request.RelationshipType, null);
+        var relationship = CreatePersonRelationship(request.PersonId, request.RelationshipType, request.Language);
         context.PersonRelationships.Add(relationship);
         await context.SaveChangesAsync(cancellationToken);
 
@@ -56,32 +55,38 @@ public class PersonRelationshipService(
 
     public async Task<List<MiniPersonInfoResponse>> GetFamilyMembersAsync(CancellationToken cancellationToken)
     {
-        var langCode = LanguageHelper.ToCode(Language.Hy);
-
         var familyMembers = await context.PersonRelationships
-            .Where(r => r.FromPersonId == CurrentUserId)
-            .Select(r => r.ToPerson)
-            .Where(p => p != null)
-            .Select(p => new MiniPersonInfoResponse
+            .AsNoTracking()
+            .Where(r => r.FromPersonId == CurrentUserId && r.ToPerson != null)
+            .Select(r => new
             {
-                Id = p.Id,
-                Firstname = p.Firstname.ContainsKey(langCode) ? p.Firstname[langCode] : p.Firstname.Values.FirstOrDefault() ?? string.Empty,
-                Lastname = p.Lastname.ContainsKey(langCode) ? p.Lastname[langCode] : p.Lastname.Values.FirstOrDefault() ?? string.Empty,
-                Birthdate = p.Birthdate
+                r.ToPerson,
+                r.Language
+            })
+            .Select(x => new MiniPersonInfoResponse
+            {
+                Id = x.ToPerson.Id,
+                Firstname = x.ToPerson.Firstname.ContainsKey(x.Language.ToString())
+                    ? x.ToPerson.Firstname[x.Language.ToString()]
+                    : x.ToPerson.Firstname.Values.FirstOrDefault() ?? string.Empty,
+                Lastname = x.ToPerson.Lastname.ContainsKey(x.Language.ToString())
+                    ? x.ToPerson.Lastname[x.Language.ToString()]
+                    : x.ToPerson.Lastname.Values.FirstOrDefault() ?? string.Empty,
+                Birthdate = x.ToPerson.Birthdate
             })
             .ToListAsync(cancellationToken);
 
         return familyMembers;
     }
 
-    private PersonRelationship CreatePersonRelationship(Guid toPersonId, RelationshipType relationshipType, Language? language)
+    private PersonRelationship CreatePersonRelationship(Guid toPersonId, RelationshipType relationshipType, Language language)
     {
         return new PersonRelationship
         {
             FromPersonId = CurrentUserId,
             ToPersonId = toPersonId,
             RelationshipType = relationshipType,
-            Language = language ?? Language.En,
+            Language = language,
         };
     }
 }

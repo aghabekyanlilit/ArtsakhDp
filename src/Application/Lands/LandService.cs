@@ -28,7 +28,7 @@ public class LandService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : ILandService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException("CurrentUser is null."));
+    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
 
     public async Task<Guid> CreateAsync(ParsedCreateLandRequest request, CancellationToken cancellationToken)
     {
@@ -134,7 +134,7 @@ public class LandService(
                 await Task.WhenAll(deletionTasks);
             }
 
-            throw new RestApiResponseException($"Error while creating building: {ex.Message}");
+            throw new RestApiResponseException($"Error while creating land: {ex.Message}");
         }
     }
 
@@ -245,9 +245,9 @@ public class LandService(
                 Address = new AddressResponse
                 {
                     Id = l.Address.Id,
-                    RepublicName = l.Address.Republic.Name,
-                    ProvinceName = l.Address.Province.Name,
-                    CommunityName = l.Address.Community.Name,
+                    RepublicId = l.Address.RepublicId,
+                    ProvinceId = l.Address.ProvinceId,
+                    CommunityId = l.Address.CommunityId,
                     StreetAndNumber = l.Address.StreetAndNumber
                 },
                 Files = l.LandFiles.Select(f => new FileMetadataResponse

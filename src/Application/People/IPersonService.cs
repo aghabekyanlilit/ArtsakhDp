@@ -9,8 +9,8 @@ public interface IPersonService
     Task CompletePersonProfileAsync(PersonExtendedRequest request, List<CreateFileMetadataRequest> createFileMetadataRequests, CancellationToken cancellationToken); // phase 2
     Task<Guid> CreatePersonAsync(FullPersonRequest request, List<CreateFileMetadataRequest> createFileMetadataRequests, CancellationToken cancellationToken); // full family member creation
     Task UpdatePersonAsync(Guid personId, FullPersonRequest request, List<Guid> deletedFileMetadataIds, List<CreateFileMetadataRequest> createFileMetadataRequests, CancellationToken cancellationToken);
-    Task<PersonResponse?> GetBySocialCardAsync(string socialCard, CancellationToken cancellationToken);
-    Task<PersonResponse?> GetByIdentifierNumberAsync(string identifierNumber, CancellationToken cancellationToken);
+    Task<PersonDetailResponse?> GetBySocialCardAsync(GetPersonBySocialCardRequest request, CancellationToken cancellationToken);
     Task UpdateLanguageNamesAsync(UpdatePersonNameRequest request, CancellationToken cancellationToken);
     Task<PersonDetailResponse> GetPersonDetailByIdAsync(Guid personId, CancellationToken cancellationToken);
+    Task<PersonNameResponse?> GetNameBySocialCardAsync(GetPersonBySocialCardRequest request, CancellationToken cancellationToken);
 }

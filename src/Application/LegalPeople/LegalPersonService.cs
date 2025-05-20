@@ -17,7 +17,6 @@ using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.LegalPersonFiles.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Application.Addresses.Responses;
-using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public class LegalPersonService(
@@ -29,7 +28,7 @@ public class LegalPersonService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : ILegalPersonService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException("CurrentUser is null."));
+    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
 
     public async Task<Guid> CreateAsync(ParsedCreateLegalPersonRequest request, CancellationToken cancellationToken)
     {
@@ -273,9 +272,9 @@ public class LegalPersonService(
                 Address = lp.Address == null ? null : new AddressResponse
                 {
                     Id = lp.AddressId,
-                    RepublicName = lp.Address.Republic.Name,
-                    ProvinceName = lp.Address.Province.Name,
-                    CommunityName = lp.Address.Community.Name,
+                    RepublicId = lp.Address.RepublicId,
+                    ProvinceId = lp.Address.ProvinceId,
+                    CommunityId = lp.Address.CommunityId,
                     StreetAndNumber = lp.Address.StreetAndNumber
                 },
                 Files = lp.LegalPersonFiles.Select(f => new

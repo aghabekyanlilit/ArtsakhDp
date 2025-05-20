@@ -1790,9 +1790,9 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
 
 export interface IPeopleClient {
     people_UpdateLanguageNames(request: UpdatePersonNameRequest): Observable<FileResponse>;
-    people_GetBySocialCard(socialCard: string): Observable<PersonResponse>;
-    people_GetByIdentifierNumber(identifierNumber: string): Observable<PersonResponse>;
+    people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonDetailResponse>;
     people_GetById(personId: string): Observable<PersonDetailResponse>;
+    people_GetNameBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonNameResponse>;
 }
 
 @Injectable({
@@ -1864,11 +1864,16 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetBySocialCard(socialCard: string): Observable<PersonResponse> {
-        let url_ = this.baseUrl + "/api/People/by-social-card/{socialCard}";
-        if (socialCard === undefined || socialCard === null)
-            throw new Error("The parameter 'socialCard' must be defined.");
-        url_ = url_.replace("{socialCard}", encodeURIComponent("" + socialCard));
+    people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonDetailResponse> {
+        let url_ = this.baseUrl + "/api/People/by-social-card?";
+        if (socialCard === null)
+            throw new Error("The parameter 'socialCard' cannot be null.");
+        else if (socialCard !== undefined)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -1886,14 +1891,14 @@ export class PeopleClient implements IPeopleClient {
                 try {
                     return this.processPeople_GetBySocialCard(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<PersonResponse>;
+                    return _observableThrow(e) as any as Observable<PersonDetailResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<PersonResponse>;
+                return _observableThrow(response_) as any as Observable<PersonDetailResponse>;
         }));
     }
 
-    protected processPeople_GetBySocialCard(response: HttpResponseBase): Observable<PersonResponse> {
+    protected processPeople_GetBySocialCard(response: HttpResponseBase): Observable<PersonDetailResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1904,58 +1909,7 @@ export class PeopleClient implements IPeopleClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PersonResponse.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    people_GetByIdentifierNumber(identifierNumber: string): Observable<PersonResponse> {
-        let url_ = this.baseUrl + "/api/People/by-identifier-number/{identifierNumber}";
-        if (identifierNumber === undefined || identifierNumber === null)
-            throw new Error("The parameter 'identifierNumber' must be defined.");
-        url_ = url_.replace("{identifierNumber}", encodeURIComponent("" + identifierNumber));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_GetByIdentifierNumber(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPeople_GetByIdentifierNumber(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<PersonResponse>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<PersonResponse>;
-        }));
-    }
-
-    protected processPeople_GetByIdentifierNumber(response: HttpResponseBase): Observable<PersonResponse> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PersonResponse.fromJS(resultData200);
+            result200 = PersonDetailResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -2007,6 +1961,62 @@ export class PeopleClient implements IPeopleClient {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PersonDetailResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    people_GetNameBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonNameResponse> {
+        let url_ = this.baseUrl + "/api/People/by-social-card/name?";
+        if (socialCard === null)
+            throw new Error("The parameter 'socialCard' cannot be null.");
+        else if (socialCard !== undefined)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeople_GetNameBySocialCard(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeople_GetNameBySocialCard(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PersonNameResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PersonNameResponse>;
+        }));
+    }
+
+    protected processPeople_GetNameBySocialCard(response: HttpResponseBase): Observable<PersonNameResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PersonNameResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -3141,8 +3151,11 @@ export enum BuildingType {
 
 export class AddressResponse implements IAddressResponse {
     id?: string;
+    republicId?: string;
     republicName?: string | undefined;
+    provinceId?: string | undefined;
     provinceName?: string | undefined;
+    communityId?: string | undefined;
     communityName?: string | undefined;
     streetAndNumber?: string | undefined;
 
@@ -3158,8 +3171,11 @@ export class AddressResponse implements IAddressResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
+            this.republicId = _data["republicId"];
             this.republicName = _data["republicName"];
+            this.provinceId = _data["provinceId"];
             this.provinceName = _data["provinceName"];
+            this.communityId = _data["communityId"];
             this.communityName = _data["communityName"];
             this.streetAndNumber = _data["streetAndNumber"];
         }
@@ -3175,8 +3191,11 @@ export class AddressResponse implements IAddressResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
+        data["republicId"] = this.republicId;
         data["republicName"] = this.republicName;
+        data["provinceId"] = this.provinceId;
         data["provinceName"] = this.provinceName;
+        data["communityId"] = this.communityId;
         data["communityName"] = this.communityName;
         data["streetAndNumber"] = this.streetAndNumber;
         return data;
@@ -3185,8 +3204,11 @@ export class AddressResponse implements IAddressResponse {
 
 export interface IAddressResponse {
     id?: string;
+    republicId?: string;
     republicName?: string | undefined;
+    provinceId?: string | undefined;
     provinceName?: string | undefined;
+    communityId?: string | undefined;
     communityName?: string | undefined;
     streetAndNumber?: string | undefined;
 }
@@ -3865,66 +3887,6 @@ export enum Language {
     En = 3,
 }
 
-export class PersonResponse implements IPersonResponse {
-    id?: string;
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
-    socialCard?: string;
-    identityDocumentNumber?: string | undefined;
-    birthdate?: Date;
-
-    constructor(data?: IPersonResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.firstname = _data["firstname"];
-            this.lastname = _data["lastname"];
-            this.middlename = _data["middlename"];
-            this.socialCard = _data["socialCard"];
-            this.identityDocumentNumber = _data["identityDocumentNumber"];
-            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
-        }
-    }
-
-    static fromJS(data: any): PersonResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new PersonResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["firstname"] = this.firstname;
-        data["lastname"] = this.lastname;
-        data["middlename"] = this.middlename;
-        data["socialCard"] = this.socialCard;
-        data["identityDocumentNumber"] = this.identityDocumentNumber;
-        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
-        return data;
-    }
-}
-
-export interface IPersonResponse {
-    id?: string;
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
-    socialCard?: string;
-    identityDocumentNumber?: string | undefined;
-    birthdate?: Date;
-}
-
 export class PersonDetailResponse implements IPersonDetailResponse {
     firstname?: string;
     lastname?: string;
@@ -3938,8 +3900,11 @@ export class PersonDetailResponse implements IPersonDetailResponse {
     documentIssuer?: string | undefined;
     gender?: Gender | undefined;
     addressNotMatch?: boolean | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
     registrationBrief?: AddressBrief | undefined;
+    residentialAddressResponse?: AddressResponse | undefined;
     residentialBrief?: AddressBrief | undefined;
+    birthplaceResponse?: AddressResponse | undefined;
     birthplaceBrief?: AddressBrief | undefined;
     education?: string | undefined;
     degree?: string | undefined;
@@ -3980,8 +3945,11 @@ export class PersonDetailResponse implements IPersonDetailResponse {
             this.documentIssuer = _data["documentIssuer"];
             this.gender = _data["gender"];
             this.addressNotMatch = _data["addressNotMatch"];
+            this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
             this.registrationBrief = _data["registrationBrief"] ? AddressBrief.fromJS(_data["registrationBrief"]) : <any>undefined;
+            this.residentialAddressResponse = _data["residentialAddressResponse"] ? AddressResponse.fromJS(_data["residentialAddressResponse"]) : <any>undefined;
             this.residentialBrief = _data["residentialBrief"] ? AddressBrief.fromJS(_data["residentialBrief"]) : <any>undefined;
+            this.birthplaceResponse = _data["birthplaceResponse"] ? AddressResponse.fromJS(_data["birthplaceResponse"]) : <any>undefined;
             this.birthplaceBrief = _data["birthplaceBrief"] ? AddressBrief.fromJS(_data["birthplaceBrief"]) : <any>undefined;
             this.education = _data["education"];
             this.degree = _data["degree"];
@@ -4026,8 +3994,11 @@ export class PersonDetailResponse implements IPersonDetailResponse {
         data["documentIssuer"] = this.documentIssuer;
         data["gender"] = this.gender;
         data["addressNotMatch"] = this.addressNotMatch;
+        data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
         data["registrationBrief"] = this.registrationBrief ? this.registrationBrief.toJSON() : <any>undefined;
+        data["residentialAddressResponse"] = this.residentialAddressResponse ? this.residentialAddressResponse.toJSON() : <any>undefined;
         data["residentialBrief"] = this.residentialBrief ? this.residentialBrief.toJSON() : <any>undefined;
+        data["birthplaceResponse"] = this.birthplaceResponse ? this.birthplaceResponse.toJSON() : <any>undefined;
         data["birthplaceBrief"] = this.birthplaceBrief ? this.birthplaceBrief.toJSON() : <any>undefined;
         data["education"] = this.education;
         data["degree"] = this.degree;
@@ -4065,8 +4036,11 @@ export interface IPersonDetailResponse {
     documentIssuer?: string | undefined;
     gender?: Gender | undefined;
     addressNotMatch?: boolean | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
     registrationBrief?: AddressBrief | undefined;
+    residentialAddressResponse?: AddressResponse | undefined;
     residentialBrief?: AddressBrief | undefined;
+    birthplaceResponse?: AddressResponse | undefined;
     birthplaceBrief?: AddressBrief | undefined;
     education?: string | undefined;
     degree?: string | undefined;
@@ -4143,6 +4117,46 @@ export interface IAddressBrief {
     streetAndNumber?: string | undefined;
 }
 
+export class PersonNameResponse implements IPersonNameResponse {
+    firstname?: string | undefined;
+    lastname?: string | undefined;
+
+    constructor(data?: IPersonNameResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.firstname = _data["firstname"];
+            this.lastname = _data["lastname"];
+        }
+    }
+
+    static fromJS(data: any): PersonNameResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonNameResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["firstname"] = this.firstname;
+        data["lastname"] = this.lastname;
+        return data;
+    }
+}
+
+export interface IPersonNameResponse {
+    firstname?: string | undefined;
+    lastname?: string | undefined;
+}
+
 export class Result implements IResult {
     succeeded?: boolean;
     errors?: string[];
@@ -4194,6 +4208,7 @@ export interface IResult {
 export class AttachFamilyMemberRequest implements IAttachFamilyMemberRequest {
     personId?: string;
     relationshipType?: RelationshipType;
+    language?: Language;
 
     constructor(data?: IAttachFamilyMemberRequest) {
         if (data) {
@@ -4208,6 +4223,7 @@ export class AttachFamilyMemberRequest implements IAttachFamilyMemberRequest {
         if (_data) {
             this.personId = _data["personId"];
             this.relationshipType = _data["relationshipType"];
+            this.language = _data["language"];
         }
     }
 
@@ -4222,6 +4238,7 @@ export class AttachFamilyMemberRequest implements IAttachFamilyMemberRequest {
         data = typeof data === 'object' ? data : {};
         data["personId"] = this.personId;
         data["relationshipType"] = this.relationshipType;
+        data["language"] = this.language;
         return data;
     }
 }
@@ -4229,6 +4246,7 @@ export class AttachFamilyMemberRequest implements IAttachFamilyMemberRequest {
 export interface IAttachFamilyMemberRequest {
     personId?: string;
     relationshipType?: RelationshipType;
+    language?: Language;
 }
 
 export enum RelationshipType {

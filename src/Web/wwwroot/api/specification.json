@@ -1364,7 +1364,7 @@
         }
       }
     },
-    "/api/People/by-social-card/{socialCard}": {
+    "/api/People/by-social-card": {
       "get": {
         "tags": [
           "People"
@@ -1372,44 +1372,20 @@
         "operationId": "People_GetBySocialCard",
         "parameters": [
           {
-            "name": "socialCard",
-            "in": "path",
-            "required": true,
+            "name": "SocialCard",
+            "in": "query",
             "schema": {
               "type": "string"
             },
             "x-position": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/People/by-identifier-number/{identifierNumber}": {
-      "get": {
-        "tags": [
-          "People"
-        ],
-        "operationId": "People_GetByIdentifierNumber",
-        "parameters": [
+          },
           {
-            "name": "identifierNumber",
-            "in": "path",
-            "required": true,
+            "name": "Language",
+            "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/Language"
             },
-            "x-position": 1
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1418,7 +1394,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonResponse"
+                  "$ref": "#/components/schemas/PersonDetailResponse"
                 }
               }
             }
@@ -1451,6 +1427,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PersonDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/People/by-social-card/name": {
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "People_GetNameBySocialCard",
+        "parameters": [
+          {
+            "name": "SocialCard",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonNameResponse"
                 }
               }
             }
@@ -2229,12 +2243,26 @@
             "type": "string",
             "format": "guid"
           },
+          "republicId": {
+            "type": "string",
+            "format": "guid"
+          },
           "republicName": {
             "type": "string",
             "nullable": true
           },
+          "provinceId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "provinceName": {
             "type": "string",
+            "nullable": true
+          },
+          "communityId": {
+            "type": "string",
+            "format": "guid",
             "nullable": true
           },
           "communityName": {
@@ -2610,36 +2638,6 @@
           3
         ]
       },
-      "PersonResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "firstname": {
-            "type": "string"
-          },
-          "lastname": {
-            "type": "string"
-          },
-          "middlename": {
-            "type": "string"
-          },
-          "socialCard": {
-            "type": "string"
-          },
-          "identityDocumentNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "birthdate": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
       "PersonDetailResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -2693,6 +2691,14 @@
             "type": "boolean",
             "nullable": true
           },
+          "registrationAddressResponse": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              }
+            ]
+          },
           "registrationBrief": {
             "nullable": true,
             "oneOf": [
@@ -2701,11 +2707,27 @@
               }
             ]
           },
+          "residentialAddressResponse": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              }
+            ]
+          },
           "residentialBrief": {
             "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AddressBrief"
+              }
+            ]
+          },
+          "birthplaceResponse": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
               }
             ]
           },
@@ -2827,6 +2849,20 @@
           }
         }
       },
+      "PersonNameResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "firstname": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastname": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "Result": {
         "type": "object",
         "additionalProperties": false,
@@ -2852,6 +2888,9 @@
           },
           "relationshipType": {
             "$ref": "#/components/schemas/RelationshipType"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
           }
         }
       },
