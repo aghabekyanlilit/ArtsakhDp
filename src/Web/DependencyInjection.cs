@@ -1,11 +1,10 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Filters;
 using ArtsakhApp.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.OpenApi.Models;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using OpenIddict.Validation.AspNetCore;
-using OpenApiSecurityScheme = Microsoft.OpenApi.Models.OpenApiSecurityScheme;
 
 namespace ArtsakhApp.Web;
 
@@ -34,7 +33,6 @@ public static class DependencyInjection
         {
             configure.Title = "ArtsakhApp API";
             
-            
             configure.AddSecurity("JWT", [], new()
             {
                 Type = OpenApiSecuritySchemeType.ApiKey,
@@ -46,7 +44,10 @@ public static class DependencyInjection
             configure.OperationProcessors.Add(new AspNetCoreOperationSecurityScopeProcessor("JWT"));
         });
 
-        builder.Services.AddControllers();
+        builder.Services.AddControllers(options =>
+        {
+            options.Filters.Add<FluentValidationFilter>();
+        });
         builder.Services.AddHttpClient();
         builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         

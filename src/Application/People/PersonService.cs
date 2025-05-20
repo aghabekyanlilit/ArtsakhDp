@@ -5,6 +5,7 @@ using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.FileMetadataEntries.Models;
+using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Application.People.Models;
 using ArtsakhApp.Application.People.Responses;
 using ArtsakhApp.Application.PersonFiles;
@@ -17,18 +18,23 @@ public class PersonService(
     IApplicationDbContext context, 
     IAddressService addressService,
     IPersonFileService personFileService,
-    IFileMetadataService fileMetadataService) : IPersonService
+    IFileMetadataService fileMetadataService,
+    IFileMetadataUrlHelper fileMetadataUrlHelper) : IPersonService
 {
     public async Task<Guid> StartPersonProfileAsync(string userId, PersonBasicRequest request, CancellationToken cancellationToken)
     {
         var lang = LanguageHelper.ToCode(request.Language);
+
+        var socialCard = request.IsLocalCitizen
+           ? request.SocialCard
+           : UniqueSocialNumberGenerator.Generate();
 
         var person = new Person
         {
             Firstname = new Dictionary<string, string> { [lang] = request.Firstname },
             Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
             Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
-            SocialCard = request.SocialCard,
+            SocialCard = socialCard,
             Birthdate = request.Birthdate,
             UserId = userId,
         };
@@ -133,12 +139,16 @@ public class PersonService(
             await context.BeginTransactionAsync();
             var lang = LanguageHelper.ToCode(request.Language);
 
+            var socialCard = request.IsLocalCitizen
+              ? request.SocialCard
+              : UniqueSocialNumberGenerator.Generate();
+
             var person = new Person
             {
                 Firstname = new Dictionary<string, string> { [lang] = request.Firstname },
                 Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
                 Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
-                SocialCard = request.SocialCard,
+                SocialCard = socialCard,
                 Birthdate = request.Birthdate,
                 IdentityDocumentType = request.IdentityDocumentType,
                 IdentityDocumentNumber = request.IdentityDocumentNumber,
@@ -210,6 +220,130 @@ public class PersonService(
         }
     }
 
+    public async Task UpdatePersonAsync(Guid personId, FullPersonRequest request, List<Guid> deletedFileMetadataIds,
+       List<CreateFileMetadataRequest> createFileMetadataRequests, CancellationToken cancellationToken)
+    {
+        var uploadedFileIds = new List<Guid>();
+        bool hasFiles = createFileMetadataRequests?.Count > 0;
+
+        try
+        {
+            if (hasFiles)
+            {
+                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(createFileMetadataRequests!, cancellationToken);
+            }
+
+            await context.BeginTransactionAsync();
+
+            var person = await context.People
+                .Include(p => p.RegistrationAddress)
+                .Include(p => p.ResidentialAddress)
+                .Include(p => p.Birthplace)
+                .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken);
+
+            if (person == null)
+                throw new InvalidOperationException("Person not found.");
+
+            var lang = LanguageHelper.ToCode(request.Language);
+
+            person.Firstname[lang] = request.Firstname;
+            person.Lastname[lang] = request.Lastname;
+            person.Middlename[lang] = request.Middlename;
+            person.SocialCard = request.SocialCard;
+            person.Birthdate = request.Birthdate;
+            person.IdentityDocumentType = request.IdentityDocumentType;
+            person.IdentityDocumentNumber = request.IdentityDocumentNumber;
+            person.DocumentIssueDate = request.DocumentIssueDate;
+            person.DocumentExpiryDate = request.DocumentExpiryDate;
+            person.DocumentIssuer = request.DocumentIssuer;
+            person.Gender = request.Gender;
+            person.Education = request.Education;
+            person.Degree = request.Degree;
+            person.Profession = request.Profession;
+            person.Occupation = request.Occupation;
+            person.StudyInstitution = request.StudyInstitution;
+            person.HealthCondition = request.HealthCondition;
+            person.DependentsCount = request.DependentsCount;
+            person.IsWillingToReturnToHomeland = request.IsWillingToReturnToHomeland;
+            person.ReturnToHomelandComment = request.ReturnToHomelandComment;
+            person.NeedsFinancialAssistance = request.NeedsFinancialAssistance;
+            person.FinancialAssistanceNeedComment = request.FinancialAssistanceNeedComment;
+            person.IsWillingToProvideFinancialAssistance = request.IsWillingToProvideFinancialAssistance;
+            person.FinancialAssistanceOfferComment = request.FinancialAssistanceOfferComment;
+            person.HasPropertyInArtsakh = request.HasPropertyInArtsakh;
+            person.AddressNotMatch = request.AddressNotMatch;
+
+            if (request.RegistrationAddress != null)
+            {
+                var (id, brief) = await addressService.CreateAddressAsync(request.RegistrationAddress, true, cancellationToken);
+                person.RegistrationAddressId = id;
+                person.RegistrationBrief = brief;
+            }
+            else
+            {
+                person.RegistrationAddressId = null;
+                person.RegistrationBrief = null;
+            }
+
+            if (request.ResidentialAddress != null)
+            {
+                var (id, brief) = await addressService.CreateAddressAsync(request.ResidentialAddress, true, cancellationToken);
+                person.ResidentialAddressId = id;
+                person.ResidentialBrief = brief;
+            }
+            else
+            {
+                person.ResidentialAddressId = null;
+                person.ResidentialBrief = null;
+            }
+
+            if (request.Birthplace != null)
+            {
+                var (id, brief) = await addressService.CreateAddressAsync(request.Birthplace, true, cancellationToken);
+                person.BirthplaceId = id;
+                person.BirthplaceBrief = brief;
+            }
+            else
+            {
+                person.BirthplaceId = null;
+                person.BirthplaceBrief = null;
+            }
+
+            await context.SaveChangesAsync(cancellationToken);
+
+            if (deletedFileMetadataIds?.Count > 0)
+            {
+                var deleteRequest = new DeletePersonFilesRequest
+                {
+                    PersonId = person.Id,
+                    FileMetadataIds = deletedFileMetadataIds
+                };
+                await personFileService.DeletePersonFilesAsync(deleteRequest, cancellationToken);
+            }
+
+            if (hasFiles)
+            {
+                await personFileService.CreatePersonFilesAsync(new CreatePersonFilesRequest
+                {
+                    PersonId = person.Id,
+                    FileMetadataIds = uploadedFileIds
+                }, cancellationToken);
+            }
+
+            await context.CommitTransactionAsync();
+        }
+        catch (Exception ex)
+        {
+            if (uploadedFileIds.Count > 0)
+            {
+                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken));
+                await Task.WhenAll(deletionTasks);
+            }
+
+            throw new RestApiResponseException($"Error while updating person: {ex.Message}");
+        }
+    }
+
     public async Task<PersonResponse?> GetBySocialCardAsync(string socialCard, CancellationToken cancellationToken)
     {
         var person = await context.People
@@ -228,9 +362,9 @@ public class PersonService(
         return person == null ? null : MapToResponse(person, Language.Hy);
     }
 
-    public async Task EnsureLanguageFieldsExistAsync(Guid personId, PersonNameRequest request, CancellationToken cancellationToken)
+    public async Task UpdateLanguageNamesAsync(UpdatePersonNameRequest request, CancellationToken cancellationToken)
     {
-        var person = await context.People.FindAsync(personId, cancellationToken);
+        var person = await context.People.FindAsync(request.PersonId, cancellationToken);
         if (person == null) return;
 
         var lang = LanguageHelper.ToCode(request.Language);
@@ -258,6 +392,62 @@ public class PersonService(
 
         context.People.Update(person);
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(Guid personId, CancellationToken cancellationToken)
+    {
+        var person = await context.People
+            .AsNoTracking()
+            .Include(p => p.PersonFiles)
+                .ThenInclude(pf => pf.FileMetadata)
+            .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken);
+
+        if (person == null)
+            throw new NotFoundException(nameof(Person), personId);
+
+        var langCode = LanguageHelper.ToCode(Language.Hy);
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+        return new PersonDetailResponse
+        {
+            Firstname = person.Firstname[langCode],
+            Lastname = person.Lastname[langCode],
+            Middlename = person.Middlename[langCode],
+            SocialCard = person.SocialCard,
+            Birthdate = person.Birthdate,
+            IdentityDocumentType = person.IdentityDocumentType,
+            IdentityDocumentNumber = person.IdentityDocumentNumber,
+            DocumentIssueDate = person.DocumentIssueDate,
+            DocumentExpiryDate = person.DocumentExpiryDate,
+            DocumentIssuer = person.DocumentIssuer,
+            Gender = person.Gender,
+            AddressNotMatch = person.AddressNotMatch,
+            RegistrationBrief = person.RegistrationBrief,
+            ResidentialBrief = person.ResidentialBrief,
+            BirthplaceBrief = person.BirthplaceBrief,
+            Education = person.Education,
+            Degree = person.Degree,
+            Profession = person.Profession,
+            Occupation = person.Occupation,
+            StudyInstitution = person.StudyInstitution,
+            HealthCondition = person.HealthCondition,
+            DependentsCount = person.DependentsCount,
+            IsWillingToReturnToHomeland = person.IsWillingToReturnToHomeland,
+            ReturnToHomelandComment = person.ReturnToHomelandComment,
+            NeedsFinancialAssistance = person.NeedsFinancialAssistance,
+            FinancialAssistanceNeedComment = person.FinancialAssistanceNeedComment,
+            IsWillingToProvideFinancialAssistance = person.IsWillingToProvideFinancialAssistance,
+            FinancialAssistanceOfferComment = person.FinancialAssistanceOfferComment,
+            HasPropertyInArtsakh = person.HasPropertyInArtsakh,
+            PersonFiles = person.PersonFiles.Select(f => new FileMetadataResponse
+            {
+                Filename = f.FileMetadata.Filename,
+                Path = f.FileMetadata.Path,
+                FileSize = f.FileMetadata.FileSize,
+                Extenstion = f.FileMetadata.Extenstion,
+                CopyPath = $"{copyPath}/{f.FileMetadata.Path}"
+            }).ToList()
+        };
     }
     private static PersonResponse MapToResponse(Person person, Language language)
     {

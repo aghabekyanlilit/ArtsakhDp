@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Domain.Entities;
-using ArtsakhBankLoans.Application._Common.Constants;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

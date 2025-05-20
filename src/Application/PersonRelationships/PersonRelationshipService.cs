@@ -1,9 +1,11 @@
-﻿using ArtsakhApp.Application.Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries.Models;
 using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
@@ -50,6 +52,26 @@ public class PersonRelationshipService(
         await context.CommitTransactionAsync();
 
         return Result.Success();
+    }
+
+    public async Task<List<MiniPersonInfoResponse>> GetFamilyMembersAsync(CancellationToken cancellationToken)
+    {
+        var langCode = LanguageHelper.ToCode(Language.Hy);
+
+        var familyMembers = await context.PersonRelationships
+            .Where(r => r.FromPersonId == CurrentUserId)
+            .Select(r => r.ToPerson)
+            .Where(p => p != null)
+            .Select(p => new MiniPersonInfoResponse
+            {
+                Id = p.Id,
+                Firstname = p.Firstname.ContainsKey(langCode) ? p.Firstname[langCode] : p.Firstname.Values.FirstOrDefault() ?? string.Empty,
+                Lastname = p.Lastname.ContainsKey(langCode) ? p.Lastname[langCode] : p.Lastname.Values.FirstOrDefault() ?? string.Empty,
+                Birthdate = p.Birthdate
+            })
+            .ToListAsync(cancellationToken);
+
+        return familyMembers;
     }
 
     private PersonRelationship CreatePersonRelationship(Guid toPersonId, RelationshipType relationshipType, Language? language)
