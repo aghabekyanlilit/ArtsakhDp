@@ -635,10 +635,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("StudyInstitution")
                         .HasColumnType("text");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.HasKey("Id");
 
                     b.HasIndex("BirthplaceId");
@@ -649,8 +645,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasIndex("SocialCard")
                         .IsUnique();
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("People");
                 });
@@ -839,6 +833,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("PersonId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
 
@@ -863,6 +860,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
+
+                    b.HasIndex("PersonId");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -1410,19 +1409,11 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("ResidentialAddressId");
 
-                    b.HasOne("ArtsakhApp.Domain.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("Birthplace");
 
                     b.Navigation("RegistrationAddress");
 
                     b.Navigation("ResidentialAddress");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonFile", b =>
@@ -1472,6 +1463,15 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Republic");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.User", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId");
+
+                    b.Navigation("Person");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

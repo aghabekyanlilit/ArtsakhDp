@@ -26,26 +26,25 @@ public class PersonService(
 {
     private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
 
-    public async Task<Guid> StartPersonProfileAsync(string userId, PersonBasicRequest request, CancellationToken cancellationToken)
+    public async Task<Guid> StartPersonProfileAsync(PersonBasicRequest request, CancellationToken cancellationToken)
     {
         var lang = LanguageHelper.ToCode(request.Language);
 
-        var socialCard = request.IsLocalCitizen
-           ? request.SocialCard
-           : UniqueSocialNumberGenerator.Generate();
+        string socialCard = request.IsLocalCitizen
+            ? request.SocialCard
+            : await GenerateUniqueSocialCardAsync(cancellationToken);
 
         var person = new Person
         {
+            Id = Guid.NewGuid(),
             Firstname = new Dictionary<string, string> { [lang] = request.Firstname },
             Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
             Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
             SocialCard = socialCard,
-            Birthdate = request.Birthdate,
-            UserId = userId,
+            Birthdate = request.Birthdate
         };
 
         await context.People.AddAsync(person, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
 
         return person.Id;
     }
@@ -143,9 +142,9 @@ public class PersonService(
             await context.BeginTransactionAsync();
             var lang = LanguageHelper.ToCode(request.Language);
 
-            var socialCard = request.IsLocalCitizen
-              ? request.SocialCard
-              : UniqueSocialNumberGenerator.Generate();
+            string socialCard = request.IsLocalCitizen
+                ? request.SocialCard
+                : await GenerateUniqueSocialCardAsync(cancellationToken);
 
             var person = new Person
             {
@@ -524,5 +523,25 @@ public class PersonService(
             CommunityId = address.CommunityId,
             StreetAndNumber = address.StreetAndNumber
         };
+    }
+
+    private async Task<string> GenerateUniqueSocialCardAsync(CancellationToken cancellationToken)
+    {
+        const int maxAttempts = 5;
+        int attempts = 0;
+        string socialCard;
+
+        do
+        {
+            if (attempts++ >= maxAttempts)
+            {
+                throw new InvalidOperationException("Failed to generate a unique SocialCard after multiple attempts.");
+            }
+
+            socialCard = UniqueSocialNumberGenerator.Generate();
+
+        } while (await context.People.AnyAsync(p => p.SocialCard == socialCard, cancellationToken));
+
+        return socialCard;
     }
 }
