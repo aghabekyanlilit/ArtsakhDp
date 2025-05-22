@@ -1,0 +1,10 @@
+<div class="flex-column-center">
+  <img [src]="imageUrl" [height]="imageHeight || 150"/>
+  <div class="flex-column-center gap-20">
+    <div class="mat-body-large">{{ text | translate }}</div>
+    <button mat-stroked-button (click)="buttonClick.emit()">
+      {{ buttonText | translate }}
+      <mat-icon class="material-icons-outlined">{{ buttonIcon }}</mat-icon>
+    </button>
+  </div>
+</div>
