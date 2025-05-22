@@ -1,0 +1,16 @@
+mat-card-content {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+mat-card-title {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}
+
+.member {
+  background-color: #fff;
+}
