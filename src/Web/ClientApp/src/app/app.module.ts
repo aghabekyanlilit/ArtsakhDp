@@ -25,6 +25,10 @@ import {MatIconModule} from "@angular/material/icon";
 import {MatDividerModule} from "@angular/material/divider";
 import {FamilyMemberFormComponent} from "./family/family-member-form/family-member-form.component";
 import {LostPropertiesComponent} from "./lost-properties/lost-properties.component";
+import {BuildingsComponent} from "./lost-properties/buildings/buildings.component";
+import {LandsComponent} from "./lost-properties/lands/lands.component";
+import {MovablePropertiesComponent} from "./lost-properties/movable-properties/movable-properties.component";
+import {LegalEntitiesComponent} from "./lost-properties/legal-entities/legal-entities.component";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -55,7 +59,11 @@ export function initializeLanguageService(languageService: LanguageSupportServic
       {path: 'head-data-form', component: HeadDataFormComponent},
       {path: 'family', component: FamilyComponent},
       {path: 'family/family-member-form', component: FamilyMemberFormComponent},
-      {path: 'lost-properties', component: LostPropertiesComponent}
+      {path: 'lost-properties', component: LostPropertiesComponent},
+      {path: 'lost-properties/buildings', component: BuildingsComponent},
+      {path: 'lost-properties/lands', component: LandsComponent},
+      {path: 'lost-properties/movable-properties', component: MovablePropertiesComponent},
+      {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent},
     ]),
     AuthModule.forRoot({
       config: {

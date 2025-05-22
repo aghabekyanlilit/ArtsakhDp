@@ -10,6 +10,15 @@ $theme: mat.define-theme(
 );
 $typography: mat.define-typography();
 
+:root {
+  @include mat.all-component-themes($theme);
+  @include mat.typography-hierarchy($typography);
+  // You can also define your own tokens:
+  --mdc-primary-95: #{mat.get-theme-color($theme, primary, 95)};
+  --mdc-neutral-80: #{mat.get-theme-color($theme, neutral, 80)};
+  --mdc-neutral-40: #{mat.get-theme-color($theme, neutral, 40)};
+}
+
 html, body {
   height: 100%;
 }
@@ -17,8 +26,6 @@ html, body {
 body {
   margin: 0;
   font-family: Roboto, "Roboto", sans-serif;
-  @include mat.all-component-themes($theme);
-  @include mat.typography-hierarchy($typography);
 }
 
 @include mat.core();
@@ -39,8 +46,19 @@ body {
 
 !* Importing Bootstrap Icons SCSS file. *!
 @import "node_modules/bootstrap-icons/font/bootstrap-icons";*/
+
+.mat-mdc-tab.mdc-tab,
+.mat-mdc-tab:hover .mdc-tab__ripple::before,
+.cdk-focused .mat-ripple::before {
+  border-radius: 10px 10px 0 0;
+}
+.mat-mdc-tab.mdc-tab.mdc-tab--active {
+  background: var(--mdc-primary-95);
+}
+
 .container {
   max-width: 1400px!important;
+  padding-bottom: 20px;
 }
 
 .flex-row {
@@ -57,6 +75,13 @@ body {
     display: flex;
     flex-direction: row;
     justify-content: center;
+    align-items: center;
+  }
+
+  &-start {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
   }
 
   &-between {
@@ -79,9 +104,13 @@ body {
   }
 }
 
+.flex-auto {
+  flex: 1 1 auto;
+}
+
 .gap {
   &-5 {
-    gap: 5px;
+    gap: 5px!important;
   }
 
   &-10 {
@@ -116,4 +145,12 @@ body {
 
 .bg-gradient {
   background: linear-gradient(270.66deg, #13A342 14.48%, #0E6948 96.6%) !important;
+}
+
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: var(--mdc-neutral-80);
 }
