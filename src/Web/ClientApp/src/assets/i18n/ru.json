@@ -14,6 +14,14 @@
   },
   "person": {
     "dataForm": "Анкета данных",
+    "language": "Язык заполнения",
+    "relationDegree": "Степень родства",
+    "socialCard": "Номерной знак общественных услуг (НЗОУ)",
+    "ssn": "НЗОУ",
+    "name": "Имя",
+    "surname": "Фамилия",
+    "patronymic": "Отчество",
+    "birthdate": "Дата рождения",
     "chooseDocumentType": "Пожалуйста, выберите тип документа, удостоверяющего личность, который вы собираетесь предоставить:",
     "passport": "Паспорт",
     "birthCertificate": "Свидетельство о рождении",
@@ -55,6 +63,12 @@
     "family": "Семья",
     "addFamilyMember": "Добавить члена семьи",
     "noFamilyMembersYet": "Вы пока не добавили ни одного члена семьи.",
+    "memberDataForm": {
+      "title": "Добавление члена семьи",
+      "ssnHint": "Сделайте запрос по НЗОУ, и если человек уже есть в системе, его данные будут автоматически загружены:",
+      "ssn": "Номерной знак общественных услуг (НЗОУ)",
+      "checkAvailability": "Проверить наличие данных"
+    },
     "relations": {
       "father": "Отец",
       "mother": "Мать",
@@ -86,6 +100,58 @@
     "buildings": "Строения",
     "landPlots": "Земельные участки",
     "movableProperty": "Движимое имущество",
-    "legalEntities": "Юридические лица"
+    "legalEntities": "Юридические лица",
+    "addBuilding": "Добавить строение",
+    "addLandPlot": "Добавить земельный участок",
+    "addMovableProperty": "Добавить движимое имущество",
+    "addLegalEntity": "Добавить юридическое лицо",
+    "attachments": "Вложения",
+    "coOwners": "Совладельцы",
+    "squareMeter": "кв. м",
+    "sharePercentage": "Доля",
+    "ownershipDocumentFiles": "Свидетельства о регистрации права собственности",
+    "legalPersonRegistryExtractFiles": "Выписка из Реестра",
+    "technicalPassportFiles": "Паспорт технического средства",
+    "taxNumber": "ИНН",
+    "registrationDate": "Дата регистрации",
+    "ownershipPercentage": "Доля владения",
+    "lastYearTurnover": "Оборот за последний год работы",
+    "assetsValue": "Стоимость активов",
+    "businessEstimatedValue": "Стоимость бизнеса",
+    "noBuildingsYet": "Вы ещё не добавили ни одного здания. Начните сейчас!",
+    "noLandPlotsYet": "Вы ещё не добавили ни одного земельного участка. Начните сейчас!",
+    "noMovablePropertiesYet": "Вы ещё не добавили ни одного объекта движимого имущества. Начните сейчас!"
+  },
+  "buildingType": {
+    "Apartment": "Квартира",
+    "House": "Дом",
+    "Garage": "Гараж"
+  },
+  "landType": {
+    "ResidentialPlot": "Приусадебный участок",
+    "Orchard": "Сад",
+    "VegetableGarden": "Огород",
+    "ArableLand": "Пахотная земля",
+    "Pasture": "Пастбище",
+    "Industrial": "Промышленный участок",
+    "PrivateHousing": "Индивидуальное жилищное строительство",
+    "Other": "Другое"
+  },
+  "movablePropertyType": {
+    "Vehicle": "Транспортные средства",
+    "SpecialEquipment": "Специальная техника",
+    "ConstructionEquipment": "Строительная техника",
+    "AgriculturalEquipment": "Сельхозтехника",
+    "Other": "Другое"
+  },
+  "organizationType": {
+    "LLC": "ООО",
+    "CJSC": "ЗАО",
+    "OJSC": "ОАО",
+    "NGO": "НПО",
+    "Other": "Другое"
+  },
+  "files": {
+    "preview": "Предварительный просмотр"
   }
 }
