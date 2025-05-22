@@ -1,0 +1,11 @@
+.co-owner-container {
+  align-items: center;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--mdc-outlined-card-outline-color);
+}
+
+img {
+  border-radius: 100%;
+  border: 1px solid var(--mdc-outlined-card-outline-color);
+}
