@@ -1,0 +1,7 @@
+button.bg-gradient  {
+  width: 400px;
+}
+
+mat-form-field:has(textarea) .mat-mdc-form-field-subscript-wrapper {
+  display: none !important;
+}
