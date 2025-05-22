@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application.FileMetadataEntries.Responses;
+﻿using ArtsakhApp.Application.Addresses.Responses;
+using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -17,8 +18,11 @@ public class PersonDetailResponse
     public string? DocumentIssuer { get; set; }
     public Gender? Gender { get; set; }
     public bool? AddressNotMatch { get; set; }
+    public AddressResponse? RegistrationAddressResponse { get; set; }
     public AddressBrief? RegistrationBrief { get; set; }
+    public AddressResponse? ResidentialAddressResponse { get; set; }
     public AddressBrief? ResidentialBrief { get; set; }
+    public AddressResponse? BirthplaceResponse { get; set; }
     public AddressBrief? BirthplaceBrief { get; set; }
     public string? Education { get; set; }
     public string? Degree { get; set; }

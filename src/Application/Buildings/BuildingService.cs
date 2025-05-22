@@ -17,7 +17,6 @@ using ArtsakhApp.Application.BuildingFiles;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Application.Addresses.Responses;
-using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.Buildings;
 public class BuildingService(
@@ -29,7 +28,7 @@ public class BuildingService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : IBuildingService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException("CurrentUser is null."));
+    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
 
     public async Task<Guid> CreateBuildingAsync(ParsedCreateBuildingRequest request, CancellationToken cancellationToken)
     {
@@ -253,9 +252,9 @@ public class BuildingService(
                 Address = new AddressResponse
                 {
                     Id = b.RegistrationAddress.Id,
-                    RepublicName = b.RegistrationAddress.Community.Province.Republic.Name,
-                    ProvinceName = b.RegistrationAddress.Community.Province.Name,
-                    CommunityName = b.RegistrationAddress.Community.Name,
+                    RepublicId = b.RegistrationAddress.RepublicId,
+                    ProvinceId = b.RegistrationAddress.ProvinceId,
+                    CommunityId = b.RegistrationAddress.CommunityId,
                     StreetAndNumber = b.RegistrationAddress.StreetAndNumber
                 },
                 Files = b.BuildingFiles.Select(x => new FileMetadataResponse

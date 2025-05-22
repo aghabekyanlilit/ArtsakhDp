@@ -15,6 +15,7 @@ public class RegistrationService(
     {
         await context.BeginTransactionAsync();
 
+        var personId = await personService.StartPersonProfileAsync(request, cancellationToken);
 
         var user = new User()
         {
@@ -22,6 +23,7 @@ public class RegistrationService(
             Email = request.Email,
             UserName = request.PhoneNumber.Replace(" ", ""),
             PhoneNumber = request.PhoneNumber,
+            PersonId = personId,
         };
 
         var userCreationResult = await userManager.CreateAsync(user, request.Password);
@@ -31,7 +33,6 @@ public class RegistrationService(
             throw new InvalidOperationException("Registration failed.");
         }
 
-        await personService.StartPersonProfileAsync(user.Id, request, cancellationToken);
         await context.CommitTransactionAsync();
 
         return user.Id;

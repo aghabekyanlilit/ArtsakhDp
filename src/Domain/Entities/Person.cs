@@ -44,8 +44,5 @@ public class Person : BaseEntity
     public ICollection<PersonRelationship> RelationshipsTo { get; set; }
     public ICollection<PersonFile> PersonFiles { get; set; }
     public ICollection<AssetCoOwnership> AssetCoOwnerships { get; set; }
-    
-    public User User { get; set; }
-    public string UserId { get; set; }
 }
 

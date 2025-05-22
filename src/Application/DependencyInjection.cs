@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+﻿using System.Reflection;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.Addresses;
@@ -30,6 +31,8 @@ public static class DependencyInjection
 {
     public static void AddApplicationServices(this IHostApplicationBuilder builder, IConfiguration configuration)
     {
+        builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+
         builder.Services.AddTransient<IFileStorageService, AzureBlobStorageService>();
         builder.Services.AddSingleton<IFileMetadataUrlHelper, FileMetadataUrlHelper>();
         

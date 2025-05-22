@@ -1,4 +1,4 @@
-namespace ArtsakhBankLoans.Application._Common.Constants;
+namespace ArtsakhApp.Application._Common.Constants;
 
 public class ValidationMessage
 {

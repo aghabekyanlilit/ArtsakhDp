@@ -1,11 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
-using ArtsakhApp.Application.Identity.Registration;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.Identity.Registration.Models;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Identity.Registration;
-using ArtsakhBankLoans.Application._Common.Constants;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
