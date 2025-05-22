@@ -1,0 +1,9 @@
+mat-card {
+  background: #fff;
+  text-align: center;
+  cursor: pointer;
+}
+
+mat-card:hover {
+  background: var(--mdc-outlined-card-container-color);
+}
