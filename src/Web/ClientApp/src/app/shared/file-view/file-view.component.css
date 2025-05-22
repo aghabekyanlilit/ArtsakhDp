@@ -1,0 +1,16 @@
+.icon-container {
+  padding: 5px;
+  border-radius: 5px;
+  background-color: var(--mdc-primary-95);
+}
+
+.file-container {
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--mdc-outlined-card-outline-color);
+}
+
+.preview-btn {
+  cursor: pointer;
+  color: var(--mdc-text-button-label-text-color);
+}

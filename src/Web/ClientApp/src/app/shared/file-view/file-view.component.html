@@ -1,0 +1,13 @@
+<div class="flex-row gap-10 file-container">
+  <div class="icon-container flex-column-center">
+    <mat-icon>file_present</mat-icon>
+  </div>
+  <div>
+    <div class="mat-label-large">{{ file().filename }}{{ file().extenstion }}</div>
+    <div class="flex-row-start gap-5">
+      <div class="mat-label-medium">{{ file().fileSize | fileSize }}</div>
+      <div class="dot"></div>
+      <div class="preview-btn mat-label-medium">{{'files.preview' | translate}}</div>
+    </div>
+  </div>
+</div>
