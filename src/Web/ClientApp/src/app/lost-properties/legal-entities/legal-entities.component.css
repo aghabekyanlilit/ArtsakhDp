@@ -1,0 +1,13 @@
+mat-card {
+  background: #fff;
+}
+
+.label {
+  color: var(--mdc-neutral-40);
+}
+:host ::ng-deep .mat-mdc-tab-body.mat-mdc-tab-body-active {
+  overflow-y: hidden!important;
+}
+:host ::ng-deep .mat-mdc-tab-body-content {
+  overflow: hidden!important;
+}
