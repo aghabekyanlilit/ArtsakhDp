@@ -1,0 +1,68 @@
+<div class="flex-column gap-30">
+  <div class="flex-row-between">
+    <div class="mat-headline-large m-0">{{ 'lostProperties.landPlots' | translate }}</div>
+    <button mat-stroked-button (click)="addLandPlot()">
+      {{ 'lostProperties.addLandPlot' | translate }}
+      <mat-icon class="material-icons-outlined">add</mat-icon>
+    </button>
+  </div>
+  <div class="flex-row-wrap flex-row-center gap-30">
+    @for (land of landPlots; track land.id) {
+      <mat-card class="w-100">
+        <mat-card-content>
+          <mat-card-title>
+            <div class="flex-row-between">
+              <div class="mat-headline-medium">
+                {{ 'landType.' + LandType[land.landType] | translate }}
+              </div>
+              <button mat-mini-fab>
+                <mat-icon class="material-icons-outlined">edit</mat-icon>
+              </button>
+            </div>
+          </mat-card-title>
+          <div class="flex-column gap-10">
+            <div class="flex-row gap-10">
+              <mat-icon color="primary">tag</mat-icon>
+              <div class="mat-body-large">{{ land.certificateNumber }}</div>
+            </div>
+            <div class="flex-row gap-10">
+              <mat-icon color="primary">crop_square</mat-icon>
+              <div class="mat-body-large">{{ land.area }} {{ 'squareMeter' | translate }}</div>
+            </div>
+            <div class="flex-row gap-10">
+              <mat-icon color="primary" class="material-icons-outlined">room</mat-icon>
+              <div class="mat-body-large">
+                {{ land.address.republicName }}, {{ land.address.provinceName }},
+                {{ land.address.communityName }}, {{ land.address.streetAndNumber }}
+              </div>
+            </div>
+            <div class="flex-row-wrap gap-20">
+              <div class="flex-column gap-10 flex-auto">
+                <div class="flex-row gap-10">
+                  <mat-icon color="primary">attachment</mat-icon>
+                  <div class="mat-body-large">{{ 'lostProperties.attachments' | translate }}
+                    ({{ land.files.length }})
+                  </div>
+                </div>
+                @for (file of land.files; track file.id) {
+                  <app-file-view [file]="file"></app-file-view>
+                }
+              </div>
+              <div class="flex-column gap-10 flex-auto">
+                <div class="flex-row gap-10">
+                  <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
+                  <div class="mat-body-large">{{ 'lostProperties.coOwners' | translate }}
+                    ({{ land.coOwners.length }})
+                  </div>
+                </div>
+                @for (coOwner of land.coOwners; track coOwner.id) {
+                  <app-co-owner [coOwner]="coOwner"></app-co-owner>
+                }
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+</div>
