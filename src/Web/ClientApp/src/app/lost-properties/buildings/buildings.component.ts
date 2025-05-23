@@ -1,11 +1,12 @@
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {MatCardModule} from "@angular/material/card";
-import {BuildingResponse, BuildingType, FileResponse} from "../../web-api-client";
+import {BuildingType} from "../../web-api-client";
 import {FileViewComponent} from "../../shared/file-view/file-view.component";
 import {CoOwnerComponent} from "../../shared/co-owner/co-owner.component";
+import {ActivatedRoute, Router} from "@angular/router";
 
 @Component({
   selector: 'app-buildings',
@@ -23,6 +24,10 @@ import {CoOwnerComponent} from "../../shared/co-owner/co-owner.component";
   styleUrl: './buildings.component.css'
 })
 export class BuildingsComponent {
+
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
+  protected readonly BuildingType = BuildingType;
 
   buildings: any[] = [
     {
@@ -59,7 +64,7 @@ export class BuildingsComponent {
   ]
 
   addBuilding() {
+    this.router.navigate(['create'], { relativeTo: this.activatedRoute });
   }
 
-  protected readonly BuildingType = BuildingType;
 }

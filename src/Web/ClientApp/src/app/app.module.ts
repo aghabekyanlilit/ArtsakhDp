@@ -9,7 +9,6 @@ import {ModalModule} from 'ngx-bootstrap/modal';
 import {AppComponent} from './app.component';
 import {NavMenuComponent} from './nav-menu/nav-menu.component';
 import {HomeComponent} from './home/home.component';
-import {CounterComponent} from './counter/counter.component';
 import {AuthorizeInterceptor} from 'src/api-authorization/authorize.interceptor';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {AuthModule, LogLevel} from "angular-auth-oidc-client";
@@ -29,6 +28,14 @@ import {BuildingsComponent} from "./lost-properties/buildings/buildings.componen
 import {LandsComponent} from "./lost-properties/lands/lands.component";
 import {MovablePropertiesComponent} from "./lost-properties/movable-properties/movable-properties.component";
 import {LegalEntitiesComponent} from "./lost-properties/legal-entities/legal-entities.component";
+import {BuildingUpsertComponent} from "./lost-properties/buildings/building-upsert/building-upsert.component";
+import {
+  MovablePropertyUpsertComponent
+} from "./lost-properties/movable-properties/movable-property-upsert/movable-property-upsert.component";
+import {
+  LegalEntityUpsertComponent
+} from "./lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component";
+import {LandUpsertComponent} from "./lost-properties/lands/land-upsert/land-upsert.component";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -48,7 +55,6 @@ export function initializeLanguageService(languageService: LanguageSupportServic
     declarations: [
         AppComponent,
         HomeComponent,
-        CounterComponent
     ],
   bootstrap: [AppComponent],
   imports: [
@@ -61,9 +67,13 @@ export function initializeLanguageService(languageService: LanguageSupportServic
       {path: 'family/family-member-form', component: FamilyMemberFormComponent},
       {path: 'lost-properties', component: LostPropertiesComponent},
       {path: 'lost-properties/buildings', component: BuildingsComponent},
+      {path: 'lost-properties/buildings/create', component: BuildingUpsertComponent},
       {path: 'lost-properties/lands', component: LandsComponent},
+      {path: 'lost-properties/lands/create', component: LandUpsertComponent},
       {path: 'lost-properties/movable-properties', component: MovablePropertiesComponent},
+      {path: 'lost-properties/movable-properties/create', component: MovablePropertyUpsertComponent},
       {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent},
+      {path: 'lost-properties/legal-entities/create', component: LegalEntityUpsertComponent},
     ]),
     AuthModule.forRoot({
       config: {

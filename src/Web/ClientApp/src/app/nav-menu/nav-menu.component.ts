@@ -4,7 +4,7 @@ import { inject } from '@angular/core';
 import {MatIcon} from "@angular/material/icon";
 import {RouterLink, RouterLinkActive} from "@angular/router";
 import {AsyncPipe, NgClass, NgIf} from "@angular/common";
-import {MatButtonModule, MatIconButton} from "@angular/material/button";
+import {MatButtonModule} from "@angular/material/button";
 import {MatMenuModule} from "@angular/material/menu";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {TranslateModule} from "@ngx-translate/core";

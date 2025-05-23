@@ -114,13 +114,39 @@
     "technicalPassportFiles": "Паспорт технического средства",
     "taxNumber": "ИНН",
     "registrationDate": "Дата регистрации",
-    "ownershipPercentage": "Доля владения",
+    "ownership": "Доля владения",
     "lastYearTurnover": "Оборот за последний год работы",
     "assetsValue": "Стоимость активов",
     "businessEstimatedValue": "Стоимость бизнеса",
+    "hasExpertOpinion": "Если есть экспертная оценка",
+    "hasRegistryExtract": "Наличие выписки из Реестра",
     "noBuildingsYet": "Вы ещё не добавили ни одного здания. Начните сейчас!",
     "noLandPlotsYet": "Вы ещё не добавили ни одного земельного участка. Начните сейчас!",
-    "noMovablePropertiesYet": "Вы ещё не добавили ни одного объекта движимого имущества. Начните сейчас!"
+    "noMovablePropertiesYet": "Вы ещё не добавили ни одного объекта движимого имущества. Начните сейчас!",
+    "buildingCreateTitle": "Загрузка информации об утерянных строениях",
+    "buildingType": "Тип строения",
+    "certificateNumber": "Номер свидетельства о регистрации права собственности",
+    "area": "Площадь",
+    "registrationAddress": "Адрес регистрации",
+    "coOwnersData": "Данные о совладельцах (при наличии)",
+    "addCoOwner": "Добавить совладельца",
+    "isCertificateAvailable": "Наличие сведений свидетельства о регистрации права собственности",
+    "landCreateTitle": "Загрузка информации об утерянных земельных участках",
+    "landAddress": "Адрес земельного участка",
+    "landType": "Назначение земельного участка",
+    "brand": "Марка",
+    "bodyType": "Тип кузова",
+    "releaseDate": "Дата выпуска",
+    "vinCode": "VIN-код",
+    "registrationNumber": "Регистрационный номер",
+    "isTechnicalPassportAvailable": "Наличие  паспорта технического средства",
+    "movablePropertyCreateTitle": "Загрузка информации об утерянном движимом имуществе",
+    "movablePropertyType": "Вид движимого имущества",
+    "legalEntityCreateTitle": "Загрузка информации об утерянных юридических лицах",
+    "organizationType": "Организационно-правовая форма",
+    "organizationName": "Название",
+    "organizationRegistrationNumber": "Номер регистрации",
+    "ownershipPercentage": "Доля владения в процентах"
   },
   "buildingType": {
     "Apartment": "Квартира",
@@ -152,6 +178,11 @@
     "Other": "Другое"
   },
   "files": {
-    "preview": "Предварительный просмотр"
+    "preview": "Предварительный просмотр",
+    "dragAndDrop": "Перетащите файл(ы) сюда",
+    "uploadCertificate": "Пожалуйста, загрузите свидетельства о праве собственности.",
+    "uploadTechnicalPassport": "Пожалуйста, загрузите паспорт технического средства.",
+    "uploadRegistryExtract": "Пожалуйста, загрузите выписку из Реестра.",
+    "chooseFiles": "Выберите файл(ы)"
   }
 }

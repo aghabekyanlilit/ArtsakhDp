@@ -1,11 +1,12 @@
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
 import {CoOwnerComponent} from "../../shared/co-owner/co-owner.component";
 import {FileViewComponent} from "../../shared/file-view/file-view.component";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
-import {BuildingType, LandResponse, LandType} from "../../web-api-client";
+import {BuildingType, LandType} from "../../web-api-client";
+import {ActivatedRoute, Router} from "@angular/router";
 
 @Component({
   selector: 'app-lands',
@@ -25,6 +26,10 @@ import {BuildingType, LandResponse, LandType} from "../../web-api-client";
   styleUrl: './lands.component.css'
 })
 export class LandsComponent {
+
+
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
 
   landPlots: any[] = [
     {
@@ -58,7 +63,9 @@ export class LandsComponent {
       ]
     }
   ]
-  addLandPlot(){}
+  addLandPlot(){
+    this.router.navigate(['create'], { relativeTo: this.activatedRoute });
+  }
 
   protected readonly BuildingType = BuildingType;
   protected readonly LandType = LandType;

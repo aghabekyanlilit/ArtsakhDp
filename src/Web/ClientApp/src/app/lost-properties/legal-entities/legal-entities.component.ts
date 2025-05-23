@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
 import {MatButtonModule} from "@angular/material/button";
@@ -9,6 +9,7 @@ import {MovablePropertyType} from "../../web-api-client";
 import {OrganizationType} from "../../core/enums/OrganizationType";
 import {MatTabsModule} from '@angular/material/tabs';
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
+import {ActivatedRoute, Router} from "@angular/router";
 @Component({
   selector: 'app-legal-entities',
   standalone: true,
@@ -28,6 +29,11 @@ import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
   styleUrl: './legal-entities.component.css'
 })
 export class LegalEntitiesComponent {
+
+
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
+
   legalEntities: any[] = [
     {
       name: 'ИМЯ',
@@ -60,7 +66,9 @@ export class LegalEntitiesComponent {
       ]
     }
   ]
-  addLegalEntity(){}
+  addLegalEntity(){
+    this.router.navigate(['create'], { relativeTo: this.activatedRoute });
+  }
   addBuilding() {}
   addLandPlot() {}
   addMovableProperty() {}
