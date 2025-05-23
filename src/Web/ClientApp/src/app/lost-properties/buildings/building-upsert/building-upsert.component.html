@@ -1,0 +1,44 @@
+<div class="main-container flex-column">
+  <h1 class="mat-headline-large">{{ 'lostProperties.buildingCreateTitle' | translate }}</h1>
+  <form class="flex-column gap-20" [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
+    <div class="flex-row-wrap gap-20">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'lostProperties.buildingType' | translate }}</mat-label>
+        <mat-select formControlName="buildingType">
+          <mat-option *ngFor="let type of buildingTypes" [value]="type">
+            {{ 'buildingType.' + BuildingType[type] | translate }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'lostProperties.certificateNumber' | translate }}</mat-label>
+        <input matInput placeholder="" formControlName="certificateNumber">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'lostProperties.area' | translate }}</mat-label>
+        <input matInput placeholder="" formControlName="area">
+      </mat-form-field>
+    </div>
+    <section class="flex-column gap-16">
+      <div class="mat-title-medium">{{ 'lostProperties.registrationAddress' | translate }}</div>
+      <app-address-form [formGroup]="registrationAddress"></app-address-form>
+    </section>
+    <section class="flex-column gap-16">
+      <div class="mat-title-medium">{{ 'lostProperties.coOwnersData' | translate }}</div>
+      <div>
+        <button mat-button>
+          <mat-icon class="material-icons-outlined">person_add</mat-icon>
+          {{ 'lostProperties.addCoOwner' | translate }}
+        </button>
+      </div>
+    </section>
+    <section class="flex-column gap-16">
+      <mat-checkbox class="example-margin" formControlName="isCertificateAvailable">
+        {{ 'lostProperties.isCertificateAvailable' | translate }}
+      </mat-checkbox>
+    </section>
+    <div class="flex-row-center">
+      <button mat-flat-button class="bg-gradient" type="submit">{{ 'save' | translate }}</button>
+    </div>
+  </form>
+</div>
