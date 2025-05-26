@@ -7,11 +7,11 @@ public class RepublicConfiguration : IEntityTypeConfiguration<Republic>
 {
     public void Configure(EntityTypeBuilder<Republic> builder)
     {
-        builder.Property(x => x.Name)
-            .HasMaxLength(100)
-            .IsRequired();
+        //builder.Property(x => x.Name)
+        //    .HasMaxLength(100)
+        //    .IsRequired();
 
-        builder.HasIndex(x => x.Name)
-            .IsUnique();
+        //builder.HasIndex(x => x.Name)
+        //    .IsUnique();
     }
 }

@@ -9,7 +9,7 @@ public class CreateLegalPersonRequestBase
     public OrganizationType OrganizationType { get; set; }
     public string RegistrationNumber { get; set; }
     public DateTime RegistrationDate { get; set; }
-    public CreateAddressRequest Address { get; set; }
+    public UpsertAddressRequest Address { get; set; }
     public decimal OwnershipPercentage { get; set; }
     public decimal? LastYearTurnover { get; set; }
     public decimal? AssetsValue { get; set; }

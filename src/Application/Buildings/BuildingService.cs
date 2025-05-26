@@ -17,6 +17,9 @@ using ArtsakhApp.Application.BuildingFiles;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Application.Addresses.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Responses;
+using System;
+using Azure.Core;
 
 namespace ArtsakhApp.Application.Buildings;
 public class BuildingService(
@@ -50,7 +53,7 @@ public class BuildingService(
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            var address = await addressService.CreateAddressAsync(request.RegistrationAddress, false, cancellationToken);
+            var address = await addressService.UpsertAddressAsync(request.RegistrationAddress, false, cancellationToken);
 
             var building = new Building
             {
@@ -113,7 +116,7 @@ public class BuildingService(
 
             if (request.RegistrationAddress != null)
             {
-                await addressService.UpdateAddressAsync(request.RegistrationAddress, false, cancellationToken);
+                await addressService.UpsertAddressAsync(request.RegistrationAddress, false, cancellationToken);
             }
 
             if (request.CoOwnerIds != null)
@@ -272,9 +275,10 @@ public class BuildingService(
         return building;
     }
 
-    public async Task<PaginatedList<BuildingResponse>> GetAllPaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<BuildingResponse>> GetAllPaginatedAsync(GetPaginatedBuildingsQuery query, CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
 
         return await context.Buildings
             .AsNoTracking()
@@ -289,9 +293,18 @@ public class BuildingService(
                 Address = new AddressResponse
                 {
                     Id = b.RegistrationAddress.Id,
-                    RepublicName = b.RegistrationAddress.Republic.Name,
-                    ProvinceName = b.RegistrationAddress.Province.Name,
-                    CommunityName = b.RegistrationAddress.Community.Name,
+                    RepublicName = b.RegistrationAddress.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault(),
+                    ProvinceName = b.RegistrationAddress.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+                    CommunityName = b.RegistrationAddress.Community.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
                     StreetAndNumber = b.RegistrationAddress.StreetAndNumber
                 },
                 Files = b.BuildingFiles.Select(x => new FileMetadataResponse
@@ -303,6 +316,70 @@ public class BuildingService(
                     CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
                 }).ToList()
             })
-           .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+    }
+
+    public async Task<List<BuildingResponse>> GetUserBuildingsAsync(GetUserBuildingsQuery query, CancellationToken cancellationToken)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
+
+        var assetCoOwnerships = context.AssetCoOwnerships;
+
+        return await context.Buildings
+            .AsNoTracking()
+            .OrderByDescending(b => b.Created)
+            .Select(b => new BuildingResponse
+            {
+                Id = b.Id,
+                BuildingType = b.BuildingType,
+                Area = b.Area,
+                CertificateNumber = b.CertificateNumber,
+                CertificateDetails = b.CertificateDetails,
+                Address = new AddressResponse
+                {
+                    Id = b.RegistrationAddress.Id,
+                    RepublicName = b.RegistrationAddress.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault(),
+                    ProvinceName = b.RegistrationAddress.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+                    CommunityName = b.RegistrationAddress.Community.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
+                    StreetAndNumber = b.RegistrationAddress.StreetAndNumber
+                },
+                Files = b.BuildingFiles.Select(x => new FileMetadataResponse
+                {
+                    Filename = x.FileMetadata.Filename,
+                    Path = x.FileMetadata.Path,
+                    FileSize = x.FileMetadata.FileSize,
+                    Extenstion = x.FileMetadata.Extenstion,
+                    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
+                }).ToList(),
+                CoOwners = assetCoOwnerships
+                    .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.Building)
+                    .Select(a => new CoOwnerResponse
+                    {
+                        PersonId = a.PersonId,
+                        FullName = TranslationHelper.GetLocalizedValue(a.Person.Firstname, langCode) + " " +
+                            GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.Lastname, langCode)),
+                        SocialCard = a.Person.SocialCard,
+                        OwnershipPercentage = a.OwnershipPercentage
+                    }).ToList()
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    private static string GetLastNameInitial(string lastName)
+    {
+        return !string.IsNullOrWhiteSpace(lastName)
+            ? lastName.Substring(0, 1) + "."
+            : string.Empty;
     }
 }

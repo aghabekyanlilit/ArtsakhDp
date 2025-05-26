@@ -207,11 +207,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
                     b.Property<Guid>("ProvinceId")
                         .HasColumnType("uuid");
 
@@ -220,6 +215,29 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("ProvinceId");
 
                     b.ToTable("Communities");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.CommunityContent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CommunityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommunityId");
+
+                    b.ToTable("CommunityContent");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.FileMetadata", b =>
@@ -745,11 +763,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
                     b.Property<Guid>("RepublicId")
                         .HasColumnType("uuid");
 
@@ -758,6 +771,29 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("RepublicId");
 
                     b.ToTable("Provinces");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.ProvinceContent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ProvinceId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProvinceId");
+
+                    b.ToTable("ProvinceContent");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Republic", b =>
@@ -781,20 +817,35 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
                     b.Property<int>("RepublicType")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
-                        .IsUnique();
-
                     b.ToTable("Republics");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.RepublicContent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("RepublicId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RepublicId");
+
+                    b.ToTable("RepublicContent");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.User", b =>
@@ -1289,6 +1340,17 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("Province");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.CommunityContent", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Community", "Community")
+                        .WithMany("CommunityContents")
+                        .HasForeignKey("CommunityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Community");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Land", b =>
                 {
                     b.HasOne("ArtsakhApp.Domain.Entities.Address", "Address")
@@ -1465,6 +1527,28 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("Republic");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.ProvinceContent", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Province", "Province")
+                        .WithMany("ProvinceContents")
+                        .HasForeignKey("ProvinceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Province");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.RepublicContent", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Republic", "Republic")
+                        .WithMany("RepublicContents")
+                        .HasForeignKey("RepublicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Republic");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.User", b =>
                 {
                     b.HasOne("ArtsakhApp.Domain.Entities.Person", "Person")
@@ -1554,6 +1638,11 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("BuildingFiles");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Community", b =>
+                {
+                    b.Navigation("CommunityContents");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Land", b =>
                 {
                     b.Navigation("LandFiles");
@@ -1578,6 +1667,16 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("RelationshipsFrom");
 
                     b.Navigation("RelationshipsTo");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Province", b =>
+                {
+                    b.Navigation("ProvinceContents");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Republic", b =>
+                {
+                    b.Navigation("RepublicContents");
                 });
 
             modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication", b =>

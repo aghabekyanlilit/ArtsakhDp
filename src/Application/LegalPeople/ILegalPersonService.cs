@@ -9,7 +9,7 @@ public interface ILegalPersonService
     Task UpdateAsync(ParsedUpdateLegalPersonRequest request, CancellationToken cancellationToken);
     Task<LegalPersonResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken);
     Task<PaginatedList<LegalPersonResponse>> GetAllPaginatedAsync(
-        PaginatedQuery query,
+        GetPaginatedLegalPeopleQuery query,
         CancellationToken cancellationToken);
 }
 

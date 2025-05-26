@@ -8,10 +8,10 @@ public interface ICommunityService
 {
     Task<Guid> CreateAsync(CreateCommunityRequest request, CancellationToken cancellationToken);
     Task UpdateAsync(UpdateCommunityRequest request, CancellationToken cancellationToken);
-    Task<CommunityResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken);
-    Task<PaginatedList<CommunityResponse>> GetAllPaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken);
-    Task<PaginatedList<CommunityResponse>> GetActivePaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken);
-    Task<List<CommunityResponse>> GetByProvinceIdAsync(Guid provinceId, CancellationToken cancellationToken);
-    Task<List<CommunityResponse>> GetByCommunityTypeAsync(CommunityType communityType, CancellationToken cancellationToken);
+    Task<CommunityResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
+    Task<PaginatedList<CommunityResponse>> GetAllPaginatedAsync(GetPaginatedCommunitiesQuery query, CancellationToken cancellationToken);
+    Task<PaginatedList<CommunityResponse>> GetActivePaginatedAsync(GetPaginatedCommunitiesQuery query, CancellationToken cancellationToken);
+    Task<List<CommunityResponse>> GetByProvinceIdAsync(GetCommunitiesByProvinceIdQuery query, CancellationToken cancellationToken);
+    Task<List<CommunityResponse>> GetByCommunityTypeAsync(GetCommunitiesByCommunityTypeQuery query, CancellationToken cancellationToken);
     Task DisableAsync(Guid id, CancellationToken cancellationToken);
 }

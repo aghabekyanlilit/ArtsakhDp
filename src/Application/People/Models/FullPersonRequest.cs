@@ -18,9 +18,9 @@ public class FullPersonRequest
     public string DocumentIssuer { get; set; }
     public Gender Gender { get; set; }
     public bool AddressNotMatch { get; set; }
-    public CreateAddressRequest RegistrationAddress { get; set; }
-    public CreateAddressRequest ResidentialAddress { get; set; }
-    public CreateAddressRequest Birthplace { get; set; }
+    public UpsertAddressRequest RegistrationAddress { get; set; }
+    public UpsertAddressRequest ResidentialAddress { get; set; }
+    public UpsertAddressRequest Birthplace { get; set; }
     public string Education { get; set; }
     public string Degree { get; set; }
     public string Profession { get; set; }

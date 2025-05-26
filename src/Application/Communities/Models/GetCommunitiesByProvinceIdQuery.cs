@@ -1,0 +1,9 @@
+﻿using ArtsakhApp.Application.Common.Models;
+using ArtsakhApp.Domain.Enums;
+
+namespace ArtsakhApp.Application.Communities.Models;
+public class GetCommunitiesByProvinceIdQuery : PaginatedQuery
+{
+    public Guid ProvinceId { get; set; }
+    public Language Language { get; set; }
+}

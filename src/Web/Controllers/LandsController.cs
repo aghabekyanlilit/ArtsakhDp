@@ -70,7 +70,7 @@ public class LandsController(ILandService landService, IFileMetadataService file
 
     [HttpGet]
     public async Task<ActionResult<PaginatedList<LandResponse>>> GetPaginated(
-        [FromQuery] PaginatedQuery query,
+        [FromQuery] GetPaginatedLandsQuery query,
         CancellationToken cancellationToken)
     {
         var result = await landService.GetAllPaginatedAsync(query, cancellationToken);

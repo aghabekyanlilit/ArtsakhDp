@@ -50,7 +50,7 @@ public class LandService(
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            var address = await addressService.CreateAddressAsync(request.Address, false, cancellationToken);
+            var address = await addressService.UpsertAddressAsync(request.Address, false, cancellationToken);
 
             var land = new Land
             {
@@ -111,7 +111,7 @@ public class LandService(
 
             if (request.Address != null)
             {
-                await addressService.UpdateAddressAsync(request.Address, false, cancellationToken);
+                await addressService.UpsertAddressAsync(request.Address, false, cancellationToken);
             }
 
             if (request.CoOwnerIds != null)
@@ -265,9 +265,10 @@ public class LandService(
         return land;
     }
 
-    public async Task<PaginatedList<LandResponse>> GetAllPaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<LandResponse>> GetAllPaginatedAsync(GetPaginatedLandsQuery query, CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
 
         return await context.Lands
             .AsNoTracking()
@@ -280,9 +281,18 @@ public class LandService(
                 Address = new AddressResponse
                 {
                     Id = b.Address.Id,
-                    RepublicName = b.Address.Republic.Name,
-                    ProvinceName = b.Address.Province.Name,
-                    CommunityName = b.Address.Community.Name,
+                    RepublicName = b.Address.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault(),
+                    ProvinceName = b.Address.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+                    CommunityName = b.Address.Community.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
                     StreetAndNumber = b.Address.StreetAndNumber
                 },
                 Files = b.LandFiles.Select(x => new FileMetadataResponse

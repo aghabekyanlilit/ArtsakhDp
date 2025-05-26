@@ -30,6 +30,11 @@
                     "type": "number",
                     "format": "decimal"
                   },
+                  "RegistrationAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
                   "RegistrationAddress.RepublicId": {
                     "type": "string",
                     "format": "guid"
@@ -45,6 +50,10 @@
                     "nullable": true
                   },
                   "RegistrationAddress.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -116,7 +125,8 @@
                   },
                   "RegistrationAddress.Id": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "RegistrationAddress.RepublicId": {
                     "type": "string",
@@ -133,6 +143,10 @@
                     "nullable": true
                   },
                   "RegistrationAddress.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -178,13 +192,21 @@
         "operationId": "Buildings_GetPaginated",
         "parameters": [
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -193,7 +215,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -242,6 +264,39 @@
         }
       }
     },
+    "/api/Buildings/user-buildings": {
+      "get": {
+        "tags": [
+          "Buildings"
+        ],
+        "operationId": "Buildings_GetUserBuildings",
+        "parameters": [
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BuildingResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Communities": {
       "post": {
         "tags": [
@@ -281,13 +336,21 @@
         "operationId": "Communities_GetPaginated",
         "parameters": [
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -296,7 +359,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -360,6 +423,14 @@
               "format": "guid"
             },
             "x-position": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -384,13 +455,21 @@
         "operationId": "Communities_GetActivePaginated",
         "parameters": [
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -399,7 +478,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -428,12 +507,23 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "guid"
+              "type": "string"
             },
-            "x-position": 1
+            "x-position": 2
           }
         ],
+        "requestBody": {
+          "x-name": "query",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetCommunitiesByProvinceIdQuery"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -463,11 +553,23 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/CommunityType"
+              "type": "string"
             },
-            "x-position": 1
+            "x-position": 2
           }
         ],
+        "requestBody": {
+          "x-name": "query",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetCommunitiesByCommunityTypeQuery"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -603,6 +705,11 @@
                     "type": "string",
                     "nullable": true
                   },
+                  "Address.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
                   "Address.RepublicId": {
                     "type": "string",
                     "format": "guid"
@@ -618,6 +725,10 @@
                     "nullable": true
                   },
                   "Address.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Address.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -681,7 +792,8 @@
                   },
                   "Address.Id": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Address.RepublicId": {
                     "type": "string",
@@ -698,6 +810,10 @@
                     "nullable": true
                   },
                   "Address.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Address.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -739,13 +855,21 @@
         "operationId": "Lands_GetPaginated",
         "parameters": [
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -754,7 +878,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -839,6 +963,11 @@
                     "type": "string",
                     "format": "date-time"
                   },
+                  "Address.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
                   "Address.RepublicId": {
                     "type": "string",
                     "format": "guid"
@@ -854,6 +983,10 @@
                     "nullable": true
                   },
                   "Address.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Address.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -956,7 +1089,8 @@
                   },
                   "Address.Id": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Address.RepublicId": {
                     "type": "string",
@@ -973,6 +1107,10 @@
                     "nullable": true
                   },
                   "Address.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Address.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -1037,13 +1175,21 @@
         "operationId": "LegalPeople_GetPaginated",
         "parameters": [
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -1052,7 +1198,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -1570,6 +1716,11 @@
                   "Person.AddressNotMatch": {
                     "type": "boolean"
                   },
+                  "Person.RegistrationAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
                   "Person.RegistrationAddress.RepublicId": {
                     "type": "string",
                     "format": "guid"
@@ -1586,6 +1737,15 @@
                   },
                   "Person.RegistrationAddress.StreetAndNumber": {
                     "type": "string",
+                    "nullable": true
+                  },
+                  "Person.RegistrationAddress.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Person.ResidentialAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
                     "nullable": true
                   },
                   "Person.ResidentialAddress.RepublicId": {
@@ -1606,6 +1766,15 @@
                     "type": "string",
                     "nullable": true
                   },
+                  "Person.ResidentialAddress.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Person.Birthplace.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
                   "Person.Birthplace.RepublicId": {
                     "type": "string",
                     "format": "guid"
@@ -1621,6 +1790,10 @@
                     "nullable": true
                   },
                   "Person.Birthplace.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Person.Birthplace.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -1677,6 +1850,242 @@
                     "type": "boolean"
                   },
                   "RelationshipType": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "files": {
+                    "type": "array",
+                    "nullable": true,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "PersonRelationships"
+        ],
+        "operationId": "PersonRelationships_UpdateFamilyMember",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ToPersonId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "PersonRequest.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Firstname": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Lastname": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Middlename": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.IsLocalCitizen": {
+                    "type": "boolean"
+                  },
+                  "PersonRequest.SocialCard": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Birthdate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "PersonRequest.IdentityDocumentType": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.IdentityDocumentNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.DocumentIssueDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "PersonRequest.DocumentExpiryDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "PersonRequest.DocumentIssuer": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Gender": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.AddressNotMatch": {
+                    "type": "boolean"
+                  },
+                  "PersonRequest.RegistrationAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "PersonRequest.RegistrationAddress.RepublicId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "PersonRequest.RegistrationAddress.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "PersonRequest.RegistrationAddress.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "PersonRequest.RegistrationAddress.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.RegistrationAddress.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.ResidentialAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "PersonRequest.ResidentialAddress.RepublicId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "PersonRequest.ResidentialAddress.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "PersonRequest.ResidentialAddress.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "PersonRequest.ResidentialAddress.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.ResidentialAddress.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Birthplace.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "PersonRequest.Birthplace.RepublicId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "PersonRequest.Birthplace.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "PersonRequest.Birthplace.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "PersonRequest.Birthplace.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Birthplace.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Education": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Degree": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Profession": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.Occupation": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.StudyInstitution": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.HealthCondition": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.DependentsCount": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "PersonRequest.IsWillingToReturnToHomeland": {
+                    "type": "boolean"
+                  },
+                  "PersonRequest.ReturnToHomelandComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.NeedsFinancialAssistance": {
+                    "type": "boolean"
+                  },
+                  "PersonRequest.FinancialAssistanceNeedComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.IsWillingToProvideFinancialAssistance": {
+                    "type": "boolean"
+                  },
+                  "PersonRequest.FinancialAssistanceOfferComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "PersonRequest.HasPropertyInArtsakh": {
+                    "type": "boolean"
+                  },
+                  "RelationshipType": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "deletedFileRequests": {
                     "type": "string",
                     "nullable": true
                   },
@@ -1769,13 +2178,21 @@
         "operationId": "Provinces_GetPaginated",
         "parameters": [
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -1784,7 +2201,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -1848,6 +2265,14 @@
               "format": "guid"
             },
             "x-position": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1872,13 +2297,21 @@
         "operationId": "Provinces_GetActivePaginated",
         "parameters": [
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -1887,7 +2320,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -1916,12 +2349,23 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "guid"
+              "type": "string"
             },
-            "x-position": 1
+            "x-position": 2
           }
         ],
+        "requestBody": {
+          "x-name": "query",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetProvincesByRepublicIdQuery"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -2052,6 +2496,14 @@
               "format": "guid"
             },
             "x-position": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -2076,13 +2528,21 @@
         "operationId": "Republics_GetPaginated",
         "parameters": [
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -2091,7 +2551,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -2116,13 +2576,21 @@
         "operationId": "Republics_GetPaginatedActive",
         "parameters": [
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -2131,7 +2599,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -2218,6 +2686,12 @@
             "items": {
               "$ref": "#/components/schemas/FileMetadataResponse"
             }
+          },
+          "coOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoOwnerResponse"
+            }
           }
         }
       },
@@ -2297,6 +2771,27 @@
           }
         }
       },
+      "CoOwnerResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "socialCard": {
+            "type": "string"
+          },
+          "ownershipPercentage": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          }
+        }
+      },
       "PaginatedListOfBuildingResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -2327,19 +2822,36 @@
           }
         }
       },
+      "Language": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Hy",
+          "Ru",
+          "En"
+        ],
+        "enum": [
+          1,
+          2,
+          3
+        ]
+      },
       "CreateCommunityRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "name": {
-            "type": "string"
-          },
           "provinceId": {
             "type": "string",
             "format": "guid"
           },
           "communityType": {
             "$ref": "#/components/schemas/CommunityType"
+          },
+          "communityContents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentRequest"
+            }
           }
         }
       },
@@ -2355,6 +2867,18 @@
           2
         ]
       },
+      "ContentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          }
+        }
+      },
       "CommunityResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -2364,11 +2888,27 @@
             "format": "guid"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "provinceId": {
             "type": "string",
             "format": "guid"
+          },
+          "provinceName": {
+            "type": "string",
+            "nullable": true
+          },
+          "republicId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "republicName": {
+            "type": "string",
+            "nullable": true
+          },
+          "communityType": {
+            "$ref": "#/components/schemas/CommunityType"
           },
           "disableTime": {
             "type": "string",
@@ -2407,6 +2947,52 @@
           }
         }
       },
+      "GetCommunitiesByProvinceIdQuery": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PaginatedQuery"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "provinceId": {
+                "type": "string",
+                "format": "guid"
+              },
+              "language": {
+                "$ref": "#/components/schemas/Language"
+              }
+            }
+          }
+        ]
+      },
+      "PaginatedQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GetCommunitiesByCommunityTypeQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "communityType": {
+            "$ref": "#/components/schemas/CommunityType"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          }
+        }
+      },
       "UpdateCommunityRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -2424,6 +3010,9 @@
           },
           "communityType": {
             "$ref": "#/components/schemas/CommunityType"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
           }
         }
       },
@@ -2623,20 +3212,6 @@
             "$ref": "#/components/schemas/Language"
           }
         }
-      },
-      "Language": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Hy",
-          "Ru",
-          "En"
-        ],
-        "enum": [
-          1,
-          2,
-          3
-        ]
       },
       "PersonDetailResponse": {
         "type": "object",
@@ -2940,12 +3515,15 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "name": {
-            "type": "string"
-          },
           "republicId": {
             "type": "string",
             "format": "guid"
+          },
+          "provinceContents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentRequest"
+            }
           }
         }
       },
@@ -2958,14 +3536,16 @@
             "format": "guid"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "republicId": {
             "type": "string",
             "format": "guid"
           },
           "republicName": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "disableTime": {
             "type": "string",
@@ -3004,6 +3584,19 @@
           }
         }
       },
+      "GetProvincesByRepublicIdQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "republicId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          }
+        }
+      },
       "UpdateProvinceRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -3018,6 +3611,9 @@
           "republicId": {
             "type": "string",
             "format": "guid"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
           }
         }
       },
@@ -3025,11 +3621,14 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "name": {
-            "type": "string"
-          },
           "republicType": {
             "$ref": "#/components/schemas/RepublicType"
+          },
+          "republicContents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentRequest"
+            }
           }
         }
       },
@@ -3060,6 +3659,9 @@
           },
           "republicType": {
             "$ref": "#/components/schemas/RepublicType"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
           }
         }
       },
@@ -3072,7 +3674,8 @@
             "format": "guid"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "republicType": {
             "$ref": "#/components/schemas/RepublicType"

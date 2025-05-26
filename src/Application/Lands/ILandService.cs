@@ -9,7 +9,7 @@ public interface ILandService
     Task UpdateAsync(ParsedUpdateLandRequest request, CancellationToken cancellationToken);
     Task<LandResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken);
     Task<PaginatedList<LandResponse>> GetAllPaginatedAsync(
-        PaginatedQuery query,
+        GetPaginatedLandsQuery query,
         CancellationToken cancellationToken);
 }
 

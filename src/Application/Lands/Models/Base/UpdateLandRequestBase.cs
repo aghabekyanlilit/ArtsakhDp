@@ -6,7 +6,7 @@ public abstract class UpdateLandRequestBase
 {
     public Guid Id { get; set; }
     public LandType LandType { get; set; }
-    public UpdateAddressRequest Address { get; set; }
+    public UpsertAddressRequest Address { get; set; }
     public decimal Area { get; set; }
 }
 
