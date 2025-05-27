@@ -1,0 +1,98 @@
+<div class="main-container flex-column">
+  <h1 class="mat-headline-large">{{ 'employees.employeeRegistration' | translate }}</h1>
+  <form class="flex-column gap-20" [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
+    <div class="flex-column gap-20">
+      <div class="flex-row-wrap gap-20">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'employees.firstname' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="name">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'employees.surname' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="lastname">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'employees.patronymic' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="middlename">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'employees.role' | translate }}</mat-label>
+          <mat-select formControlName="role">
+            <mat-option></mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div>
+        <div formArrayName="actions">
+          <fieldset *ngFor="let group of actions.controls; let i = index" [formGroupName]="i">
+            <legend class="mat-body-medium">{{ 'employees.allowedActions' | translate }}</legend>
+            <div class="flex-row gap-20">
+              <mat-form-field appearance="outline" class="">
+                <mat-label>{{ 'employees.informationType' | translate }}</mat-label>
+                <mat-select formControlName="informationType">
+                  <mat-option></mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="">
+                <mat-label>{{ 'employees.actionType' | translate }}</mat-label>
+                <mat-select formControlName="actionType">
+                  <mat-option></mat-option>
+                </mat-select>
+              </mat-form-field>
+              <div class="remove-container"
+                [matTooltip]="actions.controls.length > 1 ? ('employees.removeAction' | translate) : ('employees.actionRequired' | translate)">
+                <button mat-icon-button class="remove" [matTooltip]="'employees.removeAction' | translate"
+                        (click)="removeAction(i)" [disabled]="actions.controls.length <= 1">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+        <button mat-button (click)="addAction()">
+          <mat-icon>add</mat-icon>
+          {{ 'employees.addAction' | translate }}
+        </button>
+      </div>
+      <div class="flex-row-wrap gap-20">
+        <div class="form-field phone-field">
+          <mat-label>{{ 'employees.phone' | translate }}</mat-label>
+          <ngx-intl-tel-input
+            [cssClass]="'custom'"
+            [preferredCountries]="preferredCountries"
+            [enableAutoCountrySelect]="true"
+            [enablePlaceholder]="true"
+            [searchCountryFlag]="true"
+            [searchCountryField]="[SearchCountryField.Iso2, SearchCountryField.Name]"
+            [selectFirstCountry]="false"
+            [selectedCountryISO]="CountryISO.Armenia"
+            [maxLength]="15"
+            [phoneValidation]="true"
+            [separateDialCode]="separateDialCode"
+            [numberFormat]="PhoneNumberFormat.National"
+            formControlName="phone"></ngx-intl-tel-input>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'employees.email' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="email">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'employees.password' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="password" [type]="hide() ? 'password' : 'text'">
+          <button
+            mat-icon-button
+            matSuffix
+            (click)="clickEvent($event)"
+            [attr.aria-label]="'Hide password'"
+            [attr.aria-pressed]="hide()">
+            <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="flex-row-center">
+      <button mat-flat-button class="bg-gradient" type="submit">{{ 'save' | translate }}</button>
+    </div>
+  </form>
+</div>
