@@ -1,5 +1,5 @@
 import {BrowserModule} from '@angular/platform-browser';
-import {APP_ID, APP_INITIALIZER, importProvidersFrom, inject, NgModule} from '@angular/core';
+import {APP_ID, APP_INITIALIZER, importProvidersFrom, NgModule} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {RouterModule} from '@angular/router';
 import {HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
@@ -13,7 +13,7 @@ import {AuthorizeInterceptor} from 'src/api-authorization/authorize.interceptor'
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {AuthModule, LogLevel} from "angular-auth-oidc-client";
 import {AppInitializeService} from "./core/app-init.service";
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
 import {MatButton} from "@angular/material/button";
 import {HeadDataFormComponent} from "./head-data-form/head-data-form.component";
 import {TranslateLoader, TranslateModule} from "@ngx-translate/core";
@@ -36,6 +36,8 @@ import {
   LegalEntityUpsertComponent
 } from "./lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component";
 import {LandUpsertComponent} from "./lost-properties/lands/land-upsert/land-upsert.component";
+import {EmployeesComponent} from "./admin/employees/employees.component";
+import {EmployeeRegistrationComponent} from "./admin/employees/employee-registration/employee-registration.component";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -52,10 +54,10 @@ export function initializeLanguageService(languageService: LanguageSupportServic
 }
 
 @NgModule({
-    declarations: [
-        AppComponent,
-        HomeComponent,
-    ],
+  declarations: [
+    AppComponent,
+    HomeComponent
+  ],
   bootstrap: [AppComponent],
   imports: [
     BrowserModule,
@@ -74,6 +76,8 @@ export function initializeLanguageService(languageService: LanguageSupportServic
       {path: 'lost-properties/movable-properties/create', component: MovablePropertyUpsertComponent},
       {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent},
       {path: 'lost-properties/legal-entities/create', component: LegalEntityUpsertComponent},
+      {path: 'employees', component: EmployeesComponent},
+      {path: 'employees/register', component: EmployeeRegistrationComponent},
     ]),
     AuthModule.forRoot({
       config: {
@@ -100,7 +104,6 @@ export function initializeLanguageService(languageService: LanguageSupportServic
     TranslateModule,
     MatIconModule,
     MatDividerModule
-
   ],
   providers: [
     AppInitializeService,

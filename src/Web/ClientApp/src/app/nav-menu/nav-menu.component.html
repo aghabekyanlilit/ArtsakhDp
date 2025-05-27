@@ -19,6 +19,11 @@
           <li class="nav-item"
               [routerLinkActive]="['link-active']"
               [routerLinkActiveOptions]="{ exact: true }">
+            <a class="nav-link text-dark" [routerLink]="['/employees']">{{ 'navbar.employees' | translate }}</a>
+          </li>
+          <li class="nav-item"
+              [routerLinkActive]="['link-active']"
+              [routerLinkActiveOptions]="{ exact: true }">
             <a class="nav-link text-dark" [routerLink]="['/family']">{{ 'navbar.family' | translate }}</a>
           </li>
           <li class="nav-item" [routerLinkActive]="['link-active']">
