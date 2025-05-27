@@ -38,6 +38,7 @@ import {
 import {LandUpsertComponent} from "./lost-properties/lands/land-upsert/land-upsert.component";
 import {EmployeesComponent} from "./admin/employees/employees.component";
 import {EmployeeRegistrationComponent} from "./admin/employees/employee-registration/employee-registration.component";
+import {PersonInfoComponent} from "./shared/person-info/person-info.component";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -78,6 +79,7 @@ export function initializeLanguageService(languageService: LanguageSupportServic
       {path: 'lost-properties/legal-entities/create', component: LegalEntityUpsertComponent},
       {path: 'employees', component: EmployeesComponent},
       {path: 'employees/register', component: EmployeeRegistrationComponent},
+      {path: 'person-info', component: PersonInfoComponent},
     ]),
     AuthModule.forRoot({
       config: {

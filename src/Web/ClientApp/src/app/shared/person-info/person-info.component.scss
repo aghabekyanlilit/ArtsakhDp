@@ -1,0 +1,28 @@
+.data-card {
+  border-radius: 10px;
+  border: 1px solid var(--mdc-outlined-card-outline-color);
+
+  &-title {
+    padding: 10px 20px;
+    background: var(--mdc-neutral-98);
+    border-radius: 10px 10px 0 0;
+  }
+
+  &-content {
+    padding: 20px;
+  }
+}
+
+
+.negative-response {
+  color: var(--mdc-error-40);
+}
+
+.positive-response {
+  color: var(--mdc-primary-40);
+}
+
+img {
+  border: 1px solid var(--mdc-outlined-card-outline-color);
+  border-radius: 100%;
+}

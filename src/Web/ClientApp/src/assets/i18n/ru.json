@@ -53,7 +53,12 @@
     "financialAssistanceNeedComment": "Опишите, какая помощь требуется",
     "isWillingToProvideFinancialAssistance": "Готовность оказывать материальную помощь",
     "financialAssistanceOfferComment": "Опишите, какую помощь вы готовы предоставить",
-    "hasPropertyInArtsakh": "Наличие имущества, оставленного в Арцахе или других районах бывшей Азерб.ССР"
+    "hasPropertyInArtsakh": "Наличие имущества, оставленного в Арцахе или других районах бывшей Азерб.ССР",
+    "fullname": "ФИО",
+    "personalData": "Личные данные",
+    "address": "Адрес",
+    "identityDocument": "Документ, удостоверяющий личность",
+    "attachedDocuments": "Прикрепленные документы"
   },
   "address": {
     "republic": "Государство",

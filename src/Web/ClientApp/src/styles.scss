@@ -118,12 +118,14 @@ $typography: mat.define-typography();
   @include mat.all-component-themes($theme);
   @include mat.typography-hierarchy($typography);
   // You can also define your own tokens:
+  --mdc-primary-40: #{mat.get-theme-color($theme, primary, 40)};
   --mdc-primary-90: #{mat.get-theme-color($theme, primary, 90)};
   --mdc-primary-95: #{mat.get-theme-color($theme, primary, 95)};
   --mdc-neutral-80: #{mat.get-theme-color($theme, neutral, 80)};
   --mdc-neutral-40: #{mat.get-theme-color($theme, neutral, 40)};
   --mdc-neutral-90: #{mat.get-theme-color($theme, neutral, 90)};
   --mdc-neutral-98: #{mat.get-theme-color($theme, neutral, 98)};
+  --mdc-error-40: #{mat.get-theme-color($theme, error, 40)};
 }
 
 html, body {
@@ -220,6 +222,10 @@ main.container {
   flex: 1 1 auto;
 }
 
+.flex-100 {
+  flex: 100%;
+}
+
 .gap {
   &-5 {
     gap: 5px !important;
@@ -277,7 +283,12 @@ main.container {
 
 table {
   border: 1px solid var(--mdc-neutral-90) !important;
+
   thead, tbody, tfoot, tr, td, th {
     border-color: var(--mdc-neutral-90) !important;
   }
+}
+
+.font-weight-bold {
+  font-weight: 500!important;
 }
