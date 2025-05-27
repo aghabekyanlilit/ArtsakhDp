@@ -8,5 +8,10 @@ public interface IPersonRelationshipService
 {
     Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken);
     Task<Result> AddFamilyMemberAsync(AddFamilyMemberRequest request, List<CreateFileMetadataRequest> createFileRequests, CancellationToken cancellationToken);
+    Task<Result> UpdateFamilyMemberAsync(
+        UpdateFamilyMemberRequest request,
+        List<Guid> deletedFileRequets,
+        List<CreateFileMetadataRequest> createFileRequests,
+        CancellationToken cancellationToken);
     Task<List<MiniPersonInfoResponse>> GetFamilyMembersAsync(CancellationToken cancellationToken);
 }

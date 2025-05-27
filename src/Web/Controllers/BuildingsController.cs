@@ -75,10 +75,20 @@ public class BuildingsController(IBuildingService buildingService, IFileMetadata
 
     [HttpGet]
     public async Task<ActionResult<PaginatedList<BuildingResponse>>> GetPaginated(
-        [FromQuery] PaginatedQuery query,
+        [FromQuery] GetPaginatedBuildingsQuery query,
         CancellationToken cancellationToken)
     {
         var result = await buildingService.GetAllPaginatedAsync(query, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("user-buildings")]
+    public async Task<ActionResult<List<BuildingResponse>>> GetUserBuildings(
+      [FromQuery] GetUserBuildingsQuery query,
+      CancellationToken cancellationToken)
+    {
+        var result = await buildingService.GetUserBuildingsAsync(query, cancellationToken);
 
         return Ok(result);
     }

@@ -56,7 +56,7 @@ public class LegalPersonService(
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            var address = await addressService.CreateAddressAsync(request.Address, false, cancellationToken);
+            var address = await addressService.UpsertAddressAsync(request.Address, false, cancellationToken);
 
             var legalPerson = new LegalPerson
             {
@@ -329,9 +329,10 @@ public class LegalPersonService(
         };
     }
 
-    public async Task<PaginatedList<LegalPersonResponse>> GetAllPaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<LegalPersonResponse>> GetAllPaginatedAsync(GetPaginatedLegalPeopleQuery query, CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
 
         return await context.LegalPeople
             .AsNoTracking()
@@ -352,10 +353,19 @@ public class LegalPersonService(
                 BusinessEstimatedValue = b.BusinessEstimatedValue,
                 Address = new AddressResponse
                 {
-                    Id = b.AddressId,
-                    RepublicName = b.Address.Republic.Name,
-                    ProvinceName = b.Address.Province.Name,
-                    CommunityName = b.Address.Community.Name,
+                    Id = b.Address.Id,
+                    RepublicName = b.Address.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault(),
+                    ProvinceName = b.Address.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+                    CommunityName = b.Address.Community.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
                     StreetAndNumber = b.Address.StreetAndNumber
                 },
                 RegistrationCertificatesFiles = MapToFileMetadataResponse(

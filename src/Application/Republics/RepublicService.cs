@@ -15,11 +15,15 @@ public class RepublicService(
     {
         var republic = new Republic
         {
-            Name = request.Name,
-            RepublicType = RepublicType.Another
+            RepublicType = request.RepublicType,
+            RepublicContents = [.. request.RepublicContents.Select(c => new RepublicContent
+            {
+                Name = c.Name,
+                Language = c.Language
+            })]
         };
 
-        await context.Republics.AddAsync(republic);
+        await context.Republics.AddAsync(republic, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
         return republic.Id;
@@ -27,56 +31,99 @@ public class RepublicService(
 
     public async Task UpdateAsync(UpdateRepublicRequest request, CancellationToken cancellationToken)
     {
-        var republic = await context.Republics.FindAsync(request.Id, cancellationToken) 
-            ?? throw new NotFoundException("Republic not found");
+        var republic = await context.Republics
+            .Include(r => r.RepublicContents)
+            .FirstOrDefaultAsync(r => r.Id == request.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(Republic), request.Id);
 
-        republic.Name = request.Name;
         republic.RepublicType = request.RepublicType;
+
+        var content = republic.RepublicContents.FirstOrDefault(c => c.Language == request.Language);
+        if (content is not null)
+        {
+            content.Name = request.Name;
+        }
+        else
+        {
+            republic.RepublicContents.Add(new RepublicContent
+            {
+                Name = request.Name,
+                Language = request.Language
+            });
+        }
 
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<RepublicResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<RepublicResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         var republic = await context.Republics
             .AsNoTracking()
-            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException("Republic not found");
+            .Where(r => r.Id == id)
+            .Select(r => new RepublicResponse
+            {
+                Id = r.Id,
+                Name = r.RepublicContents
+                    .Where(c => c.Language == language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
+                RepublicType = r.RepublicType,
+                DisableTime = r.DisableTime
+            })
+            .FirstOrDefaultAsync(cancellationToken);
 
-        return MapToResponse(republic);
+        return republic ?? throw new NotFoundException(nameof(Republic), id);
     }
 
-    public async Task<PaginatedList<RepublicResponse>> GetAllPaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
-    {
-        return await context.Republics.AsNoTracking()
-            .OrderBy(r => r.Name)
-            .Select(r => MapToResponse(r))
-            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
-    }
 
-    public async Task<PaginatedList<RepublicResponse>> GetActivePaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<RepublicResponse>> GetAllPaginatedAsync(
+      GetPaginatedRepublicsQuery query,
+      CancellationToken cancellationToken)
     {
         return await context.Republics
             .AsNoTracking()
-            .Where(r => r.DisableTime == null)
+            .Where(r => r.RepublicContents.Any(c => c.Language == query.Language))
+            .Select(r => new RepublicResponse
+            {
+                Id = r.Id,
+                RepublicType = r.RepublicType,
+                DisableTime = r.DisableTime,
+                Name = r.RepublicContents
+                    .Where(c => c.Language == query.Language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault()
+            })
             .OrderBy(r => r.Name)
-            .Select(r => MapToResponse(r))
+            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+    }
+
+    public async Task<PaginatedList<RepublicResponse>> GetActivePaginatedAsync(
+        GetPaginatedRepublicsQuery query,
+        CancellationToken cancellationToken)
+    {
+        return await context.Republics
+            .AsNoTracking()
+            .Where(r => r.DisableTime == null && r.RepublicContents.Any(c => c.Language == query.Language))
+            .Select(r => new RepublicResponse
+            {
+                Id = r.Id,
+                RepublicType = r.RepublicType,
+                DisableTime = r.DisableTime,
+                Name = r.RepublicContents
+                    .Where(c => c.Language == query.Language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault()
+            })
+            .OrderBy(x => x.Name)
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }
     public async Task DisableAsync(Guid id, CancellationToken cancellationToken)
     {
         var republic = await context.Republics.FindAsync(id, cancellationToken)
-            ?? throw new NotFoundException("Republic not found");
+            ?? throw new NotFoundException(nameof(Republic), id);
 
         republic.DisableTime = DateTime.UtcNow;
 
         await context.SaveChangesAsync(cancellationToken);
     }
-
-    private static RepublicResponse MapToResponse(Republic republic) => new()
-    {
-        Id = republic.Id,
-        Name = republic.Name,
-        RepublicType = republic.RepublicType,
-        DisableTime = republic.DisableTime
-    };
 }

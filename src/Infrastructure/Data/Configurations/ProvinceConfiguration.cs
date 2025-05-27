@@ -7,8 +7,8 @@ public class ProvinceConfiguration : IEntityTypeConfiguration<Province>
 {
     public void Configure(EntityTypeBuilder<Province> builder)
     {
-        builder.Property(p => p.Name)
-            .HasMaxLength(100);
+        //builder.Property(p => p.Name)
+        //    .HasMaxLength(100);
 
         builder.HasOne(p => p.Republic)
             .WithMany()

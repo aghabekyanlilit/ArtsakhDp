@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People.Responses;
+using ArtsakhApp.Application._Common.Helpers;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -29,6 +30,25 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
         var result = await personRelationshipService.AddFamilyMemberAsync(request, fileMetadataRequests, cancellationToken);
         return Ok(result);
     }
+
+    [HttpPut("family-member")]
+    public async Task<ActionResult<Result>> UpdateFamilyMember(
+        [FromForm] UpdateFamilyMemberRequest request,
+        [FromForm] string deletedFileRequests,
+        List<IFormFile> files,
+        CancellationToken cancellationToken)
+    {
+        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+
+        var result = await personRelationshipService.UpdateFamilyMemberAsync(
+            request,
+            GuidParserHelper.ParseGuids(deletedFileRequests),
+            fileMetadataRequests,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
 
     [HttpGet("family-members")]
     public async Task<ActionResult<List<MiniPersonInfoResponse>>> GetFamilyMembers(CancellationToken cancellationToken)

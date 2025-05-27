@@ -5,6 +5,7 @@ using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.Provinces.Models;
 using ArtsakhApp.Application.Provinces.Responses;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Provinces;
 public class ProvinceService(
@@ -14,8 +15,12 @@ public class ProvinceService(
     {
         var province = new Province
         {
-            Name = request.Name,
-            RepublicId = request.RepublicId
+            RepublicId = request.RepublicId,
+            ProvinceContents = [.. request.ProvinceContents.Select(c => new ProvinceContent
+            {
+                Name = c.Name,
+                Language = c.Language
+            })]
         };
 
         await context.Provinces.AddAsync(province, cancellationToken);
@@ -25,71 +30,121 @@ public class ProvinceService(
 
     public async Task UpdateAsync(UpdateProvinceRequest request, CancellationToken cancellationToken)
     {
-        var province = await context.Provinces.FindAsync(request.Id, cancellationToken)
-            ?? throw new NotFoundException("Province not found");
+        var province = await context.Provinces
+           .Include(r => r.ProvinceContents)
+           .FirstOrDefaultAsync(r => r.Id == request.Id, cancellationToken)
+           ?? throw new NotFoundException(nameof(Province), request.Id);
 
-        province.Name = request.Name;
         province.RepublicId = request.RepublicId;
+
+        var content = province.ProvinceContents.FirstOrDefault(c => c.Language == request.Language);
+        if (content is not null)
+        {
+            content.Name = request.Name;
+        }
+        else
+        {
+            province.ProvinceContents.Add(new ProvinceContent
+            {
+                Name = request.Name,
+                Language = request.Language
+            });
+        }
 
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<ProvinceResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<ProvinceResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         var province = await context.Provinces
             .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken)
-            ?? throw new NotFoundException("Province not found");
+            .Where(r => r.Id == id)
+            .Select(r => new ProvinceResponse
+            {
+                Id = r.Id,
+                Name = r.ProvinceContents
+                    .Where(c => c.Language == language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
+                RepublicId = r.RepublicId,
+                DisableTime = r.DisableTime
+            })
+            .FirstOrDefaultAsync(cancellationToken);
 
-        return MapToResponse(province);
+        return province ?? throw new NotFoundException(nameof(Province), id);
     }
 
-    public async Task<PaginatedList<ProvinceResponse>> GetAllPaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<ProvinceResponse>> GetAllPaginatedAsync(GetPaginatedProvincesQuery query, CancellationToken cancellationToken)
     {
         return await context.Provinces
             .AsNoTracking()
+            .Where(p => p.ProvinceContents.Any(c => c.Language == query.Language))
+            .Select(p => new ProvinceResponse
+            {
+                Id = p.Id,
+                DisableTime = p.DisableTime,
+                Name = p.ProvinceContents
+                    .Where(c => c.Language == query.Language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
+                RepublicName = p.Republic.RepublicContents
+                    .Where(c => c.Language == query.Language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
+            })
             .OrderBy(p => p.Name)
-            .Select(p => MapToResponse(p))
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }
 
-    public async Task<PaginatedList<ProvinceResponse>> GetActivePaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<ProvinceResponse>> GetActivePaginatedAsync(GetPaginatedProvincesQuery query, CancellationToken cancellationToken)
     {
         return await context.Provinces
             .AsNoTracking()
-            .Where(p => p.DisableTime == null)
+            .Where(p => p.DisableTime == null && p.ProvinceContents.Any(c => c.Language == query.Language))
+            .Select(p => new ProvinceResponse
+            {
+                Id = p.Id,
+                DisableTime = p.DisableTime,
+                Name = p.ProvinceContents
+                    .Where(c => c.Language == query.Language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
+                RepublicName = p.Republic.RepublicContents
+                    .Where(c => c.Language == query.Language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
+            })
             .OrderBy(p => p.Name)
-            .Select(p => MapToResponse(p))
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }
 
     public async Task DisableAsync(Guid id, CancellationToken cancellationToken)
     {
         var province = await context.Provinces.FindAsync(id, cancellationToken)
-            ?? throw new NotFoundException("Province not found");
+            ?? throw new NotFoundException(nameof(Province), id);
 
         province.DisableTime = DateTime.UtcNow;
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
     public async Task<List<ProvinceResponse>> GetByRepublicIdAsync(
-        Guid republicId,
+        GetProvincesByRepublicIdQuery query,
         CancellationToken cancellationToken)
     {
         return await context.Provinces
             .AsNoTracking()
-            .Where(p => p.RepublicId == republicId && p.DisableTime == null)
+            .Where(p => p.RepublicId == query.RepublicId && p.DisableTime == null)
+            .Select(p => new ProvinceResponse
+            {
+                 Id = p.Id,
+                 Name = p.ProvinceContents
+                    .Where(c => c.Language == query.Language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
+            })
             .OrderBy(p => p.Name)
-            .Select(p => MapToResponse(p))
             .ToListAsync(cancellationToken);
     }
-
-    private static ProvinceResponse MapToResponse(Province province) => new()
-    {
-        Id = province.Id,
-        Name = province.Name,
-        RepublicId = province.RepublicId,
-        DisableTime = province.DisableTime
-    };
 }
 

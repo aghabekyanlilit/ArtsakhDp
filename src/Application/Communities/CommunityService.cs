@@ -15,9 +15,13 @@ public class CommunityService(
     {
         var community = new Community
         {
-            Name = request.Name,
             ProvinceId = request.ProvinceId,
-            CommunityType = request.CommunityType
+            CommunityType = request.CommunityType,
+            CommunityContents = [.. request.CommunityContents.Select(c => new CommunityContent
+            {
+                Name = c.Name,
+                Language = c.Language
+            })],
         };
 
         await context.Communities.AddAsync(community, cancellationToken);
@@ -28,77 +32,149 @@ public class CommunityService(
 
     public async Task UpdateAsync(UpdateCommunityRequest request, CancellationToken cancellationToken)
     {
-        var community = await context.Communities.FindAsync(request.Id, cancellationToken)
-            ?? throw new NotFoundException("Community not found");
+        var community = await context.Communities
+           .Include(c => c.CommunityContents)
+           .FirstOrDefaultAsync(c => c.Id == request.Id, cancellationToken)
+           ?? throw new NotFoundException(nameof(Community), request.Id);
 
-        community.Name = request.Name;
         community.ProvinceId = request.ProvinceId;
-        community.CommunityType = request.CommunityType;    
+        community.CommunityType = request.CommunityType;
 
+        var content = community.CommunityContents.FirstOrDefault(c => c.Language == request.Language);
+        if (content is not null)
+        {
+            content.Name = request.Name;
+        }
+        else
+        {
+            community.CommunityContents.Add(new CommunityContent
+            {
+                Name = request.Name,
+                Language = request.Language
+            });
+        }
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<CommunityResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<CommunityResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         var community = await context.Communities
-            .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken) ?? throw new NotFoundException("Community not found");
+           .AsNoTracking()
+           .Where(c => c.Id == id)
+           .Select(c => new CommunityResponse
+           {
+               Id = c.Id,
+               Name = c.CommunityContents
+                   .Where(cc => cc.Language == language)
+                   .Select(cc => cc.Name)
+                   .FirstOrDefault(),
+               ProvinceId = c.ProvinceId,
+               RepublicId = c.Province.RepublicId,
+               CommunityType = c.CommunityType,
+               DisableTime = c.DisableTime
+           })
+           .FirstOrDefaultAsync(cancellationToken);
 
-        return MapToResponse(community);
+        return community ?? throw new NotFoundException(nameof(Community), id);
     }
 
-    public async Task<PaginatedList<CommunityResponse>> GetAllPaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
-    {
-        return await context.Communities.AsNoTracking()
-            .OrderBy(c => c.Name)
-            .Select(c => MapToResponse(c))
-            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
-    }
-
-    public async Task<PaginatedList<CommunityResponse>> GetActivePaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
-    {
-        return await context.Communities
-            .AsNoTracking()
-            .Where(c => c.DisableTime == null)
-            .OrderBy(c => c.Name)
-            .Select(c => MapToResponse(c))
-            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
-    }
-
-    public async Task<List<CommunityResponse>> GetByProvinceIdAsync(Guid provinceId, CancellationToken cancellationToken)
+    public async Task<PaginatedList<CommunityResponse>> GetAllPaginatedAsync(GetPaginatedCommunitiesQuery query, CancellationToken cancellationToken)
     {
         return await context.Communities
             .AsNoTracking()
-            .Where(c => c.ProvinceId == provinceId && c.DisableTime == null)
-            .Select(c => MapToResponse(c))
+            .Where(c => c.CommunityContents.Any(cc => cc.Language == query.Language))
+            .Select(c => new CommunityResponse
+            {
+                Id = c.Id,
+                CommunityType = c.CommunityType,
+                DisableTime = c.DisableTime,
+                Name = c.CommunityContents
+                    .Where(cc => cc.Language == query.Language)
+                    .Select(cc => cc.Name)
+                    .FirstOrDefault(),
+                ProvinceName = c.Province.ProvinceContents
+                    .Where(c => c.Language == query.Language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
+                RepublicName = c.Province.Republic.RepublicContents
+                    .Where(c => c.Language == query.Language)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
+            })
+            .OrderBy(p => p.Name)
+            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+    }
+
+    public async Task<PaginatedList<CommunityResponse>> GetActivePaginatedAsync(GetPaginatedCommunitiesQuery query, CancellationToken cancellationToken)
+    {
+        return await context.Communities
+           .AsNoTracking()
+           .Where(p => p.DisableTime == null && p.CommunityContents.Any(c => c.Language == query.Language))
+           .Select(p => new CommunityResponse
+           {
+               Id = p.Id,
+               DisableTime = p.DisableTime,
+               CommunityType = p.CommunityType,
+               Name = p.CommunityContents
+                   .Where(c => c.Language == query.Language)
+                   .Select(c => c.Name)
+                   .FirstOrDefault(),
+               ProvinceName = p.Province.ProvinceContents
+                   .Where(c => c.Language == query.Language)
+                   .Select(c => c.Name)
+                   .FirstOrDefault(),
+               RepublicName = p.Province.Republic.RepublicContents
+                   .Where(c => c.Language == query.Language)
+                   .Select(c => c.Name)
+                   .FirstOrDefault(),
+           })
+           .OrderBy(p => p.Name)
+           .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+    }
+
+    public async Task<List<CommunityResponse>> GetByProvinceIdAsync(GetCommunitiesByProvinceIdQuery query, CancellationToken cancellationToken)
+    {
+        return await context.Communities
+           .AsNoTracking()
+           .Where(p => p.ProvinceId == query.ProvinceId && p.DisableTime == null)
+           .Select(p => new CommunityResponse
+           {
+               Id = p.Id,
+               Name = p.CommunityContents
+                   .Where(c => c.Language == query.Language)
+                   .Select(c => c.Name)
+                   .FirstOrDefault(),
+           })
+           .OrderBy(p => p.Name)
+           .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<CommunityResponse>> GetByCommunityTypeAsync(GetCommunitiesByCommunityTypeQuery query, CancellationToken cancellationToken)
+    {
+        return await context.Communities
+            .AsNoTracking()
+            .Where(c => c.CommunityType == query.CommunityType
+                     && c.DisableTime == null
+                     && c.CommunityContents.Any(cc => cc.Language == query.Language))
+            .Select(c => new CommunityResponse
+            {
+                Id = c.Id,
+                Name = c.CommunityContents
+                    .Where(cc => cc.Language == query.Language)
+                    .Select(cc => cc.Name)
+                    .FirstOrDefault()
+            })
             .ToListAsync(cancellationToken);
     }
 
     public async Task DisableAsync(Guid id, CancellationToken cancellationToken)
     {
         var community = await context.Communities.FindAsync(id, cancellationToken)
-            ?? throw new NotFoundException("Community not found");
+            ?? throw new NotFoundException(nameof(Community), id);
 
         community.DisableTime = DateTime.UtcNow;
 
         await context.SaveChangesAsync(cancellationToken);
     }
-
-    public async Task<List<CommunityResponse>> GetByCommunityTypeAsync(CommunityType communityType, CancellationToken cancellationToken)
-    {
-        return await context.Communities
-            .AsNoTracking()
-            .Where(c => c.CommunityType == communityType && c.DisableTime == null)
-            .Select(c => MapToResponse(c))
-            .ToListAsync(cancellationToken);
-    }
-
-    private static CommunityResponse MapToResponse(Community community) => new()
-    {
-        Id = community.Id,
-        Name = community.Name,
-        ProvinceId = community.ProvinceId,
-        DisableTime = community.DisableTime
-    };
 }
 

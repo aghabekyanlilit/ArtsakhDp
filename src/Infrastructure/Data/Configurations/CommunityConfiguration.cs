@@ -7,8 +7,8 @@ public class CommunityConfiguration : IEntityTypeConfiguration<Community>
 {
     public void Configure(EntityTypeBuilder<Community> builder)
     {
-        builder.Property(p => p.Name)
-            .HasMaxLength(100);
+        //builder.Property(p => p.Name)
+        //    .HasMaxLength(100);
 
         builder.HasOne(p => p.Province)
             .WithMany()

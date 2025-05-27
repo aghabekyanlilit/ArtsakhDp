@@ -4,6 +4,7 @@ using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries.Models;
 using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Models;
 using ArtsakhApp.Application.People.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models;
 using ArtsakhApp.Domain.Entities;
@@ -48,6 +49,40 @@ public class PersonRelationshipService(
 
         var relationship = CreatePersonRelationship(familyMemberId, request.RelationshipType, request.Person.Language);
         context.PersonRelationships.Add(relationship);
+        await context.CommitTransactionAsync();
+
+        return Result.Success();
+    }
+
+    public async Task<Result> UpdateFamilyMemberAsync(
+        UpdateFamilyMemberRequest request,
+        List<Guid> deletedFileRequets,
+        List<CreateFileMetadataRequest> createFileRequests,
+        CancellationToken cancellationToken)
+    {
+        var relationship = await context.PersonRelationships
+            .FirstOrDefaultAsync(r => r.FromPersonId == CurrentUserId && r.ToPersonId == request.ToPersonId, cancellationToken);
+
+        if (relationship == null)
+        {
+            throw new NotFoundException($"Relationship with person ID {request.ToPersonId} not found.");
+        }
+
+        await context.BeginTransactionAsync();
+
+        var personUpdateRequest = new UpdatePersonRequest
+        {
+            Id = request.ToPersonId,
+            FullPersonRequest = request.PersonRequest,
+            DeletedFileMetadataIds = deletedFileRequets,
+            CreateFileMetadataRequests = createFileRequests,
+        };
+
+        await personService.UpdatePersonAsync(personUpdateRequest, cancellationToken);
+
+        relationship.RelationshipType = request.RelationshipType;
+        relationship.Language = request.PersonRequest.Language;
+
         await context.CommitTransactionAsync();
 
         return Result.Success();

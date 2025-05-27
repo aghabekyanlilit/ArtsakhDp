@@ -20,9 +20,12 @@ public class CommunitiesController(ICommunityService communityService) : ApiCont
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<CommunityResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<CommunityResponse>> GetById(
+        Guid id,
+        [FromQuery] Language language, 
+        CancellationToken cancellationToken)
     {
-        var community = await communityService.GetByIdAsync(id, cancellationToken);
+        var community = await communityService.GetByIdAsync(id, language, cancellationToken);
         if (community == null)
             return NotFound();
         return Ok(community);
@@ -30,7 +33,7 @@ public class CommunitiesController(ICommunityService communityService) : ApiCont
 
     [HttpGet]
     public async Task<ActionResult<PaginatedList<CommunityResponse>>> GetPaginated(
-        [FromQuery] PaginatedQuery query, 
+        [FromQuery] GetPaginatedCommunitiesQuery query, 
         CancellationToken cancellationToken)
     {
         var result = await communityService.GetAllPaginatedAsync(query, cancellationToken);
@@ -39,7 +42,7 @@ public class CommunitiesController(ICommunityService communityService) : ApiCont
 
     [HttpGet("active-paginated")]
     public async Task<ActionResult<PaginatedList<CommunityResponse>>> GetActivePaginated(
-        [FromQuery] PaginatedQuery query, 
+        [FromQuery] GetPaginatedCommunitiesQuery query, 
         CancellationToken cancellationToken)
     {
         var result = await communityService.GetActivePaginatedAsync(query, cancellationToken);
@@ -48,17 +51,18 @@ public class CommunitiesController(ICommunityService communityService) : ApiCont
 
     [HttpGet("by-province/{provinceId:guid}")]
     public async Task<ActionResult<List<CommunityResponse>>> GetByProvince(
-        Guid provinceId, CancellationToken cancellationToken)
+        GetCommunitiesByProvinceIdQuery query,
+        CancellationToken cancellationToken)
     {
-        var communities = await communityService.GetByProvinceIdAsync(provinceId, cancellationToken);
+        var communities = await communityService.GetByProvinceIdAsync(query, cancellationToken);
         return Ok(communities);
     }
 
     [HttpGet("by-type/{communityType}")]
     public async Task<ActionResult<List<CommunityResponse>>> GetByType(
-        CommunityType communityType, CancellationToken cancellationToken)
+        GetCommunitiesByCommunityTypeQuery query, CancellationToken cancellationToken)
     {
-        var communities = await communityService.GetByCommunityTypeAsync(communityType, cancellationToken);
+        var communities = await communityService.GetByCommunityTypeAsync(query, cancellationToken);
         return Ok(communities);
     }
 

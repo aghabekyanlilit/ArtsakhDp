@@ -103,7 +103,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService, IFile
 
     [HttpGet]
     public async Task<ActionResult<PaginatedList<MovablePropertyResponse>>> GetPaginated(
-        [FromQuery] PaginatedQuery query,
+        [FromQuery] GetPaginatedLegalPeopleQuery query,
         CancellationToken cancellationToken)
     {
         var result = await legalPersonService.GetAllPaginatedAsync(query, cancellationToken);

@@ -5,117 +5,120 @@ using ArtsakhApp.Application.DbContexts;
 namespace ArtsakhApp.Application.Addresses;
 public class AddressService(IApplicationDbContext context) : IAddressService
 {
-    public async Task<(Guid Id, AddressBrief? Brief)> CreateAddressAsync(
-        CreateAddressRequest request,
+    public async Task<(Guid Id, AddressBrief? Brief)> UpsertAddressAsync(
+        UpsertAddressRequest request,
         bool withBrief,
         CancellationToken cancellationToken)
     {
-        var address = new Address
-        {
-            RepublicId = request.RepublicId,
-            ProvinceId = request.ProvinceId,
-            CommunityId = request.CommunityId,
-            StreetAndNumber = request.StreetAndNumber,
-        };
+        var isNew = !request.Id.HasValue;
 
-        await context.Addresses.AddAsync(address, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
-
-        AddressBrief? brief = null;
-        if (withBrief)
-        {
-            brief = await CreateBriefAsync(request.RepublicId, request.ProvinceId, request.CommunityId, request.StreetAndNumber, cancellationToken);
-        }
-
-        return (address.Id, brief);
-    }
-
-    public async Task<(Guid Id, AddressBrief? Brief)> UpdateAddressAsync(
-        UpdateAddressRequest request,
-        bool withBrief,
-        CancellationToken cancellationToken)
-    {
-        var address = await context.Addresses
-            .FirstOrDefaultAsync(a => a.Id == request.Id, cancellationToken)
-            ?? throw new InvalidOperationException("Address not found.");
+        var address = isNew
+            ? new Address()
+            : await context.Addresses
+                .FirstOrDefaultAsync(a => a.Id == request.Id, cancellationToken)
+                ?? throw new InvalidOperationException("Address not found.");
 
         address.RepublicId = request.RepublicId;
         address.ProvinceId = request.ProvinceId;
         address.CommunityId = request.CommunityId;
         address.StreetAndNumber = request.StreetAndNumber;
 
+        if (isNew)
+            await context.Addresses.AddAsync(address, cancellationToken);
+
         await context.SaveChangesAsync(cancellationToken);
 
-        AddressBrief? brief = null;
-        if (withBrief)
-        {
-            brief = await CreateBriefAsync(request.RepublicId, request.ProvinceId, request.CommunityId, request.StreetAndNumber, cancellationToken);
-        }
+        var brief = withBrief
+            ? await CreateBriefAsync(request, cancellationToken)
+            : null;
 
         return (address.Id, brief);
     }
 
+    public async Task DeleteAddressAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var address = await context.Addresses
+            .FirstOrDefaultAsync(a => a.Id == id, cancellationToken)
+            ?? throw new InvalidOperationException("Address not found.");
+
+        context.Addresses.Remove(address);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     private async Task<AddressBrief> CreateBriefAsync(
-        Guid republicId,
-        Guid? provinceId,
-        Guid? communityId,
-        string street,
+        UpsertAddressRequest request,
         CancellationToken cancellationToken)
     {
-        var brief = new AddressBrief { StreetAndNumber = street };
+        var language = request.Language;
+        var brief = new AddressBrief { StreetAndNumber = request.StreetAndNumber };
 
-        if (communityId.HasValue)
+        if (request.CommunityId is Guid communityId)
         {
-            var community = await context.Communities
-                .Where(x => x.Id == communityId.Value)
+            var data = await context.Communities
+                .Where(x => x.Id == communityId)
                 .Select(x => new
                 {
-                    CommunityName = x.Name,
-                    ProvinceName = x.Province.Name,
-                    RepublicName = x.Province.Republic.Name
+                    CommunityName = x.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
+                    ProvinceName = x.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+                    RepublicName = x.Province.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault()
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if (community == null)
+            if (data == null)
                 throw new InvalidOperationException("Community not found.");
 
-            brief.Community = community.CommunityName;
-            brief.Province = community.ProvinceName;
-            brief.Republic = community.RepublicName;
+            brief.Community = data.CommunityName;
+            brief.Province = data.ProvinceName;
+            brief.Republic = data.RepublicName ?? string.Empty;
+            return brief;
         }
-        else if (provinceId.HasValue)
+
+        if (request.ProvinceId is Guid provinceId)
         {
-            var province = await context.Provinces
-                .Where(x => x.Id == provinceId.Value)
+            var data = await context.Provinces
+                .Where(x => x.Id == provinceId)
                 .Select(x => new
                 {
-                    ProvinceName = x.Name,
-                    RepublicName = x.Republic.Name
+                    ProvinceName = x.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+                    RepublicName = x.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault()
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if (province == null)
+            if (data == null)
                 throw new InvalidOperationException("Province not found.");
 
-            brief.Province = province.ProvinceName;
-            brief.Republic = province.RepublicName;
-        }
-        else
-        {
-            var republic = await context.Republics
-                .Where(x => x.Id == republicId)
-                .Select(x => new
-                {
-                    RepublicName = x.Name
-                })
-                .FirstOrDefaultAsync(cancellationToken);
-
-            if (republic == null)
-                throw new InvalidOperationException("Republic not found.");
-
-            brief.Republic = republic.RepublicName;
+            brief.Province = data.ProvinceName;
+            brief.Republic = data.RepublicName ?? string.Empty;
+            return brief;
         }
 
+        var republicName = await context.Republics
+            .Where(x => x.Id == request.RepublicId)
+            .Select(x => x.RepublicContents
+                .Where(r => r.Language == language)
+                .Select(r => r.Name)
+                .FirstOrDefault())
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (republicName == null)
+            throw new InvalidOperationException("Republic not found.");
+
+        brief.Republic = republicName;
         return brief;
     }
 }

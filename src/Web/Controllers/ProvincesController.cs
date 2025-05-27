@@ -3,6 +3,7 @@ using ArtsakhApp.Application.Provinces;
 using ArtsakhApp.Application.Provinces.Models;
 using ArtsakhApp.Application.Provinces.Responses;
 using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -19,9 +20,12 @@ public class ProvincesController(IProvinceService provinceService) : ApiControll
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ProvinceResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ProvinceResponse>> GetById(
+        Guid id,
+        [FromQuery] Language language,
+        CancellationToken cancellationToken)
     {
-        var province = await provinceService.GetByIdAsync(id, cancellationToken);
+        var province = await provinceService.GetByIdAsync(id, language, cancellationToken);
         if (province == null)
             return NotFound();
 
@@ -30,7 +34,7 @@ public class ProvincesController(IProvinceService provinceService) : ApiControll
 
     [HttpGet]
     public async Task<ActionResult<PaginatedList<ProvinceResponse>>> GetPaginated(
-        [FromQuery] PaginatedQuery query,
+        [FromQuery] GetPaginatedProvincesQuery query,
         CancellationToken cancellationToken)
     {
         var result = await provinceService.GetAllPaginatedAsync(query, cancellationToken);
@@ -39,7 +43,7 @@ public class ProvincesController(IProvinceService provinceService) : ApiControll
 
     [HttpGet("active-paginated")]
     public async Task<ActionResult<PaginatedList<ProvinceResponse>>> GetActivePaginated(
-        [FromQuery] PaginatedQuery query,
+        [FromQuery] GetPaginatedProvincesQuery query,
         CancellationToken cancellationToken)
     {
         var result = await provinceService.GetActivePaginatedAsync(query, cancellationToken);
@@ -47,9 +51,11 @@ public class ProvincesController(IProvinceService provinceService) : ApiControll
     }
 
     [HttpGet("by-republic/{republicId:guid}")]
-    public async Task<ActionResult<List<ProvinceResponse>>> GetByRepublicId(Guid republicId, CancellationToken cancellationToken)
+    public async Task<ActionResult<List<ProvinceResponse>>> GetByRepublicId(
+        GetProvincesByRepublicIdQuery query, 
+        CancellationToken cancellationToken)
     {
-        var provinces = await provinceService.GetByRepublicIdAsync(republicId, cancellationToken);
+        var provinces = await provinceService.GetByRepublicIdAsync(query, cancellationToken);
         return Ok(provinces);
     }
 

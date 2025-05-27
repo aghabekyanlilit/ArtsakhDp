@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Application.Addresses.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Domain.Enums;
 
@@ -12,4 +13,5 @@ public class BuildingResponse
     public string CertificateNumber { get; set; }
     public string CertificateDetails { get; set; }
     public List<FileMetadataResponse> Files { get; set; }
+    public List<CoOwnerResponse> CoOwners { get; set; }
 }
