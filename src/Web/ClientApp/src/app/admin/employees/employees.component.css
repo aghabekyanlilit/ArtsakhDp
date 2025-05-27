@@ -1,0 +1,33 @@
+.mat-drawer-container, table {
+  background-color: #fff!important;
+  height: 100%;
+}
+
+.mat-drawer-content {
+  overflow: hidden!important;
+}
+
+.mat-drawer.mat-drawer-side {
+  max-width: 250px;
+}
+
+table {
+  overflow: hidden;
+}
+
+.filter-sidenav {
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.mat-drawer-opened ~ .mat-drawer-content {
+  padding-left: 12px!important;
+}
+
+.mat-mdc-tab-body {
+  height: 100%;
+}
