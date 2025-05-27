@@ -2,12 +2,15 @@
   "save": "Сохранить",
   "edit": "Редактировать",
   "details": "Подробности",
+  "cancel": "Отменить",
+  "confirm": "Подтверждать",
   "navbar": {
     "family": "Семья",
     "lostProperty": "Утерянное имущество",
     "dataForm": "Анкета данных",
     "logout": "Выйти",
-    "login": "Войти"
+    "login": "Войти",
+    "employees": "Сотрудники"
   },
   "breadcrumb": {
     "test": "Test"
@@ -184,5 +187,48 @@
     "uploadTechnicalPassport": "Пожалуйста, загрузите паспорт технического средства.",
     "uploadRegistryExtract": "Пожалуйста, загрузите выписку из Реестра.",
     "chooseFiles": "Выберите файл(ы)"
+  },
+  "employees": {
+    "employees": "Сотрудники",
+    "employeeRegistration": "Регистрация сотрудника",
+    "firstname": "Имя",
+    "surname": "Фамилия",
+    "patronymic": "Отчество",
+    "role": "Роль",
+    "phone": "Номер телефона",
+    "email": "Электронная почта",
+    "password": "Пароль",
+    "allowedActions": "Допустимые действия",
+    "informationType": "Вид обрабатываемой информации",
+    "actionType": "Вид производимого с информацией действия",
+    "addAction": "Добавить действия",
+    "removeAction": "Удалить",
+    "actionRequired": "Необходимо добавить хотя бы одно допустимое действие",
+    "fullname": "ФИО",
+    "activeUsers": "Активные пользователи",
+    "inactiveUsers": "Деактивированные пользователи",
+    "edit": "Редактировать",
+    "changePassword": "Изменить пароль",
+    "deactivate": "Деактивировать",
+    "activate": "Активировать",
+    "changePasswordTitle": "Изменение пароля сотрудника “{{name}}”",
+    "newPassword": "Новый пароль",
+    "confirmNewPassword": "Введите новый пароль еще раз",
+    "deactivateWarningMessage": "Вы уверены, что хотите деактивировать пользователя {{name}}?",
+    "activateWarningMessage": "Вы уверены, что хотите активировать пользователя {{name}}?"
+  },
+  "table": {
+    "columns": "Столбцы",
+    "filters": "Фильтры"
+  },
+  "filters": {
+    "filters": "Фильтры",
+    "clearAll": "Очистить все",
+    "search": "Поиск",
+    "role": "Роль"
+  },
+  "paginator": {
+    "itemsPerPage": "Элементов на странице:",
+    "of": "из"
   }
 }

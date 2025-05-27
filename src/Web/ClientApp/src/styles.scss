@@ -1,11 +1,115 @@
 @use '@angular/material' as mat;
+@use 'sass:map';
+
+$palettes: (
+  primary: (
+    0: #000000,
+    5: #001503,
+    10: #002107,
+    15: #002D0C,
+    20: #003911,
+    25: #004617,
+    30: #00531C,
+    35: #006022,
+    40: #006E28,
+    50: #008A34,
+    60: #1BA745,
+    70: #42C35D,
+    80: #60DF75,
+    90: #7EFC8F,
+    95: #C6FFC5,
+    98: #EBFFE6,
+    99: #F6FFF1,
+    100: #FFFFFF
+  ),
+  secondary: (
+    0: #000000,
+    5: #101114,
+    10: #1B1B1F,
+    15: #252529,
+    20: #303033,
+    25: #3B3B3F,
+    30: #46464A,
+    35: #525256,
+    40: #5E5E62,
+    50: #77767A,
+    60: #919094,
+    70: #ACAAAF,
+    80: #C7C6CA,
+    90: #E4E2E6,
+    95: #F2F0F4,
+    98: #FBF8FD,
+    99: #FEFBFF,
+    100: #FFFFFF
+  ),
+  tertiary: (
+    0: #000000,
+    5: #091401,
+    10: #141F07,
+    15: #1E2910,
+    20: #283419,
+    25: #333F24,
+    30: #3E4B2E,
+    35: #4A5739,
+    40: #566344,
+    50: #6E7C5B,
+    60: #879673,
+    70: #A2B08C,
+    80: #BDCCA6,
+    90: #D9E8C1,
+    95: #E7F6CE,
+    98: #F0FFD7,
+    99: #F9FFE8,
+    100: #FFFFFF
+  ),
+  neutral: (
+    0: #000000,
+    5: #0F120E,
+    10: #1A1C19,
+    15: #242623,
+    20: #2F312D,
+    25: #3A3C38,
+    30: #454743,
+    35: #51534F,
+    40: #5D5F5B,
+    50: #767873,
+    60: #8F918C,
+    70: #AAACA7,
+    80: #C6C7C2,
+    90: #E2E3DD,
+    95: #F0F1EB,
+    98: #F9FAF4,
+    99: #FCFDF7,
+    100: #FFFFFF
+  ),
+  neutralVariant: (
+    0: #000000,
+    5: #0C120C,
+    10: #171D16,
+    15: #212720,
+    20: #2B322A,
+    25: #363D35,
+    30: #424940,
+    35: #4D544C,
+    40: #596057,
+    50: #72796F,
+    60: #8C9389,
+    70: #A6ADA3,
+    80: #C2C9BD,
+    90: #DEE5D9,
+    95: #ECF3E7,
+    98: #F5FBF0,
+    99: #F8FEF2,
+    100: #FFFFFF
+  )
+);
 
 $theme: mat.define-theme(
     (
       color: (
         theme-type: light,
         primary: mat.$spring-green-palette,
-      ),
+      )
     )
 );
 $typography: mat.define-typography();
@@ -14,9 +118,12 @@ $typography: mat.define-typography();
   @include mat.all-component-themes($theme);
   @include mat.typography-hierarchy($typography);
   // You can also define your own tokens:
+  --mdc-primary-90: #{mat.get-theme-color($theme, primary, 90)};
   --mdc-primary-95: #{mat.get-theme-color($theme, primary, 95)};
   --mdc-neutral-80: #{mat.get-theme-color($theme, neutral, 80)};
   --mdc-neutral-40: #{mat.get-theme-color($theme, neutral, 40)};
+  --mdc-neutral-90: #{mat.get-theme-color($theme, neutral, 90)};
+  --mdc-neutral-98: #{mat.get-theme-color($theme, neutral, 98)};
 }
 
 html, body {
@@ -52,13 +159,17 @@ body {
 .cdk-focused .mat-ripple::before {
   border-radius: 10px 10px 0 0;
 }
+
 .mat-mdc-tab.mdc-tab.mdc-tab--active {
   background: var(--mdc-primary-95);
 }
 
 .container {
-  max-width: 1400px!important;
-  padding-bottom: 20px;
+  max-width: 1400px !important;
+}
+
+main.container {
+  height: 100%;
 }
 
 .flex-row {
@@ -88,6 +199,7 @@ body {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    align-items: center;
   }
 
 }
@@ -110,23 +222,23 @@ body {
 
 .gap {
   &-5 {
-    gap: 5px!important;
+    gap: 5px !important;
   }
 
   &-10 {
-    gap: 10px;
+    gap: 10px !important;
   }
 
   &-16 {
-    gap: 16px;
+    gap: 16px !important;
   }
 
   &-20 {
-    gap: 20px;
+    gap: 20px !important;
   }
 
   &-30 {
-    gap: 30px;
+    gap: 30px !important;
   }
 }
 
@@ -135,8 +247,8 @@ body {
 }
 
 .main-container {
-  padding: 30px 40px;
-  gap: 30px;
+  padding: 20px 0;
+  gap: 20px;
 }
 
 .w-100 {
@@ -153,4 +265,19 @@ body {
   height: 7px;
   border-radius: 100%;
   background: var(--mdc-neutral-80);
+}
+
+.flat-icon-button.mat-mdc-icon-button {
+  background: var(--mdc-primary-95);
+}
+
+.outlined-icon-button.mat-mdc-icon-button {
+  border: 1px solid var(--mdc-neutral-40);
+}
+
+table {
+  border: 1px solid var(--mdc-neutral-90) !important;
+  thead, tbody, tfoot, tr, td, th {
+    border-color: var(--mdc-neutral-90) !important;
+  }
 }
