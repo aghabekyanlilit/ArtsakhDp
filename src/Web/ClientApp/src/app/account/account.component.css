@@ -1,0 +1,20 @@
+mat-card {
+  background-color: #fff;
+}
+
+.mat-mdc-list-item {
+  background-color: var(--mdc-outlined-card-container-color);
+}
+
+.mat-mdc-list-item-title {
+  color: var(--mdc-primary-40);
+}
+
+img {
+  border: 1px solid var(--mdc-outlined-card-outline-color);
+  border-radius: 100%;
+}
+
+.m-l-10 {
+  margin-left: 10px;
+}
