@@ -3,6 +3,7 @@ import {TranslatePipe} from "@ngx-translate/core";
 import {FileViewComponent} from "../file-view/file-view.component";
 import {MatDivider} from "@angular/material/divider";
 import {MatIcon} from "@angular/material/icon";
+import { FileMetadataResponse } from '../../web-api-client';
 
 @Component({
   selector: 'app-person-info',
@@ -17,7 +18,6 @@ import {MatIcon} from "@angular/material/icon";
   styleUrl: './person-info.component.scss'
 })
 export class PersonInfoComponent {
-  const
   personData = {
     name: 'John',
     surname: 'Doe',
@@ -51,13 +51,13 @@ export class PersonInfoComponent {
     hasPropertyInArtsakh: true,
     files: [
       {
-        id: '',
-        path: '',
-        copyPath: '',
+        id: '1',
+        path: '/files/testname.pdf',
+        copyPath: '/copies/testname.pdf',
         fileSize: 1024,
-        extenstion: '',
+        extenstion: 'pdf',
         filename: 'testname.pdf'
-      }
-    ],
+      } as FileMetadataResponse
+    ]
   };
 }

@@ -42,7 +42,7 @@ public class PersonService(
                 existingPerson.Firstname[lang] = request.Firstname;
                 existingPerson.Lastname[lang] = request.Lastname;
                 existingPerson.Middlename[lang] = request.Middlename;
-                existingPerson.Birthdate = request.Birthdate;
+                existingPerson.Birthdate = Convert.ToDateTime(request.Birthdate);
 
                 context.People.Update(existingPerson);
 
@@ -61,7 +61,7 @@ public class PersonService(
             Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
             Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
             SocialCard = socialCard,
-            Birthdate = request.Birthdate
+            Birthdate = Convert.ToDateTime(request.Birthdate)
         };
 
         await context.People.AddAsync(person, cancellationToken);
@@ -87,8 +87,8 @@ public class PersonService(
 
             person.IdentityDocumentType = request.IdentityDocumentType;
             person.IdentityDocumentNumber = request.IdentityDocumentNumber;
-            person.DocumentIssueDate = request.DocumentIssueDate;
-            person.DocumentExpiryDate = request.DocumentExpiryDate;
+            person.DocumentIssueDate = Convert.ToDateTime(request.DocumentIssueDate);
+            person.DocumentExpiryDate = Convert.ToDateTime(request.DocumentExpiryDate);
             person.DocumentIssuer = request.DocumentIssuer;
             person.Gender = request.Gender;
             person.Education = request.Education;
@@ -172,11 +172,11 @@ public class PersonService(
                 Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
                 Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
                 SocialCard = socialCard,
-                Birthdate = request.Birthdate,
+                Birthdate = Convert.ToDateTime(request.Birthdate),
                 IdentityDocumentType = request.IdentityDocumentType,
                 IdentityDocumentNumber = request.IdentityDocumentNumber,
-                DocumentIssueDate = request.DocumentIssueDate,
-                DocumentExpiryDate = request.DocumentExpiryDate,
+                DocumentIssueDate = Convert.ToDateTime(request.DocumentIssueDate),
+                DocumentExpiryDate = Convert.ToDateTime(request.DocumentExpiryDate),
                 DocumentIssuer = request.DocumentIssuer,
                 Gender = request.Gender,
                 Education = request.Education,
@@ -273,11 +273,11 @@ public class PersonService(
             person.Lastname[lang] = personRequest.Lastname;
             person.Middlename[lang] = personRequest.Middlename;
             person.SocialCard = personRequest.SocialCard;
-            person.Birthdate = personRequest.Birthdate;
+            person.Birthdate = Convert.ToDateTime(personRequest.Birthdate);
             person.IdentityDocumentType = personRequest.IdentityDocumentType;
             person.IdentityDocumentNumber = personRequest.IdentityDocumentNumber;
-            person.DocumentIssueDate = personRequest.DocumentIssueDate;
-            person.DocumentExpiryDate = personRequest.DocumentExpiryDate;
+            person.DocumentIssueDate = Convert.ToDateTime(personRequest.DocumentIssueDate);
+            person.DocumentExpiryDate = Convert.ToDateTime(personRequest.DocumentExpiryDate);
             person.DocumentIssuer = personRequest.DocumentIssuer;
             person.Gender = personRequest.Gender;
             person.Education = personRequest.Education;
@@ -470,6 +470,7 @@ public class PersonService(
             HasPropertyInArtsakh = person.HasPropertyInArtsakh,
             PersonFiles = person.PersonFiles.Select(f => new FileMetadataResponse
             {
+                Id = f.FileMetadata.Id,
                 Filename = f.FileMetadata.Filename,
                 Path = f.FileMetadata.Path,
                 FileSize = f.FileMetadata.FileSize,

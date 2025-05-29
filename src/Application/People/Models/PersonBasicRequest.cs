@@ -8,6 +8,6 @@ public class PersonBasicRequest
     public string Middlename { get; set; }
     public bool IsLocalCitizen { get; set; }
     public string SocialCard { get; set; }
-    public DateTime Birthdate { get; set; }
+    public string Birthdate { get; set; }
     public Language Language { get; set; }
 }

@@ -262,6 +262,7 @@ public class BuildingService(
                 },
                 Files = b.BuildingFiles.Select(x => new FileMetadataResponse
                 {
+                    Id = x.FileMetadata.Id,
                     Filename = x.FileMetadata.Filename,
                     Path = x.FileMetadata.Path,
                     FileSize = x.FileMetadata.FileSize,
@@ -309,6 +310,7 @@ public class BuildingService(
                 },
                 Files = b.BuildingFiles.Select(x => new FileMetadataResponse
                 {
+                    Id = x.FileMetadata.Id,
                     Filename = x.FileMetadata.Filename,
                     Path = x.FileMetadata.Path,
                     FileSize = x.FileMetadata.FileSize,
@@ -325,10 +327,9 @@ public class BuildingService(
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
 
-        var assetCoOwnerships = context.AssetCoOwnerships;
-
         return await context.Buildings
             .AsNoTracking()
+            .Where(b => b.PersonId == CurrentUserId)
             .OrderByDescending(b => b.Created)
             .Select(b => new BuildingResponse
             {
@@ -356,30 +357,24 @@ public class BuildingService(
                 },
                 Files = b.BuildingFiles.Select(x => new FileMetadataResponse
                 {
+                    Id = x.FileMetadata.Id,
                     Filename = x.FileMetadata.Filename,
                     Path = x.FileMetadata.Path,
                     FileSize = x.FileMetadata.FileSize,
                     Extenstion = x.FileMetadata.Extenstion,
                     CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
                 }).ToList(),
-                CoOwners = assetCoOwnerships
+                CoOwners = context.AssetCoOwnerships
                     .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.Building)
                     .Select(a => new CoOwnerResponse
                     {
                         PersonId = a.PersonId,
                         FullName = TranslationHelper.GetLocalizedValue(a.Person.Firstname, langCode) + " " +
-                            GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.Lastname, langCode)),
+                            NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.Lastname, langCode)),
                         SocialCard = a.Person.SocialCard,
                         OwnershipPercentage = a.OwnershipPercentage
                     }).ToList()
             })
             .ToListAsync(cancellationToken);
-    }
-
-    private static string GetLastNameInitial(string lastName)
-    {
-        return !string.IsNullOrWhiteSpace(lastName)
-            ? lastName.Substring(0, 1) + "."
-            : string.Empty;
     }
 }

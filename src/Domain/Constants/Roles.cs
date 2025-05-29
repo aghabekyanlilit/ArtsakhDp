@@ -7,5 +7,5 @@ public abstract class Roles
     public const string Coordinator = nameof(Coordinator);
     public const string Operator = nameof(Operator);
     public const string User = nameof(User);
-        
+    public const string Viewer = nameof(Viewer);
 }

@@ -121,8 +121,9 @@
       "enumNameGeneratorType": null,
       "serviceHost": null,
       "serviceSchemes": null,
-      "output": "../src/Web/ClientApp/src/app/auth-api-client.ts",
+      "output": "../Web/ClientApp/src/app/auth-api-client.ts",
       "newLineBehavior": "Auto"
     }
   }
 }
+

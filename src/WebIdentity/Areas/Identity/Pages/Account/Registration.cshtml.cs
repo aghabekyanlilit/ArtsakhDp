@@ -35,7 +35,7 @@ public class RegistrationModel
 
     [Required(ErrorMessage = ValidationMessage.Required)]
 
-    public DateTime Birthdate { set; get; }
+    public string Birthdate { set; get; }
 
     public Boolean IsArmenianCitizen { set; get; }
 

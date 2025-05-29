@@ -17,6 +17,7 @@ using ArtsakhApp.Application.LandFiles;
 using ArtsakhApp.Application.LandFiles.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Application.Addresses.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Responses;
 
 namespace ArtsakhApp.Application.Lands;
 public class LandService(
@@ -252,6 +253,7 @@ public class LandService(
                 },
                 Files = l.LandFiles.Select(f => new FileMetadataResponse
                 {
+                    Id = f.FileMetadata.Id,
                     Filename = f.FileMetadata.Filename,
                     Path = f.FileMetadata.Path,
                     FileSize = f.FileMetadata.FileSize,
@@ -297,6 +299,7 @@ public class LandService(
                 },
                 Files = b.LandFiles.Select(x => new FileMetadataResponse
                 {
+                    Id = x.FileMetadata.Id,
                     Filename = x.FileMetadata.Filename,
                     Path = x.FileMetadata.Path,
                     FileSize = x.FileMetadata.FileSize,
@@ -305,5 +308,60 @@ public class LandService(
                 }).ToList()
             })
            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+    }
+
+    public async Task<List<LandResponse>> GetUserLandsAsync(GetUserLandsQuery query, CancellationToken cancellationToken)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
+
+        return await context.Lands
+            .AsNoTracking()
+            .Where(b => b.PersonId == CurrentUserId)
+            .OrderByDescending(b => b.Created)
+            .Select(b => new LandResponse
+            {
+                Id = b.Id,
+                LandType = b.LandType,
+                Area = b.Area,
+                Address = new AddressResponse
+                {
+                    Id = b.Address.Id,
+                    RepublicName = b.Address.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault(),
+                    ProvinceName = b.Address.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+                    CommunityName = b.Address.Community.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
+                    StreetAndNumber = b.Address.StreetAndNumber
+                },
+                Files = b.LandFiles.Select(x => new FileMetadataResponse
+                {
+                    Id = x.FileMetadata.Id,
+                    Filename = x.FileMetadata.Filename,
+                    Path = x.FileMetadata.Path,
+                    FileSize = x.FileMetadata.FileSize,
+                    Extenstion = x.FileMetadata.Extenstion,
+                    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
+                }).ToList(),
+                CoOwners = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.Building)
+                    .Select(a => new CoOwnerResponse
+                    {
+                        PersonId = a.PersonId,
+                        FullName = TranslationHelper.GetLocalizedValue(a.Person.Firstname, langCode) + " " +
+                            NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.Lastname, langCode)),
+                        SocialCard = a.Person.SocialCard,
+                        OwnershipPercentage = a.OwnershipPercentage
+                    }).ToList()
+            })
+            .ToListAsync(cancellationToken);
     }
 }

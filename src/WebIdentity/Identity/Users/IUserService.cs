@@ -1,0 +1,12 @@
+﻿using ArtsakhApp.Application.Common.Models;
+using ArtsakhApp.WebIdentity.Identity.Users.Models;
+using ArtsakhApp.WebIdentity.Identity.Users.Responses;
+
+namespace ArtsakhApp.WebIdentity.Identity.Users;
+
+public interface IUserService
+{
+    Task<PaginatedList<UserResponse>> GetUsersByDisabledStatusAsync(GetUsersByDisabledStatusQuery query, CancellationToken cancellationToken);
+    Task<List<EmployeePermissionResponse>> GetPermissionsByEmployeeIdAsync(string userId, CancellationToken cancellationToken);
+    Task DisableUserAsync(string userId, CancellationToken cancellationToken);
+}

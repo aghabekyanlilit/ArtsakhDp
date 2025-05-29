@@ -240,6 +240,41 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.ToTable("CommunityContent");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.EmployeePermission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ActionType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<int>("InformationType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("EmployeePermissions");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.FileMetadata", b =>
                 {
                     b.Property<Guid>("Id")
@@ -860,6 +895,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DisableDate")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
@@ -1351,6 +1392,17 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("Community");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.EmployeePermission", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.User", "User")
+                        .WithMany("Permissions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Land", b =>
                 {
                     b.HasOne("ArtsakhApp.Domain.Entities.Address", "Address")
@@ -1677,6 +1729,11 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Republic", b =>
                 {
                     b.Navigation("RepublicContents");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.User", b =>
+                {
+                    b.Navigation("Permissions");
                 });
 
             modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication", b =>
