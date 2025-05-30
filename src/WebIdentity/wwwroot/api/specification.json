@@ -412,7 +412,7 @@
           "FamilyMember",
           "Building",
           "Land",
-          "MovablePropery",
+          "MovableProperty",
           "LegalPerson"
         ],
         "enum": [

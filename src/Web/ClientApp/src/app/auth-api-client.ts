@@ -834,7 +834,7 @@ export enum InformationType {
     FamilyMember = 1,
     Building = 2,
     Land = 3,
-    MovablePropery = 4,
+    MovableProperty = 4,
     LegalPerson = 5,
 }
 
