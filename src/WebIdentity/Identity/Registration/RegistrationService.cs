@@ -5,6 +5,7 @@ using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.WebIdentity._Common.Models;
+using ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models;
 using Microsoft.AspNetCore.Identity;
 
@@ -13,7 +14,8 @@ namespace ArtsakhApp.WebIdentity.Identity.Registration;
 public class RegistrationService(
     IPersonService personService,
     IApplicationDbContext context,
-    UserManager<User> userManager) : IRegistrationService
+    UserManager<User> userManager,
+    IEmployeePermissionService employeePermissionService) : IRegistrationService
 {
     public async Task<string> RegisterAsync(RegistrationRequest request, CancellationToken cancellationToken)
     {
@@ -64,9 +66,9 @@ public class RegistrationService(
 
         if (request.Permissions?.Count > 0)
         {
-            ValidatePermissions(request.Permissions);
+            employeePermissionService.ValidatePermissions(request.Permissions);
 
-            var permissions = CreatePermissions(request.Permissions, user.Id);
+            var permissions = employeePermissionService.CreatePermissions(request.Permissions, user.Id);
             context.EmployeePermissions.AddRange(permissions);
         }
 
@@ -99,34 +101,5 @@ public class RegistrationService(
         }
 
         return user;
-    }
-
-
-    private static List<EmployeePermission> CreatePermissions(IEnumerable<InformationActionPermissionDto> permissionsDto, string userId)
-    {
-        return [.. permissionsDto
-            .Select(p => new EmployeePermission
-            {
-                UserId = userId,
-                InformationType = p.InformationType,
-                ActionType = p.ActionType
-            })];
-    }
-
-    private void ValidatePermissions(List<InformationActionPermissionDto> permissions)
-    {
-        foreach (var permission in permissions)
-        {
-            if (!PermissionRules.AllowedPermissions.TryGetValue(permission.InformationType, out var allowedActions))
-            {
-                throw new RestApiResponseException($"Invalid InformationType: {permission.InformationType}");
-            }
-
-            if (!allowedActions.Contains(permission.ActionType))
-            {
-                throw new RestApiResponseException(
-                    $"Action '{permission.ActionType}' is not allowed for '{permission.InformationType}'");
-            }
-        }
     }
 }

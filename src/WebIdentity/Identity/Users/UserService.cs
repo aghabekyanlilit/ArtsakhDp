@@ -6,14 +6,15 @@ using Microsoft.AspNetCore.Identity;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Common.Mappings;
 using Microsoft.EntityFrameworkCore;
-using Polly;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Domain.Constants;
 using OpenIddict.Abstractions;
 using ArtsakhApp.WebIdentity._Common.Helpers;
+using ArtsakhApp.Application.People;
+using ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
+using ArtsakhApp.Application.Common.Exceptions;
 
 namespace ArtsakhApp.WebIdentity.Identity.Users;
 
@@ -21,8 +22,65 @@ public class UserService(
     UserManager<User> userManager,
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
-    IOpenIddictTokenManager tokenManager) : IUserService
+    IOpenIddictTokenManager tokenManager,
+    IPersonService personService,
+    IEmployeePermissionService employeePermissionService) : IUserService
 {
+    public async Task UpdateEmployeeAsync(UpdateEmployeeRequest request, CancellationToken cancellationToken)
+    {
+        await context.BeginTransactionAsync();
+
+        var user = await userManager.Users
+            .Include(u => u.Person)
+            .FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken);
+
+        if (user == null)
+            throw new RestApiResponseException("User not found.");
+
+        user.Email = request.Email;
+        user.PhoneNumber = request.PhoneNumber;
+        user.UserName = request.PhoneNumber.Replace(" ", "");
+
+        if (user.PersonId != null)
+            await personService.UpdateBasicInfoAsync((Guid)user.PersonId, request, cancellationToken);
+
+        var currentRoles = await userManager.GetRolesAsync(user);
+        var currentRole = currentRoles.FirstOrDefault();
+
+        if (currentRole != request.Role)
+        {
+            if (!string.IsNullOrEmpty(currentRole))
+                await userManager.RemoveFromRoleAsync(user, currentRole);
+
+            var roleResult = await userManager.AddToRoleAsync(user, request.Role);
+            if (!roleResult.Succeeded)
+            {
+                var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
+                throw new RestApiResponseException(errors);
+            }
+        }
+
+        if (request.Role == Roles.Viewer && request.Permissions?.Count > 0)
+        {
+            throw new RestApiResponseException("Viewer role is not allowed to have any permissions.");
+        }
+
+        var existingPermissions = await context.EmployeePermissions
+            .Where(p => p.UserId == user.Id)
+            .ToListAsync(cancellationToken);
+
+        context.EmployeePermissions.RemoveRange(existingPermissions);
+
+        if (request.Permissions?.Count > 0)
+        {
+            employeePermissionService.ValidatePermissions(request.Permissions);
+            var newPermissions = employeePermissionService.CreatePermissions(request.Permissions, user.Id);
+            context.EmployeePermissions.AddRange(newPermissions);
+        }
+
+        await context.CommitTransactionAsync();
+    }
+
     public async Task<PaginatedList<UserResponse>> GetUsersByDisabledStatusAsync(GetUsersByDisabledStatusQuery query, CancellationToken cancellationToken)
     {
         var langCode = LanguageHelper.ToCode(query.Language);
@@ -56,6 +114,25 @@ public class UserService(
         return new PaginatedList<UserResponse>(userResponses, pagedUsers.TotalCount, query.PageNumber, query.PageSize);
     }
 
+    public async Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByIdAsync(request.UserId)
+            ?? throw new NotFoundException(nameof(User), request.UserId);
+
+        var token = await userManager.GeneratePasswordResetTokenAsync(user);
+        var validToken = token.Replace(' ', '+');
+        var result = await userManager.ResetPasswordAsync(user, validToken, request.NewPassword);
+
+        await userManager.ResetAccessFailedCountAsync(user);
+        await userManager.SetLockoutEndDateAsync(user, null);
+
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            throw new RestApiResponseException(errors);
+        }
+    }
+
     public async Task<List<EmployeePermissionResponse>> GetPermissionsByEmployeeIdAsync(string userId, CancellationToken cancellationToken)
     {
         return await context.EmployeePermissions
@@ -66,6 +143,43 @@ public class UserService(
                 ActionType = p.ActionType
             })
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<EmployeeResponse> GetEmployeeByIdAsync(string userId, CancellationToken cancellationToken)
+    {
+        var user = await userManager.Users
+            .Include(u => u.Person)
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken) 
+            ?? throw new NotFoundException(nameof(User), userId);
+
+        var role = (await userManager.GetRolesAsync(user)).FirstOrDefault();
+
+        var permissions = await context.EmployeePermissions
+            .Where(p => p.UserId == userId)
+            .Select(p => new EmployeePermissionResponse
+            {
+                InformationType = p.InformationType,
+                ActionType = p.ActionType
+            })
+            .ToListAsync(cancellationToken);
+
+        var (langEnum, firstFirstname) = TranslationHelper.GetFirstValueWithLanguageEnum(user.Person?.Firstname);
+        var (_, firstLastname) = TranslationHelper.GetFirstValueWithLanguageEnum(user.Person?.Lastname);
+        var (_, firstMiddlename) = TranslationHelper.GetFirstValueWithLanguageEnum(user.Person?.Middlename);
+
+        return new EmployeeResponse
+        {
+            Id = user.Id,
+            Email = user.Email,
+            PhoneNumber = user.PhoneNumber,
+            Role = role,
+            Language = langEnum,
+            Firstname = firstFirstname,
+            Lastname = firstLastname,
+            Middlename = firstMiddlename,
+            SocialCard = user.Person?.SocialCard,
+            Permissions = permissions
+        };
     }
 
     public async Task DisableUserAsync(string userId, CancellationToken cancellationToken)

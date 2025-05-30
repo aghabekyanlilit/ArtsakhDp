@@ -6,7 +6,10 @@ namespace ArtsakhApp.WebIdentity.Identity.Users;
 
 public interface IUserService
 {
+    Task UpdateEmployeeAsync(UpdateEmployeeRequest dto, CancellationToken cancellationToken);
     Task<PaginatedList<UserResponse>> GetUsersByDisabledStatusAsync(GetUsersByDisabledStatusQuery query, CancellationToken cancellationToken);
     Task<List<EmployeePermissionResponse>> GetPermissionsByEmployeeIdAsync(string userId, CancellationToken cancellationToken);
     Task DisableUserAsync(string userId, CancellationToken cancellationToken);
+    Task<EmployeeResponse> GetEmployeeByIdAsync(string userId, CancellationToken cancellationToken);
+    Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken);
 }

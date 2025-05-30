@@ -243,6 +243,26 @@ public class PersonService(
         }
     }
 
+    public async Task UpdateBasicInfoAsync(Guid personId, PersonBasicRequest request, CancellationToken cancellationToken)
+    {
+        var person = await context.People
+            .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken);
+
+        if (person == null)
+        {
+            throw new RestApiResponseException("Person not found");
+        }
+
+        var lang = LanguageHelper.ToCode(request.Language);
+
+        person.Firstname[lang] = request.Firstname;
+        person.Lastname[lang] = request.Lastname;
+        person.Middlename[lang] = request.Middlename;
+        person.Birthdate = Convert.ToDateTime(request.Birthdate);
+
+        context.People.Update(person);
+    }
+
     public async Task UpdatePersonAsync(UpdatePersonRequest request, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
