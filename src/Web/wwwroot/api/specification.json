@@ -1687,7 +1687,7 @@
                   },
                   "Person.Birthdate": {
                     "type": "string",
-                    "format": "date-time"
+                    "nullable": true
                   },
                   "Person.IdentityDocumentType": {
                     "type": "string",
@@ -1699,11 +1699,11 @@
                   },
                   "Person.DocumentIssueDate": {
                     "type": "string",
-                    "format": "date-time"
+                    "nullable": true
                   },
                   "Person.DocumentExpiryDate": {
                     "type": "string",
-                    "format": "date-time"
+                    "nullable": true
                   },
                   "Person.DocumentIssuer": {
                     "type": "string",
@@ -1919,7 +1919,7 @@
                   },
                   "PersonRequest.Birthdate": {
                     "type": "string",
-                    "format": "date-time"
+                    "nullable": true
                   },
                   "PersonRequest.IdentityDocumentType": {
                     "type": "string",
@@ -1931,11 +1931,11 @@
                   },
                   "PersonRequest.DocumentIssueDate": {
                     "type": "string",
-                    "format": "date-time"
+                    "nullable": true
                   },
                   "PersonRequest.DocumentExpiryDate": {
                     "type": "string",
-                    "format": "date-time"
+                    "nullable": true
                   },
                   "PersonRequest.DocumentIssuer": {
                     "type": "string",
@@ -2753,6 +2753,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
           "filename": {
             "type": "string"
           },
@@ -3073,6 +3077,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FileMetadataResponse"
+            }
+          },
+          "coOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoOwnerResponse"
             }
           }
         }

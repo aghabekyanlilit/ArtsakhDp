@@ -251,6 +251,7 @@ public class MovablePropertyService(
                 mp.RegistrationNumber,
                 Files = mp.MovablePropertyFiles.Select(f => new
                 {
+                    f.Id,
                     f.FileType,
                     f.FileMetadata.Filename,
                     f.FileMetadata.Path,
@@ -265,6 +266,7 @@ public class MovablePropertyService(
             .Where(f => f.FileType == MovablePropertyFileType.TechnicalPassport)
             .Select(f => new FileMetadataResponse
             {
+                Id = f.Id,
                 Filename = f.Filename,
                 Path = f.Path,
                 FileSize = f.FileSize,
@@ -276,6 +278,7 @@ public class MovablePropertyService(
             .Where(f => f.FileType == MovablePropertyFileType.OwnershipDocument)
             .Select(f => new FileMetadataResponse
             {
+                Id = f.Id,
                 Filename = f.Filename,
                 Path = f.Path,
                 FileSize = f.FileSize,
@@ -331,6 +334,7 @@ public class MovablePropertyService(
     {
         return [.. files.Select(x => new FileMetadataResponse
         {
+            Id = x.FileMetadata.Id,
             Filename = x.FileMetadata.Filename,
             Path = x.FileMetadata.Path,
             FileSize = x.FileMetadata.FileSize,

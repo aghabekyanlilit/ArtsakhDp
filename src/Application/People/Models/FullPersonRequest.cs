@@ -10,11 +10,11 @@ public class FullPersonRequest
     public string Middlename { get; set; }
     public bool IsLocalCitizen { get; set; }
     public string SocialCard { get; set; }
-    public DateTime Birthdate { get; set; }
+    public string Birthdate { get; set; }
     public IdentityDocumentType IdentityDocumentType { get; set; }
     public string IdentityDocumentNumber { get; set; }
-    public DateTime DocumentIssueDate { get; set; }
-    public DateTime DocumentExpiryDate { get; set; }
+    public string DocumentIssueDate { get; set; }
+    public string DocumentExpiryDate { get; set; }
     public string DocumentIssuer { get; set; }
     public Gender Gender { get; set; }
     public bool AddressNotMatch { get; set; }

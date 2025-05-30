@@ -7,6 +7,7 @@ using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.WebIdentity._Common.Workers;
 using ArtsakhApp.WebIdentity.Identity.Registration;
+using ArtsakhApp.WebIdentity.Identity.Users;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -60,6 +61,7 @@ public static class DependencyInjection
         builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
         builder.Services.AddScoped<ApplicationDbContextInitialiser>();
         builder.Services.AddScoped<IRegistrationService, RegistrationService>();
+        builder.Services.AddScoped<IUserService, UserService>();
 
         builder.Services.AddOpenIddict()
             .AddCore(options =>

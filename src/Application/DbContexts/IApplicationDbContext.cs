@@ -21,6 +21,7 @@ public interface IApplicationDbContext
     DbSet<MovablePropertyFile> MovablePropertyFiles { get; }
     DbSet<LegalPerson> LegalPeople { get; }
     DbSet<LegalPersonFile> LegalPersonFiles { get; }
+    DbSet<EmployeePermission> EmployeePermissions { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();

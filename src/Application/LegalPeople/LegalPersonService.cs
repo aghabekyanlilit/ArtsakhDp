@@ -384,6 +384,7 @@ public class LegalPersonService(
     {
         return [.. files.Select(x => new FileMetadataResponse
         {
+            Id = x.FileMetadata.Id,
             Filename = x.FileMetadata.Filename,
             Path = x.FileMetadata.Path,
             FileSize = x.FileMetadata.FileSize,

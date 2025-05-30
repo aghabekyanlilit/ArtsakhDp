@@ -11,5 +11,9 @@ public interface ILandService
     Task<PaginatedList<LandResponse>> GetAllPaginatedAsync(
         GetPaginatedLandsQuery query,
         CancellationToken cancellationToken);
+
+    Task<List<LandResponse>> GetUserLandsAsync(
+        GetUserLandsQuery query,
+        CancellationToken cancellationToken);
 }
 

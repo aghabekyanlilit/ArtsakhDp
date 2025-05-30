@@ -1,17 +1,27 @@
 using ArtsakhApp.Application.Common.Interfaces;
+using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.WebIdentity._Common.Models;
+using ArtsakhApp.WebIdentity.Identity.Registration;
+using ArtsakhApp.WebIdentity.Identity.Registration.Models;
+using ArtsakhApp.WebIdentity.Identity.Users;
+using ArtsakhApp.WebIdentity.Identity.Users.Models;
+using ArtsakhApp.WebIdentity.Identity.Users.Responses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
+using Quartz.Util;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
 
-[ApiExplorerSettings(IgnoreApi = true)]
-[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
-public class UserController(UserManager<User> userManager, ICurrentUserService currentUserService) : ApiControllerBase
+//[ApiExplorerSettings(IgnoreApi = true)]
+//[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
+public class UserController(UserManager<User> userManager,
+    ICurrentUserService currentUserService,
+    IRegistrationService registrationService,
+    IUserService userService) : ApiControllerBase
 {
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(UserInfoResponse), StatusCodes.Status200OK)]
@@ -26,5 +36,45 @@ public class UserController(UserManager<User> userManager, ICurrentUserService c
         var user = await userManager.FindByIdAsync(currentUserService.Id);
 
         return Ok(user);
+    }
+
+    [HttpPost("register-employee")]
+    [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RegisterEmployee([FromBody] RegisterEmployeeRequest request, CancellationToken cancellationToken)
+    {
+        var userId = await registrationService.RegisterEmployeeAsync(request, cancellationToken);
+        return Ok(userId);
+    }
+
+    [HttpGet("paginated-list")]
+    [ProducesResponseType(typeof(PaginatedList<UserResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUsers([FromQuery] GetUsersByDisabledStatusQuery query, CancellationToken cancellationToken)
+    {
+        var users = await userService.GetUsersByDisabledStatusAsync(query, cancellationToken);
+        return Ok(users);
+    }
+
+    [HttpGet("permissions")]
+    [ProducesResponseType(typeof(List<EmployeePermissionResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetCurrentUserPermissions(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(currentUserService.Id))
+        {
+            return BadRequest("Invalid user id.");
+        }
+
+        var permissions = await userService.GetPermissionsByEmployeeIdAsync(currentUserService.Id, cancellationToken);
+        return Ok(permissions);
+    }
+
+    [HttpPut("disable")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DisableUser([FromBody] DisableUserRequest request, CancellationToken cancellationToken)
+    {
+        await userService.DisableUserAsync(request.UserId, cancellationToken);
+        return NoContent();
     }
 }

@@ -69,6 +69,8 @@ public class ApplicationDbContextInitialiser
 
     public async Task TrySeedAsync()
     {
+        await SeedRolesAsync();
+
         var administratorRole = new IdentityRole(Roles.SuperAdmin);
 
         if (_roleManager.Roles.All(r => r.Name != administratorRole.Name))
@@ -84,6 +86,26 @@ public class ApplicationDbContextInitialiser
             if (!string.IsNullOrWhiteSpace(administratorRole.Name))
             {
                 await _userManager.AddToRolesAsync(administrator, [administratorRole.Name]);
+            }
+        }
+    }
+
+    private async Task SeedRolesAsync()
+    {
+        var allRoles = new[]
+        {
+            Roles.Admin,
+            Roles.Coordinator,
+            Roles.Operator,
+            Roles.User,
+            Roles.Viewer
+        };
+
+        foreach (var roleName in allRoles)
+        {
+            if (!_roleManager.Roles.Any(r => r.Name == roleName))
+            {
+                await _roleManager.CreateAsync(new IdentityRole(roleName));
             }
         }
     }

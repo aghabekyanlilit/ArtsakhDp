@@ -40,6 +40,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<MovablePropertyFile> MovablePropertyFiles => Set<MovablePropertyFile>();
     public DbSet<LegalPerson> LegalPeople => Set<LegalPerson>();
     public DbSet<LegalPersonFile> LegalPersonFiles => Set<LegalPersonFile>();
+    public DbSet<EmployeePermission> EmployeePermissions => Set<EmployeePermission>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
