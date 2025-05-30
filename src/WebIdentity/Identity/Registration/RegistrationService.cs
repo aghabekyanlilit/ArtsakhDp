@@ -21,21 +21,13 @@ public class RegistrationService(
 
         var personId = await personService.StartPersonProfileAsync(request, cancellationToken);
 
-        var user = new User()
-        {
-            Id = Guid.NewGuid().ToString(),
-            Email = request.Email,
-            UserName = request.PhoneNumber.Replace(" ", ""),
-            PhoneNumber = request.PhoneNumber,
-            PersonId = personId
-        };
-
-        var userCreationResult = await userManager.CreateAsync(user, request.Password);
-        if (!userCreationResult.Succeeded)
-        {
-            await context.RollbackTransactionAsync();
-            throw new InvalidOperationException("Registration failed.");
-        }
+        var user = await CreateUserWithDefaultRoleAsync(
+            request.Email,
+            request.PhoneNumber,
+            request.Password,
+            personId,
+            cancellationToken
+        );
 
         await context.CommitTransactionAsync();
 
@@ -48,21 +40,13 @@ public class RegistrationService(
 
         var personId = await personService.StartPersonProfileAsync(request, cancellationToken);
 
-        var user = new User
-        {
-            Id = Guid.NewGuid().ToString(),
-            Email = request.Email,
-            UserName = request.PhoneNumber.Replace(" ", ""),
-            PhoneNumber = request.PhoneNumber,
-            PersonId = personId,
-        };
-
-        var creationResult = await userManager.CreateAsync(user, request.Password);
-        if (!creationResult.Succeeded)
-        {
-            await context.RollbackTransactionAsync();
-            throw new InvalidOperationException("Failed to create user");
-        }
+        var user = await CreateUserWithDefaultRoleAsync(
+            request.Email,
+            request.PhoneNumber,
+            request.Password,
+            personId,
+            cancellationToken
+        );
 
         var roleAssignResult = await userManager.AddToRoleAsync(user, request.Role);
 
@@ -90,6 +74,33 @@ public class RegistrationService(
 
         return user.Id;
     }
+
+    private async Task<User> CreateUserWithDefaultRoleAsync(string email, string phoneNumber, string password, Guid personId, CancellationToken cancellationToken)
+    {
+        var user = new User
+        {
+            Id = Guid.NewGuid().ToString(),
+            Email = email,
+            UserName = phoneNumber.Replace(" ", ""),
+            PhoneNumber = phoneNumber,
+            PersonId = personId
+        };
+
+        var userCreationResult = await userManager.CreateAsync(user, password);
+        if (!userCreationResult.Succeeded)
+        {
+            throw new InvalidOperationException("User creation failed.");
+        }
+
+        var roleAssignResult = await userManager.AddToRoleAsync(user, Roles.User);
+        if (!roleAssignResult.Succeeded)
+        {
+            throw new InvalidOperationException("Failed to assign default role.");
+        }
+
+        return user;
+    }
+
 
     private static List<EmployeePermission> CreatePermissions(IEnumerable<InformationActionPermissionDto> permissionsDto, string userId)
     {
