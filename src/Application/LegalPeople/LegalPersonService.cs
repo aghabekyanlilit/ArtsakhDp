@@ -17,6 +17,9 @@ using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.LegalPersonFiles.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Application.Addresses.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Responses;
+using ArtsakhApp.Application.Lands.Models;
+using ArtsakhApp.Application.Lands.Responses;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public class LegalPersonService(
@@ -378,6 +381,69 @@ public class LegalPersonService(
                 )
             })
            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+    }
+
+    public async Task<List<LegalPersonResponse>> GetUserLegalPeopleAsync(GetUserLegalPeopleQuery query, CancellationToken cancellationToken)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
+
+        return await context.LegalPeople
+           .AsNoTracking()
+           .Where(b => b.PersonId == CurrentUserId)
+           .Include(x => x.LegalPersonFiles)
+               .ThenInclude(f => f.FileMetadata)
+           .OrderByDescending(b => b.Created)
+           .Select(b => new LegalPersonResponse
+           {
+               Id = b.Id,
+               Name = b.Name,
+               TaxNumber = b.TaxNumber,
+               OrganizationType = b.OrganizationType,
+               RegistrationNumber = b.RegistrationNumber,
+               RegistrationDate = b.RegistrationDate,
+               OwnershipPercentage = b.OwnershipPercentage,
+               LastYearTurnover = b.LastYearTurnover,
+               AssetsValue = b.AssetsValue,
+               BusinessEstimatedValue = b.BusinessEstimatedValue,
+               Address = new AddressResponse
+               {
+                   Id = b.Address.Id,
+                   RepublicName = b.Address.Republic.RepublicContents
+                       .Where(r => r.Language == language)
+                       .Select(r => r.Name)
+                       .FirstOrDefault(),
+                   ProvinceName = b.Address.Province.ProvinceContents
+                       .Where(p => p.Language == language)
+                       .Select(p => p.Name)
+                       .FirstOrDefault(),
+                   CommunityName = b.Address.Community.CommunityContents
+                       .Where(c => c.Language == language)
+                       .Select(c => c.Name)
+                       .FirstOrDefault(),
+                   StreetAndNumber = b.Address.StreetAndNumber
+               },
+               RegistrationCertificatesFiles = MapToFileMetadataResponse(
+                   b.LegalPersonFiles.Where(x => x.FileType == LegalPersonFileType.RegistrationCertificate),
+                   copyPath
+               ),
+               RegistryExtractsFiles = MapToFileMetadataResponse(
+                   b.LegalPersonFiles.Where(x => x.FileType == LegalPersonFileType.RegistryExtract),
+                   copyPath
+               ),
+               CoOwners = context.AssetCoOwnerships
+                  .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.Building)
+                  .Select(a => new CoOwnerResponse
+                  {
+                      PersonId = a.PersonId,
+                      FullName = TranslationHelper.GetLocalizedValue(a.Person.Firstname, langCode) + " " +
+                          NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.Lastname, langCode)),
+                      SocialCard = a.Person.SocialCard,
+                      OwnershipPercentage = a.OwnershipPercentage
+                  }).ToList()
+           })
+          .ToListAsync(cancellationToken);
     }
 
     private static List<FileMetadataResponse> MapToFileMetadataResponse(IEnumerable<LegalPersonFile> files, string copyPath)

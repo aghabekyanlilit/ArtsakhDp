@@ -927,6 +927,39 @@
         }
       }
     },
+    "/api/Lands/user-lands": {
+      "get": {
+        "tags": [
+          "Lands"
+        ],
+        "operationId": "Lands_GetUserLands",
+        "parameters": [
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LandResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/LegalPeople": {
       "post": {
         "tags": [
@@ -1247,6 +1280,39 @@
         }
       }
     },
+    "/api/LegalPeople/user-lands": {
+      "get": {
+        "tags": [
+          "LegalPeople"
+        ],
+        "operationId": "LegalPeople_GetUserLegalPeople",
+        "parameters": [
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LegalPersonResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/MovableProperties": {
       "post": {
         "tags": [
@@ -1470,6 +1536,39 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MovablePropertyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/MovableProperties/user-movable-properties": {
+      "get": {
+        "tags": [
+          "MovableProperties"
+        ],
+        "operationId": "MovableProperties_GetUserMovableProperties",
+        "parameters": [
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MovablePropertyResponse"
+                  }
                 }
               }
             }
@@ -3150,6 +3249,12 @@
             "items": {
               "$ref": "#/components/schemas/FileMetadataResponse"
             }
+          },
+          "coOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoOwnerResponse"
+            }
           }
         }
       },
@@ -3200,6 +3305,95 @@
             "type": "boolean"
           }
         }
+      },
+      "LegalPersonResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "taxNumber": {
+            "type": "string"
+          },
+          "organizationType": {
+            "$ref": "#/components/schemas/OrganizationType"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "registrationDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "address": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              }
+            ]
+          },
+          "ownershipPercentage": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "lastYearTurnover": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "assetsValue": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "businessEstimatedValue": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "registrationCertificatesFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileMetadataResponse"
+            }
+          },
+          "registryExtractsFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileMetadataResponse"
+            }
+          },
+          "coOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoOwnerResponse"
+            }
+          }
+        }
+      },
+      "OrganizationType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "LLC",
+          "CJSC",
+          "OJSC",
+          "NGO",
+          "Other"
+        ],
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          99
+        ]
       },
       "UpdatePersonNameRequest": {
         "type": "object",

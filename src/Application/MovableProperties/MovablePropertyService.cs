@@ -15,6 +15,7 @@ using ArtsakhApp.Application.MovablePropertyFiles;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.MovablePropertyFiles.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Responses;
 
 namespace ArtsakhApp.Application.MovableProperties;
 public class MovablePropertyService(
@@ -328,6 +329,49 @@ public class MovablePropertyService(
                 )
             })
            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+    }
+
+    public async Task<List<MovablePropertyResponse>> GetUserMovablePropertiesAsync(GetUserMovablePropertiesQuery query, CancellationToken cancellationToken)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
+
+        return await context.MovableProperties
+            .AsNoTracking()
+            .Where(b => b.PersonId == CurrentUserId)
+            .Include(x => x.MovablePropertyFiles)
+                .ThenInclude(f => f.FileMetadata)
+            .OrderByDescending(b => b.Created)
+            .Select(b => new MovablePropertyResponse
+            {
+                Id = b.Id,
+                Type = b.Type,
+                Brand = b.Brand,
+                BodyType = b.BodyType,
+                ReleaseDate = b.ReleaseDate,
+                VinCode = b.VinCode,
+                RegistrationNumber = b.RegistrationNumber,
+                TechnicalPassportFiles = MapToFileMetadataResponse(
+                    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport),
+                    copyPath
+                ),
+                OwnershipDocumentFiles = MapToFileMetadataResponse(
+                    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.OwnershipDocument),
+                    copyPath
+                ),
+                CoOwners = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.Building)
+                    .Select(a => new CoOwnerResponse
+                    {
+                        PersonId = a.PersonId,
+                        FullName = TranslationHelper.GetLocalizedValue(a.Person.Firstname, langCode) + " " +
+                            NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.Lastname, langCode)),
+                        SocialCard = a.Person.SocialCard,
+                        OwnershipPercentage = a.OwnershipPercentage
+                    }).ToList()
+            })
+           .ToListAsync(cancellationToken);
     }
 
     private static List<FileMetadataResponse> MapToFileMetadataResponse(IEnumerable<MovablePropertyFile> files, string copyPath)
