@@ -115,7 +115,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService, IFile
         return Ok(result);
     }
 
-    [HttpGet("user-lands")]
+    [HttpGet("user-legal-people")]
     public async Task<ActionResult<List<LegalPersonResponse>>> GetUserLegalPeople(
         [FromQuery] GetUserLegalPeopleQuery query,
         CancellationToken cancellationToken)

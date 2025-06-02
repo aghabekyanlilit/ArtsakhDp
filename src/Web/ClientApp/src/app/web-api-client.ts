@@ -1676,7 +1676,7 @@ export class LegalPeopleClient implements ILegalPeopleClient {
     }
 
     legalPeople_GetUserLegalPeople(language: Language | undefined): Observable<LegalPersonResponse[]> {
-        let url_ = this.baseUrl + "/api/LegalPeople/user-lands?";
+        let url_ = this.baseUrl + "/api/LegalPeople/user-legal-people?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)

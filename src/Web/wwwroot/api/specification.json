@@ -1280,7 +1280,7 @@
         }
       }
     },
-    "/api/LegalPeople/user-lands": {
+    "/api/LegalPeople/user-legal-people": {
       "get": {
         "tags": [
           "LegalPeople"
