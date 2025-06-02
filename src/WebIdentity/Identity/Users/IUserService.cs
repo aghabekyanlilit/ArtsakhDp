@@ -12,4 +12,6 @@ public interface IUserService
     Task DisableUserAsync(string userId, CancellationToken cancellationToken);
     Task<EmployeeResponse> GetEmployeeByIdAsync(string userId, CancellationToken cancellationToken);
     Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken);
+    Task ApproveUserAsync(string userId, CancellationToken cancellationToken);
+    Task RejectUserAsync(string userId, CancellationToken cancellationToken);
 }

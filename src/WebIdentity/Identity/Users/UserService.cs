@@ -15,6 +15,7 @@ using ArtsakhApp.WebIdentity._Common.Helpers;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
 using ArtsakhApp.Application.Common.Exceptions;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.WebIdentity.Identity.Users;
 
@@ -214,5 +215,31 @@ public class UserService(
         {
             await tokenManager.TryRevokeAsync(token, cancellationToken);
         }
+    }
+
+    public async Task ApproveUserAsync(string userId, CancellationToken cancellationToken)
+    {
+        var user = await userManager.Users
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+
+        if (user == null)
+            throw new RestApiResponseException("User not found.");
+
+        user.RegistrationStatus = RegistrationStatus.Approved;
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task RejectUserAsync(string userId, CancellationToken cancellationToken)
+    {
+        var user = await userManager.Users
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+
+        if (user == null)
+            throw new RestApiResponseException("User not found.");
+
+        user.RegistrationStatus = RegistrationStatus.Rejected;
+
+        await context.SaveChangesAsync(cancellationToken);
     }
 }

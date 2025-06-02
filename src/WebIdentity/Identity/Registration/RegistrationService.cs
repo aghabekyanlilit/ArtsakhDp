@@ -4,6 +4,7 @@ using ArtsakhApp.Application.Identity.Registration.Models;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models;
@@ -85,7 +86,8 @@ public class RegistrationService(
             Email = email,
             UserName = phoneNumber.Replace(" ", ""),
             PhoneNumber = phoneNumber,
-            PersonId = personId
+            PersonId = personId,
+            RegistrationStatus = RegistrationStatus.InitialProfileCompleted,
         };
 
         var userCreationResult = await userManager.CreateAsync(user, password);

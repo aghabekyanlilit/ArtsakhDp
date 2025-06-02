@@ -22,6 +22,7 @@ public interface IApplicationDbContext
     DbSet<LegalPerson> LegalPeople { get; }
     DbSet<LegalPersonFile> LegalPersonFiles { get; }
     DbSet<EmployeePermission> EmployeePermissions { get; }
+    DbSet<PreverifiedSocialCard> PreverifiedSocialCards { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();

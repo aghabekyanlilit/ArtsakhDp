@@ -54,6 +54,14 @@ public class PersonService(
             ? request.SocialCard
             : await GenerateUniqueSocialCardAsync(cancellationToken);
 
+        bool isPreverified = false;
+        if (request.IsLocalCitizen)
+        {
+            isPreverified = await context.PreverifiedSocialCards
+                .AsNoTracking()
+                .AnyAsync(p => p.SocialCard == socialCard, cancellationToken);
+        }
+
         var person = new Person
         {
             Id = Guid.NewGuid(),
@@ -61,7 +69,8 @@ public class PersonService(
             Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
             Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
             SocialCard = socialCard,
-            Birthdate = Convert.ToDateTime(request.Birthdate)
+            Birthdate = Convert.ToDateTime(request.Birthdate),
+            IsPreverified = isPreverified,
         };
 
         await context.People.AddAsync(person, cancellationToken);
@@ -166,12 +175,21 @@ public class PersonService(
                 ? request.SocialCard
                 : await GenerateUniqueSocialCardAsync(cancellationToken);
 
+            bool isPreverified = false;
+            if (request.IsLocalCitizen)
+            {
+                isPreverified = await context.PreverifiedSocialCards
+                    .AsNoTracking()
+                    .AnyAsync(p => p.SocialCard == socialCard, cancellationToken);
+            }
+
             var person = new Person
             {
                 Firstname = new Dictionary<string, string> { [lang] = request.Firstname },
                 Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
                 Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
                 SocialCard = socialCard,
+                IsPreverified = isPreverified,
                 Birthdate = Convert.ToDateTime(request.Birthdate),
                 IdentityDocumentType = request.IdentityDocumentType,
                 IdentityDocumentNumber = request.IdentityDocumentNumber,

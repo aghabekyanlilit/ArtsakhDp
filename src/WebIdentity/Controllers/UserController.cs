@@ -98,4 +98,18 @@ public class UserController(UserManager<User> userManager,
         await userService.ResetPasswordAsync(request, cancellationToken);
         return NoContent();
     }
+
+    [HttpPut("{userId}/approve")]
+    public async Task<IActionResult> ApproveUser(string userId, CancellationToken cancellationToken)
+    {
+        await userService.ApproveUserAsync(userId, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("{userId}/reject")]
+    public async Task<IActionResult> RejectUser(string userId, CancellationToken cancellationToken)
+    {
+        await userService.RejectUserAsync(userId, cancellationToken);
+        return NoContent();
+    }
 }

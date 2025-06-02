@@ -41,6 +41,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<LegalPerson> LegalPeople => Set<LegalPerson>();
     public DbSet<LegalPersonFile> LegalPersonFiles => Set<LegalPersonFile>();
     public DbSet<EmployeePermission> EmployeePermissions => Set<EmployeePermission>();
+    public DbSet<PreverifiedSocialCard> PreverifiedSocialCards => Set<PreverifiedSocialCard>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
