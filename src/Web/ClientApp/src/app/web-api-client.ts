@@ -15,6 +15,136 @@ import { HttpClient, HttpHeaders, HttpResponse, HttpResponseBase } from '@angula
 
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
 
+export interface IAssetCoOwnershipsClient {
+    assetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages(request: UpsertAssetCoOwnershipWithPercentageRequest): Observable<FileResponse>;
+    assetCoOwnerships_DeleteAssetCoOwnership(id: string): Observable<FileResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AssetCoOwnershipsClient implements IAssetCoOwnershipsClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    assetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages(request: UpsertAssetCoOwnershipWithPercentageRequest): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/AssetCoOwnerships/update-co-ownerships";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAssetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAssetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processAssetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    assetCoOwnerships_DeleteAssetCoOwnership(id: string): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/AssetCoOwnerships/delete-co-ownership/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAssetCoOwnerships_DeleteAssetCoOwnership(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAssetCoOwnerships_DeleteAssetCoOwnership(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processAssetCoOwnerships_DeleteAssetCoOwnership(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
 export interface IBuildingsClient {
     buildings_Create(coOwnerIds: string | null | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, files: FileParameter[] | null | undefined): Observable<string>;
     buildings_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
@@ -3567,6 +3697,105 @@ export class RepublicsClient implements IRepublicsClient {
     }
 }
 
+export class UpsertAssetCoOwnershipWithPercentageRequest implements IUpsertAssetCoOwnershipWithPercentageRequest {
+    assetId?: string;
+    assetType?: AssetType;
+    coOwners?: CoOwnerWithPercentage[];
+
+    constructor(data?: IUpsertAssetCoOwnershipWithPercentageRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.assetId = _data["assetId"];
+            this.assetType = _data["assetType"];
+            if (Array.isArray(_data["coOwners"])) {
+                this.coOwners = [] as any;
+                for (let item of _data["coOwners"])
+                    this.coOwners!.push(CoOwnerWithPercentage.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): UpsertAssetCoOwnershipWithPercentageRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpsertAssetCoOwnershipWithPercentageRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["assetId"] = this.assetId;
+        data["assetType"] = this.assetType;
+        if (Array.isArray(this.coOwners)) {
+            data["coOwners"] = [];
+            for (let item of this.coOwners)
+                data["coOwners"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IUpsertAssetCoOwnershipWithPercentageRequest {
+    assetId?: string;
+    assetType?: AssetType;
+    coOwners?: CoOwnerWithPercentage[];
+}
+
+export enum AssetType {
+    Building = 1,
+    Land = 2,
+    MovableProperty = 3,
+    LegalPerson = 4,
+}
+
+export class CoOwnerWithPercentage implements ICoOwnerWithPercentage {
+    coOwnerId?: string;
+    ownershipPercentage?: number;
+
+    constructor(data?: ICoOwnerWithPercentage) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.coOwnerId = _data["coOwnerId"];
+            this.ownershipPercentage = _data["ownershipPercentage"];
+        }
+    }
+
+    static fromJS(data: any): CoOwnerWithPercentage {
+        data = typeof data === 'object' ? data : {};
+        let result = new CoOwnerWithPercentage();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["coOwnerId"] = this.coOwnerId;
+        data["ownershipPercentage"] = this.ownershipPercentage;
+        return data;
+    }
+}
+
+export interface ICoOwnerWithPercentage {
+    coOwnerId?: string;
+    ownershipPercentage?: number;
+}
+
 export class BuildingResponse implements IBuildingResponse {
     id?: string;
     buildingType?: BuildingType;
@@ -3774,6 +4003,7 @@ export interface IFileMetadataResponse {
 }
 
 export class CoOwnerResponse implements ICoOwnerResponse {
+    assetCoOwnershipId?: string;
     personId?: string;
     fullName?: string;
     socialCard?: string;
@@ -3790,6 +4020,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
 
     init(_data?: any) {
         if (_data) {
+            this.assetCoOwnershipId = _data["assetCoOwnershipId"];
             this.personId = _data["personId"];
             this.fullName = _data["fullName"];
             this.socialCard = _data["socialCard"];
@@ -3806,6 +4037,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["assetCoOwnershipId"] = this.assetCoOwnershipId;
         data["personId"] = this.personId;
         data["fullName"] = this.fullName;
         data["socialCard"] = this.socialCard;
@@ -3815,6 +4047,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
 }
 
 export interface ICoOwnerResponse {
+    assetCoOwnershipId?: string;
     personId?: string;
     fullName?: string;
     socialCard?: string;

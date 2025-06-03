@@ -20,7 +20,7 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task CreateAssetCoOwnershipsWithPercentagesAsync(CreateAssetCoOwnershipWithPercentageRequest request, CancellationToken cancellationToken)
+    public async Task CreateAssetCoOwnershipsWithPercentagesAsync(UpsertAssetCoOwnershipWithPercentageRequest request, CancellationToken cancellationToken)
     {
         if (request.CoOwners == null || request.CoOwners.Count == 0)
             return;
@@ -49,6 +49,48 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task UpdateAssetCoOwnershipsWithPercentagesAsync(UpsertAssetCoOwnershipWithPercentageRequest request, CancellationToken cancellationToken)
+    {
+        var existingOwnerships = await context.AssetCoOwnerships
+            .Where(x => x.AssetId == request.AssetId && x.AssetType == request.AssetType)
+            .ToListAsync(cancellationToken);
+
+        var coOwnerIds = request.CoOwners
+            .Select(x => x.CoOwnerId)
+            .Distinct()
+            .ToList();
+
+        var updatedPersonIds = coOwnerIds.ToHashSet();
+
+        var toRemove = existingOwnerships
+            .Where(x => !updatedPersonIds.Contains(x.PersonId))
+            .ToList();
+
+        if (toRemove.Count != 0)
+            context.AssetCoOwnerships.RemoveRange(toRemove);
+
+        foreach (var coOwner in request.CoOwners)
+        {
+            var existing = existingOwnerships.FirstOrDefault(x => x.PersonId == coOwner.CoOwnerId);
+            if (existing != null)
+            {
+                existing.OwnershipPercentage = coOwner.OwnershipPercentage;
+            }
+            else
+            {
+                context.AssetCoOwnerships.Add(new AssetCoOwnership
+                {
+                    AssetId = request.AssetId,
+                    AssetType = request.AssetType,
+                    PersonId = coOwner.CoOwnerId,
+                    OwnershipPercentage = coOwner.OwnershipPercentage
+                });
+            }
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task DeleteAssetCoOwnershipsAsync(DeleteAssetCoOwnershipRequest request, CancellationToken cancellationToken)
     {
         var coOwnersToRemove = await context.AssetCoOwnerships
@@ -60,6 +102,18 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
         if (coOwnersToRemove.Count != 0)
         {
             context.AssetCoOwnerships.RemoveRange(coOwnersToRemove);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    public async Task DeleteAssetCoOwnershipAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var ownership = await context.AssetCoOwnerships
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (ownership != null)
+        {
+            context.AssetCoOwnerships.Remove(ownership);
             await context.SaveChangesAsync(cancellationToken);
         }
     }

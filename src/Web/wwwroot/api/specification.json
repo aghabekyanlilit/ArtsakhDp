@@ -6,6 +6,72 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/AssetCoOwnerships/update-co-ownerships": {
+      "post": {
+        "tags": [
+          "AssetCoOwnerships"
+        ],
+        "operationId": "AssetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertAssetCoOwnershipWithPercentageRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/AssetCoOwnerships/delete-co-ownership/{id}": {
+      "delete": {
+        "tags": [
+          "AssetCoOwnerships"
+        ],
+        "operationId": "AssetCoOwnerships_DeleteAssetCoOwnership",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Buildings": {
       "post": {
         "tags": [
@@ -2751,6 +2817,55 @@
   },
   "components": {
     "schemas": {
+      "UpsertAssetCoOwnershipWithPercentageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "assetType": {
+            "$ref": "#/components/schemas/AssetType"
+          },
+          "coOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoOwnerWithPercentage"
+            }
+          }
+        }
+      },
+      "AssetType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Building",
+          "Land",
+          "MovableProperty",
+          "LegalPerson"
+        ],
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "CoOwnerWithPercentage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "coOwnerId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "ownershipPercentage": {
+            "type": "number",
+            "format": "decimal"
+          }
+        }
+      },
       "BuildingResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -2878,6 +2993,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "assetCoOwnershipId": {
+            "type": "string",
+            "format": "guid"
+          },
           "personId": {
             "type": "string",
             "format": "guid"

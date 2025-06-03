@@ -364,6 +364,7 @@ public class MovablePropertyService(
                     .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.Building)
                     .Select(a => new CoOwnerResponse
                     {
+                        AssetCoOwnershipId = a.Id,
                         PersonId = a.PersonId,
                         FullName = TranslationHelper.GetLocalizedValue(a.Person.Firstname, langCode) + " " +
                             NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.Lastname, langCode)),

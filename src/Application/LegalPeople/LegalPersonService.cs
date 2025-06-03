@@ -163,7 +163,7 @@ public class LegalPersonService(
 
     private async Task HandleCoOwnershipsAsync(LegalPerson legalPerson, List<CoOwnerWithPercentage> coOwners, CancellationToken cancellationToken)
     {
-        var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipWithPercentageRequest
+        var createAssetCoOwnershipRequest = new UpsertAssetCoOwnershipWithPercentageRequest
         {
             AssetId = legalPerson.Id,
             AssetType = AssetType.LegalPerson,
@@ -228,7 +228,7 @@ public class LegalPersonService(
         {
             var coOwnersToAdd = coOwners.Where(co => toAdd.Contains(co.CoOwnerId)).ToList();
 
-            var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipWithPercentageRequest
+            var createAssetCoOwnershipRequest = new UpsertAssetCoOwnershipWithPercentageRequest
             {
                 AssetId = legalPersonId,
                 AssetType = AssetType.LegalPerson,
@@ -436,6 +436,7 @@ public class LegalPersonService(
                   .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.Building)
                   .Select(a => new CoOwnerResponse
                   {
+                      AssetCoOwnershipId = a.Id,
                       PersonId = a.PersonId,
                       FullName = TranslationHelper.GetLocalizedValue(a.Person.Firstname, langCode) + " " +
                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.Lastname, langCode)),
