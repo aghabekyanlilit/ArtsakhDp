@@ -1,4 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application.Buildings.Models;
+using ArtsakhApp.Application.Buildings.Responses;
+using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.MovableProperties;
@@ -85,6 +88,16 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
         CancellationToken cancellationToken)
     {
         var result = await movablePropertyService.GetAllPaginatedAsync(query, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("user-movable-properties")]
+    public async Task<ActionResult<List<MovablePropertyResponse>>> GetUserMovableProperties(
+    [FromQuery] GetUserMovablePropertiesQuery query,
+    CancellationToken cancellationToken)
+    {
+        var result = await movablePropertyService.GetUserMovablePropertiesAsync(query, cancellationToken);
 
         return Ok(result);
     }

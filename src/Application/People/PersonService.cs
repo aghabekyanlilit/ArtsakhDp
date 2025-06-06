@@ -54,6 +54,14 @@ public class PersonService(
             ? request.SocialCard
             : await GenerateUniqueSocialCardAsync(cancellationToken);
 
+        bool isPreverified = false;
+        if (request.IsLocalCitizen)
+        {
+            isPreverified = await context.PreverifiedSocialCards
+                .AsNoTracking()
+                .AnyAsync(p => p.SocialCard == socialCard, cancellationToken);
+        }
+
         var person = new Person
         {
             Id = Guid.NewGuid(),
@@ -61,7 +69,8 @@ public class PersonService(
             Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
             Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
             SocialCard = socialCard,
-            Birthdate = Convert.ToDateTime(request.Birthdate)
+            Birthdate = Convert.ToDateTime(request.Birthdate),
+            IsPreverified = isPreverified,
         };
 
         await context.People.AddAsync(person, cancellationToken);
@@ -166,12 +175,21 @@ public class PersonService(
                 ? request.SocialCard
                 : await GenerateUniqueSocialCardAsync(cancellationToken);
 
+            bool isPreverified = false;
+            if (request.IsLocalCitizen)
+            {
+                isPreverified = await context.PreverifiedSocialCards
+                    .AsNoTracking()
+                    .AnyAsync(p => p.SocialCard == socialCard, cancellationToken);
+            }
+
             var person = new Person
             {
                 Firstname = new Dictionary<string, string> { [lang] = request.Firstname },
                 Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
                 Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
                 SocialCard = socialCard,
+                IsPreverified = isPreverified,
                 Birthdate = Convert.ToDateTime(request.Birthdate),
                 IdentityDocumentType = request.IdentityDocumentType,
                 IdentityDocumentNumber = request.IdentityDocumentNumber,
@@ -241,6 +259,26 @@ public class PersonService(
 
             throw new RestApiResponseException($"Error while creating person: {ex.Message}");
         }
+    }
+
+    public async Task UpdateBasicInfoAsync(Guid personId, PersonBasicRequest request, CancellationToken cancellationToken)
+    {
+        var person = await context.People
+            .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken);
+
+        if (person == null)
+        {
+            throw new RestApiResponseException("Person not found");
+        }
+
+        var lang = LanguageHelper.ToCode(request.Language);
+
+        person.Firstname[lang] = request.Firstname;
+        person.Lastname[lang] = request.Lastname;
+        person.Middlename[lang] = request.Middlename;
+        person.Birthdate = Convert.ToDateTime(request.Birthdate);
+
+        context.People.Update(person);
     }
 
     public async Task UpdatePersonAsync(UpdatePersonRequest request, CancellationToken cancellationToken)

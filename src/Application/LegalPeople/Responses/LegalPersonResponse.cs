@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Application.Addresses.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
@@ -19,4 +20,5 @@ public class LegalPersonResponse
     public decimal? BusinessEstimatedValue { get; set; }
     public List<FileMetadataResponse> RegistrationCertificatesFiles { get; set; }
     public List<FileMetadataResponse> RegistryExtractsFiles { get; set; }
+    public List<CoOwnerResponse> CoOwners { get; set; }
 }

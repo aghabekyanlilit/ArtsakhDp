@@ -77,4 +77,39 @@ public class UserController(UserManager<User> userManager,
         await userService.DisableUserAsync(request.UserId, cancellationToken);
         return NoContent();
     }
+
+    [HttpPut]
+    public async Task<IActionResult> UpdateEmployeeAsync([FromBody] UpdateEmployeeRequest updateRequest, CancellationToken cancellationToken)
+    {
+        await userService.UpdateEmployeeAsync(updateRequest, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpGet("{userId}")]
+    public async Task<IActionResult> GetEmployeeById(string userId, CancellationToken cancellationToken)
+    {
+        var employee = await userService.GetEmployeeByIdAsync(userId, cancellationToken);
+        return employee is not null ? Ok(employee) : NotFound();
+    }
+
+    [HttpPut("reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request, CancellationToken cancellationToken)
+    {
+        await userService.ResetPasswordAsync(request, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("{userId}/approve")]
+    public async Task<IActionResult> ApproveUser(string userId, CancellationToken cancellationToken)
+    {
+        await userService.ApproveUserAsync(userId, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("{userId}/reject")]
+    public async Task<IActionResult> RejectUser(string userId, CancellationToken cancellationToken)
+    {
+        await userService.RejectUserAsync(userId, cancellationToken);
+        return NoContent();
+    }
 }

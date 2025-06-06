@@ -8,6 +8,10 @@ using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Application.FileMetadataEntries;
 using System.Text.Json;
 using ArtsakhApp.Application.AssetCoOwnerships.Models;
+using ArtsakhApp.Application.Lands.Models;
+using ArtsakhApp.Application.Lands.Responses;
+using ArtsakhApp.Application.Lands;
+using ArtsakhApp.Application.LegalPeople.Responses;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -107,6 +111,16 @@ public class LegalPeopleController(ILegalPersonService legalPersonService, IFile
         CancellationToken cancellationToken)
     {
         var result = await legalPersonService.GetAllPaginatedAsync(query, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("user-legal-people")]
+    public async Task<ActionResult<List<LegalPersonResponse>>> GetUserLegalPeople(
+        [FromQuery] GetUserLegalPeopleQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await legalPersonService.GetUserLegalPeopleAsync(query, cancellationToken);
 
         return Ok(result);
     }

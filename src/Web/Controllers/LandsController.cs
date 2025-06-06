@@ -7,6 +7,8 @@ using ArtsakhApp.Application.Lands.Models;
 using ArtsakhApp.Application.Lands.Responses;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.Buildings.Models;
+using ArtsakhApp.Application.Buildings;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -74,6 +76,16 @@ public class LandsController(ILandService landService, IFileMetadataService file
         CancellationToken cancellationToken)
     {
         var result = await landService.GetAllPaginatedAsync(query, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("user-lands")]
+    public async Task<ActionResult<List<LandResponse>>> GetUserLands(
+    [FromQuery] GetUserLandsQuery query,
+    CancellationToken cancellationToken)
+    {
+        var result = await landService.GetUserLandsAsync(query, cancellationToken);
 
         return Ok(result);
     }

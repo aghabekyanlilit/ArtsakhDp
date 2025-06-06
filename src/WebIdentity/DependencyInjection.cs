@@ -6,6 +6,7 @@ using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.WebIdentity._Common.Workers;
+using ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Identity.Registration;
 using ArtsakhApp.WebIdentity.Identity.Users;
 using FluentValidation;
@@ -62,6 +63,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<ApplicationDbContextInitialiser>();
         builder.Services.AddScoped<IRegistrationService, RegistrationService>();
         builder.Services.AddScoped<IUserService, UserService>();
+        builder.Services.AddScoped<IEmployeePermissionService, EmployeePermissionService>();
 
         builder.Services.AddOpenIddict()
             .AddCore(options =>

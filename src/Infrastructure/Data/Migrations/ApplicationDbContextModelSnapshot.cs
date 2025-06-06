@@ -637,6 +637,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("IdentityDocumentType")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("IsPreverified")
+                        .HasColumnType("boolean");
+
                     b.Property<bool?>("IsWillingToProvideFinancialAssistance")
                         .HasColumnType("boolean");
 
@@ -775,6 +778,21 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("ToPersonId");
 
                     b.ToTable("PersonRelationships");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.PreverifiedSocialCard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SocialCard")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PreverifiedSocialCards");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Province", b =>
@@ -933,6 +951,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<int>("RegistrationStatus")
+                        .HasColumnType("integer");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");

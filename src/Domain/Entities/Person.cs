@@ -5,6 +5,7 @@ public class Person : BaseEntity
     public Dictionary<string, string> Lastname { get; set; }
     public Dictionary<string, string> Middlename { get; set; }
     public string SocialCard { get; set; }
+    public bool IsPreverified { get; set; }
     public DateTime Birthdate { get; set; }
     public IdentityDocumentType IdentityDocumentType { get; set; }
     public string? IdentityDocumentNumber { get; set; }

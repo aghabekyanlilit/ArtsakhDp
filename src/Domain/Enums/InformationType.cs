@@ -5,6 +5,6 @@ public enum InformationType
     FamilyMember,
     Building,
     Land,
-    MovablePropery,
+    MovableProperty,
     LegalPerson,
 }

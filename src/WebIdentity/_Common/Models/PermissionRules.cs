@@ -10,7 +10,7 @@ public static class PermissionRules
             { InformationType.FamilyMember, new HashSet<ActionType> { ActionType.Edit } },
             { InformationType.Building, new HashSet<ActionType> { ActionType.Edit, ActionType.Process, ActionType.Review, ActionType.Approve, ActionType.Reject } },
             { InformationType.Land, new HashSet<ActionType> { ActionType.Edit, ActionType.Process, ActionType.Review, ActionType.Approve, ActionType.Reject } },
-            { InformationType.MovablePropery, new HashSet<ActionType> { ActionType.Edit, ActionType.Process, ActionType.Review, ActionType.Approve, ActionType.Reject } },
+            { InformationType.MovableProperty, new HashSet<ActionType> { ActionType.Edit, ActionType.Process, ActionType.Review, ActionType.Approve, ActionType.Reject } },
             { InformationType.LegalPerson, new HashSet<ActionType> { ActionType.Edit, ActionType.Process, ActionType.Review, ActionType.Approve, ActionType.Reject } },
         };
 }
