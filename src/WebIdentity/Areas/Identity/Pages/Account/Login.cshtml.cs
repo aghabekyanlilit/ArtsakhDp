@@ -1,10 +1,14 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application.EmailSender;
+using ArtsakhApp.Application.SmsSender;
+using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Domain.Entities;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using ArtsakhAppErrorMessage = ArtsakhApp.Application._Common.Constants.ErrorMessage;
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 {
@@ -14,16 +18,21 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
         private readonly UserManager<User> _userManager;
         private readonly IConfiguration _configuration;
         private readonly ILogger<LoginModel> _logger;
+        private readonly IDateTime _dateTime;
+        private readonly IEmailSenderService _emailSenderService;
 
         public const int TwoFactorCodeSendLimitMinutes = 2;
 
         public LoginModel(SignInManager<User> signInManager,
-            ILogger<LoginModel> logger, UserManager<User> userManager, IConfiguration configuration)
+            ILogger<LoginModel> logger, UserManager<User> userManager, IConfiguration configuration,
+            IDateTime dateTime, IEmailSenderService emailSenderService)
         {
             _signInManager = signInManager;
             _logger = logger;
             _userManager = userManager;
             _configuration = configuration;
+            _dateTime = dateTime;
+            _emailSenderService = emailSenderService;
         }
 
         /// <summary>
@@ -105,6 +114,18 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
                 return Page();
             }
 
+            if (_userManager.SupportsUserPhoneNumber && !await _userManager.IsPhoneNumberConfirmedAsync(user))
+            {
+                TempData["TempUserId"] = user.Id;
+                return RedirectToPage($"./PhoneVerification");
+            }
+
+            if (_userManager.SupportsUserEmail && !await _userManager.IsEmailConfirmedAsync(user))
+            {
+                TempData["TempUserId"] = user.Id;
+                return RedirectToPage("./EmailVerification");
+            }
+
             var result = await _signInManager.PasswordSignInAsync(Input.Username, Input.Password, Input.RememberMe,
                 lockoutOnFailure: true);
 
@@ -118,6 +139,26 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 
             if (result.RequiresTwoFactor)
             {
+                if (user.CodeLockoutEndTime > _dateTime.Now)
+                {
+                    ModelState.AddModelError("Default", string.Format(ArtsakhAppErrorMessage.SmsLockoutMessage, TwoFactorCodeSendLimitMinutes));
+                    return Page();
+                }
+
+                //await _signInManager.SignInAsync(user, isPersistent: false, authenticationMethod: "TwoFactorUserId");
+                var smsCode = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
+
+                var smsMessage = $"DONT SHARE WITH ANYONE: Your 2FA code is: {smsCode}";
+
+                await _emailSenderService.SendEmailAsync(
+                    user.Email!,
+                    "Код двухфакторной аутентификации",
+                    $"Ваш код для входа: {smsCode}",
+                    $"<p>Ваш код для входа: <strong>{smsCode}</strong></p>"
+                );
+                user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(TwoFactorCodeSendLimitMinutes);
+                await _userManager.UpdateAsync(user);
+
                 return RedirectToPage($"./LoginWith2fa", new { ReturnUrl = returnUrl });
             }
 

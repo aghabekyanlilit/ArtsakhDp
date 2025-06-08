@@ -1,11 +1,10 @@
 ﻿using System.Reflection;
-using ArtsakhApp.Application;
 using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application.Identity.Registration;
+using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.WebIdentity._Common.Workers;
+using ArtsakhApp.WebIdentity.Identity.AccountVerification;
 using ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Identity.Registration;
 using ArtsakhApp.WebIdentity.Identity.Users;
@@ -64,6 +63,8 @@ public static class DependencyInjection
         builder.Services.AddScoped<IRegistrationService, RegistrationService>();
         builder.Services.AddScoped<IUserService, UserService>();
         builder.Services.AddScoped<IEmployeePermissionService, EmployeePermissionService>();
+        builder.Services.AddScoped<ITempUserService, TempUserService>();
+        builder.Services.AddScoped<IAccountVerificationService, AccountVerificationService>();
 
         builder.Services.AddOpenIddict()
             .AddCore(options =>

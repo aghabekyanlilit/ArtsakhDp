@@ -1,10 +1,18 @@
 using ArtsakhApp.Application;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Infrastructure;
-using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Web;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Debug()
+    .WriteTo.File("Logs/log.txt", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
+
+builder.Services.AddLogging(loggingBuilder =>
+    loggingBuilder.AddSerilog(dispose: true));
 
 
 var configuration = builder.BuildConfiguration();

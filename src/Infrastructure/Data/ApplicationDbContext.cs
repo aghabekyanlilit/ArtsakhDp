@@ -42,6 +42,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<LegalPersonFile> LegalPersonFiles => Set<LegalPersonFile>();
     public DbSet<EmployeePermission> EmployeePermissions => Set<EmployeePermission>();
     public DbSet<PreverifiedSocialCard> PreverifiedSocialCards => Set<PreverifiedSocialCard>();
+    public DbSet<VerificationCode> VerificationCodes => Set<VerificationCode>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -65,11 +66,11 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
         {
             await SaveChangesAsync().ConfigureAwait(false);
 
-            _currentTransaction?.CommitAsync();
+            _currentTransaction?.Commit();
         }
         catch
         {
-            await RollbackTransactionAsync().ConfigureAwait(false);
+            RollbackTransaction();
             throw;
         }
         finally
@@ -82,17 +83,17 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
         }
     }
 
-    public async Task RollbackTransactionAsync()
+    private void RollbackTransaction()
     {
         try
         {
-            _currentTransaction?.RollbackAsync();
+            _currentTransaction?.Rollback();
         }
         finally
         {
             if (_currentTransaction != null)
             {
-                await _currentTransaction.DisposeAsync();
+                _currentTransaction.Dispose();
                 _currentTransaction = null;
             }
         }

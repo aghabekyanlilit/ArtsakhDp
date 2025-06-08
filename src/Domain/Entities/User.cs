@@ -8,6 +8,15 @@ public class User : IdentityUser
     public Person Person { get; set; }
     public RegistrationStatus RegistrationStatus { get; set; }
     public DateTime CreatedAt { set; get; } = DateTime.UtcNow;
+    public int EmailVerificationAttempts { set; get; }
+    public int SmsVerificationAttempts { set; get; }
+    public int FailedCodeAttemptsLockCount { get; set; }
+    public DateTime? CodeLockoutEndTime { get; set; }
     public DateTime? DisableDate { get; set; }
     public ICollection<EmployeePermission> Permissions { get; set; }
+    public bool IsFullyVerified =>
+       PhoneNumberConfirmed &&
+       EmailConfirmed &&
+       RegistrationStatus != RegistrationStatus.InitialProfileCompleted;
+    public bool IsTempUser => !IsFullyVerified;
 }

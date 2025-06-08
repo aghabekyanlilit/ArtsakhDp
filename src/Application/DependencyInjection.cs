@@ -9,6 +9,7 @@ using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Communities;
 using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.LandFiles;
 using ArtsakhApp.Application.Lands;
@@ -21,6 +22,9 @@ using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.Provinces;
 using ArtsakhApp.Application.Republics;
+using ArtsakhApp.Application.SmsSender;
+using ArtsakhApp.Application.TimeProvider;
+using ArtsakhApp.Application.VerificationCodes;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -54,5 +58,12 @@ public static class DependencyInjection
         builder.Services.AddScoped<IMovablePropertyFileService, MovablePropertyFileService>();
         builder.Services.AddScoped<ILegalPersonService, LegalPersonService>();
         builder.Services.AddScoped<ILegalPersonFileService, LegalPersonFileService>();
+
+        builder.Services.AddSingleton<ISmsSenderService, SmsSenderService>();
+        builder.Services.AddSingleton<IDateTime, CurrentDateTime>();
+
+        builder.Services.AddTransient<IEmailSenderService, EmailSenderService>();
+
+        builder.Services.AddScoped<IVerificationCodeService, VerificationCodeService>();
     }
 }
