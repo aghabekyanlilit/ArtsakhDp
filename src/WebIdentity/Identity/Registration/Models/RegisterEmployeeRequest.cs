@@ -12,5 +12,5 @@ public class RegisterEmployeeRequest : RegistrationRequest
 public class InformationActionPermissionDto
 {
     public InformationType InformationType { get; set; }
-    public ActionType ActionType { get; set; }
+    public List<ActionType> ActionTypes { get; set; }
 }

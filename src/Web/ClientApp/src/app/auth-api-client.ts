@@ -26,6 +26,8 @@ export interface IUserClient {
     user_ResetPassword(request: ResetPasswordRequest): Observable<FileResponse>;
     user_ApproveUser(userId: string): Observable<FileResponse>;
     user_RejectUser(userId: string): Observable<FileResponse>;
+    user_GetUsersByRegistrationStatus(status: RegistrationStatus | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse>;
+    user_ChangeRegistrationStatus(request: ChangeRegistrationStatusRequest): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -613,6 +615,126 @@ export class UserClient implements IUserClient {
         }
         return _observableOf(null as any);
     }
+
+    user_GetUsersByRegistrationStatus(status: RegistrationStatus | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse> {
+        let url_ = this.baseUrl + "/api/User/by-registration-status?";
+        if (status === null)
+            throw new Error("The parameter 'status' cannot be null.");
+        else if (status !== undefined)
+            url_ += "Status=" + encodeURIComponent("" + status) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUser_GetUsersByRegistrationStatus(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUser_GetUsersByRegistrationStatus(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfCustomerResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfCustomerResponse>;
+        }));
+    }
+
+    protected processUser_GetUsersByRegistrationStatus(response: HttpResponseBase): Observable<PaginatedListOfCustomerResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfCustomerResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    user_ChangeRegistrationStatus(request: ChangeRegistrationStatusRequest): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/User/registration-status";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUser_ChangeRegistrationStatus(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUser_ChangeRegistrationStatus(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processUser_ChangeRegistrationStatus(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export class ErrorResponse implements IErrorResponse {
@@ -903,7 +1025,7 @@ export interface IRegisterEmployeeRequest extends IRegistrationRequest {
 
 export class InformationActionPermissionDto implements IInformationActionPermissionDto {
     informationType?: InformationType;
-    actionType?: ActionType;
+    actionTypes?: ActionType[];
 
     constructor(data?: IInformationActionPermissionDto) {
         if (data) {
@@ -917,7 +1039,11 @@ export class InformationActionPermissionDto implements IInformationActionPermiss
     init(_data?: any) {
         if (_data) {
             this.informationType = _data["informationType"];
-            this.actionType = _data["actionType"];
+            if (Array.isArray(_data["actionTypes"])) {
+                this.actionTypes = [] as any;
+                for (let item of _data["actionTypes"])
+                    this.actionTypes!.push(item);
+            }
         }
     }
 
@@ -931,23 +1057,28 @@ export class InformationActionPermissionDto implements IInformationActionPermiss
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["informationType"] = this.informationType;
-        data["actionType"] = this.actionType;
+        if (Array.isArray(this.actionTypes)) {
+            data["actionTypes"] = [];
+            for (let item of this.actionTypes)
+                data["actionTypes"].push(item);
+        }
         return data;
     }
 }
 
 export interface IInformationActionPermissionDto {
     informationType?: InformationType;
-    actionType?: ActionType;
+    actionTypes?: ActionType[];
 }
 
 export enum InformationType {
     None = 0,
-    FamilyMember = 1,
-    Building = 2,
-    Land = 3,
-    MovableProperty = 4,
-    LegalPerson = 5,
+    Person = 1,
+    FamilyMember = 2,
+    Building = 3,
+    Land = 4,
+    MovableProperty = 5,
+    LegalPerson = 6,
 }
 
 export enum ActionType {
@@ -1264,6 +1395,249 @@ export class ResetPasswordRequest implements IResetPasswordRequest {
 export interface IResetPasswordRequest {
     userId?: string;
     newPassword?: string;
+}
+
+export class PaginatedListOfCustomerResponse implements IPaginatedListOfCustomerResponse {
+    items?: CustomerResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfCustomerResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(CustomerResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfCustomerResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfCustomerResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfCustomerResponse {
+    items?: CustomerResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class CustomerResponse implements ICustomerResponse {
+    userId?: string;
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    identityDocumentType?: IdentityDocumentType | undefined;
+    identityDocumentNumber?: string | undefined;
+    birthdate?: Date | undefined;
+    registrationBrief?: AddressBrief | undefined;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    registrationStatus?: RegistrationStatus;
+
+    constructor(data?: ICustomerResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.userId = _data["userId"];
+            this.personId = _data["personId"];
+            this.fullName = _data["fullName"];
+            this.socialCard = _data["socialCard"];
+            this.identityDocumentType = _data["identityDocumentType"];
+            this.identityDocumentNumber = _data["identityDocumentNumber"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.registrationBrief = _data["registrationBrief"] ? AddressBrief.fromJS(_data["registrationBrief"]) : <any>undefined;
+            this.email = _data["email"];
+            this.phoneNumber = _data["phoneNumber"];
+            this.registrationStatus = _data["registrationStatus"];
+        }
+    }
+
+    static fromJS(data: any): CustomerResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CustomerResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["userId"] = this.userId;
+        data["personId"] = this.personId;
+        data["fullName"] = this.fullName;
+        data["socialCard"] = this.socialCard;
+        data["identityDocumentType"] = this.identityDocumentType;
+        data["identityDocumentNumber"] = this.identityDocumentNumber;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["registrationBrief"] = this.registrationBrief ? this.registrationBrief.toJSON() : <any>undefined;
+        data["email"] = this.email;
+        data["phoneNumber"] = this.phoneNumber;
+        data["registrationStatus"] = this.registrationStatus;
+        return data;
+    }
+}
+
+export interface ICustomerResponse {
+    userId?: string;
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    identityDocumentType?: IdentityDocumentType | undefined;
+    identityDocumentNumber?: string | undefined;
+    birthdate?: Date | undefined;
+    registrationBrief?: AddressBrief | undefined;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    registrationStatus?: RegistrationStatus;
+}
+
+export enum IdentityDocumentType {
+    Passport = 1,
+    BirthCertificate = 2,
+}
+
+export class AddressBrief implements IAddressBrief {
+    republic?: string;
+    province?: string | undefined;
+    community?: string | undefined;
+    streetAndNumber?: string | undefined;
+
+    constructor(data?: IAddressBrief) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.republic = _data["republic"];
+            this.province = _data["province"];
+            this.community = _data["community"];
+            this.streetAndNumber = _data["streetAndNumber"];
+        }
+    }
+
+    static fromJS(data: any): AddressBrief {
+        data = typeof data === 'object' ? data : {};
+        let result = new AddressBrief();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["republic"] = this.republic;
+        data["province"] = this.province;
+        data["community"] = this.community;
+        data["streetAndNumber"] = this.streetAndNumber;
+        return data;
+    }
+}
+
+export interface IAddressBrief {
+    republic?: string;
+    province?: string | undefined;
+    community?: string | undefined;
+    streetAndNumber?: string | undefined;
+}
+
+export enum RegistrationStatus {
+    None = 0,
+    InitialProfileCompleted = 1,
+    Completed = 2,
+    InProgress = 3,
+    UnderReview = 4,
+    Approved = 5,
+    Rejected = 6,
+}
+
+export class ChangeRegistrationStatusRequest implements IChangeRegistrationStatusRequest {
+    userId?: string;
+    registrationStatus?: RegistrationStatus;
+
+    constructor(data?: IChangeRegistrationStatusRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.userId = _data["userId"];
+            this.registrationStatus = _data["registrationStatus"];
+        }
+    }
+
+    static fromJS(data: any): ChangeRegistrationStatusRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new ChangeRegistrationStatusRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["userId"] = this.userId;
+        data["registrationStatus"] = this.registrationStatus;
+        return data;
+    }
+}
+
+export interface IChangeRegistrationStatusRequest {
+    userId?: string;
+    registrationStatus?: RegistrationStatus;
 }
 
 export interface FileResponse {
