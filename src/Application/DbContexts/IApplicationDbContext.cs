@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.Application.DbContexts;
 
@@ -24,7 +25,8 @@ public interface IApplicationDbContext
     DbSet<EmployeePermission> EmployeePermissions { get; }
     DbSet<PreverifiedSocialCard> PreverifiedSocialCards { get; }
     DbSet<VerificationCode> VerificationCodes { get; }
-
+    DbSet<IdentityUserRole<string>> AspNetUserRoles { get; }
+    DbSet<IdentityRole> AspNetRoles { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();

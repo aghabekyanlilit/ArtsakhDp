@@ -2,6 +2,7 @@
 using System.Reflection;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -43,7 +44,8 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<EmployeePermission> EmployeePermissions => Set<EmployeePermission>();
     public DbSet<PreverifiedSocialCard> PreverifiedSocialCards => Set<PreverifiedSocialCard>();
     public DbSet<VerificationCode> VerificationCodes => Set<VerificationCode>();
-
+    public DbSet<IdentityUserRole<string>> AspNetUserRoles => Set<IdentityUserRole<string>>();
+    public DbSet<IdentityRole> AspNetRoles => Set<IdentityRole>();
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return await base.SaveChangesAsync(cancellationToken);

@@ -17,17 +17,17 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
 
 export interface IUserClient {
     user_GetUserInfo(): Observable<UserInfoResponse>;
-    user_UpdateEmployee(updateRequest: UpdateEmployeeRequest): Observable<FileResponse>;
+    user_UpdateEmployee(updateRequest: UpdateEmployeeRequest): Observable<void>;
     user_RegisterEmployee(request: RegisterEmployeeRequest): Observable<string>;
-    user_GetUsers(isDisabled: boolean | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse>;
+    user_GetUsers(isDisabled: boolean | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse>;
     user_GetCurrentUserPermissions(): Observable<EmployeePermissionResponse[]>;
     user_DisableUser(request: DisableUserRequest): Observable<void>;
-    user_GetEmployeeById(userId: string): Observable<FileResponse>;
-    user_ResetPassword(request: ResetPasswordRequest): Observable<FileResponse>;
-    user_ApproveUser(userId: string): Observable<FileResponse>;
-    user_RejectUser(userId: string): Observable<FileResponse>;
+    user_GetEmployeeById(userId: string): Observable<EmployeeResponse>;
+    user_ResetPassword(request: ResetPasswordRequest): Observable<void>;
+    user_ApproveUser(userId: string): Observable<void>;
+    user_RejectUser(userId: string): Observable<void>;
     user_GetUsersByRegistrationStatus(status: RegistrationStatus | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse>;
-    user_ChangeRegistrationStatus(request: ChangeRegistrationStatusRequest): Observable<FileResponse>;
+    user_ChangeRegistrationStatus(request: ChangeRegistrationStatusRequest): Observable<void>;
 }
 
 @Injectable({
@@ -98,7 +98,7 @@ export class UserClient implements IUserClient {
         return _observableOf(null as any);
     }
 
-    user_UpdateEmployee(updateRequest: UpdateEmployeeRequest): Observable<FileResponse> {
+    user_UpdateEmployee(updateRequest: UpdateEmployeeRequest): Observable<void> {
         let url_ = this.baseUrl + "/api/User";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -110,7 +110,6 @@ export class UserClient implements IUserClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -121,31 +120,31 @@ export class UserClient implements IUserClient {
                 try {
                     return this.processUser_UpdateEmployee(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processUser_UpdateEmployee(response: HttpResponseBase): Observable<FileResponse> {
+    protected processUser_UpdateEmployee(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -214,12 +213,18 @@ export class UserClient implements IUserClient {
         return _observableOf(null as any);
     }
 
-    user_GetUsers(isDisabled: boolean | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse> {
+    user_GetUsers(isDisabled: boolean | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse> {
         let url_ = this.baseUrl + "/api/User/paginated-list?";
         if (isDisabled === null)
             throw new Error("The parameter 'isDisabled' cannot be null.");
         else if (isDisabled !== undefined)
             url_ += "IsDisabled=" + encodeURIComponent("" + isDisabled) + "&";
+        if (phoneNumber !== undefined && phoneNumber !== null)
+            url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
+        if (email !== undefined && email !== null)
+            url_ += "Email=" + encodeURIComponent("" + email) + "&";
+        if (roles !== undefined && roles !== null)
+            roles && roles.forEach(item => { url_ += "Roles=" + encodeURIComponent("" + item) + "&"; });
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
@@ -395,7 +400,7 @@ export class UserClient implements IUserClient {
         return _observableOf(null as any);
     }
 
-    user_GetEmployeeById(userId: string): Observable<FileResponse> {
+    user_GetEmployeeById(userId: string): Observable<EmployeeResponse> {
         let url_ = this.baseUrl + "/api/User/{userId}";
         if (userId === undefined || userId === null)
             throw new Error("The parameter 'userId' must be defined.");
@@ -406,7 +411,7 @@ export class UserClient implements IUserClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
+                "Accept": "application/json"
             })
         };
 
@@ -417,31 +422,34 @@ export class UserClient implements IUserClient {
                 try {
                     return this.processUser_GetEmployeeById(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<EmployeeResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<EmployeeResponse>;
         }));
     }
 
-    protected processUser_GetEmployeeById(response: HttpResponseBase): Observable<FileResponse> {
+    protected processUser_GetEmployeeById(response: HttpResponseBase): Observable<EmployeeResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = EmployeeResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result404);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -450,7 +458,7 @@ export class UserClient implements IUserClient {
         return _observableOf(null as any);
     }
 
-    user_ResetPassword(request: ResetPasswordRequest): Observable<FileResponse> {
+    user_ResetPassword(request: ResetPasswordRequest): Observable<void> {
         let url_ = this.baseUrl + "/api/User/reset-password";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -462,7 +470,6 @@ export class UserClient implements IUserClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -473,31 +480,31 @@ export class UserClient implements IUserClient {
                 try {
                     return this.processUser_ResetPassword(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processUser_ResetPassword(response: HttpResponseBase): Observable<FileResponse> {
+    protected processUser_ResetPassword(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -506,7 +513,7 @@ export class UserClient implements IUserClient {
         return _observableOf(null as any);
     }
 
-    user_ApproveUser(userId: string): Observable<FileResponse> {
+    user_ApproveUser(userId: string): Observable<void> {
         let url_ = this.baseUrl + "/api/User/{userId}/approve";
         if (userId === undefined || userId === null)
             throw new Error("The parameter 'userId' must be defined.");
@@ -517,7 +524,6 @@ export class UserClient implements IUserClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -528,31 +534,31 @@ export class UserClient implements IUserClient {
                 try {
                     return this.processUser_ApproveUser(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processUser_ApproveUser(response: HttpResponseBase): Observable<FileResponse> {
+    protected processUser_ApproveUser(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -561,7 +567,7 @@ export class UserClient implements IUserClient {
         return _observableOf(null as any);
     }
 
-    user_RejectUser(userId: string): Observable<FileResponse> {
+    user_RejectUser(userId: string): Observable<void> {
         let url_ = this.baseUrl + "/api/User/{userId}/reject";
         if (userId === undefined || userId === null)
             throw new Error("The parameter 'userId' must be defined.");
@@ -572,7 +578,6 @@ export class UserClient implements IUserClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -583,31 +588,31 @@ export class UserClient implements IUserClient {
                 try {
                     return this.processUser_RejectUser(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processUser_RejectUser(response: HttpResponseBase): Observable<FileResponse> {
+    protected processUser_RejectUser(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -672,6 +677,13 @@ export class UserClient implements IUserClient {
             result200 = PaginatedListOfCustomerResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -680,7 +692,7 @@ export class UserClient implements IUserClient {
         return _observableOf(null as any);
     }
 
-    user_ChangeRegistrationStatus(request: ChangeRegistrationStatusRequest): Observable<FileResponse> {
+    user_ChangeRegistrationStatus(request: ChangeRegistrationStatusRequest): Observable<void> {
         let url_ = this.baseUrl + "/api/User/registration-status";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -692,7 +704,6 @@ export class UserClient implements IUserClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -703,31 +714,31 @@ export class UserClient implements IUserClient {
                 try {
                     return this.processUser_ChangeRegistrationStatus(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processUser_ChangeRegistrationStatus(response: HttpResponseBase): Observable<FileResponse> {
+    protected processUser_ChangeRegistrationStatus(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1162,12 +1173,9 @@ export interface IPaginatedListOfUserResponse {
 
 export class UserResponse implements IUserResponse {
     id?: string;
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
+    fullName?: string;
     phoneNumber?: string | undefined;
     email?: string | undefined;
-    userName?: string | undefined;
     role?: string;
 
     constructor(data?: IUserResponse) {
@@ -1182,12 +1190,9 @@ export class UserResponse implements IUserResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
-            this.firstname = _data["firstname"];
-            this.lastname = _data["lastname"];
-            this.middlename = _data["middlename"];
+            this.fullName = _data["fullName"];
             this.phoneNumber = _data["phoneNumber"];
             this.email = _data["email"];
-            this.userName = _data["userName"];
             this.role = _data["role"];
         }
     }
@@ -1202,12 +1207,9 @@ export class UserResponse implements IUserResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["firstname"] = this.firstname;
-        data["lastname"] = this.lastname;
-        data["middlename"] = this.middlename;
+        data["fullName"] = this.fullName;
         data["phoneNumber"] = this.phoneNumber;
         data["email"] = this.email;
-        data["userName"] = this.userName;
         data["role"] = this.role;
         return data;
     }
@@ -1215,12 +1217,9 @@ export class UserResponse implements IUserResponse {
 
 export interface IUserResponse {
     id?: string;
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
+    fullName?: string;
     phoneNumber?: string | undefined;
     email?: string | undefined;
-    userName?: string | undefined;
     role?: string;
 }
 
@@ -1355,6 +1354,158 @@ export interface IUpdateEmployeeRequest extends IPersonBasicRequest {
     phoneNumber?: string;
     role?: string;
     permissions?: InformationActionPermissionDto[];
+}
+
+export class EmployeeResponse implements IEmployeeResponse {
+    id?: string;
+    language?: Language | undefined;
+    firstname?: string | undefined;
+    lastname?: string | undefined;
+    middlename?: string | undefined;
+    isLocalCitizen?: boolean;
+    socialCard?: string | undefined;
+    birthdate?: Date;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    role?: string | undefined;
+    permissions?: EmployeePermissionResponse[];
+
+    constructor(data?: IEmployeeResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.language = _data["language"];
+            this.firstname = _data["firstname"];
+            this.lastname = _data["lastname"];
+            this.middlename = _data["middlename"];
+            this.isLocalCitizen = _data["isLocalCitizen"];
+            this.socialCard = _data["socialCard"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.email = _data["email"];
+            this.phoneNumber = _data["phoneNumber"];
+            this.role = _data["role"];
+            if (Array.isArray(_data["permissions"])) {
+                this.permissions = [] as any;
+                for (let item of _data["permissions"])
+                    this.permissions!.push(EmployeePermissionResponse.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): EmployeeResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new EmployeeResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["language"] = this.language;
+        data["firstname"] = this.firstname;
+        data["lastname"] = this.lastname;
+        data["middlename"] = this.middlename;
+        data["isLocalCitizen"] = this.isLocalCitizen;
+        data["socialCard"] = this.socialCard;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["email"] = this.email;
+        data["phoneNumber"] = this.phoneNumber;
+        data["role"] = this.role;
+        if (Array.isArray(this.permissions)) {
+            data["permissions"] = [];
+            for (let item of this.permissions)
+                data["permissions"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IEmployeeResponse {
+    id?: string;
+    language?: Language | undefined;
+    firstname?: string | undefined;
+    lastname?: string | undefined;
+    middlename?: string | undefined;
+    isLocalCitizen?: boolean;
+    socialCard?: string | undefined;
+    birthdate?: Date;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    role?: string | undefined;
+    permissions?: EmployeePermissionResponse[];
+}
+
+export class ProblemDetails implements IProblemDetails {
+    type?: string | undefined;
+    title?: string | undefined;
+    status?: number | undefined;
+    detail?: string | undefined;
+    instance?: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IProblemDetails) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+        }
+    }
+
+    static fromJS(data: any): ProblemDetails {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProblemDetails();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        return data;
+    }
+}
+
+export interface IProblemDetails {
+    type?: string | undefined;
+    title?: string | undefined;
+    status?: number | undefined;
+    detail?: string | undefined;
+    instance?: string | undefined;
+
+    [key: string]: any;
 }
 
 export class ResetPasswordRequest implements IResetPasswordRequest {
@@ -1638,13 +1789,6 @@ export class ChangeRegistrationStatusRequest implements IChangeRegistrationStatu
 export interface IChangeRegistrationStatusRequest {
     userId?: string;
     registrationStatus?: RegistrationStatus;
-}
-
-export interface FileResponse {
-    data: Blob;
-    status: number;
-    fileName?: string;
-    headers?: { [name: string]: any };
 }
 
 export class SwaggerException extends Error {
