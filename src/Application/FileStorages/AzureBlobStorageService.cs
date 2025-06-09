@@ -12,10 +12,10 @@ public class AzureBlobStorageService : IFileStorageService
 
     public AzureBlobStorageService(IConfiguration configuration)
     {
-        _connectionString = configuration["Azure:BlobStorageConnectionString"]
+        _connectionString = configuration["FileServiceSettings:AzureBlobStorageConnectionString"]
             ?? throw new ArgumentNullException(nameof(configuration), "Azure Blob Storage connection string is not configured.");
 
-        _containerName = configuration["Azure:ContainerName"]
+        _containerName = configuration["FileServiceSettings:AzureContanierName"]
             ?? throw new ArgumentNullException(nameof(configuration), "Azure container name is not configured.");
     }
 

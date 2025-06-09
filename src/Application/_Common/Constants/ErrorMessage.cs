@@ -1,4 +1,4 @@
-namespace ArtsakhBankLoans.Application._Common.Constants;
+namespace ArtsakhApp.Application._Common.Constants;
 
 public class ErrorMessage
 {
@@ -39,4 +39,5 @@ public class ErrorMessage
     public const string CustomerNotFound = "Հաճախորդը չի գտնվել";
     public const string EmailResendRateLimit = "Նոր հաղորդագրություն կարող եք ստանալ քիչ հետո";
     public const string SmsLockoutMessage = "Դուք կարող եք կրկին փորձել {0} րոպեից։";
+    public const string PhoneNumberAlreadyConfirmed = "Հեռախոսահամարը արդեն հաստատված է";
 }

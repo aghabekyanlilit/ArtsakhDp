@@ -1,7 +1,9 @@
-﻿using ArtsakhApp.Application.DbContexts;
+﻿using ArtsakhApp.Application._Settings;
+using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Infrastructure.Data.Interceptors;
+using ArtsakhApp.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
@@ -27,6 +29,11 @@ public static class DependencyInjection
         
         builder.Services.AddScoped<IApplicationDbContext>(provider =>
             provider.GetRequiredService<ApplicationDbContext>());
+
+        builder.Services.AddSingleton<IApplicationSettings>(provider =>
+            new ApplicationSettings(
+                provider.GetRequiredService<IConfiguration>(),
+                provider.GetRequiredService<IHostEnvironment>()));
 
         builder.Services.AddSingleton(TimeProvider.System);
 

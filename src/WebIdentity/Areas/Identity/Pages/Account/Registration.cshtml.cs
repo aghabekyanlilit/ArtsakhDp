@@ -72,7 +72,6 @@ public class Registration : PageModel
 {
     private readonly IConfiguration _configuration;
     private readonly IRegistrationService _registrationService;
-
     public Registration(IConfiguration configuration, IRegistrationService registrationService)
     {
         _configuration = configuration;
@@ -121,7 +120,8 @@ public class Registration : PageModel
         try
         {
             var userId = await _registrationService.RegisterAsync(registrationRequest, cancellationToken);
-            //TODO ADD SMS SENDER
+            TempData["TempUserId"] = userId.ToString();
+
             return RedirectToPage($"./PhoneVerification");
         }
         catch (Exception ex)

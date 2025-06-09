@@ -32,6 +32,8 @@ public class RegistrationService(
             cancellationToken
         );
 
+        await userManager.SetTwoFactorEnabledAsync(user, true);
+
         await context.CommitTransactionAsync();
 
         return user.Id;

@@ -1,3 +1,4 @@
+﻿using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -10,21 +11,28 @@ public class LoginWith2fa : PageModel
     private readonly SignInManager<User> _signInManager;
     private readonly IConfiguration _configuration;
     private readonly ILogger<LoginWith2fa> _logger;
-    
-    public LoginWith2fa(SignInManager<User> signInManager, IConfiguration configuration, ILogger<LoginWith2fa> logger)
+    private readonly IDateTime _dateTime;
+
+    public LoginWith2fa(SignInManager<User> signInManager, IConfiguration configuration, ILogger<LoginWith2fa> logger,
+        IDateTime dateTime)
     {
         _signInManager = signInManager;
         _configuration = configuration;
         _logger = logger;
+        _dateTime = dateTime;
     }
 
-    [BindProperty]
-    public string TwoFactorCode { get; set; }
+    [BindProperty] public string TwoFactorCode { get; set; }
+
+    [BindProperty] public int LockSmsTillSeconds { get; set; }
     public string ReturnUrl { get; set; }
-    
-    public void OnGet()
+
+    public async Task OnGet()
     {
-        
+        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
+        var now = _dateTime.Now;
+        var lockSmsTill = user?.CodeLockoutEndTime ?? now.AddMinutes(LoginModel.TwoFactorCodeSendLimitMinutes);
+        LockSmsTillSeconds = (int)(lockSmsTill - now).TotalSeconds;
     }
 
     public async Task<IActionResult> OnPost()
@@ -32,12 +40,13 @@ public class LoginWith2fa : PageModel
         var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
         if (user == null)
         {
-            throw new InvalidOperationException("Unable to load two-factor authentication user.");
+            _logger.LogWarning("2FA user is null. Redirecting to login.");
+            return RedirectToPage("./Login");
         }
 
         // Sign in with the provided two-factor code.
-        var result = await _signInManager.TwoFactorSignInAsync("Phone", TwoFactorCode, isPersistent: false, rememberClient: false);
-    
+        var result = await _signInManager.TwoFactorSignInAsync("Email", TwoFactorCode, isPersistent: false, rememberClient: false);
+
         if (result.Succeeded)
         {
             _logger.LogInformation("User logged in.");
@@ -53,7 +62,7 @@ public class LoginWith2fa : PageModel
             return Page();
         }
 
-        ModelState.AddModelError("Default", "Invalid authentication code.");
+        ModelState.AddModelError("Default", "Անվավեր նույնականացման կոդ");
         return Page();
     }
 }

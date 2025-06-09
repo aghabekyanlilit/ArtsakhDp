@@ -23,9 +23,9 @@ public interface IApplicationDbContext
     DbSet<LegalPersonFile> LegalPersonFiles { get; }
     DbSet<EmployeePermission> EmployeePermissions { get; }
     DbSet<PreverifiedSocialCard> PreverifiedSocialCards { get; }
+    DbSet<VerificationCode> VerificationCodes { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();
-    Task RollbackTransactionAsync();
 }

@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Common.Exceptions;
@@ -6,10 +7,7 @@ using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Domain.Enums;
-using ArtsakhBankLoans.Application._Common.Constants;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.FileMetadataEntries;
 public class FileMetadataService(
