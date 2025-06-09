@@ -242,4 +242,83 @@ public class UserService(
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<PaginatedList<CustomerResponse>> GetUsersByRegistrationStatusAsync(
+        GetUsersByRegistrationStatusQuery query,
+        CancellationToken cancellationToken)
+    {
+        var langCode = LanguageHelper.ToCode(query.Language);
+
+        var usersQuery = await userManager.Users
+            .Where(u => u.RegistrationStatus == query.Status)
+            .Include(u => u.Person)
+            .OrderByDescending(u => u.CreatedAt)
+            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+
+        var customers = usersQuery.Items.Select(user =>
+        {
+            var firstName = TranslationHelper.GetLocalizedValue(user.Person?.Firstname, langCode);
+            var lastName = TranslationHelper.GetLocalizedValue(user.Person?.Lastname, langCode);
+            var middleName = TranslationHelper.GetLocalizedValue(user.Person?.Middlename, langCode);
+            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+
+            return new CustomerResponse
+            {
+                UserId = user.Id,
+                PersonId = user.PersonId ?? Guid.Empty,
+                FullName = fullName,
+                PhoneNumber = user.PhoneNumber,
+                Email = user.Email,
+                SocialCard = user.Person?.SocialCard,
+                IdentityDocumentType = user.Person?.IdentityDocumentType,
+                IdentityDocumentNumber = user.Person?.IdentityDocumentNumber,
+                Birthdate = user.Person?.Birthdate,
+                RegistrationBrief = user.Person?.RegistrationBrief,
+                RegistrationStatus = user.RegistrationStatus
+            };
+        }).ToList();
+
+        return new PaginatedList<CustomerResponse>(customers, usersQuery.TotalCount, query.PageNumber, query.PageSize);
+    }
+
+    public async Task ChangeRegistrationStatusAsync(ChangeRegistrationStatusRequest request, CancellationToken cancellationToken)
+    {
+        var currentUserId = currentUserService.Id;
+
+        if (string.IsNullOrEmpty(currentUserId))
+            throw new RestApiResponseException("Unauthorized access.");
+
+        var requiredActionType = request.RegistrationStatus switch
+        {
+            RegistrationStatus.InProgress => ActionType.Process,
+            RegistrationStatus.UnderReview => ActionType.Review,
+            RegistrationStatus.Approved => ActionType.Approve,
+            RegistrationStatus.Rejected => ActionType.Reject,
+            _ => ActionType.None
+        };
+
+        if (requiredActionType == ActionType.None)
+            throw new RestApiResponseException("Invalid status change target.");
+
+        var hasPermission = await context.EmployeePermissions.AnyAsync(p =>
+            p.UserId == currentUserId &&
+            p.InformationType == InformationType.Person &&
+            p.ActionType == requiredActionType, cancellationToken);
+
+        if (!hasPermission)
+            throw new RestApiResponseException($"Missing permission: {requiredActionType} on Person.");
+
+        var user = await userManager.Users
+            .FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken) 
+            ?? throw new NotFoundException(nameof(User), request.UserId);
+
+        if (user.RegistrationStatus == RegistrationStatus.None ||
+            user.RegistrationStatus == RegistrationStatus.InitialProfileCompleted)
+        {
+            throw new RestApiResponseException("Invalid source status.");
+        }
+
+        user.RegistrationStatus = request.RegistrationStatus;
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }

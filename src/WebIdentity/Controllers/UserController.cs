@@ -1,6 +1,7 @@
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Identity.Registration;
@@ -110,6 +111,24 @@ public class UserController(UserManager<User> userManager,
     public async Task<IActionResult> RejectUser(string userId, CancellationToken cancellationToken)
     {
         await userService.RejectUserAsync(userId, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpGet("by-registration-status")]
+    public async Task<ActionResult<PaginatedList<CustomerResponse>>> GetUsersByRegistrationStatus(
+    [FromQuery] GetUsersByRegistrationStatusQuery query,
+    CancellationToken cancellationToken)
+    {
+        var result = await userService.GetUsersByRegistrationStatusAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpPut("registration-status")]
+    public async Task<IActionResult> ChangeRegistrationStatus(
+        [FromBody] ChangeRegistrationStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        await userService.ChangeRegistrationStatusAsync(request, cancellationToken);
         return NoContent();
     }
 }

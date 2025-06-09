@@ -361,6 +361,95 @@
           }
         }
       }
+    },
+    "/api/User/by-registration-status": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_GetUsersByRegistrationStatus",
+        "parameters": [
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RegistrationStatus"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 3
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedListOfCustomerResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/User/registration-status": {
+      "put": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_ChangeRegistrationStatus",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRegistrationStatusRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -463,8 +552,11 @@
           "informationType": {
             "$ref": "#/components/schemas/InformationType"
           },
-          "actionType": {
-            "$ref": "#/components/schemas/ActionType"
+          "actionTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActionType"
+            }
           }
         }
       },
@@ -473,6 +565,7 @@
         "description": "",
         "x-enumNames": [
           "None",
+          "Person",
           "FamilyMember",
           "Building",
           "Land",
@@ -485,7 +578,8 @@
           2,
           3,
           4,
-          5
+          5,
+          6
         ]
       },
       "ActionType": {
@@ -695,6 +789,159 @@
           },
           "newPassword": {
             "type": "string"
+          }
+        }
+      },
+      "PaginatedListOfCustomerResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CustomerResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "personId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "socialCard": {
+            "type": "string",
+            "nullable": true
+          },
+          "identityDocumentType": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IdentityDocumentType"
+              }
+            ]
+          },
+          "identityDocumentNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthdate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "registrationBrief": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressBrief"
+              }
+            ]
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrationStatus": {
+            "$ref": "#/components/schemas/RegistrationStatus"
+          }
+        }
+      },
+      "IdentityDocumentType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Passport",
+          "BirthCertificate"
+        ],
+        "enum": [
+          1,
+          2
+        ]
+      },
+      "AddressBrief": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "republic": {
+            "type": "string"
+          },
+          "province": {
+            "type": "string",
+            "nullable": true
+          },
+          "community": {
+            "type": "string",
+            "nullable": true
+          },
+          "streetAndNumber": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RegistrationStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "InitialProfileCompleted",
+          "Completed",
+          "InProgress",
+          "UnderReview",
+          "Approved",
+          "Rejected"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "ChangeRegistrationStatusRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "registrationStatus": {
+            "$ref": "#/components/schemas/RegistrationStatus"
           }
         }
       }

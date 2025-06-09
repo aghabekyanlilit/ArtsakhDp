@@ -14,4 +14,6 @@ public interface IUserService
     Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken);
     Task ApproveUserAsync(string userId, CancellationToken cancellationToken);
     Task RejectUserAsync(string userId, CancellationToken cancellationToken);
+    Task<PaginatedList<CustomerResponse>> GetUsersByRegistrationStatusAsync(GetUsersByRegistrationStatusQuery query, CancellationToken cancellationToken);
+    Task ChangeRegistrationStatusAsync(ChangeRegistrationStatusRequest request, CancellationToken cancellationToken);
 }

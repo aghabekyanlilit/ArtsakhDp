@@ -78,7 +78,13 @@ public class ApplicationDbContextInitialiser
             await _roleManager.CreateAsync(administratorRole);
         }
 
-        var administrator = new User { UserName = "superadmin", Email = "superadmin@localhost" };
+        var administrator = new User 
+        { 
+            UserName = "superadmin",
+            Email = "superadmin@localhost", 
+            PhoneNumberConfirmed = true, 
+            EmailConfirmed = true 
+        };
 
         if (_userManager.Users.All(u => u.UserName != administrator.UserName))
         {

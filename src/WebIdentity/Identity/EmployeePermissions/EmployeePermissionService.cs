@@ -16,21 +16,25 @@ public class EmployeePermissionService : IEmployeePermissionService
                 throw new RestApiResponseException($"Invalid InformationType: {permission.InformationType}");
             }
 
-            if (!allowedActions.Contains(permission.ActionType))
+            foreach (var action in permission.ActionTypes)
             {
-                throw new RestApiResponseException(
-                    $"Action '{permission.ActionType}' is not allowed for '{permission.InformationType}'");
+                if (!allowedActions.Contains(action))
+                {
+                    throw new RestApiResponseException(
+                        $"Action '{action}' is not allowed for '{permission.InformationType}'");
+                }
             }
         }
     }
 
     public List<EmployeePermission> CreatePermissions(IEnumerable<InformationActionPermissionDto> permissionsDto, string userId)
     {
-        return permissionsDto.Select(p => new EmployeePermission
-        {
-            UserId = userId,
-            InformationType = p.InformationType,
-            ActionType = p.ActionType
-        }).ToList();
+        return [.. permissionsDto
+            .SelectMany(p => p.ActionTypes.Select(action => new EmployeePermission
+            {
+                UserId = userId,
+                InformationType = p.InformationType,
+                ActionType = action
+            }))];
     }
 }
