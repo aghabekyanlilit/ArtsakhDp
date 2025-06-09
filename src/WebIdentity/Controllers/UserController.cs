@@ -80,6 +80,8 @@ public class UserController(UserManager<User> userManager,
     }
 
     [HttpPut]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdateEmployeeAsync([FromBody] UpdateEmployeeRequest updateRequest, CancellationToken cancellationToken)
     {
         await userService.UpdateEmployeeAsync(updateRequest, cancellationToken);
@@ -87,6 +89,8 @@ public class UserController(UserManager<User> userManager,
     }
 
     [HttpGet("{userId}")]
+    [ProducesResponseType(typeof(EmployeeResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetEmployeeById(string userId, CancellationToken cancellationToken)
     {
         var employee = await userService.GetEmployeeByIdAsync(userId, cancellationToken);
@@ -94,6 +98,8 @@ public class UserController(UserManager<User> userManager,
     }
 
     [HttpPut("reset-password")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request, CancellationToken cancellationToken)
     {
         await userService.ResetPasswordAsync(request, cancellationToken);
@@ -101,6 +107,8 @@ public class UserController(UserManager<User> userManager,
     }
 
     [HttpPut("{userId}/approve")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ApproveUser(string userId, CancellationToken cancellationToken)
     {
         await userService.ApproveUserAsync(userId, cancellationToken);
@@ -108,6 +116,8 @@ public class UserController(UserManager<User> userManager,
     }
 
     [HttpPut("{userId}/reject")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> RejectUser(string userId, CancellationToken cancellationToken)
     {
         await userService.RejectUserAsync(userId, cancellationToken);
@@ -115,15 +125,19 @@ public class UserController(UserManager<User> userManager,
     }
 
     [HttpGet("by-registration-status")]
+    [ProducesResponseType(typeof(PaginatedList<CustomerResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PaginatedList<CustomerResponse>>> GetUsersByRegistrationStatus(
-    [FromQuery] GetUsersByRegistrationStatusQuery query,
-    CancellationToken cancellationToken)
+        [FromQuery] GetUsersByRegistrationStatusQuery query,
+        CancellationToken cancellationToken)
     {
         var result = await userService.GetUsersByRegistrationStatusAsync(query, cancellationToken);
         return Ok(result);
     }
 
     [HttpPut("registration-status")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ChangeRegistrationStatus(
         [FromBody] ChangeRegistrationStatusRequest request,
         CancellationToken cancellationToken)

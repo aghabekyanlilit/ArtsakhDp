@@ -16,6 +16,7 @@ using ArtsakhApp.Application.People;
 using ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Domain.Enums;
+using System.Linq;
 
 namespace ArtsakhApp.WebIdentity.Identity.Users;
 
@@ -86,10 +87,59 @@ public class UserService(
     {
         var langCode = LanguageHelper.ToCode(query.Language);
 
-        var usersQuery = userManager.Users
-            .Where(u => query.IsDisabled ? u.DisableDate != null : u.DisableDate == null)
-            .OrderByDescending(u => u.CreatedAt)
-            .Include(u => u.Person);
+        var usersQuery = from user in userManager.Users
+                         join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId into rolesGroup
+                         where (query.IsDisabled ? user.DisableDate != null : user.DisableDate == null)
+                         where rolesGroup.Count() > 1
+                         select user;
+
+        usersQuery = usersQuery.Include(u => u.Person);
+
+        //if (!string.IsNullOrWhiteSpace(query.Firstname))
+        //{
+        //    usersQuery = usersQuery.Where(u => u.Person != null &&
+        //        u.Person.Firstname != null &&
+        //        u.Person.Firstname.TryGetValue(langCode, out string? fname) &&
+        //        fname.Contains(query.Firstname));
+        //}
+
+        //if (!string.IsNullOrWhiteSpace(query.Lastname))
+        //{
+        //    usersQuery = usersQuery.Where(u => u.Person != null &&
+        //        u.Person.Lastname[langCode].Contains(query.Lastname));
+        //}
+
+        //if (!string.IsNullOrWhiteSpace(query.Middlename))
+        //{
+        //    usersQuery = usersQuery.Where(u => u.Person != null &&
+        //        u.Person.Middlename[langCode].Contains(query.Middlename));
+        //}
+
+        if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
+        {
+            usersQuery = usersQuery.Where(u => u.PhoneNumber!.Contains(query.PhoneNumber));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Email))
+        {
+            usersQuery = usersQuery.Where(u => u.Email!.Contains(query.Email));
+        }
+
+        if (query.Roles != null && query.Roles.Count > 0)
+        {
+            var roles = query.Roles.ToList();
+
+            usersQuery = usersQuery.Where(user => context.AspNetUserRoles
+                .Where(ur => ur.UserId == user.Id)
+                .Join(context.AspNetRoles,
+                      ur => ur.RoleId,
+                      r => r.Id,
+                      (ur, r) => r.Name)
+                .Any(roleName => roleName != null && roles.Contains(roleName))
+            );
+        }
+
+        usersQuery = usersQuery.OrderByDescending(u => u.CreatedAt);
 
         var pagedUsers = await usersQuery.PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
 
@@ -99,15 +149,18 @@ public class UserService(
         {
             var role = (await userManager.GetRolesAsync(user)).FirstOrDefault() ?? string.Empty;
 
+            var firstName = TranslationHelper.GetLocalizedValue(user.Person?.Firstname, langCode);
+            var middleName = TranslationHelper.GetLocalizedValue(user.Person?.Middlename, langCode);
+            var lastName = TranslationHelper.GetLocalizedValue(user.Person?.Lastname, langCode);
+
+            var fullName = string.Join(" ", new[] { firstName, middleName, lastName }.Where(s => !string.IsNullOrEmpty(s)));
+
             userResponses.Add(new UserResponse
             {
                 Id = user.Id,
-                Firstname = TranslationHelper.GetLocalizedValue(user.Person?.Firstname, langCode),
-                Lastname = TranslationHelper.GetLocalizedValue(user.Person?.Lastname, langCode),
-                Middlename = TranslationHelper.GetLocalizedValue(user.Person?.Middlename, langCode),
+                FullName = fullName,
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
-                UserName = user.UserName,
                 Role = role
             });
         }
