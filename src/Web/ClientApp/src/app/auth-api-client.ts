@@ -1376,9 +1376,9 @@ export class EmployeeResponse implements IEmployeeResponse {
     firstname?: string | undefined;
     lastname?: string | undefined;
     middlename?: string | undefined;
-    isLocalCitizen?: boolean;
+    isLocalCitizen?: boolean | undefined;
     socialCard?: string | undefined;
-    birthdate?: Date;
+    birthdate?: Date | undefined;
     email?: string | undefined;
     phoneNumber?: string | undefined;
     role?: string | undefined;
@@ -1449,9 +1449,9 @@ export interface IEmployeeResponse {
     firstname?: string | undefined;
     lastname?: string | undefined;
     middlename?: string | undefined;
-    isLocalCitizen?: boolean;
+    isLocalCitizen?: boolean | undefined;
     socialCard?: string | undefined;
-    birthdate?: Date;
+    birthdate?: Date | undefined;
     email?: string | undefined;
     phoneNumber?: string | undefined;
     role?: string | undefined;

@@ -630,6 +630,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("IdentityDocumentType")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("IsLocalCitizen")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsPreverified")
                         .HasColumnType("boolean");
 
