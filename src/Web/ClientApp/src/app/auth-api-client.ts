@@ -1225,7 +1225,7 @@ export interface IUserResponse {
 
 export class EmployeePermissionResponse implements IEmployeePermissionResponse {
     informationType?: InformationType;
-    actionType?: ActionType;
+    actionTypes?: ActionType[];
 
     constructor(data?: IEmployeePermissionResponse) {
         if (data) {
@@ -1239,7 +1239,11 @@ export class EmployeePermissionResponse implements IEmployeePermissionResponse {
     init(_data?: any) {
         if (_data) {
             this.informationType = _data["informationType"];
-            this.actionType = _data["actionType"];
+            if (Array.isArray(_data["actionTypes"])) {
+                this.actionTypes = [] as any;
+                for (let item of _data["actionTypes"])
+                    this.actionTypes!.push(item);
+            }
         }
     }
 
@@ -1253,14 +1257,18 @@ export class EmployeePermissionResponse implements IEmployeePermissionResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["informationType"] = this.informationType;
-        data["actionType"] = this.actionType;
+        if (Array.isArray(this.actionTypes)) {
+            data["actionTypes"] = [];
+            for (let item of this.actionTypes)
+                data["actionTypes"].push(item);
+        }
         return data;
     }
 }
 
 export interface IEmployeePermissionResponse {
     informationType?: InformationType;
-    actionType?: ActionType;
+    actionTypes?: ActionType[];
 }
 
 export class DisableUserRequest implements IDisableUserRequest {

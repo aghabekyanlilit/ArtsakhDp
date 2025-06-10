@@ -97,22 +97,24 @@ public class UserService(
 
         //if (!string.IsNullOrWhiteSpace(query.Firstname))
         //{
-        //    usersQuery = usersQuery.Where(u => u.Person != null &&
-        //        u.Person.Firstname != null &&
-        //        u.Person.Firstname.TryGetValue(langCode, out string? fname) &&
-        //        fname.Contains(query.Firstname));
+        //    usersQuery = usersQuery.Where(u =>
+        //        EF.Functions.JsonValue(u.Person.FirstnameJson, $"$.{langCode}")!.Contains(query.Firstname));
         //}
 
         //if (!string.IsNullOrWhiteSpace(query.Lastname))
         //{
-        //    usersQuery = usersQuery.Where(u => u.Person != null &&
-        //        u.Person.Lastname[langCode].Contains(query.Lastname));
+        //    usersQuery = usersQuery.Where(u =>
+        //        u.Person != null &&
+        //        u.Person.Lastname != null &&
+        //        u.Person.Lastname.Any(kv => kv.Key == langCode && kv.Value.Contains(query.Lastname)));
         //}
 
         //if (!string.IsNullOrWhiteSpace(query.Middlename))
         //{
-        //    usersQuery = usersQuery.Where(u => u.Person != null &&
-        //        u.Person.Middlename[langCode].Contains(query.Middlename));
+        //    usersQuery = usersQuery.Where(u =>
+        //        u.Person != null &&
+        //        u.Person.Middlename != null &&
+        //        u.Person.Middlename.Any(kv => kv.Key == langCode && kv.Value.Contains(query.Middlename)));
         //}
 
         if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
@@ -191,10 +193,11 @@ public class UserService(
     {
         return await context.EmployeePermissions
             .Where(p => p.UserId == userId)
-            .Select(p => new EmployeePermissionResponse
+            .GroupBy(p => p.InformationType)
+            .Select(g => new EmployeePermissionResponse
             {
-                InformationType = p.InformationType,
-                ActionType = p.ActionType
+                InformationType = g.Key,
+                ActionTypes = g.Select(p => p.ActionType).Distinct().ToList()
             })
             .ToListAsync(cancellationToken);
     }
@@ -209,13 +212,14 @@ public class UserService(
         var role = (await userManager.GetRolesAsync(user)).FirstOrDefault();
 
         var permissions = await context.EmployeePermissions
-            .Where(p => p.UserId == userId)
-            .Select(p => new EmployeePermissionResponse
-            {
-                InformationType = p.InformationType,
-                ActionType = p.ActionType
-            })
-            .ToListAsync(cancellationToken);
+         .Where(p => p.UserId == userId)
+         .GroupBy(p => p.InformationType)
+         .Select(g => new EmployeePermissionResponse
+         {
+             InformationType = g.Key,
+             ActionTypes = g.Select(p => p.ActionType).Distinct().ToList()
+         })
+         .ToListAsync(cancellationToken);
 
         var (langEnum, firstFirstname) = TranslationHelper.GetFirstValueWithLanguageEnum(user.Person?.Firstname);
         var (_, firstLastname) = TranslationHelper.GetFirstValueWithLanguageEnum(user.Person?.Lastname);

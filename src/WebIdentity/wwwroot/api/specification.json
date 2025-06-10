@@ -786,8 +786,11 @@
           "informationType": {
             "$ref": "#/components/schemas/InformationType"
           },
-          "actionType": {
-            "$ref": "#/components/schemas/ActionType"
+          "actionTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActionType"
+            }
           }
         }
       },
