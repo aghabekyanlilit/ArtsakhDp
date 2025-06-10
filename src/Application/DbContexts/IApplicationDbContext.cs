@@ -27,6 +27,7 @@ public interface IApplicationDbContext
     DbSet<VerificationCode> VerificationCodes { get; }
     DbSet<IdentityUserRole<string>> AspNetUserRoles { get; }
     DbSet<IdentityRole> AspNetRoles { get; }
+    DbSet<PersonTranslation> PersonTranslations { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();

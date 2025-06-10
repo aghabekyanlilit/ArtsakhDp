@@ -9,6 +9,7 @@ public class PersonDetailResponse
     public string Firstname { get; set; }
     public string Lastname { get; set; }
     public string Middlename { get; set; }
+    public bool IsLocalCitizen { get; set; }
     public string SocialCard { get; set; }
     public DateTime Birthdate { get; set; }
     public IdentityDocumentType IdentityDocumentType { get; set; }

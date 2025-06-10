@@ -33,7 +33,6 @@ public class UserService(
         await context.BeginTransactionAsync();
 
         var user = await userManager.Users
-            .Include(u => u.Person)
             .FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken);
 
         if (user == null)
@@ -44,7 +43,7 @@ public class UserService(
         user.UserName = request.PhoneNumber.Replace(" ", "");
 
         if (user.PersonId != null)
-            await personService.UpdateBasicInfoAsync((Guid)user.PersonId, request, cancellationToken);
+            await personService.UpdateBasicInfoAsync((Guid)user.PersonId, null, request, cancellationToken);
 
         var currentRoles = await userManager.GetRolesAsync(user);
         var currentRole = currentRoles.FirstOrDefault();
@@ -93,29 +92,33 @@ public class UserService(
                          where rolesGroup.Count() > 1
                          select user;
 
-        usersQuery = usersQuery.Include(u => u.Person);
+        usersQuery = usersQuery
+            .Include(u => u.Person)
+                .ThenInclude(p => p.PersonTranslations);
 
-        //if (!string.IsNullOrWhiteSpace(query.Firstname))
-        //{
-        //    usersQuery = usersQuery.Where(u =>
-        //        EF.Functions.JsonValue(u.Person.FirstnameJson, $"$.{langCode}")!.Contains(query.Firstname));
-        //}
+        if (!string.IsNullOrWhiteSpace(query.Firstname))
+        {
+            usersQuery = usersQuery.Where(u =>
+                u.Person != null &&
+                u.Person.PersonTranslations.Any(t =>
+                    t.Language == langCode && t.Firstname.Contains(query.Firstname)));
+        }
 
-        //if (!string.IsNullOrWhiteSpace(query.Lastname))
-        //{
-        //    usersQuery = usersQuery.Where(u =>
-        //        u.Person != null &&
-        //        u.Person.Lastname != null &&
-        //        u.Person.Lastname.Any(kv => kv.Key == langCode && kv.Value.Contains(query.Lastname)));
-        //}
+        if (!string.IsNullOrWhiteSpace(query.Lastname))
+        {
+            usersQuery = usersQuery.Where(u =>
+                u.Person != null &&
+                u.Person.PersonTranslations.Any(t =>
+                    t.Language == langCode && t.Lastname.Contains(query.Lastname)));
+        }
 
-        //if (!string.IsNullOrWhiteSpace(query.Middlename))
-        //{
-        //    usersQuery = usersQuery.Where(u =>
-        //        u.Person != null &&
-        //        u.Person.Middlename != null &&
-        //        u.Person.Middlename.Any(kv => kv.Key == langCode && kv.Value.Contains(query.Middlename)));
-        //}
+        if (!string.IsNullOrWhiteSpace(query.Middlename))
+        {
+            usersQuery = usersQuery.Where(u =>
+                u.Person != null &&
+                u.Person.PersonTranslations.Any(t =>
+                    t.Language == langCode && t.Middlename.Contains(query.Middlename)));
+        }
 
         if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
         {
@@ -151,9 +154,9 @@ public class UserService(
         {
             var role = (await userManager.GetRolesAsync(user)).FirstOrDefault() ?? string.Empty;
 
-            var firstName = TranslationHelper.GetLocalizedValue(user.Person?.Firstname, langCode);
-            var middleName = TranslationHelper.GetLocalizedValue(user.Person?.Middlename, langCode);
-            var lastName = TranslationHelper.GetLocalizedValue(user.Person?.Lastname, langCode);
+            var firstName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
+            var middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Lastname);
+            var lastName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Middlename);
 
             var fullName = string.Join(" ", new[] { firstName, middleName, lastName }.Where(s => !string.IsNullOrEmpty(s)));
 
@@ -206,6 +209,7 @@ public class UserService(
     {
         var user = await userManager.Users
             .Include(u => u.Person)
+                .ThenInclude(p => p.PersonTranslations)
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken) 
             ?? throw new NotFoundException(nameof(User), userId);
 
@@ -221,9 +225,9 @@ public class UserService(
          })
          .ToListAsync(cancellationToken);
 
-        var (langEnum, firstFirstname) = TranslationHelper.GetFirstValueWithLanguageEnum(user.Person?.Firstname);
-        var (_, firstLastname) = TranslationHelper.GetFirstValueWithLanguageEnum(user.Person?.Lastname);
-        var (_, firstMiddlename) = TranslationHelper.GetFirstValueWithLanguageEnum(user.Person?.Middlename);
+        var (langEnum, firstFirstname) = TranslationHelper.GetFirstTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Firstname);
+        var (_, firstLastname) = TranslationHelper.GetFirstTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Lastname);
+        var (_, firstMiddlename) = TranslationHelper.GetFirstTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Middlename);
 
         return new EmployeeResponse
         {
@@ -235,7 +239,9 @@ public class UserService(
             Firstname = firstFirstname,
             Lastname = firstLastname,
             Middlename = firstMiddlename,
+            IsLocalCitizen = user.Person?.IsLocalCitizen,
             SocialCard = user.Person?.SocialCard,
+            Birthdate = user.Person?.Birthdate,
             Permissions = permissions
         };
     }
@@ -309,14 +315,15 @@ public class UserService(
         var usersQuery = await userManager.Users
             .Where(u => u.RegistrationStatus == query.Status)
             .Include(u => u.Person)
+                .ThenInclude(p => p.PersonTranslations)
             .OrderByDescending(u => u.CreatedAt)
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
 
         var customers = usersQuery.Items.Select(user =>
         {
-            var firstName = TranslationHelper.GetLocalizedValue(user.Person?.Firstname, langCode);
-            var lastName = TranslationHelper.GetLocalizedValue(user.Person?.Lastname, langCode);
-            var middleName = TranslationHelper.GetLocalizedValue(user.Person?.Middlename, langCode);
+            var firstName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
+            var lastName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
+            var middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
             var fullName = $"{lastName} {firstName} {middleName}".Trim();
 
             return new CustomerResponse

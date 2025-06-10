@@ -46,6 +46,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<VerificationCode> VerificationCodes => Set<VerificationCode>();
     public DbSet<IdentityUserRole<string>> AspNetUserRoles => Set<IdentityUserRole<string>>();
     public DbSet<IdentityRole> AspNetRoles => Set<IdentityRole>();
+    public DbSet<PersonTranslation> PersonTranslations => Set<PersonTranslation>();
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return await base.SaveChangesAsync(cancellationToken);

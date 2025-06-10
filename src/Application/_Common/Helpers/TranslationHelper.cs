@@ -1,31 +1,36 @@
-﻿using ArtsakhApp.Domain.Enums;
+﻿using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application._Common.Helpers;
 public static class TranslationHelper
 {
-    public static string GetLocalizedValue(Dictionary<string, string>? values, string preferredLanguage)
+    public static string GetLocalizedValue(IEnumerable<PersonTranslation>? translations, string preferredLanguage, Func<PersonTranslation, string?> selector)
     {
-        if (values == null || values.Count == 0)
+        if (translations == null || !translations.Any())
             return string.Empty;
 
-        if (values.TryGetValue(preferredLanguage, out var exactMatch))
-            return exactMatch;
+        var exactMatch = translations.FirstOrDefault(t => string.Equals(t.Language, preferredLanguage, StringComparison.OrdinalIgnoreCase));
+        if (exactMatch != null)
+            return selector(exactMatch) ?? string.Empty;
 
-        return values.Values.FirstOrDefault() ?? string.Empty;
+        return selector(translations.OrderBy(t => t.Created).First()) ?? string.Empty;
     }
 
-    public static (Language? lang, string? value) GetFirstValueWithLanguageEnum(Dictionary<string, string>? localizedField)
+    public static (Language? Language, string Value) GetFirstTranslationWithLanguage(
+        IEnumerable<PersonTranslation>? translations,
+        Func<PersonTranslation, string?> selector)
     {
-        if (localizedField == null || localizedField.Count == 0)
-            return (null, null);
+        if (translations == null || !translations.Any())
+            return (null, string.Empty);
 
-        var first = localizedField.First();
+        var firstTranslation = translations.OrderBy(t => t.Created).First();
+        var value = selector(firstTranslation) ?? string.Empty;
 
-        if (Enum.TryParse<Language>(first.Key, ignoreCase: true, out var langEnum))
+        if (Enum.TryParse<Language>(firstTranslation.Language, true, out var langEnum))
         {
-            return (langEnum, first.Value);
+            return (langEnum, value);
         }
 
-        return (null, first.Value);
+        return (null, value);
     }
 }

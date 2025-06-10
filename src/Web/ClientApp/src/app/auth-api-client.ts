@@ -19,7 +19,7 @@ export interface IUserClient {
     user_GetUserInfo(): Observable<UserInfoResponse>;
     user_UpdateEmployee(updateRequest: UpdateEmployeeRequest): Observable<void>;
     user_RegisterEmployee(request: RegisterEmployeeRequest): Observable<string>;
-    user_GetUsers(isDisabled: boolean | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse>;
+    user_GetUsers(isDisabled: boolean | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse>;
     user_GetCurrentUserPermissions(): Observable<EmployeePermissionResponse[]>;
     user_DisableUser(request: DisableUserRequest): Observable<void>;
     user_GetEmployeeById(userId: string): Observable<EmployeeResponse>;
@@ -213,12 +213,18 @@ export class UserClient implements IUserClient {
         return _observableOf(null as any);
     }
 
-    user_GetUsers(isDisabled: boolean | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse> {
+    user_GetUsers(isDisabled: boolean | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse> {
         let url_ = this.baseUrl + "/api/User/paginated-list?";
         if (isDisabled === null)
             throw new Error("The parameter 'isDisabled' cannot be null.");
         else if (isDisabled !== undefined)
             url_ += "IsDisabled=" + encodeURIComponent("" + isDisabled) + "&";
+        if (firstname !== undefined && firstname !== null)
+            url_ += "Firstname=" + encodeURIComponent("" + firstname) + "&";
+        if (lastname !== undefined && lastname !== null)
+            url_ += "Lastname=" + encodeURIComponent("" + lastname) + "&";
+        if (middlename !== undefined && middlename !== null)
+            url_ += "Middlename=" + encodeURIComponent("" + middlename) + "&";
         if (phoneNumber !== undefined && phoneNumber !== null)
             url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
         if (email !== undefined && email !== null)
