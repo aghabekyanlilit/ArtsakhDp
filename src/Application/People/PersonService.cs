@@ -23,10 +23,10 @@ public class PersonService(
     IAddressService addressService,
     IPersonFileService personFileService,
     IFileMetadataService fileMetadataService,
-    //ICurrentUserService currentUserService,
+    ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : IPersonService
 {
-    private Guid CurrentUserId => Guid.Parse("0196c9ce-c41c-71ad-868f-12e89e43d431" ?? throw new NotFoundException(nameof(User)));
+    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
 
     public async Task<Guid> StartPersonProfileAsync(PersonBasicRequest request, CancellationToken cancellationToken)
     {
