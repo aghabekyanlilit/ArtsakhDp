@@ -204,11 +204,17 @@ main.container {
     align-items: center;
   }
 
+  &-end {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+  }
 }
 
 .flex-column {
-  display: flex;
-  flex-direction: column;
+  display: flex!important;
+  flex-direction: column!important;
 
   &-center {
     display: flex;
@@ -291,4 +297,8 @@ table {
 
 .font-weight-bold {
   font-weight: 500!important;
+}
+
+.p-5-10 {
+  padding: 5px 10px;
 }

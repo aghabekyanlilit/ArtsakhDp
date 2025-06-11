@@ -1,11 +1,8 @@
 import {BrowserModule} from '@angular/platform-browser';
 import {APP_ID, APP_INITIALIZER, importProvidersFrom, NgModule} from '@angular/core';
-import {FormsModule} from '@angular/forms';
 import {RouterModule} from '@angular/router';
 import {HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
-
 import {ModalModule} from 'ngx-bootstrap/modal';
-
 import {AppComponent} from './app.component';
 import {NavMenuComponent} from './nav-menu/nav-menu.component';
 import {HomeComponent} from './home/home.component';
@@ -14,14 +11,11 @@ import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {AuthModule, LogLevel} from "angular-auth-oidc-client";
 import {AppInitializeService} from "./core/app-init.service";
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
-import {MatButton} from "@angular/material/button";
 import {HeadDataFormComponent} from "./head-data-form/head-data-form.component";
 import {TranslateLoader, TranslateModule} from "@ngx-translate/core";
 import {LanguageSupportService} from "./core/services/language-support.service";
 import {TranslateHttpLoader} from "@ngx-translate/http-loader";
 import {FamilyComponent} from "./family/family.component";
-import {MatIconModule} from "@angular/material/icon";
-import {MatDividerModule} from "@angular/material/divider";
 import {FamilyMemberFormComponent} from "./family/family-member-form/family-member-form.component";
 import {LostPropertiesComponent} from "./lost-properties/lost-properties.component";
 import {BuildingsComponent} from "./lost-properties/buildings/buildings.component";
@@ -36,9 +30,11 @@ import {
   LegalEntityUpsertComponent
 } from "./lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component";
 import {LandUpsertComponent} from "./lost-properties/lands/land-upsert/land-upsert.component";
-import {EmployeesComponent} from "./admin/employees/employees.component";
-import {EmployeeRegistrationComponent} from "./admin/employees/employee-registration/employee-registration.component";
 import {PersonInfoComponent} from "./shared/person-info/person-info.component";
+import {CustomMatPaginatorIntl} from "./core/paginator-intl";
+import {MatPaginatorIntl} from "@angular/material/paginator";
+import {AccountComponent} from "./account/account.component";
+import {IDENTITY_API_BASE_URL} from "./auth-api-client";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -62,9 +58,9 @@ export function initializeLanguageService(languageService: LanguageSupportServic
   bootstrap: [AppComponent],
   imports: [
     BrowserModule,
-    FormsModule,
     RouterModule.forRoot([
       {path: '', component: HomeComponent, pathMatch: 'full'},
+      {path: 'account', component: AccountComponent},
       {path: 'head-data-form', component: HeadDataFormComponent},
       {path: 'family', component: FamilyComponent},
       {path: 'family/family-member-form', component: FamilyMemberFormComponent},
@@ -77,8 +73,10 @@ export function initializeLanguageService(languageService: LanguageSupportServic
       {path: 'lost-properties/movable-properties/create', component: MovablePropertyUpsertComponent},
       {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent},
       {path: 'lost-properties/legal-entities/create', component: LegalEntityUpsertComponent},
-      {path: 'employees', component: EmployeesComponent},
-      {path: 'employees/register', component: EmployeeRegistrationComponent},
+      {
+        path: 'employees',
+        loadChildren: () => import('./admin/employees/employees.module').then(file => file.EMPLOYEE_ROUTES),
+      },
       {path: 'person-info', component: PersonInfoComponent},
     ]),
     AuthModule.forRoot({
@@ -101,11 +99,8 @@ export function initializeLanguageService(languageService: LanguageSupportServic
     }),
     BrowserAnimationsModule,
     ModalModule.forRoot(),
-    MatButton,
     NavMenuComponent,
     TranslateModule,
-    MatIconModule,
-    MatDividerModule
   ],
   providers: [
     AppInitializeService,
@@ -113,6 +108,7 @@ export function initializeLanguageService(languageService: LanguageSupportServic
     {provide: APP_INITIALIZER, useFactory: initializeLanguageService, deps: [LanguageSupportService], multi: true},
     {provide: APP_ID, useValue: 'ng-cli-universal'},
     {provide: HTTP_INTERCEPTORS, useClass: AuthorizeInterceptor, multi: true},
+    {provide: MatPaginatorIntl, useClass: CustomMatPaginatorIntl},
     provideHttpClient(withInterceptorsFromDi()),
     provideAnimationsAsync(),
     importProvidersFrom(
@@ -123,6 +119,7 @@ export function initializeLanguageService(languageService: LanguageSupportServic
           deps: [HttpClient],
         }
       })),
+    {provide: IDENTITY_API_BASE_URL, useValue: 'https://localhost:6001'}
   ]
 })
 export class AppModule {

@@ -25,7 +25,7 @@
 
 .iti .search-container input {
   font-size: 14px;
-  border-color: var(--bs-body-color);;
+  border-color: var(--bs-body-color);
   border-radius: 0;
   padding: 5px 10px;
 }
@@ -40,16 +40,20 @@
   }
 }
 
+ngx-intl-tel-input input::placeholder {
+  color: var(--mdc-outlined-text-field-label-text-color, var(--mat-app-on-surface-variant))!important;
+}
+
 ngx-intl-tel-input input {
   height: 56px;
   width: 100%;
   margin-bottom: 20px;
   padding: 10px;
   border-style: solid;
-  border-width: 1px;
-  border-color: #c7cace;
+  border-width: var(--mdc-outlined-text-field-outline-width);
+  border-color: var(--mdc-outlined-text-field-outline-color, var(--mat-app-outline));
   border-radius: 4px;
-  font-size: 18px;
+  font: 400 1rem / 1.5rem Roboto, sans-serif;
   background-color: transparent;
 }
 
@@ -58,13 +62,14 @@ ngx-intl-tel-input.ng-invalid.ng-touched input {
 }
 
 ngx-intl-tel-input input:hover {
-  box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.24);
+  box-shadow: none;
+  border-color: var(--mdc-outlined-text-field-hover-outline-color, var(--mat-app-on-surface));
 }
 
 ngx-intl-tel-input input:focus {
   outline: none !important;
-  border-color: #005D21;
-  box-shadow: 0 0 0 0 #000;
+  border-color: var(--mdc-outlined-text-field-focus-outline-color);
+  border-width: var(--mdc-outlined-text-field-focus-outline-width);
 }
 
 ngx-intl-tel-input input::-webkit-input-placeholder {
@@ -104,7 +109,7 @@ ngx-intl-tel-input input[disabled] {
 
 .phone-field input:focus ~ mat-label,
 .phone-field input:not(:placeholder-shown) ~ mat-label {
-  color: var(--mdc-outlined-text-field-focus-label-text-color);
+  color: var(--mdc-outlined-text-field-focus-outline-color);
 }
 
 

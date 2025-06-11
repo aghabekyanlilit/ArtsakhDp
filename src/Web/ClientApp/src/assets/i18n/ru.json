@@ -1,5 +1,6 @@
 {
   "save": "Сохранить",
+  "saveChanges": "Сохранить изменения",
   "edit": "Редактировать",
   "details": "Подробности",
   "cancel": "Отменить",
@@ -10,10 +11,27 @@
     "dataForm": "Анкета данных",
     "logout": "Выйти",
     "login": "Войти",
-    "employees": "Сотрудники"
+    "employees": "Сотрудники",
+    "accountSettings": "Настройки учетной записи"
   },
   "breadcrumb": {
     "test": "Test"
+  },
+  "account": {
+    "settings": "Настройки и конфиденциальность",
+    "avatar": "Фото профиля",
+    "addAvatar": "Добавить фото профиля",
+    "avatarHint": "Ваше фото профиля будет отображаться публично и доступно всем пользователям.",
+    "accountSettings": "Настройки аккаунта",
+    "changeContactInfo": "Изменить контактную информацию",
+    "changePassword": "Изменить пароль",
+    "changeContactInfoTitle": "Изменение контактной информации",
+    "phone": "Номер телефона",
+    "email": "Электронная почта",
+    "changePasswordTitle": "Изменение пароля",
+    "currentPassword": "Текущий пароль",
+    "newPassword": "Новый пароль",
+    "confirmNewPassword": "Введите новый пароль еще раз"
   },
   "person": {
     "dataForm": "Анкета данных",
@@ -154,7 +172,9 @@
     "organizationType": "Организационно-правовая форма",
     "organizationName": "Название",
     "organizationRegistrationNumber": "Номер регистрации",
-    "ownershipPercentage": "Доля владения в процентах"
+    "ownershipPercentage": "Доля владения в процентах",
+    "coOwnerDialogTitle": "Поиск и добавление совладельца",
+    "socialCard": "Номерной знак общественных услуг (НЗОУ)"
   },
   "buildingType": {
     "Apartment": "Квартира",
@@ -196,10 +216,15 @@
   "employees": {
     "employees": "Сотрудники",
     "employeeRegistration": "Регистрация сотрудника",
+    "employeeUpdate": "Редактирование данных сотрудника",
     "firstname": "Имя",
     "surname": "Фамилия",
     "patronymic": "Отчество",
     "role": "Роль",
+    "isLocalCitizen": "Является гражданином Республики Армения или Республики Арцах",
+    "socialCard": "Номерной знак общественных услуг (НЗОУ)",
+    "birthdate": "Дата рождения",
+    "language": "Язык заполнения",
     "phone": "Номер телефона",
     "email": "Электронная почта",
     "password": "Пароль",
@@ -210,21 +235,23 @@
     "removeAction": "Удалить",
     "actionRequired": "Необходимо добавить хотя бы одно допустимое действие",
     "fullname": "ФИО",
+    "actions": "Действия",
     "activeUsers": "Активные пользователи",
     "inactiveUsers": "Деактивированные пользователи",
     "edit": "Редактировать",
     "changePassword": "Изменить пароль",
-    "deactivate": "Деактивировать",
-    "activate": "Активировать",
+    "disable": "Деактивировать",
+    "restore": "Активировать",
     "changePasswordTitle": "Изменение пароля сотрудника “{{name}}”",
     "newPassword": "Новый пароль",
     "confirmNewPassword": "Введите новый пароль еще раз",
-    "deactivateWarningMessage": "Вы уверены, что хотите деактивировать пользователя {{name}}?",
-    "activateWarningMessage": "Вы уверены, что хотите активировать пользователя {{name}}?"
+    "disableWarningMessage": "Вы уверены, что хотите деактивировать пользователя {{name}}?",
+    "restoreWarningMessage": "Вы уверены, что хотите активировать пользователя {{name}}?"
   },
   "table": {
     "columns": "Столбцы",
-    "filters": "Фильтры"
+    "filters": "Фильтры",
+    "columnVisibility": "Показать/скрыть столбцы"
   },
   "filters": {
     "filters": "Фильтры",
@@ -233,7 +260,54 @@
     "role": "Роль"
   },
   "paginator": {
-    "itemsPerPage": "Элементов на странице:",
-    "of": "из"
+    "itemsPerPage": "Элементов на странице",
+    "nextPage": "Следующая страница",
+    "previousPage": "Предыдущая страница",
+    "firstPage": "Первая страница",
+    "lastPage": "Последняя страница",
+    "rangePage": "{{start}} – {{end}} из {{length}}",
+    "rangePageEmpty": "0 из {{length}}"
+  },
+  "informationType": {
+    "None": "Нет",
+    "FamilyMember": "Член семьи",
+    "Building": "Строения",
+    "Land": "Земельные участки",
+    "MovableProperty": "Движимое имущество",
+    "LegalPerson": "Юридическое лицо",
+    "Person": "Люди"
+  },
+  "actionType": {
+    "None": "Нет",
+    "Edit": "Редактировать",
+    "Process": "Обработка",
+    "Review": "Проверка",
+    "Approve": "Утвердить",
+    "Reject": "Отклонить"
+  },
+  "roles": {
+    "Admin": "Администратор",
+    "Coordinator": "Координатор",
+    "Operator": "Оператор",
+    "Viewer": "Наблюдатель",
+    "SuperAdmin": "Суперадминистратор",
+    "User": "Пользователь"
+  },
+  "languages": {
+    "Hy": "Հայերեն",
+    "Ru": "Русский",
+    "En": "English"
+  },
+  "messages": {
+    "registrationSucceeded": "Регистрация прошла успешно",
+    "registrationFailed": "Ошибка при регистрации",
+    "updateSucceeded": "Данные успешно обновлены",
+    "updateFailed": "Не удалось обновить данные",
+    "disableSucceeded": "Пользователь успешно деактивирован",
+    "disableFailed": "Не удалось деактивировать пользователя",
+    "restoreSucceeded": "Пользователь успешно активирован",
+    "restoreFailed": "Не удалось активировать пользователя",
+    "passwordResetSucceeded": "Пароль успешно сброшен",
+    "passwordResetFailed": "Не удалось сбросить пароль"
   }
 }
