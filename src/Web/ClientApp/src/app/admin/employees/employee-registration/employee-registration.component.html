@@ -5,7 +5,7 @@
       <div class="flex-row-wrap gap-20">
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.firstname' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="name">
+          <input matInput placeholder="" formControlName="firstname">
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.surname' | translate }}</mat-label>
@@ -16,65 +16,86 @@
           <input matInput placeholder="" formControlName="middlename">
         </mat-form-field>
         <mat-form-field appearance="outline">
+          <mat-label>{{ 'employees.birthdate' | translate }}</mat-label>
+          <input matInput [matDatepicker]="birthdate" formControlName="birthdate">
+          <mat-datepicker-toggle matIconSuffix [for]="birthdate"></mat-datepicker-toggle>
+          <mat-datepicker #birthdate></mat-datepicker>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.role' | translate }}</mat-label>
           <mat-select formControlName="role">
-            <mat-option></mat-option>
+            <mat-option *ngFor="let role of roles"
+                        [value]="role">
+              {{ 'roles.' + role | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'employees.language' | translate }}</mat-label>
+          <mat-select formControlName="language">
+            <mat-option *ngFor="let lang of languages"
+                        [value]="lang">
+              {{ 'languages.' + language[lang] | translate }}</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
-      <div>
-        <div formArrayName="actions">
-          <fieldset *ngFor="let group of actions.controls; let i = index" [formGroupName]="i">
+      <mat-checkbox class="example-margin" formControlName="isLocalCitizen">
+        {{ 'employees.isLocalCitizen' | translate }}
+      </mat-checkbox>
+      <div class="flex-row-wrap gap-20">
+        <mat-form-field appearance="outline" *ngIf="formGroup.get('isLocalCitizen')?.value" [@fadeInOut]>
+          <mat-label>{{ 'employees.socialCard' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="socialCard">
+        </mat-form-field>
+      </div>
+      <div *ngIf="formGroup.get('role')?.value !== Role.Viewer">
+        <div formArrayName="permissions">
+          <fieldset *ngFor="let group of permissions.controls; let i = index" [formGroupName]="i">
             <legend class="mat-body-medium">{{ 'employees.allowedActions' | translate }}</legend>
             <div class="flex-row gap-20">
               <mat-form-field appearance="outline" class="">
                 <mat-label>{{ 'employees.informationType' | translate }}</mat-label>
                 <mat-select formControlName="informationType">
-                  <mat-option></mat-option>
+                  <mat-option>--</mat-option>
+                  <!--<mat-option *ngFor="let type of informationTypes"-->
+                  <mat-option *ngFor="let type of getAvailableInformationTypes(i)"
+                              [value]="type">
+                    {{ 'informationType.' + informationType[type] | translate }}
+                  </mat-option>
                 </mat-select>
               </mat-form-field>
               <mat-form-field appearance="outline" class="">
                 <mat-label>{{ 'employees.actionType' | translate }}</mat-label>
-                <mat-select formControlName="actionType">
-                  <mat-option></mat-option>
+                <mat-select formControlName="actionTypes" multiple>
+                  <!-- In case it's necessary to disable ActionType until InformationType is selected. -->
+                  <!--[disabled]="!group.get('informationType').value"-->
+                  <mat-option *ngFor="let type of getAvailableActionTypes(group)"
+                              [value]="type">
+                    {{ 'actionType.' + actionType[type] | translate }}
+                  </mat-option>
                 </mat-select>
               </mat-form-field>
               <div class="remove-container"
-                [matTooltip]="actions.controls.length > 1 ? ('employees.removeAction' | translate) : ('employees.actionRequired' | translate)">
-                <button mat-icon-button class="remove" [matTooltip]="'employees.removeAction' | translate"
-                        (click)="removeAction(i)" [disabled]="actions.controls.length <= 1">
+                   [matTooltip]="permissions.controls.length > 1 ? ('employees.removeAction' | translate) : ('employees.actionRequired' | translate)">
+                <button mat-icon-button type="button" class="remove" [matTooltip]="'employees.removeAction' | translate"
+                        (click)="removeAction(i)" [disabled]="permissions.controls.length <= 1">
                   <mat-icon>close</mat-icon>
                 </button>
               </div>
             </div>
           </fieldset>
         </div>
-        <button mat-button (click)="addAction()">
+        <button mat-button type="button" (click)="addPermission()" [disabled]="!canAddMorePermissions()">
           <mat-icon>add</mat-icon>
           {{ 'employees.addAction' | translate }}
         </button>
       </div>
       <div class="flex-row-wrap gap-20">
-        <div class="form-field phone-field">
-          <mat-label>{{ 'employees.phone' | translate }}</mat-label>
-          <ngx-intl-tel-input
-            [cssClass]="'custom'"
-            [preferredCountries]="preferredCountries"
-            [enableAutoCountrySelect]="true"
-            [enablePlaceholder]="true"
-            [searchCountryFlag]="true"
-            [searchCountryField]="[SearchCountryField.Iso2, SearchCountryField.Name]"
-            [selectFirstCountry]="false"
-            [selectedCountryISO]="CountryISO.Armenia"
-            [maxLength]="15"
-            [phoneValidation]="true"
-            [separateDialCode]="separateDialCode"
-            [numberFormat]="PhoneNumberFormat.National"
-            formControlName="phone"></ngx-intl-tel-input>
+        <div class="phone-input">
+          <app-phone-input [control]="formGroup.get('phoneNumber')"></app-phone-input>
         </div>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.email' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="email">
+          <input matInput placeholder="Test email" formControlName="email">
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.password' | translate }}</mat-label>
@@ -82,6 +103,7 @@
           <button
             mat-icon-button
             matSuffix
+            type="button"
             (click)="clickEvent($event)"
             [attr.aria-label]="'Hide password'"
             [attr.aria-pressed]="hide()">
