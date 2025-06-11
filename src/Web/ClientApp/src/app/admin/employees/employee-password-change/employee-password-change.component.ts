@@ -8,6 +8,10 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {TranslatePipe} from "@ngx-translate/core";
 import {NgIf} from "@angular/common";
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
+import {InformationActionPermissionDto, RegisterEmployeeRequest, ResetPasswordRequest} from "../../../auth-api-client";
+import {EMPTY, Subject, takeUntil} from "rxjs";
+import {catchError, tap} from "rxjs/operators";
+import {EmployeesService} from "../employees.service";
 
 @Component({
   selector: 'app-employee-password-change',
@@ -34,6 +38,8 @@ export class EmployeePasswordChangeComponent implements OnInit {
   formGroup: FormGroup;
   readonly dialogRef = inject(MatDialogRef<EmployeePasswordChangeComponent>);
   readonly data = inject<any>(MAT_DIALOG_DATA);
+  #employees = inject(EmployeesService);
+  private _onDestroy = new Subject<void>();
 
   onNoClick(): void {
     this.dialogRef.close();
@@ -54,5 +60,23 @@ export class EmployeePasswordChangeComponent implements OnInit {
   hidePassword = true;
   hideConfirm = true;
 
-  onSubmit() {}
+  onSubmit() {
+    if (this.formGroup.invalid) {
+      this.formGroup.markAllAsTouched();
+      return;
+    }
+
+    let command = Object.assign(new ResetPasswordRequest(), this.formGroup.value);
+    command.userId = this.data.userId;
+
+    this.#employees.resetPassword(command).pipe(
+      takeUntil(this._onDestroy),
+      tap(x=>{
+        this.dialogRef.close(true);
+      }),
+      catchError(x=> {
+        return EMPTY;
+      })
+    ).subscribe();
+  }
 }
