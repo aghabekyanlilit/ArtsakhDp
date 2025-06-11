@@ -49,7 +49,6 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
         return Ok(result);
     }
 
-
     [HttpGet("family-members")]
     public async Task<ActionResult<List<MiniPersonInfoResponse>>> GetFamilyMembers(CancellationToken cancellationToken)
     {

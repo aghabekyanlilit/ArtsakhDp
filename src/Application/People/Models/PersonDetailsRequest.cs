@@ -2,14 +2,12 @@
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.People.Models;
-public class FullPersonRequest
+public class PersonDetailsRequest
 {
     public Language Language { get; set; }
     public string Firstname { get; set; }
     public string Lastname { get; set; }
     public string Middlename { get; set; }
-    public bool IsLocalCitizen { get; set; }
-    public string SocialCard { get; set; }
     public string Birthdate { get; set; }
     public IdentityDocumentType IdentityDocumentType { get; set; }
     public string IdentityDocumentNumber { get; set; }

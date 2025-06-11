@@ -17,6 +17,9 @@ using ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Domain.Enums;
 using System.Linq;
+using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.People.Models;
+using ArtsakhApp.Application.FileMetadataEntries.Models;
 
 namespace ArtsakhApp.WebIdentity.Identity.Users;
 
@@ -28,6 +31,23 @@ public class UserService(
     IPersonService personService,
     IEmployeePermissionService employeePermissionService) : IUserService
 {
+    public async Task CompleteUserProfileAsync(
+       PersonExtendedRequest request,
+       List<CreateFileMetadataRequest> createFileRequests,
+       CancellationToken cancellationToken)
+    {
+        await context.BeginTransactionAsync();
+
+        var user = await userManager.Users
+            .FirstOrDefaultAsync(u => u.Id == currentUserService.Id, cancellationToken) ?? throw new NotFoundException(nameof(User));
+
+        await personService.CompletePersonProfileAsync(request, createFileRequests, cancellationToken);
+
+        user.RegistrationStatus = RegistrationStatus.Completed;
+
+        await context.CommitTransactionAsync();
+    }
+
     public async Task UpdateEmployeeAsync(UpdateEmployeeRequest request, CancellationToken cancellationToken)
     {
         await context.BeginTransactionAsync();
@@ -248,7 +268,7 @@ public class UserService(
 
     public async Task DisableUserAsync(string userId, CancellationToken cancellationToken)
     {
-        var user = await userManager.FindByIdAsync(userId.ToString());
+        var user = await userManager.FindByIdAsync(userId);
         if (user is null)
             throw new RestApiResponseException("User not found.");
 
@@ -262,6 +282,22 @@ public class UserService(
         await LockoutUserAsync(user);
         await RevokeUserTokensAsync(user.Id, cancellationToken);
 
+        await userManager.UpdateSecurityStampAsync(user);
+    }
+
+    public async Task RestoreUserAsync(string userId, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user is null)
+            throw new RestApiResponseException("User not found.");
+
+        if (user.DisableDate is null)
+            throw new RestApiResponseException("User is not disabled.");
+
+        user.DisableDate = null;
+
+        await userManager.SetLockoutEndDateAsync(user, null);
+        await userManager.ResetAccessFailedCountAsync(user);
         await userManager.UpdateSecurityStampAsync(user);
     }
 

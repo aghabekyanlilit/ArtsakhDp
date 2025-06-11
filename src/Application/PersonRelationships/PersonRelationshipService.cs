@@ -73,7 +73,7 @@ public class PersonRelationshipService(
         var personUpdateRequest = new UpdatePersonRequest
         {
             Id = request.ToPersonId,
-            FullPersonRequest = request.PersonRequest,
+            PersonDetailsRequest = request.PersonRequest,
             DeletedFileMetadataIds = deletedFileRequets,
             CreateFileMetadataRequests = createFileRequests,
         };

@@ -1,5 +1,4 @@
-﻿using System;
-using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.Addresses.Models;
@@ -161,7 +160,7 @@ public class PersonService(
             throw new RestApiResponseException($"Error while creating person: {ex.Message}");
         }
     }
-    public async Task<Guid> CreatePersonAsync(FullPersonRequest request, List<CreateFileMetadataRequest> createFileMetadataRequests, CancellationToken cancellationToken)
+    public async Task<Guid> CreatePersonAsync(CreatePersonRequest request, List<CreateFileMetadataRequest> createFileMetadataRequests, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
         bool hasFiles = createFileMetadataRequests?.Count > 0;
@@ -276,21 +275,59 @@ public class PersonService(
 
     public async Task UpdateBasicInfoAsync(Guid? personId, Person? person, PersonBasicRequest request, CancellationToken cancellationToken)
     {
+        person ??= await GetPersonByIdAsync(personId, cancellationToken);
+
+        if (personId != null)
+            await EnsureValidSocialCardAsync(person, request, cancellationToken);
+
+        UpdatePersonTranslation(person, request);
+        UpdateBirthdate(person, request.Birthdate);
+
+        context.People.Update(person);
+    }
+
+    private async Task<Person> GetPersonByIdAsync(Guid? personId, CancellationToken cancellationToken)
+    {
+        if (personId == null)
+            throw new ArgumentException("Either person or personId must be provided.");
+
+        var person = await context.People
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p => p.Id == personId.Value, cancellationToken);
+
         if (person == null)
+            throw new RestApiResponseException("Person not found");
+
+        return person;
+    }
+
+    private async Task EnsureValidSocialCardAsync(Person person, PersonBasicRequest request, CancellationToken cancellationToken)
+    {
+        var exists = await context.People
+            .AnyAsync(p => p.SocialCard == request.SocialCard && p.Id != person.Id, cancellationToken);
+
+        if (exists)
+            throw new RestApiResponseException("Person with this SocialCard already exists.");
+
+        person.IsLocalCitizen = request.IsLocalCitizen;
+
+        if (request.IsLocalCitizen)
         {
-            if (personId == null)
-                throw new ArgumentException("Either person or personId must be provided.");
-
-            person = await context.People
-                .Include(p => p.PersonTranslations)
-                .FirstOrDefaultAsync(p => p.Id == personId.Value, cancellationToken);
-
-            if (person == null)
-                throw new RestApiResponseException("Person not found");
+            person.IsPreverified = await context.PreverifiedSocialCards
+                .AsNoTracking()
+                .AnyAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
+            person.SocialCard = request.SocialCard;
         }
+        else
+        {
+            person.IsPreverified = false;
+            person.SocialCard = await GenerateUniqueSocialCardAsync(cancellationToken);
+        }
+    }
 
+    private void UpdatePersonTranslation(Person person, PersonBasicRequest request)
+    {
         var lang = LanguageHelper.ToCode(request.Language);
-
         person.PersonTranslations ??= new List<PersonTranslation>();
 
         var translation = person.PersonTranslations
@@ -298,15 +335,14 @@ public class PersonService(
 
         if (translation == null)
         {
-            translation = new PersonTranslation
+            person.PersonTranslations.Add(new PersonTranslation
             {
                 Language = lang,
                 PersonId = person.Id,
                 Firstname = request.Firstname,
                 Middlename = request.Middlename,
                 Lastname = request.Lastname
-            };
-            person.PersonTranslations.Add(translation);
+            });
         }
         else
         {
@@ -314,13 +350,14 @@ public class PersonService(
             translation.Middlename = request.Middlename;
             translation.Lastname = request.Lastname;
         }
+    }
 
-        if (DateTime.TryParse(request.Birthdate, out var birthdate))
+    private void UpdateBirthdate(Person person, string birthdateStr)
+    {
+        if (DateTime.TryParse(birthdateStr, out var birthdate))
         {
             person.Birthdate = birthdate;
         }
-
-        context.People.Update(person);
     }
 
     public async Task UpdatePersonAsync(UpdatePersonRequest request, CancellationToken cancellationToken)
@@ -347,7 +384,7 @@ public class PersonService(
             if (person == null)
                 throw new NotFoundException(nameof(Person), request.Id);
 
-            var personRequest = request.FullPersonRequest;
+            var personRequest = request.PersonDetailsRequest;
             var lang = LanguageHelper.ToCode(personRequest.Language);
 
             var translation = person.PersonTranslations.FirstOrDefault(t => t.Language == lang);
@@ -371,8 +408,6 @@ public class PersonService(
                 translation.Lastname = personRequest.Lastname;
             }
 
-            person.IsLocalCitizen = personRequest.IsLocalCitizen;
-            person.SocialCard = personRequest.SocialCard;
             person.Birthdate = Convert.ToDateTime(personRequest.Birthdate);
             person.IdentityDocumentType = personRequest.IdentityDocumentType;
             person.IdentityDocumentNumber = personRequest.IdentityDocumentNumber;

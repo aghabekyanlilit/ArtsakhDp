@@ -6,6 +6,212 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/User/complete-profile": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_CompleteProfile",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "PersonId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "IdentityDocumentType": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "IdentityDocumentNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "DocumentIssueDate": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "DocumentExpiryDate": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "DocumentIssuer": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Gender": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "AddressNotMatch": {
+                    "type": "boolean"
+                  },
+                  "RegistrationAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.RepublicId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "RegistrationAddress.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.RepublicId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "ResidentialAddress.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Birthplace.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "Birthplace.RepublicId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "Birthplace.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "Birthplace.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "Birthplace.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Birthplace.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Education": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Degree": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Profession": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Occupation": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "StudyInstitution": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "HealthCondition": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "DependentsCount": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "IsWillingToReturnToHomeland": {
+                    "type": "boolean"
+                  },
+                  "ReturnToHomelandComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "NeedsFinancialAssistance": {
+                    "type": "boolean"
+                  },
+                  "FinancialAssistanceNeedComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "IsWillingToProvideFinancialAssistance": {
+                    "type": "boolean"
+                  },
+                  "FinancialAssistanceOfferComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "HasPropertyInArtsakh": {
+                    "type": "boolean"
+                  },
+                  "files": {
+                    "type": "array",
+                    "nullable": true,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/User": {
       "get": {
         "tags": [
@@ -222,6 +428,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -259,24 +475,57 @@
         }
       }
     },
-    "/api/User/disable": {
+    "/api/User/disable/{userId}": {
       "put": {
         "tags": [
           "User"
         ],
         "operationId": "User_DisableUser",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DisableUserRequest"
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
-          },
-          "required": true,
-          "x-position": 1
-        },
+          }
+        }
+      }
+    },
+    "/api/User/restore/{userId}": {
+      "put": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_RestoreUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
         "responses": {
           "204": {
             "description": ""
@@ -542,6 +791,35 @@
   },
   "components": {
     "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "additionalProperties": {
+          "nullable": true
+        },
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "ErrorResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -821,15 +1099,6 @@
           }
         }
       },
-      "DisableUserRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "userId": {
-            "type": "string"
-          }
-        }
-      },
       "UpdateEmployeeRequest": {
         "allOf": [
           {
@@ -918,35 +1187,6 @@
             "items": {
               "$ref": "#/components/schemas/EmployeePermissionResponse"
             }
-          }
-        }
-      },
-      "ProblemDetails": {
-        "type": "object",
-        "additionalProperties": {
-          "nullable": true
-        },
-        "properties": {
-          "type": {
-            "type": "string",
-            "nullable": true
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "detail": {
-            "type": "string",
-            "nullable": true
-          },
-          "instance": {
-            "type": "string",
-            "nullable": true
           }
         }
       },

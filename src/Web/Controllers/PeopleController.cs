@@ -1,12 +1,17 @@
-﻿using ArtsakhApp.Application.People;
+﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models;
 using ArtsakhApp.Application.People.Responses;
 using ArtsakhApp.Domain.Common;
+using Azure.Core;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class PeopleController(IPersonService personService) : ApiControllerBase
+public class PeopleController(
+    IPersonService personService,
+    IFileMetadataService fileMetadataService) : ApiControllerBase
 {
     // [HttpPost("start-profile")]
     // public async Task<ActionResult<Guid>> StartProfile(
@@ -35,6 +40,30 @@ public class PeopleController(IPersonService personService) : ApiControllerBase
     //    var id = await _personService.CreatePersonAsync(request, cancellationToken);
     //    return Ok(id);
     //}
+
+    [HttpPut]
+    public async Task<IActionResult> UpdatePerson(
+        Guid id,
+        [FromForm] PersonDetailsRequest personDetailsRequest,
+        [FromForm] string deletedFileRequests,
+        List<IFormFile> files,
+        CancellationToken cancellationToken)
+    {
+        var deletedFileIds = GuidParserHelper.ParseGuids(deletedFileRequests);
+        var createFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+
+        var personUpdateRequest = new UpdatePersonRequest
+        {
+            Id = id,
+            PersonDetailsRequest = personDetailsRequest,
+            DeletedFileMetadataIds = deletedFileIds,
+            CreateFileMetadataRequests = createFileRequests,
+        };
+
+        await personService.UpdatePersonAsync(personUpdateRequest, cancellationToken);
+
+        return NoContent();
+    }
 
     [HttpPut("names")]
     public async Task<IActionResult> UpdateLanguageNames([FromBody] UpdatePersonNameRequest request, CancellationToken cancellationToken)
