@@ -16,7 +16,7 @@ public class PersonRelationshipService(
     IPersonService personService,
     ICurrentUserService currentUserService) : IPersonRelationshipService
 {
-    private Guid CurrentUserId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
+    private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
     public async Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {
@@ -61,7 +61,7 @@ public class PersonRelationshipService(
         CancellationToken cancellationToken)
     {
         var relationship = await context.PersonRelationships
-            .FirstOrDefaultAsync(r => r.FromPersonId == CurrentUserId && r.ToPersonId == request.ToPersonId, cancellationToken);
+            .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken);
 
         if (relationship == null)
         {
@@ -92,7 +92,7 @@ public class PersonRelationshipService(
     {
         var familyMembers = await context.PersonRelationships
             .AsNoTracking()
-            .Where(r => r.FromPersonId == CurrentUserId && r.ToPerson != null)
+            .Where(r => r.FromPersonId == CurrentPersonId && r.ToPerson != null)
             .Select(r => new
             {
                 Person = r.ToPerson,
@@ -127,7 +127,7 @@ public class PersonRelationshipService(
     {
         return new PersonRelationship
         {
-            FromPersonId = CurrentUserId,
+            FromPersonId = CurrentPersonId,
             ToPersonId = toPersonId,
             RelationshipType = relationshipType,
             Language = language,

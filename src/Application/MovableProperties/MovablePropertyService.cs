@@ -26,7 +26,7 @@ public class MovablePropertyService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : IMovablePropertyService
 {
-    private Guid CurrentUserId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
+    private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
     public async Task<Guid> CreateAsync(ParsedCreateMovablePropertyRequest request, CancellationToken cancellationToken)
     {
@@ -50,7 +50,7 @@ public class MovablePropertyService(
 
             var personId = await context.People
                 .AsNoTracking()
-                .Where(x => x.Id == CurrentUserId)
+                .Where(x => x.Id == CurrentPersonId)
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -339,7 +339,7 @@ public class MovablePropertyService(
 
         return await context.MovableProperties
             .AsNoTracking()
-            .Where(b => b.PersonId == CurrentUserId)
+            .Where(b => b.PersonId == CurrentPersonId)
             .Include(x => x.MovablePropertyFiles)
                 .ThenInclude(f => f.FileMetadata)
             .OrderByDescending(b => b.Created)
