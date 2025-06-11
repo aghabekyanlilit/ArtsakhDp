@@ -20,8 +20,8 @@ table {
   box-sizing: border-box;
 }
 
-.mat-mdc-form-field {
-  width: 100%;
+form.filters .mat-mdc-form-field {
+  width: 100% !important;
 }
 
 .mat-drawer-opened ~ .mat-drawer-content {
