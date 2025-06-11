@@ -16,7 +16,7 @@ public class PersonRelationshipService(
     IPersonService personService,
     ICurrentUserService currentUserService) : IPersonRelationshipService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
+    private Guid CurrentUserId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
     public async Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {

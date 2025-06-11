@@ -25,7 +25,7 @@ public class PersonService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : IPersonService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
+    private Guid CurrentUserId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
     public async Task<Guid> StartPersonProfileAsync(PersonBasicRequest request, CancellationToken cancellationToken)
     {

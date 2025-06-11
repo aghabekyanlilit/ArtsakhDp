@@ -29,7 +29,7 @@ public class LandService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : ILandService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
+    private Guid CurrentUserId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
     public async Task<Guid> CreateAsync(ParsedCreateLandRequest request, CancellationToken cancellationToken)
     {

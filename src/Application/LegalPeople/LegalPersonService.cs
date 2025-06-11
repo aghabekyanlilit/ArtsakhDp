@@ -18,8 +18,6 @@ using ArtsakhApp.Application.LegalPersonFiles.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Application.Addresses.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Responses;
-using ArtsakhApp.Application.Lands.Models;
-using ArtsakhApp.Application.Lands.Responses;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public class LegalPersonService(
@@ -31,7 +29,7 @@ public class LegalPersonService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : ILegalPersonService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
+    private Guid CurrentUserId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
     public async Task<Guid> CreateAsync(ParsedCreateLegalPersonRequest request, CancellationToken cancellationToken)
     {

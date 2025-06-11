@@ -1,3 +1,4 @@
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Http;
 using OpenIddict.Abstractions;
@@ -14,4 +15,12 @@ public class CurrentUserService : ICurrentUserService
     }
 
     public string? Id => _httpContextAccessor.HttpContext?.User?.Claims?.FirstOrDefault(c => c.Type == OpenIddictConstants.Claims.Subject)?.Value;
+    public Guid? PersonId
+    {
+        get
+        {
+            var personIdString = _httpContextAccessor.HttpContext?.User?.FindFirst(CustomClaimTypes.PersonId)?.Value;
+            return Guid.TryParse(personIdString, out var personId) ? personId : null;
+        }
+    }
 }
