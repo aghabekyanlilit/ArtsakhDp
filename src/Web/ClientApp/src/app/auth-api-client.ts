@@ -16,12 +16,14 @@ import { HttpClient, HttpHeaders, HttpResponse, HttpResponseBase } from '@angula
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
 
 export interface IUserClient {
+    user_CompleteProfile(personId: string | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | null | undefined, documentIssueDate: string | null | undefined, documentExpiryDate: string | null | undefined, documentIssuer: string | null | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | undefined, isWillingToReturnToHomeland: boolean | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     user_GetUserInfo(): Observable<UserInfoResponse>;
     user_UpdateEmployee(updateRequest: UpdateEmployeeRequest): Observable<void>;
     user_RegisterEmployee(request: RegisterEmployeeRequest): Observable<string>;
     user_GetUsers(isDisabled: boolean | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse>;
     user_GetCurrentUserPermissions(): Observable<EmployeePermissionResponse[]>;
-    user_DisableUser(request: DisableUserRequest): Observable<void>;
+    user_DisableUser(userId: string): Observable<void>;
+    user_RestoreUser(userId: string): Observable<void>;
     user_GetEmployeeById(userId: string): Observable<EmployeeResponse>;
     user_ResetPassword(request: ResetPasswordRequest): Observable<void>;
     user_ApproveUser(userId: string): Observable<void>;
@@ -41,6 +43,162 @@ export class UserClient implements IUserClient {
     constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
         this.http = http;
         this.baseUrl = baseUrl ?? "";
+    }
+
+    user_CompleteProfile(personId: string | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | null | undefined, documentIssueDate: string | null | undefined, documentExpiryDate: string | null | undefined, documentIssuer: string | null | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | undefined, isWillingToReturnToHomeland: boolean | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/User/complete-profile";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (personId === null || personId === undefined)
+            throw new Error("The parameter 'personId' cannot be null.");
+        else
+            content_.append("PersonId", personId.toString());
+        if (identityDocumentType !== null && identityDocumentType !== undefined)
+            content_.append("IdentityDocumentType", identityDocumentType.toString());
+        if (identityDocumentNumber !== null && identityDocumentNumber !== undefined)
+            content_.append("IdentityDocumentNumber", identityDocumentNumber.toString());
+        if (documentIssueDate !== null && documentIssueDate !== undefined)
+            content_.append("DocumentIssueDate", documentIssueDate.toString());
+        if (documentExpiryDate !== null && documentExpiryDate !== undefined)
+            content_.append("DocumentExpiryDate", documentExpiryDate.toString());
+        if (documentIssuer !== null && documentIssuer !== undefined)
+            content_.append("DocumentIssuer", documentIssuer.toString());
+        if (gender !== null && gender !== undefined)
+            content_.append("Gender", gender.toString());
+        if (addressNotMatch === null || addressNotMatch === undefined)
+            throw new Error("The parameter 'addressNotMatch' cannot be null.");
+        else
+            content_.append("AddressNotMatch", addressNotMatch.toString());
+        if (registrationAddress_Id !== null && registrationAddress_Id !== undefined)
+            content_.append("RegistrationAddress.Id", registrationAddress_Id.toString());
+        if (registrationAddress_RepublicId === null || registrationAddress_RepublicId === undefined)
+            throw new Error("The parameter 'registrationAddress_RepublicId' cannot be null.");
+        else
+            content_.append("RegistrationAddress.RepublicId", registrationAddress_RepublicId.toString());
+        if (registrationAddress_ProvinceId !== null && registrationAddress_ProvinceId !== undefined)
+            content_.append("RegistrationAddress.ProvinceId", registrationAddress_ProvinceId.toString());
+        if (registrationAddress_CommunityId !== null && registrationAddress_CommunityId !== undefined)
+            content_.append("RegistrationAddress.CommunityId", registrationAddress_CommunityId.toString());
+        if (registrationAddress_StreetAndNumber !== null && registrationAddress_StreetAndNumber !== undefined)
+            content_.append("RegistrationAddress.StreetAndNumber", registrationAddress_StreetAndNumber.toString());
+        if (registrationAddress_Language !== null && registrationAddress_Language !== undefined)
+            content_.append("RegistrationAddress.Language", registrationAddress_Language.toString());
+        if (residentialAddress_Id !== null && residentialAddress_Id !== undefined)
+            content_.append("ResidentialAddress.Id", residentialAddress_Id.toString());
+        if (residentialAddress_RepublicId === null || residentialAddress_RepublicId === undefined)
+            throw new Error("The parameter 'residentialAddress_RepublicId' cannot be null.");
+        else
+            content_.append("ResidentialAddress.RepublicId", residentialAddress_RepublicId.toString());
+        if (residentialAddress_ProvinceId !== null && residentialAddress_ProvinceId !== undefined)
+            content_.append("ResidentialAddress.ProvinceId", residentialAddress_ProvinceId.toString());
+        if (residentialAddress_CommunityId !== null && residentialAddress_CommunityId !== undefined)
+            content_.append("ResidentialAddress.CommunityId", residentialAddress_CommunityId.toString());
+        if (residentialAddress_StreetAndNumber !== null && residentialAddress_StreetAndNumber !== undefined)
+            content_.append("ResidentialAddress.StreetAndNumber", residentialAddress_StreetAndNumber.toString());
+        if (residentialAddress_Language !== null && residentialAddress_Language !== undefined)
+            content_.append("ResidentialAddress.Language", residentialAddress_Language.toString());
+        if (birthplace_Id !== null && birthplace_Id !== undefined)
+            content_.append("Birthplace.Id", birthplace_Id.toString());
+        if (birthplace_RepublicId === null || birthplace_RepublicId === undefined)
+            throw new Error("The parameter 'birthplace_RepublicId' cannot be null.");
+        else
+            content_.append("Birthplace.RepublicId", birthplace_RepublicId.toString());
+        if (birthplace_ProvinceId !== null && birthplace_ProvinceId !== undefined)
+            content_.append("Birthplace.ProvinceId", birthplace_ProvinceId.toString());
+        if (birthplace_CommunityId !== null && birthplace_CommunityId !== undefined)
+            content_.append("Birthplace.CommunityId", birthplace_CommunityId.toString());
+        if (birthplace_StreetAndNumber !== null && birthplace_StreetAndNumber !== undefined)
+            content_.append("Birthplace.StreetAndNumber", birthplace_StreetAndNumber.toString());
+        if (birthplace_Language !== null && birthplace_Language !== undefined)
+            content_.append("Birthplace.Language", birthplace_Language.toString());
+        if (education !== null && education !== undefined)
+            content_.append("Education", education.toString());
+        if (degree !== null && degree !== undefined)
+            content_.append("Degree", degree.toString());
+        if (profession !== null && profession !== undefined)
+            content_.append("Profession", profession.toString());
+        if (occupation !== null && occupation !== undefined)
+            content_.append("Occupation", occupation.toString());
+        if (studyInstitution !== null && studyInstitution !== undefined)
+            content_.append("StudyInstitution", studyInstitution.toString());
+        if (healthCondition !== null && healthCondition !== undefined)
+            content_.append("HealthCondition", healthCondition.toString());
+        if (dependentsCount === null || dependentsCount === undefined)
+            throw new Error("The parameter 'dependentsCount' cannot be null.");
+        else
+            content_.append("DependentsCount", dependentsCount.toString());
+        if (isWillingToReturnToHomeland === null || isWillingToReturnToHomeland === undefined)
+            throw new Error("The parameter 'isWillingToReturnToHomeland' cannot be null.");
+        else
+            content_.append("IsWillingToReturnToHomeland", isWillingToReturnToHomeland.toString());
+        if (returnToHomelandComment !== null && returnToHomelandComment !== undefined)
+            content_.append("ReturnToHomelandComment", returnToHomelandComment.toString());
+        if (needsFinancialAssistance === null || needsFinancialAssistance === undefined)
+            throw new Error("The parameter 'needsFinancialAssistance' cannot be null.");
+        else
+            content_.append("NeedsFinancialAssistance", needsFinancialAssistance.toString());
+        if (financialAssistanceNeedComment !== null && financialAssistanceNeedComment !== undefined)
+            content_.append("FinancialAssistanceNeedComment", financialAssistanceNeedComment.toString());
+        if (isWillingToProvideFinancialAssistance === null || isWillingToProvideFinancialAssistance === undefined)
+            throw new Error("The parameter 'isWillingToProvideFinancialAssistance' cannot be null.");
+        else
+            content_.append("IsWillingToProvideFinancialAssistance", isWillingToProvideFinancialAssistance.toString());
+        if (financialAssistanceOfferComment !== null && financialAssistanceOfferComment !== undefined)
+            content_.append("FinancialAssistanceOfferComment", financialAssistanceOfferComment.toString());
+        if (hasPropertyInArtsakh === null || hasPropertyInArtsakh === undefined)
+            throw new Error("The parameter 'hasPropertyInArtsakh' cannot be null.");
+        else
+            content_.append("HasPropertyInArtsakh", hasPropertyInArtsakh.toString());
+        if (files !== null && files !== undefined)
+            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUser_CompleteProfile(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUser_CompleteProfile(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUser_CompleteProfile(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetails.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
     }
 
     user_GetUserInfo(): Observable<UserInfoResponse> {
@@ -281,6 +439,13 @@ export class UserClient implements IUserClient {
             result200 = PaginatedListOfUserResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -351,18 +516,17 @@ export class UserClient implements IUserClient {
         return _observableOf(null as any);
     }
 
-    user_DisableUser(request: DisableUserRequest): Observable<void> {
-        let url_ = this.baseUrl + "/api/User/disable";
+    user_DisableUser(userId: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/User/disable/{userId}";
+        if (userId === undefined || userId === null)
+            throw new Error("The parameter 'userId' must be defined.");
+        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(request);
-
         let options_ : any = {
-            body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Content-Type": "application/json",
             })
         };
 
@@ -381,6 +545,60 @@ export class UserClient implements IUserClient {
     }
 
     protected processUser_DisableUser(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    user_RestoreUser(userId: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/User/restore/{userId}";
+        if (userId === undefined || userId === null)
+            throw new Error("The parameter 'userId' must be defined.");
+        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUser_RestoreUser(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUser_RestoreUser(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUser_RestoreUser(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -752,6 +970,70 @@ export class UserClient implements IUserClient {
         }
         return _observableOf(null as any);
     }
+}
+
+export class ProblemDetails implements IProblemDetails {
+    type?: string | undefined;
+    title?: string | undefined;
+    status?: number | undefined;
+    detail?: string | undefined;
+    instance?: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IProblemDetails) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+        }
+    }
+
+    static fromJS(data: any): ProblemDetails {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProblemDetails();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        return data;
+    }
+}
+
+export interface IProblemDetails {
+    type?: string | undefined;
+    title?: string | undefined;
+    status?: number | undefined;
+    detail?: string | undefined;
+    instance?: string | undefined;
+
+    [key: string]: any;
 }
 
 export class ErrorResponse implements IErrorResponse {
@@ -1277,42 +1559,6 @@ export interface IEmployeePermissionResponse {
     actionTypes?: ActionType[];
 }
 
-export class DisableUserRequest implements IDisableUserRequest {
-    userId?: string;
-
-    constructor(data?: IDisableUserRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.userId = _data["userId"];
-        }
-    }
-
-    static fromJS(data: any): DisableUserRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new DisableUserRequest();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["userId"] = this.userId;
-        return data;
-    }
-}
-
-export interface IDisableUserRequest {
-    userId?: string;
-}
-
 export class UpdateEmployeeRequest extends PersonBasicRequest implements IUpdateEmployeeRequest {
     userId?: string;
     email?: string;
@@ -1456,70 +1702,6 @@ export interface IEmployeeResponse {
     phoneNumber?: string | undefined;
     role?: string | undefined;
     permissions?: EmployeePermissionResponse[];
-}
-
-export class ProblemDetails implements IProblemDetails {
-    type?: string | undefined;
-    title?: string | undefined;
-    status?: number | undefined;
-    detail?: string | undefined;
-    instance?: string | undefined;
-
-    [key: string]: any;
-
-    constructor(data?: IProblemDetails) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.type = _data["type"];
-            this.title = _data["title"];
-            this.status = _data["status"];
-            this.detail = _data["detail"];
-            this.instance = _data["instance"];
-        }
-    }
-
-    static fromJS(data: any): ProblemDetails {
-        data = typeof data === 'object' ? data : {};
-        let result = new ProblemDetails();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["type"] = this.type;
-        data["title"] = this.title;
-        data["status"] = this.status;
-        data["detail"] = this.detail;
-        data["instance"] = this.instance;
-        return data;
-    }
-}
-
-export interface IProblemDetails {
-    type?: string | undefined;
-    title?: string | undefined;
-    status?: number | undefined;
-    detail?: string | undefined;
-    instance?: string | undefined;
-
-    [key: string]: any;
 }
 
 export class ResetPasswordRequest implements IResetPasswordRequest {
@@ -1803,6 +1985,11 @@ export class ChangeRegistrationStatusRequest implements IChangeRegistrationStatu
 export interface IChangeRegistrationStatusRequest {
     userId?: string;
     registrationStatus?: RegistrationStatus;
+}
+
+export interface FileParameter {
+    data: any;
+    fileName: string;
 }
 
 export class SwaggerException extends Error {

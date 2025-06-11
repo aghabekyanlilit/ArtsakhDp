@@ -1,9 +1,9 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 
-namespace ArtsakhApp.Domain.Common;
+namespace ArtsakhApp.Web.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 public class ApiControllerBase : ControllerBase
-{ 
+{
 }

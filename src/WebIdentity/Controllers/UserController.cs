@@ -1,5 +1,7 @@
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Models;
+using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.People.Models;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
@@ -22,11 +24,26 @@ namespace ArtsakhApp.WebIdentity.Controllers;
 public class UserController(UserManager<User> userManager,
     ICurrentUserService currentUserService,
     IRegistrationService registrationService,
+    IFileMetadataService fileMetadataService,
     IUserService userService) : ApiControllerBase
 {
+    [HttpPost("complete-profile")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CompleteProfile(
+        [FromForm] PersonExtendedRequest request,
+        List<IFormFile> files,
+        CancellationToken cancellationToken)
+    {
+        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+
+        await userService.CompleteUserProfileAsync(request, fileMetadataRequests, cancellationToken);
+        return Ok();
+    }
+
+    [HttpGet]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(UserInfoResponse), StatusCodes.Status200OK)]
-    [HttpGet]
     public async Task<ActionResult<UserInfoResponse>> GetUserInfo()
     {
         if (string.IsNullOrWhiteSpace(currentUserService.Id))
@@ -71,21 +88,30 @@ public class UserController(UserManager<User> userManager,
         return Ok(permissions);
     }
 
-    [HttpPut("disable")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> DisableUser([FromBody] DisableUserRequest request, CancellationToken cancellationToken)
-    {
-        await userService.DisableUserAsync(request.UserId, cancellationToken);
-        return NoContent();
-    }
-
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdateEmployeeAsync([FromBody] UpdateEmployeeRequest updateRequest, CancellationToken cancellationToken)
     {
         await userService.UpdateEmployeeAsync(updateRequest, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("disable/{userId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DisableUser(string userId, CancellationToken cancellationToken)
+    {
+        await userService.DisableUserAsync(userId, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("restore/{userId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RestoreUser(string userId, CancellationToken cancellationToken)
+    {
+        await userService.RestoreUserAsync(userId, cancellationToken);
         return NoContent();
     }
 

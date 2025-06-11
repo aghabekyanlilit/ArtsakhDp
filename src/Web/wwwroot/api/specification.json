@@ -1642,6 +1642,241 @@
         }
       }
     },
+    "/api/People": {
+      "put": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "People_UpdatePerson",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Firstname": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Lastname": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Middlename": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Birthdate": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "IdentityDocumentType": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "IdentityDocumentNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "DocumentIssueDate": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "DocumentExpiryDate": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "DocumentIssuer": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Gender": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "AddressNotMatch": {
+                    "type": "boolean"
+                  },
+                  "RegistrationAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.RepublicId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "RegistrationAddress.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.RepublicId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "ResidentialAddress.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Birthplace.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "Birthplace.RepublicId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "Birthplace.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "Birthplace.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "Birthplace.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Birthplace.Language": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Education": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Degree": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Profession": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Occupation": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "StudyInstitution": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "HealthCondition": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "DependentsCount": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "IsWillingToReturnToHomeland": {
+                    "type": "boolean"
+                  },
+                  "ReturnToHomelandComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "NeedsFinancialAssistance": {
+                    "type": "boolean"
+                  },
+                  "FinancialAssistanceNeedComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "IsWillingToProvideFinancialAssistance": {
+                    "type": "boolean"
+                  },
+                  "FinancialAssistanceOfferComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "HasPropertyInArtsakh": {
+                    "type": "boolean"
+                  },
+                  "deletedFileRequests": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "files": {
+                    "type": "array",
+                    "nullable": true,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/People/names": {
       "put": {
         "tags": [
@@ -1827,6 +2062,13 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "Person.IsLocalCitizen": {
+                    "type": "boolean"
+                  },
+                  "Person.SocialCard": {
+                    "type": "string",
+                    "nullable": true
+                  },
                   "Person.Language": {
                     "type": "string",
                     "nullable": true
@@ -1840,13 +2082,6 @@
                     "nullable": true
                   },
                   "Person.Middlename": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Person.IsLocalCitizen": {
-                    "type": "boolean"
-                  },
-                  "Person.SocialCard": {
                     "type": "string",
                     "nullable": true
                   },
@@ -2072,13 +2307,6 @@
                     "nullable": true
                   },
                   "PersonRequest.Middlename": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "PersonRequest.IsLocalCitizen": {
-                    "type": "boolean"
-                  },
-                  "PersonRequest.SocialCard": {
                     "type": "string",
                     "nullable": true
                   },
