@@ -66,7 +66,8 @@ public class UserService(
             await personService.UpdateBasicInfoAsync((Guid)user.PersonId, null, request, cancellationToken);
 
         var currentRoles = await userManager.GetRolesAsync(user);
-        var currentRole = currentRoles.FirstOrDefault();
+        var currentRole = currentRoles.FirstOrDefault(r => !string.Equals(r, Roles.User, StringComparison.OrdinalIgnoreCase))
+                          ?? Roles.User;
 
         if (currentRole != request.Role)
         {
@@ -172,7 +173,9 @@ public class UserService(
 
         foreach (var user in pagedUsers.Items)
         {
-            var role = (await userManager.GetRolesAsync(user)).FirstOrDefault() ?? string.Empty;
+            var roles = await userManager.GetRolesAsync(user);
+            var role = roles.FirstOrDefault(r => !string.Equals(r, Roles.User, StringComparison.OrdinalIgnoreCase))
+                       ?? Roles.User;
 
             var firstName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
             var middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Lastname);
@@ -233,7 +236,8 @@ public class UserService(
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken) 
             ?? throw new NotFoundException(nameof(User), userId);
 
-        var role = (await userManager.GetRolesAsync(user)).FirstOrDefault();
+        var role = (await userManager.GetRolesAsync(user))
+            .FirstOrDefault(r => !string.Equals(r, Roles.User, StringComparison.OrdinalIgnoreCase));
 
         var permissions = await context.EmployeePermissions
          .Where(p => p.UserId == userId)
