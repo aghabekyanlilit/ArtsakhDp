@@ -3549,6 +3549,9 @@
           "middlename": {
             "type": "string"
           },
+          "isLocalCitizen": {
+            "type": "boolean"
+          },
           "socialCard": {
             "type": "string"
           },

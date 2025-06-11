@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using System;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.Addresses.Models;
@@ -30,53 +31,57 @@ public class PersonService(
     public async Task<Guid> StartPersonProfileAsync(PersonBasicRequest request, CancellationToken cancellationToken)
     {
         var lang = LanguageHelper.ToCode(request.Language);
+        var birthdate = DateTime.TryParse(request.Birthdate, out var dt) ? dt : (DateTime?)null;
 
-        if (!string.IsNullOrWhiteSpace(request.SocialCard))
+        if (string.IsNullOrWhiteSpace(request.SocialCard) && !request.IsLocalCitizen)
         {
-            var existingPerson = await context.People
-               .AsNoTracking()
-               .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
-
-            if (existingPerson != null)
-            {
-                existingPerson.Firstname[lang] = request.Firstname;
-                existingPerson.Lastname[lang] = request.Lastname;
-                existingPerson.Middlename[lang] = request.Middlename;
-                existingPerson.Birthdate = Convert.ToDateTime(request.Birthdate);
-
-                context.People.Update(existingPerson);
-
-                return existingPerson.Id;
-            }
+            request.SocialCard = await GenerateUniqueSocialCardAsync(cancellationToken);
         }
 
-        string socialCard = request.IsLocalCitizen
-            ? request.SocialCard
-            : await GenerateUniqueSocialCardAsync(cancellationToken);
+        var existingPerson = !string.IsNullOrWhiteSpace(request.SocialCard)
+            ? await context.People
+                .Include(p => p.PersonTranslations)
+                .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken)
+            : null;
 
-        bool isPreverified = false;
-        if (request.IsLocalCitizen)
+        if (existingPerson != null)
+        {
+            await UpdateBasicInfoAsync(null, existingPerson, request, cancellationToken);
+            return existingPerson.Id;
+        }
+
+        var isPreverified = false;
+        if (request.IsLocalCitizen && !string.IsNullOrWhiteSpace(request.SocialCard))
         {
             isPreverified = await context.PreverifiedSocialCards
                 .AsNoTracking()
-                .AnyAsync(p => p.SocialCard == socialCard, cancellationToken);
+                .AnyAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
         }
 
         var person = new Person
         {
             Id = Guid.NewGuid(),
-            Firstname = new Dictionary<string, string> { [lang] = request.Firstname },
-            Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
-            Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
-            SocialCard = socialCard,
-            Birthdate = Convert.ToDateTime(request.Birthdate),
+            IsLocalCitizen = request.IsLocalCitizen,
+            SocialCard = request.SocialCard,
+            Birthdate = birthdate ?? default,
             IsPreverified = isPreverified,
+            PersonTranslations = new List<PersonTranslation>
+            {
+                new PersonTranslation
+                {
+                    Language = lang,
+                    Firstname = request.Firstname,
+                    Middlename = request.Middlename,
+                    Lastname = request.Lastname,
+                }
+            }
         };
 
         await context.People.AddAsync(person, cancellationToken);
 
         return person.Id;
     }
+
     public async Task CompletePersonProfileAsync(PersonExtendedRequest request, List<CreateFileMetadataRequest> createFileMetadataRequests, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
@@ -185,9 +190,7 @@ public class PersonService(
 
             var person = new Person
             {
-                Firstname = new Dictionary<string, string> { [lang] = request.Firstname },
-                Lastname = new Dictionary<string, string> { [lang] = request.Lastname },
-                Middlename = new Dictionary<string, string> { [lang] = request.Middlename },
+                IsLocalCitizen = request.IsLocalCitizen,
                 SocialCard = socialCard,
                 IsPreverified = isPreverified,
                 Birthdate = Convert.ToDateTime(request.Birthdate),
@@ -210,7 +213,17 @@ public class PersonService(
                 FinancialAssistanceNeedComment = request.FinancialAssistanceNeedComment,
                 IsWillingToProvideFinancialAssistance = request.IsWillingToProvideFinancialAssistance,
                 FinancialAssistanceOfferComment = request.FinancialAssistanceOfferComment,
-                HasPropertyInArtsakh = request.HasPropertyInArtsakh
+                HasPropertyInArtsakh = request.HasPropertyInArtsakh,
+                PersonTranslations = new List<PersonTranslation>
+                {
+                    new PersonTranslation
+                    {
+                        Language = lang,
+                        Firstname = request.Firstname,
+                        Middlename = request.Middlename,
+                        Lastname = request.Lastname
+                    }
+                }
             };
 
             if (request.RegistrationAddress != null)
@@ -261,22 +274,51 @@ public class PersonService(
         }
     }
 
-    public async Task UpdateBasicInfoAsync(Guid personId, PersonBasicRequest request, CancellationToken cancellationToken)
+    public async Task UpdateBasicInfoAsync(Guid? personId, Person? person, PersonBasicRequest request, CancellationToken cancellationToken)
     {
-        var person = await context.People
-            .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken);
-
         if (person == null)
         {
-            throw new RestApiResponseException("Person not found");
+            if (personId == null)
+                throw new ArgumentException("Either person or personId must be provided.");
+
+            person = await context.People
+                .Include(p => p.PersonTranslations)
+                .FirstOrDefaultAsync(p => p.Id == personId.Value, cancellationToken);
+
+            if (person == null)
+                throw new RestApiResponseException("Person not found");
         }
 
         var lang = LanguageHelper.ToCode(request.Language);
 
-        person.Firstname[lang] = request.Firstname;
-        person.Lastname[lang] = request.Lastname;
-        person.Middlename[lang] = request.Middlename;
-        person.Birthdate = Convert.ToDateTime(request.Birthdate);
+        person.PersonTranslations ??= new List<PersonTranslation>();
+
+        var translation = person.PersonTranslations
+            .FirstOrDefault(t => string.Equals(t.Language, lang, StringComparison.OrdinalIgnoreCase));
+
+        if (translation == null)
+        {
+            translation = new PersonTranslation
+            {
+                Language = lang,
+                PersonId = person.Id,
+                Firstname = request.Firstname,
+                Middlename = request.Middlename,
+                Lastname = request.Lastname
+            };
+            person.PersonTranslations.Add(translation);
+        }
+        else
+        {
+            translation.Firstname = request.Firstname;
+            translation.Middlename = request.Middlename;
+            translation.Lastname = request.Lastname;
+        }
+
+        if (DateTime.TryParse(request.Birthdate, out var birthdate))
+        {
+            person.Birthdate = birthdate;
+        }
 
         context.People.Update(person);
     }
@@ -296,6 +338,7 @@ public class PersonService(
             await context.BeginTransactionAsync();
 
             var person = await context.People
+                .Include(p => p.PersonTranslations)
                 .Include(p => p.RegistrationAddress)
                 .Include(p => p.ResidentialAddress)
                 .Include(p => p.Birthplace)
@@ -306,10 +349,29 @@ public class PersonService(
 
             var personRequest = request.FullPersonRequest;
             var lang = LanguageHelper.ToCode(personRequest.Language);
-           
-            person.Firstname[lang] = personRequest.Firstname;
-            person.Lastname[lang] = personRequest.Lastname;
-            person.Middlename[lang] = personRequest.Middlename;
+
+            var translation = person.PersonTranslations.FirstOrDefault(t => t.Language == lang);
+
+            if (translation == null)
+            {
+                translation = new PersonTranslation
+                {
+                    Language = lang,
+                    PersonId = person.Id,
+                    Firstname = personRequest.Firstname,
+                    Middlename = personRequest.Middlename,
+                    Lastname = personRequest.Lastname
+                };
+                person.PersonTranslations.Add(translation);
+            }
+            else
+            {
+                translation.Firstname = personRequest.Firstname;
+                translation.Middlename = personRequest.Middlename;
+                translation.Lastname = personRequest.Lastname;
+            }
+
+            person.IsLocalCitizen = personRequest.IsLocalCitizen;
             person.SocialCard = personRequest.SocialCard;
             person.Birthdate = Convert.ToDateTime(personRequest.Birthdate);
             person.IdentityDocumentType = personRequest.IdentityDocumentType;
@@ -405,6 +467,7 @@ public class PersonService(
             .Include(p => p.Birthplace)
             .Include(p => p.PersonFiles)
                 .ThenInclude(pf => pf.FileMetadata)
+            .Include(p => p.PersonTranslations)
             .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken) 
             ?? throw new NotFoundException(nameof(Person), request.SocialCard);
 
@@ -419,33 +482,39 @@ public class PersonService(
 
     public async Task UpdateLanguageNamesAsync(UpdatePersonNameRequest request, CancellationToken cancellationToken)
     {
-        var person = await context.People.FindAsync(request.PersonId, cancellationToken)
-                        ?? throw new NotFoundException(nameof(Person), request.PersonId);
-      
+        var person = await context.People
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p => p.Id == request.PersonId, cancellationToken)
+            ?? throw new NotFoundException(nameof(Person), request.PersonId);
+
         var lang = LanguageHelper.ToCode(request.Language);
 
-        if (!string.IsNullOrWhiteSpace(request.Firstname))
+        var translation = person.PersonTranslations.FirstOrDefault(t => t.Language == lang);
+
+        if (translation == null)
         {
-            person.Firstname ??= new Dictionary<string, string>();
-            if (!person.Firstname.ContainsKey(lang))
-                person.Firstname[lang] = request.Firstname;
+            translation = new PersonTranslation
+            {
+                PersonId = person.Id,
+                Language = lang,
+                Firstname = request.Firstname,
+                Lastname = request.Lastname,
+                Middlename = request.Middlename
+            };
+            person.PersonTranslations.Add(translation);
+        }
+        else
+        {
+            if (!string.IsNullOrWhiteSpace(request.Firstname))
+                translation.Firstname = request.Firstname;
+
+            if (!string.IsNullOrWhiteSpace(request.Lastname))
+                translation.Lastname = request.Lastname;
+
+            if (!string.IsNullOrWhiteSpace(request.Middlename))
+                translation.Middlename = request.Middlename;
         }
 
-        if (!string.IsNullOrWhiteSpace(request.Lastname))
-        {
-            person.Lastname ??= new Dictionary<string, string>();
-            if (!person.Lastname.ContainsKey(lang))
-                person.Lastname[lang] = request.Lastname;
-        }
-
-        if (!string.IsNullOrWhiteSpace(request.Middlename))
-        {
-            person.Middlename ??= new Dictionary<string, string>();
-            if (!person.Middlename.ContainsKey(lang))
-                person.Middlename[lang] = request.Middlename;
-        }
-
-        context.People.Update(person);
         await context.SaveChangesAsync(cancellationToken);
     }
 
@@ -455,6 +524,7 @@ public class PersonService(
             .AsNoTracking()
             .Include(p => p.PersonFiles)
                 .ThenInclude(pf => pf.FileMetadata)
+            .Include(p => p.PersonTranslations)
             .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken) 
             ?? throw new NotFoundException(nameof(Person), personId);
             
@@ -480,9 +550,10 @@ public class PersonService(
 
         return new PersonDetailResponse
         {
-            Firstname = TranslationHelper.GetLocalizedValue(person.Firstname, langCode),
-            Lastname = TranslationHelper.GetLocalizedValue(person.Lastname, langCode),
-            Middlename = TranslationHelper.GetLocalizedValue(person.Middlename, langCode),
+            Firstname = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Firstname),
+            Lastname = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Lastname),
+            Middlename = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Middlename),
+            IsLocalCitizen = person.IsLocalCitizen,
             SocialCard = person.SocialCard,
             Birthdate = person.Birthdate,
             IdentityDocumentType = person.IdentityDocumentType,
@@ -522,15 +593,15 @@ public class PersonService(
     {
         var person = await context.People
             .AsNoTracking()
+            .Include(p => p.PersonTranslations)
             .Where(p => p.SocialCard == request.SocialCard)
-            .Select(p => new { p.Firstname, p.Lastname })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (person == null) return null;
 
         var langCode = LanguageHelper.ToCode(request.Language);
-        var firstname = TranslationHelper.GetLocalizedValue(person.Firstname, langCode);
-        var lastname = TranslationHelper.GetLocalizedValue(person.Lastname, langCode);
+        var firstname = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Firstname);
+        var lastname = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Lastname);
 
         return new PersonNameResponse
         {

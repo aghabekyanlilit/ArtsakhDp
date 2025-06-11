@@ -8,15 +8,6 @@ public class PersonConfiguration : IEntityTypeConfiguration<Person>
 {
     public void Configure(EntityTypeBuilder<Person> builder)
     {
-        builder.Property(t => t.Firstname)
-            .HasMaxLength(40);
-        builder.Property(t => t.Lastname)
-            .HasMaxLength(40);
-        builder.Property(t => t.Middlename)
-           .HasMaxLength(40);
-        // builder.Property(t => t.PhoneNumber)
-        //     .HasMaxLength(20);
-
         builder.Property(c => c.SocialCard)
             .HasMaxLength(10)
             .IsFixedLength(true)
@@ -26,10 +17,10 @@ public class PersonConfiguration : IEntityTypeConfiguration<Person>
             .IsUnique();
 
         builder.Property(x => x.RegistrationBrief)
-                .HasColumnName("RegistrationBrief")
-                .HasConversion(
-                    entity => JsonConvert.SerializeObject(entity),
-                    value => JsonConvert.DeserializeObject<AddressBrief>(value));
+            .HasColumnName("RegistrationBrief")
+            .HasConversion(
+                entity => JsonConvert.SerializeObject(entity),
+                value => JsonConvert.DeserializeObject<AddressBrief>(value));
 
         builder.Property(x => x.ResidentialBrief)
             .HasColumnName("ResidentialBrief")

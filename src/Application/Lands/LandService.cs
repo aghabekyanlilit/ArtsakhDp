@@ -357,8 +357,8 @@ public class LandService(
                     {
                         AssetCoOwnershipId = a.Id,
                         PersonId = a.PersonId,
-                        FullName = TranslationHelper.GetLocalizedValue(a.Person.Firstname, langCode) + " " +
-                            NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.Lastname, langCode)),
+                        FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
+                            NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
                         SocialCard = a.Person.SocialCard,
                         OwnershipPercentage = a.OwnershipPercentage
                     }).ToList()

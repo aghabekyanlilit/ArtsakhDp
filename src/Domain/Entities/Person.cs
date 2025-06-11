@@ -1,9 +1,7 @@
 ﻿namespace ArtsakhApp.Domain.Entities;
 public class Person : BaseEntity
 {
-    public Dictionary<string, string> Firstname { get; set; }
-    public Dictionary<string, string> Lastname { get; set; }
-    public Dictionary<string, string> Middlename { get; set; }
+    public bool IsLocalCitizen { get; set; }
     public string SocialCard { get; set; }
     public bool IsPreverified { get; set; }
     public DateTime Birthdate { get; set; }
@@ -45,5 +43,6 @@ public class Person : BaseEntity
     public ICollection<PersonRelationship> RelationshipsTo { get; set; }
     public ICollection<PersonFile> PersonFiles { get; set; }
     public ICollection<AssetCoOwnership> AssetCoOwnerships { get; set; }
+    public ICollection<PersonTranslation> PersonTranslations { get; set; }
 }
 

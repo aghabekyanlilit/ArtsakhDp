@@ -95,24 +95,33 @@ public class PersonRelationshipService(
             .Where(r => r.FromPersonId == CurrentUserId && r.ToPerson != null)
             .Select(r => new
             {
-                r.ToPerson,
-                r.Language
+                Person = r.ToPerson,
+                Language = r.Language.ToString(),
             })
             .Select(x => new MiniPersonInfoResponse
             {
-                Id = x.ToPerson.Id,
-                Firstname = x.ToPerson.Firstname.ContainsKey(x.Language.ToString())
-                    ? x.ToPerson.Firstname[x.Language.ToString()]
-                    : x.ToPerson.Firstname.Values.FirstOrDefault() ?? string.Empty,
-                Lastname = x.ToPerson.Lastname.ContainsKey(x.Language.ToString())
-                    ? x.ToPerson.Lastname[x.Language.ToString()]
-                    : x.ToPerson.Lastname.Values.FirstOrDefault() ?? string.Empty,
-                Birthdate = x.ToPerson.Birthdate
+                Id = x.Person.Id,
+                Firstname = x.Person.PersonTranslations
+                    .Where(t => t.Language == x.Language)
+                    .Select(t => t.Firstname)
+                    .FirstOrDefault()
+                    ?? x.Person.PersonTranslations.Select(t => t.Firstname).FirstOrDefault()
+                    ?? string.Empty,
+
+                Lastname = x.Person.PersonTranslations
+                    .Where(t => t.Language == x.Language)
+                    .Select(t => t.Lastname)
+                    .FirstOrDefault()
+                    ?? x.Person.PersonTranslations.Select(t => t.Lastname).FirstOrDefault()
+                    ?? string.Empty,
+
+                Birthdate = x.Person.Birthdate
             })
             .ToListAsync(cancellationToken);
 
         return familyMembers;
     }
+
 
     private PersonRelationship CreatePersonRelationship(Guid toPersonId, RelationshipType relationshipType, Language language)
     {

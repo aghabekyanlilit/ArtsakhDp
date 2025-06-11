@@ -5009,6 +5009,7 @@ export class PersonDetailResponse implements IPersonDetailResponse {
     firstname?: string;
     lastname?: string;
     middlename?: string;
+    isLocalCitizen?: boolean;
     socialCard?: string;
     birthdate?: Date;
     identityDocumentType?: IdentityDocumentType;
@@ -5054,6 +5055,7 @@ export class PersonDetailResponse implements IPersonDetailResponse {
             this.firstname = _data["firstname"];
             this.lastname = _data["lastname"];
             this.middlename = _data["middlename"];
+            this.isLocalCitizen = _data["isLocalCitizen"];
             this.socialCard = _data["socialCard"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
             this.identityDocumentType = _data["identityDocumentType"];
@@ -5103,6 +5105,7 @@ export class PersonDetailResponse implements IPersonDetailResponse {
         data["firstname"] = this.firstname;
         data["lastname"] = this.lastname;
         data["middlename"] = this.middlename;
+        data["isLocalCitizen"] = this.isLocalCitizen;
         data["socialCard"] = this.socialCard;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         data["identityDocumentType"] = this.identityDocumentType;
@@ -5145,6 +5148,7 @@ export interface IPersonDetailResponse {
     firstname?: string;
     lastname?: string;
     middlename?: string;
+    isLocalCitizen?: boolean;
     socialCard?: string;
     birthdate?: Date;
     identityDocumentType?: IdentityDocumentType;

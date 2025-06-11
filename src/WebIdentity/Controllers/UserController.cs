@@ -50,6 +50,7 @@ public class UserController(UserManager<User> userManager,
 
     [HttpGet("paginated-list")]
     [ProducesResponseType(typeof(PaginatedList<UserResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetUsers([FromQuery] GetUsersByDisabledStatusQuery query, CancellationToken cancellationToken)
     {
         var users = await userService.GetUsersByDisabledStatusAsync(query, cancellationToken);
