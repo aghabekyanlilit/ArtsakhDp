@@ -3,4 +3,5 @@
 public interface ICurrentUserService
 {
     string? Id { get; }
+    Guid? PersonId { get; }
 }

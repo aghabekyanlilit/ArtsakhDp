@@ -29,7 +29,7 @@ public class LandService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : ILandService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
+    private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
     public async Task<Guid> CreateAsync(ParsedCreateLandRequest request, CancellationToken cancellationToken)
     {
@@ -47,7 +47,7 @@ public class LandService(
 
             var personId = await context.People
                 .AsNoTracking()
-                .Where(x => x.Id == CurrentUserId)
+                .Where(x => x.Id == CurrentPersonId)
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -318,7 +318,7 @@ public class LandService(
 
         return await context.Lands
             .AsNoTracking()
-            .Where(b => b.PersonId == CurrentUserId)
+            .Where(b => b.PersonId == CurrentPersonId)
             .OrderByDescending(b => b.Created)
             .Select(b => new LandResponse
             {

@@ -18,8 +18,6 @@ using ArtsakhApp.Application.LegalPersonFiles.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Responses;
 using ArtsakhApp.Application.Addresses.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Responses;
-using ArtsakhApp.Application.Lands.Models;
-using ArtsakhApp.Application.Lands.Responses;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public class LegalPersonService(
@@ -31,7 +29,7 @@ public class LegalPersonService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : ILegalPersonService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
+    private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
     public async Task<Guid> CreateAsync(ParsedCreateLegalPersonRequest request, CancellationToken cancellationToken)
     {
@@ -55,7 +53,7 @@ public class LegalPersonService(
 
             var personId = await context.People
                 .AsNoTracking()
-                .Where(x => x.Id == CurrentUserId)
+                .Where(x => x.Id == CurrentPersonId)
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -391,7 +389,7 @@ public class LegalPersonService(
 
         return await context.LegalPeople
            .AsNoTracking()
-           .Where(b => b.PersonId == CurrentUserId)
+           .Where(b => b.PersonId == CurrentPersonId)
            .Include(x => x.LegalPersonFiles)
                .ThenInclude(f => f.FileMetadata)
            .OrderByDescending(b => b.Created)

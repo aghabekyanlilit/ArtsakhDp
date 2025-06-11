@@ -25,7 +25,7 @@ public class PersonService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : IPersonService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
+    private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
     public async Task<Guid> StartPersonProfileAsync(PersonBasicRequest request, CancellationToken cancellationToken)
     {
@@ -565,7 +565,7 @@ public class PersonService(
             
         var language = await context.PersonRelationships
             .AsNoTracking()
-            .Where(r => r.ToPersonId == personId && r.FromPersonId == CurrentUserId)
+            .Where(r => r.ToPersonId == personId && r.FromPersonId == CurrentPersonId)
             .Select(r => r.Language)
             .FirstOrDefaultAsync(cancellationToken);
 

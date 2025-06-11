@@ -31,7 +31,7 @@ public class BuildingService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : IBuildingService
 {
-    private Guid CurrentUserId => Guid.Parse(currentUserService.Id ?? throw new NotFoundException(nameof(User)));
+    private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
     public async Task<Guid> CreateBuildingAsync(ParsedCreateBuildingRequest request, CancellationToken cancellationToken)
     {
@@ -49,7 +49,7 @@ public class BuildingService(
 
             var personId = await context.People
                 .AsNoTracking()
-                .Where(x => x.Id == CurrentUserId)
+                .Where(x => x.Id == CurrentPersonId)
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -329,7 +329,7 @@ public class BuildingService(
 
         return await context.Buildings
             .AsNoTracking()
-            .Where(b => b.PersonId == CurrentUserId)
+            .Where(b => b.PersonId == CurrentPersonId)
             .OrderByDescending(b => b.Created)
             .Select(b => new BuildingResponse
             {
