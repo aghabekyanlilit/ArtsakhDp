@@ -1,0 +1,41 @@
+.spinner{
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  position: fixed;
+  top: 50%;
+  z-index: 9999;
+}
+
+fieldset {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+legend {
+  float: none;
+  width: fit-content;
+}
+
+.remove-container {
+  height: fit-content;
+
+  .remove {
+    margin-top: 8px;
+  }
+}
+
+
+button.bg-gradient {
+  min-width: 300px;
+}
+
+.phone-input {
+  width: 300px;
+
+  .phone-field mat-label {
+    background-color: #fff;
+  }
+}

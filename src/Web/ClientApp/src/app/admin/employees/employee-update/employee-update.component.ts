@@ -1,0 +1,252 @@
+import {Component, inject, OnInit, signal} from '@angular/core';
+import {EMPTY, finalize, Subject, take, takeUntil} from "rxjs";
+import {catchError, map, tap} from "rxjs/operators";
+import {ActivatedRoute, Router} from "@angular/router";
+import {
+  FormArray,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators
+} from "@angular/forms";
+import {MatButtonModule} from "@angular/material/button";
+import {MatCheckbox} from "@angular/material/checkbox";
+import {MatDatepickerModule} from "@angular/material/datepicker";
+import {MatFormFieldModule, MatSuffix} from "@angular/material/form-field";
+import {MatIcon} from "@angular/material/icon";
+import {MatSelectModule} from "@angular/material/select";
+import {NgForOf, NgIf} from "@angular/common";
+import {PhoneInputComponent} from "../../../shared/phone-input/phone-input.component";
+import {TranslatePipe} from "@ngx-translate/core";
+import {EmployeesService} from "../employees.service";
+import {Language} from "../../../web-api-client";
+import {Role} from "../../../core/enums/role.enum";
+import {
+  ActionType,
+  InformationActionPermissionDto,
+  InformationType,
+  UpdateEmployeeRequest
+} from "../../../auth-api-client";
+import {MatTooltip} from "@angular/material/tooltip";
+import {CountryISO, NgxIntlTelInputModule, PhoneNumberFormat, SearchCountryField} from "ngx-intl-tel-input";
+import {animate, style, transition, trigger} from "@angular/animations";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {MatInput} from "@angular/material/input";
+import {MatMenuModule} from "@angular/material/menu";
+
+@Component({
+  selector: 'app-employee-update',
+  standalone: true,
+  imports: [
+    FormsModule,
+    MatCheckbox,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatIcon,
+    MatButtonModule,
+    MatSelectModule,
+    MatSuffix,
+    NgForOf,
+    NgxIntlTelInputModule,
+    PhoneInputComponent,
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatTooltip,
+    LoaderComponent,
+    MatInput,
+    NgIf
+  ],
+  templateUrl: './employee-update.component.html',
+  styleUrl: './employee-update.component.css',
+  animations: [
+    trigger('fadeInOut', [
+      transition(':enter', [style({opacity: 0}), animate('300ms ease-in', style({opacity: 1}))]),
+      transition(':leave', [animate('200ms ease-out', style({opacity: 0}))]),
+    ])
+  ]
+})
+export class EmployeeUpdateComponent implements OnInit {
+  #activatedRoute = inject(ActivatedRoute);
+
+  private _onDestroy$ = new Subject<void>();
+  isLoading = signal(false); // Declare as a signal
+  userId = signal('');
+  dataPermissions: any;
+  formGroup: FormGroup;
+  private _onDestroy = new Subject<void>();
+
+  #fb = inject(FormBuilder);
+
+  #employees = inject(EmployeesService);
+  #router = inject(Router);
+
+  language = Language;
+  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
+  roles = Object.values(Role);
+
+  separateDialCode = false;
+  SearchCountryField = SearchCountryField;
+  CountryISO = CountryISO;
+  PhoneNumberFormat = PhoneNumberFormat;
+  preferredCountries: CountryISO[] = [CountryISO.Armenia, CountryISO.Russia];
+  oldPermissions: FormGroup[] = [];
+
+  ngOnInit() {
+    this.isLoading.set(true);
+    this.#activatedRoute.data.pipe(
+      takeUntil(this._onDestroy$),
+      take(1),
+      map(x => x.data),
+      tap(data => {
+        this.buildForm(data);
+        this.userId.set(data.id);
+        this.dataPermissions.set(data.permissions);
+      }),
+      finalize(() => this.isLoading.set(false))).subscribe();
+
+    this.formGroup.get('role')!.valueChanges.subscribe(value => {
+      if (value === Role.Viewer) {
+        // Keep old permissions
+        this.oldPermissions = this.permissions.controls.map(ctrl => this.buildPermissionGroup(ctrl.value));
+        // Clear permissions and remove validator
+        this.permissions.clear();
+        this.permissions!.clearValidators();
+      } else {
+        if (this.permissions.length === 0 && this.oldPermissions.length) {
+          this.oldPermissions.forEach(ctrl => this.permissions.push(ctrl));
+        }
+        this.permissions!.setValidators([Validators.required]);
+      }
+      this.permissions!.updateValueAndValidity();
+    });
+  }
+
+  buildForm(data ?: any): any {
+    this.formGroup = this.#fb.group({
+      firstname: [data.firstname, Validators.required],
+      lastname: [data.lastname, Validators.required],
+      middlename: [data.middlename, Validators.required],
+      role: [data.role, Validators.required],
+      isLocalCitizen: [data.isLocalCitizen],
+      socialCard: [data.socialCard],
+      birthdate: [data.birthdate],
+      language: [data.language],
+      phoneNumber: [data.phoneNumber],
+      email: [data.email, Validators.required],
+      permissions:
+        this.#fb.array(
+          (data.permissions || []).map(permission => this.buildPermissionGroup(permission))
+        )
+    })
+  }
+
+  informationType = InformationType;
+  informationTypes = Object.keys(InformationType)
+    .filter(key => !isNaN(Number(key)))          // Get numeric keys
+    .map(key => Number(key))
+    .filter(value => value !== InformationType.None); // Exclude `None`
+  actionType = ActionType;
+  actionTypes = Object.keys(ActionType)
+    .filter(key => !isNaN(Number(key)))         // Get numeric keys
+    .map(key => Number(key))
+    .filter(value => value !== ActionType.None);// Exclude `None`
+
+  get permissions(): FormArray {
+    return this.formGroup.get('permissions') as FormArray;
+  }
+
+  buildPermissionGroup(p: any): FormGroup {
+    return this.#fb.group({
+      informationType: [p.informationType, Validators.required],
+      actionTypes: [p.actionTypes, Validators.required]
+    });
+  }
+
+  onSubmit() {
+    if (this.formGroup.invalid) {
+      this.formGroup.markAllAsTouched();
+      return;
+    }
+    let command = new UpdateEmployeeRequest();
+    command.userId = this.userId();
+    command.firstname = this.formGroup.get('firstname').value;
+    command.lastname = this.formGroup.get('lastname').value;
+    command.middlename = this.formGroup.get('middlename').value;
+    command.email = this.formGroup.get('email').value;
+    command.phoneNumber = this.formGroup.get('phoneNumber').value.e164Number;
+    command.language = +this.formGroup.get('language').value;
+    command.birthdate = this.formGroup.get('birthdate').value;
+    command.isLocalCitizen = this.formGroup.get('isLocalCitizen').value;
+    command.socialCard = this.formGroup.get('socialCard').value;
+    command.role = this.formGroup.get('role').value;
+    command.permissions = [];
+    this.permissions.controls.forEach(control => {
+      let newPermission = new InformationActionPermissionDto();
+      newPermission.informationType = control.get('informationType').value;
+      newPermission.actionTypes = control.get('actionTypes').value;
+      command.permissions.push(newPermission)
+    });
+    console.log(command)
+    this.#employees.update(command).pipe(
+      takeUntil(this._onDestroy),
+      tap(x => {
+        this.#router.navigate(['employees'])
+      }),
+      catchError(x => {
+        return EMPTY;
+      })
+    ).subscribe();
+  }
+
+  getAvailableInformationTypes(currentIndex: number): number[] {
+    const selected = this.permissions.controls
+      .map((group, i) => i !== currentIndex ? group.get('informationType')?.value : null)
+      .filter(v => v !== null && v !== undefined);
+
+    return this.informationTypes
+      .map(Number)
+      .filter(type => !selected.includes(type));
+  }
+
+  getAvailableActionTypes(group: any): number[] {
+    const selectedInfoType = group.get('informationType')?.value;
+    if (selectedInfoType === this.informationType.FamilyMember) {
+      return [this.actionType.Edit];
+    }
+    return this.actionTypes.map(Number); // return all action types
+  }
+
+  canAddMorePermissions(): boolean {
+    const selectedTypes = this.permissions.controls
+      .map(control => control.get('informationType')?.value)
+      .filter(value => value !== null && value !== undefined);
+
+    return selectedTypes.length < this.informationTypes.length;
+  }
+
+  addPermission() {
+    let group = new FormGroup({
+      informationType: new FormControl(null, Validators.required),
+      actionTypes: new FormControl(null, Validators.required)
+    });
+    // Subscribe to firstSelect changes
+    group.get('informationType')!.valueChanges.subscribe(value => {
+      const second = group.get('actionTypes');
+      if (value !== null && value !== undefined && value !== 0) {
+        second!.enable({emitEvent: false});
+      } else {
+        second!.disable({emitEvent: false});
+        second!.reset();
+      }
+    });
+    this.permissions.push(group)
+  }
+
+  removeAction(index: number) {
+    this.permissions.removeAt(index); // Remove field from the array
+  }
+
+  protected readonly Role = Role;
+}
