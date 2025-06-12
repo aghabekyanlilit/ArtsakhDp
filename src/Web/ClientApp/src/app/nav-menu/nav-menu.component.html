@@ -9,8 +9,7 @@
         data-target=".navbar-collapse"
         aria-label="Toggle navigation"
         [attr.aria-expanded]="isExpanded"
-        (click)="toggle()"
-      >
+        (click)="toggle()">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end"
@@ -27,7 +26,8 @@
             <a class="nav-link text-dark" [routerLink]="['/family']">{{ 'navbar.family' | translate }}</a>
           </li>
           <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link text-dark" [routerLink]="['/lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
+            <a class="nav-link text-dark"
+               [routerLink]="['/lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
           </li>
           <li class="nav-item">
             <ng-container *ngIf="user$ | async as user; else loginTemplate">
@@ -62,7 +62,6 @@
               <a class="nav-link text-dark" (click)="login()">{{ 'navbar.login' | translate }}</a>
             </ng-template>
           </li>
-
         </ul>
       </div>
     </div>

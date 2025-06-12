@@ -8,7 +8,7 @@ import {MatDivider} from "@angular/material/divider";
 import {MatTabsModule} from "@angular/material/tabs";
 import {NgFor, NgTemplateOutlet} from "@angular/common";
 import {MatTooltip} from "@angular/material/tooltip";
-import {FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/autocomplete";
@@ -19,17 +19,21 @@ import {MatDialog} from "@angular/material/dialog";
 import {EmployeePasswordChangeComponent} from "./employee-password-change/employee-password-change.component";
 import {ConfirmDialogComponent} from "../../shared/confirm-dialog/confirm-dialog.component";
 import {Messages} from "../../core/constants/messages";
-import {concatMap, filter, finalize, Subject, takeUntil} from "rxjs";
+import {concatMap, debounceTime, filter, finalize, Subject, takeUntil} from "rxjs";
 import {map, tap} from "rxjs/operators";
 import {EmployeesResponse} from "../../resolvers/employees/employees.resolver";
 import {EmployeesService} from "./employees.service";
 import {MatMenuModule} from "@angular/material/menu";
 import {MatCheckboxModule} from "@angular/material/checkbox";
+import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
+import {Language} from "../../web-api-client";
+import {Role} from "../../core/enums/role.enum";
+import {EmployeeResponse} from "../../auth-api-client";
 
 @Component({
   selector: 'app-employees',
   standalone: true,
-  imports: [MatTableModule, MatSidenavModule, MatButtonModule, TranslatePipe, MatIconModule, MatDivider, MatTabsModule, NgTemplateOutlet, MatTooltip, FormsModule, MatFormField, MatInput, MatLabel, ReactiveFormsModule, MatOption, MatSelect, MatPaginator, MatMenuModule, MatCheckboxModule, NgFor],
+  imports: [MatTableModule, MatSidenavModule, MatButtonModule, TranslatePipe, MatIconModule, MatDivider, MatTabsModule, NgTemplateOutlet, MatTooltip, FormsModule, MatFormField, MatInput, MatLabel, ReactiveFormsModule, MatOption, MatSelect, MatPaginator, MatMenuModule, MatCheckboxModule, NgFor, NgxIntlTelInputModule],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
   encapsulation: ViewEncapsulation.None
@@ -41,22 +45,29 @@ export class EmployeesComponent implements OnInit {
   #dialog = inject(MatDialog);
   #translate = inject(TranslateService);
   #employee = inject(EmployeesService);
+  filterForm: FormGroup;
 
   private _onDestroy = new Subject<void>();
   isLoading = false;
   columnDefinitions = [
-    { def: "fullname", visible: true },
-    { def: "phone", visible: true },
-    { def: "email", visible: true },
-    { def: "role", visible: true },
-    { def: "actions", visible: true }
+    {def: "fullname", visible: true},
+    {def: "phone", visible: true},
+    {def: "email", visible: true},
+    {def: "role", visible: true},
+    {def: "actions", visible: true}
   ];
 
   getDisplayedColumns(): string[] {
     return this.columnDefinitions.filter(cd => cd.visible).map(cd => cd.def);
   }
+
   dataSource = new MatTableDataSource<EmployeesResponse>([]);
   selectedIndex = signal<number>(0);
+  filterDrawerOpened = signal<boolean>(false);
+
+  language = Language;
+  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
+  roles = Object.values(Role);
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
   length = 50;
@@ -97,6 +108,9 @@ export class EmployeesComponent implements OnInit {
     const isDisabled = this.#activatedRoute.snapshot.data['isDisabled'];
     this.selectedIndex.set(isDisabled ? 1 : 0);
 
+    this.buildFilterForm();
+    this.subscribeToFilter();
+
     this.#activatedRoute.data.pipe(
       takeUntil(this._onDestroy),
       map((data: any) => data.paginatedList),
@@ -107,12 +121,67 @@ export class EmployeesComponent implements OnInit {
           this.dataSource.data = data.items;
         }
         const queryParams = this.#activatedRoute.snapshot.queryParams;
+
+        let formValue = Object.assign(queryParams, new EmployeeResponse());
+
+        if (this.checkQueryParams(formValue)) {
+          this.filterDrawerOpened.set(true);
+        }
+
+        if (!this.checkFilterForm()) {
+          this.filterForm.patchValue(formValue, {emitEvent: false});
+        }
+
         this.pageSize = queryParams['pageSize'] || 5;
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
       }),
       finalize(() => this.isLoading = false)
     ).subscribe();
+
+  }
+
+  buildFilterForm() {
+    this.filterForm = new FormGroup({
+      firstname: new FormControl(),
+      lastname: new FormControl(),
+      middlename: new FormControl(),
+      email: new FormControl(),
+      phoneNumber: new FormControl(),
+      roles: new FormControl(),
+      language: new FormControl(),
+    })
+  }
+
+  checkQueryParams(query: any) {
+    return !!query.firstname || !!query.lastname || !!query.middlename
+      || !!query.email || !!query.phoneNumber || !!query.roles || !!query.language;
+  }
+
+  checkFilterForm(): boolean {
+    return Object.keys(this.filterForm.controls).some(key => {
+      const control = this.filterForm.get(key);
+      return control?.value !== null && control?.value !== '';
+    });
+  }
+
+  subscribeToFilter() {
+    this.filterForm.valueChanges.pipe(
+      debounceTime(500),
+      takeUntil(this._onDestroy),
+      tap(value => {
+        this.isLoading = true;
+        this.#router.navigate([], {
+          relativeTo: this.#activatedRoute,
+          queryParams: value
+        });
+        this.isLoading = false;
+      })
+    ).subscribe()
+  }
+
+  clearFilters() {
+    this.filterForm.reset();
   }
 
   addEmployee() {
@@ -135,7 +204,7 @@ export class EmployeesComponent implements OnInit {
       filter(res => !!res),
       concatMap(_ => {
         this.#router.navigated = false;
-        return this.#router.navigate([], { queryParams: this.#activatedRoute.snapshot.queryParams });
+        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
       }),
       finalize(() => this.isLoading = false)
     ).subscribe();
@@ -148,27 +217,29 @@ export class EmployeesComponent implements OnInit {
     dialogRef.afterClosed().pipe(
       takeUntil(this._onDestroy),
       filter(res => !!res),
-      concatMap(x=> this.#employee.disable(data.id)),
+      concatMap(x => this.#employee.disable(data.id)),
       concatMap(_ => {
         this.#router.navigated = false;
-        return this.#router.navigate([], { queryParams: this.#activatedRoute.snapshot.queryParams });
+        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
       }),
       finalize(() => this.isLoading = false)
     ).subscribe();
   }
-   restoreEmployee(data: any) {
-     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
-     dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_EMPLOYEE, {name: data.fullName});
 
-     dialogRef.afterClosed().pipe(
-       takeUntil(this._onDestroy),
-       filter(res => !!res),
-       concatMap(x=> this.#employee.enable(data.id)),
-       concatMap(_ => {
-         this.#router.navigated = false;
-         return this.#router.navigate([], { queryParams: this.#activatedRoute.snapshot.queryParams });
-       }),
-       finalize(() => this.isLoading = false)
-     ).subscribe();
-   }
+  restoreEmployee(data: any) {
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_EMPLOYEE, {name: data.fullName});
+
+    dialogRef.afterClosed().pipe(
+      takeUntil(this._onDestroy),
+      filter(res => !!res),
+      concatMap(x => this.#employee.enable(data.id)),
+      concatMap(_ => {
+        this.#router.navigated = false;
+        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe();
+  }
+
 }

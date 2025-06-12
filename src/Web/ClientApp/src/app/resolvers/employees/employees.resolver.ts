@@ -24,7 +24,7 @@ export const employeesResolver: ResolveFn<Observable<PaginatedListOfUserResponse
     firstname: route.queryParams['firstname'],
     lastname: route.queryParams['lastname'],
     middlename: route.queryParams['middlename'],
-    phoneNumber: route.queryParams['phone'],
+    phoneNumber: route.queryParams['phoneNumber'],
     email: route.queryParams['email'],
     roles: route.queryParams['roles'],
     language: route.queryParams['language'],
