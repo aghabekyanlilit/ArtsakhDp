@@ -1,5 +1,5 @@
 import {inject, Injectable} from '@angular/core';
-import {RegisterEmployeeRequest, ResetPasswordRequest, UpdateEmployeeRequest, UserClient} from "../../auth-api-client";
+import {AuthClient, EmployeesClient, RegisterEmployeeRequest, ResetPasswordRequest, UpdateEmployeeRequest, UsersClient} from "../../auth-api-client";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {catchError, tap} from "rxjs/operators";
 import {throwError} from "rxjs";
@@ -11,11 +11,12 @@ import {EmployeesResponse} from "../../resolvers/employees/employees.resolver";
 })
 export class EmployeesService {
   #translate = inject(TranslateService);
-  #user = inject(UserClient);
+  #employee = inject(EmployeesClient);
+  #auth = inject(AuthClient);
   #snackbar = inject(SnackbarService);
 
   create(command: RegisterEmployeeRequest) {
-    return this.#user.user_RegisterEmployee(command).pipe(
+    return this.#employee.employees_RegisterEmployee(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.registrationSucceeded'))),
       catchError(res => {
         if(!res.errors)
@@ -25,7 +26,7 @@ export class EmployeesService {
     );
   }
   update(command: UpdateEmployeeRequest) {
-    return this.#user.user_UpdateEmployee(command).pipe(
+    return this.#employee.employees_UpdateEmployee(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.updateSucceeded'))),
       catchError(res => {
         if(!res.errors)
@@ -36,7 +37,7 @@ export class EmployeesService {
   }
 
   disable(userId: string) {
-    return this.#user.user_DisableUser(userId).pipe(
+    return this.#employee.employees_DisableUser(userId).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.disableSucceeded'))),
       catchError(res => {
         if(!res.errors)
@@ -46,7 +47,7 @@ export class EmployeesService {
     );
   }
   enable(userId: string) {
-    return this.#user.user_RestoreUser(userId).pipe(
+    return this.#employee.employees_RestoreUser(userId).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.restoreSucceeded'))),
       catchError(res => {
         if(!res.errors)
@@ -56,7 +57,7 @@ export class EmployeesService {
     );
   }
   resetPassword(command: ResetPasswordRequest) {
-    return this.#user.user_ResetPassword(command).pipe(
+    return this.#auth.auth_ResetPassword(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.passwordResetSucceeded'))),
       catchError(res => {
         if(!res.errors)
@@ -66,12 +67,12 @@ export class EmployeesService {
     );
   }
 
-  getById(userId: string){
-    return this.#user.user_GetEmployeeById(userId);
+  getById(userId: string) {
+    return this.#employee.employees_GetEmployeeById(userId);
   }
 
   getEmployees(queryParams: EmployeesResponse) {
-    return this.#user.user_GetUsers(
+    return this.#employee.employees_GetUsers(
       queryParams.isDisabled,
       queryParams.firstname,
       queryParams.lastname,

@@ -2,7 +2,7 @@
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.WebIdentity.Identity.Users.Responses;
+namespace ArtsakhApp.WebIdentity.Users.Responses;
 
 public class CustomerResponse
 {

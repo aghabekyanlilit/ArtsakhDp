@@ -1,7 +1,7 @@
 ﻿using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models;
 
-namespace ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
+namespace ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 
 public interface IEmployeePermissionService
 {

@@ -3,7 +3,7 @@ using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models;
 
-namespace ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
+namespace ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 
 public class EmployeePermissionService : IEmployeePermissionService
 {

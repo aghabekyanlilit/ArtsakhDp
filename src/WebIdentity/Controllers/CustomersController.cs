@@ -1,0 +1,33 @@
+﻿using ArtsakhApp.Application.Common.Models;
+using ArtsakhApp.Domain.Common;
+using ArtsakhApp.WebIdentity.Customers;
+using ArtsakhApp.WebIdentity.Users.Models;
+using ArtsakhApp.WebIdentity.Users.Responses;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ArtsakhApp.WebIdentity.Controllers;
+
+public class CustomersController(ICustomerService customerService) : ApiControllerBase
+{
+    [HttpGet("by-registration-status")]
+    [ProducesResponseType(typeof(PaginatedList<CustomerResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PaginatedList<CustomerResponse>>> GetUsersByRegistrationStatus(
+        [FromQuery] GetUsersByRegistrationStatusQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await customerService.GetUsersByRegistrationStatusAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpPut("registration-status")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangeRegistrationStatus(
+        [FromBody] ChangeRegistrationStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        await customerService.ChangeRegistrationStatusAsync(request, cancellationToken);
+        return NoContent();
+    }
+}

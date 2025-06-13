@@ -2,22 +2,84 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.ComponentModel.DataAnnotations;
 using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application.TimeProvider;
+using ArtsakhApp.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
+using ArtsakhApp.Application.SmsSender;
 
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account;
 
-public class ForgotPassword : PageModel
+public class ForgotPassword(SignInManager<User> signInManager, UserManager<User> userManager, IConfiguration configuration, ISmsSenderService smsSender, IDateTime dateTime) : PageModel
 {
-    public void OnGet()
-    {
-        
-    }
+
+    private readonly SignInManager<User> _signInManager = signInManager;
+    private readonly UserManager<User> _userManager = userManager;
+    private readonly IConfiguration _configuration = configuration;
+    private readonly ISmsSenderService _smsSender = smsSender;
+    private readonly IDateTime _dateTime = dateTime;
+
+    /// <summary>
+    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+    ///     directly from your code. This API may change or be removed in future releases.
+    /// </summary>
     [BindProperty]
     public InputModel Input { get; set; }
+
+
+    /// <summary>
+    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+    ///     directly from your code. This API may change or be removed in future releases.
+    /// </summary>
+    [TempData]
+    public string ErrorMessage { get; set; }
+
+    [BindProperty] public bool IsReset { get; set; }
+
+    /// <summary>
+    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+    ///     directly from your code. This API may change or be removed in future releases.
+    /// </summary>
     public class InputModel
     {
         [Required(ErrorMessage = ValidationMessage.Required)]
         public string Phone { get; set; }
+    }
+
+    public void OnGetAsync()
+    {
+        if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            ModelState.AddModelError(string.Empty, ErrorMessage);
+        }
+    }
+
+    public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+        {
+            return Page();
+        }
+
+        var user = await _userManager.FindByNameAsync(Input.Phone);
+        if (user == null)
+        {
+            ModelState.AddModelError("Default", Application._Common.Constants.ErrorMessage.PhoneNumberDoesntExist);
+            return Page();
+        }
+
+        //var result = await mediator.Send(new RequestPasswordResetCommand(Input.Username), cancellationToken);
+        //await _signInManager.SignInAsync(user, isPersistent: false, authenticationMethod: "ResetPassword");
+
+        var smsCode = await _userManager.GenerateChangePhoneNumberTokenAsync(user, user.PhoneNumber!);
+
+        var smsMessage = $"{smsCode}";
+
+        await _smsSender.SendMessage(user.PhoneNumber!, smsMessage);
+        user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(2);
+        await _userManager.UpdateAsync(user);
+
+        return RedirectToPage($"./ResetForgottenPassword", new { Username = user.UserName, Code = smsCode });
 
     }
 }

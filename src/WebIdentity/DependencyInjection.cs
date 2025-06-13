@@ -4,10 +4,13 @@ using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.WebIdentity._Common.Workers;
+using ArtsakhApp.WebIdentity.Customers;
+using ArtsakhApp.WebIdentity.Employees;
+using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification;
-using ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
+using ArtsakhApp.WebIdentity.Identity.Auth;
 using ArtsakhApp.WebIdentity.Identity.Registration;
-using ArtsakhApp.WebIdentity.Identity.Users;
+using ArtsakhApp.WebIdentity.Users;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -65,6 +68,9 @@ public static class DependencyInjection
         builder.Services.AddScoped<IEmployeePermissionService, EmployeePermissionService>();
         builder.Services.AddScoped<ITempUserService, TempUserService>();
         builder.Services.AddScoped<IAccountVerificationService, AccountVerificationService>();
+        builder.Services.AddScoped<IAuthService, AuthService>();
+        builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+        builder.Services.AddScoped<ICustomerService, CustomerService>();
 
         builder.Services.AddOpenIddict()
             .AddCore(options =>

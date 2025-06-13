@@ -1,7 +1,7 @@
 ﻿using ArtsakhApp.Application.People.Models;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models;
 
-namespace ArtsakhApp.WebIdentity.Identity.Users.Models;
+namespace ArtsakhApp.WebIdentity.Users.Models;
 
 public class UpdateEmployeeRequest : PersonBasicRequest
 {

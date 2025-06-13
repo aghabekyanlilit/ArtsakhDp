@@ -1,4 +1,4 @@
-﻿namespace ArtsakhApp.WebIdentity.Identity.Users.Models;
+﻿namespace ArtsakhApp.WebIdentity.Users.Models;
 
 public class ResetPasswordRequest
 {

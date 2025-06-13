@@ -1,0 +1,102 @@
+﻿using ArtsakhApp.Application.Common.Interfaces;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.People;
+using ArtsakhApp.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
+using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application.Common.Models;
+using ArtsakhApp.WebIdentity.Users.Models;
+using ArtsakhApp.WebIdentity.Users.Responses;
+using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
+using ArtsakhApp.Application.Common.Exceptions;
+using ArtsakhApp.Application.Common.Mappings;
+
+namespace ArtsakhApp.WebIdentity.Customers;
+
+public class CustomerService(
+    UserManager<User> userManager,
+    IApplicationDbContext context,
+    ICurrentUserService currentUserService) : ICustomerService
+{
+    public async Task<PaginatedList<CustomerResponse>> GetUsersByRegistrationStatusAsync(
+        GetUsersByRegistrationStatusQuery query,
+        CancellationToken cancellationToken)
+    {
+        var langCode = query.Language.ToCode();
+
+        var usersQuery = await userManager.Users
+            .Where(u => u.RegistrationStatus == query.Status)
+            .Include(u => u.Person)
+                .ThenInclude(p => p.PersonTranslations)
+            .OrderByDescending(u => u.CreatedAt)
+            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+
+        var customers = usersQuery.Items.Select(user =>
+        {
+            var firstName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
+            var lastName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
+            var middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
+            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+
+            return new CustomerResponse
+            {
+                UserId = user.Id,
+                PersonId = user.PersonId ?? Guid.Empty,
+                FullName = fullName,
+                PhoneNumber = user.PhoneNumber,
+                Email = user.Email,
+                SocialCard = user.Person?.SocialCard,
+                IdentityDocumentType = user.Person?.IdentityDocumentType,
+                IdentityDocumentNumber = user.Person?.IdentityDocumentNumber,
+                Birthdate = user.Person?.Birthdate,
+                RegistrationBrief = user.Person?.RegistrationBrief,
+                RegistrationStatus = user.RegistrationStatus
+            };
+        }).ToList();
+
+        return new PaginatedList<CustomerResponse>(customers, usersQuery.TotalCount, query.PageNumber, query.PageSize);
+    }
+
+    public async Task ChangeRegistrationStatusAsync(ChangeRegistrationStatusRequest request, CancellationToken cancellationToken)
+    {
+        var currentUserId = currentUserService.Id;
+
+        if (string.IsNullOrEmpty(currentUserId))
+            throw new RestApiResponseException("Unauthorized access.");
+
+        var requiredActionType = request.RegistrationStatus switch
+        {
+            RegistrationStatus.InProgress => ActionType.Process,
+            RegistrationStatus.UnderReview => ActionType.Review,
+            RegistrationStatus.Approved => ActionType.Approve,
+            RegistrationStatus.Rejected => ActionType.Reject,
+            _ => ActionType.None
+        };
+
+        if (requiredActionType == ActionType.None)
+            throw new RestApiResponseException("Invalid status change target.");
+
+        var hasPermission = await context.EmployeePermissions.AnyAsync(p =>
+            p.UserId == currentUserId &&
+            p.InformationType == InformationType.Person &&
+            p.ActionType == requiredActionType, cancellationToken);
+
+        if (!hasPermission)
+            throw new RestApiResponseException($"Missing permission: {requiredActionType} on Person.");
+
+        var user = await userManager.Users
+            .FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken)
+            ?? throw new NotFoundException(nameof(User), request.UserId);
+
+        if (user.RegistrationStatus == RegistrationStatus.None ||
+            user.RegistrationStatus == RegistrationStatus.InitialProfileCompleted)
+        {
+            throw new RestApiResponseException("Invalid source status.");
+        }
+
+        user.RegistrationStatus = request.RegistrationStatus;
+        await context.SaveChangesAsync(cancellationToken);
+    }
+}

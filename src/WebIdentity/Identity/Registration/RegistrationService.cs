@@ -6,7 +6,7 @@ using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
-using ArtsakhApp.WebIdentity.Identity.EmployeePermissions;
+using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models;
 using Microsoft.AspNetCore.Identity;
 
