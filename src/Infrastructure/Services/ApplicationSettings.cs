@@ -20,7 +20,7 @@ public class ApplicationSettings : IApplicationSettings
 
         SmsSenderSetting = new SmsSenderSetting
         {
-            TempCodeHashKey = configuration["SmsSender:TempCodeHashKey"],
+            VerificationCodeHashKey = configuration["SmsSender:VerificationCodeHashKey"],
             SenderUrl = configuration["SmsSender:url"],
             Login = configuration["SmsSender:login"],
             Password = configuration["SmsSender:password"],

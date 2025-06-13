@@ -2,6 +2,6 @@
 public interface ISmsSenderService
 {
     Task<bool> SendMessage(string phoneNumber, string message);
-    string GenerateTempCode();
-    string HashTempCode(string tempCode);
+    string GenerateVerificationCode();
+    string HashVerificationCode(string verificationCode);
 }

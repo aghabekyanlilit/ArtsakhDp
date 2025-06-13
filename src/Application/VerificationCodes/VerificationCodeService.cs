@@ -38,24 +38,26 @@ public class VerificationCodeService : IVerificationCodeService
 
     public async Task<DateTime> CreateAsync(CreateVerificationCodeRequest request, User user, CancellationToken cancellationToken = default)
     {
-        var tempCode = await _context.VerificationCodes
+        var verificationCode = await _context.VerificationCodes
                         .SingleOrDefaultAsync(x => x.UserId == user.Id &&
                                                    x.SubscriberId == request.SubscriberId &&
-                                                   x.CodeType == request.TempCodeType, cancellationToken);
-        if (tempCode == null)
+                                                   x.CodeType == request.VerificationCodeType, cancellationToken);
+        if (verificationCode == null)
         {
-            tempCode = new VerificationCode();
-            _context.VerificationCodes.Add(tempCode);
+            verificationCode = new VerificationCode();
+            _context.VerificationCodes.Add(verificationCode);
         }
 
-        if (tempCode.ResendTime > _dateTime.Now)
+        if (verificationCode.ResendTime > _dateTime.Now)
         {
             throw new RestApiResponseException(ErrorMessage.ResendTimeLimit);
         }
 
-        if (tempCode.CodeCheckAttemptsCount == _verificationCodeSetting.ResendMaxAttempts)
+        if (verificationCode.CodeResendCount == _verificationCodeSetting.ResendMaxAttempts)
         {
-            tempCode.CodeCheckAttemptsCount = 0;
+            verificationCode.CodeCheckAttemptsCount = 0;
+            verificationCode.CodeResendCount = 0;
+
             user.FailedCodeAttemptsLockCount = ++user.FailedCodeAttemptsLockCount;
             user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(user.FailedCodeAttemptsLockCount * _verificationCodeSetting.LockTime);
             await _context.SaveChangesAsync(cancellationToken);
@@ -67,17 +69,17 @@ public class VerificationCodeService : IVerificationCodeService
             throw new RestApiResponseException(string.Format(ErrorMessage.SmsLockoutMessage, remainingMinutes));
         }
 
-        tempCode.CodeCheckAttemptsCount = ++tempCode.CodeCheckAttemptsCount;
+        verificationCode.CodeResendCount = ++verificationCode.CodeResendCount;
 
-        tempCode.CodeHash = request.CodeHash;
-        tempCode.Code = request.Code;
-        tempCode.Contact = request.Contact;
-        tempCode.ContactType = request.ContactType;
-        tempCode.SubscriberId = request.SubscriberId;
-        tempCode.UserId = user.Id;
-        tempCode.ResendTime = _dateTime.Now.AddMinutes(_verificationCodeSetting.ResendInterval);
-        tempCode.CodeType = request.TempCodeType;
-        tempCode.ExpireAt = request.ContactType switch
+        verificationCode.CodeHash = request.CodeHash;
+        verificationCode.Code = request.Code;
+        verificationCode.Contact = request.Contact;
+        verificationCode.ContactType = request.ContactType;
+        verificationCode.SubscriberId = request.SubscriberId;
+        verificationCode.UserId = user.Id;
+        verificationCode.ResendTime = _dateTime.Now.AddMinutes(_verificationCodeSetting.ResendInterval);
+        verificationCode.CodeType = request.VerificationCodeType;
+        verificationCode.ExpireAt = request.ContactType switch
         {
             ContactType.Phone => _dateTime.Now.AddMinutes(_verificationCodeSetting.SmsCodeExpiration),
             ContactType.Email => _dateTime.Now.AddMinutes(_verificationCodeSetting.EmailCodeExpiration),
@@ -86,7 +88,7 @@ public class VerificationCodeService : IVerificationCodeService
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return tempCode.ResendTime;
+        return verificationCode.ResendTime;
     }
 
     public async Task<SmsResponse> SendAsync(
@@ -96,7 +98,7 @@ public class VerificationCodeService : IVerificationCodeService
         VerificationCodeType verificationCodeType,
         CancellationToken cancellationToken)
     {
-        var code = _smsSender.GenerateTempCode();
+        var code = _smsSender.GenerateVerificationCode();
 
         string contact = GetContact(user, contactType);
 
@@ -105,9 +107,9 @@ public class VerificationCodeService : IVerificationCodeService
             Code = code,
             Contact = contact,
             ContactType = contactType,
-            CodeHash = _smsSender.HashTempCode(code),
+            CodeHash = _smsSender.HashVerificationCode(code),
             SubscriberId = subscriberId,
-            TempCodeType = verificationCodeType
+            VerificationCodeType = verificationCodeType
         }, user, cancellationToken);
 
         bool sendSuccess = await SendCodeAsync(contactType, contact, code);
@@ -150,32 +152,32 @@ public class VerificationCodeService : IVerificationCodeService
 
     public async Task<bool> CheckAsync(CheckVerificationCodeRequest request, CancellationToken cancellationToken = default)
     {
-        var tempCode = await _context.VerificationCodes
+        var verificationCode = await _context.VerificationCodes
             .SingleOrDefaultAsync(x => x.UserId == request.UserId
                                        && x.SubscriberId == request.SubscriberId
                                        && x.CodeType == request.CodeType,
                 cancellationToken);
 
-        if (tempCode == null)
-            throw new NotFoundException(nameof(tempCode), request.SubscriberId);
+        if (verificationCode == null)
+            throw new NotFoundException(nameof(verificationCode), request.SubscriberId);
 
-        tempCode.CodeCheckAttemptsCount++;
+        verificationCode.CodeCheckAttemptsCount++;
 
-        if (tempCode.CodeCheckAttemptsCount > _verificationCodeSetting.CodeCheckMaxCnt)
+        if (verificationCode.CodeCheckAttemptsCount > _verificationCodeSetting.CodeCheckMaxCnt)
             throw new RestApiResponseException(ErrorMessage.CodeCheckMaxCnt);
 
-        if (tempCode.ResendTime < _dateTime.Now)
-            throw new RestApiResponseException(ErrorMessage.TempCodeExpired);
+        if (verificationCode.ResendTime < _dateTime.Now)
+            throw new RestApiResponseException(ErrorMessage.VerificationCodeExpired);
 
-        var codeHash = _smsSender.HashTempCode(request.Code);
+        var codeHash = _smsSender.HashVerificationCode(request.Code);
 
-        if (tempCode.CodeHash != codeHash)
+        if (verificationCode.CodeHash != codeHash)
         {
             await _context.SaveChangesAsync(cancellationToken);
             throw new RestApiResponseException(ErrorMessage.InvalidCode);
         }
 
-        _context.VerificationCodes.Remove(tempCode);
+        _context.VerificationCodes.Remove(verificationCode);
         await _context.SaveChangesAsync(cancellationToken);
 
         return true;

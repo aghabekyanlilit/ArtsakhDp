@@ -8,6 +8,6 @@ public class CreateVerificationCodeRequest
     public string Contact { get; set; }
     public ContactType ContactType { get; set; }
     public string SubscriberId { get; set; }
-    public VerificationCodeType TempCodeType { get; set; }
+    public VerificationCodeType VerificationCodeType { get; set; }
 }
 

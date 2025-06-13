@@ -10,6 +10,7 @@ public class VerificationCode : BaseAuditableEntity
 
     public VerificationCodeType CodeType { get; set; }
     public int CodeCheckAttemptsCount { get; set; }
+    public int CodeResendCount { get; set; }
 
     public DateTime ExpireAt { get; set; }
     public DateTime ResendTime { get; set; }

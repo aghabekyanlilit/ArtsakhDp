@@ -2,7 +2,7 @@ namespace ArtsakhApp.Application._Common.Constants;
 
 public class ErrorMessage
 {
-    public const string TempCodeExpired = "Կոդն այլևս վավեր չէ";
+    public const string VerificationCodeExpired = "Կոդն այլևս վավեր չէ";
     public const string PasswordResetFailed = "Գաղտնաբառը չի հաջողվել փոխել";
     public const string MaxConfirmEmailAttemptCnt = "Դուք սպառել եք էլ․ հասցեն հաստատելու հնարավորությունների քանակը";
     public const string EmailAlreadyConfirmed = "Դուք արդեն հաստատել եք Ձեր էլեկտրոնային հասցեն";

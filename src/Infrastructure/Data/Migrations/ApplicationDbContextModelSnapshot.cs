@@ -1042,6 +1042,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("CodeResendCount")
+                        .HasColumnType("integer");
+
                     b.Property<int>("CodeType")
                         .HasColumnType("integer");
 

@@ -72,7 +72,7 @@ public class SmsSenderService: ISmsSenderService
         }
     }
 
-    public string GenerateTempCode()
+    public string GenerateVerificationCode()
     {
         const string numbers = "0123456789";
         Random random = new Random();
@@ -96,18 +96,18 @@ public class SmsSenderService: ISmsSenderService
         }
     }
 
-    public string HashTempCode(string tempCode)
+    public string HashVerificationCode(string verificationCode)
     {
-        if (string.IsNullOrEmpty(tempCode))
-            throw new ArgumentException("Temporary code must not be empty", nameof(tempCode));
-        if (string.IsNullOrEmpty(_settings.SmsSenderSetting.TempCodeHashKey))
+        if (string.IsNullOrEmpty(verificationCode))
+            throw new ArgumentException("Temporary code must not be empty", nameof(verificationCode));
+        if (string.IsNullOrEmpty(_settings.SmsSenderSetting.VerificationCodeHashKey))
             throw new ArgumentException("Key must not be empty");
 
-        byte[] keyBytes = Encoding.UTF8.GetBytes(_settings.SmsSenderSetting.TempCodeHashKey);
+        byte[] keyBytes = Encoding.UTF8.GetBytes(_settings.SmsSenderSetting.VerificationCodeHashKey);
 
         using var hmac = new HMACSHA256(keyBytes);
-        byte[] tempCodeBytes = Encoding.UTF8.GetBytes(tempCode);
-        byte[] hashBytes = hmac.ComputeHash(tempCodeBytes);
+        byte[] verificationCodeBytes = Encoding.UTF8.GetBytes(verificationCode);
+        byte[] hashBytes = hmac.ComputeHash(verificationCodeBytes);
 
         return BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
     }
