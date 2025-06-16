@@ -67,7 +67,8 @@ public class MovablePropertyService(
                 BodyType = request.BodyType,
                 ReleaseDate = request.ReleaseDate,
                 VinCode = request.VinCode,
-                RegistrationNumber = request.RegistrationNumber
+                RegistrationNumber = request.RegistrationNumber,
+                VerificationStatus = VerificationStatus.Pending
             };
 
             await context.MovableProperties.AddAsync(movableProperty, cancellationToken);

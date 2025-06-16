@@ -76,7 +76,8 @@ public class LegalPersonService(
                 OwnershipPercentage = request.OwnershipPercentage,
                 LastYearTurnover = request.LastYearTurnover,
                 AssetsValue = request.AssetsValue,
-                BusinessEstimatedValue = request.BusinessEstimatedValue
+                BusinessEstimatedValue = request.BusinessEstimatedValue,
+                VerificationStatus = VerificationStatus.Pending
             };
 
             await context.LegalPeople.AddAsync(legalPerson, cancellationToken);

@@ -67,6 +67,7 @@ public class BuildingService(
                 CertificateNumber = request.CertificateNumber,
                 CertificateDetails = request.CertificateDetails,
                 RegistrationAddressId = address.Id,
+                VerificationStatus = VerificationStatus.Pending,
             };
 
             await context.Buildings.AddAsync(building, cancellationToken);

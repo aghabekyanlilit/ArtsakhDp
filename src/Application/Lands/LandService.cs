@@ -64,6 +64,7 @@ public class LandService(
                 LandType = request.LandType,
                 Area = request.Area,
                 AddressId = address.Id,
+                VerificationStatus = VerificationStatus.Pending,
             };
 
             await context.Lands.AddAsync(land, cancellationToken);
