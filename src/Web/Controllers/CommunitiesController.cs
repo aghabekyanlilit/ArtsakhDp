@@ -49,18 +49,18 @@ public class CommunitiesController(ICommunityService communityService) : ApiCont
         return Ok(result);
     }
 
-    [HttpGet("by-province/{provinceId:guid}")]
+    [HttpGet("by-province")]
     public async Task<ActionResult<List<CommunityResponse>>> GetByProvince(
-        GetCommunitiesByProvinceIdQuery query,
+        [FromQuery] GetCommunitiesByProvinceIdQuery query,
         CancellationToken cancellationToken)
     {
         var communities = await communityService.GetByProvinceIdAsync(query, cancellationToken);
         return Ok(communities);
     }
 
-    [HttpGet("by-type/{communityType}")]
+    [HttpGet("by-type")]
     public async Task<ActionResult<List<CommunityResponse>>> GetByType(
-        GetCommunitiesByCommunityTypeQuery query, CancellationToken cancellationToken)
+        [FromQuery] GetCommunitiesByCommunityTypeQuery query, CancellationToken cancellationToken)
     {
         var communities = await communityService.GetByCommunityTypeAsync(query, cancellationToken);
         return Ok(communities);

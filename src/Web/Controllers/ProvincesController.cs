@@ -50,9 +50,9 @@ public class ProvincesController(IProvinceService provinceService) : ApiControll
         return Ok(result);
     }
 
-    [HttpGet("by-republic/{republicId:guid}")]
+    [HttpGet("by-republic")]
     public async Task<ActionResult<List<ProvinceResponse>>> GetByRepublicId(
-        GetProvincesByRepublicIdQuery query, 
+        [FromQuery] GetProvincesByRepublicIdQuery query, 
         CancellationToken cancellationToken)
     {
         var provinces = await provinceService.GetByRepublicIdAsync(query, cancellationToken);

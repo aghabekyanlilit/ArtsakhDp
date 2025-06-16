@@ -72,11 +72,11 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<MovablePropertyResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var building = await movablePropertyService.GetByIdAsync(id, cancellationToken);
-        if (building == null)
+        var movableProperty = await movablePropertyService.GetByIdAsync(id, cancellationToken);
+        if (movableProperty == null)
             return NotFound();
 
-        return Ok(building);
+        return Ok(movableProperty);
     }
 
     [HttpGet]

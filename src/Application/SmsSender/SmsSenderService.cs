@@ -1,19 +1,17 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 using ArtsakhApp.Application._Settings;
-using ArtsakhApp.Application.TimeProvider;
 using Newtonsoft.Json;
 using Serilog;
 
 namespace ArtsakhApp.Application.SmsSender;
-public class SmsSenderService: ISmsSenderService
+public class SmsSenderService : ISmsSenderService
 {
     private readonly IApplicationSettings _settings; 
     private readonly HttpClient _httpClient;
 
     public SmsSenderService(
         IApplicationSettings settings,
-        IDateTime dateTime,
         HttpClient httpClient)
     {
         _settings = settings;

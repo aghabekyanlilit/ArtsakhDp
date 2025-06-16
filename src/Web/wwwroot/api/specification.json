@@ -561,7 +561,7 @@
         }
       }
     },
-    "/api/Communities/by-province/{provinceId}": {
+    "/api/Communities/by-province": {
       "get": {
         "tags": [
           "Communities"
@@ -569,27 +569,41 @@
         "operationId": "Communities_GetByProvince",
         "parameters": [
           {
-            "name": "provinceId",
-            "in": "path",
-            "required": true,
+            "name": "ProvinceId",
+            "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
             },
             "x-position": 2
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 3
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 4
           }
         ],
-        "requestBody": {
-          "x-name": "query",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GetCommunitiesByProvinceIdQuery"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
         "responses": {
           "200": {
             "description": "",
@@ -607,7 +621,7 @@
         }
       }
     },
-    "/api/Communities/by-type/{communityType}": {
+    "/api/Communities/by-type": {
       "get": {
         "tags": [
           "Communities"
@@ -615,27 +629,22 @@
         "operationId": "Communities_GetByType",
         "parameters": [
           {
-            "name": "communityType",
-            "in": "path",
-            "required": true,
+            "name": "CommunityType",
+            "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/CommunityType"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
             },
             "x-position": 2
           }
         ],
-        "requestBody": {
-          "x-name": "query",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GetCommunitiesByCommunityTypeQuery"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
         "responses": {
           "200": {
             "description": "",
@@ -2730,7 +2739,7 @@
         }
       }
     },
-    "/api/Provinces/by-republic/{republicId}": {
+    "/api/Provinces/by-republic": {
       "get": {
         "tags": [
           "Provinces"
@@ -2738,27 +2747,23 @@
         "operationId": "Provinces_GetByRepublicId",
         "parameters": [
           {
-            "name": "republicId",
-            "in": "path",
-            "required": true,
+            "name": "RepublicId",
+            "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
             },
             "x-position": 2
           }
         ],
-        "requestBody": {
-          "x-name": "query",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GetProvincesByRepublicIdQuery"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
         "responses": {
           "200": {
             "description": "",
@@ -3394,52 +3399,6 @@
           },
           "hasNextPage": {
             "type": "boolean"
-          }
-        }
-      },
-      "GetCommunitiesByProvinceIdQuery": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/PaginatedQuery"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "provinceId": {
-                "type": "string",
-                "format": "guid"
-              },
-              "language": {
-                "$ref": "#/components/schemas/Language"
-              }
-            }
-          }
-        ]
-      },
-      "PaginatedQuery": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "GetCommunitiesByCommunityTypeQuery": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "communityType": {
-            "$ref": "#/components/schemas/CommunityType"
-          },
-          "language": {
-            "$ref": "#/components/schemas/Language"
           }
         }
       },
@@ -4135,19 +4094,6 @@
           },
           "hasNextPage": {
             "type": "boolean"
-          }
-        }
-      },
-      "GetProvincesByRepublicIdQuery": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "republicId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "language": {
-            "$ref": "#/components/schemas/Language"
           }
         }
       },

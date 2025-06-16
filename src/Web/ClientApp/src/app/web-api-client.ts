@@ -512,8 +512,8 @@ export interface ICommunitiesClient {
     communities_Update(request: UpdateCommunityCommand): Observable<FileResponse>;
     communities_GetById(id: string, language: Language | undefined): Observable<CommunityResponse>;
     communities_GetActivePaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCommunityResponse>;
-    communities_GetByProvince(provinceId: string, query: GetCommunitiesByProvinceIdQuery): Observable<CommunityResponse[]>;
-    communities_GetByType(communityType: string, query: GetCommunitiesByCommunityTypeQuery): Observable<CommunityResponse[]>;
+    communities_GetByProvince(provinceId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<CommunityResponse[]>;
+    communities_GetByType(communityType: CommunityType | undefined, language: Language | undefined): Observable<CommunityResponse[]>;
     communities_Disable(id: string): Observable<FileResponse>;
 }
 
@@ -814,21 +814,30 @@ export class CommunitiesClient implements ICommunitiesClient {
         return _observableOf(null as any);
     }
 
-    communities_GetByProvince(provinceId: string, query: GetCommunitiesByProvinceIdQuery): Observable<CommunityResponse[]> {
-        let url_ = this.baseUrl + "/api/Communities/by-province/{provinceId}";
-        if (provinceId === undefined || provinceId === null)
-            throw new Error("The parameter 'provinceId' must be defined.");
-        url_ = url_.replace("{provinceId}", encodeURIComponent("" + provinceId));
+    communities_GetByProvince(provinceId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<CommunityResponse[]> {
+        let url_ = this.baseUrl + "/api/Communities/by-province?";
+        if (provinceId === null)
+            throw new Error("The parameter 'provinceId' cannot be null.");
+        else if (provinceId !== undefined)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(query);
-
         let options_ : any = {
-            body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Content-Type": "application/json",
                 "Accept": "application/json"
             })
         };
@@ -876,21 +885,22 @@ export class CommunitiesClient implements ICommunitiesClient {
         return _observableOf(null as any);
     }
 
-    communities_GetByType(communityType: string, query: GetCommunitiesByCommunityTypeQuery): Observable<CommunityResponse[]> {
-        let url_ = this.baseUrl + "/api/Communities/by-type/{communityType}";
-        if (communityType === undefined || communityType === null)
-            throw new Error("The parameter 'communityType' must be defined.");
-        url_ = url_.replace("{communityType}", encodeURIComponent("" + communityType));
+    communities_GetByType(communityType: CommunityType | undefined, language: Language | undefined): Observable<CommunityResponse[]> {
+        let url_ = this.baseUrl + "/api/Communities/by-type?";
+        if (communityType === null)
+            throw new Error("The parameter 'communityType' cannot be null.");
+        else if (communityType !== undefined)
+            url_ += "CommunityType=" + encodeURIComponent("" + communityType) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(query);
-
         let options_ : any = {
-            body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Content-Type": "application/json",
                 "Accept": "application/json"
             })
         };
@@ -3080,7 +3090,7 @@ export interface IProvincesClient {
     provinces_Update(request: UpdateProvinceCommand): Observable<FileResponse>;
     provinces_GetById(id: string, language: Language | undefined): Observable<ProvinceResponse>;
     provinces_GetActivePaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfProvinceResponse>;
-    provinces_GetByRepublicId(republicId: string, query: GetProvincesByRepublicIdQuery): Observable<ProvinceResponse[]>;
+    provinces_GetByRepublicId(republicId: string | undefined, language: Language | undefined): Observable<ProvinceResponse[]>;
     provinces_Disable(id: string): Observable<FileResponse>;
 }
 
@@ -3381,21 +3391,22 @@ export class ProvincesClient implements IProvincesClient {
         return _observableOf(null as any);
     }
 
-    provinces_GetByRepublicId(republicId: string, query: GetProvincesByRepublicIdQuery): Observable<ProvinceResponse[]> {
-        let url_ = this.baseUrl + "/api/Provinces/by-republic/{republicId}";
-        if (republicId === undefined || republicId === null)
-            throw new Error("The parameter 'republicId' must be defined.");
-        url_ = url_.replace("{republicId}", encodeURIComponent("" + republicId));
+    provinces_GetByRepublicId(republicId: string | undefined, language: Language | undefined): Observable<ProvinceResponse[]> {
+        let url_ = this.baseUrl + "/api/Provinces/by-republic?";
+        if (republicId === null)
+            throw new Error("The parameter 'republicId' cannot be null.");
+        else if (republicId !== undefined)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(query);
-
         let options_ : any = {
-            body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Content-Type": "application/json",
                 "Accept": "application/json"
             })
         };
@@ -4511,123 +4522,6 @@ export interface IPaginatedListOfCommunityResponse {
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
-}
-
-export class PaginatedQuery implements IPaginatedQuery {
-    pageNumber?: number;
-    pageSize?: number;
-
-    constructor(data?: IPaginatedQuery) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.pageNumber = _data["pageNumber"];
-            this.pageSize = _data["pageSize"];
-        }
-    }
-
-    static fromJS(data: any): PaginatedQuery {
-        data = typeof data === 'object' ? data : {};
-        let result = new PaginatedQuery();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["pageNumber"] = this.pageNumber;
-        data["pageSize"] = this.pageSize;
-        return data;
-    }
-}
-
-export interface IPaginatedQuery {
-    pageNumber?: number;
-    pageSize?: number;
-}
-
-export class GetCommunitiesByProvinceIdQuery extends PaginatedQuery implements IGetCommunitiesByProvinceIdQuery {
-    provinceId?: string;
-    language?: Language;
-
-    constructor(data?: IGetCommunitiesByProvinceIdQuery) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
-            this.provinceId = _data["provinceId"];
-            this.language = _data["language"];
-        }
-    }
-
-    static override fromJS(data: any): GetCommunitiesByProvinceIdQuery {
-        data = typeof data === 'object' ? data : {};
-        let result = new GetCommunitiesByProvinceIdQuery();
-        result.init(data);
-        return result;
-    }
-
-    override toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["provinceId"] = this.provinceId;
-        data["language"] = this.language;
-        super.toJSON(data);
-        return data;
-    }
-}
-
-export interface IGetCommunitiesByProvinceIdQuery extends IPaginatedQuery {
-    provinceId?: string;
-    language?: Language;
-}
-
-export class GetCommunitiesByCommunityTypeQuery implements IGetCommunitiesByCommunityTypeQuery {
-    communityType?: CommunityType;
-    language?: Language;
-
-    constructor(data?: IGetCommunitiesByCommunityTypeQuery) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.communityType = _data["communityType"];
-            this.language = _data["language"];
-        }
-    }
-
-    static fromJS(data: any): GetCommunitiesByCommunityTypeQuery {
-        data = typeof data === 'object' ? data : {};
-        let result = new GetCommunitiesByCommunityTypeQuery();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["communityType"] = this.communityType;
-        data["language"] = this.language;
-        return data;
-    }
-}
-
-export interface IGetCommunitiesByCommunityTypeQuery {
-    communityType?: CommunityType;
-    language?: Language;
 }
 
 export class UpdateCommunityCommand implements IUpdateCommunityCommand {
@@ -5755,46 +5649,6 @@ export interface IPaginatedListOfProvinceResponse {
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
-}
-
-export class GetProvincesByRepublicIdQuery implements IGetProvincesByRepublicIdQuery {
-    republicId?: string;
-    language?: Language;
-
-    constructor(data?: IGetProvincesByRepublicIdQuery) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.republicId = _data["republicId"];
-            this.language = _data["language"];
-        }
-    }
-
-    static fromJS(data: any): GetProvincesByRepublicIdQuery {
-        data = typeof data === 'object' ? data : {};
-        let result = new GetProvincesByRepublicIdQuery();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["republicId"] = this.republicId;
-        data["language"] = this.language;
-        return data;
-    }
-}
-
-export interface IGetProvincesByRepublicIdQuery {
-    republicId?: string;
-    language?: Language;
 }
 
 export class UpdateProvinceCommand implements IUpdateProvinceCommand {
