@@ -9,6 +9,8 @@ using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Lands;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -120,5 +122,12 @@ public class LegalPeopleController(ILegalPersonService legalPersonService, IFile
         var result = await legalPersonService.GetUserLegalPeopleAsync(query, cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpPut("change-status")]
+    public async Task<IActionResult> ChangeStatus([FromBody] ChangeVerificationStatusCommand command, CancellationToken cancellationToken)
+    {
+        await legalPersonService.ChangeStatusAsync(command, cancellationToken);
+        return NoContent();
     }
 }

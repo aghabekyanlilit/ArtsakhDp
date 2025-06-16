@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application.Common.Models;
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
@@ -15,6 +16,7 @@ public interface IMovablePropertyService
     Task<List<MovablePropertyResponse>> GetUserMovablePropertiesAsync(
        GetUserMovablePropertiesQuery query,
        CancellationToken cancellationToken);
+    Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
 }
 
 

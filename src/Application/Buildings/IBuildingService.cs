@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application.Buildings.Models.Commands;
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Buildings.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
 using ArtsakhApp.Application.Common.Models;
@@ -15,4 +16,5 @@ public interface IBuildingService
     Task<List<BuildingResponse>> GetUserBuildingsAsync(
        GetUserBuildingsQuery query,
        CancellationToken cancellationToken);
+    Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
 }

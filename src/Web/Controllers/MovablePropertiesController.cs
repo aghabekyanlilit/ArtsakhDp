@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Lands;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -97,5 +99,12 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
         var result = await movablePropertyService.GetUserMovablePropertiesAsync(query, cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpPut("change-status")]
+    public async Task<IActionResult> ChangeStatus([FromBody] ChangeVerificationStatusCommand command, CancellationToken cancellationToken)
+    {
+        await movablePropertyService.ChangeStatusAsync(command, cancellationToken);
+        return NoContent();
     }
 }

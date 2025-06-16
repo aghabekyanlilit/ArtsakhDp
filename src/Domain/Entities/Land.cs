@@ -7,5 +7,6 @@ public class Land : BaseAuditableEntity
     public Address Address { get; set; }
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
+    public VerificationStatus VerificationStatus { get; set; }
     public ICollection<LandFile> LandFiles { get; set; }
 }

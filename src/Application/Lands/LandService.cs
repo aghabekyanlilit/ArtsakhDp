@@ -19,6 +19,9 @@ using ArtsakhApp.Application.LandFiles.Models.Commands;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Extensions;
+using ArtsakhApp.Application.PermissionChecker;
 
 namespace ArtsakhApp.Application.Lands;
 public class LandService(
@@ -28,7 +31,8 @@ public class LandService(
     IAssetCoOwnershipService assetCoOwnershipService,
     IFileMetadataService fileMetadataService,
     ICurrentUserService currentUserService,
-    IFileMetadataUrlHelper fileMetadataUrlHelper) : ILandService
+    IFileMetadataUrlHelper fileMetadataUrlHelper,
+    IPermissionCheckerService permissionCheckerService) : ILandService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -365,5 +369,24 @@ public class LandService(
                     }).ToList()
             })
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
+    {
+        var requiredActionType = request.VerificationStatus.ToRequiredActionType();
+
+        await permissionCheckerService.EnsureHasPermissionAsync(
+            currentUserService.Id,
+            InformationType.Building,
+            requiredActionType,
+            cancellationToken);
+
+        var land = await context.Lands
+            .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken) 
+            ?? throw new NotFoundException(nameof(Land), request.Id);
+
+        land.VerificationStatus = request.VerificationStatus;
+
+        await context.SaveChangesAsync(cancellationToken);
     }
 }

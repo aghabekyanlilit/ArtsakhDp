@@ -12,5 +12,6 @@ public class Building : BaseAuditableEntity
     public string CertificateDetails { get; set; }
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
+    public VerificationStatus VerificationStatus { get; set; }
     public ICollection<BuildingFile> BuildingFiles { get; set; }
 }

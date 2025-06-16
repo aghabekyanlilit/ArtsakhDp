@@ -5,8 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
 
-public class AuthController(
-    IAuthService authService) : ApiControllerBase
+public class AuthController(IAuthService authService) : ApiControllerBase
 {
     [HttpPost("change-password")]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordCommand request, CancellationToken cancellationToken)

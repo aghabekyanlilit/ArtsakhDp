@@ -1,0 +1,30 @@
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Domain.Enums;
+
+namespace ArtsakhApp.Application.PermissionChecker;
+public class PermissionCheckerService(
+    IApplicationDbContext context) : IPermissionCheckerService
+{
+    public async Task EnsureHasPermissionAsync(
+        string? userId,
+        InformationType informationType,
+        ActionType requiredActionType,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(userId))
+            throw new RestApiResponseException("Unauthorized access.");
+
+        var hasPermission = await context.EmployeePermissions.AnyAsync(p =>
+            p.UserId == userId &&
+            p.InformationType == informationType &&
+            p.ActionType == requiredActionType,
+            cancellationToken);
+
+        if (!hasPermission)
+        {
+            throw new RestApiResponseException(
+                $"Missing permission: {requiredActionType} on {informationType}.");
+        }
+    }
+}

@@ -17,6 +17,9 @@ using ArtsakhApp.Application.MovableProperties.Models.Responses;
 using ArtsakhApp.Application.MovablePropertyFiles.Models.Commands;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.PermissionChecker;
+using ArtsakhApp.Application._Common.Extensions;
 
 namespace ArtsakhApp.Application.MovableProperties;
 public class MovablePropertyService(
@@ -25,7 +28,8 @@ public class MovablePropertyService(
     IAssetCoOwnershipService assetCoOwnershipService,
     IFileMetadataService fileMetadataService,
     ICurrentUserService currentUserService,
-    IFileMetadataUrlHelper fileMetadataUrlHelper) : IMovablePropertyService
+    IFileMetadataUrlHelper fileMetadataUrlHelper,
+    IPermissionCheckerService permissionCheckerService) : IMovablePropertyService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -387,6 +391,25 @@ public class MovablePropertyService(
             Extenstion = x.FileMetadata.Extenstion,
             CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
         })];
+    }
+
+    public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
+    {
+        var requiredActionType = request.VerificationStatus.ToRequiredActionType();
+
+        await permissionCheckerService.EnsureHasPermissionAsync(
+            currentUserService.Id,
+            InformationType.MovableProperty,
+            requiredActionType,
+            cancellationToken);
+
+        var movableProperty = await context.MovableProperties
+            .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(MovableProperty), request.Id);
+
+        movableProperty.VerificationStatus = request.VerificationStatus;
+
+        await context.SaveChangesAsync(cancellationToken);
     }
 }
 

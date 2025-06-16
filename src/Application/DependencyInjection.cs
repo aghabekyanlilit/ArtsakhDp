@@ -18,6 +18,7 @@ using ArtsakhApp.Application.LegalPersonFiles;
 using ArtsakhApp.Application.MovableProperties;
 using ArtsakhApp.Application.MovablePropertyFiles;
 using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.Provinces;
@@ -58,6 +59,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IMovablePropertyFileService, MovablePropertyFileService>();
         builder.Services.AddScoped<ILegalPersonService, LegalPersonService>();
         builder.Services.AddScoped<ILegalPersonFileService, LegalPersonFileService>();
+        builder.Services.AddScoped<IPermissionCheckerService, PermissionCheckerService>();
 
         builder.Services.AddSingleton<ISmsSenderService, SmsSenderService>();
         builder.Services.AddSingleton<IDateTime, CurrentDateTime>();

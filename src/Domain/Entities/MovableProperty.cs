@@ -9,6 +9,7 @@ public class MovableProperty : BaseAuditableEntity
     public string RegistrationNumber { get; set; }
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
+    public VerificationStatus VerificationStatus { get; set; }
     public ICollection<MovablePropertyFile> MovablePropertyFiles { get; set; }
 }
 

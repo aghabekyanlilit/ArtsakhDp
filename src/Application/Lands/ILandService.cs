@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application.Common.Models;
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.Lands.Models.Commands;
 using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.Lands.Models.Responses;
@@ -12,9 +13,9 @@ public interface ILandService
     Task<PaginatedList<LandResponse>> GetAllPaginatedAsync(
         GetPaginatedLandsQuery query,
         CancellationToken cancellationToken);
-
     Task<List<LandResponse>> GetUserLandsAsync(
         GetUserLandsQuery query,
         CancellationToken cancellationToken);
+    Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
 }
 

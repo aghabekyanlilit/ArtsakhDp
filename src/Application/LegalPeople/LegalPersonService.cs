@@ -19,6 +19,9 @@ using ArtsakhApp.Application.LegalPeople.Models.Responses;
 using ArtsakhApp.Application.LegalPersonFiles.Models.Commands;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+using ArtsakhApp.Application.PermissionChecker;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Extensions;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public class LegalPersonService(
@@ -28,7 +31,8 @@ public class LegalPersonService(
     IAssetCoOwnershipService assetCoOwnershipService,
     IFileMetadataService fileMetadataService,
     ICurrentUserService currentUserService,
-    IFileMetadataUrlHelper fileMetadataUrlHelper) : ILegalPersonService
+    IFileMetadataUrlHelper fileMetadataUrlHelper,
+    IPermissionCheckerService permissionCheckerService) : ILegalPersonService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -457,5 +461,24 @@ public class LegalPersonService(
             Extenstion = x.FileMetadata.Extenstion,
             CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
         })];
+    }
+
+    public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
+    {
+        var requiredActionType = request.VerificationStatus.ToRequiredActionType();
+
+        await permissionCheckerService.EnsureHasPermissionAsync(
+            currentUserService.Id,
+            InformationType.LegalPerson,
+            requiredActionType,
+            cancellationToken);
+
+        var legalPerson = await context.LegalPeople
+            .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(LegalPerson), request.Id);
+
+        legalPerson.VerificationStatus = request.VerificationStatus;
+
+        await context.SaveChangesAsync(cancellationToken);
     }
 }

@@ -363,6 +363,39 @@
         }
       }
     },
+    "/api/Buildings/change-status": {
+      "put": {
+        "tags": [
+          "Buildings"
+        ],
+        "operationId": "Buildings_ChangeStatus",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeVerificationStatusCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Communities": {
       "post": {
         "tags": [
@@ -1035,6 +1068,39 @@
         }
       }
     },
+    "/api/Lands/change-status": {
+      "put": {
+        "tags": [
+          "Lands"
+        ],
+        "operationId": "Lands_ChangeStatus",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeVerificationStatusCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/LegalPeople": {
       "post": {
         "tags": [
@@ -1388,6 +1454,39 @@
         }
       }
     },
+    "/api/LegalPeople/change-status": {
+      "put": {
+        "tags": [
+          "LegalPeople"
+        ],
+        "operationId": "LegalPeople_ChangeStatus",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeVerificationStatusCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/MovableProperties": {
       "post": {
         "tags": [
@@ -1644,6 +1743,39 @@
                   "items": {
                     "$ref": "#/components/schemas/MovablePropertyResponse"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/MovableProperties/change-status": {
+      "put": {
+        "tags": [
+          "MovableProperties"
+        ],
+        "operationId": "MovableProperties_ChangeStatus",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeVerificationStatusCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -3289,6 +3421,39 @@
           1,
           2,
           3
+        ]
+      },
+      "ChangeVerificationStatusCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          }
+        }
+      },
+      "VerificationStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "Pending",
+          "InProgress",
+          "UnderReview",
+          "Approved",
+          "Rejected"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
         ]
       },
       "CreateCommunityCommand": {

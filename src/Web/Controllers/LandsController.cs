@@ -6,6 +6,8 @@ using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.Lands.Models.Commands;
 using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.Lands.Models.Responses;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Buildings;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -85,5 +87,12 @@ public class LandsController(ILandService landService, IFileMetadataService file
         var result = await landService.GetUserLandsAsync(query, cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpPut("change-status")]
+    public async Task<IActionResult> ChangeStatus([FromBody] ChangeVerificationStatusCommand command, CancellationToken cancellationToken)
+    {
+        await landService.ChangeStatusAsync(command, cancellationToken);
+        return NoContent();
     }
 }

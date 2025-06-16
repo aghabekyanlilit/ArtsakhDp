@@ -89,7 +89,7 @@ public class CustomerService(
 
         var user = await userManager.Users
             .FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken)
-            ?? throw new NotFoundException(nameof(User), request.UserId);
+             ?? throw new NotFoundException(nameof(User), request.UserId);
 
         if (user.RegistrationStatus == RegistrationStatus.None ||
             user.RegistrationStatus == RegistrationStatus.InitialProfileCompleted)

@@ -19,6 +19,10 @@ using ArtsakhApp.Application.BuildingFiles.Models.Commands;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Extensions;
+using ArtsakhApp.Application.PermissionChecker;
 
 namespace ArtsakhApp.Application.Buildings;
 public class BuildingService(
@@ -28,7 +32,8 @@ public class BuildingService(
     IAssetCoOwnershipService assetCoOwnershipService,
     IFileMetadataService fileMetadataService,
     ICurrentUserService currentUserService,
-    IFileMetadataUrlHelper fileMetadataUrlHelper) : IBuildingService
+    IFileMetadataUrlHelper fileMetadataUrlHelper,
+    IPermissionCheckerService permissionCheckerService) : IBuildingService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -209,7 +214,6 @@ public class BuildingService(
         }
     }
 
-
     private async Task UpdateFilesAsync(
         Building building,
         List<Guid> newFileMetadataIds,
@@ -376,5 +380,24 @@ public class BuildingService(
                     }).ToList()
             })
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
+    {
+        var requiredActionType = request.VerificationStatus.ToRequiredActionType();
+
+        await permissionCheckerService.EnsureHasPermissionAsync(
+            currentUserService.Id,
+            InformationType.Building,
+            requiredActionType,
+            cancellationToken);
+
+        var building = await context.Buildings
+            .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(Building), request.Id);
+
+        building.VerificationStatus = request.VerificationStatus;
+
+        await context.SaveChangesAsync(cancellationToken);
     }
 }

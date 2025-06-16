@@ -14,6 +14,7 @@ public class LegalPerson : BaseAuditableEntity
     public decimal? BusinessEstimatedValue { get; set; }
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
+    public VerificationStatus VerificationStatus { get; set; }
     public ICollection<LegalPersonFile> LegalPersonFiles { get; set; }
 }
 

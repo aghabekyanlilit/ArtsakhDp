@@ -6,6 +6,7 @@ using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.Buildings.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
+using ArtsakhApp.Application._Common.Models;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -90,5 +91,12 @@ public class BuildingsController(IBuildingService buildingService, IFileMetadata
         var result = await buildingService.GetUserBuildingsAsync(query, cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpPut("change-status")]
+    public async Task<IActionResult> ChangeStatus([FromBody] ChangeVerificationStatusCommand command, CancellationToken cancellationToken)
+    {
+        await buildingService.ChangeStatusAsync(command, cancellationToken);
+        return NoContent();
     }
 }

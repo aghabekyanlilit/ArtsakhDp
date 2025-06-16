@@ -139,6 +139,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<Guid>("RegistrationAddressId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("VerificationStatus")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PersonId");
@@ -345,6 +348,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<Guid>("PersonId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("VerificationStatus")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AddressId");
@@ -441,6 +447,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("VerificationStatus")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AddressId");
@@ -523,6 +532,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("VerificationStatus")
                         .HasColumnType("integer");
 
                     b.Property<string>("VinCode")
