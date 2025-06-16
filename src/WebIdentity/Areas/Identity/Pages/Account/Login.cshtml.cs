@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Application.TimeProvider;
@@ -141,7 +142,15 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
             {
                 if (user.CodeLockoutEndTime > _dateTime.Now)
                 {
-                    ModelState.AddModelError("Default", string.Format(ArtsakhAppErrorMessage.SmsLockoutMessage, TwoFactorCodeSendLimitMinutes));
+                    var remaining = user.CodeLockoutEndTime.Value - _dateTime.Now;
+                    var minutes = remaining.Minutes;
+                    var seconds = remaining.Seconds;
+
+                    var message = minutes > 0
+                        ? $"{ArtsakhAppErrorMessage.SmsLockoutMessage} {minutes} րոպեից։"
+                        : $"{ArtsakhAppErrorMessage.SmsLockoutMessage} {seconds} վայրկյանից։";
+
+                    ModelState.AddModelError("Default", message);
                     return Page();
                 }
 

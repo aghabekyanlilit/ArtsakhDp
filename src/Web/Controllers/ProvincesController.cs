@@ -1,8 +1,8 @@
 ﻿using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.Provinces;
-using ArtsakhApp.Application.Provinces.Models;
-using ArtsakhApp.Application.Provinces.Responses;
-using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Application.Provinces.Models.Commands;
+using ArtsakhApp.Application.Provinces.Models.Queries;
+using ArtsakhApp.Application.Provinces.Models.Responses;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,7 +12,7 @@ public class ProvincesController(IProvinceService provinceService) : ApiControll
 {
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
-        [FromBody] CreateProvinceRequest request,
+        [FromBody] CreateProvinceCommand request,
         CancellationToken cancellationToken)
     {
         var id = await provinceService.CreateAsync(request, cancellationToken);
@@ -61,7 +61,7 @@ public class ProvincesController(IProvinceService provinceService) : ApiControll
 
     [HttpPut]
     public async Task<IActionResult> Update(
-        [FromBody] UpdateProvinceRequest request,
+        [FromBody] UpdateProvinceCommand request,
         CancellationToken cancellationToken)
     {
         await provinceService.UpdateAsync(request, cancellationToken);

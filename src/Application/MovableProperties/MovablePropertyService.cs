@@ -1,21 +1,22 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application.AssetCoOwnerships.Models;
 using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Application.MovableProperties.Models;
 using ArtsakhApp.Application.Common.Mappings;
-using ArtsakhApp.Application.MovableProperties.Responses;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.MovablePropertyFiles;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.MovablePropertyFiles.Models;
-using ArtsakhApp.Application.FileMetadataEntries.Responses;
-using ArtsakhApp.Application.AssetCoOwnerships.Responses;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+using ArtsakhApp.Application.MovableProperties.Models.Commands;
+using ArtsakhApp.Application.MovableProperties.Models.Queries;
+using ArtsakhApp.Application.MovableProperties.Models.Responses;
+using ArtsakhApp.Application.MovablePropertyFiles.Models.Commands;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 
 namespace ArtsakhApp.Application.MovableProperties;
 public class MovablePropertyService(
@@ -152,7 +153,7 @@ public class MovablePropertyService(
 
     private async Task HandleCoOwnershipsAsync(MovableProperty movableProperty, List<Guid> coOwnerIds, CancellationToken cancellationToken)
     {
-        var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipRequest
+        var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipCommand
         {
             AssetId = movableProperty.Id,
             AssetType = AssetType.MovableProperty,
@@ -164,7 +165,7 @@ public class MovablePropertyService(
 
     private async Task HandleFilesAsync(MovableProperty movableProperty, List<Guid> fileMetadataIds, MovablePropertyFileType fileType, CancellationToken cancellationToken)
     {
-        var createMovablePropertyFileRequest = new CreateMovablePropertyFilesRequest
+        var createMovablePropertyFileRequest = new CreateMovablePropertyFilesCommand
         {
             MovablePropertyId = movableProperty.Id,
             FileMetadataIds = fileMetadataIds,
@@ -199,7 +200,7 @@ public class MovablePropertyService(
 
         if (toRemove.Count != 0)
         {
-            var deleteRequest = new DeleteAssetCoOwnershipRequest
+            var deleteRequest = new DeleteAssetCoOwnershipCommand
             {
                 AssetId = movablePropertyId,
                 AssetType = AssetType.MovableProperty,
@@ -210,7 +211,7 @@ public class MovablePropertyService(
 
         if (toAdd.Count != 0)
         {
-            var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipRequest
+            var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipCommand
             {
                 AssetId = movablePropertyId,
                 AssetType = AssetType.MovableProperty,
@@ -224,7 +225,7 @@ public class MovablePropertyService(
     {
         if (deletedFileMetadataIds?.Count > 0)
         {
-            var deleteRequest = new DeleteMovablePropertyFilesRequest
+            var deleteRequest = new DeleteMovablePropertyFilesCommand
             {
                 MovablePropertyId = movablePropertyId,
                 FileMetadataIds = deletedFileMetadataIds

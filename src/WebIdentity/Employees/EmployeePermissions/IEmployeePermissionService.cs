@@ -1,5 +1,5 @@
 ﻿using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.WebIdentity.Identity.Registration.Models;
+using ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
 
 namespace ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 

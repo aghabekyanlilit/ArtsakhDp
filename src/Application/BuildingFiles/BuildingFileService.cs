@@ -1,14 +1,14 @@
 ﻿using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.BuildingFiles.Models;
+using ArtsakhApp.Application.BuildingFiles.Models.Commands;
 
 namespace ArtsakhApp.Application.BuildingFiles;
 public class BuildingFileService(
     IApplicationDbContext context,
     IFileMetadataService fileMetadataService) : IBuildingFileService
 {
-    public async Task CreateBuildingFilesAsync(CreateBuildingFilesRequest request, CancellationToken cancellationToken)
+    public async Task CreateBuildingFilesAsync(CreateBuildingFilesCommand request, CancellationToken cancellationToken)
     {
         var fileMetadataIds = request.FileMetadataIds; 
      
@@ -24,7 +24,7 @@ public class BuildingFileService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteBuildingFilesAsync(DeleteBuildingFilesRequest request, CancellationToken cancellationToken)
+    public async Task DeleteBuildingFilesAsync(DeleteBuildingFilesCommand request, CancellationToken cancellationToken)
     {
         var existingFiles = await context.BuildingFiles
             .Where(x => x.BuildingId == request.BuildingId && request.FileMetadataIds.Contains(x.FileMetadataId))

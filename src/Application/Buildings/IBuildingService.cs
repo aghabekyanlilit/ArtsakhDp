@@ -1,5 +1,6 @@
-﻿using ArtsakhApp.Application.Buildings.Models;
-using ArtsakhApp.Application.Buildings.Responses;
+﻿using ArtsakhApp.Application.Buildings.Models.Commands;
+using ArtsakhApp.Application.Buildings.Models.Queries;
+using ArtsakhApp.Application.Buildings.Models.Responses;
 using ArtsakhApp.Application.Common.Models;
 
 namespace ArtsakhApp.Application.Buildings;

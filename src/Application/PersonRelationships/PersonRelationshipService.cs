@@ -2,11 +2,11 @@
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.FileMetadataEntries.Models;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People;
-using ArtsakhApp.Application.People.Models;
-using ArtsakhApp.Application.People.Responses;
-using ArtsakhApp.Application.PersonRelationships.Models;
+using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -35,7 +35,7 @@ public class PersonRelationshipService(
         return Result.Success();
     }
 
-    public async Task<Result> AddFamilyMemberAsync(AddFamilyMemberRequest request, List<CreateFileMetadataRequest> createFileRequests, CancellationToken cancellationToken)
+    public async Task<Result> AddFamilyMemberAsync(AddFamilyMemberCommand request, List<CreateFileMetadataCommand> createFileRequests, CancellationToken cancellationToken)
     {
         if (request.Person == null)
         {
@@ -55,9 +55,9 @@ public class PersonRelationshipService(
     }
 
     public async Task<Result> UpdateFamilyMemberAsync(
-        UpdateFamilyMemberRequest request,
+        UpdateFamilyMemberCommand request,
         List<Guid> deletedFileRequets,
-        List<CreateFileMetadataRequest> createFileRequests,
+        List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
         var relationship = await context.PersonRelationships
@@ -70,7 +70,7 @@ public class PersonRelationshipService(
 
         await context.BeginTransactionAsync();
 
-        var personUpdateRequest = new UpdatePersonRequest
+        var personUpdateRequest = new UpdatePersonCommand
         {
             Id = request.ToPersonId,
             PersonDetailsRequest = request.PersonRequest,

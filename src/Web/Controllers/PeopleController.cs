@@ -1,10 +1,9 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People;
-using ArtsakhApp.Application.People.Models;
-using ArtsakhApp.Application.People.Responses;
-using ArtsakhApp.Domain.Common;
-using Azure.Core;
+using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.People.Models.Queries;
+using ArtsakhApp.Application.People.Models.Responses;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -13,38 +12,10 @@ public class PeopleController(
     IPersonService personService,
     IFileMetadataService fileMetadataService) : ApiControllerBase
 {
-    // [HttpPost("start-profile")]
-    // public async Task<ActionResult<Guid>> StartProfile(
-    //     [FromBody] PersonBasicRequest request, 
-    //     CancellationToken cancellationToken)
-    // {
-    //     var id = await personService.StartPersonProfileAsync(request, cancellationToken);
-    //     return Ok(id);
-    // }
-
-    //[HttpPost("complete-profile")]
-    //public async Task<IActionResult> CompleteProfile(
-    //    [FromForm] PersonExtendedRequest request,
-    //    List<IFormFile> files,
-    //    CancellationToken cancellationToken)
-    //{
-    //    var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
-
-    //    await personService.CompletePersonProfileAsync(request, fileMetadataRequests, cancellationToken);
-    //    return Ok();
-    //}
-
-    //[HttpPost]
-    //public async Task<ActionResult<Guid>> Create([FromBody] FullPersonRequest request, CancellationToken cancellationToken)
-    //{
-    //    var id = await _personService.CreatePersonAsync(request, cancellationToken);
-    //    return Ok(id);
-    //}
-
     [HttpPut]
     public async Task<IActionResult> UpdatePerson(
         Guid id,
-        [FromForm] PersonDetailsRequest personDetailsRequest,
+        [FromForm] PersonDetailsCommand personDetailsRequest,
         [FromForm] string deletedFileRequests,
         List<IFormFile> files,
         CancellationToken cancellationToken)
@@ -52,7 +23,7 @@ public class PeopleController(
         var deletedFileIds = GuidParserHelper.ParseGuids(deletedFileRequests);
         var createFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
 
-        var personUpdateRequest = new UpdatePersonRequest
+        var personUpdateRequest = new UpdatePersonCommand
         {
             Id = id,
             PersonDetailsRequest = personDetailsRequest,
@@ -78,7 +49,7 @@ public class PeopleController(
 
     [HttpGet("by-social-card")]
     public async Task<ActionResult<PersonDetailResponse>> GetBySocialCard(
-        [FromQuery] GetPersonBySocialCardRequest request, CancellationToken cancellationToken)
+        [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
         var person = await personService.GetBySocialCardAsync(request, cancellationToken);
         return person is null ? NotFound() : Ok(person);
@@ -94,7 +65,7 @@ public class PeopleController(
 
     [HttpGet("by-social-card/name")]
     public async Task<ActionResult<PersonNameResponse>> GetNameBySocialCardAsync(
-        [FromQuery] GetPersonBySocialCardRequest request, CancellationToken cancellationToken)
+        [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
         var result = await personService.GetNameBySocialCardAsync(request, cancellationToken);
         if (result == null) return NotFound();

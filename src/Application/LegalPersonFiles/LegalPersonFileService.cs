@@ -1,14 +1,14 @@
 ﻿using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.LegalPersonFiles.Models;
+using ArtsakhApp.Application.LegalPersonFiles.Models.Commands;
 
 namespace ArtsakhApp.Application.LegalPersonFiles;
 public class LegalPersonFileService(
     IApplicationDbContext context,
     IFileMetadataService fileMetadataService) : ILegalPersonFileService
 {
-    public async Task CreateLegalPersonFilesAsync(CreateLegalPersonFilesRequest request, CancellationToken cancellationToken)
+    public async Task CreateLegalPersonFilesAsync(CreateLegalPersonFilesCommand request, CancellationToken cancellationToken)
     {
         var fileMetadataIds = request.FileMetadataIds;
 
@@ -25,7 +25,7 @@ public class LegalPersonFileService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteLegalPersonFilesAsync(DeleteLegalPersonFilesRequest request, CancellationToken cancellationToken)
+    public async Task DeleteLegalPersonFilesAsync(DeleteLegalPersonFilesCommand request, CancellationToken cancellationToken)
     {
         var existingFiles = await context.LegalPersonFiles
             .Where(x => x.LegalPersonId == request.LegalPersonId && request.FileMetadataIds.Contains(x.FileMetadataId))

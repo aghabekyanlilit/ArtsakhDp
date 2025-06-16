@@ -1,19 +1,13 @@
 ﻿using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Application.Common.Models;
 using Microsoft.AspNetCore.Identity;
-using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.Common.Mappings;
 using Microsoft.EntityFrameworkCore;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.Common.Interfaces;
-using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Application.People.Models;
-using ArtsakhApp.Application.FileMetadataEntries.Models;
-using ArtsakhApp.WebIdentity.Users.Models;
-using ArtsakhApp.WebIdentity.Users.Responses;
+using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 
 namespace ArtsakhApp.WebIdentity.Users;
 
@@ -24,8 +18,8 @@ public class UserService(
     IPersonService personService) : IUserService
 {
     public async Task CompleteUserProfileAsync(
-       PersonExtendedRequest request,
-       List<CreateFileMetadataRequest> createFileRequests,
+       PersonExtendedCommand request,
+       List<CreateFileMetadataCommand> createFileRequests,
        CancellationToken cancellationToken)
     {
         await context.BeginTransactionAsync();
@@ -39,6 +33,4 @@ public class UserService(
 
         await context.CommitTransactionAsync();
     }
-
-    
 }

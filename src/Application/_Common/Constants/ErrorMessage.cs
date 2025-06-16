@@ -38,7 +38,7 @@ public class ErrorMessage
     public const string EmployeeNotFound = "Աշխատակից չի գտնվել";
     public const string CustomerNotFound = "Հաճախորդը չի գտնվել";
     public const string EmailResendRateLimit = "Նոր հաղորդագրություն կարող եք ստանալ քիչ հետո";
-    public const string SmsLockoutMessage = "Դուք կարող եք կրկին փորձել {0} րոպեից։";
+    public const string SmsLockoutMessage = "Դուք կարող եք կրկին փորձել";
     public const string PhoneNumberAlreadyConfirmed = "Հեռախոսահամարը արդեն հաստատված է";
     public const string PhoneNumberDoesntExist = "Հեռախոսահամարը համակարգում գոյություն չունի";
 }

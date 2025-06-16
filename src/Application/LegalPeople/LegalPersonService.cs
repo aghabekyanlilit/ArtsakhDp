@@ -1,23 +1,24 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.AssetCoOwnerships.Models;
 using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Application.LegalPeople.Models;
 using ArtsakhApp.Application.Addresses;
-using ArtsakhApp.Application.LegalPeople.Responses;
 using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.LegalPersonFiles;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.LegalPersonFiles.Models;
-using ArtsakhApp.Application.FileMetadataEntries.Responses;
-using ArtsakhApp.Application.Addresses.Responses;
-using ArtsakhApp.Application.AssetCoOwnerships.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+using ArtsakhApp.Application.LegalPeople.Models.Commands;
+using ArtsakhApp.Application.LegalPeople.Models.Queries;
+using ArtsakhApp.Application.LegalPeople.Models.Responses;
+using ArtsakhApp.Application.LegalPersonFiles.Models.Commands;
+using ArtsakhApp.Application.Addresses.Models.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public class LegalPersonService(
@@ -161,7 +162,7 @@ public class LegalPersonService(
 
     private async Task HandleCoOwnershipsAsync(LegalPerson legalPerson, List<CoOwnerWithPercentage> coOwners, CancellationToken cancellationToken)
     {
-        var createAssetCoOwnershipRequest = new UpsertAssetCoOwnershipWithPercentageRequest
+        var createAssetCoOwnershipRequest = new UpsertAssetCoOwnershipWithPercentageCommand
         {
             AssetId = legalPerson.Id,
             AssetType = AssetType.LegalPerson,
@@ -173,7 +174,7 @@ public class LegalPersonService(
 
     private async Task HandleFilesAsync(LegalPerson legalPerson, List<Guid> fileMetadataIds, LegalPersonFileType fileType, CancellationToken cancellationToken)
     {
-        var createLegalPersonFilesRequest = new CreateLegalPersonFilesRequest
+        var createLegalPersonFilesRequest = new CreateLegalPersonFilesCommand
         {
             LegalPersonId = legalPerson.Id,
             FileMetadataIds = fileMetadataIds,
@@ -213,7 +214,7 @@ public class LegalPersonService(
 
         if (toRemove.Count > 0)
         {
-            var deleteRequest = new DeleteAssetCoOwnershipRequest
+            var deleteRequest = new DeleteAssetCoOwnershipCommand
             {
                 AssetId = legalPersonId,
                 AssetType = AssetType.LegalPerson,
@@ -226,7 +227,7 @@ public class LegalPersonService(
         {
             var coOwnersToAdd = coOwners.Where(co => toAdd.Contains(co.CoOwnerId)).ToList();
 
-            var createAssetCoOwnershipRequest = new UpsertAssetCoOwnershipWithPercentageRequest
+            var createAssetCoOwnershipRequest = new UpsertAssetCoOwnershipWithPercentageCommand
             {
                 AssetId = legalPersonId,
                 AssetType = AssetType.LegalPerson,
@@ -241,7 +242,7 @@ public class LegalPersonService(
     {
         if (deletedFileIds?.Count > 0)
         {
-            var deleteRequest = new DeleteLegalPersonFilesRequest
+            var deleteRequest = new DeleteLegalPersonFilesCommand
             {
                 LegalPersonId = legalPersonId,
                 FileMetadataIds = deletedFileIds

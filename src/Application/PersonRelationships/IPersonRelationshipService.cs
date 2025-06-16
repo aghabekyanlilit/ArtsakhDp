@@ -1,17 +1,17 @@
 ﻿using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.FileMetadataEntries.Models;
-using ArtsakhApp.Application.People.Responses;
-using ArtsakhApp.Application.PersonRelationships.Models;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
+using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 
 namespace ArtsakhApp.Application.PersonRelationships;
 public interface IPersonRelationshipService
 {
     Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken);
-    Task<Result> AddFamilyMemberAsync(AddFamilyMemberRequest request, List<CreateFileMetadataRequest> createFileRequests, CancellationToken cancellationToken);
+    Task<Result> AddFamilyMemberAsync(AddFamilyMemberCommand request, List<CreateFileMetadataCommand> createFileRequests, CancellationToken cancellationToken);
     Task<Result> UpdateFamilyMemberAsync(
-        UpdateFamilyMemberRequest request,
+        UpdateFamilyMemberCommand request,
         List<Guid> deletedFileRequets,
-        List<CreateFileMetadataRequest> createFileRequests,
+        List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken);
     Task<List<MiniPersonInfoResponse>> GetFamilyMembersAsync(CancellationToken cancellationToken);
 }

@@ -8,7 +8,8 @@ using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Application.VerificationCodes.Models;
-using ArtsakhApp.Application.VerificationCodes.Responses;
+using ArtsakhApp.Application.VerificationCodes.Models.Commands;
+using ArtsakhApp.Application.VerificationCodes.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using Serilog;
@@ -36,7 +37,7 @@ public class VerificationCodeService : IVerificationCodeService
         _emailSender = emailSender;
     }
 
-    public async Task<DateTime> CreateAsync(CreateVerificationCodeRequest request, User user, CancellationToken cancellationToken = default)
+    public async Task<DateTime> CreateAsync(CreateVerificationCodeCommand request, User user, CancellationToken cancellationToken = default)
     {
         var verificationCode = await _context.VerificationCodes
                         .SingleOrDefaultAsync(x => x.UserId == user.Id &&
@@ -62,11 +63,15 @@ public class VerificationCodeService : IVerificationCodeService
             user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(user.FailedCodeAttemptsLockCount * _verificationCodeSetting.LockTime);
             await _context.SaveChangesAsync(cancellationToken);
 
-            var remainingMinutes = user.CodeLockoutEndTime.HasValue
-                ? (int)(user.CodeLockoutEndTime.Value - _dateTime.Now).TotalMinutes
-                : 0;
+            var remaining = user.CodeLockoutEndTime.Value - _dateTime.Now;
+            var minutes = remaining.Minutes;
+            var seconds = remaining.Seconds;
 
-            throw new RestApiResponseException(string.Format(ErrorMessage.SmsLockoutMessage, remainingMinutes));
+            var message = minutes > 0
+                ? $"{ErrorMessage.SmsLockoutMessage} {minutes} րոպեից։"
+                : $"{ErrorMessage.SmsLockoutMessage} {seconds} վայրկյանից։";
+
+            throw new RestApiResponseException(message);
         }
 
         verificationCode.CodeResendCount = ++verificationCode.CodeResendCount;
@@ -102,7 +107,7 @@ public class VerificationCodeService : IVerificationCodeService
 
         string contact = GetContact(user, contactType);
 
-        var resendTime = await CreateAsync(new CreateVerificationCodeRequest
+        var resendTime = await CreateAsync(new CreateVerificationCodeCommand
         {
             Code = code,
             Contact = contact,
@@ -150,7 +155,7 @@ public class VerificationCodeService : IVerificationCodeService
         _ => Task.FromResult(false)
     };
 
-    public async Task<bool> CheckAsync(CheckVerificationCodeRequest request, CancellationToken cancellationToken = default)
+    public async Task<bool> CheckAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken = default)
     {
         var verificationCode = await _context.VerificationCodes
             .SingleOrDefaultAsync(x => x.UserId == request.UserId

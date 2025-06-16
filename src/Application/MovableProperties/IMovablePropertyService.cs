@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.MovableProperties.Models;
-using ArtsakhApp.Application.MovableProperties.Responses;
+using ArtsakhApp.Application.MovableProperties.Models.Commands;
+using ArtsakhApp.Application.MovableProperties.Models.Queries;
+using ArtsakhApp.Application.MovableProperties.Models.Responses;
 
 namespace ArtsakhApp.Application.MovableProperties;
 public interface IMovablePropertyService

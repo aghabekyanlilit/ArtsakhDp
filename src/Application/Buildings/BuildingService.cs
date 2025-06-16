@@ -1,25 +1,24 @@
 ﻿using ArtsakhApp.Application.Addresses;
-using ArtsakhApp.Application.AssetCoOwnerships.Models;
 using ArtsakhApp.Application.AssetCoOwnerships;
-using ArtsakhApp.Application.Buildings.Models;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.Buildings.Responses;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.BuildingFiles.Models;
 using ArtsakhApp.Application.BuildingFiles;
 using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.FileMetadataEntries.Responses;
-using ArtsakhApp.Application.Addresses.Responses;
-using ArtsakhApp.Application.AssetCoOwnerships.Responses;
-using System;
-using Azure.Core;
+using ArtsakhApp.Application.Buildings.Models.Commands;
+using ArtsakhApp.Application.Buildings.Models.Queries;
+using ArtsakhApp.Application.Buildings.Models.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
+using ArtsakhApp.Application.BuildingFiles.Models.Commands;
+using ArtsakhApp.Application.Addresses.Models.Responses;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 
 namespace ArtsakhApp.Application.Buildings;
 public class BuildingService(
@@ -145,7 +144,7 @@ public class BuildingService(
 
     private async Task HandleCoOwnershipsAsync(Building building, List<Guid> coOwnerIds, CancellationToken cancellationToken)
     {
-        var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipRequest
+        var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipCommand
         {
             AssetId = building.Id,
             AssetType = AssetType.Building,
@@ -157,7 +156,7 @@ public class BuildingService(
 
     private async Task HandleFilesAsync(Building building, List<Guid> fileMetadataIds, CancellationToken cancellationToken)
     {
-        var createBuildingFileRequest = new CreateBuildingFilesRequest
+        var createBuildingFileRequest = new CreateBuildingFilesCommand
         {
             BuildingId = building.Id,
             FileMetadataIds = fileMetadataIds
@@ -189,7 +188,7 @@ public class BuildingService(
 
         if (toRemove.Count > 0)
         {
-            var deleteRequest = new DeleteAssetCoOwnershipRequest
+            var deleteRequest = new DeleteAssetCoOwnershipCommand
             {
                 AssetId = buildingId,
                 AssetType = AssetType.Building,
@@ -200,7 +199,7 @@ public class BuildingService(
 
         if (toAdd.Count > 0)
         {
-            var createRequest = new CreateAssetCoOwnershipRequest
+            var createRequest = new CreateAssetCoOwnershipCommand
             {
                 AssetId = buildingId,
                 AssetType = AssetType.Building,
@@ -219,7 +218,7 @@ public class BuildingService(
     {
         if (deletedFileMetadataIds?.Count > 0)
         {
-            var deleteRequest = new DeleteBuildingFilesRequest
+            var deleteRequest = new DeleteBuildingFilesCommand  
             {
                 BuildingId = building.Id,
                 FileMetadataIds = deletedFileMetadataIds
@@ -229,7 +228,7 @@ public class BuildingService(
 
         if (newFileMetadataIds?.Count > 0)
         {
-            var addRequest = new CreateBuildingFilesRequest
+            var addRequest = new CreateBuildingFilesCommand
             {
                 BuildingId = building.Id,
                 FileMetadataIds = newFileMetadataIds

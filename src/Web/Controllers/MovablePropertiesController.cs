@@ -1,14 +1,11 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.Buildings.Models;
-using ArtsakhApp.Application.Buildings.Responses;
-using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.MovableProperties;
-using ArtsakhApp.Application.MovableProperties.Models;
-using ArtsakhApp.Application.MovableProperties.Responses;
-using ArtsakhApp.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
+using ArtsakhApp.Application.MovableProperties.Models.Commands;
+using ArtsakhApp.Application.MovableProperties.Models.Queries;
+using ArtsakhApp.Application.MovableProperties.Models.Responses;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -16,7 +13,7 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
 {
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
-        [FromForm] CreateMovablePropertyRequest request,
+        [FromForm] CreateMovablePropertyCommand request,
         List<IFormFile> technicalPassportFiles,
         List<IFormFile> ownershipDocumentFiles,
         CancellationToken cancellationToken)
@@ -44,7 +41,7 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
 
     [HttpPut]
     public async Task<IActionResult> Update(
-        [FromForm] UpdateMovablePropertyRequest request,
+        [FromForm] UpdateMovablePropertyCommand request,
         List<IFormFile> technicalPassportFiles,
         List<IFormFile> ownershipDocumentFiles,
         CancellationToken cancellationToken)

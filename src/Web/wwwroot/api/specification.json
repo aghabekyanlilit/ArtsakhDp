@@ -17,7 +17,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpsertAssetCoOwnershipWithPercentageRequest"
+                "$ref": "#/components/schemas/UpsertAssetCoOwnershipWithPercentageCommand"
               }
             }
           },
@@ -374,7 +374,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateCommunityRequest"
+                "$ref": "#/components/schemas/CreateCommunityCommand"
               }
             }
           },
@@ -451,7 +451,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateCommunityRequest"
+                "$ref": "#/components/schemas/UpdateCommunityCommand"
               }
             }
           },
@@ -985,7 +985,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BuildingResponse"
+                  "$ref": "#/components/schemas/LandResponse"
                 }
               }
             }
@@ -2543,7 +2543,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateProvinceRequest"
+                "$ref": "#/components/schemas/CreateProvinceCommand"
               }
             }
           },
@@ -2620,7 +2620,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateProvinceRequest"
+                "$ref": "#/components/schemas/UpdateProvinceCommand"
               }
             }
           },
@@ -2820,7 +2820,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateRepublicRequest"
+                "$ref": "#/components/schemas/CreateRepublicCommand"
               }
             }
           },
@@ -2851,7 +2851,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateRepublicRequest"
+                "$ref": "#/components/schemas/UpdateRepublicCommand"
               }
             }
           },
@@ -3045,7 +3045,7 @@
   },
   "components": {
     "schemas": {
-      "UpsertAssetCoOwnershipWithPercentageRequest": {
+      "UpsertAssetCoOwnershipWithPercentageCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -3286,7 +3286,7 @@
           3
         ]
       },
-      "CreateCommunityRequest": {
+      "CreateCommunityCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -3443,7 +3443,7 @@
           }
         }
       },
-      "UpdateCommunityRequest": {
+      "UpdateCommunityCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -3463,36 +3463,6 @@
           },
           "language": {
             "$ref": "#/components/schemas/Language"
-          }
-        }
-      },
-      "PaginatedListOfLandResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LandResponse"
-            }
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          },
-          "hasNextPage": {
-            "type": "boolean"
           }
         }
       },
@@ -3556,6 +3526,36 @@
           7,
           99
         ]
+      },
+      "PaginatedListOfLandResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
       },
       "MovablePropertyResponse": {
         "type": "object",
@@ -4065,7 +4065,7 @@
           }
         }
       },
-      "CreateProvinceRequest": {
+      "CreateProvinceCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -4151,7 +4151,7 @@
           }
         }
       },
-      "UpdateProvinceRequest": {
+      "UpdateProvinceCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -4171,7 +4171,7 @@
           }
         }
       },
-      "CreateRepublicRequest": {
+      "CreateRepublicCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -4200,7 +4200,7 @@
           2
         ]
       },
-      "UpdateRepublicRequest": {
+      "UpdateRepublicCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {

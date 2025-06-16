@@ -1,11 +1,10 @@
 ﻿using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.PersonRelationships.Models;
 using ArtsakhApp.Application.PersonRelationships;
 using Microsoft.AspNetCore.Mvc;
-using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.People.Responses;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -21,7 +20,7 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
 
     [HttpPost("family-member")]
     public async Task<ActionResult<Result>> AddFamilyMember(
-        [FromForm] AddFamilyMemberRequest request,
+        [FromForm] AddFamilyMemberCommand request,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
@@ -33,7 +32,7 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
 
     [HttpPut("family-member")]
     public async Task<ActionResult<Result>> UpdateFamilyMember(
-        [FromForm] UpdateFamilyMemberRequest request,
+        [FromForm] UpdateFamilyMemberCommand request,
         [FromForm] string deletedFileRequests,
         List<IFormFile> files,
         CancellationToken cancellationToken)

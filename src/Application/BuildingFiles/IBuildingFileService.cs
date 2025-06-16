@@ -1,8 +1,8 @@
-﻿using ArtsakhApp.Application.BuildingFiles.Models;
+﻿using ArtsakhApp.Application.BuildingFiles.Models.Commands;
 
 namespace ArtsakhApp.Application.BuildingFiles;
 public interface IBuildingFileService
 {
-    Task CreateBuildingFilesAsync(CreateBuildingFilesRequest request, CancellationToken cancellationToken);
-    Task DeleteBuildingFilesAsync(DeleteBuildingFilesRequest request, CancellationToken cancellationToken);
+    Task CreateBuildingFilesAsync(CreateBuildingFilesCommand request, CancellationToken cancellationToken);
+    Task DeleteBuildingFilesAsync(DeleteBuildingFilesCommand request, CancellationToken cancellationToken);
 }

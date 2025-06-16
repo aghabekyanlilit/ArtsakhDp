@@ -1,11 +1,11 @@
-﻿using ArtsakhApp.Application.Addresses.Models;
+﻿using ArtsakhApp.Application.Addresses.Models.Commands;
 using ArtsakhApp.Domain.Entities;
 
 namespace ArtsakhApp.Application.Addresses;
 public interface IAddressService
 {
     Task<(Guid Id, AddressBrief? Brief)> UpsertAddressAsync(
-        UpsertAddressRequest request,
+        UpsertAddressCommand request,
         bool withBrief,
         CancellationToken cancellationToken);
 

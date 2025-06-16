@@ -1,13 +1,12 @@
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.Identity.Registration.Models;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
-using ArtsakhApp.WebIdentity.Identity.Registration.Models;
+using ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
 using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.WebIdentity.Identity.Registration;
@@ -18,7 +17,7 @@ public class RegistrationService(
     UserManager<User> userManager,
     IEmployeePermissionService employeePermissionService) : IRegistrationService
 {
-    public async Task<string> RegisterAsync(RegistrationRequest request, CancellationToken cancellationToken)
+    public async Task<string> RegisterAsync(RegistrationCommand request, CancellationToken cancellationToken)
     {
         await context.BeginTransactionAsync();
 
@@ -39,7 +38,7 @@ public class RegistrationService(
         return user.Id;
     }
 
-    public async Task<string> RegisterEmployeeAsync(RegisterEmployeeRequest request, CancellationToken cancellationToken)
+    public async Task<string> RegisterEmployeeAsync(RegisterEmployeeCommand request, CancellationToken cancellationToken)
     {
         await context.BeginTransactionAsync();
 

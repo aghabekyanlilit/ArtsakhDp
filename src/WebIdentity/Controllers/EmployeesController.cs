@@ -2,11 +2,13 @@
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.WebIdentity.Employees;
-using ArtsakhApp.WebIdentity.Identity.Registration.Models;
 using ArtsakhApp.WebIdentity.Identity.Registration;
-using ArtsakhApp.WebIdentity.Users.Models;
-using ArtsakhApp.WebIdentity.Users.Responses;
 using Microsoft.AspNetCore.Mvc;
+using ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
+using ArtsakhApp.WebIdentity.Employees.Models.Commands;
+using ArtsakhApp.WebIdentity.Employees.Models.Responses;
+using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Responses;
+using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Queries;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
 
@@ -18,7 +20,7 @@ public class EmployeesController(
     [HttpPost("register-employee")]
     [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> RegisterEmployee([FromBody] RegisterEmployeeRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> RegisterEmployee([FromBody] RegisterEmployeeCommand request, CancellationToken cancellationToken)
     {
         var userId = await registrationService.RegisterEmployeeAsync(request, cancellationToken);
         return Ok(userId);
@@ -27,7 +29,7 @@ public class EmployeesController(
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> UpdateEmployeeAsync([FromBody] UpdateEmployeeRequest updateRequest, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateEmployeeAsync([FromBody] UpdateEmployeeCommand updateRequest, CancellationToken cancellationToken)
     {
         await employeeService.UpdateEmployeeAsync(updateRequest, cancellationToken);
         return NoContent();

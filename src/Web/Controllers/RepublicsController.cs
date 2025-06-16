@@ -1,10 +1,10 @@
 ﻿using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.Republics.Models;
-using ArtsakhApp.Application.Republics.Responses;
 using ArtsakhApp.Application.Republics;
-using ArtsakhApp.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.Application.Republics.Models.Commands;
+using ArtsakhApp.Application.Republics.Models.Queries;
+using ArtsakhApp.Application.Republics.Models.Responses;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -12,7 +12,7 @@ public class RepublicsController(IRepublicService republicService) : ApiControll
 {
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
-        [FromBody] CreateRepublicRequest request, 
+        [FromBody] CreateRepublicCommand request, 
         CancellationToken cancellationToken)
     {
         var id = await republicService.CreateAsync(request, cancellationToken);
@@ -21,7 +21,7 @@ public class RepublicsController(IRepublicService republicService) : ApiControll
 
     [HttpPut]
     public async Task<IActionResult> Update(
-        [FromBody] UpdateRepublicRequest request, 
+        [FromBody] UpdateRepublicCommand request, 
         CancellationToken cancellationToken)
     {
         await republicService.UpdateAsync(request, cancellationToken);

@@ -1,23 +1,24 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.Addresses;
-using ArtsakhApp.Application.AssetCoOwnerships.Models;
 using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Application.Lands.Models;
-using ArtsakhApp.Application.Lands.Responses;
 using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.LandFiles;
-using ArtsakhApp.Application.LandFiles.Models;
-using ArtsakhApp.Application.FileMetadataEntries.Responses;
-using ArtsakhApp.Application.Addresses.Responses;
-using ArtsakhApp.Application.AssetCoOwnerships.Responses;
+using ArtsakhApp.Application.Lands.Models.Commands;
+using ArtsakhApp.Application.Lands.Models.Queries;
+using ArtsakhApp.Application.Lands.Models.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
+using ArtsakhApp.Application.LandFiles.Models.Commands;
+using ArtsakhApp.Application.Addresses.Models.Responses;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 
 namespace ArtsakhApp.Application.Lands;
 public class LandService(
@@ -141,7 +142,7 @@ public class LandService(
 
     private async Task HandleCoOwnershipsAsync(Land land, List<Guid> coOwnerIds, CancellationToken cancellationToken)
     {
-        var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipRequest
+        var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipCommand
         {
             AssetId = land.Id,
             AssetType = AssetType.Land,
@@ -153,7 +154,7 @@ public class LandService(
 
     private async Task HandleFilesAsync(Land land, List<Guid> fileMetadataIds, CancellationToken cancellationToken)
     {
-        var createBuildingFileRequest = new CreateLandFilesRequest
+        var createBuildingFileRequest = new CreateLandFilesCommand
         {
             LandId = land.Id,
             FileMetadataIds = fileMetadataIds
@@ -183,7 +184,7 @@ public class LandService(
 
         if (toRemove.Count != 0)
         {
-            var deleteRequest = new DeleteAssetCoOwnershipRequest
+            var deleteRequest = new DeleteAssetCoOwnershipCommand   
             {
                 AssetId = landId,
                 AssetType = AssetType.Land,
@@ -194,7 +195,7 @@ public class LandService(
 
         if (toAdd.Count != 0)
         {
-            var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipRequest
+            var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipCommand
             {
                 AssetId = landId,
                 AssetType = AssetType.Land,
@@ -212,7 +213,7 @@ public class LandService(
     {
         if (deletedFileMetadataIds?.Count > 0)
         {
-            var deleteRequest = new DeleteLandFilesRequest
+            var deleteRequest = new DeleteLandFilesCommand
             {
                 LandId = land.Id,
                 FileMetadataIds = deletedFileMetadataIds
@@ -222,7 +223,7 @@ public class LandService(
 
         if (newFileMetadataIds?.Count > 0)
         {
-            var addRequest = new CreateLandFilesRequest
+            var addRequest = new CreateLandFilesCommand
             {
                 LandId = land.Id,
                 FileMetadataIds = newFileMetadataIds

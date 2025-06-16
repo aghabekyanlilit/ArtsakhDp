@@ -1,17 +1,14 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.MovableProperties.Responses;
 using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.LegalPeople;
-using ArtsakhApp.Application.LegalPeople.Models;
-using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Application.FileMetadataEntries;
 using System.Text.Json;
-using ArtsakhApp.Application.AssetCoOwnerships.Models;
-using ArtsakhApp.Application.Lands.Models;
-using ArtsakhApp.Application.Lands.Responses;
-using ArtsakhApp.Application.Lands;
-using ArtsakhApp.Application.LegalPeople.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
+using ArtsakhApp.Application.LegalPeople.Models.Commands;
+using ArtsakhApp.Application.LegalPeople.Models.Queries;
+using ArtsakhApp.Application.LegalPeople.Models.Responses;
+using ArtsakhApp.Application.MovableProperties.Models.Responses;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -19,7 +16,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService, IFile
 {
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
-        [FromForm] CreateLegalPersonRequest request,
+        [FromForm] CreateLegalPersonCommand request,
         List<IFormFile> registrationCertificateFiles,
         List<IFormFile> registryExtractFiles,
         CancellationToken cancellationToken)
@@ -57,7 +54,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService, IFile
 
     [HttpPut]
     public async Task<IActionResult> Update(
-        [FromForm] UpdateLegalPersonRequest request,
+        [FromForm] UpdateLegalPersonCommand request,
         List<IFormFile> registrationCertificateFiles,
         List<IFormFile> ownershipDocumentFiles,
         CancellationToken cancellationToken)

@@ -1,9 +1,9 @@
-﻿using ArtsakhApp.Application.MovablePropertyFiles.Models;
+﻿using ArtsakhApp.Application.MovablePropertyFiles.Models.Commands;
 
 namespace ArtsakhApp.Application.MovablePropertyFiles;
 public interface IMovablePropertyFileService
 {
-    Task CreateMovablePropertyFilesAsync(CreateMovablePropertyFilesRequest request, CancellationToken cancellationToken);
-    Task DeleteMovablePropertyFilesAsync(DeleteMovablePropertyFilesRequest request, CancellationToken cancellationToken);
+    Task CreateMovablePropertyFilesAsync(CreateMovablePropertyFilesCommand request, CancellationToken cancellationToken);
+    Task DeleteMovablePropertyFilesAsync(DeleteMovablePropertyFilesCommand request, CancellationToken cancellationToken);
 }
 

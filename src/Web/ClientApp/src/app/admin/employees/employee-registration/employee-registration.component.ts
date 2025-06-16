@@ -22,7 +22,7 @@ import {
   ActionType,
   InformationActionPermissionDto,
   InformationType,
-  RegisterEmployeeRequest
+  RegisterEmployeeCommand
 } from "../../../auth-api-client";
 import {MatDatepickerModule} from "@angular/material/datepicker";
 import {MatCheckbox} from "@angular/material/checkbox";
@@ -189,7 +189,7 @@ export class EmployeeRegistrationComponent implements OnInit {
       this.formGroup.markAllAsTouched();
       return;
     }
-    let command = new RegisterEmployeeRequest();
+    let command = new RegisterEmployeeCommand();
     command.firstname = this.formGroup.get('firstname').value;
     command.lastname = this.formGroup.get('lastname').value;
     command.middlename = this.formGroup.get('middlename').value;

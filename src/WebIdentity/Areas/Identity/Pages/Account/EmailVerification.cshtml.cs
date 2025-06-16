@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Application.VerificationCodes.Models;
+using ArtsakhApp.Application.VerificationCodes.Models.Commands;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification;
 using Microsoft.AspNetCore.Mvc;
@@ -85,7 +86,7 @@ public class EmailVerification : PageModel
 
         try
         {
-            var request = new CheckVerificationCodeRequest
+            var request = new CheckVerificationCodeCommand
             {
                 UserId = tempUserId,
                 SubscriberId = subscriberId,

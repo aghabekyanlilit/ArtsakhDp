@@ -1,8 +1,9 @@
 ﻿using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.Communities.Models;
-using ArtsakhApp.Application.Communities.Responses;
+using ArtsakhApp.Application.Communities.Models.Commands;
+using ArtsakhApp.Application.Communities.Models.Queries;
+using ArtsakhApp.Application.Communities.Models.Responses;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
@@ -11,7 +12,7 @@ namespace ArtsakhApp.Application.Communities;
 public class CommunityService(
     IApplicationDbContext context) : ICommunityService
 {
-    public async Task<Guid> CreateAsync(CreateCommunityRequest request, CancellationToken cancellationToken)
+    public async Task<Guid> CreateAsync(CreateCommunityCommand request, CancellationToken cancellationToken)
     {
         var community = new Community
         {
@@ -30,7 +31,7 @@ public class CommunityService(
         return community.Id;
     }
 
-    public async Task UpdateAsync(UpdateCommunityRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync(UpdateCommunityCommand request, CancellationToken cancellationToken)
     {
         var community = await context.Communities
            .Include(c => c.CommunityContents)

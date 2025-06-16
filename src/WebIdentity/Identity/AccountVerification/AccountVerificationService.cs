@@ -2,8 +2,8 @@
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Application.VerificationCodes;
-using ArtsakhApp.Application.VerificationCodes.Models;
-using ArtsakhApp.Application.VerificationCodes.Responses;
+using ArtsakhApp.Application.VerificationCodes.Models.Commands;
+using ArtsakhApp.Application.VerificationCodes.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
@@ -38,14 +38,21 @@ public class AccountVerificationService : IAccountVerificationService
 
         if (user.CodeLockoutEndTime > DateTime.UtcNow)
         {
-            var remainingMinutes = (int)(user.CodeLockoutEndTime.Value - DateTime.UtcNow).TotalMinutes;
-            throw new RestApiResponseException(string.Format(ErrorMessage.SmsLockoutMessage, remainingMinutes));
+            var remaining = user.CodeLockoutEndTime.Value - DateTime.UtcNow;
+            var minutes = remaining.Minutes;
+            var seconds = remaining.Seconds;
+
+            var message = minutes > 0
+                ? $"{ErrorMessage.SmsLockoutMessage} {minutes} րոպեից։"
+                : $"{ErrorMessage.SmsLockoutMessage} {seconds} վայրկյանից։";
+
+            throw new RestApiResponseException(message);
         }
 
         return await _verificationCodeService.SendAsync(user, subscriberId, contactType, codeType, cancellationToken);
     }
 
-    public async Task CheckVerificationCodeAsync(CheckVerificationCodeRequest request, CancellationToken cancellationToken)
+    public async Task CheckVerificationCodeAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByIdAsync(request.UserId)
          ?? throw new NotFoundException(nameof(User));

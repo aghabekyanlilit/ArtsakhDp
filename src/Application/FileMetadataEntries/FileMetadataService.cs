@@ -4,8 +4,9 @@ using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.FileMetadataEntries.Models;
-using ArtsakhApp.Application.FileMetadataEntries.Responses;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+using ArtsakhApp.Application.FileStorages.Models.Commands;
 using ArtsakhApp.Domain.Entities;
 using Microsoft.AspNetCore.Http;
 
@@ -61,13 +62,13 @@ public class FileMetadataService(
     //    return await CreateFileBaseAsync(request, cancellationToken);
     //}
 
-    public List<CreateFileMetadataRequest> PrepareFileMetadataEntriesRequests(List<IFormFile> files)
+    public List<CreateFileMetadataCommand> PrepareFileMetadataEntriesRequests(List<IFormFile> files)
     {
-        var fileBaseRequests = new List<CreateFileMetadataRequest>();
+        var fileBaseRequests = new List<CreateFileMetadataCommand>();
 
         foreach (var file in files)
         {
-            var request = new CreateFileMetadataRequest
+            var request = new CreateFileMetadataCommand
             {
                 Stream = file.OpenReadStream(),
                 Filename = file.FileName,
@@ -82,13 +83,13 @@ public class FileMetadataService(
         return fileBaseRequests;
     }
 
-    public async Task<List<Guid>> CreateFileMetadataEntriesAsync(List<CreateFileMetadataRequest> requests, CancellationToken cancellationToken)
+    public async Task<List<Guid>> CreateFileMetadataEntriesAsync(List<CreateFileMetadataCommand> requests, CancellationToken cancellationToken)
     {
         var fileBaseIds = new List<Guid>();
 
         foreach (var request in requests)
         {
-            var path = await fileStorageService.Upload(new UploadFileRequest
+            var path = await fileStorageService.Upload(new UploadFileCommand
             {
                 Stream = request.Stream,
                 Filename = request.Filename

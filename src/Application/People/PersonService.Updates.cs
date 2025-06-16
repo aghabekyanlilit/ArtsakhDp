@@ -1,0 +1,288 @@
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application.Addresses.Models.Commands;
+using ArtsakhApp.Application.Common.Exceptions;
+using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.PersonFiles.Models.Commands;
+using ArtsakhApp.Domain.Entities;
+
+namespace ArtsakhApp.Application.People;
+public partial class PersonService
+{
+    public async Task UpdateBasicInfoAsync(Guid? personId, Person? person, PersonBasicCommand request, CancellationToken cancellationToken)
+    {
+        person ??= await GetPersonByIdAsync(personId, cancellationToken);
+
+        if (personId != null)
+            await EnsureValidSocialCardAsync(person, request, cancellationToken);
+
+        UpdatePersonTranslation(person, request);
+        UpdateBirthdate(person, request.Birthdate);
+
+        context.People.Update(person);
+    }
+
+    public async Task UpdatePersonAsync(UpdatePersonCommand request, CancellationToken cancellationToken)
+    {
+        var uploadedFileIds = new List<Guid>();
+        bool hasFiles = request.CreateFileMetadataRequests?.Count > 0;
+
+        try
+        {
+            if (hasFiles)
+            {
+                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.CreateFileMetadataRequests!, cancellationToken);
+            }
+
+            await context.BeginTransactionAsync();
+
+            var person = await context.People
+                .Include(p => p.PersonTranslations)
+                .Include(p => p.RegistrationAddress)
+                .Include(p => p.ResidentialAddress)
+                .Include(p => p.Birthplace)
+                .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
+
+            if (person == null)
+                throw new NotFoundException(nameof(Person), request.Id);
+
+            var personRequest = request.PersonDetailsRequest;
+            var lang = LanguageHelper.ToCode(personRequest.Language);
+
+            var translation = person.PersonTranslations.FirstOrDefault(t => t.Language == lang);
+
+            if (translation == null)
+            {
+                translation = new PersonTranslation
+                {
+                    Language = lang,
+                    PersonId = person.Id,
+                    Firstname = personRequest.Firstname,
+                    Middlename = personRequest.Middlename,
+                    Lastname = personRequest.Lastname
+                };
+                person.PersonTranslations.Add(translation);
+            }
+            else
+            {
+                translation.Firstname = personRequest.Firstname;
+                translation.Middlename = personRequest.Middlename;
+                translation.Lastname = personRequest.Lastname;
+            }
+
+            person.Birthdate = Convert.ToDateTime(personRequest.Birthdate);
+            person.IdentityDocumentType = personRequest.IdentityDocumentType;
+            person.IdentityDocumentNumber = personRequest.IdentityDocumentNumber;
+            person.DocumentIssueDate = Convert.ToDateTime(personRequest.DocumentIssueDate);
+            person.DocumentExpiryDate = Convert.ToDateTime(personRequest.DocumentExpiryDate);
+            person.DocumentIssuer = personRequest.DocumentIssuer;
+            person.Gender = personRequest.Gender;
+            person.Education = personRequest.Education;
+            person.Degree = personRequest.Degree;
+            person.Profession = personRequest.Profession;
+            person.Occupation = personRequest.Occupation;
+            person.StudyInstitution = personRequest.StudyInstitution;
+            person.HealthCondition = personRequest.HealthCondition;
+            person.DependentsCount = personRequest.DependentsCount;
+            person.IsWillingToReturnToHomeland = personRequest.IsWillingToReturnToHomeland;
+            person.ReturnToHomelandComment = personRequest.ReturnToHomelandComment;
+            person.NeedsFinancialAssistance = personRequest.NeedsFinancialAssistance;
+            person.FinancialAssistanceNeedComment = personRequest.FinancialAssistanceNeedComment;
+            person.IsWillingToProvideFinancialAssistance = personRequest.IsWillingToProvideFinancialAssistance;
+            person.FinancialAssistanceOfferComment = personRequest.FinancialAssistanceOfferComment;
+            person.HasPropertyInArtsakh = personRequest.HasPropertyInArtsakh;
+            person.AddressNotMatch = personRequest.AddressNotMatch;
+
+            (Guid? regId, AddressBrief? regBrief) = await UpsertOrDeleteAddressAsync(
+                personRequest.RegistrationAddress,
+                person.RegistrationAddressId,
+                () => addressService.UpsertAddressAsync(personRequest.RegistrationAddress!, true, cancellationToken),
+                id => addressService.DeleteAddressAsync(id, cancellationToken));
+
+            person.RegistrationAddressId = regId;
+            person.RegistrationBrief = regBrief;
+
+            (Guid? resId, AddressBrief? resBrief) = await UpsertOrDeleteAddressAsync(
+                personRequest.ResidentialAddress,
+                person.ResidentialAddressId,
+                () => addressService.UpsertAddressAsync(personRequest.ResidentialAddress!, true, cancellationToken),
+                id => addressService.DeleteAddressAsync(id, cancellationToken));
+
+            person.ResidentialAddressId = resId;
+            person.ResidentialBrief = resBrief;
+
+            (Guid? birthId, AddressBrief? birthBrief) = await UpsertOrDeleteAddressAsync(
+                personRequest.Birthplace,
+                person.BirthplaceId,
+                () => addressService.UpsertAddressAsync(personRequest.Birthplace!, true, cancellationToken),
+                id => addressService.DeleteAddressAsync(id, cancellationToken));
+
+            person.BirthplaceId = birthId;
+            person.BirthplaceBrief = birthBrief;
+
+            await context.SaveChangesAsync(cancellationToken);
+
+            if (request.DeletedFileMetadataIds?.Count > 0)
+            {
+                var deleteRequest = new DeletePersonFilesCommand
+                {
+                    PersonId = person.Id,
+                    FileMetadataIds = request.DeletedFileMetadataIds
+                };
+                await personFileService.DeletePersonFilesAsync(deleteRequest, cancellationToken);
+            }
+
+            if (hasFiles)
+            {
+                await personFileService.CreatePersonFilesAsync(new CreatePersonFilesCommand
+                {
+                    PersonId = person.Id,
+                    FileMetadataIds = uploadedFileIds
+                }, cancellationToken);
+            }
+
+            await context.CommitTransactionAsync();
+        }
+        catch (Exception ex)
+        {
+            if (uploadedFileIds.Count > 0)
+            {
+                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken));
+                await Task.WhenAll(deletionTasks);
+            }
+
+            throw new RestApiResponseException($"Error while updating person: {ex.Message}");
+        }
+    }
+
+    public async Task UpdateLanguageNamesAsync(UpdatePersonNameRequest request, CancellationToken cancellationToken)
+    {
+        var person = await context.People
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p => p.Id == request.PersonId, cancellationToken)
+            ?? throw new NotFoundException(nameof(Person), request.PersonId);
+
+        var lang = LanguageHelper.ToCode(request.Language);
+
+        var translation = person.PersonTranslations.FirstOrDefault(t => t.Language == lang);
+
+        if (translation == null)
+        {
+            translation = new PersonTranslation
+            {
+                PersonId = person.Id,
+                Language = lang,
+                Firstname = request.Firstname,
+                Lastname = request.Lastname,
+                Middlename = request.Middlename
+            };
+            person.PersonTranslations.Add(translation);
+        }
+        else
+        {
+            if (!string.IsNullOrWhiteSpace(request.Firstname))
+                translation.Firstname = request.Firstname;
+
+            if (!string.IsNullOrWhiteSpace(request.Lastname))
+                translation.Lastname = request.Lastname;
+
+            if (!string.IsNullOrWhiteSpace(request.Middlename))
+                translation.Middlename = request.Middlename;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private static async Task<(Guid? AddressId, AddressBrief? Brief)> UpsertOrDeleteAddressAsync(
+        UpsertAddressCommand? newAddress,
+        Guid? currentAddressId,
+        Func<Task<(Guid Id, AddressBrief? Brief)>> upsertFunc,
+        Func<Guid, Task> deleteFunc)
+    {
+        if (newAddress != null)
+        {
+            var (id, brief) = await upsertFunc();
+            return (id, brief);
+        }
+        else if (currentAddressId.HasValue)
+        {
+            await deleteFunc(currentAddressId.Value);
+        }
+
+        return (null, null);
+    }
+
+    private async Task<Person> GetPersonByIdAsync(Guid? personId, CancellationToken cancellationToken)
+    {
+        if (personId == null)
+            throw new ArgumentException("Either person or personId must be provided.");
+
+        var person = await context.People
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p => p.Id == personId.Value, cancellationToken);
+
+        if (person == null)
+            throw new RestApiResponseException("Person not found");
+
+        return person;
+    }
+
+    private async Task EnsureValidSocialCardAsync(Person person, PersonBasicCommand request, CancellationToken cancellationToken)
+    {
+        var exists = await context.People
+            .AnyAsync(p => p.SocialCard == request.SocialCard && p.Id != person.Id, cancellationToken);
+
+        if (exists)
+            throw new RestApiResponseException("Person with this SocialCard already exists.");
+
+        person.IsLocalCitizen = request.IsLocalCitizen;
+
+        if (request.IsLocalCitizen)
+        {
+            person.IsPreverified = await context.PreverifiedSocialCards
+                .AsNoTracking()
+                .AnyAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
+            person.SocialCard = request.SocialCard;
+        }
+        else
+        {
+            person.IsPreverified = false;
+            person.SocialCard = await GenerateUniqueSocialCardAsync(cancellationToken);
+        }
+    }
+
+    private void UpdatePersonTranslation(Person person, PersonBasicCommand request)
+    {
+        var lang = LanguageHelper.ToCode(request.Language);
+        person.PersonTranslations ??= new List<PersonTranslation>();
+
+        var translation = person.PersonTranslations
+            .FirstOrDefault(t => string.Equals(t.Language, lang, StringComparison.OrdinalIgnoreCase));
+
+        if (translation == null)
+        {
+            person.PersonTranslations.Add(new PersonTranslation
+            {
+                Language = lang,
+                PersonId = person.Id,
+                Firstname = request.Firstname,
+                Middlename = request.Middlename,
+                Lastname = request.Lastname
+            });
+        }
+        else
+        {
+            translation.Firstname = request.Firstname;
+            translation.Middlename = request.Middlename;
+            translation.Lastname = request.Lastname;
+        }
+    }
+
+    private static void UpdateBirthdate(Person person, string birthdateStr)
+    {
+        if (DateTime.TryParse(birthdateStr, out var birthdate))
+        {
+            person.Birthdate = birthdate;
+        }
+    }
+}

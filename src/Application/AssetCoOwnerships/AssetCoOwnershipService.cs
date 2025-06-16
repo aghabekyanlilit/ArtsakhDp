@@ -1,11 +1,11 @@
 ﻿using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Application.AssetCoOwnerships.Models;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 
 namespace ArtsakhApp.Application.AssetCoOwnerships;
 public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOwnershipService
 {
-    public async Task CreateAssetCoOwnershipsAsync(CreateAssetCoOwnershipRequest request, CancellationToken cancellationToken)
+    public async Task CreateAssetCoOwnershipsAsync(CreateAssetCoOwnershipCommand request, CancellationToken cancellationToken)
     {
         var coOwners = await GetCoOwnersAsync(request.CoOwnerIds, cancellationToken);
 
@@ -20,7 +20,7 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task CreateAssetCoOwnershipsWithPercentagesAsync(UpsertAssetCoOwnershipWithPercentageRequest request, CancellationToken cancellationToken)
+    public async Task CreateAssetCoOwnershipsWithPercentagesAsync(UpsertAssetCoOwnershipWithPercentageCommand request, CancellationToken cancellationToken)
     {
         if (request.CoOwners == null || request.CoOwners.Count == 0)
             return;
@@ -49,7 +49,7 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task UpdateAssetCoOwnershipsWithPercentagesAsync(UpsertAssetCoOwnershipWithPercentageRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAssetCoOwnershipsWithPercentagesAsync(UpsertAssetCoOwnershipWithPercentageCommand request, CancellationToken cancellationToken)
     {
         var existingOwnerships = await context.AssetCoOwnerships
             .Where(x => x.AssetId == request.AssetId && x.AssetType == request.AssetType)
@@ -91,7 +91,7 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteAssetCoOwnershipsAsync(DeleteAssetCoOwnershipRequest request, CancellationToken cancellationToken)
+    public async Task DeleteAssetCoOwnershipsAsync(DeleteAssetCoOwnershipCommand request, CancellationToken cancellationToken)
     {
         var coOwnersToRemove = await context.AssetCoOwnerships
             .Where(x => x.AssetId == request.AssetId &&

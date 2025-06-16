@@ -2,7 +2,7 @@
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.WebIdentity.Users.Models;
+using ArtsakhApp.WebIdentity.Identity.Auth.Models.Commands;
 using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.WebIdentity.Identity.Auth;
@@ -10,7 +10,7 @@ namespace ArtsakhApp.WebIdentity.Identity.Auth;
 public class AuthService(
     UserManager<User> userManager) : IAuthService
 {
-    public async Task ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken)
+    public async Task ChangePasswordAsync(ChangePasswordCommand request, CancellationToken cancellationToken)
     {
         if (request.NewPassword != request.ConfirmPassword)
         {
@@ -30,7 +30,7 @@ public class AuthService(
         await userManager.UpdateSecurityStampAsync(user);
     }
 
-    public async Task ChangeForgottenPasswordAsync(ChangeForgottenPasswordRequest request, CancellationToken cancellationToken)
+    public async Task ChangeForgottenPasswordAsync(ChangeForgottenPasswordCommand request, CancellationToken cancellationToken)
     {
         if (request.NewPassword != request.ConfirmPassword)
         {
@@ -59,7 +59,7 @@ public class AuthService(
         await userManager.UpdateSecurityStampAsync(user);
     }
 
-    public async Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken)
+    public async Task ResetPasswordAsync(ResetPasswordCommand request, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByIdAsync(request.UserId)
             ?? throw new NotFoundException(nameof(User), request.UserId);

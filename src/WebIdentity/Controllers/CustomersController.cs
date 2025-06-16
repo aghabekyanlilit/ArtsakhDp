@@ -1,8 +1,9 @@
 ﻿using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.WebIdentity.Customers;
-using ArtsakhApp.WebIdentity.Users.Models;
-using ArtsakhApp.WebIdentity.Users.Responses;
+using ArtsakhApp.WebIdentity.Customers.Models.Commands;
+using ArtsakhApp.WebIdentity.Customers.Models.Queries;
+using ArtsakhApp.WebIdentity.Customers.Models.Responses;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
@@ -24,7 +25,7 @@ public class CustomersController(ICustomerService customerService) : ApiControll
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ChangeRegistrationStatus(
-        [FromBody] ChangeRegistrationStatusRequest request,
+        [FromBody] ChangeRegistrationStatusCommand request,
         CancellationToken cancellationToken)
     {
         await customerService.ChangeRegistrationStatusAsync(request, cancellationToken);

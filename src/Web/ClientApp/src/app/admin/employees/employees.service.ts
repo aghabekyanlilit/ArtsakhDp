@@ -1,5 +1,5 @@
-import {inject, Injectable} from '@angular/core';
-import {AuthClient, EmployeesClient, RegisterEmployeeRequest, ResetPasswordRequest, UpdateEmployeeRequest, UsersClient} from "../../auth-api-client";
+import { inject, Injectable } from '@angular/core';
+import { AuthClient, EmployeesClient, RegisterEmployeeCommand, ResetPasswordCommand, UpdateEmployeeCommand, UsersClient } from "../../auth-api-client";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {catchError, tap} from "rxjs/operators";
 import {throwError} from "rxjs";
@@ -15,7 +15,7 @@ export class EmployeesService {
   #auth = inject(AuthClient);
   #snackbar = inject(SnackbarService);
 
-  create(command: RegisterEmployeeRequest) {
+  create(command: RegisterEmployeeCommand) {
     return this.#employee.employees_RegisterEmployee(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.registrationSucceeded'))),
       catchError(res => {
@@ -25,7 +25,7 @@ export class EmployeesService {
       })
     );
   }
-  update(command: UpdateEmployeeRequest) {
+  update(command: UpdateEmployeeCommand) {
     return this.#employee.employees_UpdateEmployee(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.updateSucceeded'))),
       catchError(res => {
@@ -56,7 +56,7 @@ export class EmployeesService {
       })
     );
   }
-  resetPassword(command: ResetPasswordRequest) {
+  resetPassword(command: ResetPasswordCommand) {
     return this.#auth.auth_ResetPassword(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.passwordResetSucceeded'))),
       catchError(res => {

@@ -1,10 +1,9 @@
-﻿using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.FileMetadataEntries.Models;
-using ArtsakhApp.Application.People.Models;
+﻿using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
+using ArtsakhApp.Application.People.Models.Commands;
 
 namespace ArtsakhApp.WebIdentity.Users;
 
 public interface IUserService
 {
-    Task CompleteUserProfileAsync(PersonExtendedRequest request, List<CreateFileMetadataRequest> createFileRequests, CancellationToken cancellationToken);
+    Task CompleteUserProfileAsync(PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileRequests, CancellationToken cancellationToken);
 }

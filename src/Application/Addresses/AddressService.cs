@@ -1,12 +1,12 @@
 ﻿using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Application.Addresses.Models;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.Addresses.Models.Commands;
 
 namespace ArtsakhApp.Application.Addresses;
 public class AddressService(IApplicationDbContext context) : IAddressService
 {
     public async Task<(Guid Id, AddressBrief? Brief)> UpsertAddressAsync(
-        UpsertAddressRequest request,
+        UpsertAddressCommand request,
         bool withBrief,
         CancellationToken cancellationToken)
     {
@@ -46,7 +46,7 @@ public class AddressService(IApplicationDbContext context) : IAddressService
     }
 
     private async Task<AddressBrief> CreateBriefAsync(
-        UpsertAddressRequest request,
+        UpsertAddressCommand request,
         CancellationToken cancellationToken)
     {
         var language = request.Language;

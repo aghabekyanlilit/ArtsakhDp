@@ -2,8 +2,9 @@
 using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.Republics.Models;
-using ArtsakhApp.Application.Republics.Responses;
+using ArtsakhApp.Application.Republics.Models.Commands;
+using ArtsakhApp.Application.Republics.Models.Queries;
+using ArtsakhApp.Application.Republics.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -11,7 +12,7 @@ namespace ArtsakhApp.Application.Republics;
 public class RepublicService(
     IApplicationDbContext context) : IRepublicService
 {
-    public async Task<Guid> CreateAsync(CreateRepublicRequest request, CancellationToken cancellationToken)
+    public async Task<Guid> CreateAsync(CreateRepublicCommand request, CancellationToken cancellationToken)
     {
         var republic = new Republic
         {
@@ -29,7 +30,7 @@ public class RepublicService(
         return republic.Id;
     }
 
-    public async Task UpdateAsync(UpdateRepublicRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync(UpdateRepublicCommand request, CancellationToken cancellationToken)
     {
         var republic = await context.Republics
             .Include(r => r.RepublicContents)

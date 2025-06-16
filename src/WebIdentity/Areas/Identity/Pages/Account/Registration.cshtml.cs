@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using ArtsakhApp.Application._Common.Constants;
-using ArtsakhApp.Application.Identity.Registration.Models;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Identity.Registration;
+using ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -104,7 +104,7 @@ public class Registration : PageModel
 
         await Task.Delay(1000);
 
-        var registrationRequest = new RegistrationRequest
+        var registrationRequest = new RegistrationCommand
         {
             Firstname = RegistrationModel.Firstname,
             Lastname = RegistrationModel.Lastname,

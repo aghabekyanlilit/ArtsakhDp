@@ -1,5 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Interfaces;
-using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.FileStorages.Models.Commands;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Microsoft.Extensions.Configuration;
@@ -19,7 +19,7 @@ public class AzureBlobStorageService : IFileStorageService
             ?? throw new ArgumentNullException(nameof(configuration), "Azure container name is not configured.");
     }
 
-    public async Task<string> Upload(UploadFileRequest request)
+    public async Task<string> Upload(UploadFileCommand request)
     {
 
         var blobServiceClient = new BlobServiceClient(_connectionString);

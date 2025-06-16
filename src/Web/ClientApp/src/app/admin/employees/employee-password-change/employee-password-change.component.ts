@@ -7,8 +7,8 @@ import {MatInput} from "@angular/material/input";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {TranslatePipe} from "@ngx-translate/core";
 import {NgIf} from "@angular/common";
-import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
-import {InformationActionPermissionDto, RegisterEmployeeRequest, ResetPasswordRequest} from "../../../auth-api-client";
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from "@angular/material/dialog";
+import { ResetPasswordCommand } from "../../../auth-api-client";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {EmployeesService} from "../employees.service";
@@ -66,7 +66,7 @@ export class EmployeePasswordChangeComponent implements OnInit {
       return;
     }
 
-    let command = Object.assign(new ResetPasswordRequest(), this.formGroup.value);
+    let command = Object.assign(new ResetPasswordCommand(), this.formGroup.value);
     command.userId = this.data.userId;
 
     this.#employees.resetPassword(command).pipe(

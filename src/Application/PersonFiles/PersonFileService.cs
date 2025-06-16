@@ -1,6 +1,6 @@
 ﻿using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.PersonFiles.Models;
+using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
 
 namespace ArtsakhApp.Application.PersonFiles;
@@ -8,7 +8,7 @@ public class PersonFileService(
     IApplicationDbContext context,
     IFileMetadataService fileMetadataService) : IPersonFileService
 {
-    public async Task CreatePersonFilesAsync(CreatePersonFilesRequest request, CancellationToken cancellationToken)
+    public async Task CreatePersonFilesAsync(CreatePersonFilesCommand request, CancellationToken cancellationToken)
     {
         var fileMetadataIds = request.FileMetadataIds;
 
@@ -25,7 +25,7 @@ public class PersonFileService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeletePersonFilesAsync(DeletePersonFilesRequest request, CancellationToken cancellationToken)
+    public async Task DeletePersonFilesAsync(DeletePersonFilesCommand request, CancellationToken cancellationToken)
     {
         var existingFiles = await context.PersonFiles
             .Where(x => x.PersonId == request.PersonId && request.FileMetadataIds.Contains(x.FileMetadataId))

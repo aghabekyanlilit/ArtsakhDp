@@ -1,12 +1,11 @@
-﻿using ArtsakhApp.Application.Buildings.Models;
-using ArtsakhApp.Application.Buildings;
+﻿using ArtsakhApp.Application.Buildings;
 using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.Buildings.Responses;
 using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Domain.Common;
-using Microsoft.AspNetCore.Authorization;
 using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.Buildings.Models.Commands;
+using ArtsakhApp.Application.Buildings.Models.Queries;
+using ArtsakhApp.Application.Buildings.Models.Responses;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -15,7 +14,7 @@ public class BuildingsController(IBuildingService buildingService, IFileMetadata
 {
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
-        [FromForm] CreateBuildingRequest request,
+        [FromForm] CreateBuildingCommand request,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
@@ -39,7 +38,7 @@ public class BuildingsController(IBuildingService buildingService, IFileMetadata
 
     [HttpPut]
     public async Task<IActionResult> Update(
-        [FromForm] UpdateBuildingRequest request,
+        [FromForm] UpdateBuildingCommand request,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {

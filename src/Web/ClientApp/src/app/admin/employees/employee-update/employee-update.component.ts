@@ -27,7 +27,7 @@ import {
   ActionType,
   InformationActionPermissionDto,
   InformationType,
-  UpdateEmployeeRequest
+  UpdateEmployeeCommand
 } from "../../../auth-api-client";
 import {MatTooltip} from "@angular/material/tooltip";
 import {CountryISO, NgxIntlTelInputModule, PhoneNumberFormat, SearchCountryField} from "ngx-intl-tel-input";
@@ -169,7 +169,7 @@ export class EmployeeUpdateComponent implements OnInit {
       this.formGroup.markAllAsTouched();
       return;
     }
-    let command = new UpdateEmployeeRequest();
+    let command = new UpdateEmployeeCommand();
     command.userId = this.userId();
     command.firstname = this.formGroup.get('firstname').value;
     command.lastname = this.formGroup.get('lastname').value;

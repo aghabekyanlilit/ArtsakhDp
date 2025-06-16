@@ -1,8 +1,8 @@
-﻿using ArtsakhApp.Application.PersonFiles.Models;
+﻿using ArtsakhApp.Application.PersonFiles.Models.Commands;
 
 namespace ArtsakhApp.Application.PersonFiles;
 public interface IPersonFileService
 {
-    Task CreatePersonFilesAsync(CreatePersonFilesRequest request, CancellationToken cancellationToken);
-    Task DeletePersonFilesAsync(DeletePersonFilesRequest request, CancellationToken cancellationToken);
+    Task CreatePersonFilesAsync(CreatePersonFilesCommand request, CancellationToken cancellationToken);
+    Task DeletePersonFilesAsync(DeletePersonFilesCommand request, CancellationToken cancellationToken);
 }

@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpResponse, HttpResponseBase } from '@angula
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
 
 export interface IAssetCoOwnershipsClient {
-    assetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages(request: UpsertAssetCoOwnershipWithPercentageRequest): Observable<FileResponse>;
+    assetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages(request: UpsertAssetCoOwnershipWithPercentageCommand): Observable<FileResponse>;
     assetCoOwnerships_DeleteAssetCoOwnership(id: string): Observable<FileResponse>;
 }
 
@@ -33,7 +33,7 @@ export class AssetCoOwnershipsClient implements IAssetCoOwnershipsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    assetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages(request: UpsertAssetCoOwnershipWithPercentageRequest): Observable<FileResponse> {
+    assetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages(request: UpsertAssetCoOwnershipWithPercentageCommand): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/AssetCoOwnerships/update-co-ownerships";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -507,9 +507,9 @@ export class BuildingsClient implements IBuildingsClient {
 }
 
 export interface ICommunitiesClient {
-    communities_Create(request: CreateCommunityRequest): Observable<string>;
+    communities_Create(request: CreateCommunityCommand): Observable<string>;
     communities_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCommunityResponse>;
-    communities_Update(request: UpdateCommunityRequest): Observable<FileResponse>;
+    communities_Update(request: UpdateCommunityCommand): Observable<FileResponse>;
     communities_GetById(id: string, language: Language | undefined): Observable<CommunityResponse>;
     communities_GetActivePaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCommunityResponse>;
     communities_GetByProvince(provinceId: string, query: GetCommunitiesByProvinceIdQuery): Observable<CommunityResponse[]>;
@@ -530,7 +530,7 @@ export class CommunitiesClient implements ICommunitiesClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    communities_Create(request: CreateCommunityRequest): Observable<string> {
+    communities_Create(request: CreateCommunityCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/Communities";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -643,7 +643,7 @@ export class CommunitiesClient implements ICommunitiesClient {
         return _observableOf(null as any);
     }
 
-    communities_Update(request: UpdateCommunityRequest): Observable<FileResponse> {
+    communities_Update(request: UpdateCommunityCommand): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/Communities";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -1127,7 +1127,7 @@ export interface ILandsClient {
     lands_Create(coOwnerIds: string | null | undefined, landType: string | null | undefined, address_Id: string | null | undefined, address_RepublicId: string | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, address_Language: string | null | undefined, area: number | undefined, files: FileParameter[] | null | undefined): Observable<string>;
     lands_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, landType: string | null | undefined, address_Id: string | null | undefined, address_RepublicId: string | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, address_Language: string | null | undefined, area: number | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     lands_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandResponse>;
-    lands_GetById(id: string): Observable<BuildingResponse>;
+    lands_GetById(id: string): Observable<LandResponse>;
     lands_GetUserLands(language: Language | undefined): Observable<LandResponse[]>;
 }
 
@@ -1365,7 +1365,7 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_GetById(id: string): Observable<BuildingResponse> {
+    lands_GetById(id: string): Observable<LandResponse> {
         let url_ = this.baseUrl + "/api/Lands/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -1387,14 +1387,14 @@ export class LandsClient implements ILandsClient {
                 try {
                     return this.processLands_GetById(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<BuildingResponse>;
+                    return _observableThrow(e) as any as Observable<LandResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<BuildingResponse>;
+                return _observableThrow(response_) as any as Observable<LandResponse>;
         }));
     }
 
-    protected processLands_GetById(response: HttpResponseBase): Observable<BuildingResponse> {
+    protected processLands_GetById(response: HttpResponseBase): Observable<LandResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1405,7 +1405,7 @@ export class LandsClient implements ILandsClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = BuildingResponse.fromJS(resultData200);
+            result200 = LandResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -3075,9 +3075,9 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
 }
 
 export interface IProvincesClient {
-    provinces_Create(request: CreateProvinceRequest): Observable<string>;
+    provinces_Create(request: CreateProvinceCommand): Observable<string>;
     provinces_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfProvinceResponse>;
-    provinces_Update(request: UpdateProvinceRequest): Observable<FileResponse>;
+    provinces_Update(request: UpdateProvinceCommand): Observable<FileResponse>;
     provinces_GetById(id: string, language: Language | undefined): Observable<ProvinceResponse>;
     provinces_GetActivePaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfProvinceResponse>;
     provinces_GetByRepublicId(republicId: string, query: GetProvincesByRepublicIdQuery): Observable<ProvinceResponse[]>;
@@ -3097,7 +3097,7 @@ export class ProvincesClient implements IProvincesClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    provinces_Create(request: CreateProvinceRequest): Observable<string> {
+    provinces_Create(request: CreateProvinceCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/Provinces";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -3210,7 +3210,7 @@ export class ProvincesClient implements IProvincesClient {
         return _observableOf(null as any);
     }
 
-    provinces_Update(request: UpdateProvinceRequest): Observable<FileResponse> {
+    provinces_Update(request: UpdateProvinceCommand): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/Provinces";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -3500,8 +3500,8 @@ export class ProvincesClient implements IProvincesClient {
 }
 
 export interface IRepublicsClient {
-    republics_Create(request: CreateRepublicRequest): Observable<string>;
-    republics_Update(request: UpdateRepublicRequest): Observable<FileResponse>;
+    republics_Create(request: CreateRepublicCommand): Observable<string>;
+    republics_Update(request: UpdateRepublicCommand): Observable<FileResponse>;
     republics_GetById(id: string, language: Language | undefined): Observable<RepublicResponse>;
     republics_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
     republics_GetPaginatedActive(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
@@ -3521,7 +3521,7 @@ export class RepublicsClient implements IRepublicsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    republics_Create(request: CreateRepublicRequest): Observable<string> {
+    republics_Create(request: CreateRepublicCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/Republics";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -3574,7 +3574,7 @@ export class RepublicsClient implements IRepublicsClient {
         return _observableOf(null as any);
     }
 
-    republics_Update(request: UpdateRepublicRequest): Observable<FileResponse> {
+    republics_Update(request: UpdateRepublicCommand): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/Republics";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -3861,12 +3861,12 @@ export class RepublicsClient implements IRepublicsClient {
     }
 }
 
-export class UpsertAssetCoOwnershipWithPercentageRequest implements IUpsertAssetCoOwnershipWithPercentageRequest {
+export class UpsertAssetCoOwnershipWithPercentageCommand implements IUpsertAssetCoOwnershipWithPercentageCommand {
     assetId?: string;
     assetType?: AssetType;
     coOwners?: CoOwnerWithPercentage[];
 
-    constructor(data?: IUpsertAssetCoOwnershipWithPercentageRequest) {
+    constructor(data?: IUpsertAssetCoOwnershipWithPercentageCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -3887,9 +3887,9 @@ export class UpsertAssetCoOwnershipWithPercentageRequest implements IUpsertAsset
         }
     }
 
-    static fromJS(data: any): UpsertAssetCoOwnershipWithPercentageRequest {
+    static fromJS(data: any): UpsertAssetCoOwnershipWithPercentageCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new UpsertAssetCoOwnershipWithPercentageRequest();
+        let result = new UpsertAssetCoOwnershipWithPercentageCommand();
         result.init(data);
         return result;
     }
@@ -3907,7 +3907,7 @@ export class UpsertAssetCoOwnershipWithPercentageRequest implements IUpsertAsset
     }
 }
 
-export interface IUpsertAssetCoOwnershipWithPercentageRequest {
+export interface IUpsertAssetCoOwnershipWithPercentageCommand {
     assetId?: string;
     assetType?: AssetType;
     coOwners?: CoOwnerWithPercentage[];
@@ -4288,12 +4288,12 @@ export enum Language {
     En = 3,
 }
 
-export class CreateCommunityRequest implements ICreateCommunityRequest {
+export class CreateCommunityCommand implements ICreateCommunityCommand {
     provinceId?: string;
     communityType?: CommunityType;
     communityContents?: ContentRequest[];
 
-    constructor(data?: ICreateCommunityRequest) {
+    constructor(data?: ICreateCommunityCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -4314,9 +4314,9 @@ export class CreateCommunityRequest implements ICreateCommunityRequest {
         }
     }
 
-    static fromJS(data: any): CreateCommunityRequest {
+    static fromJS(data: any): CreateCommunityCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new CreateCommunityRequest();
+        let result = new CreateCommunityCommand();
         result.init(data);
         return result;
     }
@@ -4334,7 +4334,7 @@ export class CreateCommunityRequest implements ICreateCommunityRequest {
     }
 }
 
-export interface ICreateCommunityRequest {
+export interface ICreateCommunityCommand {
     provinceId?: string;
     communityType?: CommunityType;
     communityContents?: ContentRequest[];
@@ -4630,14 +4630,14 @@ export interface IGetCommunitiesByCommunityTypeQuery {
     language?: Language;
 }
 
-export class UpdateCommunityRequest implements IUpdateCommunityRequest {
+export class UpdateCommunityCommand implements IUpdateCommunityCommand {
     id?: string;
     name?: string;
     provinceId?: string;
     communityType?: CommunityType;
     language?: Language;
 
-    constructor(data?: IUpdateCommunityRequest) {
+    constructor(data?: IUpdateCommunityCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -4656,9 +4656,9 @@ export class UpdateCommunityRequest implements IUpdateCommunityRequest {
         }
     }
 
-    static fromJS(data: any): UpdateCommunityRequest {
+    static fromJS(data: any): UpdateCommunityCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new UpdateCommunityRequest();
+        let result = new UpdateCommunityCommand();
         result.init(data);
         return result;
     }
@@ -4674,76 +4674,12 @@ export class UpdateCommunityRequest implements IUpdateCommunityRequest {
     }
 }
 
-export interface IUpdateCommunityRequest {
+export interface IUpdateCommunityCommand {
     id?: string;
     name?: string;
     provinceId?: string;
     communityType?: CommunityType;
     language?: Language;
-}
-
-export class PaginatedListOfLandResponse implements IPaginatedListOfLandResponse {
-    items?: LandResponse[];
-    pageNumber?: number;
-    totalPages?: number;
-    totalCount?: number;
-    hasPreviousPage?: boolean;
-    hasNextPage?: boolean;
-
-    constructor(data?: IPaginatedListOfLandResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            if (Array.isArray(_data["items"])) {
-                this.items = [] as any;
-                for (let item of _data["items"])
-                    this.items!.push(LandResponse.fromJS(item));
-            }
-            this.pageNumber = _data["pageNumber"];
-            this.totalPages = _data["totalPages"];
-            this.totalCount = _data["totalCount"];
-            this.hasPreviousPage = _data["hasPreviousPage"];
-            this.hasNextPage = _data["hasNextPage"];
-        }
-    }
-
-    static fromJS(data: any): PaginatedListOfLandResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new PaginatedListOfLandResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.items)) {
-            data["items"] = [];
-            for (let item of this.items)
-                data["items"].push(item.toJSON());
-        }
-        data["pageNumber"] = this.pageNumber;
-        data["totalPages"] = this.totalPages;
-        data["totalCount"] = this.totalCount;
-        data["hasPreviousPage"] = this.hasPreviousPage;
-        data["hasNextPage"] = this.hasNextPage;
-        return data;
-    }
-}
-
-export interface IPaginatedListOfLandResponse {
-    items?: LandResponse[];
-    pageNumber?: number;
-    totalPages?: number;
-    totalCount?: number;
-    hasPreviousPage?: boolean;
-    hasNextPage?: boolean;
 }
 
 export class LandResponse implements ILandResponse {
@@ -4827,6 +4763,70 @@ export enum LandType {
     Industrial = 6,
     PrivateHousing = 7,
     Other = 99,
+}
+
+export class PaginatedListOfLandResponse implements IPaginatedListOfLandResponse {
+    items?: LandResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfLandResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(LandResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfLandResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfLandResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfLandResponse {
+    items?: LandResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
 }
 
 export class MovablePropertyResponse implements IMovablePropertyResponse {
@@ -5593,11 +5593,11 @@ export interface IMiniPersonInfoResponse {
     birthdate?: Date;
 }
 
-export class CreateProvinceRequest implements ICreateProvinceRequest {
+export class CreateProvinceCommand implements ICreateProvinceCommand {
     republicId?: string;
     provinceContents?: ContentRequest[];
 
-    constructor(data?: ICreateProvinceRequest) {
+    constructor(data?: ICreateProvinceCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -5617,9 +5617,9 @@ export class CreateProvinceRequest implements ICreateProvinceRequest {
         }
     }
 
-    static fromJS(data: any): CreateProvinceRequest {
+    static fromJS(data: any): CreateProvinceCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new CreateProvinceRequest();
+        let result = new CreateProvinceCommand();
         result.init(data);
         return result;
     }
@@ -5636,7 +5636,7 @@ export class CreateProvinceRequest implements ICreateProvinceRequest {
     }
 }
 
-export interface ICreateProvinceRequest {
+export interface ICreateProvinceCommand {
     republicId?: string;
     provinceContents?: ContentRequest[];
 }
@@ -5797,13 +5797,13 @@ export interface IGetProvincesByRepublicIdQuery {
     language?: Language;
 }
 
-export class UpdateProvinceRequest implements IUpdateProvinceRequest {
+export class UpdateProvinceCommand implements IUpdateProvinceCommand {
     id?: string;
     name?: string;
     republicId?: string;
     language?: Language;
 
-    constructor(data?: IUpdateProvinceRequest) {
+    constructor(data?: IUpdateProvinceCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -5821,9 +5821,9 @@ export class UpdateProvinceRequest implements IUpdateProvinceRequest {
         }
     }
 
-    static fromJS(data: any): UpdateProvinceRequest {
+    static fromJS(data: any): UpdateProvinceCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new UpdateProvinceRequest();
+        let result = new UpdateProvinceCommand();
         result.init(data);
         return result;
     }
@@ -5838,18 +5838,18 @@ export class UpdateProvinceRequest implements IUpdateProvinceRequest {
     }
 }
 
-export interface IUpdateProvinceRequest {
+export interface IUpdateProvinceCommand {
     id?: string;
     name?: string;
     republicId?: string;
     language?: Language;
 }
 
-export class CreateRepublicRequest implements ICreateRepublicRequest {
+export class CreateRepublicCommand implements ICreateRepublicCommand {
     republicType?: RepublicType;
     republicContents?: ContentRequest[];
 
-    constructor(data?: ICreateRepublicRequest) {
+    constructor(data?: ICreateRepublicCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -5869,9 +5869,9 @@ export class CreateRepublicRequest implements ICreateRepublicRequest {
         }
     }
 
-    static fromJS(data: any): CreateRepublicRequest {
+    static fromJS(data: any): CreateRepublicCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new CreateRepublicRequest();
+        let result = new CreateRepublicCommand();
         result.init(data);
         return result;
     }
@@ -5888,7 +5888,7 @@ export class CreateRepublicRequest implements ICreateRepublicRequest {
     }
 }
 
-export interface ICreateRepublicRequest {
+export interface ICreateRepublicCommand {
     republicType?: RepublicType;
     republicContents?: ContentRequest[];
 }
@@ -5899,13 +5899,13 @@ export enum RepublicType {
     Another = 2,
 }
 
-export class UpdateRepublicRequest implements IUpdateRepublicRequest {
+export class UpdateRepublicCommand implements IUpdateRepublicCommand {
     id?: string;
     name?: string;
     republicType?: RepublicType;
     language?: Language;
 
-    constructor(data?: IUpdateRepublicRequest) {
+    constructor(data?: IUpdateRepublicCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -5923,9 +5923,9 @@ export class UpdateRepublicRequest implements IUpdateRepublicRequest {
         }
     }
 
-    static fromJS(data: any): UpdateRepublicRequest {
+    static fromJS(data: any): UpdateRepublicCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new UpdateRepublicRequest();
+        let result = new UpdateRepublicCommand();
         result.init(data);
         return result;
     }
@@ -5940,7 +5940,7 @@ export class UpdateRepublicRequest implements IUpdateRepublicRequest {
     }
 }
 
-export interface IUpdateRepublicRequest {
+export interface IUpdateRepublicCommand {
     id?: string;
     name?: string;
     republicType?: RepublicType;

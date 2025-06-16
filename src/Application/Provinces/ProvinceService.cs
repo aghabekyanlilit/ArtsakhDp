@@ -2,8 +2,9 @@
 using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.Provinces.Models;
-using ArtsakhApp.Application.Provinces.Responses;
+using ArtsakhApp.Application.Provinces.Models.Commands;
+using ArtsakhApp.Application.Provinces.Models.Queries;
+using ArtsakhApp.Application.Provinces.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -11,7 +12,7 @@ namespace ArtsakhApp.Application.Provinces;
 public class ProvinceService(
     IApplicationDbContext context) : IProvinceService
 {
-    public async Task<Guid> CreateAsync(CreateProvinceRequest request, CancellationToken cancellationToken)
+    public async Task<Guid> CreateAsync(CreateProvinceCommand request, CancellationToken cancellationToken)
     {
         var province = new Province
         {
@@ -28,7 +29,7 @@ public class ProvinceService(
         return province.Id;
     }
 
-    public async Task UpdateAsync(UpdateProvinceRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync(UpdateProvinceCommand request, CancellationToken cancellationToken)
     {
         var province = await context.Provinces
            .Include(r => r.ProvinceContents)

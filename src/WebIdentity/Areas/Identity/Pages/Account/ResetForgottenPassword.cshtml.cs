@@ -6,7 +6,7 @@ using ArtsakhApp.WebIdentity._Common.Models;
 using System.Text.RegularExpressions;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.WebIdentity.Identity.Auth;
-using ArtsakhApp.WebIdentity.Users.Models;
+using ArtsakhApp.WebIdentity.Identity.Auth.Models.Commands;
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 {
@@ -45,7 +45,7 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnPostAsync(string returnUrl, CancellationToken cancellationToken)
         {
-            var command = new ChangeForgottenPasswordRequest
+            var command = new ChangeForgottenPasswordCommand
             {
                 Username = Username,
                 SmsCode = Input.SmsCode,

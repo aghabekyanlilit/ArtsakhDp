@@ -1,8 +1,0 @@
-﻿using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Domain.Enums;
-
-namespace ArtsakhApp.Application.Provinces.Models;
-public class GetPaginatedProvincesQuery : PaginatedQuery
-{
-    public Language Language { get; set; }
-}

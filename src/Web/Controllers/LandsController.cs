@@ -1,14 +1,11 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.Buildings.Responses;
 using ArtsakhApp.Application.Common.Models;
 using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.Lands;
-using ArtsakhApp.Application.Lands.Models;
-using ArtsakhApp.Application.Lands.Responses;
-using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.Buildings.Models;
-using ArtsakhApp.Application.Buildings;
+using ArtsakhApp.Application.Lands.Models.Commands;
+using ArtsakhApp.Application.Lands.Models.Queries;
+using ArtsakhApp.Application.Lands.Models.Responses;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -16,7 +13,7 @@ public class LandsController(ILandService landService, IFileMetadataService file
 {
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
-        [FromForm] CreateLandRequest request,
+        [FromForm] CreateLandCommand request,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
@@ -38,7 +35,7 @@ public class LandsController(ILandService landService, IFileMetadataService file
 
     [HttpPut]
     public async Task<IActionResult> Update(
-       [FromForm] UpdateLandRequest request,
+       [FromForm] UpdateLandCommand request,
        List<IFormFile> files,
        CancellationToken cancellationToken)
     {
@@ -61,7 +58,7 @@ public class LandsController(ILandService landService, IFileMetadataService file
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<BuildingResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<LandResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var building = await landService.GetByIdAsync(id, cancellationToken);
         if (building == null)

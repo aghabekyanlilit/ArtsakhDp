@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.LegalPeople.Models;
-using ArtsakhApp.Application.LegalPeople.Responses;
+using ArtsakhApp.Application.LegalPeople.Models.Commands;
+using ArtsakhApp.Application.LegalPeople.Models.Queries;
+using ArtsakhApp.Application.LegalPeople.Models.Responses;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public interface ILegalPersonService

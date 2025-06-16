@@ -1,14 +1,14 @@
 ﻿using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Application.LandFiles.Models;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.LandFiles.Models.Commands;
 
 namespace ArtsakhApp.Application.LandFiles;
 public class LandFileService(
     IApplicationDbContext context,
     IFileMetadataService fileMetadataService) : ILandFileService
 {
-    public async Task CreateLandFilesAsync(CreateLandFilesRequest request, CancellationToken cancellationToken)
+    public async Task CreateLandFilesAsync(CreateLandFilesCommand request, CancellationToken cancellationToken)
     {
         var fileMetadataIds = request.FileMetadataIds;
 
@@ -24,7 +24,7 @@ public class LandFileService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteLandFilesAsync(DeleteLandFilesRequest request, CancellationToken cancellationToken)
+    public async Task DeleteLandFilesAsync(DeleteLandFilesCommand request, CancellationToken cancellationToken)
     {
         var landFiles = await context.LandFiles
             .Where(x => x.LandId == request.LandId && request.FileMetadataIds.Contains(x.FileMetadataId))

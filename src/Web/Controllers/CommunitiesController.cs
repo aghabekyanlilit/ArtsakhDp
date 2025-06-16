@@ -1,8 +1,8 @@
 ﻿using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.Communities;
-using ArtsakhApp.Application.Communities.Models;
-using ArtsakhApp.Application.Communities.Responses;
-using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Application.Communities.Models.Commands;
+using ArtsakhApp.Application.Communities.Models.Queries;
+using ArtsakhApp.Application.Communities.Models.Responses;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,7 +12,7 @@ public class CommunitiesController(ICommunityService communityService) : ApiCont
 {
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
-        [FromBody] CreateCommunityRequest request, 
+        [FromBody] CreateCommunityCommand request, 
         CancellationToken cancellationToken)
     {
         var id = await communityService.CreateAsync(request, cancellationToken);
@@ -68,7 +68,7 @@ public class CommunitiesController(ICommunityService communityService) : ApiCont
 
     [HttpPut]
     public async Task<IActionResult> Update(
-        [FromBody] UpdateCommunityRequest request, 
+        [FromBody] UpdateCommunityCommand request, 
         CancellationToken cancellationToken)
     {
         await communityService.UpdateAsync(request, cancellationToken);

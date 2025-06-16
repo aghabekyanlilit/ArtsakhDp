@@ -1,6 +1,6 @@
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.People.Models;
+using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.WebIdentity._Common.Models;
@@ -21,7 +21,7 @@ public class UsersController(UserManager<User> userManager,
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CompleteProfile(
-        [FromForm] PersonExtendedRequest request,
+        PersonExtendedCommand request,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {

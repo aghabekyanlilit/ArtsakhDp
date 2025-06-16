@@ -1,0 +1,10 @@
+﻿using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Domain.Enums;
+
+namespace ArtsakhApp.Application.PersonRelationships.Models.Commands;
+public class UpdateFamilyMemberCommand
+{
+    public Guid ToPersonId { get; set; }
+    public PersonDetailsCommand PersonRequest { get; set; }
+    public RelationshipType RelationshipType { get; set; }
+}

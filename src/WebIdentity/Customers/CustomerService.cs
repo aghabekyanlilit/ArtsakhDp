@@ -5,13 +5,14 @@ using ArtsakhApp.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.WebIdentity.Users.Models;
-using ArtsakhApp.WebIdentity.Users.Responses;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Mappings;
+using ArtsakhApp.WebIdentity.Customers.Models.Commands;
+using ArtsakhApp.WebIdentity.Customers.Models.Queries;
+using ArtsakhApp.WebIdentity.Customers.Models.Responses;
 
 namespace ArtsakhApp.WebIdentity.Customers;
 
@@ -59,7 +60,7 @@ public class CustomerService(
         return new PaginatedList<CustomerResponse>(customers, usersQuery.TotalCount, query.PageNumber, query.PageSize);
     }
 
-    public async Task ChangeRegistrationStatusAsync(ChangeRegistrationStatusRequest request, CancellationToken cancellationToken)
+    public async Task ChangeRegistrationStatusAsync(ChangeRegistrationStatusCommand request, CancellationToken cancellationToken)
     {
         var currentUserId = currentUserService.Id;
 

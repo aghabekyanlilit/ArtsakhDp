@@ -1,14 +1,14 @@
 ﻿using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.MovablePropertyFiles.Models;
+using ArtsakhApp.Application.MovablePropertyFiles.Models.Commands;
 
 namespace ArtsakhApp.Application.MovablePropertyFiles;
 public class MovablePropertyFileService(
     IApplicationDbContext context,
     IFileMetadataService fileMetadataService) : IMovablePropertyFileService
 {
-    public async Task CreateMovablePropertyFilesAsync(CreateMovablePropertyFilesRequest request, CancellationToken cancellationToken)
+    public async Task CreateMovablePropertyFilesAsync(CreateMovablePropertyFilesCommand request, CancellationToken cancellationToken)
     {
         var fileMetadataIds = request.FileMetadataIds;
 
@@ -25,7 +25,7 @@ public class MovablePropertyFileService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteMovablePropertyFilesAsync(DeleteMovablePropertyFilesRequest request, CancellationToken cancellationToken)
+    public async Task DeleteMovablePropertyFilesAsync(DeleteMovablePropertyFilesCommand request, CancellationToken cancellationToken)
     {
         var existingFiles = await context.MovablePropertyFiles
             .Where(x => x.MovablePropertyId == request.MovablePropertyId && request.FileMetadataIds.Contains(x.FileMetadataId))

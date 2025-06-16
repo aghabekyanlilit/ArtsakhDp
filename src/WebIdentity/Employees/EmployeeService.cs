@@ -11,9 +11,11 @@ using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Helpers;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
+using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Queries;
+using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Responses;
+using ArtsakhApp.WebIdentity.Employees.Models.Commands;
+using ArtsakhApp.WebIdentity.Employees.Models.Responses;
 using ArtsakhApp.WebIdentity.Users;
-using ArtsakhApp.WebIdentity.Users.Models;
-using ArtsakhApp.WebIdentity.Users.Responses;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
@@ -28,7 +30,7 @@ public class EmployeeService(
     IPersonService personService,
     IEmployeePermissionService employeePermissionService) : IEmployeeService
 {
-    public async Task UpdateEmployeeAsync(UpdateEmployeeRequest request, CancellationToken cancellationToken)
+    public async Task UpdateEmployeeAsync(UpdateEmployeeCommand request, CancellationToken cancellationToken)
     {
         await context.BeginTransactionAsync();
 
