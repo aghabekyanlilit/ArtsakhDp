@@ -8,6 +8,7 @@ using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
+using ArtsakhApp.Application._Common.Exceptions;
 
 namespace ArtsakhApp.WebIdentity.Users;
 
@@ -27,7 +28,11 @@ public class UserService(
         var user = await userManager.Users
             .FirstOrDefaultAsync(u => u.Id == currentUserService.Id, cancellationToken) ?? throw new NotFoundException(nameof(User));
 
-        await personService.CompletePersonProfileAsync(request, createFileRequests, cancellationToken);
+        if (user.PersonId == null)
+            throw new RestApiResponseException("User does not have a person profile associated.");
+
+        await personService.CompletePersonProfileAsync(
+            user.PersonId.Value, request, createFileRequests, cancellationToken);
 
         user.RegistrationStatus = RegistrationStatus.Completed;
 

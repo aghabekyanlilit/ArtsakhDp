@@ -4,7 +4,6 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.People.Models.Commands;
 public class PersonExtendedCommand
 {
-    public Guid PersonId { get; set; }
     public IdentityDocumentType IdentityDocumentType { get; set; }
     public string IdentityDocumentNumber { get; set; }
     public string DocumentIssueDate { get; set; }

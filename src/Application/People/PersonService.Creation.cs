@@ -65,7 +65,7 @@ public partial class PersonService
         return person.Id;
     }
 
-    public async Task CompletePersonProfileAsync(PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken)
+    public async Task CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
         bool hasFiles = createFileMetadataRequests?.Count > 0;
@@ -79,8 +79,8 @@ public partial class PersonService
 
             await context.BeginTransactionAsync();
 
-            var person = await context.People.FindAsync(request.PersonId, cancellationToken)
-                            ?? throw new NotFoundException(nameof(Person), request.PersonId);
+            var person = await context.People.FindAsync(personId, cancellationToken)
+                            ?? throw new NotFoundException(nameof(Person), personId);
 
             person.IdentityDocumentType = request.IdentityDocumentType;
             person.IdentityDocumentNumber = request.IdentityDocumentNumber;

@@ -8,7 +8,7 @@ namespace ArtsakhApp.Application.People;
 public interface IPersonService
 {
     Task<Guid> StartPersonProfileAsync(PersonBasicCommand request, CancellationToken cancellationToken); // phase 1
-    Task CompletePersonProfileAsync(PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // phase 2
+    Task CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // phase 2
     Task<Guid> CreatePersonAsync(CreatePersonCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // full family member creation
     
     Task UpdateBasicInfoAsync(Guid? personId, Person? person, PersonBasicCommand request, CancellationToken cancellationToken);

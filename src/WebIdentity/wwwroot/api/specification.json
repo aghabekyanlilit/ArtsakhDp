@@ -599,10 +599,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "PersonId": {
-                    "type": "string",
-                    "format": "guid"
-                  },
                   "IdentityDocumentType": {
                     "type": "string",
                     "nullable": true
