@@ -7,8 +7,11 @@ public interface IApplicationDbContext
 {
     DbSet<Person> People { get; }
     DbSet<Republic> Republics { get; }
+    DbSet<RepublicContent> RepublicContents { get; }
     DbSet<Province> Provinces { get; }
+    DbSet<ProvinceContent> ProvinceContents { get; }
     DbSet<Community> Communities { get; }
+    DbSet<CommunityContent> CommunityContents { get; }
     DbSet<Address> Addresses { get; }
     DbSet<PersonRelationship> PersonRelationships { get; }
     DbSet<FileMetadata> FileMetadataEntries { get; }

@@ -238,7 +238,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasIndex("CommunityId");
 
-                    b.ToTable("CommunityContent");
+                    b.ToTable("CommunityContents");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.EmployeePermission", b =>
@@ -892,7 +892,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasIndex("ProvinceId");
 
-                    b.ToTable("ProvinceContent");
+                    b.ToTable("ProvinceContents");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Republic", b =>
@@ -944,7 +944,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasIndex("RepublicId");
 
-                    b.ToTable("RepublicContent");
+                    b.ToTable("RepublicContents");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.User", b =>

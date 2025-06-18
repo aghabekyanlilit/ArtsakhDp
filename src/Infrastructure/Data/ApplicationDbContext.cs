@@ -26,8 +26,11 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
 
     public DbSet<Person> People => Set<Person>();
     public DbSet<Republic> Republics => Set<Republic>();
+    public DbSet<RepublicContent> RepublicContents => Set<RepublicContent>();
     public DbSet<Province> Provinces => Set<Province>();
+    public DbSet<ProvinceContent> ProvinceContents => Set<ProvinceContent>();
     public DbSet<Community> Communities => Set<Community>();
+    public DbSet<CommunityContent> CommunityContents => Set<CommunityContent>();
     public DbSet<Address> Addresses => Set<Address>();
     public DbSet<PersonRelationship> PersonRelationships => Set<PersonRelationship>();
     public DbSet<FileMetadata> FileMetadataEntries => Set<FileMetadata>();
