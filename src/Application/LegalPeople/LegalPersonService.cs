@@ -98,11 +98,12 @@ public class LegalPersonService(
         }
         catch (Exception ex)
         {
-            var deleteTasks = uploadedFileIdsMap.Values
-                .SelectMany(ids => ids)
-                .Select(id => fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken));
+            var ids = uploadedFileIdsMap.Values.SelectMany(ids => ids);
 
-            await Task.WhenAll(deleteTasks);
+            foreach (var id in ids)
+            {
+                await fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken);
+            }
 
             throw new RestApiResponseException($"Error while creating legal person: {ex.Message}");
         }
@@ -155,11 +156,12 @@ public class LegalPersonService(
         }
         catch (Exception ex)
         {
-            var deleteTasks = uploadedFileIdsMap.Values
-                .SelectMany(ids => ids)
-                .Select(id => fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken));
+            var ids = uploadedFileIdsMap.Values.SelectMany(ids => ids);
 
-            await Task.WhenAll(deleteTasks);
+            foreach (var id in ids)
+            {
+                await fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken);
+            }
 
             throw new RestApiResponseException($"Error while creating movable property: {ex.Message}");
         }

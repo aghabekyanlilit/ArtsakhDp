@@ -87,8 +87,10 @@ public class LandService(
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken));
-                await Task.WhenAll(deletionTasks);
+                foreach (var fileId in uploadedFileIds)
+                {
+                    await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
+                }
             }
 
             throw new RestApiResponseException($"Error while creating land: {ex.Message}");
@@ -137,8 +139,10 @@ public class LandService(
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken));
-                await Task.WhenAll(deletionTasks);
+                foreach (var fileId in uploadedFileIds)
+                {
+                    await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
+                }
             }
 
             throw new RestApiResponseException($"Error while creating land: {ex.Message}");
