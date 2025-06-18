@@ -15,19 +15,21 @@
       <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end"
            [ngClass]="{ show: isExpanded }">
         <ul class="navbar-nav flex-grow">
+          @if((user$ | async).userData.role !== 'User') {
+            <li class="nav-item"
+                [routerLinkActive]="['link-active']"
+                [routerLinkActiveOptions]="{ exact: true }">
+              <a class="nav-link text-dark" [routerLink]="['admin/employees']">{{ 'navbar.employees' | translate }}</a>
+            </li>
+          }
           <li class="nav-item"
               [routerLinkActive]="['link-active']"
               [routerLinkActiveOptions]="{ exact: true }">
-            <a class="nav-link text-dark" [routerLink]="['/employees']">{{ 'navbar.employees' | translate }}</a>
-          </li>
-          <li class="nav-item"
-              [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: true }">
-            <a class="nav-link text-dark" [routerLink]="['/family']">{{ 'navbar.family' | translate }}</a>
+            <a class="nav-link text-dark" [routerLink]="['family']">{{ 'navbar.family' | translate }}</a>
           </li>
           <li class="nav-item" [routerLinkActive]="['link-active']">
             <a class="nav-link text-dark"
-               [routerLink]="['/lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
+               [routerLink]="['lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
           </li>
           <li class="nav-item">
             <ng-container *ngIf="user$ | async as user; else loginTemplate">
@@ -36,8 +38,8 @@
                 {{ user.userData?.name }}
               </button>
               <mat-menu #menu="matMenu">
-                <button mat-menu-item [routerLink]="['/head-data-form']">{{ 'navbar.dataForm' | translate }}</button>
-                <button mat-menu-item [routerLink]="['/account']">{{ 'navbar.accountSettings' | translate }}</button>
+                <button mat-menu-item [routerLink]="['head-data-form']">{{ 'navbar.dataForm' | translate }}</button>
+                <button mat-menu-item [routerLink]="['account']">{{ 'navbar.accountSettings' | translate }}</button>
                 <button mat-menu-item (click)="logout()">{{ 'navbar.logout' | translate }}</button>
               </mat-menu>
             </ng-container>
