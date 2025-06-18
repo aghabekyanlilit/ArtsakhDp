@@ -4,10 +4,13 @@ using ArtsakhApp.WebIdentity.Customers;
 using ArtsakhApp.WebIdentity.Customers.Models.Commands;
 using ArtsakhApp.WebIdentity.Customers.Models.Queries;
 using ArtsakhApp.WebIdentity.Customers.Models.Responses;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
 
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class CustomersController(ICustomerService customerService) : ApiControllerBase
 {
     [HttpGet("by-registration-status")]

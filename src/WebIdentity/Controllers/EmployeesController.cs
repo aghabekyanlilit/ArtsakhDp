@@ -9,9 +9,12 @@ using ArtsakhApp.WebIdentity.Employees.Models.Commands;
 using ArtsakhApp.WebIdentity.Employees.Models.Responses;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Responses;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Queries;
+using Microsoft.AspNetCore.Authorization;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
 
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class EmployeesController(
     IEmployeeService employeeService,
     ICurrentUserService currentUserService,
