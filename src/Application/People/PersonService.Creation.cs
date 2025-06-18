@@ -102,19 +102,30 @@ public partial class PersonService
             person.IsWillingToProvideFinancialAssistance = request.IsWillingToProvideFinancialAssistance;
             person.FinancialAssistanceOfferComment = request.FinancialAssistanceOfferComment;
             person.HasPropertyInArtsakh = request.HasPropertyInArtsakh;
-
-            if (request.RegistrationAddress != null)
-            {
-                var (id, brief) = await addressService.UpsertAddressAsync(request.RegistrationAddress, true, cancellationToken);
-                person.RegistrationAddressId = id;
-                person.RegistrationBrief = brief;
-            }
+            person.AddressNotMatch = request.AddressNotMatch;
 
             if (request.ResidentialAddress != null)
             {
                 var (id, brief) = await addressService.UpsertAddressAsync(request.ResidentialAddress, true, cancellationToken);
                 person.ResidentialAddressId = id;
                 person.RegistrationBrief = brief;
+            }
+
+            if (request.AddressNotMatch)
+            {
+                if (request.RegistrationAddress != null)
+                {
+                    var (id, brief) = await addressService.UpsertAddressAsync(request.RegistrationAddress, true, cancellationToken);
+                    person.RegistrationAddressId = id;
+                    person.RegistrationBrief = brief;
+                }
+            }
+
+            else
+            {
+                person.RegistrationAddressId = person.ResidentialAddressId;
+                person.RegistrationAddress = person.ResidentialAddress;
+                person.RegistrationBrief = person.ResidentialBrief;
             }
 
             if (request.Birthplace != null)
@@ -198,6 +209,7 @@ public partial class PersonService
                 IsWillingToProvideFinancialAssistance = request.IsWillingToProvideFinancialAssistance,
                 FinancialAssistanceOfferComment = request.FinancialAssistanceOfferComment,
                 HasPropertyInArtsakh = request.HasPropertyInArtsakh,
+                AddressNotMatch = request.AddressNotMatch,
                 PersonTranslations = new List<PersonTranslation>
                 {
                     new PersonTranslation
@@ -210,18 +222,29 @@ public partial class PersonService
                 }
             };
 
-            if (request.RegistrationAddress != null)
-            {
-                var (id, brief) = await addressService.UpsertAddressAsync(request.RegistrationAddress, true, cancellationToken);
-                person.RegistrationAddressId = id;
-                person.RegistrationBrief = brief;
-            }
-
             if (request.ResidentialAddress != null)
             {
                 var (id, brief) = await addressService.UpsertAddressAsync(request.ResidentialAddress, true, cancellationToken);
                 person.ResidentialAddressId = id;
                 person.RegistrationBrief = brief;
+            }
+
+
+            if (request.AddressNotMatch)
+            {
+                if (request.RegistrationAddress != null)
+                {
+                    var (id, brief) = await addressService.UpsertAddressAsync(request.RegistrationAddress, true, cancellationToken);
+                    person.RegistrationAddressId = id;
+                    person.RegistrationBrief = brief;
+                }
+            }
+
+            else
+            {
+                person.RegistrationAddressId = person.ResidentialAddressId;
+                person.RegistrationAddress = person.ResidentialAddress;
+                person.RegistrationBrief = person.ResidentialBrief;
             }
 
             if (request.Birthplace != null)

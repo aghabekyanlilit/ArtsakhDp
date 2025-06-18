@@ -242,7 +242,8 @@ public class AuthorizationController : Controller
         identity.SetClaim(Claims.Subject, await _userManager.GetUserIdAsync(user))
             .SetClaim(Claims.Email, await _userManager.GetEmailAsync(user))
             .SetClaim(Claims.Name, await _userManager.GetUserNameAsync(user))
-            .SetClaims(Claims.Role, [.. (await _userManager.GetRolesAsync(user))]);
+            .SetClaims(Claims.Role, [.. (await _userManager.GetRolesAsync(user))])
+            .SetClaim(CustomClaimTypes.PersonId, user.PersonId?.ToString());
 
         // Note: in this sample, the granted scopes match the requested scope
         // but you may want to allow the user to uncheck specific scopes.
@@ -344,7 +345,8 @@ public class AuthorizationController : Controller
             identity.SetClaim(Claims.Subject, await _userManager.GetUserIdAsync(user))
                 .SetClaim(Claims.Email, await _userManager.GetEmailAsync(user))
                 .SetClaim(Claims.Name, await _userManager.GetUserNameAsync(user))
-                .SetClaims(Claims.Role, [.. (await _userManager.GetRolesAsync(user))]);
+                .SetClaims(Claims.Role, [.. (await _userManager.GetRolesAsync(user))])
+                .SetClaim(CustomClaimTypes.PersonId, user.PersonId?.ToString());
 
             identity.SetDestinations(GetDestinations);
 

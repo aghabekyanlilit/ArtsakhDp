@@ -21,7 +21,7 @@ public class UsersController(UserManager<User> userManager,
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CompleteProfile(
-        PersonExtendedCommand request,
+        [FromForm] PersonExtendedCommand request,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {

@@ -7,7 +7,6 @@ using ArtsakhApp.Application.Republics.Models.Queries;
 using ArtsakhApp.Application.Republics.Models.Responses;
 
 namespace ArtsakhApp.Web.Controllers;
-
 public class RepublicsController(IRepublicService republicService) : ApiControllerBase
 {
     [HttpPost]

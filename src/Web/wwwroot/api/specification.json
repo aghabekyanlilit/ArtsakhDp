@@ -1960,31 +1960,36 @@
                   },
                   "DependentsCount": {
                     "type": "integer",
-                    "format": "int32"
+                    "format": "int32",
+                    "nullable": true
                   },
                   "IsWillingToReturnToHomeland": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "ReturnToHomelandComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "NeedsFinancialAssistance": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "FinancialAssistanceNeedComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "IsWillingToProvideFinancialAssistance": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "FinancialAssistanceOfferComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "HasPropertyInArtsakh": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "deletedFileRequests": {
                     "type": "string",
@@ -2364,31 +2369,36 @@
                   },
                   "Person.DependentsCount": {
                     "type": "integer",
-                    "format": "int32"
+                    "format": "int32",
+                    "nullable": true
                   },
                   "Person.IsWillingToReturnToHomeland": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "Person.ReturnToHomelandComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "Person.NeedsFinancialAssistance": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "Person.FinancialAssistanceNeedComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "Person.IsWillingToProvideFinancialAssistance": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "Person.FinancialAssistanceOfferComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "Person.HasPropertyInArtsakh": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "RelationshipType": {
                     "type": "string",
@@ -2589,31 +2599,36 @@
                   },
                   "PersonRequest.DependentsCount": {
                     "type": "integer",
-                    "format": "int32"
+                    "format": "int32",
+                    "nullable": true
                   },
                   "PersonRequest.IsWillingToReturnToHomeland": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "PersonRequest.ReturnToHomelandComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "PersonRequest.NeedsFinancialAssistance": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "PersonRequest.FinancialAssistanceNeedComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "PersonRequest.IsWillingToProvideFinancialAssistance": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "PersonRequest.FinancialAssistanceOfferComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "PersonRequest.HasPropertyInArtsakh": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "nullable": true
                   },
                   "RelationshipType": {
                     "type": "string",
