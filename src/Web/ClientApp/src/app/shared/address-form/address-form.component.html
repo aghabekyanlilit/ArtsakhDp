@@ -1,24 +1,30 @@
 <div class="flex-row-wrap gap-20" [formGroup]="formGroup">
   <mat-form-field appearance="outline">
-    <mat-label>{{'address.republic' | translate}}</mat-label>
+    <mat-label>{{ 'address.republic' | translate }}</mat-label>
     <mat-select formControlName="republicId">
-      <mat-option [value]=""></mat-option>
+      <mat-option *ngFor="let republic of republics" [value]="republic.id">
+        {{ republic.name }}
+      </mat-option>
     </mat-select>
   </mat-form-field>
   <mat-form-field appearance="outline">
-    <mat-label>{{'address.province' | translate}}</mat-label>
+    <mat-label>{{ 'address.province' | translate }}</mat-label>
     <mat-select formControlName="provinceId">
-      <mat-option [value]=""></mat-option>
+      <mat-option *ngFor="let province of provinces" [value]="province.id">
+        {{ province.name }}
+      </mat-option>
     </mat-select>
   </mat-form-field>
   <mat-form-field appearance="outline">
-    <mat-label>{{'address.community' | translate}}</mat-label>
+    <mat-label>{{ 'address.community' | translate }}</mat-label>
     <mat-select formControlName="communityId">
-      <mat-option [value]=""></mat-option>
+      <mat-option *ngFor="let community of communities" [value]="community.id">
+        {{ community.name }}
+      </mat-option>
     </mat-select>
   </mat-form-field>
   <mat-form-field appearance="outline">
-    <mat-label>{{'address.streetAndNumber' | translate}}</mat-label>
+    <mat-label>{{ 'address.streetAndNumber' | translate }}</mat-label>
     <input matInput placeholder="" formControlName="streetAndNumber">
   </mat-form-field>
 </div>
