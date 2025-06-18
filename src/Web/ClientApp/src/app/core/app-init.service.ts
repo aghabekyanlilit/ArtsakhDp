@@ -1,8 +1,6 @@
 import {Injectable} from '@angular/core';
 import {Router} from "@angular/router";
 import {OidcSecurityService} from "angular-auth-oidc-client";
-import {tap} from "rxjs/operators";
-import {log} from "@angular-devkit/build-angular/src/builders/ssr-dev-server";
 
 @Injectable()
 export class AppInitializeService {

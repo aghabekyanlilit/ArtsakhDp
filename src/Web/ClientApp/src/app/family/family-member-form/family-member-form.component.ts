@@ -11,9 +11,9 @@ import {MatSelect} from "@angular/material/select";
 import {NgIf} from "@angular/common";
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
-import {IdentityDocumentType} from "../../core/enums/identity-document-type.enum";
-import {Gender} from "../../core/enums/gender.enum";
 import {animate, style, transition, trigger} from "@angular/animations";
+import {IdentityDocumentType} from "../../auth-api-client";
+import {Gender} from "../../web-api-client";
 
 @Component({
   selector: 'app-family-member-form',
@@ -133,6 +133,6 @@ export class FamilyMemberFormComponent implements OnInit {
   }
 
   protected readonly FormGroup = FormGroup;
-  protected readonly Gender = Gender;
   protected readonly IdentityDocumentType = IdentityDocumentType;
+  protected readonly Gender = Gender;
 }

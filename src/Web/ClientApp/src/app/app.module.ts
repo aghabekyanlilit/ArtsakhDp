@@ -11,30 +11,32 @@ import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {AuthModule, LogLevel} from "angular-auth-oidc-client";
 import {AppInitializeService} from "./core/app-init.service";
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
-import {HeadDataFormComponent} from "./head-data-form/head-data-form.component";
 import {TranslateLoader, TranslateModule} from "@ngx-translate/core";
 import {LanguageSupportService} from "./core/services/language-support.service";
 import {TranslateHttpLoader} from "@ngx-translate/http-loader";
+import {CustomMatPaginatorIntl} from "./core/paginator-intl";
+import {MatPaginatorIntl} from "@angular/material/paginator";
+import {IDENTITY_API_BASE_URL} from "./auth-api-client";
+import {NotFoundComponent} from "./error-pages/not-found/not-found.component";
+import {FileSelectorComponent} from "./shared/file-selector/file-selector.component";
+import {AccountComponent} from "./account/account.component";
+import {HeadDataFormComponent} from "./head-data-form/head-data-form.component";
 import {FamilyComponent} from "./family/family.component";
 import {FamilyMemberFormComponent} from "./family/family-member-form/family-member-form.component";
 import {LostPropertiesComponent} from "./lost-properties/lost-properties.component";
 import {BuildingsComponent} from "./lost-properties/buildings/buildings.component";
-import {LandsComponent} from "./lost-properties/lands/lands.component";
-import {MovablePropertiesComponent} from "./lost-properties/movable-properties/movable-properties.component";
-import {LegalEntitiesComponent} from "./lost-properties/legal-entities/legal-entities.component";
 import {BuildingUpsertComponent} from "./lost-properties/buildings/building-upsert/building-upsert.component";
+import {LandsComponent} from "./lost-properties/lands/lands.component";
+import {LandUpsertComponent} from "./lost-properties/lands/land-upsert/land-upsert.component";
+import {MovablePropertiesComponent} from "./lost-properties/movable-properties/movable-properties.component";
 import {
   MovablePropertyUpsertComponent
 } from "./lost-properties/movable-properties/movable-property-upsert/movable-property-upsert.component";
+import {LegalEntitiesComponent} from "./lost-properties/legal-entities/legal-entities.component";
 import {
   LegalEntityUpsertComponent
 } from "./lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component";
-import {LandUpsertComponent} from "./lost-properties/lands/land-upsert/land-upsert.component";
 import {PersonInfoComponent} from "./shared/person-info/person-info.component";
-import {CustomMatPaginatorIntl} from "./core/paginator-intl";
-import {MatPaginatorIntl} from "@angular/material/paginator";
-import {AccountComponent} from "./account/account.component";
-import {IDENTITY_API_BASE_URL} from "./auth-api-client";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -59,7 +61,12 @@ export function initializeLanguageService(languageService: LanguageSupportServic
   imports: [
     BrowserModule,
     RouterModule.forRoot([
-      {path: '', component: HomeComponent, pathMatch: 'full'},
+      {
+        path: '',
+        /*canActivate: [RedirectGuard],*/
+        component: HomeComponent,
+        pathMatch: 'full'
+      },
       {path: 'account', component: AccountComponent},
       {path: 'head-data-form', component: HeadDataFormComponent},
       {path: 'family', component: FamilyComponent},
@@ -73,11 +80,20 @@ export function initializeLanguageService(languageService: LanguageSupportServic
       {path: 'lost-properties/movable-properties/create', component: MovablePropertyUpsertComponent},
       {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent},
       {path: 'lost-properties/legal-entities/create', component: LegalEntityUpsertComponent},
-      {
-        path: 'employees',
-        loadChildren: () => import('./admin/employees/employees.module').then(file => file.EMPLOYEE_ROUTES),
-      },
       {path: 'person-info', component: PersonInfoComponent},
+      /*      {
+              path: 'client',
+              loadChildren: () => import('./client/client.module').then(m => m.ClientModule),
+              data: {urlSegment: '/client'}
+            },*/
+      {
+        path: 'admin',
+        loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
+        data: {urlSegment: '/admin'}
+      },
+
+      {path: 'not-found', component: NotFoundComponent},
+      {path: '**', component: NotFoundComponent}
     ]),
     AuthModule.forRoot({
       config: {
@@ -101,6 +117,7 @@ export function initializeLanguageService(languageService: LanguageSupportServic
     ModalModule.forRoot(),
     NavMenuComponent,
     TranslateModule,
+    FileSelectorComponent,
   ],
   providers: [
     AppInitializeService,

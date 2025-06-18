@@ -1,0 +1,27 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Routes, RouterModule } from '@angular/router';
+import { AdminComponent } from './admin.component';
+import {PermissionGuard} from "../core/guard/permission.guard";
+import {HomeComponent} from "../home/home.component";
+
+
+const routes: Routes = [
+  { path: '', component: HomeComponent },
+  {
+    path: 'employees',
+    loadChildren: () => import('./employees/employees.module').then(file => file.EMPLOYEE_ROUTES),
+    canActivate: [PermissionGuard]
+  },
+];
+
+@NgModule({
+  declarations: [
+    AdminComponent
+  ],
+  imports: [
+    CommonModule,
+    RouterModule.forChild(routes)
+  ]
+})
+export class AdminModule { }

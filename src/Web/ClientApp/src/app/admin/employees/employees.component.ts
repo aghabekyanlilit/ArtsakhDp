@@ -101,7 +101,7 @@ export class EmployeesComponent implements OnInit {
 
   onTabChange(index: number) {
     const route = index === 1 ? 'inactive' : 'active';
-    this.#router.navigate(['/employees', route]);
+    this.#router.navigate(['admin/employees', route]);
   }
 
   ngOnInit() {
