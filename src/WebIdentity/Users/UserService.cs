@@ -1,7 +1,6 @@
 ﻿using ArtsakhApp.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.Common.Exceptions;
@@ -14,7 +13,6 @@ namespace ArtsakhApp.WebIdentity.Users;
 
 public class UserService(
     UserManager<User> userManager,
-    IApplicationDbContext context,
     ICurrentUserService currentUserService,
     IPersonService personService) : IUserService
 {
@@ -23,19 +21,19 @@ public class UserService(
        List<CreateFileMetadataCommand> createFileRequests,
        CancellationToken cancellationToken)
     {
-        await context.BeginTransactionAsync();
-
         var user = await userManager.Users
             .FirstOrDefaultAsync(u => u.Id == currentUserService.Id, cancellationToken) ?? throw new NotFoundException(nameof(User));
 
         if (user.PersonId == null)
             throw new RestApiResponseException("User does not have a person profile associated.");
 
-        await personService.CompletePersonProfileAsync(
+        var result = await personService.CompletePersonProfileAsync(
             user.PersonId.Value, request, createFileRequests, cancellationToken);
 
-        user.RegistrationStatus = RegistrationStatus.Completed;
-
-        await context.CommitTransactionAsync();
+        if (result.Succeeded)
+        {
+            user.RegistrationStatus = RegistrationStatus.Completed;
+            await userManager.UpdateAsync(user);
+        }
     }
 }

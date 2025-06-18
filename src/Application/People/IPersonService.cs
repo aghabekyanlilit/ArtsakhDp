@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
+﻿using ArtsakhApp.Application.Common.Models;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
@@ -8,7 +9,7 @@ namespace ArtsakhApp.Application.People;
 public interface IPersonService
 {
     Task<Guid> StartPersonProfileAsync(PersonBasicCommand request, CancellationToken cancellationToken); // phase 1
-    Task CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // phase 2
+    Task<Result> CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // phase 2
     Task<Guid> CreatePersonAsync(CreatePersonCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // full family member creation
     
     Task UpdateBasicInfoAsync(Guid? personId, Person? person, PersonBasicCommand request, CancellationToken cancellationToken);

@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Common.Exceptions;
+using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Application.PersonFiles.Models;
@@ -65,7 +66,7 @@ public partial class PersonService
         return person.Id;
     }
 
-    public async Task CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken)
+    public async Task<Result> CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
         bool hasFiles = createFileMetadataRequests?.Count > 0;
@@ -143,13 +144,16 @@ public partial class PersonService
             }, cancellationToken);
 
             await context.CommitTransactionAsync();
+            return Result.Success();
         }
         catch (Exception ex)
         {
             if (uploadedFileIds.Count > 0)
             {
-                var deletionTasks = uploadedFileIds.Select(fileId => fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken));
-                await Task.WhenAll(deletionTasks);
+                foreach (var fileId in uploadedFileIds)
+                {
+                    await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
+                }
             }
 
             throw new RestApiResponseException($"Error while creating person: {ex.Message}");

@@ -124,8 +124,8 @@ export class HeadDataFormComponent implements OnInit {
     this.#user.users_CompleteProfile(
       this.formGroup.get('identityDocumentType').value,
       this.formGroup.get('identityDocumentNumber').value,
-      this.formGroup.get('documentIssueDate').value,
-      this.formGroup.get('documentExpiryDate').value,
+      this.formGroup.get('documentIssueDate').value?.toISOString(),
+      this.formGroup.get('documentExpiryDate').value?.toISOString(),
       this.formGroup.get('documentIssuer').value,
       this.formGroup.get('gender').value,
       this.formGroup.get('addressNotMatch').value,
