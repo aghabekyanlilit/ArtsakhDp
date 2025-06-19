@@ -232,13 +232,22 @@
             "x-position": 15
           },
           {
+            "name": "StreetAndNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 16
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 16
+            "x-position": 17
           },
           {
             "name": "PageSize",
@@ -247,7 +256,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 17
+            "x-position": 18
           }
         ],
         "responses": {

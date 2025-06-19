@@ -107,6 +107,11 @@ public class CustomerService(
             usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.CommunityId);
         }
 
+        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
+        {
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber!.Contains(query.StreetAndNumber));
+        }
+
         var usersQuery = await usersQueryable
             .OrderByDescending(u => u.CreatedAt)
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
