@@ -27,13 +27,10 @@ public class UserService(
         if (user.PersonId == null)
             throw new RestApiResponseException("User does not have a person profile associated.");
 
-        var result = await personService.CompletePersonProfileAsync(
+        await personService.CompletePersonProfileAsync(
             user.PersonId.Value, request, createFileRequests, cancellationToken);
 
-        if (result.Succeeded)
-        {
-            user.RegistrationStatus = RegistrationStatus.Completed;
-            await userManager.UpdateAsync(user);
-        }
+        user.RegistrationStatus = RegistrationStatus.Completed;
+        await userManager.UpdateAsync(user);        
     }
 }

@@ -66,7 +66,7 @@ public partial class PersonService
         return person.Id;
     }
 
-    public async Task<Result> CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken)
+    public async Task CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
         bool hasFiles = createFileMetadataRequests?.Count > 0;
@@ -144,7 +144,6 @@ public partial class PersonService
             }, cancellationToken);
 
             await context.CommitTransactionAsync();
-            return Result.Success();
         }
         catch (Exception ex)
         {

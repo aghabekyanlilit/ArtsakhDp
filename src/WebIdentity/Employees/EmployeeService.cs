@@ -159,7 +159,7 @@ public class EmployeeService(
             usersQuery = usersQuery.Where(u =>
                 u.Person != null &&
                 u.Person.PersonTranslations.Any(t =>
-                    t.Language == langCode && t.Firstname.Contains(query.Firstname)));
+                    t.Firstname.ToLower().Contains(query.Firstname.ToLower())));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Lastname))
@@ -167,7 +167,7 @@ public class EmployeeService(
             usersQuery = usersQuery.Where(u =>
                 u.Person != null &&
                 u.Person.PersonTranslations.Any(t =>
-                    t.Language == langCode && t.Lastname.Contains(query.Lastname)));
+                   t.Lastname.ToLower().Contains(query.Lastname.ToLower())));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Middlename))
@@ -175,7 +175,7 @@ public class EmployeeService(
             usersQuery = usersQuery.Where(u =>
                 u.Person != null &&
                 u.Person.PersonTranslations.Any(t =>
-                    t.Language == langCode && t.Middlename.Contains(query.Middlename)));
+                    t.Middlename.ToLower().Contains(query.Middlename.ToLower())));
         }
 
         if (!string.IsNullOrWhiteSpace(query.PhoneNumber))

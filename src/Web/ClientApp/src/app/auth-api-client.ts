@@ -146,7 +146,7 @@ export class AuthClient implements IAuthClient {
 }
 
 export interface ICustomersClient {
-    customers_GetUsersByRegistrationStatus(status: RegistrationStatus | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse>;
+    customers_GetUsersByRegistrationStatus(status: RegistrationStatus | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse>;
     customers_ChangeRegistrationStatus(request: ChangeRegistrationStatusCommand): Observable<void>;
 }
 
@@ -163,7 +163,7 @@ export class CustomersClient implements ICustomersClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    customers_GetUsersByRegistrationStatus(status: RegistrationStatus | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse> {
+    customers_GetUsersByRegistrationStatus(status: RegistrationStatus | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse> {
         let url_ = this.baseUrl + "/api/Customers/by-registration-status?";
         if (status === null)
             throw new Error("The parameter 'status' cannot be null.");
@@ -173,6 +173,32 @@ export class CustomersClient implements ICustomersClient {
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (firstname !== undefined && firstname !== null)
+            url_ += "Firstname=" + encodeURIComponent("" + firstname) + "&";
+        if (lastname !== undefined && lastname !== null)
+            url_ += "Lastname=" + encodeURIComponent("" + lastname) + "&";
+        if (middlename !== undefined && middlename !== null)
+            url_ += "Middlename=" + encodeURIComponent("" + middlename) + "&";
+        if (phoneNumber !== undefined && phoneNumber !== null)
+            url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
+        if (email !== undefined && email !== null)
+            url_ += "Email=" + encodeURIComponent("" + email) + "&";
+        if (socialCard !== undefined && socialCard !== null)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (identityDocumentType !== undefined && identityDocumentType !== null)
+            url_ += "IdentityDocumentType=" + encodeURIComponent("" + identityDocumentType) + "&";
+        if (identityDocumentNumber !== undefined && identityDocumentNumber !== null)
+            url_ += "IdentityDocumentNumber=" + encodeURIComponent("" + identityDocumentNumber) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)

@@ -10,7 +10,7 @@ using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
 
-[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
+//[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class CustomersController(ICustomerService customerService) : ApiControllerBase
 {
     [HttpGet("by-registration-status")]

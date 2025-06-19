@@ -27,18 +27,95 @@ public class CustomerService(
     {
         var langCode = query.Language.ToCode();
 
-        var usersQuery = await userManager.Users
-            .Where(u => u.RegistrationStatus == query.Status)
-            .Include(u => u.Person)
-                .ThenInclude(p => p.PersonTranslations)
+        var usersQueryable = userManager.Users
+                .Include(u => u.Person)
+                    .ThenInclude(p => p.PersonTranslations)
+                .Include(u => u.Person)
+                    .ThenInclude(p => p.RegistrationAddress)
+                .Where(u => u.RegistrationStatus == query.Status);
+
+        if (!string.IsNullOrWhiteSpace(query.Firstname))
+        {
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.PersonTranslations.Any(t =>
+                    t.Firstname.ToLower().Contains(query.Firstname.ToLower())));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Lastname))
+        {
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.PersonTranslations.Any(t =>
+                    t.Lastname.ToLower().Contains(query.Lastname.ToLower())));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Middlename))
+        {
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.PersonTranslations.Any(t =>
+                    t.Middlename.ToLower().Contains(query.Middlename.ToLower())));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
+        {
+            usersQueryable = usersQueryable.Where(u => u.PhoneNumber!.Contains(query.PhoneNumber));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Email))
+        {
+            usersQueryable = usersQueryable.Where(u => u.Email!.Contains(query.Email));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.SocialCard))
+        {
+            usersQueryable = usersQueryable.Where(u => u.Person.SocialCard.Contains(query.SocialCard));
+        }
+
+        if (query.IdentityDocumentType.HasValue)
+        {
+            usersQueryable = usersQueryable.Where(u => u.Person.IdentityDocumentType == query.IdentityDocumentType);
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.IdentityDocumentNumber))
+        {
+            usersQueryable = usersQueryable.Where(u => u.Person.IdentityDocumentNumber!.Contains(query.IdentityDocumentNumber));
+        }
+
+        if (DateTime.TryParse(query.BirthdateStart, out var startDate))
+        {
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.Birthdate >= startDate.Date);
+        }
+
+        if (DateTime.TryParse(query.BirthdateEnd, out var endDate))
+        {
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.Birthdate <= endDate.Date);
+        }
+
+        if (query.RepublicId.HasValue)
+        {
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RepublicId);
+        }
+
+        if (query.ProvinceId.HasValue)
+        {
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.ProvinceId);
+        }
+
+        if (query.CommunityId.HasValue)
+        {
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.CommunityId);
+        }
+
+        var usersQuery = await usersQueryable
             .OrderByDescending(u => u.CreatedAt)
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
 
         var customers = usersQuery.Items.Select(user =>
         {
             var firstName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
-            var lastName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
-            var middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
+            var lastName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Lastname);
+            var middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Middlename);
             var fullName = $"{lastName} {firstName} {middleName}".Trim();
 
             return new CustomerResponse
