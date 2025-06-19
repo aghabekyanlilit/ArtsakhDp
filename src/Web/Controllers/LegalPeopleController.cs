@@ -10,7 +10,6 @@ using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
 using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.Lands;
 
 namespace ArtsakhApp.Web.Controllers;
 
