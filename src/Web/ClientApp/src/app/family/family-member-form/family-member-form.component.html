@@ -1,4 +1,4 @@
-<div class="main-container flex-column">
+<div class="main-container">
   <h1 class="mat-headline-large">{{ 'family.memberDataForm.title' | translate }}</h1>
   <div class="flex-column gap-20">
     <div class="mat-title-large">* {{ 'family.memberDataForm.ssnHint' | translate }}</div>
@@ -31,15 +31,15 @@
     </div>
     <div class="flex-row-wrap gap-20">
       <mat-form-field appearance="outline">
-        <mat-label>{{ 'person.name' | translate }}</mat-label>
+        <mat-label>{{ 'person.firstname' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="firstname">
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>{{ 'person.surname' | translate }}</mat-label>
+        <mat-label>{{ 'person.lastname' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="lastname">
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>{{ 'person.patronymic' | translate }}</mat-label>
+        <mat-label>{{ 'person.middlename' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="middlename">
       </mat-form-field>
       <mat-form-field appearance="outline">

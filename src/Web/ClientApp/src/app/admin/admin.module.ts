@@ -13,6 +13,11 @@ const routes: Routes = [
     loadChildren: () => import('./employees/employees.module').then(file => file.EMPLOYEE_ROUTES),
     canActivate: [PermissionGuard]
   },
+  {
+    path: 'people',
+    loadChildren: () => import('./people/people.module').then(file => file.PEOPLE_ROUTES),
+    canActivate: [PermissionGuard]
+  },
 ];
 
 @NgModule({

@@ -122,8 +122,10 @@ $typography: mat.define-typography();
   --mdc-primary-90: #{mat.get-theme-color($theme, primary, 90)};
   --mdc-primary-95: #{mat.get-theme-color($theme, primary, 95)};
   --mdc-neutral-80: #{mat.get-theme-color($theme, neutral, 80)};
+  --mdc-neutral-70: #{mat.get-theme-color($theme, neutral, 70)};
   --mdc-neutral-40: #{mat.get-theme-color($theme, neutral, 40)};
   --mdc-neutral-90: #{mat.get-theme-color($theme, neutral, 90)};
+  --mdc-neutral-95: #{mat.get-theme-color($theme, neutral, 95)};
   --mdc-neutral-98: #{mat.get-theme-color($theme, neutral, 98)};
   --mdc-error-40: #{mat.get-theme-color($theme, error, 40)};
 }
@@ -169,12 +171,17 @@ body {
 .container {
   max-width: 1400px !important;
 }
+
 main {
-  padding: 20px;
-  height: 100%;
+  height: calc(100% - 72px);
 }
+
 main.container {
   height: 100%;
+}
+
+.p-20 {
+  padding: 20px;
 }
 
 .flex-row {
@@ -216,8 +223,8 @@ main.container {
 }
 
 .flex-column {
-  display: flex!important;
-  flex-direction: column!important;
+  display: flex !important;
+  flex-direction: column !important;
 
   &-center {
     display: flex;
@@ -262,7 +269,9 @@ main.container {
 }
 
 .main-container {
-  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
   gap: 20px;
 }
 
@@ -299,9 +308,80 @@ table {
 }
 
 .font-weight-bold {
-  font-weight: 500!important;
+  font-weight: 500 !important;
 }
 
 .p-5-10 {
   padding: 5px 10px;
+}
+
+.filters {
+  /* Filters inputs size changes start */
+
+  .mat-mdc-form-field,
+  .mdc-text-field--outlined .mdc-floating-label,
+  .mat-mdc-select,
+  .mat-mdc-option .mdc-list-item__primary-text {
+    font-size: 1em !important;
+  }
+
+  .mdc-text-field--type-input .mat-mdc-form-field-infix,
+  .mdc-text-field--no-label .mat-mdc-form-field-infix {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    min-height: unset !important;
+  }
+
+  .mdc-text-field--outlined .mat-mdc-form-field-infix {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    min-height: unset !important;
+  }
+
+  .mdc-text-field--outlined .mdc-notched-outline .mdc-notched-outline__leading {
+    width: 5px !important;
+  }
+
+  .mat-mdc-text-field-wrapper .mat-mdc-form-field-flex .mdc-notched-outline--notched .mat-mdc-floating-label {
+    top: 28px !important;
+  }
+
+  .mat-mdc-text-field-wrapper .mat-mdc-form-field-flex .mat-mdc-floating-label {
+    top: 20px !important;
+  }
+
+  .mdc-text-field--outlined {
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+  }
+}
+
+.mat-drawer {
+  border-radius: 0 !important;
+}
+
+.mat-drawer-inner-container {
+  overflow-x: hidden !important;
+}
+
+/* Filters inputs size changes end*/
+/* width */
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: var(--mdc-neutral-80);
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mdc-neutral-70);
 }

@@ -12,6 +12,7 @@
     "logout": "Выйти",
     "login": "Войти",
     "employees": "Сотрудники",
+    "people": "Люди",
     "accountSettings": "Настройки учетной записи"
   },
   "breadcrumb": {
@@ -39,14 +40,17 @@
     "relationDegree": "Степень родства",
     "socialCard": "Номерной знак общественных услуг (НЗОУ)",
     "ssn": "НЗОУ",
-    "name": "Имя",
-    "surname": "Фамилия",
-    "patronymic": "Отчество",
+    "firstname": "Имя",
+    "lastname": "Фамилия",
+    "middlename": "Отчество",
     "birthdate": "Дата рождения",
+    "birthdateStart": "От",
+    "birthdateEnd": "До",
     "chooseDocumentType": "Пожалуйста, выберите тип документа, удостоверяющего личность, который вы собираетесь предоставить:",
     "passport": "Паспорт",
     "birthCertificate": "Свидетельство о рождении",
-    "identityDocumentNumber": "Серия",
+    "identityDocumentNumber": "Номер документа",
+    "identityDocumentType": "Тип документа, удостоверяющего личность",
     "documentIssueDate": "Дата выдачи",
     "documentExpiryDate": "Срок действия",
     "documentIssuer": "Кем выдан",
@@ -77,7 +81,10 @@
     "personalData": "Личные данные",
     "address": "Адрес",
     "identityDocument": "Документ, удостоверяющий личность",
-    "attachedDocuments": "Прикрепленные документы"
+    "attachedDocuments": "Прикрепленные документы",
+    "phoneNumber": "Номер телефона",
+    "email": "Электронная почта",
+    "actions": "Действия"
   },
   "address": {
     "republic": "Государство",
@@ -253,7 +260,8 @@
   "table": {
     "columns": "Столбцы",
     "filters": "Фильтры",
-    "columnVisibility": "Показать/скрыть столбцы"
+    "columnVisibility": "Показать/скрыть столбцы",
+    "actions": "Действия"
   },
   "filters": {
     "filters": "Фильтры",
@@ -299,6 +307,18 @@
     "Hy": "Հայերեն",
     "Ru": "Русский",
     "En": "English"
+  },
+  "people": {
+    "sendToNextStage": "Отправить на следующий этап",
+    "export": "Экспорт",
+    "stages": {
+      "InitialProfileCompleted": "Неполные данные",
+      "Completed": "Новые",
+      "InProgress": "В обработке",
+      "UnderReview": "На проверке",
+      "Approved": "Утверждено",
+      "Rejected": "Отклонено"
+    }
   },
   "messages": {
     "registrationSucceeded": "Регистрация прошла успешно",

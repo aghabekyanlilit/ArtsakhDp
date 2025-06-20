@@ -63,11 +63,11 @@ export class HeadDataFormComponent implements OnInit {
   buildForm() {
     this.formGroup = this.#fb.group({
       identityDocumentType: [IdentityDocumentType.Passport, Validators.required],
-      identityDocumentNumber: ['AP0102033', Validators.required],
-      documentIssueDate: [new Date(), Validators.required],
-      documentExpiryDate: [new Date(), Validators.required],
-      documentIssuer: ['070', Validators.required],
-      gender: [Gender.Male, Validators.required],
+      identityDocumentNumber: ['', Validators.required],
+      documentIssueDate: ['', Validators.required],
+      documentExpiryDate: ['', Validators.required],
+      documentIssuer: ['', Validators.required],
+      gender: ['', Validators.required],
       addressNotMatch: [false],
       registrationAddress: this.#fb.group({
         republicId: [''],
