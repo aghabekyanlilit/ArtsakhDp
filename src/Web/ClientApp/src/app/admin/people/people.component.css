@@ -1,0 +1,40 @@
+.mat-drawer-container, table {
+  background-color: #fff !important;
+  height: 100%;
+}
+
+.mat-drawer-content {
+  overflow: hidden !important;
+}
+
+.mat-drawer.mat-drawer-side {
+  max-width: 250px;
+}
+
+table {
+  overflow: hidden;
+}
+
+.filter-sidenav {
+  box-sizing: border-box;
+}
+
+::ng-deep form.filters .mat-mdc-form-field {
+  width: 100%!important;
+}
+
+.mat-drawer-opened ~ .mat-drawer-content {
+  padding-left: 12px !important;
+}
+
+.mat-mdc-tab-body {
+  height: 100%;
+}
+
+:host ::ng-deep .address .address-form {
+  gap: 0!important;
+}
+
+:host ::ng-deep.mat-mdc-tab-body-content {
+  height: auto!important;
+}

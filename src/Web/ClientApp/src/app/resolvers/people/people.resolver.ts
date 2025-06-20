@@ -1,0 +1,52 @@
+import { ResolveFn } from '@angular/router';
+import {inject} from "@angular/core";
+import {Observable} from "rxjs";
+import {Language, PaginatedListOfCustomerResponse, RegistrationStatus} from "../../auth-api-client";
+import {PeopleService} from "../../admin/people/people.service";
+import {IdentityDocumentType} from "../../web-api-client";
+export interface CustomersResponse {
+
+  registrationStatus: RegistrationStatus | undefined,
+  language: Language | undefined,
+  firstname: string,
+  lastname: string,
+  middlename: string,
+  phoneNumber: string,
+  email: string,
+  socialCard: string,
+  identityDocumentType: IdentityDocumentType,
+  identityDocumentNumber: string,
+  birthdateStart: string,
+  birthdateEnd: string,
+  republicId: string,
+  provinceId: string,
+  communityId: string,
+  streetAndNumber: string,
+  pageNumber: number | undefined,
+  pageSize: number | undefined
+}
+export const peopleResolver: ResolveFn<Observable<PaginatedListOfCustomerResponse>> = (route, state) => {
+  console.log(route)
+  let query: CustomersResponse = {
+    registrationStatus: route.queryParams['registrationStatus'] ? route.queryParams['registrationStatus'] : route.data['registrationStatus'],
+    language: route.queryParams['language'],
+    firstname: route.queryParams['firstname'],
+    lastname: route.queryParams['lastname'],
+    middlename: route.queryParams['middlename'],
+    phoneNumber: route.queryParams['phoneNumber'],
+    email: route.queryParams['email'],
+    socialCard: route.queryParams['socialCard'],
+    identityDocumentType: route.queryParams['identityDocumentType'],
+    identityDocumentNumber: route.queryParams['identityDocumentNumber'],
+    birthdateStart: route.queryParams['birthdateStart'],
+    birthdateEnd: route.queryParams['birthdateEnd'],
+    republicId: route.queryParams['republicId'],
+    provinceId: route.queryParams['provinceId'],
+    communityId: route.queryParams['communityId'],
+    streetAndNumber: route.queryParams['streetAndNumber'],
+    pageNumber: !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1,
+    pageSize: !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5
+  }
+
+  return inject(PeopleService).getPeople(query);
+};
