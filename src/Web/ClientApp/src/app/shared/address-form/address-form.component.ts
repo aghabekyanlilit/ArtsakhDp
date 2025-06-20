@@ -1,4 +1,4 @@
-import {Component, inject, Input} from '@angular/core';
+import {Component, inject, Input, OnInit} from '@angular/core';
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatSelectModule} from "@angular/material/select";
 import {MatInput} from "@angular/material/input";
@@ -17,7 +17,7 @@ import {Language} from "../../web-api-client";
   templateUrl: './address-form.component.html',
   styleUrl: './address-form.component.css'
 })
-export class AddressFormComponent {
+export class AddressFormComponent implements OnInit {
   @Input() formGroup!: FormGroup;
   republics: any[] = [];
   provinces: any[] = [];
@@ -26,6 +26,8 @@ export class AddressFormComponent {
 
   ngOnInit(): void {
     this.loadRepublics();
+    this.loadFormAddress();
+
     this.formGroup.get('republicId')!.valueChanges.subscribe(republicId => {
       this.formGroup.get('provinceId')!.reset();
       this.formGroup.get('communityId')!.reset();
@@ -47,7 +49,10 @@ export class AddressFormComponent {
     });
     //this.loadFormAddress();
   }
-
+  loadFormAddress(){
+    this.formGroup.value.republicId ? this.loadProvinces(this.formGroup.value.republicId) : '';
+    this.formGroup.value.provinceId ? this.loadCommunities(this.formGroup.value.provinceId) : '';
+  }
 
   loadRepublics() {
     this.#address.getRepublics(Language.Ru, 1, 10000000).pipe(
@@ -58,7 +63,6 @@ export class AddressFormComponent {
   }
 
   loadProvinces(republicId: any) {
-
     this.#address.getProvincesByRepublic(republicId, Language.Ru).pipe(
       tap(provinces => {
         this.provinces = provinces;
