@@ -157,8 +157,6 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
                 //await _signInManager.SignInAsync(user, isPersistent: false, authenticationMethod: "TwoFactorUserId");
                 var smsCode = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
 
-                var smsMessage = $"DONT SHARE WITH ANYONE: Your 2FA code is: {smsCode}";
-
                 await _emailSenderService.SendEmailAsync(
                     user.Email!,
                     "Код двухфакторной аутентификации",

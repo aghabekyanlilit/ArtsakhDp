@@ -1,4 +1,7 @@
-﻿using ArtsakhApp.Domain.Common;
+﻿using ArtsakhApp.Application.VerificationCodes.Models.Responses;
+using ArtsakhApp.Domain.Common;
+using ArtsakhApp.WebIdentity.Identity.AccountVerification;
+using ArtsakhApp.WebIdentity.Identity.AccountVerification.Models.Commands;
 using ArtsakhApp.WebIdentity.Identity.Auth;
 using ArtsakhApp.WebIdentity.Identity.Auth.Models.Commands;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +11,9 @@ using OpenIddict.Validation.AspNetCore;
 namespace ArtsakhApp.WebIdentity.Controllers;
 
 [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
-public class AuthController(IAuthService authService) : ApiControllerBase
+public class AuthController(
+    IAuthService authService,
+    IAccountVerificationService accountVerificationService) : ApiControllerBase
 {
     [HttpPost("change-password")]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordCommand request, CancellationToken cancellationToken)
@@ -24,5 +29,19 @@ public class AuthController(IAuthService authService) : ApiControllerBase
     {
         await authService.ResetPasswordAsync(request, cancellationToken);
         return NoContent();
+    }
+
+    [HttpPost("send-code")]
+    public async Task<ActionResult<SmsResponse>> SendOneTimeCodeAsync(CancellationToken cancellationToken = default)
+    {
+        var response = await accountVerificationService.SendOneTimeCodeAsync(cancellationToken);
+        return Ok(response);
+    }
+
+    [HttpPost("verify-code")]
+    public async Task<IActionResult> VerifyOneTimeCodeAsync([FromBody] VerifyCodeCommand request, CancellationToken cancellationToken = default)
+    {
+        await accountVerificationService.VerifyOneTimeCodeAsync(request, cancellationToken);
+        return Ok();
     }
 }

@@ -74,6 +74,8 @@ public class RegistrationService(
             context.EmployeePermissions.AddRange(permissions);
         }
 
+        await userManager.SetTwoFactorEnabledAsync(user, true);
+
         await context.CommitTransactionAsync();
 
         return user.Id;

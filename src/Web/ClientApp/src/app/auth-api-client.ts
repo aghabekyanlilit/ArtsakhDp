@@ -18,6 +18,8 @@ export const IDENTITY_API_BASE_URL = new InjectionToken<string>('IDENTITY_API_BA
 export interface IAuthClient {
     auth_ChangePassword(request: ChangePasswordCommand): Observable<FileResponse>;
     auth_ResetPassword(request: ResetPasswordCommand): Observable<void>;
+    auth_SendOneTimeCode(): Observable<SmsResponse>;
+    auth_VerifyOneTimeCode(request: VerifyCodeCommand): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -136,6 +138,110 @@ export class AuthClient implements IAuthClient {
             result400 = ErrorResponse.fromJS(resultData400);
             return throwException("A server side error occurred.", status, _responseText, _headers, result400);
             }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    auth_SendOneTimeCode(): Observable<SmsResponse> {
+        let url_ = this.baseUrl + "/api/Auth/send-code";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAuth_SendOneTimeCode(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAuth_SendOneTimeCode(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<SmsResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<SmsResponse>;
+        }));
+    }
+
+    protected processAuth_SendOneTimeCode(response: HttpResponseBase): Observable<SmsResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = SmsResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    auth_VerifyOneTimeCode(request: VerifyCodeCommand): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Auth/verify-code";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAuth_VerifyOneTimeCode(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAuth_VerifyOneTimeCode(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processAuth_VerifyOneTimeCode(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1078,6 +1184,90 @@ export class ResetPasswordCommand implements IResetPasswordCommand {
 export interface IResetPasswordCommand {
     userId?: string;
     newPassword?: string;
+}
+
+export class SmsResponse implements ISmsResponse {
+    success?: boolean;
+    code?: string;
+    resendTime?: Date;
+    message?: string;
+
+    constructor(data?: ISmsResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.success = _data["success"];
+            this.code = _data["code"];
+            this.resendTime = _data["resendTime"] ? new Date(_data["resendTime"].toString()) : <any>undefined;
+            this.message = _data["message"];
+        }
+    }
+
+    static fromJS(data: any): SmsResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new SmsResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["success"] = this.success;
+        data["code"] = this.code;
+        data["resendTime"] = this.resendTime ? this.resendTime.toISOString() : <any>undefined;
+        data["message"] = this.message;
+        return data;
+    }
+}
+
+export interface ISmsResponse {
+    success?: boolean;
+    code?: string;
+    resendTime?: Date;
+    message?: string;
+}
+
+export class VerifyCodeCommand implements IVerifyCodeCommand {
+    code?: string;
+
+    constructor(data?: IVerifyCodeCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.code = _data["code"];
+        }
+    }
+
+    static fromJS(data: any): VerifyCodeCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new VerifyCodeCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["code"] = this.code;
+        return data;
+    }
+}
+
+export interface IVerifyCodeCommand {
+    code?: string;
 }
 
 export class PaginatedListOfCustomerResponse implements IPaginatedListOfCustomerResponse {
