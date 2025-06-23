@@ -104,6 +104,7 @@ public partial class PersonService
             person.FinancialAssistanceOfferComment = request.FinancialAssistanceOfferComment;
             person.HasPropertyInArtsakh = request.HasPropertyInArtsakh;
             person.AddressNotMatch = request.AddressNotMatch;
+            person.VerificationStatus = VerificationStatus.Pending;
 
             if (request.ResidentialAddress != null)
             {

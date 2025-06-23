@@ -4,7 +4,7 @@ import {Routes} from "@angular/router";
 import {peopleResolver} from "../../resolvers/people/people.resolver";
 import {PeopleComponent} from "./people.component";
 import {PersonDetailsComponent} from "./person-details/person-details.component";
-import {RegistrationStatus} from "../../auth-api-client";
+import {UserProgressStatus} from "../../auth-api-client";
 
 
 @NgModule({
@@ -20,8 +20,8 @@ export const PEOPLE_ROUTES: Routes = [
   {
     path: '',
     component: PeopleComponent,
-    resolve: {paginatedList: peopleResolver},
-    data: {registrationStatus: RegistrationStatus.InitialProfileCompleted},
+    resolve: { paginatedList: peopleResolver },
+    data: { userProgressStatus: UserProgressStatus.InitialProfileCompleted },
     runGuardsAndResolvers: 'always',
   },
   {path: ':personId', component: PersonDetailsComponent}

@@ -17,6 +17,6 @@ public class User : IdentityUser
     public bool IsFullyVerified =>
        PhoneNumberConfirmed &&
        EmailConfirmed &&
-       RegistrationStatus != RegistrationStatus.InitialProfileCompleted;
+       RegistrationStatus == RegistrationStatus.Completed;
     public bool IsTempUser => !IsFullyVerified;
 }

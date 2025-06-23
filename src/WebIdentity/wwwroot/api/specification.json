@@ -84,18 +84,18 @@
         ]
       }
     },
-    "/api/Customers/by-registration-status": {
+    "/api/Customers/by-progress-status": {
       "get": {
         "tags": [
           "Customers"
         ],
-        "operationId": "Customers_GetUsersByRegistrationStatus",
+        "operationId": "Customers_GetUsersByProgressStatus",
         "parameters": [
           {
             "name": "Status",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/RegistrationStatus"
+              "$ref": "#/components/schemas/UserProgressStatus"
             },
             "x-position": 1
           },
@@ -269,46 +269,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
-      }
-    },
-    "/api/Customers/registration-status": {
-      "put": {
-        "tags": [
-          "Customers"
-        ],
-        "operationId": "Customers_ChangeRegistrationStatus",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeRegistrationStatusCommand"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "204": {
-            "description": ""
           },
           "400": {
             "description": "",
@@ -674,84 +634,6 @@
           "Employees"
         ],
         "operationId": "Employees_RestoreUser",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
-      }
-    },
-    "/api/Employees/{userId}/approve": {
-      "put": {
-        "tags": [
-          "Employees"
-        ],
-        "operationId": "Employees_ApproveUser",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
-      }
-    },
-    "/api/Employees/{userId}/reject": {
-      "put": {
-        "tags": [
-          "Employees"
-        ],
-        "operationId": "Employees_RejectUser",
         "parameters": [
           {
             "name": "userId",
@@ -1165,9 +1047,6 @@
           "phoneNumber": {
             "type": "string",
             "nullable": true
-          },
-          "registrationStatus": {
-            "$ref": "#/components/schemas/RegistrationStatus"
           }
         }
       },
@@ -1204,7 +1083,7 @@
           }
         }
       },
-      "RegistrationStatus": {
+      "UserProgressStatus": {
         "type": "integer",
         "description": "",
         "x-enumNames": [
@@ -1239,18 +1118,6 @@
           2,
           3
         ]
-      },
-      "ChangeRegistrationStatusCommand": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "userId": {
-            "type": "string"
-          },
-          "registrationStatus": {
-            "$ref": "#/components/schemas/RegistrationStatus"
-          }
-        }
       },
       "RegisterEmployeeCommand": {
         "allOf": [

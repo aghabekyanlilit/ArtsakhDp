@@ -2164,6 +2164,39 @@
         }
       }
     },
+    "/api/People/verification-status": {
+      "put": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "People_ChangeVerificationStatus",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeVerificationStatusCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/PersonRelationships/family-member/attach": {
       "post": {
         "tags": [

@@ -15,5 +15,4 @@ public class CustomerResponse
     public AddressBrief? RegistrationBrief { get; set; }
     public string? Email { get; set; }
     public string? PhoneNumber { get; set; }
-    public RegistrationStatus RegistrationStatus { get; set; }
 }

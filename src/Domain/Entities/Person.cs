@@ -39,6 +39,7 @@ public class Person : BaseEntity
     public bool? IsWillingToProvideFinancialAssistance { get; set; }
     public string? FinancialAssistanceOfferComment { get; set; }
     public bool? HasPropertyInArtsakh { get; set; }
+    public VerificationStatus VerificationStatus { get; set; }
     public ICollection<PersonRelationship> RelationshipsFrom { get; set; }
     public ICollection<PersonRelationship> RelationshipsTo { get; set; }
     public ICollection<PersonFile> PersonFiles { get; set; }

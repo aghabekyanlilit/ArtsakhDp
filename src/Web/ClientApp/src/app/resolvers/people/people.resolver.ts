@@ -1,12 +1,12 @@
 import { ResolveFn } from '@angular/router';
 import {inject} from "@angular/core";
 import {Observable} from "rxjs";
-import {Language, PaginatedListOfCustomerResponse, RegistrationStatus} from "../../auth-api-client";
+import {Language, PaginatedListOfCustomerResponse, UserProgressStatus} from "../../auth-api-client";
 import {PeopleService} from "../../admin/people/people.service";
 import {IdentityDocumentType} from "../../web-api-client";
 export interface CustomersResponse {
 
-  registrationStatus: RegistrationStatus | undefined,
+  userProgressStatus: UserProgressStatus | undefined,
   language: Language | undefined,
   firstname: string,
   lastname: string,
@@ -28,7 +28,7 @@ export interface CustomersResponse {
 export const peopleResolver: ResolveFn<Observable<PaginatedListOfCustomerResponse>> = (route, state) => {
   console.log(route)
   let query: CustomersResponse = {
-    registrationStatus: route.queryParams['registrationStatus'] ? route.queryParams['registrationStatus'] : route.data['registrationStatus'],
+    userProgressStatus: route.queryParams['userProgressStatus'] ? route.queryParams['userProgressStatus'] : route.data['userProgressStatus'],
     language: route.queryParams['language'],
     firstname: route.queryParams['firstname'],
     lastname: route.queryParams['lastname'],

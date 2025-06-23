@@ -3,6 +3,7 @@ using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonFiles;
 
 namespace ArtsakhApp.Application.People;
@@ -12,4 +13,5 @@ public partial class PersonService(
     IPersonFileService personFileService,
     IFileMetadataService fileMetadataService,
     ICurrentUserService currentUserService,
-    IFileMetadataUrlHelper fileMetadataUrlHelper) : IPersonService;
+    IFileMetadataUrlHelper fileMetadataUrlHelper,
+    IPermissionCheckerService permissionCheckerService) : IPersonService;

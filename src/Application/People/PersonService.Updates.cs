@@ -1,10 +1,15 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Commands;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.Application.People;
 public partial class PersonService
@@ -286,5 +291,23 @@ public partial class PersonService
         {
             person.Birthdate = birthdate;
         }
+    }
+
+    public async Task ChangeVerificationStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
+    {
+        var requiredActionType = request.VerificationStatus.ToRequiredActionType();
+
+        await permissionCheckerService.EnsureHasPermissionAsync(
+            currentUserService.Id,
+            InformationType.Person,
+            requiredActionType,
+            cancellationToken);
+
+        var person = await context.People
+            .FirstOrDefaultAsync(u => u.Id == request.Id, cancellationToken)
+             ?? throw new NotFoundException(nameof(Person), request.Id);
+
+        person.VerificationStatus = request.VerificationStatus;
+        await context.SaveChangesAsync(cancellationToken);
     }
 }

@@ -3,9 +3,5 @@ public enum RegistrationStatus
 {
     None,
     InitialProfileCompleted,
-    Completed,
-    InProgress,     // В обработке
-    UnderReview,    // Проверка
-    Approved,
-    Rejected
+    Completed
 }

@@ -8,14 +8,12 @@ using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Helpers;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Queries;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Responses;
 using ArtsakhApp.WebIdentity.Employees.Models.Commands;
 using ArtsakhApp.WebIdentity.Employees.Models.Responses;
-using ArtsakhApp.WebIdentity.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
@@ -266,32 +264,6 @@ public class EmployeeService(
         await userManager.SetLockoutEndDateAsync(user, null);
         await userManager.ResetAccessFailedCountAsync(user);
         await userManager.UpdateSecurityStampAsync(user);
-    }
-
-    public async Task ApproveUserAsync(string userId, CancellationToken cancellationToken)
-    {
-        var user = await userManager.Users
-            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
-
-        if (user == null)
-            throw new RestApiResponseException("User not found.");
-
-        user.RegistrationStatus = RegistrationStatus.Approved;
-
-        await context.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task RejectUserAsync(string userId, CancellationToken cancellationToken)
-    {
-        var user = await userManager.Users
-            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
-
-        if (user == null)
-            throw new RestApiResponseException("User not found.");
-
-        user.RegistrationStatus = RegistrationStatus.Rejected;
-
-        await context.SaveChangesAsync(cancellationToken);
     }
 
     private async Task LockoutUserAsync(User user)

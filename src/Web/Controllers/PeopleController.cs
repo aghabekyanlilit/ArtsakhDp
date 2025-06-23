@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models.Commands;
@@ -70,5 +71,14 @@ public class PeopleController(
         var result = await personService.GetNameBySocialCardAsync(request, cancellationToken);
         if (result == null) return NotFound();
         return Ok(result);
+    }
+
+    [HttpPut("verification-status")]
+    public async Task<IActionResult> ChangeVerificationStatus(
+        [FromBody] ChangeVerificationStatusCommand request,
+        CancellationToken cancellationToken)
+    {
+        await personService.ChangeVerificationStatusAsync(request, cancellationToken);
+        return NoContent();
     }
 }

@@ -146,8 +146,7 @@ export class AuthClient implements IAuthClient {
 }
 
 export interface ICustomersClient {
-    customers_GetUsersByRegistrationStatus(status: RegistrationStatus | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse>;
-    customers_ChangeRegistrationStatus(request: ChangeRegistrationStatusCommand): Observable<void>;
+    customers_GetUsersByProgressStatus(status: UserProgressStatus | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse>;
 }
 
 @Injectable({
@@ -163,8 +162,8 @@ export class CustomersClient implements ICustomersClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    customers_GetUsersByRegistrationStatus(status: RegistrationStatus | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse> {
-        let url_ = this.baseUrl + "/api/Customers/by-registration-status?";
+    customers_GetUsersByProgressStatus(status: UserProgressStatus | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse> {
+        let url_ = this.baseUrl + "/api/Customers/by-progress-status?";
         if (status === null)
             throw new Error("The parameter 'status' cannot be null.");
         else if (status !== undefined)
@@ -220,11 +219,11 @@ export class CustomersClient implements ICustomersClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processCustomers_GetUsersByRegistrationStatus(response_);
+            return this.processCustomers_GetUsersByProgressStatus(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processCustomers_GetUsersByRegistrationStatus(response_ as any);
+                    return this.processCustomers_GetUsersByProgressStatus(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<PaginatedListOfCustomerResponse>;
                 }
@@ -233,7 +232,7 @@ export class CustomersClient implements ICustomersClient {
         }));
     }
 
-    protected processCustomers_GetUsersByRegistrationStatus(response: HttpResponseBase): Observable<PaginatedListOfCustomerResponse> {
+    protected processCustomers_GetUsersByProgressStatus(response: HttpResponseBase): Observable<PaginatedListOfCustomerResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -261,61 +260,6 @@ export class CustomersClient implements ICustomersClient {
         }
         return _observableOf(null as any);
     }
-
-    customers_ChangeRegistrationStatus(request: ChangeRegistrationStatusCommand): Observable<void> {
-        let url_ = this.baseUrl + "/api/Customers/registration-status";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(request);
-
-        let options_ : any = {
-            body: content_,
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Content-Type": "application/json",
-            })
-        };
-
-        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processCustomers_ChangeRegistrationStatus(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processCustomers_ChangeRegistrationStatus(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<void>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<void>;
-        }));
-    }
-
-    protected processCustomers_ChangeRegistrationStatus(response: HttpResponseBase): Observable<void> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return _observableOf(null as any);
-            }));
-        } else if (status === 400) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = ErrorResponse.fromJS(resultData400);
-            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
 }
 
 export interface IEmployeesClient {
@@ -326,8 +270,6 @@ export interface IEmployeesClient {
     employees_GetUsers(isDisabled: boolean | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse>;
     employees_DisableUser(userId: string): Observable<void>;
     employees_RestoreUser(userId: string): Observable<void>;
-    employees_ApproveUser(userId: string): Observable<void>;
-    employees_RejectUser(userId: string): Observable<void>;
 }
 
 @Injectable({
@@ -744,114 +686,6 @@ export class EmployeesClient implements IEmployeesClient {
     }
 
     protected processEmployees_RestoreUser(response: HttpResponseBase): Observable<void> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return _observableOf(null as any);
-            }));
-        } else if (status === 400) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = ErrorResponse.fromJS(resultData400);
-            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    employees_ApproveUser(userId: string): Observable<void> {
-        let url_ = this.baseUrl + "/api/Employees/{userId}/approve";
-        if (userId === undefined || userId === null)
-            throw new Error("The parameter 'userId' must be defined.");
-        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-            })
-        };
-
-        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processEmployees_ApproveUser(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processEmployees_ApproveUser(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<void>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<void>;
-        }));
-    }
-
-    protected processEmployees_ApproveUser(response: HttpResponseBase): Observable<void> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return _observableOf(null as any);
-            }));
-        } else if (status === 400) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = ErrorResponse.fromJS(resultData400);
-            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    employees_RejectUser(userId: string): Observable<void> {
-        let url_ = this.baseUrl + "/api/Employees/{userId}/reject";
-        if (userId === undefined || userId === null)
-            throw new Error("The parameter 'userId' must be defined.");
-        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-            })
-        };
-
-        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processEmployees_RejectUser(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processEmployees_RejectUser(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<void>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<void>;
-        }));
-    }
-
-    protected processEmployees_RejectUser(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1321,7 +1155,6 @@ export class CustomerResponse implements ICustomerResponse {
     registrationBrief?: AddressBrief | undefined;
     email?: string | undefined;
     phoneNumber?: string | undefined;
-    registrationStatus?: RegistrationStatus;
 
     constructor(data?: ICustomerResponse) {
         if (data) {
@@ -1344,7 +1177,6 @@ export class CustomerResponse implements ICustomerResponse {
             this.registrationBrief = _data["registrationBrief"] ? AddressBrief.fromJS(_data["registrationBrief"]) : <any>undefined;
             this.email = _data["email"];
             this.phoneNumber = _data["phoneNumber"];
-            this.registrationStatus = _data["registrationStatus"];
         }
     }
 
@@ -1367,7 +1199,6 @@ export class CustomerResponse implements ICustomerResponse {
         data["registrationBrief"] = this.registrationBrief ? this.registrationBrief.toJSON() : <any>undefined;
         data["email"] = this.email;
         data["phoneNumber"] = this.phoneNumber;
-        data["registrationStatus"] = this.registrationStatus;
         return data;
     }
 }
@@ -1383,7 +1214,6 @@ export interface ICustomerResponse {
     registrationBrief?: AddressBrief | undefined;
     email?: string | undefined;
     phoneNumber?: string | undefined;
-    registrationStatus?: RegistrationStatus;
 }
 
 export enum IdentityDocumentType {
@@ -1439,7 +1269,7 @@ export interface IAddressBrief {
     streetAndNumber?: string | undefined;
 }
 
-export enum RegistrationStatus {
+export enum UserProgressStatus {
     None = 0,
     InitialProfileCompleted = 1,
     Completed = 2,
@@ -1453,46 +1283,6 @@ export enum Language {
     Hy = 1,
     Ru = 2,
     En = 3,
-}
-
-export class ChangeRegistrationStatusCommand implements IChangeRegistrationStatusCommand {
-    userId?: string;
-    registrationStatus?: RegistrationStatus;
-
-    constructor(data?: IChangeRegistrationStatusCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.userId = _data["userId"];
-            this.registrationStatus = _data["registrationStatus"];
-        }
-    }
-
-    static fromJS(data: any): ChangeRegistrationStatusCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new ChangeRegistrationStatusCommand();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["userId"] = this.userId;
-        data["registrationStatus"] = this.registrationStatus;
-        return data;
-    }
-}
-
-export interface IChangeRegistrationStatusCommand {
-    userId?: string;
-    registrationStatus?: RegistrationStatus;
 }
 
 export class PersonBasicCommand implements IPersonBasicCommand {

@@ -87,23 +87,5 @@ public class EmployeesController(
         await employeeService.RestoreUserAsync(userId, cancellationToken);
         return NoContent();
     }
-
-    [HttpPut("{userId}/approve")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> ApproveUser(string userId, CancellationToken cancellationToken)
-    {
-        await employeeService.ApproveUserAsync(userId, cancellationToken);
-        return NoContent();
-    }
-
-    [HttpPut("{userId}/reject")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> RejectUser(string userId, CancellationToken cancellationToken)
-    {
-        await employeeService.RejectUserAsync(userId, cancellationToken);
-        return NoContent();
-    }
 }
 

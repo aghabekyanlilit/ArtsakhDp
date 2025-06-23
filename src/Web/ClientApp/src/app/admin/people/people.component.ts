@@ -21,14 +21,14 @@ import {IdentityDocumentType, Language} from "../../web-api-client";
 import {Role} from "../../core/enums/role.enum";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {map, tap} from "rxjs/operators";
-import {CustomerResponse, InformationType, RegistrationStatus} from "../../auth-api-client";
+import {CustomerResponse, UserProgressStatus} from "../../auth-api-client";
 import {AddressFormComponent} from "../../shared/address-form/address-form.component";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 
 export interface StatusTab {
   tab: number,
-  status: RegistrationStatus,
+  status: UserProgressStatus,
   icon: string,
 }
 
@@ -97,32 +97,32 @@ export class PeopleComponent implements OnInit {
   statusTabs: StatusTab[] = [
     {
       tab: 0,
-      status: RegistrationStatus.InitialProfileCompleted,
+      status: UserProgressStatus.InitialProfileCompleted,
       icon: 'hourglass_empty'
     },
     {
       tab: 1,
-      status: RegistrationStatus.Completed,
+      status: UserProgressStatus.Completed,
       icon: 'inbox'
     },
     {
       tab: 2,
-      status: RegistrationStatus.InProgress,
+      status: UserProgressStatus.InProgress,
       icon: 'autorenew'
     },
     {
       tab: 3,
-      status: RegistrationStatus.UnderReview,
+      status: UserProgressStatus.UnderReview,
       icon: 'rule'
     },
     {
       tab: 4,
-      status: RegistrationStatus.Approved,
+      status: UserProgressStatus.Approved,
       icon: 'task_alt'
     },
     {
       tab: 5,
-      status: RegistrationStatus.Rejected,
+      status: UserProgressStatus.Rejected,
       icon: 'highlight_off'
     }
   ]
@@ -163,19 +163,20 @@ export class PeopleComponent implements OnInit {
     const queryParams = {
         ...this.#activatedRoute.snapshot.queryParams
     };
-    delete queryParams.registrationStatus;
+    delete queryParams.userProgressStatus;
 
     this.#router.navigate(['admin/people'], {
-      queryParams: {registrationStatus: status, ...queryParams
+      queryParams: {
+        userProgressStatus: status, ...queryParams
       }
     });
   }
 
 
   ngOnInit() {
-    const currenStage = this.#activatedRoute.snapshot.queryParams['registrationStatus'] ?
-      this.#activatedRoute.snapshot.queryParams['registrationStatus'] :
-      this.#activatedRoute.snapshot.data['registrationStatus']
+    const currenStage = this.#activatedRoute.snapshot.queryParams['userProgressStatus'] ?
+      this.#activatedRoute.snapshot.queryParams['userProgressStatus'] :
+      this.#activatedRoute.snapshot.data['userProgressStatus']
     this.selectedIndex.set(this.statusTabs.find(x => x.status == currenStage).tab);
 
     this.buildFilterForm();
@@ -305,6 +306,6 @@ export class PeopleComponent implements OnInit {
   export() {
   }
 
-  protected readonly RegistrationStatus = RegistrationStatus;
+  protected readonly UserProgressStatus = UserProgressStatus;
   protected readonly IdentityDocumentType = IdentityDocumentType;
 }

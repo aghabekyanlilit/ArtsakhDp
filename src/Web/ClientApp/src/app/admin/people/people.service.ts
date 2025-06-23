@@ -12,8 +12,8 @@ export class PeopleService {
   #customer = inject(CustomersClient);
 
   getPeople(query: CustomersResponse) {
-    return this.#customer.customers_GetUsersByRegistrationStatus(
-      query.registrationStatus,
+    return this.#customer.customers_GetUsersByProgressStatus(
+      query.userProgressStatus,
       query.language,
       query.firstname,
       query.lastname,
@@ -32,9 +32,8 @@ export class PeopleService {
       query.pageNumber,
       query.pageSize);
   }
+
   getPersonDetails(personId: string) {
     return this.#people.people_GetById(personId);
   }
-
-
 }

@@ -19,7 +19,6 @@ using ArtsakhApp.Application.BuildingFiles.Models.Commands;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
-using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application.PermissionChecker;
