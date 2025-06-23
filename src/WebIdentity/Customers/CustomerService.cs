@@ -22,6 +22,7 @@ public class CustomerService(UserManager<User> userManager) : ICustomerService
         var verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status, out var v) ? v : null;
 
         var usersQueryable = userManager.Users
+            .AsNoTracking()
             .Include(u => u.Person)
                 .ThenInclude(p => p.PersonTranslations)
             .Include(u => u.Person.RegistrationAddress)
