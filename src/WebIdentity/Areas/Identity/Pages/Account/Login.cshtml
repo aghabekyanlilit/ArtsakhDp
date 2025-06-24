@@ -9,7 +9,11 @@
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 
 <div class="auth-container">
-    <div class="left-side-container"></div>
+    <div class="left-side-container">
+        <img src="~/images/tatikpapik.svg"/>
+        <div class="display-small">WELCOME TO</div>
+        <div class="display-small">ARTSAKH DP</div>
+    </div>
     <div class="form-container">
         <div class="display-medium text-start">
             Вход
@@ -30,7 +34,7 @@
                       onclick="togglePasswordVisibility()">visibility_off</span>
                 <span asp-validation-for="Input.Password" class="error-message"></span>
             </div>
-            
+
             @if (ViewData.ModelState["Default"] != null)
             {
                 <div asp-validation-for="Input.Username" class="error-message">
@@ -73,11 +77,11 @@
 </div>
 
 <script>    
-    const input = document.querySelector("#username");
+    @*const input = document.querySelector("#username");
     window.intlTelInput(input, {
         initialCountry: "am",
         loadUtils: () => import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
-    });
+    });*@
 
     function togglePasswordVisibility() {
 

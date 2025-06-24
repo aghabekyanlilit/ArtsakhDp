@@ -29,7 +29,7 @@
           <mat-list-item>
             <mat-icon matListItemIcon class="material-icons-outlined">contacts</mat-icon>
             <div matListItemTitle>{{ 'account.changeContactInfo' | translate }}</div>
-            <div matListItemLine>{{user.phone}}, {{user.email}}</div>
+            <div matListItemLine>{{user().phoneNumber}}, {{user().email}}</div>
             <button mat-icon-button matListItemMeta (click)="openChangeContactInfoDialog(user)">
               <mat-icon>arrow_right</mat-icon>
             </button>
@@ -37,7 +37,7 @@
           <mat-list-item>
             <mat-icon matListItemIcon class="material-icons-outlined">shield</mat-icon>
             <div matListItemTitle>{{ 'account.changePassword' | translate }}</div>
-            <button mat-icon-button matListItemMeta (click)="openChangePasswordDialog(user.userId)">
+            <button mat-icon-button matListItemMeta (click)="openChangePasswordDialog(user().phoneNumber)">
               <mat-icon>arrow_right</mat-icon>
             </button>
           </mat-list-item>

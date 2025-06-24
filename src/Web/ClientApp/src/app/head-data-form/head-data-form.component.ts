@@ -47,16 +47,9 @@ export class HeadDataFormComponent implements OnInit {
 
   private _onDestroy = new Subject<void>();
   oidcSecurityService = inject(OidcSecurityService);
-  //personId: string = '18fe7bee-c304-4d48-a6d6-34dbd206a989';
   files: FileParameter[] = [];
 
   ngOnInit(): void {
-/*    this.oidcSecurityService.userData$.pipe(
-      takeUntil(this._onDestroy),
-      map(x => x.userData),
-      tap(u => this.personId = u.sub),
-    ).subscribe();*/
-
     this.buildForm();
   }
 
@@ -178,7 +171,6 @@ export class HeadDataFormComponent implements OnInit {
 
   handleFiles(files: FileParameter[]) {
     this.files = files;
-    console.log(files)
   }
 
   protected readonly FormGroup = FormGroup;

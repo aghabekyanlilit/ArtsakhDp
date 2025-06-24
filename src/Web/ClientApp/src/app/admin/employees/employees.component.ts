@@ -51,7 +51,7 @@ export class EmployeesComponent implements OnInit {
   isLoading = false;
   columnDefinitions = [
     {def: "fullname", visible: true},
-    {def: "phone", visible: true},
+    {def: "phoneNumber", visible: true},
     {def: "email", visible: true},
     {def: "role", visible: true},
     {def: "actions", visible: true}

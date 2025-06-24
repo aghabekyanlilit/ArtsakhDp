@@ -108,7 +108,7 @@ $theme: mat.define-theme(
     (
       color: (
         theme-type: light,
-        primary: mat.$spring-green-palette,
+        primary: mat.$orange-palette
       )
     )
 );
@@ -119,6 +119,7 @@ $typography: mat.define-typography();
   @include mat.typography-hierarchy($typography);
   // You can also define your own tokens:
   --mdc-primary-40: #{mat.get-theme-color($theme, primary, 40)};
+  --mdc-primary-60: #{mat.get-theme-color($theme, primary, 60)};
   --mdc-primary-90: #{mat.get-theme-color($theme, primary, 90)};
   --mdc-primary-95: #{mat.get-theme-color($theme, primary, 95)};
   --mdc-neutral-80: #{mat.get-theme-color($theme, neutral, 80)};
@@ -280,7 +281,10 @@ main.container {
 }
 
 .bg-gradient {
-  background: linear-gradient(270.66deg, #13A342 14.48%, #0E6948 96.6%) !important;
+  /*background: linear-gradient(270.66deg, #13A342 14.48%, #0E6948 96.6%) !important;*/
+  background: linear-gradient(270.66deg, var(--mdc-primary-60) 14.48%, #cc5500 96.6%) !important;
+  //background: #CC5500!important;
+  //background: #333333!important;
 }
 
 
@@ -384,4 +388,9 @@ table {
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
   background: var(--mdc-neutral-70);
+}
+
+
+.home {
+  height: -webkit-fill-available;
 }

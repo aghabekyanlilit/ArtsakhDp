@@ -1,7 +1,7 @@
 <header>
   <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow">
     <div class="container">
-      <a class="navbar-brand" [routerLink]="['/']"><img src="assets/images/logo.png" height="60"/>Artsakh</a>
+      <a class="navbar-brand" [routerLink]="['/']"><img src="assets/images/applogo_ru.svg" height="60"/></a>
       <button
         class="navbar-toggler"
         type="button"
@@ -15,15 +15,15 @@
       <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end"
            [ngClass]="{ show: isExpanded }">
         <ul class="navbar-nav flex-grow">
-          @if((user$ | async).userData.role !== 'User') {
+          @if ((user$ | async).userData.role !== 'User') {
             <li class="nav-item"
                 [routerLinkActive]="['link-active']"
-                [routerLinkActiveOptions]="{ exact: true }">
+                [routerLinkActiveOptions]="{ exact: false }">
               <a class="nav-link text-dark" [routerLink]="['admin/employees']">{{ 'navbar.employees' | translate }}</a>
             </li>
             <li class="nav-item"
                 [routerLinkActive]="['link-active']"
-                [routerLinkActiveOptions]="{ exact: true }">
+                [routerLinkActiveOptions]="{ exact: false }">
               <a class="nav-link text-dark" [routerLink]="['admin/people']">{{ 'navbar.people' | translate }}</a>
             </li>
           }
@@ -38,33 +38,44 @@
           </li>
           <li class="nav-item">
             <ng-container *ngIf="user$ | async as user; else loginTemplate">
-              <button mat-button [matMenuTriggerFor]="menu">
-                <mat-icon class="material-icons-outlined">account_circle</mat-icon>
-                {{ user.userData?.name }}
-              </button>
+              <a class="nav-link flex-row-center gap-5" [matMenuTriggerFor]="menu">
+                <!-- <mat-icon class="material-icons-outlined">account_circle</mat-icon>-->
+                <img src="assets/images/default-avatar-male.svg" height="32" width="32"/>
+                <mat-icon>keyboard_arrow_down</mat-icon>
+              </a>
               <mat-menu #menu="matMenu">
-                <button mat-menu-item [routerLink]="['head-data-form']">{{ 'navbar.dataForm' | translate }}</button>
-                <button mat-menu-item [routerLink]="['account']">{{ 'navbar.accountSettings' | translate }}</button>
-                <button mat-menu-item (click)="logout()">{{ 'navbar.logout' | translate }}</button>
+                <div class="flex-column-center gap-10">
+                  <img src="assets/images/default-avatar-male.svg" height="50" width="50"/>
+                  <div class="mat-title-medium">{{ user.userData?.name }}</div>
+                </div>
+                <button mat-menu-item [routerLink]="['head-data-form']">
+                  <mat-icon class="material-icons-outlined">account_circle</mat-icon>
+                  <span>{{ 'navbar.dataForm' | translate }}</span>
+                </button>
+                <button mat-menu-item [matMenuTriggerFor]="language">
+                  <mat-icon>language</mat-icon>
+                  <span>{{ 'navbar.language' | translate }}</span>
+                </button>
+                <mat-menu #language="matMenu" class="language">
+                  @for (language of languages; track language.key) {
+                    <button mat-menu-item (click)="setLanguage(language.key)">
+                      <div>{{ language.value }}</div>
+                      @if (language.key === selectedLanguage) {
+                        <mat-icon>done</mat-icon>
+                      }
+                    </button>
+                  }
+                </mat-menu>
+                <button mat-menu-item [routerLink]="['account']">
+                  <mat-icon class="material-icons-outlined">settings</mat-icon>
+                  <span>{{ 'navbar.accountSettings' | translate }}</span>
+                </button>
+                <button mat-menu-item (click)="logout()">
+                  <mat-icon>logout</mat-icon>
+                  <span>{{ 'navbar.logout' | translate }}</span>
+                </button>
               </mat-menu>
             </ng-container>
-          </li>
-          <li class="nav-item">
-            <button mat-icon-button [matMenuTriggerFor]="language">
-              <mat-icon>language</mat-icon>
-            </button>
-            <mat-menu #language="matMenu">
-              @for (language of languages; track language.key) {
-                <button mat-menu-item (click)="setLanguage(language.key)">
-                  <div>{{ language.value }}</div>
-                  @if (language.key === selectedLanguage) {
-                    <mat-icon>done</mat-icon>
-                  }
-                </button>
-              }
-            </mat-menu>
-          </li>
-          <li class="nav-item">
             <ng-template #loginTemplate>
               <a class="nav-link text-dark" (click)="login()">{{ 'navbar.login' | translate }}</a>
             </ng-template>
