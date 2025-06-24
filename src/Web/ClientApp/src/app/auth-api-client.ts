@@ -826,7 +826,7 @@ export class EmployeesClient implements IEmployeesClient {
 
 export interface IUsersClient {
     users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
-    users_GetUserInfo(): Observable<UserInfoResponse>;
+    users_GetUserInfo(language: Language | undefined): Observable<UserInfoResponse>;
 }
 
 @Injectable({
@@ -992,8 +992,12 @@ export class UsersClient implements IUsersClient {
         return _observableOf(null as any);
     }
 
-    users_GetUserInfo(): Observable<UserInfoResponse> {
-        let url_ = this.baseUrl + "/api/Users";
+    users_GetUserInfo(language: Language | undefined): Observable<UserInfoResponse> {
+        let url_ = this.baseUrl + "/api/Users?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -2074,13 +2078,10 @@ export class UserInfoResponse implements IUserInfoResponse {
     lastname?: string;
     middlename?: string;
     email?: string;
-    role?: string;
+    roles?: string[];
     emailConfirmed?: boolean;
     phoneConfirmed?: boolean;
-    faceConfirmed?: boolean;
-    ekengConfirmed?: boolean;
     fullyVerified?: boolean;
-    verificationStepPassed?: boolean;
 
     constructor(data?: IUserInfoResponse) {
         if (data) {
@@ -2099,13 +2100,14 @@ export class UserInfoResponse implements IUserInfoResponse {
             this.lastname = _data["lastname"];
             this.middlename = _data["middlename"];
             this.email = _data["email"];
-            this.role = _data["role"];
+            if (Array.isArray(_data["roles"])) {
+                this.roles = [] as any;
+                for (let item of _data["roles"])
+                    this.roles!.push(item);
+            }
             this.emailConfirmed = _data["emailConfirmed"];
             this.phoneConfirmed = _data["phoneConfirmed"];
-            this.faceConfirmed = _data["faceConfirmed"];
-            this.ekengConfirmed = _data["ekengConfirmed"];
             this.fullyVerified = _data["fullyVerified"];
-            this.verificationStepPassed = _data["verificationStepPassed"];
         }
     }
 
@@ -2124,13 +2126,14 @@ export class UserInfoResponse implements IUserInfoResponse {
         data["lastname"] = this.lastname;
         data["middlename"] = this.middlename;
         data["email"] = this.email;
-        data["role"] = this.role;
+        if (Array.isArray(this.roles)) {
+            data["roles"] = [];
+            for (let item of this.roles)
+                data["roles"].push(item);
+        }
         data["emailConfirmed"] = this.emailConfirmed;
         data["phoneConfirmed"] = this.phoneConfirmed;
-        data["faceConfirmed"] = this.faceConfirmed;
-        data["ekengConfirmed"] = this.ekengConfirmed;
         data["fullyVerified"] = this.fullyVerified;
-        data["verificationStepPassed"] = this.verificationStepPassed;
         return data;
     }
 }
@@ -2142,13 +2145,10 @@ export interface IUserInfoResponse {
     lastname?: string;
     middlename?: string;
     email?: string;
-    role?: string;
+    roles?: string[];
     emailConfirmed?: boolean;
     phoneConfirmed?: boolean;
-    faceConfirmed?: boolean;
-    ekengConfirmed?: boolean;
     fullyVerified?: boolean;
-    verificationStepPassed?: boolean;
 }
 
 export interface FileParameter {

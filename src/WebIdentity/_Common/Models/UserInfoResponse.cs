@@ -7,11 +7,8 @@ public record UserInfoResponse(
     string Lastname,
     string Middlename,
     string Email,
-    string Role,
+    List<string> Roles,
     bool EmailConfirmed,
     bool PhoneConfirmed,
-    bool FaceConfirmed,
-    bool EkengConfirmed,
-    bool FullyVerified,
-    bool VerificationStepPassed
+    bool FullyVerified
 );

@@ -956,6 +956,16 @@
           "Users"
         ],
         "operationId": "Users_GetUserInfo",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          }
+        ],
         "responses": {
           "400": {
             "description": "",
@@ -1560,8 +1570,11 @@
           "email": {
             "type": "string"
           },
-          "role": {
-            "type": "string"
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "emailConfirmed": {
             "type": "boolean"
@@ -1569,16 +1582,7 @@
           "phoneConfirmed": {
             "type": "boolean"
           },
-          "faceConfirmed": {
-            "type": "boolean"
-          },
-          "ekengConfirmed": {
-            "type": "boolean"
-          },
           "fullyVerified": {
-            "type": "boolean"
-          },
-          "verificationStepPassed": {
             "type": "boolean"
           }
         }

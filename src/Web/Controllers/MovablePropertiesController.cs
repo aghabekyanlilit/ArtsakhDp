@@ -7,7 +7,6 @@ using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
 using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.Lands;
 
 namespace ArtsakhApp.Web.Controllers;
 
