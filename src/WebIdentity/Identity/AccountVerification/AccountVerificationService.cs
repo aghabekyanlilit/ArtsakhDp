@@ -1,6 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Application.TempUsers;

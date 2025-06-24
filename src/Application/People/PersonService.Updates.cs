@@ -5,11 +5,9 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Commands;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.People.Models.Commands;
-using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.Application.People;
 public partial class PersonService

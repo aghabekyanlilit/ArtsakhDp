@@ -21,6 +21,7 @@ using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Application.PersonRelationships;
+using ArtsakhApp.Application.ProfilePhotos;
 using ArtsakhApp.Application.Provinces;
 using ArtsakhApp.Application.Republics;
 using ArtsakhApp.Application.SmsSender;
@@ -60,6 +61,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<ILegalPersonService, LegalPersonService>();
         builder.Services.AddScoped<ILegalPersonFileService, LegalPersonFileService>();
         builder.Services.AddScoped<IPermissionCheckerService, PermissionCheckerService>();
+        builder.Services.AddScoped<IProfilePhotoService, ProfilePhotoService>();
 
         builder.Services.AddSingleton<ISmsSenderService, SmsSenderService>();
         builder.Services.AddSingleton<IDateTime, CurrentDateTime>();

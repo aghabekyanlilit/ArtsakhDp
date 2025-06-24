@@ -2,12 +2,26 @@
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.PersonFiles;
 public class PersonFileService(
     IApplicationDbContext context,
     IFileMetadataService fileMetadataService) : IPersonFileService
 {
+    public async Task CreatePersonFileAsync(Guid personId, Guid fileMetadataId, PersonFileType fileType, CancellationToken cancellationToken)
+    {
+        var entity = new PersonFile
+        {
+            PersonId = personId,
+            FileMetadataId = fileMetadataId,
+            FileType = fileType,
+        };
+
+        await context.PersonFiles.AddAsync(entity, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task CreatePersonFilesAsync(CreatePersonFilesCommand request, CancellationToken cancellationToken)
     {
         var fileMetadataIds = request.FileMetadataIds;
@@ -23,6 +37,19 @@ public class PersonFileService(
 
         await context.PersonFiles.AddRangeAsync(entities, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task DeletePersonFileAsync(Guid personId, Guid fileMetadataId, CancellationToken cancellationToken)
+    {
+        var existing = await context.PersonFiles
+            .FirstOrDefaultAsync(x => x.PersonId == personId && x.FileMetadataId == fileMetadataId, cancellationToken);
+
+        if (existing != null)
+        {
+            context.PersonFiles.Remove(existing);
+            await fileMetadataService.DeleteFileMetadataAsync(existing.FileMetadataId, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+        }
     }
 
     public async Task DeletePersonFilesAsync(DeletePersonFilesCommand request, CancellationToken cancellationToken)

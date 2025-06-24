@@ -35,44 +35,50 @@ public class FileMetadataService(
         return fileBaseRequests;
     }
 
+    public async Task<Guid> CreateFileMetadataEntryAsync(CreateFileMetadataCommand request, CancellationToken cancellationToken)
+    {
+        var path = await fileStorageService.Upload(new UploadFileCommand
+        {
+            Stream = request.Stream,
+            Filename = request.Filename
+        });
+
+        var fileMetadata = new FileMetadata
+        {
+            Filename = request.Filename,
+            Path = path,
+            ContentType = request.ContentType,
+            Extenstion = request.Extenstion,
+            FileSize = request.FileSize,
+        };
+
+        context.FileMetadataEntries.Add(fileMetadata);
+
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+            return fileMetadata.Id;
+        }
+        catch
+        {
+            await fileStorageService.DeleteFileAsync(fileMetadata.Path);
+            throw new RestApiResponseException(ErrorMessage.CreateFailed);
+        }
+    }
+
+
     public async Task<List<Guid>> CreateFileMetadataEntriesAsync(List<CreateFileMetadataCommand> requests, CancellationToken cancellationToken)
     {
         var fileBaseIds = new List<Guid>();
 
         foreach (var request in requests)
         {
-            var path = await fileStorageService.Upload(new UploadFileCommand
-            {
-                Stream = request.Stream,
-                Filename = request.Filename
-            });
-
-            var fileBase = new FileMetadata
-            {
-                Filename = request.Filename,
-                Path = path,
-                ContentType = request.ContentType,
-                Extenstion = request.Extenstion,
-                FileSize = request.FileSize,
-            };
-
-            context.FileMetadataEntries.Add(fileBase);
-
-            try
-            {
-                await context.SaveChangesAsync(cancellationToken);
-                fileBaseIds.Add(fileBase.Id);
-            }
-            catch
-            {
-                await fileStorageService.DeleteFileAsync(fileBase.Path);
-                throw new RestApiResponseException(ErrorMessage.CreateFailed);
-            }
+            var fileId = await CreateFileMetadataEntryAsync(request, cancellationToken);
+            fileBaseIds.Add(fileId);
         }
 
         return fileBaseIds;
     }
-
 
     public async Task DeleteFileMetadataAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -84,6 +90,7 @@ public class FileMetadataService(
         context.FileMetadataEntries.Remove(fileBase);
         await context.SaveChangesAsync(cancellationToken);
     }
+
     public async Task<DownloadFileResponse> DownloadFileMetadataAsync(Guid id, CancellationToken cancellationToken)
     {
         var fileBase = await context.FileMetadataEntries
