@@ -1,7 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Interfaces;
-using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
@@ -15,53 +14,6 @@ public class FileMetadataService(
     IApplicationDbContext context,
     IFileStorageService fileStorageService) : IFileMetadataService
 {
-    //public async Task<Guid> CreateFileBaseAsync(CreateFileBaseRequest request, CancellationToken cancellationToken)
-    //{
-    //    var path = await fileService.Upload(new UploadFile
-    //    {
-    //        Stream = request.Stream,
-    //        Filename = request.Filename
-    //    });
-
-    //    var fileBase = new FileBase
-    //    {
-    //        Filename = request.Filename,
-    //        Path = path,
-    //        ContentType = request.ContentType,
-    //        Extenstion = request.Extenstion,
-    //        FileSize = request.FileSize,
-    //        FileType = request.FileType
-    //    };
-
-    //    context.FileBases.Add(fileBase);
-
-    //    try
-    //    {
-    //        await context.SaveChangesAsync(cancellationToken);
-    //    }
-    //    catch
-    //    {
-    //        await fileService.DeleteFileAsync(fileBase.Path);
-    //        throw new RestApiResponseException(ErrorMessage.CreateFailed);
-    //    }
-
-    //    return fileBase.Id;
-    //}
-    //public async Task<Guid> CreateFileBaseAsync(IFormFile file, FileType fileType, CancellationToken cancellationToken)
-    //{
-    //    var request = new CreateFileBaseRequest
-    //    {
-    //        Stream = file.OpenReadStream(),
-    //        Filename = file.FileName,
-    //        ContentType = file.ContentType,
-    //        Extenstion = Path.GetExtension(file.FileName),
-    //        FileSize = file.Length,
-    //        FileType = fileType
-    //    };
-
-    //    return await CreateFileBaseAsync(request, cancellationToken);
-    //}
-
     public List<CreateFileMetadataCommand> PrepareFileMetadataEntriesRequests(List<IFormFile> files)
     {
         var fileBaseRequests = new List<CreateFileMetadataCommand>();
