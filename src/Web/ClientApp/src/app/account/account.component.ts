@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, computed, inject} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatCardModule} from "@angular/material/card";
 import {MatButton, MatIconButton} from "@angular/material/button";
@@ -7,6 +7,8 @@ import {MatIcon} from "@angular/material/icon";
 import {MatDialog} from "@angular/material/dialog";
 import {ChangePasswordDialogComponent} from "./change-password-dialog/change-password-dialog.component";
 import {ChangeContactInfoDialogComponent} from "./change-contact-info-dialog/change-contact-info-dialog.component";
+import {UsersClient} from "../auth-api-client";
+import {toSignal} from "@angular/core/rxjs-interop";
 
 @Component({
   selector: 'app-account',
@@ -24,18 +26,17 @@ import {ChangeContactInfoDialogComponent} from "./change-contact-info-dialog/cha
 })
 export class AccountComponent {
 
-  readonly dialog = inject(MatDialog);
+  #dialog = inject(MatDialog);
+  #user = inject(UsersClient);
 
-  public user = {
-    userId: "",
-    name: "Погос Погосян",
-    email: "test@gmail.com",
-    phone: "+374 97 00 00 00",
-  }
+  private user$ = computed(() =>
+    this.#user.users_GetUserInfo()
+  );
+  user = toSignal(this.user$(), {initialValue: null});
 
-  openChangePasswordDialog(userId: any): void {
-    const dialogRef = this.dialog.open(ChangePasswordDialogComponent, {
-        data: {userId: userId}
+  openChangePasswordDialog(phoneNumber: any): void {
+    const dialogRef = this.#dialog.open(ChangePasswordDialogComponent, {
+        data: {phoneNumber: phoneNumber}
       }
     );
     dialogRef.afterClosed().subscribe(result => {
@@ -43,7 +44,7 @@ export class AccountComponent {
   }
 
   openChangeContactInfoDialog(user: any): void {
-    const dialogRef = this.dialog.open(ChangeContactInfoDialogComponent, {
+    const dialogRef = this.#dialog.open(ChangeContactInfoDialogComponent, {
         data: {user: user}
       }
     );
