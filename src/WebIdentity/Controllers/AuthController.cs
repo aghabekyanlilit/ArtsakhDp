@@ -32,16 +32,20 @@ public class AuthController(
     }
 
     [HttpPost("send-code")]
-    public async Task<ActionResult<SmsResponse>> SendOneTimeCodeAsync(CancellationToken cancellationToken = default)
+    [ProducesResponseType(typeof(SmsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<SmsResponse>> SendOneTimeCode(CancellationToken cancellationToken)
     {
         var response = await accountVerificationService.SendOneTimeCodeAsync(cancellationToken);
         return Ok(response);
     }
 
     [HttpPost("verify-code")]
-    public async Task<IActionResult> VerifyOneTimeCodeAsync([FromBody] VerifyCodeCommand request, CancellationToken cancellationToken = default)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> VerifyOneTimeCode([FromBody] VerifyCodeCommand request, CancellationToken cancellationToken)
     {
         await accountVerificationService.VerifyOneTimeCodeAsync(request, cancellationToken);
-        return Ok();
+        return NoContent();
     }
 }
