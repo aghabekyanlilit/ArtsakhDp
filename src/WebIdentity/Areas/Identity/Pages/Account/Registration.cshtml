@@ -9,7 +9,11 @@
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 
 <div class="auth-container">
-    <div class="left-side-container"></div>
+    <div class="left-side-container">
+        <img src="~/images/tatikpapik.svg"/>
+        <div class="display-small">WELCOME TO</div>
+        <div class="display-small">ARTSAKH DP</div>
+    </div>
     <div class="form-container">
         <div class="display-medium text-start">
             <div>Регистрация</div>
@@ -57,8 +61,10 @@
                     @Html.Raw(ViewData.ModelState["Command.Birthdate"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
-            <div class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.IsArmenianCitizen"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input class="inp-cbx" asp-for="RegistrationModel.IsArmenianCitizen" type="checkbox" id="isArmenianCitizen" />
+            <div
+                class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.IsArmenianCitizen"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input class="inp-cbx" asp-for="RegistrationModel.IsArmenianCitizen" type="checkbox"
+                       id="isArmenianCitizen"/>
                 <label class="cbx" for="isArmenianCitizen" asp-for="RegistrationModel.IsArmenianCitizen">
                     <span>
                         <svg width="12px" height="10px" viewbox="0 0 12 10">
@@ -96,9 +102,9 @@
                 </span>
             </div>
             <div class="form-field @(ViewData.ModelState["Command.Password"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.Password" type="password" id="password" placeholder="" 
+                <input asp-for="RegistrationModel.Password" type="password" id="password" placeholder=""
                        oncopy="return false;"
-                       oninput="checkStrength(this.value, 8)" />
+                       oninput="checkStrength(this.value, 8)"/>
                 <label asp-for="RegistrationModel.Password">Пароль *</label>
                 <span class="material-icons icon toggle-password"
                       onclick="togglePasswordVisibility()">visibility_off</span>
@@ -122,8 +128,9 @@
                     @Html.Raw(ViewData.ModelState["Command.ConfirmPassword"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
-            <div class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input class="inp-cbx" asp-for="RegistrationModel.HasAcceptedTerms" type="checkbox" id="terms" />
+            <div
+                class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input class="inp-cbx" asp-for="RegistrationModel.HasAcceptedTerms" type="checkbox" id="terms"/>
                 <label class="cbx" for="terms" asp-for="RegistrationModel.HasAcceptedTerms">
                     <span>
                         <svg width="12px" height="10px" viewbox="0 0 12 10">
@@ -176,7 +183,7 @@
     checkbox.addEventListener('change', function () {
         ssn.style.display = checkbox.checked ? "block" : "none";
     });
-    
+
     @*form.addEventListener("submit", function (e) {
         if (!form.checkValidity()) {
             // Prevent form from submitting if invalid
@@ -249,6 +256,6 @@
             messageEl.innerText = "Высокая надёжность пароля";
         }
     }
-    
+
 </script>
 

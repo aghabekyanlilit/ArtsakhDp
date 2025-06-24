@@ -5,7 +5,11 @@
 }
 
 <div class="auth-container">
-    <div class="left-side-container"></div>
+    <div class="left-side-container">
+        <img src="~/images/tatikpapik.svg"/>
+        <div class="display-small">WELCOME TO</div>
+        <div class="display-small">ARTSAKH DP</div>
+    </div>
     <div class="form-container">
         <div class="display-small">Подтверждение регистрации</div>
 
@@ -38,10 +42,10 @@
                            class="otp-box"
                            oninput="moveToNext(@i)"
                            onkeydown="moveToPrev(event, @i)"
-                           onpaste="handlePaste(event)" />
+                           onpaste="handlePaste(event)"/>
                 }
             </div>
-            <input type="hidden" id="OtpCode" name="OtpCode" />
+            <input type="hidden" id="OtpCode" name="OtpCode"/>
             <button type="submit" class="btn-submit">Продолжить</button>
         </form>
 
