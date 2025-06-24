@@ -24,7 +24,7 @@ public class RegistrationService(
 
         var user = await CreateUserWithDefaultRoleAsync(
             request.Email,
-            request.CountryCode,
+            request.CountryCode ?? string.Empty,
             request.PhoneNumber,
             request.Password,
             personId,
@@ -46,7 +46,7 @@ public class RegistrationService(
 
         var user = await CreateUserWithDefaultRoleAsync(
             request.Email,
-            request.CountryCode,
+            request.CountryCode ?? string.Empty,
             request.PhoneNumber,
             request.Password,
             personId,
@@ -88,7 +88,7 @@ public class RegistrationService(
         {
             Id = Guid.NewGuid().ToString(),
             Email = email,
-            UserName = $"{countryCode}{phoneNumber}",
+            UserName = $"{countryCode}{phoneNumber.Replace(" ", "")}",
             CountryCode = countryCode,
             PhoneNumber = phoneNumber,
             PersonId = personId,

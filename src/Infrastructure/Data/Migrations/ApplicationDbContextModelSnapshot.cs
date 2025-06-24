@@ -966,7 +966,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("CountryCode")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")

@@ -825,7 +825,7 @@ export class EmployeesClient implements IEmployeesClient {
 }
 
 export interface IUsersClient {
-    users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
+    users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     users_GetUserInfo(language: Language | undefined): Observable<UserInfoResponse>;
 }
 
@@ -842,7 +842,7 @@ export class UsersClient implements IUsersClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
+    users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/Users/complete-profile";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -873,9 +873,7 @@ export class UsersClient implements IUsersClient {
             content_.append("AddressNotMatch", addressNotMatch.toString());
         if (registrationAddress_Id !== null && registrationAddress_Id !== undefined)
             content_.append("RegistrationAddress.Id", registrationAddress_Id.toString());
-        if (registrationAddress_RepublicId === null || registrationAddress_RepublicId === undefined)
-            throw new Error("The parameter 'registrationAddress_RepublicId' cannot be null.");
-        else
+        if (registrationAddress_RepublicId !== null && registrationAddress_RepublicId !== undefined)
             content_.append("RegistrationAddress.RepublicId", registrationAddress_RepublicId.toString());
         if (registrationAddress_ProvinceId !== null && registrationAddress_ProvinceId !== undefined)
             content_.append("RegistrationAddress.ProvinceId", registrationAddress_ProvinceId.toString());
@@ -887,9 +885,7 @@ export class UsersClient implements IUsersClient {
             content_.append("RegistrationAddress.Language", registrationAddress_Language.toString());
         if (residentialAddress_Id !== null && residentialAddress_Id !== undefined)
             content_.append("ResidentialAddress.Id", residentialAddress_Id.toString());
-        if (residentialAddress_RepublicId === null || residentialAddress_RepublicId === undefined)
-            throw new Error("The parameter 'residentialAddress_RepublicId' cannot be null.");
-        else
+        if (residentialAddress_RepublicId !== null && residentialAddress_RepublicId !== undefined)
             content_.append("ResidentialAddress.RepublicId", residentialAddress_RepublicId.toString());
         if (residentialAddress_ProvinceId !== null && residentialAddress_ProvinceId !== undefined)
             content_.append("ResidentialAddress.ProvinceId", residentialAddress_ProvinceId.toString());
@@ -901,9 +897,7 @@ export class UsersClient implements IUsersClient {
             content_.append("ResidentialAddress.Language", residentialAddress_Language.toString());
         if (birthplace_Id !== null && birthplace_Id !== undefined)
             content_.append("Birthplace.Id", birthplace_Id.toString());
-        if (birthplace_RepublicId === null || birthplace_RepublicId === undefined)
-            throw new Error("The parameter 'birthplace_RepublicId' cannot be null.");
-        else
+        if (birthplace_RepublicId !== null && birthplace_RepublicId !== undefined)
             content_.append("Birthplace.RepublicId", birthplace_RepublicId.toString());
         if (birthplace_ProvinceId !== null && birthplace_ProvinceId !== undefined)
             content_.append("Birthplace.ProvinceId", birthplace_ProvinceId.toString());
@@ -1548,7 +1542,7 @@ export interface IPersonBasicCommand {
 export class RegistrationCommand extends PersonBasicCommand implements IRegistrationCommand {
     email?: string;
     password?: string;
-    countryCode?: string;
+    countryCode?: string | undefined;
     phoneNumber?: string;
 
     constructor(data?: IRegistrationCommand) {
@@ -1586,7 +1580,7 @@ export class RegistrationCommand extends PersonBasicCommand implements IRegistra
 export interface IRegistrationCommand extends IPersonBasicCommand {
     email?: string;
     password?: string;
-    countryCode?: string;
+    countryCode?: string | undefined;
     phoneNumber?: string;
 }
 
@@ -1705,7 +1699,7 @@ export enum ActionType {
 export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdateEmployeeCommand {
     userId?: string;
     email?: string;
-    countryCode?: string;
+    countryCode?: string | undefined;
     phoneNumber?: string;
     role?: string;
     permissions?: InformationActionPermissionDto[];
@@ -1757,7 +1751,7 @@ export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdate
 export interface IUpdateEmployeeCommand extends IPersonBasicCommand {
     userId?: string;
     email?: string;
-    countryCode?: string;
+    countryCode?: string | undefined;
     phoneNumber?: string;
     role?: string;
     permissions?: InformationActionPermissionDto[];

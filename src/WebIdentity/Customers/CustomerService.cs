@@ -7,10 +7,14 @@ using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.WebIdentity.Customers.Models.Queries;
 using ArtsakhApp.WebIdentity.Customers.Models.Responses;
 using ArtsakhApp.Application._Common.Constants;
+using Polly;
+using ArtsakhApp.Application.DbContexts;
 
 namespace ArtsakhApp.WebIdentity.Customers;
 
-public class CustomerService(UserManager<User> userManager) : ICustomerService
+public class CustomerService(
+    UserManager<User> userManager,
+    IApplicationDbContext context) : ICustomerService
 {
     public async Task<PaginatedList<CustomerResponse>> GetUsersByProgressStatusAsync(
         GetUsersByProgressStatusQuery query,
@@ -21,7 +25,12 @@ public class CustomerService(UserManager<User> userManager) : ICustomerService
         var regStatus = UserProgressStatusMapper.RegistrationMap.TryGetValue(query.Status, out var r) ? r : null;
         var verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status, out var v) ? v : null;
 
-        var usersQueryable = userManager.Users
+        var usersQueryable = from user in userManager.Users
+                         join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId into rolesGroup
+                         where rolesGroup.Count() == 1
+                         select user;
+
+        usersQueryable = usersQueryable
             .AsNoTracking()
             .Include(u => u.Person)
                 .ThenInclude(p => p.PersonTranslations)

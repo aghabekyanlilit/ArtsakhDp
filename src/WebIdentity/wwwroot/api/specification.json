@@ -784,7 +784,8 @@
                   },
                   "RegistrationAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "RegistrationAddress.ProvinceId": {
                     "type": "string",
@@ -811,7 +812,8 @@
                   },
                   "ResidentialAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "ResidentialAddress.ProvinceId": {
                     "type": "string",
@@ -838,7 +840,8 @@
                   },
                   "Birthplace.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Birthplace.ProvinceId": {
                     "type": "string",
@@ -1327,7 +1330,8 @@
                 "type": "string"
               },
               "countryCode": {
-                "type": "string"
+                "type": "string",
+                "nullable": true
               },
               "phoneNumber": {
                 "type": "string"
@@ -1379,7 +1383,8 @@
                 "type": "string"
               },
               "countryCode": {
-                "type": "string"
+                "type": "string",
+                "nullable": true
               },
               "phoneNumber": {
                 "type": "string"

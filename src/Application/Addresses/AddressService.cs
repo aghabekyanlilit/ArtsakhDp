@@ -6,9 +6,9 @@ namespace ArtsakhApp.Application.Addresses;
 public class AddressService(IApplicationDbContext context) : IAddressService
 {
     public async Task<(Guid Id, AddressBrief? Brief)> UpsertAddressAsync(
-        UpsertAddressCommand request,
-        bool withBrief,
-        CancellationToken cancellationToken)
+       UpsertAddressCommand request,
+       bool withBrief,
+       CancellationToken cancellationToken)
     {
         var isNew = !request.Id.HasValue;
 
@@ -18,10 +18,13 @@ public class AddressService(IApplicationDbContext context) : IAddressService
                 .FirstOrDefaultAsync(a => a.Id == request.Id, cancellationToken)
                 ?? throw new InvalidOperationException("Address not found.");
 
-        address.RepublicId = request.RepublicId;
+        if (request.RepublicId is null)
+            throw new ArgumentNullException(nameof(request.RepublicId), "RepublicId is required.");
+
+        address.RepublicId = request.RepublicId.Value;
         address.ProvinceId = request.ProvinceId;
         address.CommunityId = request.CommunityId;
-        address.StreetAndNumber = request.StreetAndNumber;
+        address.StreetAndNumber = request.StreetAndNumber ?? string.Empty;
 
         if (isNew)
             await context.Addresses.AddAsync(address, cancellationToken);
