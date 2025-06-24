@@ -1,0 +1,19 @@
+<h1 class="mat-headline-medium m-0" matDialogTitle>
+  {{ 'account.changePasswordTitle' | translate }}
+</h1>
+<form [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
+  <mat-dialog-content class="flex-column gap-20">
+    <div class="mat-body-large">{{'account.verificationInfo' | translate}}</div>
+    <div class="flex-column gap-16">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>{{ 'account.verificationCode' | translate }}</mat-label>
+        <input matInput formControlName="code">
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">{{ 'cancel' | translate }}</button>
+    <button mat-flat-button class="bg-gradient" type="submit">{{ 'save' | translate }}</button>
+  </mat-dialog-actions>
+</form>
+
