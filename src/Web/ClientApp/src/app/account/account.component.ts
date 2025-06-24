@@ -7,8 +7,9 @@ import {MatIcon} from "@angular/material/icon";
 import {MatDialog} from "@angular/material/dialog";
 import {ChangePasswordDialogComponent} from "./change-password-dialog/change-password-dialog.component";
 import {ChangeContactInfoDialogComponent} from "./change-contact-info-dialog/change-contact-info-dialog.component";
-import {UsersClient} from "../auth-api-client";
+import {Language, UsersClient} from "../auth-api-client";
 import {toSignal} from "@angular/core/rxjs-interop";
+import { LanguageSupportService } from '../core/services/language-support.service';
 
 @Component({
   selector: 'app-account',
@@ -28,9 +29,10 @@ export class AccountComponent {
 
   #dialog = inject(MatDialog);
   #user = inject(UsersClient);
+  #languageService = inject(LanguageSupportService);
 
   private user$ = computed(() =>
-    this.#user.users_GetUserInfo()
+    this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum)
   );
   user = toSignal(this.user$(), {initialValue: null});
 
