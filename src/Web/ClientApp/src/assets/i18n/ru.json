@@ -5,6 +5,7 @@
   "details": "Подробности",
   "cancel": "Отменить",
   "confirm": "Подтверждать",
+  "welcome": "Добро пожаловать в ARTSAKH DP",
   "navbar": {
     "family": "Семья",
     "lostProperty": "Утерянное имущество",
@@ -13,7 +14,8 @@
     "login": "Войти",
     "employees": "Сотрудники",
     "people": "Люди",
-    "accountSettings": "Настройки учетной записи"
+    "accountSettings": "Настройки учетной записи",
+    "language": "Язык"
   },
   "breadcrumb": {
     "test": "Test"
@@ -32,7 +34,9 @@
     "changePasswordTitle": "Изменение пароля",
     "currentPassword": "Текущий пароль",
     "newPassword": "Новый пароль",
-    "confirmNewPassword": "Введите новый пароль еще раз"
+    "confirmNewPassword": "Введите новый пароль еще раз",
+    "verificationCode": "Код",
+    "verificationInfo": "Код подтверждения был отправлен на номер телефона, привязанный к вашему аккаунту. Пожалуйста, введите этот код, чтобы подтвердить изменение пароля."
   },
   "person": {
     "dataForm": "Анкета данных",

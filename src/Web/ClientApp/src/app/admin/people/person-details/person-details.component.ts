@@ -1,4 +1,4 @@
-import {Component, computed, effect, inject, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, signal} from '@angular/core';
 import {PeopleService} from "../people.service";
 import {toSignal} from "@angular/core/rxjs-interop";
 import {MatCardModule} from "@angular/material/card";
@@ -25,7 +25,7 @@ import {ActivatedRoute} from "@angular/router";
   templateUrl: './person-details.component.html',
   styleUrl: './person-details.component.css'
 })
-export class PersonDetailsComponent implements OnInit {
+export class PersonDetailsComponent {
   #people = inject(PeopleService);
   #route = inject(ActivatedRoute);
   // A signal holding the current user ID
@@ -40,7 +40,4 @@ export class PersonDetailsComponent implements OnInit {
   person = toSignal(this.person$(), {initialValue: null});
 
   protected readonly Gender = Gender;
-  ngOnInit() {
-    console.log(this.#route);
-  }
 }
