@@ -1326,6 +1326,9 @@
               "password": {
                 "type": "string"
               },
+              "countryCode": {
+                "type": "string"
+              },
               "phoneNumber": {
                 "type": "string"
               }
@@ -1373,6 +1376,9 @@
                 "type": "string"
               },
               "email": {
+                "type": "string"
+              },
+              "countryCode": {
                 "type": "string"
               },
               "phoneNumber": {
@@ -1447,6 +1453,10 @@
             "nullable": true
           },
           "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "countryCode": {
             "type": "string",
             "nullable": true
           },

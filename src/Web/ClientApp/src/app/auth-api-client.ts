@@ -1548,6 +1548,7 @@ export interface IPersonBasicCommand {
 export class RegistrationCommand extends PersonBasicCommand implements IRegistrationCommand {
     email?: string;
     password?: string;
+    countryCode?: string;
     phoneNumber?: string;
 
     constructor(data?: IRegistrationCommand) {
@@ -1559,6 +1560,7 @@ export class RegistrationCommand extends PersonBasicCommand implements IRegistra
         if (_data) {
             this.email = _data["email"];
             this.password = _data["password"];
+            this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
         }
     }
@@ -1574,6 +1576,7 @@ export class RegistrationCommand extends PersonBasicCommand implements IRegistra
         data = typeof data === 'object' ? data : {};
         data["email"] = this.email;
         data["password"] = this.password;
+        data["countryCode"] = this.countryCode;
         data["phoneNumber"] = this.phoneNumber;
         super.toJSON(data);
         return data;
@@ -1583,6 +1586,7 @@ export class RegistrationCommand extends PersonBasicCommand implements IRegistra
 export interface IRegistrationCommand extends IPersonBasicCommand {
     email?: string;
     password?: string;
+    countryCode?: string;
     phoneNumber?: string;
 }
 
@@ -1701,6 +1705,7 @@ export enum ActionType {
 export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdateEmployeeCommand {
     userId?: string;
     email?: string;
+    countryCode?: string;
     phoneNumber?: string;
     role?: string;
     permissions?: InformationActionPermissionDto[];
@@ -1714,6 +1719,7 @@ export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdate
         if (_data) {
             this.userId = _data["userId"];
             this.email = _data["email"];
+            this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
             this.role = _data["role"];
             if (Array.isArray(_data["permissions"])) {
@@ -1735,6 +1741,7 @@ export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdate
         data = typeof data === 'object' ? data : {};
         data["userId"] = this.userId;
         data["email"] = this.email;
+        data["countryCode"] = this.countryCode;
         data["phoneNumber"] = this.phoneNumber;
         data["role"] = this.role;
         if (Array.isArray(this.permissions)) {
@@ -1750,6 +1757,7 @@ export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdate
 export interface IUpdateEmployeeCommand extends IPersonBasicCommand {
     userId?: string;
     email?: string;
+    countryCode?: string;
     phoneNumber?: string;
     role?: string;
     permissions?: InformationActionPermissionDto[];
@@ -1813,6 +1821,7 @@ export class EmployeeResponse implements IEmployeeResponse {
     socialCard?: string | undefined;
     birthdate?: Date | undefined;
     email?: string | undefined;
+    countryCode?: string | undefined;
     phoneNumber?: string | undefined;
     role?: string | undefined;
     permissions?: EmployeePermissionResponse[];
@@ -1837,6 +1846,7 @@ export class EmployeeResponse implements IEmployeeResponse {
             this.socialCard = _data["socialCard"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
             this.email = _data["email"];
+            this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
             this.role = _data["role"];
             if (Array.isArray(_data["permissions"])) {
@@ -1865,6 +1875,7 @@ export class EmployeeResponse implements IEmployeeResponse {
         data["socialCard"] = this.socialCard;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         data["email"] = this.email;
+        data["countryCode"] = this.countryCode;
         data["phoneNumber"] = this.phoneNumber;
         data["role"] = this.role;
         if (Array.isArray(this.permissions)) {
@@ -1886,6 +1897,7 @@ export interface IEmployeeResponse {
     socialCard?: string | undefined;
     birthdate?: Date | undefined;
     email?: string | undefined;
+    countryCode?: string | undefined;
     phoneNumber?: string | undefined;
     role?: string | undefined;
     permissions?: EmployeePermissionResponse[];

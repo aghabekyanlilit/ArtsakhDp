@@ -53,7 +53,7 @@ public class CustomerService(UserManager<User> userManager) : ICustomerService
 
         if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
         {
-            usersQueryable = usersQueryable.Where(u => u.PhoneNumber!.Contains(query.PhoneNumber));
+            usersQueryable = usersQueryable.Where(u => u.UserName!.Contains(query.PhoneNumber));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Email))
@@ -124,7 +124,7 @@ public class CustomerService(UserManager<User> userManager) : ICustomerService
                 UserId = user.Id,
                 PersonId = user.PersonId ?? Guid.Empty,
                 FullName = fullName,
-                PhoneNumber = user.PhoneNumber,
+                PhoneNumber = user.UserName,
                 Email = user.Email,
                 SocialCard = user.Person?.SocialCard,
                 IdentityDocumentType = user.Person?.IdentityDocumentType,

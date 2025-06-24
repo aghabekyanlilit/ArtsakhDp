@@ -39,8 +39,9 @@ public class EmployeeService(
             throw new RestApiResponseException("User not found.");
 
         user.Email = request.Email;
+        user.CountryCode = request.CountryCode;
         user.PhoneNumber = request.PhoneNumber;
-        user.UserName = request.PhoneNumber.Replace(" ", "");
+        user.UserName = $"{request.CountryCode}{request.PhoneNumber}";
 
         if (user.PersonId != null)
             await personService.UpdateBasicInfoAsync((Guid)user.PersonId, null, request, cancellationToken);
@@ -125,6 +126,7 @@ public class EmployeeService(
         {
             Id = user.Id,
             Email = user.Email,
+            CountryCode = user.CountryCode,
             PhoneNumber = user.PhoneNumber,
             Role = role,
             Language = langEnum,
@@ -178,7 +180,7 @@ public class EmployeeService(
 
         if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
         {
-            usersQuery = usersQuery.Where(u => u.PhoneNumber!.Contains(query.PhoneNumber));
+            usersQuery = usersQuery.Where(u => u.UserName!.Contains(query.PhoneNumber));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Email))
@@ -223,7 +225,7 @@ public class EmployeeService(
                 Id = user.Id,
                 FullName = fullName,
                 Email = user.Email,
-                PhoneNumber = user.PhoneNumber,
+                PhoneNumber = user.UserName,
                 Role = role
             });
         }
