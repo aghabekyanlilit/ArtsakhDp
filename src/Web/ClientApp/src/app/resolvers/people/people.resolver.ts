@@ -26,7 +26,6 @@ export interface CustomersResponse {
   pageSize: number | undefined
 }
 export const peopleResolver: ResolveFn<Observable<PaginatedListOfCustomerResponse>> = (route, state) => {
-  console.log(route)
   let query: CustomersResponse = {
     userProgressStatus: route.queryParams['userProgressStatus'] ? route.queryParams['userProgressStatus'] : route.data['userProgressStatus'],
     language: route.queryParams['language'],

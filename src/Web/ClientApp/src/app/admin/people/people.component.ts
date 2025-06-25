@@ -58,7 +58,7 @@ export interface StatusTab {
     NgxIntlTelInputModule,
     MatDatepicker,
     MatDatepickerInput,
-    MatDatepickerToggle,
+    MatDatepickerToggle
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css'
@@ -80,6 +80,7 @@ export class PeopleComponent implements OnInit {
     {def: "birthdate", visible: true},
     {def: "registrationAddress", visible: true},
     {def: "email", visible: true},
+    {def: "isPreverified", visible: true},
     {def: "actions", visible: true}
   ];
 

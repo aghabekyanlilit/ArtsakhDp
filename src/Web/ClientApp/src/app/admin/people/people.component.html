@@ -139,19 +139,19 @@
 
 <ng-template #table let-dataSource="dataSource" let-isDisabled="isDisabled">
   <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 demo-table">
-    <!-- Position Column -->
+    <!-- Fullname Column -->
     <ng-container matColumnDef="fullname">
       <th mat-header-cell *matHeaderCellDef>{{ 'person.fullname' | translate }}</th>
       <td mat-cell *matCellDef="let element">{{ element.fullName }}</td>
     </ng-container>
 
-    <!-- Position Column -->
+    <!-- SSN Column -->
     <ng-container matColumnDef="socialCard">
       <th mat-header-cell *matHeaderCellDef>{{ 'person.ssn' | translate }}</th>
       <td mat-cell *matCellDef="let element">{{ element.socialCard }}</td>
     </ng-container>
 
-    <!-- Position Column -->
+    <!-- Identity Document Number Column -->
     <ng-container matColumnDef="identityDocumentNumber">
       <th mat-header-cell *matHeaderCellDef>{{ 'person.passport' | translate }}
         | {{ 'person.birthCertificate' | translate }}
@@ -159,33 +159,42 @@
       <td mat-cell *matCellDef="let element">{{ element.identityDocumentNumber }}</td>
     </ng-container>
 
-    <!-- Position Column -->
+    <!-- Birthdate Column -->
     <ng-container matColumnDef="birthdate">
       <th mat-header-cell *matHeaderCellDef>{{ 'person.birthdate' | translate }}</th>
-      <td mat-cell *matCellDef="let element">{{ element.birthdate | date }}</td>
+      <td mat-cell *matCellDef="let element">{{ element.birthdate | date:'dd.MM.yyyy' }}</td>
     </ng-container>
 
 
-    <!-- Position Column -->
+    <!-- Registration Address Column -->
     <ng-container matColumnDef="registrationAddress">
       <th mat-header-cell *matHeaderCellDef>{{ 'person.registrationAddress' | translate }}</th>
       <td mat-cell *matCellDef="let element">{{ element.registrationBrief }}</td>
     </ng-container>
 
-    <!-- Name Column -->
+    <!-- Phone Column -->
     <ng-container matColumnDef="phone">
       <th mat-header-cell *matHeaderCellDef>{{ 'employees.phoneNumber' | translate }}</th>
       <td mat-cell *matCellDef="let element">{{ element.phoneNumber }}</td>
     </ng-container>
 
-    <!-- Weight Column -->
+    <!-- Email Column -->
     <ng-container matColumnDef="email">
       <th mat-header-cell *matHeaderCellDef>{{ 'person.email' | translate }}</th>
       <td mat-cell *matCellDef="let element">{{ element.email }}</td>
     </ng-container>
 
+    <!-- Is Pre-Verified Column -->
+    <ng-container matColumnDef="isPreverified">
+      <th mat-header-cell *matHeaderCellDef>{{ 'person.isPreverified' | translate }}</th>
+      <td mat-cell *matCellDef="let element">
+        @if(element.isPreverified){
+          <mat-icon class="material-icons-outlined pre-verified">beenhere</mat-icon>
+        }
+      </td>
+    </ng-container>
 
-    <!-- Symbol Column -->
+    <!-- Actions Column -->
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef>{{ 'table.actions' | translate }}</th>
       <td mat-cell *matCellDef="let element">

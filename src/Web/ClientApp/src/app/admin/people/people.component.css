@@ -38,3 +38,7 @@ table {
 :host ::ng-deep.mat-mdc-tab-body-content {
   height: auto!important;
 }
+
+.pre-verified {
+  color: #008065 !important;
+}
