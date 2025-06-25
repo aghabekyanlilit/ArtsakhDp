@@ -1,14 +1,11 @@
 <h1 class="mat-headline-medium m-0" matDialogTitle>
-  {{ 'account.changeContactInfoTitle' | translate }}
+  {{ 'account.changePhoneNumberTitle' | translate }}
 </h1>
-<form class="flex-column gap-20" [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
-  <mat-dialog-content>
+<form [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
+  <mat-dialog-content class="flex-column gap-30">
+    <div class="mat-body-large">{{'account.enterNewPhoneNumber' | translate}}</div>
     <div class="flex-column gap-16">
       <app-phone-input [control]="formGroup.get('phone')"></app-phone-input>
-      <mat-form-field appearance="outline">
-        <mat-label>{{ 'employees.email' | translate }}</mat-label>
-        <input matInput placeholder="" formControlName="email">
-      </mat-form-field>
     </div>
   </mat-dialog-content>
   <mat-dialog-actions>
