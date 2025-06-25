@@ -1131,6 +1131,9 @@
             "type": "string",
             "nullable": true
           },
+          "isPreverified": {
+            "type": "boolean"
+          },
           "identityDocumentType": {
             "nullable": true,
             "oneOf": [

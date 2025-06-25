@@ -9,6 +9,7 @@ public class CustomerResponse
     public Guid PersonId { get; set; }
     public string FullName { get; set; }
     public string? SocialCard { get; set; }
+    public bool IsPreverified { get; set; }
     public IdentityDocumentType? IdentityDocumentType { get; set; }
     public string? IdentityDocumentNumber { get; set; }
     public DateTime? Birthdate { get; set; }

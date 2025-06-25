@@ -136,6 +136,7 @@ public class CustomerService(
                 PhoneNumber = user.UserName,
                 Email = user.Email,
                 SocialCard = user.Person?.SocialCard,
+                IsPreverified = user.Person?.IsPreverified ?? false,
                 IdentityDocumentType = user.Person?.IdentityDocumentType,
                 IdentityDocumentNumber = user.Person?.IdentityDocumentNumber,
                 Birthdate = user.Person?.Birthdate,

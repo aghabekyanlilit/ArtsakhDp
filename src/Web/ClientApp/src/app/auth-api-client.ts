@@ -1343,6 +1343,7 @@ export class CustomerResponse implements ICustomerResponse {
     personId?: string;
     fullName?: string;
     socialCard?: string | undefined;
+    isPreverified?: boolean;
     identityDocumentType?: IdentityDocumentType | undefined;
     identityDocumentNumber?: string | undefined;
     birthdate?: Date | undefined;
@@ -1365,6 +1366,7 @@ export class CustomerResponse implements ICustomerResponse {
             this.personId = _data["personId"];
             this.fullName = _data["fullName"];
             this.socialCard = _data["socialCard"];
+            this.isPreverified = _data["isPreverified"];
             this.identityDocumentType = _data["identityDocumentType"];
             this.identityDocumentNumber = _data["identityDocumentNumber"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
@@ -1387,6 +1389,7 @@ export class CustomerResponse implements ICustomerResponse {
         data["personId"] = this.personId;
         data["fullName"] = this.fullName;
         data["socialCard"] = this.socialCard;
+        data["isPreverified"] = this.isPreverified;
         data["identityDocumentType"] = this.identityDocumentType;
         data["identityDocumentNumber"] = this.identityDocumentNumber;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
@@ -1402,6 +1405,7 @@ export interface ICustomerResponse {
     personId?: string;
     fullName?: string;
     socialCard?: string | undefined;
+    isPreverified?: boolean;
     identityDocumentType?: IdentityDocumentType | undefined;
     identityDocumentNumber?: string | undefined;
     birthdate?: Date | undefined;
