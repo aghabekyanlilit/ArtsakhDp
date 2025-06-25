@@ -69,7 +69,6 @@ export class AvatarService {
         );
       }),
       catchError(err => {
-        this.#snackbar.success(this.#translate.instant('messages.avatarLoadingFailed'));
         return of(null);
       })
     ).subscribe();

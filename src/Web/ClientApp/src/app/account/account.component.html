@@ -11,7 +11,7 @@
               <div class="mat-body-large m-l-10">Погос Погосян</div>
               <button mat-button (click)="fileInput.click()">
                 <mat-icon class="material-icons-outlined">add_a_photo</mat-icon>
-                {{imageUrl() ? ('account.changeAvatar' | translate) : ('account.addAvatar' | translate) }}
+                {{ imageUrl() ? ('account.changeAvatar' | translate) : ('account.addAvatar' | translate) }}
               </button>
               <input
                 #fileInput
@@ -32,22 +32,24 @@
         <div class="flex-column gap-20">
           <mat-card-title>{{ 'account.accountSettings' | translate }}</mat-card-title>
           <mat-list class="flex-column gap-10">
-            <mat-list-item>
-              <mat-icon matListItemIcon class="material-icons-outlined">email</mat-icon>
-              <div matListItemTitle>{{ 'account.changeEmail' | translate }}</div>
-              <div matListItemLine>{{ user().email }}</div>
-              <button mat-icon-button matListItemMeta (click)="openChangeEmailDialog(user)">
-                <mat-icon>arrow_right</mat-icon>
-              </button>
-            </mat-list-item>
-            <mat-list-item>
-              <mat-icon matListItemIcon class="material-icons-outlined">contacts</mat-icon>
-              <div matListItemTitle>{{ 'account.changePhoneNumber' | translate }}</div>
-              <div matListItemLine>{{ user().phoneNumber }}</div>
-              <button mat-icon-button matListItemMeta (click)="openChangePhoneNumberDialog(user)">
-                <mat-icon>arrow_right</mat-icon>
-              </button>
-            </mat-list-item>
+            @if (!isSuperAdmin()) {
+              <mat-list-item>
+                <mat-icon matListItemIcon class="material-icons-outlined">email</mat-icon>
+                <div matListItemTitle>{{ 'account.changeEmail' | translate }}</div>
+                <div matListItemLine>{{ user().email }}</div>
+                <button mat-icon-button matListItemMeta (click)="openChangeEmailDialog(user)">
+                  <mat-icon>arrow_right</mat-icon>
+                </button>
+              </mat-list-item>
+              <mat-list-item>
+                <mat-icon matListItemIcon class="material-icons-outlined">contacts</mat-icon>
+                <div matListItemTitle>{{ 'account.changePhoneNumber' | translate }}</div>
+                <div matListItemLine>{{ user().phoneNumber }}</div>
+                <button mat-icon-button matListItemMeta (click)="openChangePhoneNumberDialog(user)">
+                  <mat-icon>arrow_right</mat-icon>
+                </button>
+              </mat-list-item>
+            }
             <mat-list-item>
               <mat-icon matListItemIcon class="material-icons-outlined">shield</mat-icon>
               <div matListItemTitle>{{ 'account.changePassword' | translate }}</div>

@@ -40,12 +40,14 @@
             <ng-container *ngIf="user$ | async as user; else loginTemplate">
               <a class="nav-link flex-row-center gap-5" [matMenuTriggerFor]="menu">
                 <!-- <mat-icon class="material-icons-outlined">account_circle</mat-icon>-->
-                <img [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'" height="32" width="32"/>
+                <img  class="avatar" [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'"
+                      height="32" width="32"/>
                 <mat-icon>keyboard_arrow_down</mat-icon>
               </a>
               <mat-menu #menu="matMenu">
                 <div class="flex-column-center gap-10">
-                  <img src="assets/images/default-avatar-male.svg" height="50" width="50"/>
+                  <img class="avatar" [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'"
+                       height="50" width="50"/>
                   <div class="mat-title-medium">{{ user.userData?.name }}</div>
                 </div>
                 <button mat-menu-item [routerLink]="['head-data-form']">

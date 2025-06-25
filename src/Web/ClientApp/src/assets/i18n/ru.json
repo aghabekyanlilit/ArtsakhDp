@@ -95,6 +95,7 @@
     "attachedDocuments": "Прикрепленные документы",
     "phoneNumber": "Номер телефона",
     "email": "Электронная почта",
+    "isPreverified": "Предварительно проверено",
     "actions": "Действия"
   },
   "address": {

@@ -43,6 +43,11 @@ export class AccountComponent implements OnInit {
   );
   user = toSignal(this.user$(), {initialValue: null});
 
+  isSuperAdmin = computed(() => {
+    const user = this.user();
+    return user?.roles?.includes("SuperAdmin") ?? false;
+  });
+
   ngOnInit() {
     this.loadProfilePhoto()
   }

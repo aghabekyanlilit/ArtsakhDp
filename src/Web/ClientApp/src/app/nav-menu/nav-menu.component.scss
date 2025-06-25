@@ -62,7 +62,7 @@ ul li:not(:last-child):hover {
   max-width: 100% !important;
 }
 
-img {
+img.avatar {
   border: 1px solid var(--mdc-outlined-card-outline-color);
   border-radius: 100%;
   object-fit: cover;
