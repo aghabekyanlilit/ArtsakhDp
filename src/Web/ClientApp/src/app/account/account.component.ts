@@ -1,4 +1,4 @@
-import {Component, computed, inject} from '@angular/core';
+import {Component, computed, inject, OnInit} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatCardModule} from "@angular/material/card";
 import {MatButton, MatIconButton} from "@angular/material/button";
@@ -6,9 +6,12 @@ import {MatListModule} from "@angular/material/list";
 import {MatIcon} from "@angular/material/icon";
 import {MatDialog} from "@angular/material/dialog";
 import {ChangePasswordDialogComponent} from "./change-password-dialog/change-password-dialog.component";
-import {ChangeContactInfoDialogComponent} from "./change-contact-info-dialog/change-contact-info-dialog.component";
 import {UsersClient} from "../auth-api-client";
 import {toSignal} from "@angular/core/rxjs-interop";
+import {ChangePhoneNumberDialogComponent} from "./change-phone-number-dialog/change-phone-number-dialog.component";
+import {ChangeEmailDialogComponent} from "./change-email-dialog/change-email-dialog.component";
+import {LoaderComponent} from "../shared/loader/loader.component";
+import {AvatarService} from "./avatar.service";
 
 @Component({
   selector: 'app-account',
@@ -19,36 +22,63 @@ import {toSignal} from "@angular/core/rxjs-interop";
     MatButton,
     MatListModule,
     MatIcon,
-    MatIconButton
+    MatIconButton,
+    LoaderComponent
   ],
   templateUrl: './account.component.html',
   styleUrl: './account.component.css'
 })
-export class AccountComponent {
+export class AccountComponent implements OnInit {
 
   #dialog = inject(MatDialog);
   #user = inject(UsersClient);
+  #avatar = inject(AvatarService);
+
+  readonly imageUrl = this.#avatar.imageUrl;
 
   private user$ = computed(() =>
     this.#user.users_GetUserInfo()
   );
   user = toSignal(this.user$(), {initialValue: null});
 
+  ngOnInit() {
+    this.loadProfilePhoto()
+  }
+
   openChangePasswordDialog(phoneNumber: any): void {
     const dialogRef = this.#dialog.open(ChangePasswordDialogComponent, {
         data: {phoneNumber: phoneNumber}
       }
     );
-    dialogRef.afterClosed().subscribe(result => {
-    });
+    dialogRef.afterClosed().subscribe();
   }
 
-  openChangeContactInfoDialog(user: any): void {
-    const dialogRef = this.#dialog.open(ChangeContactInfoDialogComponent, {
+  openChangeEmailDialog(user: any): void {
+    const dialogRef = this.#dialog.open(ChangeEmailDialogComponent, {
         data: {user: user}
       }
     );
-    dialogRef.afterClosed().subscribe(result => {
-    });
+    dialogRef.afterClosed().subscribe();
   }
+
+  openChangePhoneNumberDialog(user: any): void {
+    const dialogRef = this.#dialog.open(ChangePhoneNumberDialogComponent, {
+        data: {user: user}
+      }
+    );
+    dialogRef.afterClosed().subscribe();
+  }
+
+  uploadProfilePhoto(event: any): void {
+    this.#avatar.uploadProfilePhoto(event);
+  }
+
+  changeProfilePhoto(event: any): void {
+    this.#avatar.changeProfilePhoto(event);
+  }
+
+  loadProfilePhoto() {
+    this.#avatar.loadProfilePhoto();
+  }
+
 }

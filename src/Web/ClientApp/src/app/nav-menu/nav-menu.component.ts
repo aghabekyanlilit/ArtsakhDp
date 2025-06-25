@@ -1,6 +1,6 @@
-import {Component, Inject} from '@angular/core';
+import {Component, Inject, OnInit} from '@angular/core';
 import {OidcSecurityService} from "angular-auth-oidc-client";
-import { inject } from '@angular/core';
+import {inject} from '@angular/core';
 import {MatIcon} from "@angular/material/icon";
 import {RouterLink, RouterLinkActive} from "@angular/router";
 import {AsyncPipe, NgClass, NgIf} from "@angular/common";
@@ -8,6 +8,7 @@ import {MatButtonModule} from "@angular/material/button";
 import {MatMenuModule} from "@angular/material/menu";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {TranslateModule} from "@ngx-translate/core";
+import {AvatarService} from "../account/avatar.service";
 
 @Component({
   selector: 'app-nav-menu',
@@ -16,7 +17,7 @@ import {TranslateModule} from "@ngx-translate/core";
   styleUrls: ['./nav-menu.component.scss'],
   imports: [MatIcon, RouterLink, NgClass, RouterLinkActive, AsyncPipe, MatButtonModule, MatMenuModule, NgIf, TranslateModule]
 })
-export class NavMenuComponent {
+export class NavMenuComponent implements OnInit {
   isExpanded = false;
   oidcSecurityService = inject(OidcSecurityService);
   user$ = this.oidcSecurityService.userData$;
@@ -24,11 +25,17 @@ export class NavMenuComponent {
   _languageService = inject(LanguageSupportService);
   languages = this._languageService.languagesToDisplay;
   selectedLanguage = this._languageService.currentLanguage;
+  #avatar = inject(AvatarService);
+  imageUrl = this.#avatar.imageUrl;
 
+  ngOnInit() {
+    this.#avatar.loadProfilePhoto();
+  }
   setLanguage(language: string) {
     this.selectedLanguage = language;
     this._languageService.currentLanguage = language;
   }
+
   collapse() {
     this.isExpanded = false;
   }
@@ -36,9 +43,11 @@ export class NavMenuComponent {
   login() {
     this.oidcSecurityService.authorize();
   }
+
   logout() {
     this.oidcSecurityService.logoff().subscribe();
   }
+
   toggle() {
     this.isExpanded = !this.isExpanded;
   }

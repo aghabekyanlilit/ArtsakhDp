@@ -40,7 +40,7 @@
             <ng-container *ngIf="user$ | async as user; else loginTemplate">
               <a class="nav-link flex-row-center gap-5" [matMenuTriggerFor]="menu">
                 <!-- <mat-icon class="material-icons-outlined">account_circle</mat-icon>-->
-                <img src="assets/images/default-avatar-male.svg" height="32" width="32"/>
+                <img [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'" height="32" width="32"/>
                 <mat-icon>keyboard_arrow_down</mat-icon>
               </a>
               <mat-menu #menu="matMenu">
