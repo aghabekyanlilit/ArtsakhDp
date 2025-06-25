@@ -1,6 +1,7 @@
 import { registerLocaleData } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { Language } from '../../web-api-client';
 
 export interface DisplayLanguage {
   key: string;
@@ -74,13 +75,13 @@ export class LanguageSupportService {
   }
 
   private convertLangStrToEnum(lang: string) {
-    return this.langStrToEnumMapping[lang] || LanguageType.English;
+    return this.langStrToEnumMapping[lang] || Language.En;
   }
 
-  langStrToEnumMapping: Record<string, LanguageType> = {
-    ['am']: LanguageType.Armenian,
-    ['en']: LanguageType.English,
-    ['ru']: LanguageType.Russian,
+  langStrToEnumMapping: Record<string, Language> = {
+    ['am']: Language.Hy,
+    ['en']: Language.En,
+    ['ru']: Language.Ru,
   };
 
   isValidLanguage(lang: string): boolean {
@@ -99,10 +100,4 @@ export class LanguageSupportService {
       registerLocaleData(locale.default);
     });
   }
-}
-
-export enum LanguageType {
-  Armenian,
-  English,
-  Russian,
 }

@@ -103,7 +103,8 @@
                   },
                   "RegistrationAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "RegistrationAddress.ProvinceId": {
                     "type": "string",
@@ -196,7 +197,8 @@
                   },
                   "RegistrationAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "RegistrationAddress.ProvinceId": {
                     "type": "string",
@@ -820,7 +822,8 @@
                   },
                   "Address.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Address.ProvinceId": {
                     "type": "string",
@@ -905,7 +908,8 @@
                   },
                   "Address.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Address.ProvinceId": {
                     "type": "string",
@@ -1144,7 +1148,8 @@
                   },
                   "Address.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Address.ProvinceId": {
                     "type": "string",
@@ -1268,7 +1273,8 @@
                   },
                   "Address.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Address.ProvinceId": {
                     "type": "string",
@@ -1860,7 +1866,8 @@
                   },
                   "RegistrationAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "RegistrationAddress.ProvinceId": {
                     "type": "string",
@@ -1887,7 +1894,8 @@
                   },
                   "ResidentialAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "ResidentialAddress.ProvinceId": {
                     "type": "string",
@@ -1914,7 +1922,8 @@
                   },
                   "Birthplace.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Birthplace.ProvinceId": {
                     "type": "string",
@@ -2302,7 +2311,8 @@
                   },
                   "Person.RegistrationAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Person.RegistrationAddress.ProvinceId": {
                     "type": "string",
@@ -2329,7 +2339,8 @@
                   },
                   "Person.ResidentialAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Person.ResidentialAddress.ProvinceId": {
                     "type": "string",
@@ -2356,7 +2367,8 @@
                   },
                   "Person.Birthplace.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Person.Birthplace.ProvinceId": {
                     "type": "string",
@@ -2532,7 +2544,8 @@
                   },
                   "PersonRequest.RegistrationAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "PersonRequest.RegistrationAddress.ProvinceId": {
                     "type": "string",
@@ -2559,7 +2572,8 @@
                   },
                   "PersonRequest.ResidentialAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "PersonRequest.ResidentialAddress.ProvinceId": {
                     "type": "string",
@@ -2586,7 +2600,8 @@
                   },
                   "PersonRequest.Birthplace.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "PersonRequest.Birthplace.ProvinceId": {
                     "type": "string",

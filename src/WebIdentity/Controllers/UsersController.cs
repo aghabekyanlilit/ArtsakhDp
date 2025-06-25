@@ -1,14 +1,21 @@
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Common.Interfaces;
+using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Users;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using OpenIddict.Server.AspNetCore;
 using OpenIddict.Validation.AspNetCore;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
 
@@ -36,15 +43,48 @@ public class UsersController(UserManager<User> userManager,
     [HttpGet]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(UserInfoResponse), StatusCodes.Status200OK)]
-    public async Task<ActionResult<UserInfoResponse>> GetUserInfo()
+    public async Task<ActionResult<UserInfoResponse>> GetUserInfo(Language language)
     {
         if (string.IsNullOrWhiteSpace(currentUserService.Id))
+            return BadRequest("User ID is missing.");
+
+        var user = await userManager.Users
+            .Include(u => u.Person)
+                .ThenInclude(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(u => u.Id == currentUserService.Id);
+
+        if (user == null)
         {
-            return BadRequest("user id is empty");
+            return Challenge(
+                authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                properties: new AuthenticationProperties(new Dictionary<string, string?>
+                {
+                    [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidToken,
+                    [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                        "The specified access token is bound to an account that no longer exists."
+                }));
         }
 
-        var user = await userManager.FindByIdAsync(currentUserService.Id);
+        var langCode = LanguageHelper.ToCode(language);
+        var roles = await userManager.GetRolesAsync(user);
 
-        return Ok(user);
+        var firstName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
+        var lastName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Lastname);
+        var middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Middlename);
+
+        var userInfo = new UserInfoResponse(
+            user.Id,
+            user.UserName ?? string.Empty,
+            firstName,
+            lastName,
+            middleName,
+            user.Email ?? string.Empty,
+            [.. roles],
+            user.EmailConfirmed,
+            user.PhoneNumberConfirmed,
+            user.IsFullyVerified
+        );
+
+        return Ok(userInfo);
     }
 }

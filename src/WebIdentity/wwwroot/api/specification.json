@@ -784,7 +784,8 @@
                   },
                   "RegistrationAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "RegistrationAddress.ProvinceId": {
                     "type": "string",
@@ -811,7 +812,8 @@
                   },
                   "ResidentialAddress.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "ResidentialAddress.ProvinceId": {
                     "type": "string",
@@ -838,7 +840,8 @@
                   },
                   "Birthplace.RepublicId": {
                     "type": "string",
-                    "format": "guid"
+                    "format": "guid",
+                    "nullable": true
                   },
                   "Birthplace.ProvinceId": {
                     "type": "string",
@@ -956,6 +959,16 @@
           "Users"
         ],
         "operationId": "Users_GetUserInfo",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          }
+        ],
         "responses": {
           "400": {
             "description": "",
@@ -1117,6 +1130,9 @@
           "socialCard": {
             "type": "string",
             "nullable": true
+          },
+          "isPreverified": {
+            "type": "boolean"
           },
           "identityDocumentType": {
             "nullable": true,
@@ -1316,6 +1332,10 @@
               "password": {
                 "type": "string"
               },
+              "countryCode": {
+                "type": "string",
+                "nullable": true
+              },
               "phoneNumber": {
                 "type": "string"
               }
@@ -1364,6 +1384,10 @@
               },
               "email": {
                 "type": "string"
+              },
+              "countryCode": {
+                "type": "string",
+                "nullable": true
               },
               "phoneNumber": {
                 "type": "string"
@@ -1437,6 +1461,10 @@
             "nullable": true
           },
           "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "countryCode": {
             "type": "string",
             "nullable": true
           },
@@ -1560,8 +1588,11 @@
           "email": {
             "type": "string"
           },
-          "role": {
-            "type": "string"
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "emailConfirmed": {
             "type": "boolean"
@@ -1569,16 +1600,7 @@
           "phoneConfirmed": {
             "type": "boolean"
           },
-          "faceConfirmed": {
-            "type": "boolean"
-          },
-          "ekengConfirmed": {
-            "type": "boolean"
-          },
           "fullyVerified": {
-            "type": "boolean"
-          },
-          "verificationStepPassed": {
             "type": "boolean"
           }
         }

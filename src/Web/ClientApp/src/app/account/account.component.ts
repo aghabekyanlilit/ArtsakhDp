@@ -8,6 +8,7 @@ import {MatDialog} from "@angular/material/dialog";
 import {ChangePasswordDialogComponent} from "./change-password-dialog/change-password-dialog.component";
 import {UsersClient} from "../auth-api-client";
 import {toSignal} from "@angular/core/rxjs-interop";
+import {LanguageSupportService} from '../core/services/language-support.service';
 import {ChangePhoneNumberDialogComponent} from "./change-phone-number-dialog/change-phone-number-dialog.component";
 import {ChangeEmailDialogComponent} from "./change-email-dialog/change-email-dialog.component";
 import {LoaderComponent} from "../shared/loader/loader.component";
@@ -32,12 +33,13 @@ export class AccountComponent implements OnInit {
 
   #dialog = inject(MatDialog);
   #user = inject(UsersClient);
+  #languageService = inject(LanguageSupportService);
   #avatar = inject(AvatarService);
 
   readonly imageUrl = this.#avatar.imageUrl;
 
   private user$ = computed(() =>
-    this.#user.users_GetUserInfo()
+    this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum)
   );
   user = toSignal(this.user$(), {initialValue: null});
 

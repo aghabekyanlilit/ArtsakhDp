@@ -4,7 +4,6 @@ using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
 using Microsoft.AspNetCore.Identity;
@@ -25,6 +24,7 @@ public class RegistrationService(
 
         var user = await CreateUserWithDefaultRoleAsync(
             request.Email,
+            request.CountryCode ?? string.Empty,
             request.PhoneNumber,
             request.Password,
             personId,
@@ -46,6 +46,7 @@ public class RegistrationService(
 
         var user = await CreateUserWithDefaultRoleAsync(
             request.Email,
+            request.CountryCode ?? string.Empty,
             request.PhoneNumber,
             request.Password,
             personId,
@@ -81,13 +82,14 @@ public class RegistrationService(
         return user.Id;
     }
 
-    private async Task<User> CreateUserWithDefaultRoleAsync(string email, string phoneNumber, string password, Guid personId, CancellationToken cancellationToken)
+    private async Task<User> CreateUserWithDefaultRoleAsync(string email, string countryCode, string phoneNumber, string password, Guid personId, CancellationToken cancellationToken)
     {
         var user = new User
         {
             Id = Guid.NewGuid().ToString(),
             Email = email,
-            UserName = phoneNumber.Replace(" ", ""),
+            UserName = $"{countryCode}{phoneNumber.Replace(" ", "")}",
+            CountryCode = countryCode,
             PhoneNumber = phoneNumber,
             PersonId = personId,
             RegistrationStatus = RegistrationStatus.InitialProfileCompleted,

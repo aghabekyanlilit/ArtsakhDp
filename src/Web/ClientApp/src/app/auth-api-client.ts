@@ -825,8 +825,8 @@ export class EmployeesClient implements IEmployeesClient {
 }
 
 export interface IUsersClient {
-    users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
-    users_GetUserInfo(): Observable<UserInfoResponse>;
+    users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
+    users_GetUserInfo(language: Language | undefined): Observable<UserInfoResponse>;
 }
 
 @Injectable({
@@ -842,7 +842,7 @@ export class UsersClient implements IUsersClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
+    users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/Users/complete-profile";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -873,9 +873,7 @@ export class UsersClient implements IUsersClient {
             content_.append("AddressNotMatch", addressNotMatch.toString());
         if (registrationAddress_Id !== null && registrationAddress_Id !== undefined)
             content_.append("RegistrationAddress.Id", registrationAddress_Id.toString());
-        if (registrationAddress_RepublicId === null || registrationAddress_RepublicId === undefined)
-            throw new Error("The parameter 'registrationAddress_RepublicId' cannot be null.");
-        else
+        if (registrationAddress_RepublicId !== null && registrationAddress_RepublicId !== undefined)
             content_.append("RegistrationAddress.RepublicId", registrationAddress_RepublicId.toString());
         if (registrationAddress_ProvinceId !== null && registrationAddress_ProvinceId !== undefined)
             content_.append("RegistrationAddress.ProvinceId", registrationAddress_ProvinceId.toString());
@@ -887,9 +885,7 @@ export class UsersClient implements IUsersClient {
             content_.append("RegistrationAddress.Language", registrationAddress_Language.toString());
         if (residentialAddress_Id !== null && residentialAddress_Id !== undefined)
             content_.append("ResidentialAddress.Id", residentialAddress_Id.toString());
-        if (residentialAddress_RepublicId === null || residentialAddress_RepublicId === undefined)
-            throw new Error("The parameter 'residentialAddress_RepublicId' cannot be null.");
-        else
+        if (residentialAddress_RepublicId !== null && residentialAddress_RepublicId !== undefined)
             content_.append("ResidentialAddress.RepublicId", residentialAddress_RepublicId.toString());
         if (residentialAddress_ProvinceId !== null && residentialAddress_ProvinceId !== undefined)
             content_.append("ResidentialAddress.ProvinceId", residentialAddress_ProvinceId.toString());
@@ -901,9 +897,7 @@ export class UsersClient implements IUsersClient {
             content_.append("ResidentialAddress.Language", residentialAddress_Language.toString());
         if (birthplace_Id !== null && birthplace_Id !== undefined)
             content_.append("Birthplace.Id", birthplace_Id.toString());
-        if (birthplace_RepublicId === null || birthplace_RepublicId === undefined)
-            throw new Error("The parameter 'birthplace_RepublicId' cannot be null.");
-        else
+        if (birthplace_RepublicId !== null && birthplace_RepublicId !== undefined)
             content_.append("Birthplace.RepublicId", birthplace_RepublicId.toString());
         if (birthplace_ProvinceId !== null && birthplace_ProvinceId !== undefined)
             content_.append("Birthplace.ProvinceId", birthplace_ProvinceId.toString());
@@ -992,8 +986,12 @@ export class UsersClient implements IUsersClient {
         return _observableOf(null as any);
     }
 
-    users_GetUserInfo(): Observable<UserInfoResponse> {
-        let url_ = this.baseUrl + "/api/Users";
+    users_GetUserInfo(language: Language | undefined): Observable<UserInfoResponse> {
+        let url_ = this.baseUrl + "/api/Users?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -1345,6 +1343,7 @@ export class CustomerResponse implements ICustomerResponse {
     personId?: string;
     fullName?: string;
     socialCard?: string | undefined;
+    isPreverified?: boolean;
     identityDocumentType?: IdentityDocumentType | undefined;
     identityDocumentNumber?: string | undefined;
     birthdate?: Date | undefined;
@@ -1367,6 +1366,7 @@ export class CustomerResponse implements ICustomerResponse {
             this.personId = _data["personId"];
             this.fullName = _data["fullName"];
             this.socialCard = _data["socialCard"];
+            this.isPreverified = _data["isPreverified"];
             this.identityDocumentType = _data["identityDocumentType"];
             this.identityDocumentNumber = _data["identityDocumentNumber"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
@@ -1389,6 +1389,7 @@ export class CustomerResponse implements ICustomerResponse {
         data["personId"] = this.personId;
         data["fullName"] = this.fullName;
         data["socialCard"] = this.socialCard;
+        data["isPreverified"] = this.isPreverified;
         data["identityDocumentType"] = this.identityDocumentType;
         data["identityDocumentNumber"] = this.identityDocumentNumber;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
@@ -1404,6 +1405,7 @@ export interface ICustomerResponse {
     personId?: string;
     fullName?: string;
     socialCard?: string | undefined;
+    isPreverified?: boolean;
     identityDocumentType?: IdentityDocumentType | undefined;
     identityDocumentNumber?: string | undefined;
     birthdate?: Date | undefined;
@@ -1544,6 +1546,7 @@ export interface IPersonBasicCommand {
 export class RegistrationCommand extends PersonBasicCommand implements IRegistrationCommand {
     email?: string;
     password?: string;
+    countryCode?: string | undefined;
     phoneNumber?: string;
 
     constructor(data?: IRegistrationCommand) {
@@ -1555,6 +1558,7 @@ export class RegistrationCommand extends PersonBasicCommand implements IRegistra
         if (_data) {
             this.email = _data["email"];
             this.password = _data["password"];
+            this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
         }
     }
@@ -1570,6 +1574,7 @@ export class RegistrationCommand extends PersonBasicCommand implements IRegistra
         data = typeof data === 'object' ? data : {};
         data["email"] = this.email;
         data["password"] = this.password;
+        data["countryCode"] = this.countryCode;
         data["phoneNumber"] = this.phoneNumber;
         super.toJSON(data);
         return data;
@@ -1579,6 +1584,7 @@ export class RegistrationCommand extends PersonBasicCommand implements IRegistra
 export interface IRegistrationCommand extends IPersonBasicCommand {
     email?: string;
     password?: string;
+    countryCode?: string | undefined;
     phoneNumber?: string;
 }
 
@@ -1697,6 +1703,7 @@ export enum ActionType {
 export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdateEmployeeCommand {
     userId?: string;
     email?: string;
+    countryCode?: string | undefined;
     phoneNumber?: string;
     role?: string;
     permissions?: InformationActionPermissionDto[];
@@ -1710,6 +1717,7 @@ export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdate
         if (_data) {
             this.userId = _data["userId"];
             this.email = _data["email"];
+            this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
             this.role = _data["role"];
             if (Array.isArray(_data["permissions"])) {
@@ -1731,6 +1739,7 @@ export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdate
         data = typeof data === 'object' ? data : {};
         data["userId"] = this.userId;
         data["email"] = this.email;
+        data["countryCode"] = this.countryCode;
         data["phoneNumber"] = this.phoneNumber;
         data["role"] = this.role;
         if (Array.isArray(this.permissions)) {
@@ -1746,6 +1755,7 @@ export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdate
 export interface IUpdateEmployeeCommand extends IPersonBasicCommand {
     userId?: string;
     email?: string;
+    countryCode?: string | undefined;
     phoneNumber?: string;
     role?: string;
     permissions?: InformationActionPermissionDto[];
@@ -1809,6 +1819,7 @@ export class EmployeeResponse implements IEmployeeResponse {
     socialCard?: string | undefined;
     birthdate?: Date | undefined;
     email?: string | undefined;
+    countryCode?: string | undefined;
     phoneNumber?: string | undefined;
     role?: string | undefined;
     permissions?: EmployeePermissionResponse[];
@@ -1833,6 +1844,7 @@ export class EmployeeResponse implements IEmployeeResponse {
             this.socialCard = _data["socialCard"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
             this.email = _data["email"];
+            this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
             this.role = _data["role"];
             if (Array.isArray(_data["permissions"])) {
@@ -1861,6 +1873,7 @@ export class EmployeeResponse implements IEmployeeResponse {
         data["socialCard"] = this.socialCard;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         data["email"] = this.email;
+        data["countryCode"] = this.countryCode;
         data["phoneNumber"] = this.phoneNumber;
         data["role"] = this.role;
         if (Array.isArray(this.permissions)) {
@@ -1882,6 +1895,7 @@ export interface IEmployeeResponse {
     socialCard?: string | undefined;
     birthdate?: Date | undefined;
     email?: string | undefined;
+    countryCode?: string | undefined;
     phoneNumber?: string | undefined;
     role?: string | undefined;
     permissions?: EmployeePermissionResponse[];
@@ -2074,13 +2088,10 @@ export class UserInfoResponse implements IUserInfoResponse {
     lastname?: string;
     middlename?: string;
     email?: string;
-    role?: string;
+    roles?: string[];
     emailConfirmed?: boolean;
     phoneConfirmed?: boolean;
-    faceConfirmed?: boolean;
-    ekengConfirmed?: boolean;
     fullyVerified?: boolean;
-    verificationStepPassed?: boolean;
 
     constructor(data?: IUserInfoResponse) {
         if (data) {
@@ -2099,13 +2110,14 @@ export class UserInfoResponse implements IUserInfoResponse {
             this.lastname = _data["lastname"];
             this.middlename = _data["middlename"];
             this.email = _data["email"];
-            this.role = _data["role"];
+            if (Array.isArray(_data["roles"])) {
+                this.roles = [] as any;
+                for (let item of _data["roles"])
+                    this.roles!.push(item);
+            }
             this.emailConfirmed = _data["emailConfirmed"];
             this.phoneConfirmed = _data["phoneConfirmed"];
-            this.faceConfirmed = _data["faceConfirmed"];
-            this.ekengConfirmed = _data["ekengConfirmed"];
             this.fullyVerified = _data["fullyVerified"];
-            this.verificationStepPassed = _data["verificationStepPassed"];
         }
     }
 
@@ -2124,13 +2136,14 @@ export class UserInfoResponse implements IUserInfoResponse {
         data["lastname"] = this.lastname;
         data["middlename"] = this.middlename;
         data["email"] = this.email;
-        data["role"] = this.role;
+        if (Array.isArray(this.roles)) {
+            data["roles"] = [];
+            for (let item of this.roles)
+                data["roles"].push(item);
+        }
         data["emailConfirmed"] = this.emailConfirmed;
         data["phoneConfirmed"] = this.phoneConfirmed;
-        data["faceConfirmed"] = this.faceConfirmed;
-        data["ekengConfirmed"] = this.ekengConfirmed;
         data["fullyVerified"] = this.fullyVerified;
-        data["verificationStepPassed"] = this.verificationStepPassed;
         return data;
     }
 }
@@ -2142,13 +2155,10 @@ export interface IUserInfoResponse {
     lastname?: string;
     middlename?: string;
     email?: string;
-    role?: string;
+    roles?: string[];
     emailConfirmed?: boolean;
     phoneConfirmed?: boolean;
-    faceConfirmed?: boolean;
-    ekengConfirmed?: boolean;
     fullyVerified?: boolean;
-    verificationStepPassed?: boolean;
 }
 
 export interface FileParameter {
