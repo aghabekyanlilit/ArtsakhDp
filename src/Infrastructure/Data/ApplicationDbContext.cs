@@ -50,6 +50,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<IdentityUserRole<string>> AspNetUserRoles => Set<IdentityUserRole<string>>();
     public DbSet<IdentityRole> AspNetRoles => Set<IdentityRole>();
     public DbSet<PersonTranslation> PersonTranslations => Set<PersonTranslation>();
+    public new DbSet<User> Users => Set<User>();
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return await base.SaveChangesAsync(cancellationToken);

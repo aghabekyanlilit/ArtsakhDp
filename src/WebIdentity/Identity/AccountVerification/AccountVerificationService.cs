@@ -63,11 +63,14 @@ public class AccountVerificationService : IAccountVerificationService
             throw new RestApiResponseException(message);
         }
 
-        return await _verificationCodeService.SendAsync(user, subscriberId, contactType, codeType, cancellationToken);
+        return await _verificationCodeService.SendAsync(user, subscriberId, null, contactType, codeType, cancellationToken);
     }
 
     public async Task CheckVerificationCodeAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(request.UserId))
+            throw new RestApiResponseException("User ID is required.");
+
         var user = await _userManager.FindByIdAsync(request.UserId)
          ?? throw new NotFoundException(nameof(User));
 

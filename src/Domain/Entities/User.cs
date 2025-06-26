@@ -12,6 +12,16 @@ public class User : IdentityUser
     public int EmailVerificationAttempts { set; get; }
     public int SmsVerificationAttempts { set; get; }
     public int FailedCodeAttemptsLockCount { get; set; }
+
+    public int DailyPhoneChangeAttempts { get; set; }
+    public int DailyEmailChangeAttempts { get; set; }
+
+    public DateTime? LastPhoneChangeDate { get; set; }
+    public DateTime? LastEmailChangeDate { get; set; }
+
+    public string? PendingPhoneNumber { get; set; }
+    public string? PendingEmail { get; set; }
+
     public DateTime? CodeLockoutEndTime { get; set; }
     public DateTime? DisableDate { get; set; }
     public ICollection<EmployeePermission> Permissions { get; set; }

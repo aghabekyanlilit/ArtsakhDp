@@ -8,6 +8,7 @@ using ArtsakhApp.Application.BuildingFiles;
 using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Communities;
+using ArtsakhApp.Application.ContactVerificationRequest;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.FileMetadataEntries;
@@ -69,5 +70,6 @@ public static class DependencyInjection
         builder.Services.AddTransient<IEmailSenderService, EmailSenderService>();
 
         builder.Services.AddScoped<IVerificationCodeService, VerificationCodeService>();
+        builder.Services.AddScoped<IContactVerificationRequestService, ContactVerificationRequestService>();
     }
 }

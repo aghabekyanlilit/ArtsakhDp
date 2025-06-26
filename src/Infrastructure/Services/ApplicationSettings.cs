@@ -38,7 +38,11 @@ public class ApplicationSettings : IApplicationSettings
             WrongCodeAttempt = Convert.ToInt32(configuration["VerificationCode:WrongCodeAttempt"]),
             CodeCheckMaxCnt = Convert.ToInt32(configuration["VerificationCode:CodeCheckMaxCnt"]),
             ResendInterval = Convert.ToInt32(configuration["VerificationCode:ResendInterval"]),
-            ResendMaxAttempts = Convert.ToInt32(configuration["VerificationCode:ResendMaxAttempts"])
+            ResendMaxAttempts = Convert.ToInt32(configuration["VerificationCode:ResendMaxAttempts"]),
+            MaxDailyPhoneChangeAttempts = Convert.ToInt32(configuration["VerificationCode:MaxDailyPhoneChangeAttempts"]),
+            MaxDailyEmailChangeAttempts = Convert.ToInt32(configuration["VerificationCode:MaxDailyEmailChangeAttempts"]),
+            MaxDailyPhoneChanges = Convert.ToInt32(configuration["VerificationCode:MaxDailyPhoneChanges"]),
+            MaxDailyEmailChanges = Convert.ToInt32(configuration["VerificationCode:MaxDailyEmailChanges"])
         };
 
         EmailSenderSetting = new EmailSenderSetting

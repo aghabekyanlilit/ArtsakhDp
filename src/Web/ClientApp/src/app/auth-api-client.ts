@@ -827,6 +827,8 @@ export class EmployeesClient implements IEmployeesClient {
 export interface IUsersClient {
     users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressNotMatch: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     users_GetUserInfo(language: Language | undefined): Observable<UserInfoResponse>;
+    users_ChangePhoneNumber(request: ChangePhoneNumberCommand): Observable<void>;
+    users_ChangeEmail(request: ChangeEmailCommand): Observable<void>;
 }
 
 @Injectable({
@@ -1036,6 +1038,116 @@ export class UsersClient implements IUsersClient {
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = UserInfoResponse.fromJS(resultData200);
             return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    users_ChangePhoneNumber(request: ChangePhoneNumberCommand): Observable<void> {
+        let url_ = this.baseUrl + "/api/Users/change-phone";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUsers_ChangePhoneNumber(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUsers_ChangePhoneNumber(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUsers_ChangePhoneNumber(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    users_ChangeEmail(request: ChangeEmailCommand): Observable<void> {
+        let url_ = this.baseUrl + "/api/Users/change-email";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUsers_ChangeEmail(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUsers_ChangeEmail(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUsers_ChangeEmail(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -2159,6 +2271,82 @@ export interface IUserInfoResponse {
     emailConfirmed?: boolean;
     phoneConfirmed?: boolean;
     fullyVerified?: boolean;
+}
+
+export class ChangePhoneNumberCommand implements IChangePhoneNumberCommand {
+    countryCode?: string;
+    newPhoneNumber?: string;
+
+    constructor(data?: IChangePhoneNumberCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.countryCode = _data["countryCode"];
+            this.newPhoneNumber = _data["newPhoneNumber"];
+        }
+    }
+
+    static fromJS(data: any): ChangePhoneNumberCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new ChangePhoneNumberCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["countryCode"] = this.countryCode;
+        data["newPhoneNumber"] = this.newPhoneNumber;
+        return data;
+    }
+}
+
+export interface IChangePhoneNumberCommand {
+    countryCode?: string;
+    newPhoneNumber?: string;
+}
+
+export class ChangeEmailCommand implements IChangeEmailCommand {
+    newEmail?: string;
+
+    constructor(data?: IChangeEmailCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.newEmail = _data["newEmail"];
+        }
+    }
+
+    static fromJS(data: any): ChangeEmailCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new ChangeEmailCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["newEmail"] = this.newEmail;
+        return data;
+    }
+}
+
+export interface IChangeEmailCommand {
+    newEmail?: string;
 }
 
 export interface FileParameter {

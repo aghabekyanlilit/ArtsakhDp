@@ -971,6 +971,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<int>("DailyEmailChangeAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DailyPhoneChangeAttempts")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("DisableDate")
                         .HasColumnType("timestamp without time zone");
 
@@ -987,6 +993,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("FailedCodeAttemptsLockCount")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("LastEmailChangeDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("LastPhoneChangeDate")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
 
@@ -1002,6 +1014,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.Property<string>("PasswordHash")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PendingEmail")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PendingPhoneNumber")
                         .HasColumnType("text");
 
                     b.Property<Guid?>("PersonId")

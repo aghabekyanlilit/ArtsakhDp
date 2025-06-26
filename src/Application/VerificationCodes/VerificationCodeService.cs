@@ -3,6 +3,7 @@ using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.Common.Exceptions;
+using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.SmsSender;
@@ -22,19 +23,22 @@ public class VerificationCodeService : IVerificationCodeService
     private readonly ISmsSenderService _smsSender;
     private readonly VerificationCodeSetting _verificationCodeSetting;
     private readonly IEmailSenderService _emailSender;
+    private readonly ICurrentUserService _currentUserService;
 
     public VerificationCodeService(
         IApplicationDbContext context,
         IDateTime dateTime,
         ISmsSenderService smsSender,
         IApplicationSettings settings,
-        IEmailSenderService emailSender)
+        IEmailSenderService emailSender,
+        ICurrentUserService currentUserService)
     {
         _context = context;
         _dateTime = dateTime;
         _smsSender = smsSender;
         _verificationCodeSetting = settings.VerificationCodeSetting;
         _emailSender = emailSender;
+        _currentUserService = currentUserService;
     }
 
     public async Task<DateTime> CreateAsync(CreateVerificationCodeCommand request, User user, CancellationToken cancellationToken = default)
@@ -99,13 +103,17 @@ public class VerificationCodeService : IVerificationCodeService
     public async Task<SmsResponse> SendAsync(
         User user,
         string subscriberId,
+        string? contact,
         ContactType contactType, 
         VerificationCodeType verificationCodeType,
         CancellationToken cancellationToken)
     {
         var code = _smsSender.GenerateVerificationCode();
 
-        string contact = GetContact(user, contactType);
+        if (string.IsNullOrWhiteSpace(contact))
+        {
+            contact = GetContact(user, contactType);
+        }
 
         var resendTime = await CreateAsync(new CreateVerificationCodeCommand
         {
@@ -157,8 +165,16 @@ public class VerificationCodeService : IVerificationCodeService
 
     public async Task<bool> CheckAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken = default)
     {
+        var userId = request.UserId ?? _currentUserService.Id;
+
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new NotFoundException(nameof(User));
+
+        var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken) 
+            ?? throw new NotFoundException(nameof(User));
+
         var verificationCode = await _context.VerificationCodes
-            .SingleOrDefaultAsync(x => x.UserId == request.UserId
+            .SingleOrDefaultAsync(x => x.UserId == userId
                                        && x.SubscriberId == request.SubscriberId
                                        && x.CodeType == request.CodeType,
                 cancellationToken);
@@ -180,6 +196,15 @@ public class VerificationCodeService : IVerificationCodeService
         {
             await _context.SaveChangesAsync(cancellationToken);
             throw new RestApiResponseException(ErrorMessage.InvalidCode);
+        }
+
+        if (request.CodeType == VerificationCodeType.ChangePhoneNumber)
+        {
+            user.PendingPhoneNumber = verificationCode.Contact;
+        }
+        else if (request.CodeType == VerificationCodeType.ChangeEmail)
+        {
+            user.PendingEmail = verificationCode.Contact;
         }
 
         _context.VerificationCodes.Remove(verificationCode);

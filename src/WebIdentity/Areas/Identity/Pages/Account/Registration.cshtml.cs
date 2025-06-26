@@ -88,7 +88,7 @@ public class Registration : PageModel
     public List<SelectListItem> Languages { get; } = new List<SelectListItem>
     {
         new SelectListItem("Russian", "ru"),
-        new SelectListItem("Armenian", "am"),
+        new SelectListItem("Armenian", "hy"),
         new SelectListItem("English", "en"),
     };
 

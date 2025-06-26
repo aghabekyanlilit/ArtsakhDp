@@ -6,7 +6,6 @@ public static class VerificationMappings
     public static readonly Dictionary<VerificationCodeType, ContactType> VerificationToContactMap = new()
     {
         { VerificationCodeType.RegistrationPhoneNumberVerify, ContactType.Phone },
-        { VerificationCodeType.PasswordReset, ContactType.Phone },
         { VerificationCodeType.PhoneNumberVerify, ContactType.Phone },
         { VerificationCodeType.EmailVerification, ContactType.Email },
     };

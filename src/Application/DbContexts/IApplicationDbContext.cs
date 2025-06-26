@@ -31,6 +31,7 @@ public interface IApplicationDbContext
     DbSet<IdentityUserRole<string>> AspNetUserRoles { get; }
     DbSet<IdentityRole> AspNetRoles { get; }
     DbSet<PersonTranslation> PersonTranslations { get; }
+    DbSet<User> Users { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();

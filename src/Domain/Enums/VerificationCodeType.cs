@@ -4,7 +4,8 @@ public enum VerificationCodeType
     None,
     RegistrationPhoneNumberVerify,
     EmailVerification,
-    PasswordReset,
     PhoneNumberVerify,
+    ChangePhoneNumber,
     ChangeEmail
 }
+

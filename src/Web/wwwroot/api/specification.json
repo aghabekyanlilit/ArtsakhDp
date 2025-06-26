@@ -3386,6 +3386,105 @@
           }
         }
       }
+    },
+    "/api/VerificationCodes/request-phone-change-code": {
+      "post": {
+        "tags": [
+          "VerificationCodes"
+        ],
+        "operationId": "VerificationCodes_RequestPhoneChangeVerification",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestPhoneChangeVerificationCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/VerificationCodes/request-email-change-code": {
+      "post": {
+        "tags": [
+          "VerificationCodes"
+        ],
+        "operationId": "VerificationCodes_RequestEmailChangeVerification",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEmailChangeVerificationCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/VerificationCodes/check-code": {
+      "post": {
+        "tags": [
+          "VerificationCodes"
+        ],
+        "operationId": "VerificationCodes_CheckVerificationCode",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckVerificationCodeCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4589,6 +4688,87 @@
             "type": "boolean"
           }
         }
+      },
+      "RequestPhoneChangeVerificationCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subscriberId": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "newPhoneNumber": {
+            "type": "string"
+          }
+        }
+      },
+      "RequestEmailChangeVerificationCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subscriberId": {
+            "type": "string"
+          },
+          "newEmail": {
+            "type": "string"
+          }
+        }
+      },
+      "CheckVerificationCodeCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subscriberId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string"
+          },
+          "contactType": {
+            "$ref": "#/components/schemas/ContactType"
+          },
+          "codeType": {
+            "$ref": "#/components/schemas/VerificationCodeType"
+          }
+        }
+      },
+      "ContactType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Email",
+          "Phone"
+        ],
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "VerificationCodeType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "RegistrationPhoneNumberVerify",
+          "EmailVerification",
+          "PhoneNumberVerify",
+          "ChangePhoneNumber",
+          "ChangeEmail"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       }
     },
     "securitySchemes": {

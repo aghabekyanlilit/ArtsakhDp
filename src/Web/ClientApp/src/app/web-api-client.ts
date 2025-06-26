@@ -4348,6 +4348,194 @@ export class RepublicsClient implements IRepublicsClient {
     }
 }
 
+export interface IVerificationCodesClient {
+    verificationCodes_RequestPhoneChangeVerification(request: RequestPhoneChangeVerificationCommand): Observable<FileResponse>;
+    verificationCodes_RequestEmailChangeVerification(request: RequestEmailChangeVerificationCommand): Observable<FileResponse>;
+    verificationCodes_CheckVerificationCode(request: CheckVerificationCodeCommand): Observable<FileResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class VerificationCodesClient implements IVerificationCodesClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    verificationCodes_RequestPhoneChangeVerification(request: RequestPhoneChangeVerificationCommand): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/VerificationCodes/request-phone-change-code";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processVerificationCodes_RequestPhoneChangeVerification(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processVerificationCodes_RequestPhoneChangeVerification(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processVerificationCodes_RequestPhoneChangeVerification(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    verificationCodes_RequestEmailChangeVerification(request: RequestEmailChangeVerificationCommand): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/VerificationCodes/request-email-change-code";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processVerificationCodes_RequestEmailChangeVerification(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processVerificationCodes_RequestEmailChangeVerification(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processVerificationCodes_RequestEmailChangeVerification(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    verificationCodes_CheckVerificationCode(request: CheckVerificationCodeCommand): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/VerificationCodes/check-code";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processVerificationCodes_CheckVerificationCode(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processVerificationCodes_CheckVerificationCode(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processVerificationCodes_CheckVerificationCode(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
 export class UpsertAssetCoOwnershipWithPercentageCommand implements IUpsertAssetCoOwnershipWithPercentageCommand {
     assetId?: string;
     assetType?: AssetType;
@@ -6436,6 +6624,156 @@ export interface IPaginatedListOfRepublicResponse {
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
+}
+
+export class RequestPhoneChangeVerificationCommand implements IRequestPhoneChangeVerificationCommand {
+    subscriberId?: string;
+    countryCode?: string;
+    newPhoneNumber?: string;
+
+    constructor(data?: IRequestPhoneChangeVerificationCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.subscriberId = _data["subscriberId"];
+            this.countryCode = _data["countryCode"];
+            this.newPhoneNumber = _data["newPhoneNumber"];
+        }
+    }
+
+    static fromJS(data: any): RequestPhoneChangeVerificationCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new RequestPhoneChangeVerificationCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["subscriberId"] = this.subscriberId;
+        data["countryCode"] = this.countryCode;
+        data["newPhoneNumber"] = this.newPhoneNumber;
+        return data;
+    }
+}
+
+export interface IRequestPhoneChangeVerificationCommand {
+    subscriberId?: string;
+    countryCode?: string;
+    newPhoneNumber?: string;
+}
+
+export class RequestEmailChangeVerificationCommand implements IRequestEmailChangeVerificationCommand {
+    subscriberId?: string;
+    newEmail?: string;
+
+    constructor(data?: IRequestEmailChangeVerificationCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.subscriberId = _data["subscriberId"];
+            this.newEmail = _data["newEmail"];
+        }
+    }
+
+    static fromJS(data: any): RequestEmailChangeVerificationCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new RequestEmailChangeVerificationCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["subscriberId"] = this.subscriberId;
+        data["newEmail"] = this.newEmail;
+        return data;
+    }
+}
+
+export interface IRequestEmailChangeVerificationCommand {
+    subscriberId?: string;
+    newEmail?: string;
+}
+
+export class CheckVerificationCodeCommand implements ICheckVerificationCodeCommand {
+    subscriberId?: string;
+    userId?: string | undefined;
+    code?: string;
+    contactType?: ContactType;
+    codeType?: VerificationCodeType;
+
+    constructor(data?: ICheckVerificationCodeCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.subscriberId = _data["subscriberId"];
+            this.userId = _data["userId"];
+            this.code = _data["code"];
+            this.contactType = _data["contactType"];
+            this.codeType = _data["codeType"];
+        }
+    }
+
+    static fromJS(data: any): CheckVerificationCodeCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CheckVerificationCodeCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["subscriberId"] = this.subscriberId;
+        data["userId"] = this.userId;
+        data["code"] = this.code;
+        data["contactType"] = this.contactType;
+        data["codeType"] = this.codeType;
+        return data;
+    }
+}
+
+export interface ICheckVerificationCodeCommand {
+    subscriberId?: string;
+    userId?: string | undefined;
+    code?: string;
+    contactType?: ContactType;
+    codeType?: VerificationCodeType;
+}
+
+export enum ContactType {
+    Email = 0,
+    Phone = 1,
+}
+
+export enum VerificationCodeType {
+    None = 0,
+    RegistrationPhoneNumberVerify = 1,
+    EmailVerification = 2,
+    PhoneNumberVerify = 3,
+    ChangePhoneNumber = 4,
+    ChangeEmail = 5,
 }
 
 export interface FileParameter {

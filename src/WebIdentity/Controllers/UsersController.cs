@@ -8,6 +8,7 @@ using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Users;
+using ArtsakhApp.WebIdentity.Users.Models.Commands;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -86,5 +87,23 @@ public class UsersController(UserManager<User> userManager,
         );
 
         return Ok(userInfo);
+    }
+
+    [HttpPost("change-phone")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangePhoneNumber([FromBody] ChangePhoneNumberCommand request, CancellationToken cancellationToken)
+    {
+        await userService.ChangePhoneNumberAsync(request, cancellationToken);
+        return Ok();
+    }
+
+    [HttpPost("change-email")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangeEmail([FromBody] ChangeEmailCommand request, CancellationToken cancellationToken)
+    {
+        await userService.ChangeEmailAsync(request, cancellationToken);
+        return Ok();
     }
 }

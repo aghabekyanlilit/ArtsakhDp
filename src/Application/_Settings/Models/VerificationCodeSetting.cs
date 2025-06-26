@@ -11,5 +11,9 @@ public class VerificationCodeSetting
     public int CodeCheckMaxCnt { get; set; }
     public int ResendInterval { get; set; }
     public int ResendMaxAttempts { get; set; }
+    public int MaxDailyPhoneChangeAttempts { get; set; }
+    public int MaxDailyEmailChangeAttempts { get; set; }
+    public int MaxDailyPhoneChanges { get; set; }
+    public int MaxDailyEmailChanges { get; set; }
 }
 
