@@ -3,14 +3,17 @@
 </h1>
 <form [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
   <mat-dialog-content class="flex-column gap-30">
+    <div *ngIf="formGroup.hasError('serverError')" class="error">
+      {{ formGroup.getError('serverError') }}
+    </div>
     <div class="mat-body-large">{{'account.enterNewPhoneNumber' | translate}}</div>
     <div class="flex-column gap-16">
-      <app-phone-input [control]="formGroup.get('phone')"></app-phone-input>
+      <app-phone-input [control]="formGroup.get('phoneNumber')"></app-phone-input>
     </div>
   </mat-dialog-content>
   <mat-dialog-actions>
-    <button mat-button (click)="onNoClick()">{{ 'cancel' | translate }}</button>
-    <button mat-flat-button class="bg-gradient" type="submit">{{ 'save' | translate }}</button>
+    <button mat-button type="button" (click)="onNoClick()">{{ 'cancel' | translate }}</button>
+    <button mat-flat-button class="bg-gradient" type="submit">{{ 'continue' | translate }}</button>
   </mat-dialog-actions>
 </form>
 
