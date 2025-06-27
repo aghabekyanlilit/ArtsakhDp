@@ -38,7 +38,7 @@
               <mat-list-item>
                 <mat-icon matListItemIcon class="material-icons-outlined">email</mat-icon>
                 <div matListItemTitle>{{ 'account.changeEmail' | translate }}</div>
-                <div matListItemLine>{{ user().email }}</div>
+                <div matListItemLine>{{ user()?.email }}</div>
                 <button mat-icon-button matListItemMeta (click)="openChangeEmailDialog(user)">
                   <mat-icon>arrow_right</mat-icon>
                 </button>
@@ -46,7 +46,7 @@
               <mat-list-item>
                 <mat-icon matListItemIcon class="material-icons-outlined">contacts</mat-icon>
                 <div matListItemTitle>{{ 'account.changePhoneNumber' | translate }}</div>
-                <div matListItemLine>{{ user().phoneNumber }}</div>
+                <div matListItemLine>{{ user()?.phoneNumber }}</div>
                 <button mat-icon-button matListItemMeta (click)="openChangePhoneNumberDialog(user)">
                   <mat-icon>arrow_right</mat-icon>
                 </button>

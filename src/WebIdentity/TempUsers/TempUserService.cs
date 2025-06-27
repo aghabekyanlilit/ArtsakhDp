@@ -4,6 +4,7 @@ using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.WebIdentity.TempUsers.Models.Responses;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,5 +43,18 @@ public class TempUserService : ITempUserService
         }
 
         return tempUser;
+    }
+
+    public async Task<TempUserResponse> GetTempUserDataAsync(string tempUserId, CancellationToken cancellationToken)
+    {
+        var user = await _userManager.Users.SingleOrDefaultAsync(x => x.Id == tempUserId, cancellationToken) 
+            ?? throw new NotFoundException(nameof(User), tempUserId);
+
+        return new TempUserResponse
+        {
+            Id = user.Id,
+            Email = user.Email!,
+            FullPhoneNumber = $"{user.CountryCode} {user.PhoneNumber}"
+        };
     }
 }

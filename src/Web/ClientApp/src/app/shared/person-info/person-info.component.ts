@@ -32,7 +32,7 @@ export class PersonInfoComponent {
     gender: 'male',
     residentialAddress: '123 Main St, Yerevan',
     registrationAddress: '456 Registry St, Stepanakert',
-    addressNotMatch: true,
+    addressMatches: true,
     birthplace: 'Stepanakert, Artsakh',
     additionalData: 'Allergic to penicillin',
     education: 'Higher',

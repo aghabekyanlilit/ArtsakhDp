@@ -60,17 +60,6 @@
           <mat-datepicker #birthdateEnd></mat-datepicker>
         </mat-form-field>
         <app-address-form [formGroup]="address" class="address"></app-address-form>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.language' | translate }}</mat-label>
-          <mat-select formControlName="language">
-            @for (lang of languages; track lang) {
-              <mat-option
-                [value]="lang">
-                {{ 'languages.' + language[lang] | translate }}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
         <button mat-button (click)="clearFilters()">{{ 'filters.clearAll' | translate }}</button>
       </form>
     </div>

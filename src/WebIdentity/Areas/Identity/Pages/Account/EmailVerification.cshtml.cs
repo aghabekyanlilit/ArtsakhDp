@@ -35,13 +35,8 @@ public class EmailVerification : PageModel
             return RedirectToPage("./Registration");
         }
 
-        //var tempUser = await _tempUserService.GetByIdAsync(tempUserId, cancellationToken);
-        //if (tempUser == null || string.IsNullOrEmpty(tempUser.Email))
-        //{
-        //    return RedirectToPage("./Registration");
-        //}
-
-        Email = "test@gmail.com";
+        var tempUserData = await _tempUserService.GetTempUserDataAsync(tempUserId, cancellationToken);
+        Email = tempUserData.Email;
 
         var subscriberId = TempData["SubscriberId"] as string;
 
@@ -84,6 +79,9 @@ public class EmailVerification : PageModel
         TempData.Keep("TempUserId");
         TempData.Keep("SubscriberId");
 
+        var tempUserData = await _tempUserService.GetTempUserDataAsync(tempUserId, cancellationToken);
+        Email = tempUserData.Email;
+
         try
         {
             var request = new CheckVerificationCodeCommand
@@ -114,6 +112,7 @@ public class EmailVerification : PageModel
             DateTime.TryParse(stored?.ToString(), out var storedResendTime))
         {
             ResendSecondsRemaining = Math.Max(0, (int)(storedResendTime - DateTime.UtcNow).TotalSeconds);
+            TempData.Keep("ResendTime");
         }
 
         return Page();

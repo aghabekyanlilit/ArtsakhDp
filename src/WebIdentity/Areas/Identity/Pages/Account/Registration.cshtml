@@ -88,7 +88,9 @@
             </div>
             <div
                 class="form-field phone-field @(ViewData.ModelState["Command.Phone"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.Phone" id="phone" placeholder=""/>
+                <input id="phone" type="tel"/>
+                <input type="hidden" asp-for="RegistrationModel.Phone" />
+                <input type="hidden" asp-for="RegistrationModel.CountryCode" />
                 <label asp-for="RegistrationModel.Phone">Номер телефона *</label>
                 <span asp-validation-for="RegistrationModel.Phone" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Phone"]?.Errors.FirstOrDefault()?.ErrorMessage)
@@ -164,14 +166,28 @@
 </div>
 
 <script>
-
     const input = document.querySelector("#phone");
-    window.intlTelInput(input, {
+    const iti = window.intlTelInput(input, {
         initialCountry: "am",
         loadUtils: () => import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
+        nationalMode: true,
+        separateDialCode: true,                // Keeps dial code outside input
+      formatOnDisplay: true, 
     });
 
+    const phoneInput = document.querySelector("input[name='RegistrationModel.Phone']");
+    const countryCodeInput = document.querySelector("input[name='RegistrationModel.CountryCode']");
     const form = document.getElementById('form');
+
+    form.addEventListener("submit", function (e) {
+        const fullNumber = iti.getNumber();
+        const countryCode = '+' + iti.getSelectedCountryData().dialCode;
+        const localNumber = fullNumber.replace(countryCode, '');
+
+        phoneInput.value = localNumber;
+        countryCodeInput.value = countryCode;
+    });
+
     const submitBtn = document.getElementById('submit');
     const confPasswordInp = document.getElementById('confirmPassword');
 

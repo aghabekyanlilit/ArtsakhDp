@@ -8,6 +8,7 @@ import {TranslateModule} from "@ngx-translate/core";
 import {AddressService} from "./address.service";
 import {tap} from "rxjs/operators";
 import {Language} from "../../web-api-client";
+import { LanguageSupportService } from '../../core/services/language-support.service';
 
 
 @Component({
@@ -23,8 +24,12 @@ export class AddressFormComponent implements OnInit {
   provinces: any[] = [];
   communities: any[] = [];
   #address = inject(AddressService);
+  #languageService = inject(LanguageSupportService);
+  private currentLanguage: Language;
 
   ngOnInit(): void {
+    this.currentLanguage = this.#languageService.currentLanguageEnum;
+
     this.loadRepublics();
     this.loadFormAddress();
 
@@ -55,7 +60,7 @@ export class AddressFormComponent implements OnInit {
   }
 
   loadRepublics() {
-    this.#address.getRepublics(Language.Ru, 1, 10000000).pipe(
+    this.#address.getRepublics(this.currentLanguage, 1, 10000000).pipe(
       tap(republics => {
         this.republics = republics.items;
       })
@@ -63,7 +68,7 @@ export class AddressFormComponent implements OnInit {
   }
 
   loadProvinces(republicId: any) {
-    this.#address.getProvincesByRepublic(republicId, Language.Ru).pipe(
+    this.#address.getProvincesByRepublic(republicId, this.currentLanguage).pipe(
       tap(provinces => {
         this.provinces = provinces;
       })
@@ -71,7 +76,7 @@ export class AddressFormComponent implements OnInit {
   }
 
   loadCommunities(provinceId: any) {
-    this.#address.getCommunitiesByProvince(provinceId, Language.Ru, 1, 100000).pipe(
+    this.#address.getCommunitiesByProvince(provinceId, this.currentLanguage, 1, 100000).pipe(
       tap(communities => {
         this.communities = communities;
       })

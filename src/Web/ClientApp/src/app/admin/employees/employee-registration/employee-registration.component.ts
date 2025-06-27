@@ -193,12 +193,17 @@ export class EmployeeRegistrationComponent implements OnInit {
       this.formGroup.markAllAsTouched();
       return;
     }
+    const phoneData = this.formGroup.get('phoneNumber').value;
+
     let command = new RegisterEmployeeCommand();
     command.firstname = this.formGroup.get('firstname').value;
     command.lastname = this.formGroup.get('lastname').value;
     command.middlename = this.formGroup.get('middlename').value;
     command.email = this.formGroup.get('email').value;
-    command.phoneNumber = this.formGroup.get('phoneNumber').value.e164Number;
+
+    command.countryCode = phoneData.dialCode;
+    command.phoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
+
     command.language = +this.formGroup.get('language').value;
     command.birthdate = this.formGroup.get('birthdate').value;
     command.isLocalCitizen = this.formGroup.get('isLocalCitizen').value;

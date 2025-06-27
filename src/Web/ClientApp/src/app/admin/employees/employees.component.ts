@@ -26,7 +26,6 @@ import {EmployeesService} from "./employees.service";
 import {MatMenuModule} from "@angular/material/menu";
 import {MatCheckboxModule} from "@angular/material/checkbox";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {Language} from "../../web-api-client";
 import {Role} from "../../core/enums/role.enum";
 import {EmployeeResponse} from "../../auth-api-client";
 
@@ -65,8 +64,6 @@ export class EmployeesComponent implements OnInit {
   selectedIndex = signal<number>(0);
   filterDrawerOpened = signal<boolean>(false);
 
-  language = Language;
-  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
   roles = Object.values(Role);
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -149,13 +146,12 @@ export class EmployeesComponent implements OnInit {
       email: new FormControl(),
       phoneNumber: new FormControl(),
       roles: new FormControl(),
-      language: new FormControl(),
     })
   }
 
   checkQueryParams(query: any) {
     return !!query.firstname || !!query.lastname || !!query.middlename
-      || !!query.email || !!query.phoneNumber || !!query.roles || !!query.language;
+      || !!query.email || !!query.phoneNumber || !!query.roles;
   }
 
   checkFilterForm(): boolean {

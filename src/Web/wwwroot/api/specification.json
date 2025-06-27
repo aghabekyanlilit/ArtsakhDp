@@ -1856,7 +1856,7 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "AddressNotMatch": {
+                  "AddressMatches": {
                     "type": "boolean"
                   },
                   "RegistrationAddress.Id": {
@@ -2301,7 +2301,7 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "Person.AddressNotMatch": {
+                  "Person.AddressMatches": {
                     "type": "boolean"
                   },
                   "Person.RegistrationAddress.Id": {
@@ -2534,7 +2534,7 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "PersonRequest.AddressNotMatch": {
+                  "PersonRequest.AddressMatches": {
                     "type": "boolean"
                   },
                   "PersonRequest.RegistrationAddress.Id": {
@@ -4247,7 +4247,7 @@
               }
             ]
           },
-          "addressNotMatch": {
+          "addressMatches": {
             "type": "boolean",
             "nullable": true
           },

@@ -4,6 +4,7 @@ import {Observable} from "rxjs";
 import {Language, PaginatedListOfCustomerResponse, UserProgressStatus} from "../../auth-api-client";
 import {PeopleService} from "../../admin/people/people.service";
 import {IdentityDocumentType} from "../../web-api-client";
+import { LanguageSupportService } from '../../core/services/language-support.service';
 export interface CustomersResponse {
 
   userProgressStatus: UserProgressStatus | undefined,
@@ -26,9 +27,11 @@ export interface CustomersResponse {
   pageSize: number | undefined
 }
 export const peopleResolver: ResolveFn<Observable<PaginatedListOfCustomerResponse>> = (route, state) => {
+  const languageService = inject(LanguageSupportService);
+
   let query: CustomersResponse = {
     userProgressStatus: route.queryParams['userProgressStatus'] ? route.queryParams['userProgressStatus'] : route.data['userProgressStatus'],
-    language: route.queryParams['language'],
+    language: languageService.currentLanguageEnum,
     firstname: route.queryParams['firstname'],
     lastname: route.queryParams['lastname'],
     middlename: route.queryParams['middlename'],

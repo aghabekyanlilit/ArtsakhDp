@@ -33,13 +33,8 @@ public class PhoneVerification : PageModel
         if (string.IsNullOrWhiteSpace(tempUserId))
             return RedirectToPage("./Registration");
 
-        //var tempUser = await _tempUserService.GetByIdAsync(tempUserId, cancellationToken);
-        //if (tempUser == null || string.IsNullOrEmpty(tempUser.PhoneNumber))
-        //{
-        //    return RedirectToPage("./Registration");
-        //}
-
-        PhoneNumber = "374 97 00 00 00";
+        var tempUserData = await _tempUserService.GetTempUserDataAsync(tempUserId, cancellationToken);
+        PhoneNumber = tempUserData.FullPhoneNumber;
 
         var subscriberId = TempData["SubscriberId"]?.ToString() ?? Guid.NewGuid().ToString();
         TempData["SubscriberId"] = subscriberId;
@@ -77,6 +72,9 @@ public class PhoneVerification : PageModel
         TempData.Keep("TempUserId");
         TempData.Keep("SubscriberId");
 
+        var tempUserData = await _tempUserService.GetTempUserDataAsync(tempUserId, cancellationToken);
+        PhoneNumber = tempUserData.FullPhoneNumber;
+
         var request = new CheckVerificationCodeCommand
         {
             UserId = tempUserId,
@@ -85,6 +83,7 @@ public class PhoneVerification : PageModel
             ContactType = ContactType.Phone,
             CodeType = VerificationCodeType.RegistrationPhoneNumberVerify
         };
+
 
         try
         {
@@ -108,6 +107,7 @@ public class PhoneVerification : PageModel
             DateTime.TryParse(stored?.ToString(), out var storedResendTime))
         {
             ResendSecondsRemaining = Math.Max(0, (int)(storedResendTime - DateTime.UtcNow).TotalSeconds);
+            TempData.Keep("ResendTime");
         }
 
         return Page();
