@@ -1,32 +1,34 @@
 @if (user()) {
   <div class="main-container flex-column">
     <h1 class="mat-headline-large">{{ 'account.settings' | translate }}</h1>
-    <mat-card>
-      <mat-card-content>
-        <div class="flex-column gap-20">
-          <mat-card-title>{{ 'account.avatar' | translate }}</mat-card-title>
-          <div class="flex-row-start gap-16">
-            <img [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'" height="120" width="120"/>
-            <div class="flex-column gap-16">
-              <div class="mat-body-large m-l-10">Погос Погосян</div>
-              <button mat-button (click)="fileInput.click()">
-                <mat-icon class="material-icons-outlined">add_a_photo</mat-icon>
-                {{ imageUrl() ? ('account.changeAvatar' | translate) : ('account.addAvatar' | translate) }}
-              </button>
-              <input
-                #fileInput
-                type="file"
-                id="fileUpload"
-                name="fileUpload"
-                multiple="multiple"
-                style="display:none;"
-                (change)="imageUrl() ? changeProfilePhoto($event) : uploadProfilePhoto($event)"/>
+    @if (!isSuperAdmin()) {
+      <mat-card>
+        <mat-card-content>
+          <div class="flex-column gap-20">
+            <mat-card-title>{{ 'account.avatar' | translate }}</mat-card-title>
+            <div class="flex-row-start gap-16">
+              <img [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'" height="120" width="120"/>
+              <div class="flex-column gap-16">
+                <div class="mat-body-large m-l-10">{{ user()?.firstname }} {{ user()?.lastname }}</div>
+                <button mat-button (click)="fileInput.click()">
+                  <mat-icon class="material-icons-outlined">add_a_photo</mat-icon>
+                  {{ imageUrl() ? ('account.changeAvatar' | translate) : ('account.addAvatar' | translate) }}
+                </button>
+                <input
+                  #fileInput
+                  type="file"
+                  id="fileUpload"
+                  name="fileUpload"
+                  multiple="multiple"
+                  style="display:none;"
+                  (change)="imageUrl() ? changeProfilePhoto($event) : uploadProfilePhoto($event)"/>
+              </div>
             </div>
+            <div>* {{ 'account.avatarHint' | translate }}</div>
           </div>
-          <div>* {{ 'account.avatarHint' | translate }}</div>
-        </div>
-      </mat-card-content>
-    </mat-card>
+        </mat-card-content>
+      </mat-card>
+    }
     <mat-card>
       <mat-card-content>
         <div class="flex-column gap-20">

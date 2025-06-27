@@ -62,7 +62,7 @@ export class AccountComponent implements OnInit {
 
   openChangeEmailDialog(user: any): void {
     const dialogRef = this.#dialog.open(ChangeEmailDialogComponent, {
-        data: {user: user}
+        data: {user: user, subscriberId: this.generateGUID()}
       }
     );
     dialogRef.afterClosed().subscribe();
@@ -70,7 +70,7 @@ export class AccountComponent implements OnInit {
 
   openChangePhoneNumberDialog(user: any): void {
     const dialogRef = this.#dialog.open(ChangePhoneNumberDialogComponent, {
-        data: {user: user}
+        data: {user: user, subscriberId: this.generateGUID()}
       }
     );
     dialogRef.afterClosed().subscribe();
@@ -86,6 +86,14 @@ export class AccountComponent implements OnInit {
 
   loadProfilePhoto() {
     this.#avatar.loadProfilePhoto();
+  }
+
+  generateGUID(): string {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      const v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
   }
 
 }
