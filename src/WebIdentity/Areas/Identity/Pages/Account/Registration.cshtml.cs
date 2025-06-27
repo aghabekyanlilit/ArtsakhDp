@@ -47,6 +47,9 @@ public class RegistrationModel
     [RegularExpression(@"^\d{10}$", ErrorMessage = ValidationMessage.InvalidSocialCardFormat)]
     public string SocialCard { set; get; }
 
+    [Required]
+    public string CountryCode { get; set; }
+
     [Required(ErrorMessage = ValidationMessage.Required)]
     /*[RegularExpression(@"^\d+$", ErrorMessage = ValidationMessage.InvalidPhoneFormat)]*/
     public string Phone { set; get; }
@@ -114,6 +117,7 @@ public class Registration : PageModel
             Language = Enum.Parse<Language>(RegistrationModel.Language, ignoreCase: true),
             Email = RegistrationModel.Email,
             Password = RegistrationModel.Password,
+            CountryCode = RegistrationModel.CountryCode,
             PhoneNumber = RegistrationModel.Phone
         };
 

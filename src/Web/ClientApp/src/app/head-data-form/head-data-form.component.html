@@ -48,10 +48,10 @@
     </section>
     <section class="flex-column gap-16">
       <div>{{ 'person.registrationAddress' | translate }}</div>
-      <mat-checkbox class="example-margin" formControlName="addressNotMatch">
-        {{ 'person.addressNotMatch' | translate }}
+      <mat-checkbox class="example-margin" formControlName="addressMatches">
+        {{ 'person.addressMatches' | translate }}
       </mat-checkbox>
-      @if (!formGroup.get('addressNotMatch')?.value) {
+      @if (!formGroup.get('addressMatches')?.value) {
         <app-address-form [formGroup]="registrationAddress"></app-address-form>
       }
     </section>

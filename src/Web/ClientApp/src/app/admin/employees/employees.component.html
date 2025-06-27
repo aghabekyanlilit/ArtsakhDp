@@ -36,14 +36,6 @@
               {{ 'roles.' + role | translate }}</mat-option>
           </mat-select>
         </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'employees.language' | translate }}</mat-label>
-          <mat-select formControlName="language">
-            <mat-option *ngFor="let lang of languages"
-                        [value]="lang">
-              {{ 'languages.' + language[lang] | translate }}</mat-option>
-          </mat-select>
-        </mat-form-field>
         <button mat-button (click)="clearFilters()">{{ 'filters.clearAll' | translate }}</button>
       </form>
     </div>

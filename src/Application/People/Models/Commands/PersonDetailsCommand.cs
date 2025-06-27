@@ -15,7 +15,7 @@ public class PersonDetailsCommand
     public string DocumentExpiryDate { get; set; }
     public string DocumentIssuer { get; set; }
     public Gender Gender { get; set; }
-    public bool AddressNotMatch { get; set; }
+    public bool AddressMatches { get; set; }
     public UpsertAddressCommand RegistrationAddress { get; set; }
     public UpsertAddressCommand ResidentialAddress { get; set; }
     public UpsertAddressCommand Birthplace { get; set; }

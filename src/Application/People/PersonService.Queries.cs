@@ -97,7 +97,7 @@ public partial class PersonService
             DocumentExpiryDate = person.DocumentExpiryDate,
             DocumentIssuer = person.DocumentIssuer,
             Gender = person.Gender,
-            AddressNotMatch = person.AddressNotMatch,
+            AddressMatches = person.AddressMatches,
             Education = person.Education,
             Degree = person.Degree,
             Profession = person.Profession,

@@ -61,7 +61,7 @@ export class HeadDataFormComponent implements OnInit {
       documentExpiryDate: ['', Validators.required],
       documentIssuer: ['', Validators.required],
       gender: ['', Validators.required],
-      addressNotMatch: [false],
+      addressMatches: [false],
       registrationAddress: this.#fb.group({
         republicId: [''],
         provinceId: [''],
@@ -121,7 +121,7 @@ export class HeadDataFormComponent implements OnInit {
       this.formGroup.get('documentExpiryDate').value?.toISOString(),
       this.formGroup.get('documentIssuer').value,
       this.formGroup.get('gender').value,
-      this.formGroup.get('addressNotMatch').value,
+      this.formGroup.get('addressMatches').value,
       null,
       this.formGroup.get('registrationAddress').get('republicId').value,
       this.formGroup.get('registrationAddress').get('provinceId').value,

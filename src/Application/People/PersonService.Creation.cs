@@ -101,7 +101,7 @@ public partial class PersonService
             person.IsWillingToProvideFinancialAssistance = request.IsWillingToProvideFinancialAssistance;
             person.FinancialAssistanceOfferComment = request.FinancialAssistanceOfferComment;
             person.HasPropertyInArtsakh = request.HasPropertyInArtsakh;
-            person.AddressNotMatch = !request.AddressNotMatch;
+            person.AddressMatches = request.AddressMatches;
             person.VerificationStatus = VerificationStatus.Pending;
 
             if (request.ResidentialAddress != null)
@@ -111,7 +111,7 @@ public partial class PersonService
                 person.RegistrationBrief = brief;
             }
 
-            if (!request.AddressNotMatch)
+            if (!request.AddressMatches)
             {
                 if (request.RegistrationAddress != null)
                 {
@@ -211,7 +211,7 @@ public partial class PersonService
                 IsWillingToProvideFinancialAssistance = request.IsWillingToProvideFinancialAssistance,
                 FinancialAssistanceOfferComment = request.FinancialAssistanceOfferComment,
                 HasPropertyInArtsakh = request.HasPropertyInArtsakh,
-                AddressNotMatch = !request.AddressNotMatch,
+                AddressMatches = request.AddressMatches,
                 PersonTranslations = new List<PersonTranslation>
                 {
                     new PersonTranslation
@@ -232,7 +232,7 @@ public partial class PersonService
             }
 
 
-            if (!request.AddressNotMatch)
+            if (!request.AddressMatches)
             {
                 if (request.RegistrationAddress != null)
                 {

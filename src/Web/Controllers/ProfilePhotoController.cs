@@ -11,7 +11,7 @@ public class ProfilePhotoController(IProfilePhotoService profilePhotoService) : 
     public async Task<ActionResult<FileMetadataResponse>> Get(CancellationToken cancellationToken)
     {
         var result = await profilePhotoService.GetProfilePhotoAsync(cancellationToken);
-        return result is not null ? Ok(result) : NotFound();
+        return Ok(result);
     }
 
     [HttpPost]

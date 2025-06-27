@@ -3,6 +3,7 @@ import {Language, PaginatedListOfUserResponse} from "../../auth-api-client";
 import {Observable} from "rxjs";
 import {EmployeesService} from "../../admin/employees/employees.service";
 import {inject} from "@angular/core";
+import { LanguageSupportService } from '../../core/services/language-support.service';
 
 export interface EmployeesResponse {
   isDisabled: boolean | undefined,
@@ -19,6 +20,8 @@ export interface EmployeesResponse {
 
 //export const employeesResolver: ResolveFn<boolean> = (route, state) => {
 export const employeesResolver: ResolveFn<Observable<PaginatedListOfUserResponse>> = (route, state) => {
+  const languageService = inject(LanguageSupportService);
+
   let query: EmployeesResponse = {
     isDisabled: route.queryParams['isDisabled'] ? route.queryParams['isDisabled'] : route.data['isDisabled'],
     firstname: route.queryParams['firstname'],
@@ -27,7 +30,7 @@ export const employeesResolver: ResolveFn<Observable<PaginatedListOfUserResponse
     phoneNumber: route.queryParams['phoneNumber'],
     email: route.queryParams['email'],
     roles: route.queryParams['roles'],
-    language: route.queryParams['language'],
+    language: languageService.currentLanguageEnum,
     pageNumber: !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1,
     pageSize: !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5
   }

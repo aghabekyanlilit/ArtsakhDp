@@ -69,7 +69,7 @@ export class FamilyMemberFormComponent implements OnInit {
       documentExpiryDate: ['', Validators.required],
       documentIssuer: ['', Validators.required],
       gender: ['', Validators.required],
-      addressNotMatch: [],
+      addressMatches: [],
       registrationAddress: this.fb.group({
         republicId: [''],
         provinceId: [''],

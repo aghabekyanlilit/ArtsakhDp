@@ -18,7 +18,7 @@ public class PersonDetailResponse
     public DateTime? DocumentExpiryDate { get; set; }
     public string? DocumentIssuer { get; set; }
     public Gender? Gender { get; set; }
-    public bool? AddressNotMatch { get; set; }
+    public bool? AddressMatches { get; set; }
     public AddressResponse? RegistrationAddressResponse { get; set; }
     public AddressBrief? RegistrationBrief { get; set; }
     public AddressResponse? ResidentialAddressResponse { get; set; }

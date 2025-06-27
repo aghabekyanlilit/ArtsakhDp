@@ -1,5 +1,5 @@
 ﻿namespace ArtsakhApp.Domain.Entities;
-public class Person : BaseEntity
+public class Person : BaseAuditableEntity
 {
     public bool IsLocalCitizen { get; set; }
     public string SocialCard { get; set; }
@@ -11,7 +11,7 @@ public class Person : BaseEntity
     public DateTime? DocumentExpiryDate { get; set; }
     public string? DocumentIssuer { get; set; }
     public Gender? Gender { get; set; }
-    public bool? AddressNotMatch { get; set; }
+    public bool? AddressMatches { get; set; }
 
     public Guid? RegistrationAddressId { get; set; }
     public Address RegistrationAddress { get; set; }

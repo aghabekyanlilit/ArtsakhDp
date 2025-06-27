@@ -94,7 +94,7 @@ public partial class PersonService
             person.IsWillingToProvideFinancialAssistance = personRequest.IsWillingToProvideFinancialAssistance;
             person.FinancialAssistanceOfferComment = personRequest.FinancialAssistanceOfferComment;
             person.HasPropertyInArtsakh = personRequest.HasPropertyInArtsakh;
-            person.AddressNotMatch = personRequest.AddressNotMatch;
+            person.AddressMatches = personRequest.AddressMatches;
 
             (Guid? regId, AddressBrief? regBrief) = await UpsertOrDeleteAddressAsync(
                 personRequest.RegistrationAddress,

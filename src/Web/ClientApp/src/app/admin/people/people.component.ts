@@ -17,7 +17,7 @@ import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {debounceTime, finalize, Subject, takeUntil} from "rxjs";
-import {IdentityDocumentType, Language} from "../../web-api-client";
+import {IdentityDocumentType} from "../../web-api-client";
 import {Role} from "../../core/enums/role.enum";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {map, tap} from "rxjs/operators";
@@ -92,8 +92,6 @@ export class PeopleComponent implements OnInit {
   selectedIndex = signal<number>(0);
   filterDrawerOpened = signal<boolean>(false);
 
-  language = Language;
-  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
   roles = Object.values(Role);
   statusTabs: StatusTab[] = [
     {
@@ -230,9 +228,9 @@ export class PeopleComponent implements OnInit {
 
   checkQueryParams(query: any) {
     return !!query.firstname || !!query.lastname || !!query.middlename || !!query.email || !!query.phoneNumber
-      || !!query.language || !!query.socialCard || !!query.identityDocumentType || !!query.identityDocumentNumber
+      || !!query.socialCard || !!query.identityDocumentType || !!query.identityDocumentNumber
       || !!query.birthdateStart || !!query.birthdateEnd || !!query.republicId || !!query.provinceId
-      || !!query.communityId || !!query.streetAndNumber || !!query.language;
+      || !!query.communityId || !!query.streetAndNumber;
   }
 
   checkFilterForm(): boolean {
@@ -291,7 +289,6 @@ export class PeopleComponent implements OnInit {
         communityId: new FormControl(),
         streetAndNumber: new FormControl()
       }),
-      language: new FormControl(),
     })
   }
 

@@ -590,7 +590,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<bool?>("AddressNotMatch")
+                    b.Property<bool?>("AddressMatches")
                         .HasColumnType("boolean");
 
                     b.Property<DateTime>("Birthdate")
@@ -602,6 +602,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.Property<Guid?>("BirthplaceId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
 
                     b.Property<string>("Degree")
                         .HasColumnType("text");
@@ -653,6 +659,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.Property<bool?>("IsWillingToReturnToHomeland")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
 
                     b.Property<bool?>("NeedsFinancialAssistance")
                         .HasColumnType("boolean");
