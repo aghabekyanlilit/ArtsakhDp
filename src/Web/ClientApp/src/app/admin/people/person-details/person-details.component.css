@@ -8,7 +8,7 @@ mat-card {
 
 .mat-mdc-card-title {
   padding: 10px 16px;
-  background: var(--mdc-neutral-95);
+  background: var(--mdc-neutral-98);
   border-top-left-radius: var(--mdc-elevated-card-container-shape);
   border-top-right-radius: var(--mdc-elevated-card-container-shape);
 }

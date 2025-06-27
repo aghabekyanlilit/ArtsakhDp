@@ -76,7 +76,6 @@ export class ChangePasswordDialogComponent implements OnInit {
   hideConfirm = true;
 
   onSubmit() {
-    debugger
     if (this.formGroup.invalid) return;
 
     let cmd = Object.assign(this.formGroup.value, new ChangePasswordCommand());

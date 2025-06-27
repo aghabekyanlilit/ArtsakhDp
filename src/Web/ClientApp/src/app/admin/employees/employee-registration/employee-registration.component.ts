@@ -1,4 +1,4 @@
-import {Component, OnInit, signal, ViewEncapsulation} from '@angular/core';
+import {Component, inject, OnInit, signal, ViewEncapsulation} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {
   FormArray,
@@ -32,7 +32,7 @@ import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {Language} from "../../../web-api-client";
 import {Role} from "../../../core/enums/role.enum";
-import {Router} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 
 @Component({
   selector: 'app-employee-registration',
@@ -68,6 +68,7 @@ import {Router} from "@angular/router";
 export class EmployeeRegistrationComponent implements OnInit {
   formGroup: FormGroup;
   private _onDestroy = new Subject<void>();
+  #activatedRoute = inject(ActivatedRoute);
 
   constructor(
     private _fb: FormBuilder,
@@ -75,6 +76,7 @@ export class EmployeeRegistrationComponent implements OnInit {
     private _router: Router
   ) {
   }
+
   oldPermissions: FormGroup[] = [];
 
   ngOnInit(): void {
@@ -98,16 +100,16 @@ export class EmployeeRegistrationComponent implements OnInit {
 
   buildForm(data?: any): any {
     this.formGroup = this._fb.group({
-      firstname: ['Poghos', Validators.required],
-      lastname: ['Poghosyan', Validators.required],
-      middlename: ['Petros', Validators.required],
+      firstname: ['', Validators.required],
+      lastname: ['', Validators.required],
+      middlename: ['', Validators.required],
       role: ['', Validators.required],
       isLocalCitizen: [true],
-      socialCard: ['1020506040'],
+      socialCard: [''],
       birthdate: [new Date()],
       language: [this.language.En],
       phoneNumber: [],
-      email: ['test@mail.ru', Validators.required],
+      email: ['', Validators.required],
       password: ['', Validators.required],
       permissions: new FormArray([
         new FormGroup(
@@ -125,6 +127,7 @@ export class EmployeeRegistrationComponent implements OnInit {
   get permissions(): FormArray {
     return this.formGroup.get('permissions') as FormArray;
   }
+
 // Helper to build a new permission group or clone from values
   buildPermissionGroup(value?: any): FormGroup {
     return new FormGroup({
@@ -132,6 +135,7 @@ export class EmployeeRegistrationComponent implements OnInit {
       actionTypes: new FormControl(value?.actionTypes ?? null)
     });
   }
+
   addPermission() {
     let group = new FormGroup({
       informationType: new FormControl(null, Validators.required),
@@ -151,7 +155,7 @@ export class EmployeeRegistrationComponent implements OnInit {
   }
 
   removeAction(index: number) {
-    if(this.permissions.controls.length > 1) {
+    if (this.permissions.controls.length > 1) {
       this.permissions.removeAt(index); // Remove field from the array
     }
   }
@@ -212,7 +216,7 @@ export class EmployeeRegistrationComponent implements OnInit {
     this._employees.create(command).pipe(
       takeUntil(this._onDestroy),
       tap(x => {
-        this._router.navigate(['employees'])
+        this._router.navigate(['../'], {relativeTo: this.#activatedRoute})
       }),
       catchError(x => {
         return EMPTY;
