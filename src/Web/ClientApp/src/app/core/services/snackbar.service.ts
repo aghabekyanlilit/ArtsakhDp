@@ -1,5 +1,7 @@
-import { Injectable } from '@angular/core';
-import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
+import {Component, Inject, Injectable} from '@angular/core';
+import {MAT_SNACK_BAR_DATA, MatSnackBar, MatSnackBarRef} from '@angular/material/snack-bar';
+import {MatIcon} from "@angular/material/icon";
+import {MatIconButton} from "@angular/material/button";
 
 export type SnackbarMessageType = 'success' | 'error';
 
@@ -8,42 +10,85 @@ export type SnackbarMessageType = 'success' | 'error';
 })
 export class SnackbarService {
 
-  private _defaultAction = 'ok';
-
   constructor(
     private _snackbar: MatSnackBar
   ) {
   }
 
-  success = (key: string, action?: string) => {
-    action = action || this._defaultAction;
+  success = (key: string) => {
     this._openSnackbar(
       `${key}`,
-      `${action}`,
       'success');
   }
 
-  error = (key: string, action?: string) => {
-    action = action || this._defaultAction;
+  error = (key: string) => {
     this._openSnackbar(
       `${key}`,
-      `${action}`,
       'error');
   }
 
-  private _openSnackbar = (key: string, action: string, type: SnackbarMessageType) => {
-    action = action || this._defaultAction;
-    this._snackbar.open(
-      key,
-      action,
-      this._getConfigs(type));
+  private _openSnackbar = (key: string, type: SnackbarMessageType) => {
+    const icon = type === 'success' ? 'check_circle' : 'error';
+    this._snackbar.openFromComponent(SnackbarContentComponent, {
+        data: {
+          icon,
+          key,
+          type,
+        },
+        panelClass: type === 'success' ? 'snackbar-success' : 'snackbar-error',
+        horizontalPosition: 'right',
+        duration: 5000
+      },
+    );
+  }
+}
+
+
+@Component({
+  selector: 'app-snackbar-content',
+  template: `
+    <div class="snackbar-content">
+      <mat-icon class="snackbar-icon material-icons-outlined" [class]="data.type">{{ data.icon }}</mat-icon>
+      <span>{{ data.key }}</span>
+      <button mat-icon-button (click)="onActionClick()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  `,
+  standalone: true,
+  styles: [`
+    .snackbar-content {
+      display: flex;
+      align-items: center;
+    }
+
+    .snackbar-icon {
+      margin-right: 8px;
+    }
+
+    mat-icon.error {
+      color: #de3730;
+    }
+
+    mat-icon.success {
+      color: #00c561;
+    }
+
+    button {
+      color: white;
+    }
+  `],
+  imports: [
+    MatIcon,
+    MatIconButton
+  ]
+})
+export class SnackbarContentComponent {
+  constructor(@Inject(MAT_SNACK_BAR_DATA) public data: { icon: string, key: string, type: SnackbarMessageType },
+              private snackBarRef: MatSnackBarRef<SnackbarContentComponent>) {
   }
 
-  private _getConfigs(type: SnackbarMessageType): MatSnackBarConfig {
-    return {
-      panelClass: type === 'success' ? 'snackbar-success' : 'snackbar-error',
-      horizontalPosition: 'right',
-      duration: 5000
-    };
+  onActionClick() {
+    this.snackBarRef.dismiss();
   }
 }
