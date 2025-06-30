@@ -106,18 +106,16 @@ public partial class PersonService
 
             if (request.ResidentialAddress != null)
             {
-                var (id, brief) = await addressService.UpsertAddressAsync(request.ResidentialAddress, true, cancellationToken);
+                var id = await addressService.UpsertAddressAsync(request.ResidentialAddress, cancellationToken);
                 person.ResidentialAddressId = id;
-                person.RegistrationBrief = brief;
             }
 
             if (!request.AddressMatches)
             {
                 if (request.RegistrationAddress != null)
                 {
-                    var (id, brief) = await addressService.UpsertAddressAsync(request.RegistrationAddress, true, cancellationToken);
+                    var id = await addressService.UpsertAddressAsync(request.RegistrationAddress, cancellationToken);
                     person.RegistrationAddressId = id;
-                    person.RegistrationBrief = brief;
                 }
             }
 
@@ -125,14 +123,12 @@ public partial class PersonService
             {
                 person.RegistrationAddressId = person.ResidentialAddressId;
                 person.RegistrationAddress = person.ResidentialAddress;
-                person.RegistrationBrief = person.ResidentialBrief;
             }
 
             if (request.Birthplace != null)
             {
-                var (id, brief) = await addressService.UpsertAddressAsync(request.Birthplace, true, cancellationToken);
+                var id = await addressService.UpsertAddressAsync(request.Birthplace, cancellationToken);
                 person.BirthplaceId = id;
-                person.BirthplaceBrief = brief;
             }
 
             await personFileService.CreatePersonFilesAsync(new CreatePersonFilesCommand
@@ -226,19 +222,16 @@ public partial class PersonService
 
             if (request.ResidentialAddress != null)
             {
-                var (id, brief) = await addressService.UpsertAddressAsync(request.ResidentialAddress, true, cancellationToken);
+                var id = await addressService.UpsertAddressAsync(request.ResidentialAddress, cancellationToken);
                 person.ResidentialAddressId = id;
-                person.RegistrationBrief = brief;
             }
-
 
             if (!request.AddressMatches)
             {
                 if (request.RegistrationAddress != null)
                 {
-                    var (id, brief) = await addressService.UpsertAddressAsync(request.RegistrationAddress, true, cancellationToken);
+                    var id = await addressService.UpsertAddressAsync(request.RegistrationAddress, cancellationToken);
                     person.RegistrationAddressId = id;
-                    person.RegistrationBrief = brief;
                 }
             }
 
@@ -246,14 +239,12 @@ public partial class PersonService
             {
                 person.RegistrationAddressId = person.ResidentialAddressId;
                 person.RegistrationAddress = person.ResidentialAddress;
-                person.RegistrationBrief = person.ResidentialBrief;
             }
 
             if (request.Birthplace != null)
             {
-                var (id, brief) = await addressService.UpsertAddressAsync(request.Birthplace, true, cancellationToken);
+                var id = await addressService.UpsertAddressAsync(request.Birthplace, cancellationToken);
                 person.BirthplaceId = id;
-                person.BirthplaceBrief = brief;
             }
 
             await context.People.AddAsync(person, cancellationToken);

@@ -1459,9 +1459,9 @@ export class CustomerResponse implements ICustomerResponse {
     identityDocumentType?: IdentityDocumentType | undefined;
     identityDocumentNumber?: string | undefined;
     birthdate?: Date | undefined;
-    registrationBrief?: AddressBrief | undefined;
     email?: string | undefined;
     phoneNumber?: string | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
 
     constructor(data?: ICustomerResponse) {
         if (data) {
@@ -1482,9 +1482,9 @@ export class CustomerResponse implements ICustomerResponse {
             this.identityDocumentType = _data["identityDocumentType"];
             this.identityDocumentNumber = _data["identityDocumentNumber"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
-            this.registrationBrief = _data["registrationBrief"] ? AddressBrief.fromJS(_data["registrationBrief"]) : <any>undefined;
             this.email = _data["email"];
             this.phoneNumber = _data["phoneNumber"];
+            this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
         }
     }
 
@@ -1505,9 +1505,9 @@ export class CustomerResponse implements ICustomerResponse {
         data["identityDocumentType"] = this.identityDocumentType;
         data["identityDocumentNumber"] = this.identityDocumentNumber;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
-        data["registrationBrief"] = this.registrationBrief ? this.registrationBrief.toJSON() : <any>undefined;
         data["email"] = this.email;
         data["phoneNumber"] = this.phoneNumber;
+        data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
         return data;
     }
 }
@@ -1521,9 +1521,9 @@ export interface ICustomerResponse {
     identityDocumentType?: IdentityDocumentType | undefined;
     identityDocumentNumber?: string | undefined;
     birthdate?: Date | undefined;
-    registrationBrief?: AddressBrief | undefined;
     email?: string | undefined;
     phoneNumber?: string | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
 }
 
 export enum IdentityDocumentType {
@@ -1531,13 +1531,17 @@ export enum IdentityDocumentType {
     BirthCertificate = 2,
 }
 
-export class AddressBrief implements IAddressBrief {
-    republic?: string;
-    province?: string | undefined;
-    community?: string | undefined;
+export class AddressResponse implements IAddressResponse {
+    id?: string;
+    republicId?: string;
+    republicName?: string | undefined;
+    provinceId?: string | undefined;
+    provinceName?: string | undefined;
+    communityId?: string | undefined;
+    communityName?: string | undefined;
     streetAndNumber?: string | undefined;
 
-    constructor(data?: IAddressBrief) {
+    constructor(data?: IAddressResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -1548,34 +1552,46 @@ export class AddressBrief implements IAddressBrief {
 
     init(_data?: any) {
         if (_data) {
-            this.republic = _data["republic"];
-            this.province = _data["province"];
-            this.community = _data["community"];
+            this.id = _data["id"];
+            this.republicId = _data["republicId"];
+            this.republicName = _data["republicName"];
+            this.provinceId = _data["provinceId"];
+            this.provinceName = _data["provinceName"];
+            this.communityId = _data["communityId"];
+            this.communityName = _data["communityName"];
             this.streetAndNumber = _data["streetAndNumber"];
         }
     }
 
-    static fromJS(data: any): AddressBrief {
+    static fromJS(data: any): AddressResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new AddressBrief();
+        let result = new AddressResponse();
         result.init(data);
         return result;
     }
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["republic"] = this.republic;
-        data["province"] = this.province;
-        data["community"] = this.community;
+        data["id"] = this.id;
+        data["republicId"] = this.republicId;
+        data["republicName"] = this.republicName;
+        data["provinceId"] = this.provinceId;
+        data["provinceName"] = this.provinceName;
+        data["communityId"] = this.communityId;
+        data["communityName"] = this.communityName;
         data["streetAndNumber"] = this.streetAndNumber;
         return data;
     }
 }
 
-export interface IAddressBrief {
-    republic?: string;
-    province?: string | undefined;
-    community?: string | undefined;
+export interface IAddressResponse {
+    id?: string;
+    republicId?: string;
+    republicName?: string | undefined;
+    provinceId?: string | undefined;
+    provinceName?: string | undefined;
+    communityId?: string | undefined;
+    communityName?: string | undefined;
     streetAndNumber?: string | undefined;
 }
 

@@ -32,7 +32,7 @@ public partial class PersonService
         return response;
     }
 
-    public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(Guid personId, CancellationToken cancellationToken)
+    public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(Guid personId, Language? lang, CancellationToken cancellationToken)
     {
         var person = await context.People
             .AsNoTracking()
@@ -42,7 +42,7 @@ public partial class PersonService
             .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken)
             ?? throw new NotFoundException(nameof(Person), personId);
 
-        var language = await context.PersonRelationships
+        var language = lang ?? await context.PersonRelationships
             .AsNoTracking()
             .Where(r => r.ToPersonId == personId && r.FromPersonId == currentUserService.PersonId)
             .Select(r => r.Language)
@@ -50,9 +50,9 @@ public partial class PersonService
 
         var response = MapBaseResponse(person, language);
 
-        response.RegistrationBrief = person.RegistrationBrief;
-        response.ResidentialBrief = person.ResidentialBrief;
-        response.BirthplaceBrief = person.BirthplaceBrief;
+        response.RegistrationAddressResponse = MapAddressLocalized(person.RegistrationAddress, LanguageHelper.ToCode(language));
+        response.ResidentialAddressResponse = MapAddressLocalized(person.ResidentialAddress, LanguageHelper.ToCode(language));
+        response.BirthplaceResponse = MapAddressLocalized(person.RegistrationAddress, LanguageHelper.ToCode(language));
 
         return response;
     }
@@ -112,6 +112,7 @@ public partial class PersonService
             IsWillingToProvideFinancialAssistance = person.IsWillingToProvideFinancialAssistance,
             FinancialAssistanceOfferComment = person.FinancialAssistanceOfferComment,
             HasPropertyInArtsakh = person.HasPropertyInArtsakh,
+            RegistrationAddressResponse = MapAddress(person.RegistrationAddress, person.RegistrationAddressId),
             PersonFiles = person.PersonFiles.Select(f => new FileMetadataResponse
             {
                 Id = f.FileMetadata.Id,
@@ -134,6 +135,38 @@ public partial class PersonService
             RepublicId = address.RepublicId,
             ProvinceId = address.ProvinceId,
             CommunityId = address.CommunityId,
+            StreetAndNumber = address.StreetAndNumber
+        };
+    }
+
+    private static AddressResponse? MapAddressLocalized(Address? address, string? langCode)
+    {
+        if (address == null)
+            return null;
+
+        string GetLocalizedName<TContent>(IEnumerable<TContent>? contents, Func<TContent, string?> selector)
+            where TContent : class
+        {
+            if (contents == null || !contents.Any())
+                return string.Empty;
+
+            var exactMatch = contents.FirstOrDefault(t =>
+                string.Equals(
+                    (string)t.GetType().GetProperty("Language")!.GetValue(t)!,
+                    langCode,
+                    StringComparison.OrdinalIgnoreCase));
+
+            if (exactMatch != null)
+                return selector(exactMatch) ?? string.Empty;
+
+            return selector(contents.First()) ?? string.Empty;
+        }
+
+        return new AddressResponse
+        {
+            RepublicName = GetLocalizedName(address.Republic?.RepublicContents, t => (string?)t.GetType().GetProperty("RepublicName")?.GetValue(t)),
+            ProvinceName = GetLocalizedName(address.Province?.ProvinceContents, t => (string?)t.GetType().GetProperty("ProvinceName")?.GetValue(t)),
+            CommunityName = GetLocalizedName(address.Community?.CommunityContents, t => (string?)t.GetType().GetProperty("CommunityName")?.GetValue(t)),
             StreetAndNumber = address.StreetAndNumber
         };
     }

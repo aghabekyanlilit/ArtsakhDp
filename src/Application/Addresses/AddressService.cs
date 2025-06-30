@@ -5,9 +5,8 @@ using ArtsakhApp.Application.Addresses.Models.Commands;
 namespace ArtsakhApp.Application.Addresses;
 public class AddressService(IApplicationDbContext context) : IAddressService
 {
-    public async Task<(Guid Id, AddressBrief? Brief)> UpsertAddressAsync(
+    public async Task<Guid> UpsertAddressAsync(
        UpsertAddressCommand request,
-       bool withBrief,
        CancellationToken cancellationToken)
     {
         var isNew = !request.Id.HasValue;
@@ -31,11 +30,7 @@ public class AddressService(IApplicationDbContext context) : IAddressService
 
         await context.SaveChangesAsync(cancellationToken);
 
-        var brief = withBrief
-            ? await CreateBriefAsync(request, cancellationToken)
-            : null;
-
-        return (address.Id, brief);
+        return address.Id;
     }
 
     public async Task DeleteAddressAsync(Guid id, CancellationToken cancellationToken)
@@ -48,81 +43,81 @@ public class AddressService(IApplicationDbContext context) : IAddressService
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task<AddressBrief> CreateBriefAsync(
-        UpsertAddressCommand request,
-        CancellationToken cancellationToken)
-    {
-        var language = request.Language;
-        var brief = new AddressBrief { StreetAndNumber = request.StreetAndNumber };
+    //private async Task<AddressBrief> CreateBriefAsync(
+    //    UpsertAddressCommand request,
+    //    CancellationToken cancellationToken)
+    //{
+    //    var language = request.Language;
+    //    var brief = new AddressBrief { StreetAndNumber = request.StreetAndNumber };
 
-        if (request.CommunityId is Guid communityId)
-        {
-            var data = await context.Communities
-                .Where(x => x.Id == communityId)
-                .Select(x => new
-                {
-                    CommunityName = x.CommunityContents
-                        .Where(c => c.Language == language)
-                        .Select(c => c.Name)
-                        .FirstOrDefault(),
-                    ProvinceName = x.Province.ProvinceContents
-                        .Where(p => p.Language == language)
-                        .Select(p => p.Name)
-                        .FirstOrDefault(),
-                    RepublicName = x.Province.Republic.RepublicContents
-                        .Where(r => r.Language == language)
-                        .Select(r => r.Name)
-                        .FirstOrDefault()
-                })
-                .FirstOrDefaultAsync(cancellationToken);
+    //    if (request.CommunityId is Guid communityId)
+    //    {
+    //        var data = await context.Communities
+    //            .Where(x => x.Id == communityId)
+    //            .Select(x => new
+    //            {
+    //                CommunityName = x.CommunityContents
+    //                    .Where(c => c.Language == language)
+    //                    .Select(c => c.Name)
+    //                    .FirstOrDefault(),
+    //                ProvinceName = x.Province.ProvinceContents
+    //                    .Where(p => p.Language == language)
+    //                    .Select(p => p.Name)
+    //                    .FirstOrDefault(),
+    //                RepublicName = x.Province.Republic.RepublicContents
+    //                    .Where(r => r.Language == language)
+    //                    .Select(r => r.Name)
+    //                    .FirstOrDefault()
+    //            })
+    //            .FirstOrDefaultAsync(cancellationToken);
 
-            if (data == null)
-                throw new InvalidOperationException("Community not found.");
+    //        if (data == null)
+    //            throw new InvalidOperationException("Community not found.");
 
-            brief.Community = data.CommunityName;
-            brief.Province = data.ProvinceName;
-            brief.Republic = data.RepublicName ?? string.Empty;
-            return brief;
-        }
+    //        brief.Community = data.CommunityName;
+    //        brief.Province = data.ProvinceName;
+    //        brief.Republic = data.RepublicName ?? string.Empty;
+    //        return brief;
+    //    }
 
-        if (request.ProvinceId is Guid provinceId)
-        {
-            var data = await context.Provinces
-                .Where(x => x.Id == provinceId)
-                .Select(x => new
-                {
-                    ProvinceName = x.ProvinceContents
-                        .Where(p => p.Language == language)
-                        .Select(p => p.Name)
-                        .FirstOrDefault(),
-                    RepublicName = x.Republic.RepublicContents
-                        .Where(r => r.Language == language)
-                        .Select(r => r.Name)
-                        .FirstOrDefault()
-                })
-                .FirstOrDefaultAsync(cancellationToken);
+    //    if (request.ProvinceId is Guid provinceId)
+    //    {
+    //        var data = await context.Provinces
+    //            .Where(x => x.Id == provinceId)
+    //            .Select(x => new
+    //            {
+    //                ProvinceName = x.ProvinceContents
+    //                    .Where(p => p.Language == language)
+    //                    .Select(p => p.Name)
+    //                    .FirstOrDefault(),
+    //                RepublicName = x.Republic.RepublicContents
+    //                    .Where(r => r.Language == language)
+    //                    .Select(r => r.Name)
+    //                    .FirstOrDefault()
+    //            })
+    //            .FirstOrDefaultAsync(cancellationToken);
 
-            if (data == null)
-                throw new InvalidOperationException("Province not found.");
+    //        if (data == null)
+    //            throw new InvalidOperationException("Province not found.");
 
-            brief.Province = data.ProvinceName;
-            brief.Republic = data.RepublicName ?? string.Empty;
-            return brief;
-        }
+    //        brief.Province = data.ProvinceName;
+    //        brief.Republic = data.RepublicName ?? string.Empty;
+    //        return brief;
+    //    }
 
-        var republicName = await context.Republics
-            .Where(x => x.Id == request.RepublicId)
-            .Select(x => x.RepublicContents
-                .Where(r => r.Language == language)
-                .Select(r => r.Name)
-                .FirstOrDefault())
-            .FirstOrDefaultAsync(cancellationToken);
+    //    var republicName = await context.Republics
+    //        .Where(x => x.Id == request.RepublicId)
+    //        .Select(x => x.RepublicContents
+    //            .Where(r => r.Language == language)
+    //            .Select(r => r.Name)
+    //            .FirstOrDefault())
+    //        .FirstOrDefaultAsync(cancellationToken);
 
-        if (republicName == null)
-            throw new InvalidOperationException("Republic not found.");
+    //    if (republicName == null)
+    //        throw new InvalidOperationException("Republic not found.");
 
-        brief.Republic = republicName;
-        return brief;
-    }
+    //    brief.Republic = republicName;
+    //    return brief;
+    //}
 }
 

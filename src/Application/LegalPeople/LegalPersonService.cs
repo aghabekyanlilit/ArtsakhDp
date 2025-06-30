@@ -62,7 +62,7 @@ public class LegalPersonService(
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            var address = await addressService.UpsertAddressAsync(request.Address, false, cancellationToken);
+            var addressId = await addressService.UpsertAddressAsync(request.Address, cancellationToken);
 
             var legalPerson = new LegalPerson
             {
@@ -72,7 +72,7 @@ public class LegalPersonService(
                 OrganizationType = request.OrganizationType,
                 RegistrationNumber = request.RegistrationNumber,
                 RegistrationDate = request.RegistrationDate,
-                AddressId = address.Id,
+                AddressId = addressId,
                 OwnershipPercentage = request.OwnershipPercentage,
                 LastYearTurnover = request.LastYearTurnover,
                 AssetsValue = request.AssetsValue,

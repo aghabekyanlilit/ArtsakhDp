@@ -1231,14 +1231,6 @@
             "format": "date-time",
             "nullable": true
           },
-          "registrationBrief": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AddressBrief"
-              }
-            ]
-          },
           "email": {
             "type": "string",
             "nullable": true
@@ -1246,6 +1238,14 @@
           "phoneNumber": {
             "type": "string",
             "nullable": true
+          },
+          "registrationAddressResponse": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              }
+            ]
           }
         }
       },
@@ -1261,18 +1261,37 @@
           2
         ]
       },
-      "AddressBrief": {
+      "AddressResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "republic": {
-            "type": "string"
+          "id": {
+            "type": "string",
+            "format": "guid"
           },
-          "province": {
+          "republicId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "republicName": {
             "type": "string",
             "nullable": true
           },
-          "community": {
+          "provinceId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "provinceName": {
+            "type": "string",
+            "nullable": true
+          },
+          "communityId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "communityName": {
             "type": "string",
             "nullable": true
           },

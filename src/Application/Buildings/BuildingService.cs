@@ -56,7 +56,7 @@ public class BuildingService(
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            var address = await addressService.UpsertAddressAsync(request.RegistrationAddress, false, cancellationToken);
+            var addressId = await addressService.UpsertAddressAsync(request.RegistrationAddress, cancellationToken);
 
             var building = new Building
             {
@@ -65,7 +65,7 @@ public class BuildingService(
                 Area = request.Area,
                 CertificateNumber = request.CertificateNumber,
                 CertificateDetails = request.CertificateDetails,
-                RegistrationAddressId = address.Id,
+                RegistrationAddressId = addressId,
                 VerificationStatus = VerificationStatus.Pending,
             };
 
@@ -122,7 +122,7 @@ public class BuildingService(
 
             if (request.RegistrationAddress != null)
             {
-                await addressService.UpsertAddressAsync(request.RegistrationAddress, false, cancellationToken);
+                await addressService.UpsertAddressAsync(request.RegistrationAddress, cancellationToken);
             }
 
             if (request.CoOwnerIds != null)

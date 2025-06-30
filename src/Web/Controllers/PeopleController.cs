@@ -5,6 +5,7 @@ using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -58,9 +59,11 @@ public class PeopleController(
 
     [HttpGet("{personId:guid}")]
     public async Task<ActionResult<PersonDetailResponse>> GetById(
-      Guid personId, CancellationToken cancellationToken)
+      Guid personId,
+      [FromQuery] Language? language,
+      CancellationToken cancellationToken)
     {
-        var person = await personService.GetPersonDetailByIdAsync(personId, cancellationToken);
+        var person = await personService.GetPersonDetailByIdAsync(personId, language, cancellationToken);
         return Ok(person);
     }
 

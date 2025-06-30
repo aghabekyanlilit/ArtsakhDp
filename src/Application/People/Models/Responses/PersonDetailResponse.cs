@@ -20,11 +20,8 @@ public class PersonDetailResponse
     public Gender? Gender { get; set; }
     public bool? AddressMatches { get; set; }
     public AddressResponse? RegistrationAddressResponse { get; set; }
-    public AddressBrief? RegistrationBrief { get; set; }
     public AddressResponse? ResidentialAddressResponse { get; set; }
-    public AddressBrief? ResidentialBrief { get; set; }
     public AddressResponse? BirthplaceResponse { get; set; }
-    public AddressBrief? BirthplaceBrief { get; set; }
     public string? Education { get; set; }
     public string? Degree { get; set; }
     public string? Profession { get; set; }

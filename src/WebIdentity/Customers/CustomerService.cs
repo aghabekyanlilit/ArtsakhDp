@@ -7,7 +7,6 @@ using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.WebIdentity.Customers.Models.Queries;
 using ArtsakhApp.WebIdentity.Customers.Models.Responses;
 using ArtsakhApp.Application._Common.Constants;
-using Polly;
 using ArtsakhApp.Application.DbContexts;
 
 namespace ArtsakhApp.WebIdentity.Customers;
@@ -118,6 +117,18 @@ public class CustomerService(
         }
 
         var usersQuery = await usersQueryable
+            .Include(u => u.Person)
+                .ThenInclude(p => p.RegistrationAddress)
+                    .ThenInclude(a => a.Republic)
+                        .ThenInclude(r => r.RepublicContents)
+            .Include(u => u.Person)
+                .ThenInclude(p => p.RegistrationAddress)
+                    .ThenInclude(a => a.Province)
+                        .ThenInclude(pv => pv.ProvinceContents)
+            .Include(u => u.Person)
+                .ThenInclude(p => p.RegistrationAddress)
+                    .ThenInclude(a => a.Community)
+                        .ThenInclude(c => c.CommunityContents)
             .OrderByDescending(u => u.CreatedAt)
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
 
@@ -140,7 +151,10 @@ public class CustomerService(
                 IdentityDocumentType = user.Person?.IdentityDocumentType,
                 IdentityDocumentNumber = user.Person?.IdentityDocumentNumber,
                 Birthdate = user.Person?.Birthdate,
-                RegistrationBrief = user.Person?.RegistrationBrief
+                RegistrationAddressResponse = AddressMappingHelper.MapAddressLocalized(
+                    user.Person?.RegistrationAddress,
+                    langCode
+                )
             };
         }).ToList();
 

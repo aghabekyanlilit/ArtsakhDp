@@ -56,14 +56,14 @@ public class LandService(
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            var address = await addressService.UpsertAddressAsync(request.Address, false, cancellationToken);
+            var addressId = await addressService.UpsertAddressAsync(request.Address, cancellationToken);
 
             var land = new Land
             {
                 PersonId = personId,
                 LandType = request.LandType,
                 Area = request.Area,
-                AddressId = address.Id,
+                AddressId = addressId,
                 VerificationStatus = VerificationStatus.Pending,
             };
 
@@ -120,7 +120,7 @@ public class LandService(
 
             if (request.Address != null)
             {
-                await addressService.UpsertAddressAsync(request.Address, false, cancellationToken);
+                await addressService.UpsertAddressAsync(request.Address, cancellationToken);
             }
 
             if (request.CoOwnerIds != null)
