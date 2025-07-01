@@ -1,6 +1,6 @@
-﻿using ArtsakhApp.Application.Common.Exceptions;
-using ArtsakhApp.Application.Common.Mappings;
-using ArtsakhApp.Application.Common.Models;
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Mappings;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Communities.Models.Commands;
 using ArtsakhApp.Application.Communities.Models.Queries;
 using ArtsakhApp.Application.Communities.Models.Responses;

@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.Common.Models;
+﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.WebIdentity.Customers.Models.Queries;
 using ArtsakhApp.WebIdentity.Customers.Models.Responses;
 

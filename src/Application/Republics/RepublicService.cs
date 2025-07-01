@@ -1,15 +1,12 @@
-﻿using System.Security.Claims;
-using ArtsakhApp.Application.Common.Exceptions;
-using ArtsakhApp.Application.Common.Interfaces;
-using ArtsakhApp.Application.Common.Mappings;
-using ArtsakhApp.Application.Common.Models;
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Mappings;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.Republics.Models.Commands;
 using ArtsakhApp.Application.Republics.Models.Queries;
 using ArtsakhApp.Application.Republics.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using Microsoft.AspNetCore.Http;
 
 namespace ArtsakhApp.Application.Republics;
 public class RepublicService(

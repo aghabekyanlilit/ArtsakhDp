@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.Common.Models;
+﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Provinces;
 using ArtsakhApp.Application.Provinces.Models.Commands;
 using ArtsakhApp.Application.Provinces.Models.Queries;

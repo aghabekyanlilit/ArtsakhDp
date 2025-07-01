@@ -1,9 +1,8 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.Common.Exceptions;
+using ArtsakhApp.Application._Common.Mappings;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Common.Interfaces;
-using ArtsakhApp.Application.Common.Mappings;
-using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;

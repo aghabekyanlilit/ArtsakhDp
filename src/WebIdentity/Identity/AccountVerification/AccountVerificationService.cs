@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Application.TempUsers;
@@ -12,7 +13,6 @@ using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification.Models.Commands;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using SendGrid.Helpers.Errors.Model;
 
 namespace ArtsakhApp.WebIdentity.Identity.AccountVerification;
 
@@ -41,7 +41,7 @@ public class AccountVerificationService : IAccountVerificationService
         _dateTime = dateTime;
     }
 
-    public async Task<SmsResponse> SendVerificationCodeAsync(string userId, string subscriberId, VerificationCodeType codeType, CancellationToken cancellationToken)
+    public async Task<Result<SmsResponse>> SendVerificationCodeAsync(string userId, string subscriberId, VerificationCodeType codeType, CancellationToken cancellationToken)
     {
         var contactType = codeType.GetContactType();
 
@@ -66,7 +66,7 @@ public class AccountVerificationService : IAccountVerificationService
         return await _verificationCodeService.SendAsync(user, subscriberId, null, contactType, codeType, cancellationToken);
     }
 
-    public async Task CheckVerificationCodeAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken)
+    public async Task<Result> CheckVerificationCodeAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.UserId))
             throw new RestApiResponseException("User ID is required.");
@@ -74,10 +74,12 @@ public class AccountVerificationService : IAccountVerificationService
         var user = await _userManager.FindByIdAsync(request.UserId)
          ?? throw new NotFoundException(nameof(User));
 
-        var isValid = await _verificationCodeService.CheckAsync(request, cancellationToken);
+        var checkResult = await _verificationCodeService.CheckAsync(request, cancellationToken);
 
-        if (!isValid)
-            throw new RestApiResponseException("Invalid verification attempt.");
+        if (checkResult.Failed)
+        {
+            return Result.Failure(checkResult.Error!);
+        }
 
         switch (request.ContactType)
         {
@@ -94,6 +96,7 @@ public class AccountVerificationService : IAccountVerificationService
         }
 
         await _userManager.UpdateAsync(user);
+        return Result.Success();
     }
 
     public async Task<SmsResponse> SendOneTimeCodeAsync(CancellationToken cancellationToken = default)

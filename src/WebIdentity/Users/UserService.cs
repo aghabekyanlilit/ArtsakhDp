@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.People;
-using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;

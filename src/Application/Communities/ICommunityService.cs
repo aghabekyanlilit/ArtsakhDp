@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.Common.Models;
+﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Communities.Models.Commands;
 using ArtsakhApp.Application.Communities.Models.Queries;
 using ArtsakhApp.Application.Communities.Models.Responses;

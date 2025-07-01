@@ -5994,7 +5994,8 @@ export interface IPersonNameResponse {
 
 export class Result implements IResult {
     succeeded?: boolean;
-    errors?: string[];
+    failed?: boolean;
+    error?: ResultError | undefined;
 
     constructor(data?: IResult) {
         if (data) {
@@ -6008,11 +6009,8 @@ export class Result implements IResult {
     init(_data?: any) {
         if (_data) {
             this.succeeded = _data["succeeded"];
-            if (Array.isArray(_data["errors"])) {
-                this.errors = [] as any;
-                for (let item of _data["errors"])
-                    this.errors!.push(item);
-            }
+            this.failed = _data["failed"];
+            this.error = _data["error"] ? ResultError.fromJS(_data["error"]) : <any>undefined;
         }
     }
 
@@ -6026,18 +6024,72 @@ export class Result implements IResult {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["succeeded"] = this.succeeded;
-        if (Array.isArray(this.errors)) {
-            data["errors"] = [];
-            for (let item of this.errors)
-                data["errors"].push(item);
-        }
+        data["failed"] = this.failed;
+        data["error"] = this.error ? this.error.toJSON() : <any>undefined;
         return data;
     }
 }
 
 export interface IResult {
     succeeded?: boolean;
-    errors?: string[];
+    failed?: boolean;
+    error?: ResultError | undefined;
+}
+
+export class ResultError implements IResultError {
+    code?: string;
+    message?: string | undefined;
+    metadata?: { [key: string]: any; } | undefined;
+
+    constructor(data?: IResultError) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.code = _data["code"];
+            this.message = _data["message"];
+            if (_data["metadata"]) {
+                this.metadata = {} as any;
+                for (let key in _data["metadata"]) {
+                    if (_data["metadata"].hasOwnProperty(key))
+                        (<any>this.metadata)![key] = _data["metadata"][key];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): ResultError {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResultError();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["code"] = this.code;
+        data["message"] = this.message;
+        if (this.metadata) {
+            data["metadata"] = {};
+            for (let key in this.metadata) {
+                if (this.metadata.hasOwnProperty(key))
+                    (<any>data["metadata"])[key] = (<any>this.metadata)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IResultError {
+    code?: string;
+    message?: string | undefined;
+    metadata?: { [key: string]: any; } | undefined;
 }
 
 export class AttachFamilyMemberRequest implements IAttachFamilyMemberRequest {

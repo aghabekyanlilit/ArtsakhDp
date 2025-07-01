@@ -1,5 +1,4 @@
 ﻿using ArtsakhApp.Application.Common.Interfaces;
-using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.WebIdentity.Employees;
 using ArtsakhApp.WebIdentity.Identity.Registration;
@@ -11,6 +10,7 @@ using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Responses;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Queries;
 using Microsoft.AspNetCore.Authorization;
 using OpenIddict.Validation.AspNetCore;
+using ArtsakhApp.Application._Common.Models;
 
 namespace ArtsakhApp.WebIdentity.Controllers;
 

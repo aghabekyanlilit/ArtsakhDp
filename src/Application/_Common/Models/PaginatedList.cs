@@ -1,4 +1,4 @@
-﻿namespace ArtsakhApp.Application.Common.Models;
+﻿namespace ArtsakhApp.Application._Common.Models;
 
 public class PaginatedList<T>
 {

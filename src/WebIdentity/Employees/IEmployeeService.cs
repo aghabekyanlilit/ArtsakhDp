@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.Common.Models;
+﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Queries;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Responses;
 using ArtsakhApp.WebIdentity.Employees.Models.Commands;

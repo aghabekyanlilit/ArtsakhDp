@@ -1,4 +1,4 @@
-namespace ArtsakhApp.Application.Common.Exceptions;
+namespace ArtsakhApp.Application._Common.Exceptions;
 
 public class NotFoundException: Exception
 {

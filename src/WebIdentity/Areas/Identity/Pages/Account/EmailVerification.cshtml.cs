@@ -60,8 +60,8 @@ public class EmailVerification : PageModel
                 cancellationToken: cancellationToken
             );
 
-            TempData["ResendTime"] = response.ResendTime;
-            storedResendTime = response.ResendTime;
+            TempData["ResendTime"] = response.Value!.ResendTime;
+            storedResendTime = response.Value!.ResendTime;
         }
 
         ResendSecondsRemaining = Math.Max(0, (int)(storedResendTime - DateTime.UtcNow).TotalSeconds);
@@ -133,12 +133,12 @@ public class EmailVerification : PageModel
              cancellationToken: cancellationToken
         );
 
-        TempData["ResendTime"] = response.ResendTime;
+        TempData["ResendTime"] = response.Value!.ResendTime;
         TempData.Keep("TempUserId");
         TempData.Keep("SubscriberId");
         TempData.Keep("ResendTime");
 
-        ResendSecondsRemaining = Math.Max(0, (int)(response.ResendTime - DateTime.UtcNow).TotalSeconds);
+        ResendSecondsRemaining = Math.Max(0, (int)(response.Value!.ResendTime - DateTime.UtcNow).TotalSeconds);
 
         return RedirectToPage();
     }

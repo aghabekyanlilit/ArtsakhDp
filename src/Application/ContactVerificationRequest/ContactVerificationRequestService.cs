@@ -5,11 +5,11 @@ using ArtsakhApp.Application.VerificationCodes;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application.Common.Interfaces;
-using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application.ContactVerificationRequest.Models.Commands;
+using ArtsakhApp.Application._Common.Models;
 
 namespace ArtsakhApp.Application.ContactVerificationRequest;
 public class ContactVerificationRequestService : IContactVerificationRequestService
@@ -34,7 +34,7 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
         _verificationCodeSetting = settings.VerificationCodeSetting;
     }
 
-    public async Task<SmsResponse> RequestPhoneChangeVerificationAsync(RequestPhoneChangeVerificationCommand request, CancellationToken cancellationToken)
+    public async Task<Result<SmsResponse>> RequestPhoneChangeVerificationAsync(RequestPhoneChangeVerificationCommand request, CancellationToken cancellationToken)
     {
         var userId = _currentUserService.Id;
         if (string.IsNullOrWhiteSpace(userId))
@@ -64,7 +64,7 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
             cancellationToken);
     }
 
-    public async Task<SmsResponse> RequestEmailChangeVerificationAsync(RequestEmailChangeVerificationCommand request, CancellationToken cancellationToken)
+    public async Task<Result<SmsResponse>> RequestEmailChangeVerificationAsync(RequestEmailChangeVerificationCommand request, CancellationToken cancellationToken)
     {
         var userId = _currentUserService.Id;
         if (string.IsNullOrWhiteSpace(userId))

@@ -1,6 +1,6 @@
 ﻿using FluentValidation.Results;
 
-namespace ArtsakhApp.Application.Common.Exceptions;
+namespace ArtsakhApp.Application._Common.Exceptions;
 
 public class ValidationException : Exception
 {

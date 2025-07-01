@@ -1,11 +1,8 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.AssetCoOwnerships;
-using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Interfaces;
-using ArtsakhApp.Application.Common.Models;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.MovablePropertyFiles;
@@ -20,6 +17,7 @@ using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application._Common.Extensions;
+using ArtsakhApp.Application._Common.Mappings;
 
 namespace ArtsakhApp.Application.MovableProperties;
 public class MovablePropertyService(

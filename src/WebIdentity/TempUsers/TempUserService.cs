@@ -1,7 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
-using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity.TempUsers.Models.Responses;
