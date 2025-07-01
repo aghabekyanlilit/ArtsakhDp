@@ -151,6 +151,7 @@ public class EmployeeService(
                          select user;
 
         usersQuery = usersQuery
+            .AsNoTracking()
             .Include(u => u.Person)
                 .ThenInclude(p => p.PersonTranslations);
 
@@ -159,7 +160,7 @@ public class EmployeeService(
             usersQuery = usersQuery.Where(u =>
                 u.Person != null &&
                 u.Person.PersonTranslations.Any(t =>
-                    t.Firstname.ToLower().Contains(query.Firstname.ToLower())));
+                    t.Firstname.Trim().ToLower().Contains(query.Firstname.Trim().ToLower())));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Lastname))
@@ -167,7 +168,7 @@ public class EmployeeService(
             usersQuery = usersQuery.Where(u =>
                 u.Person != null &&
                 u.Person.PersonTranslations.Any(t =>
-                   t.Lastname.ToLower().Contains(query.Lastname.ToLower())));
+                   t.Lastname.Trim().ToLower().Contains(query.Lastname.Trim().ToLower())));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Middlename))
@@ -175,7 +176,7 @@ public class EmployeeService(
             usersQuery = usersQuery.Where(u =>
                 u.Person != null &&
                 u.Person.PersonTranslations.Any(t =>
-                    t.Middlename.ToLower().Contains(query.Middlename.ToLower())));
+                    t.Middlename.Trim().ToLower().Contains(query.Middlename.Trim().ToLower())));
         }
 
         if (!string.IsNullOrWhiteSpace(query.PhoneNumber))

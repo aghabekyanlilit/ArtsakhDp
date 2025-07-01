@@ -1,48 +1,33 @@
 ﻿using ArtsakhApp.Application.Addresses.Models.Responses;
-using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application._Common.Helpers;
 public static class AddressMappingHelper
 {
-    public static AddressResponse? MapAddressLocalized(Address? address, string? langCode)
+    public static AddressResponse? MapProjectedAddress(
+        dynamic address,
+        string langCode)
     {
         if (address == null)
             return null;
 
-        string GetLocalized<TContent>(
-            IEnumerable<TContent>? contents,
-            Func<TContent, string?> selector,
-            Func<TContent, string> languageSelector)
+        string GetLocalized(
+            IEnumerable<dynamic>? contents)
         {
             if (contents == null || !contents.Any())
                 return string.Empty;
 
-            var exactMatch = contents.FirstOrDefault(t =>
-                string.Equals(languageSelector(t), langCode, StringComparison.OrdinalIgnoreCase));
+            var exact = contents.FirstOrDefault(c =>
+                string.Equals(((Language)c.Language).ToCode(), langCode, StringComparison.OrdinalIgnoreCase));
 
-            if (exactMatch != null)
-                return selector(exactMatch) ?? string.Empty;
-
-            return selector(contents.First()) ?? string.Empty;
+            return (exact?.Name ?? contents.First().Name) ?? string.Empty;
         }
 
         return new AddressResponse
         {
-            RepublicName = GetLocalized(
-                address.Republic?.RepublicContents,
-                c => c.Name,
-                c => c.Language.ToCode()
-            ),
-            ProvinceName = GetLocalized(
-                address.Province?.ProvinceContents,
-                c => c.Name,
-                c => c.Language.ToCode()
-            ),
-            CommunityName = GetLocalized(
-                address.Community?.CommunityContents,
-                c => c.Name,
-                c => c.Language.ToCode()
-            ),
+            RepublicName = GetLocalized(address.Republic?.Contents),
+            ProvinceName = GetLocalized(address.Province?.Contents),
+            CommunityName = GetLocalized(address.Community?.Contents),
             StreetAndNumber = address.StreetAndNumber
         };
     }

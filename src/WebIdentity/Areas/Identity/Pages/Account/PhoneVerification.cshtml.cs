@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification;
-using ArtsakhApp.Application.VerificationCodes.Models;
 using ArtsakhApp.Application.VerificationCodes.Models.Commands;
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account;
@@ -83,7 +82,6 @@ public class PhoneVerification : PageModel
             ContactType = ContactType.Phone,
             CodeType = VerificationCodeType.RegistrationPhoneNumberVerify
         };
-
 
         try
         {
