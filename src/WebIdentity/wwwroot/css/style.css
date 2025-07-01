@@ -53,7 +53,7 @@ body {
     background: linear-gradient(270.66deg, #13A342 14.48%, #0E6948 96.6%);*/
 }
 .left-side-container img {
-    height: 250px;
+    height: 400px;
 }
 .left-side-container > * {
     color: #d45101!important;
@@ -496,7 +496,7 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
 }
 
 .phone-infographic {
-    background: #EBFFE6;
+    background: #ffe9d9;
     height: 70px;
     width: 70px;
     margin: 0 auto;
@@ -504,13 +504,13 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     align-items: center;
     justify-content: center;
     border-radius: 100%;
-    color: #13A342;
+    color: #cc5500;
 }
 
 .phone-infographic .icon{
     font-size: 36px;
     display: inline-block;
-    background: linear-gradient(270.66deg, #13A342 14.48%, #0E6948 96.6%);
+    background: linear-gradient(270.66deg, #cc5500 14.48%, #e37100 96.6%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
