@@ -96,32 +96,29 @@ public partial class PersonService
             person.HasPropertyInArtsakh = personRequest.HasPropertyInArtsakh;
             person.AddressMatches = personRequest.AddressMatches;
 
-            (Guid? regId, AddressBrief? regBrief) = await UpsertOrDeleteAddressAsync(
+            Guid? regId = await UpsertOrDeleteAddressAsync(
                 personRequest.RegistrationAddress,
                 person.RegistrationAddressId,
-                () => addressService.UpsertAddressAsync(personRequest.RegistrationAddress!, true, cancellationToken),
+                () => addressService.UpsertAddressAsync(personRequest.RegistrationAddress!, cancellationToken),
                 id => addressService.DeleteAddressAsync(id, cancellationToken));
 
             person.RegistrationAddressId = regId;
-            person.RegistrationBrief = regBrief;
 
-            (Guid? resId, AddressBrief? resBrief) = await UpsertOrDeleteAddressAsync(
-                personRequest.ResidentialAddress,
-                person.ResidentialAddressId,
-                () => addressService.UpsertAddressAsync(personRequest.ResidentialAddress!, true, cancellationToken),
-                id => addressService.DeleteAddressAsync(id, cancellationToken));
+            Guid? resId = await UpsertOrDeleteAddressAsync(
+              personRequest.ResidentialAddress,
+              person.ResidentialAddressId,
+              () => addressService.UpsertAddressAsync(personRequest.ResidentialAddress!, cancellationToken),
+              id => addressService.DeleteAddressAsync(id, cancellationToken));
 
             person.ResidentialAddressId = resId;
-            person.ResidentialBrief = resBrief;
 
-            (Guid? birthId, AddressBrief? birthBrief) = await UpsertOrDeleteAddressAsync(
-                personRequest.Birthplace,
-                person.BirthplaceId,
-                () => addressService.UpsertAddressAsync(personRequest.Birthplace!, true, cancellationToken),
-                id => addressService.DeleteAddressAsync(id, cancellationToken));
+            Guid? birthId = await UpsertOrDeleteAddressAsync(
+               personRequest.Birthplace,
+               person.BirthplaceId,
+               () => addressService.UpsertAddressAsync(personRequest.Birthplace!, cancellationToken),
+               id => addressService.DeleteAddressAsync(id, cancellationToken));
 
             person.BirthplaceId = birthId;
-            person.BirthplaceBrief = birthBrief;
 
             await context.SaveChangesAsync(cancellationToken);
 
@@ -198,23 +195,23 @@ public partial class PersonService
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    private static async Task<(Guid? AddressId, AddressBrief? Brief)> UpsertOrDeleteAddressAsync(
+    private static async Task<Guid?> UpsertOrDeleteAddressAsync(
         UpsertAddressCommand? newAddress,
         Guid? currentAddressId,
-        Func<Task<(Guid Id, AddressBrief? Brief)>> upsertFunc,
+        Func<Task<Guid>> upsertFunc,
         Func<Guid, Task> deleteFunc)
     {
         if (newAddress != null)
         {
-            var (id, brief) = await upsertFunc();
-            return (id, brief);
+            var id = await upsertFunc();
+            return id;
         }
         else if (currentAddressId.HasValue)
         {
             await deleteFunc(currentAddressId.Value);
         }
 
-        return (null, null);
+        return null;
     }
 
     private async Task<Person> GetPersonByIdAsync(Guid? personId, CancellationToken cancellationToken)

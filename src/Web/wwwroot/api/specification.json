@@ -2119,6 +2119,19 @@
               "format": "guid"
             },
             "x-position": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                }
+              ]
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -4259,14 +4272,6 @@
               }
             ]
           },
-          "registrationBrief": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AddressBrief"
-              }
-            ]
-          },
           "residentialAddressResponse": {
             "nullable": true,
             "oneOf": [
@@ -4275,27 +4280,11 @@
               }
             ]
           },
-          "residentialBrief": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AddressBrief"
-              }
-            ]
-          },
           "birthplaceResponse": {
             "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AddressResponse"
-              }
-            ]
-          },
-          "birthplaceBrief": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AddressBrief"
               }
             ]
           },
@@ -4387,27 +4376,6 @@
           1,
           2
         ]
-      },
-      "AddressBrief": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "republic": {
-            "type": "string"
-          },
-          "province": {
-            "type": "string",
-            "nullable": true
-          },
-          "community": {
-            "type": "string",
-            "nullable": true
-          },
-          "streetAndNumber": {
-            "type": "string",
-            "nullable": true
-          }
-        }
       },
       "PersonNameResponse": {
         "type": "object",

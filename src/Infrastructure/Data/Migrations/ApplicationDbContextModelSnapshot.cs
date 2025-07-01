@@ -596,10 +596,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<DateTime>("Birthdate")
                         .HasColumnType("timestamp without time zone");
 
-                    b.Property<string>("BirthplaceBrief")
-                        .HasColumnType("text")
-                        .HasColumnName("BirthplaceBrief");
-
                     b.Property<Guid?>("BirthplaceId")
                         .HasColumnType("uuid");
 
@@ -678,16 +674,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<Guid?>("RegistrationAddressId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("RegistrationBrief")
-                        .HasColumnType("text")
-                        .HasColumnName("RegistrationBrief");
-
                     b.Property<Guid?>("ResidentialAddressId")
                         .HasColumnType("uuid");
-
-                    b.Property<string>("ResidentialBrief")
-                        .HasColumnType("text")
-                        .HasColumnName("ResidentialBrief");
 
                     b.Property<string>("ReturnToHomelandComment")
                         .HasColumnType("text");

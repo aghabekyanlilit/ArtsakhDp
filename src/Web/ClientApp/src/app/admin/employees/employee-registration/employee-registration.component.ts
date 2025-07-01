@@ -239,10 +239,6 @@ export class EmployeeRegistrationComponent implements OnInit {
   }
 
   getAvailableActionTypes(group: any): number[] {
-    const selectedInfoType = group.get('informationType')?.value;
-    if (selectedInfoType === this.informationType.FamilyMember) {
-      return [this.actionType.Edit];
-    }
     return this.actionTypes.map(Number); // return all action types
   }
 

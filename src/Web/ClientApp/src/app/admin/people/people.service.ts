@@ -2,6 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {PeopleClient} from "../../web-api-client";
 import {CustomersClient} from "../../auth-api-client";
 import {CustomersResponse} from "../../resolvers/people/people.resolver";
+import { LanguageSupportService } from '../../core/services/language-support.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,6 +11,7 @@ export class PeopleService {
 
   #people = inject(PeopleClient);
   #customer = inject(CustomersClient);
+  #language = inject(LanguageSupportService);
 
   getPeople(query: CustomersResponse) {
     return this.#customer.customers_GetUsersByProgressStatus(
@@ -34,6 +36,6 @@ export class PeopleService {
   }
 
   getPersonDetails(personId: string) {
-    return this.#people.people_GetById(personId);
+    return this.#people.people_GetById(personId, this.#language.currentLanguageEnum);
   }
 }

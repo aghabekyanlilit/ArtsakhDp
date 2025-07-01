@@ -2432,7 +2432,7 @@ export interface IPeopleClient {
     people_UpdatePerson(id: string | undefined, language: string | null | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, birthdate: string | null | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | null | undefined, documentIssueDate: string | null | undefined, documentExpiryDate: string | null | undefined, documentIssuer: string | null | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, registrationAddress_Language: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, residentialAddress_Language: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, birthplace_Language: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, deletedFileRequests: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     people_UpdateLanguageNames(request: UpdatePersonNameRequest): Observable<FileResponse>;
     people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonDetailResponse>;
-    people_GetById(personId: string): Observable<PersonDetailResponse>;
+    people_GetById(personId: string, language: Language | null | undefined): Observable<PersonDetailResponse>;
     people_GetNameBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonNameResponse>;
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
 }
@@ -2715,11 +2715,13 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetById(personId: string): Observable<PersonDetailResponse> {
-        let url_ = this.baseUrl + "/api/People/{personId}";
+    people_GetById(personId: string, language: Language | null | undefined): Observable<PersonDetailResponse> {
+        let url_ = this.baseUrl + "/api/People/{personId}?";
         if (personId === undefined || personId === null)
             throw new Error("The parameter 'personId' must be defined.");
         url_ = url_.replace("{personId}", encodeURIComponent("" + personId));
+        if (language !== undefined && language !== null)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -5791,11 +5793,8 @@ export class PersonDetailResponse implements IPersonDetailResponse {
     gender?: Gender | undefined;
     addressMatches?: boolean | undefined;
     registrationAddressResponse?: AddressResponse | undefined;
-    registrationBrief?: AddressBrief | undefined;
     residentialAddressResponse?: AddressResponse | undefined;
-    residentialBrief?: AddressBrief | undefined;
     birthplaceResponse?: AddressResponse | undefined;
-    birthplaceBrief?: AddressBrief | undefined;
     education?: string | undefined;
     degree?: string | undefined;
     profession?: string | undefined;
@@ -5837,11 +5836,8 @@ export class PersonDetailResponse implements IPersonDetailResponse {
             this.gender = _data["gender"];
             this.addressMatches = _data["addressMatches"];
             this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
-            this.registrationBrief = _data["registrationBrief"] ? AddressBrief.fromJS(_data["registrationBrief"]) : <any>undefined;
             this.residentialAddressResponse = _data["residentialAddressResponse"] ? AddressResponse.fromJS(_data["residentialAddressResponse"]) : <any>undefined;
-            this.residentialBrief = _data["residentialBrief"] ? AddressBrief.fromJS(_data["residentialBrief"]) : <any>undefined;
             this.birthplaceResponse = _data["birthplaceResponse"] ? AddressResponse.fromJS(_data["birthplaceResponse"]) : <any>undefined;
-            this.birthplaceBrief = _data["birthplaceBrief"] ? AddressBrief.fromJS(_data["birthplaceBrief"]) : <any>undefined;
             this.education = _data["education"];
             this.degree = _data["degree"];
             this.profession = _data["profession"];
@@ -5887,11 +5883,8 @@ export class PersonDetailResponse implements IPersonDetailResponse {
         data["gender"] = this.gender;
         data["addressMatches"] = this.addressMatches;
         data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
-        data["registrationBrief"] = this.registrationBrief ? this.registrationBrief.toJSON() : <any>undefined;
         data["residentialAddressResponse"] = this.residentialAddressResponse ? this.residentialAddressResponse.toJSON() : <any>undefined;
-        data["residentialBrief"] = this.residentialBrief ? this.residentialBrief.toJSON() : <any>undefined;
         data["birthplaceResponse"] = this.birthplaceResponse ? this.birthplaceResponse.toJSON() : <any>undefined;
-        data["birthplaceBrief"] = this.birthplaceBrief ? this.birthplaceBrief.toJSON() : <any>undefined;
         data["education"] = this.education;
         data["degree"] = this.degree;
         data["profession"] = this.profession;
@@ -5930,11 +5923,8 @@ export interface IPersonDetailResponse {
     gender?: Gender | undefined;
     addressMatches?: boolean | undefined;
     registrationAddressResponse?: AddressResponse | undefined;
-    registrationBrief?: AddressBrief | undefined;
     residentialAddressResponse?: AddressResponse | undefined;
-    residentialBrief?: AddressBrief | undefined;
     birthplaceResponse?: AddressResponse | undefined;
-    birthplaceBrief?: AddressBrief | undefined;
     education?: string | undefined;
     degree?: string | undefined;
     profession?: string | undefined;
@@ -5960,54 +5950,6 @@ export enum IdentityDocumentType {
 export enum Gender {
     Male = 1,
     Female = 2,
-}
-
-export class AddressBrief implements IAddressBrief {
-    republic?: string;
-    province?: string | undefined;
-    community?: string | undefined;
-    streetAndNumber?: string | undefined;
-
-    constructor(data?: IAddressBrief) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.republic = _data["republic"];
-            this.province = _data["province"];
-            this.community = _data["community"];
-            this.streetAndNumber = _data["streetAndNumber"];
-        }
-    }
-
-    static fromJS(data: any): AddressBrief {
-        data = typeof data === 'object' ? data : {};
-        let result = new AddressBrief();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["republic"] = this.republic;
-        data["province"] = this.province;
-        data["community"] = this.community;
-        data["streetAndNumber"] = this.streetAndNumber;
-        return data;
-    }
-}
-
-export interface IAddressBrief {
-    republic?: string;
-    province?: string | undefined;
-    community?: string | undefined;
-    streetAndNumber?: string | undefined;
 }
 
 export class PersonNameResponse implements IPersonNameResponse {
