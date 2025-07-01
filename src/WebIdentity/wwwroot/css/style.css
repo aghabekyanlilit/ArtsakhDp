@@ -191,10 +191,10 @@ option {
     padding: 0 4px;
 }
 
-.phone-field input:focus + label,
+/*.phone-field input:focus + label,
 .phone-field input:not(:placeholder-shown) + label {
     left: 70px;
-}
+}*/
 
 .password-hint {
     color: rgba(67, 71, 78, 1);

@@ -56,11 +56,11 @@
           <div class="flex-column">
             <div class="mat-body-large">{{ 'person.birthplace' | translate }}</div>
             <div class="mat-title-medium">
-              @if (person()?.birthplaceBrief) {
-                {{ person()?.birthplaceBrief?.republic }},
-                {{ person()?.birthplaceBrief?.province }},
-                {{ person()?.birthplaceBrief?.community }},
-                {{ person()?.birthplaceBrief?.streetAndNumber }}
+              @if (person()?.birthplaceResponse) {
+                {{ person()?.birthplaceResponse?.republicName }},
+                {{ person()?.birthplaceResponse?.provinceName }},
+                {{ person()?.birthplaceResponse?.communityName }},
+                {{ person()?.birthplaceResponse?.streetAndNumber }}
               } @else {
                 -
               }
