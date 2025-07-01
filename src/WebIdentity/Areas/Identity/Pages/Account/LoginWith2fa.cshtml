@@ -1,27 +1,27 @@
 @page
 @model ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account.LoginWith2fa
+@using ArtsakhApp.WebIdentity.Services
 @using ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 @using Microsoft.Extensions.Configuration
 @inject IConfiguration Configuration
+@inject SharedResourceService Localizer
 
 @{
-    ViewData["Title"] = "2FA";
+    ViewData["Title"] = Localizer.Get("LoginWith2faTitle");
 }
 
 <div class="auth-container">
     <div class="left-side-container">
-        <img src="~/images/tatikpapik.svg"/>
-        <div class="display-small">WELCOME TO</div>
-        <div class="display-small">ARTSAKH DP</div>
+        <img src="~/images/tnjri.png"/>
     </div>
     <div class="form-container">
-        <div class="display-small text-start">Двухфакторная аутентификация</div>
-        <div>Введите код, отправленный вам на электронную почту.</div>
+        <div class="display-small text-start">@Localizer.Get("LoginWith2faTitle")</div>
+        <div>@Localizer.Get("EnterCodeSentToEmail")</div>
         <form id="account" method="post" class="flex-column">
             <!-- 2FA Code Field -->
             <div class="form-field">
                 <input type="text" id="phone" asp-for="TwoFactorCode" placeholder="" required="required"/>
-                <label for="phone">Код аутентификации *</label>
+                <label for="phone">@Localizer.Get("AuthCodeLabel") *</label>
                 <span asp-validation-for="TwoFactorCode" class="text-danger"></span>
             </div>
 
@@ -35,13 +35,13 @@
             }
 
             <div class="login-btn">
-                <button id="login-submit" type="submit" class="btn-submit">Подтвердить</button>
+                <button id="login-submit" type="submit" class="btn-submit">@Localizer.Get("ConfirmButton")</button>
             </div>
         </form>
         <div>
-            Если вы не получили SMS-код,
-            <a class="create-account" asp-page="Login">нажмите здесь</a>
-            и войдите в систему снова через @Html.Raw(LoginModel.TwoFactorCodeSendLimitMinutes) минуты.
+            @Localizer.Get("SmsCodeNotReceivedInstructionPart1")
+            <a class="create-account" asp-page="Login">@Localizer.Get("ClickHere")</a>
+            @Localizer.Get("SmsCodeNotReceivedInstructionPart2", Html.Raw(LoginModel.TwoFactorCodeSendLimitMinutes))
         </div>
     </div>
 </div>

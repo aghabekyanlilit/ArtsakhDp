@@ -5,6 +5,8 @@ using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.WebIdentity.Resources;
+using ArtsakhApp.WebIdentity.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -21,12 +23,13 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
         private readonly ILogger<LoginModel> _logger;
         private readonly IDateTime _dateTime;
         private readonly IEmailSenderService _emailSenderService;
+        private readonly SharedResourceService _sharedLocalizer;
 
         public const int TwoFactorCodeSendLimitMinutes = 2;
 
         public LoginModel(SignInManager<User> signInManager,
             ILogger<LoginModel> logger, UserManager<User> userManager, IConfiguration configuration,
-            IDateTime dateTime, IEmailSenderService emailSenderService)
+            IDateTime dateTime, IEmailSenderService emailSenderService, SharedResourceService sharedLocalizer)
         {
             _signInManager = signInManager;
             _logger = logger;
@@ -34,6 +37,7 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
             _configuration = configuration;
             _dateTime = dateTime;
             _emailSenderService = emailSenderService;
+            _sharedLocalizer = sharedLocalizer;
         }
 
         /// <summary>
@@ -68,10 +72,12 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
         /// </summary>
         public class InputModel
         {
-            [Required(ErrorMessage = ValidationMessage.Required)]
+            [Required(ErrorMessageResourceType = typeof(SharedResource),
+                ErrorMessageResourceName = ValidationMessage.Required)]
             public string Username { get; set; }
 
-            [Required(ErrorMessage = ValidationMessage.Required)]
+            [Required(ErrorMessageResourceType = typeof(SharedResource),
+                ErrorMessageResourceName = ValidationMessage.Required)]
             [DataType(DataType.Password)]
             public string Password { get; set; }
 
@@ -111,7 +117,7 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 
             if (user == null)
             {
-                ModelState.AddModelError("Input.Password", ValidationMessage.InvalidCredentials);
+                ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
                 return Page();
             }
 
@@ -147,8 +153,8 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
                     var seconds = remaining.Seconds;
 
                     var message = minutes > 0
-                        ? $"{ArtsakhAppErrorMessage.SmsLockoutMessage} {minutes} րոպեից։"
-                        : $"{ArtsakhAppErrorMessage.SmsLockoutMessage} {seconds} վայրկյանից։";
+                        ? _sharedLocalizer.Get(ArtsakhAppErrorMessage.SmsLockoutMessageMin, minutes)
+                        : _sharedLocalizer.Get(ArtsakhAppErrorMessage.SmsLockoutMessageSec, seconds);
 
                     ModelState.AddModelError("Default", message);
                     return Page();
@@ -172,11 +178,11 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
             if (result.IsLockedOut)
             {
                 _logger.LogWarning("User account locked out.");
-                ModelState.AddModelError("Input.Password", ValidationMessage.AccountLockout);
+                ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.AccountLockout));
                 return Page();
             }
 
-            ModelState.AddModelError("Input.Password", ValidationMessage.InvalidCredentials);
+            ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
             return Page();
 
             // If we got this far, something failed, redisplay form

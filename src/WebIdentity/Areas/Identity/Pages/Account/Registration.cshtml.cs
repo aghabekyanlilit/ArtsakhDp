@@ -5,69 +5,80 @@ using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Identity.Registration;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
+using ArtsakhApp.WebIdentity.Resources;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace OpeniddictServer.Areas.Identity.Pages.Account;
+namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account;
 
 public class RegistrationModel
 {
     public string Language { set; get; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
-    /*
-    [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
-    */
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]    
+    /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string Firstname { set; get; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
-    /*
-    [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
-    */
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]    
+    /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string Lastname { set; get; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
-    /*
-    [RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]
-    */
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]    
+    /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string Patronymic { set; get; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
-
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]
     public string Birthdate { set; get; }
 
     public Boolean IsArmenianCitizen { set; get; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
-
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]
     public Boolean HasAcceptedTerms { set; get; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
-    [RegularExpression(@"^\d{10}$", ErrorMessage = ValidationMessage.InvalidSocialCardFormat)]
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]
+    [RegularExpression(@"^\d{10}$", 
+        ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.InvalidSocialCardFormat)]
     public string SocialCard { set; get; }
 
     [Required]
     public string CountryCode { get; set; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]
     /*[RegularExpression(@"^\d+$", ErrorMessage = ValidationMessage.InvalidPhoneFormat)]*/
     public string Phone { set; get; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
-    [EmailAddress(ErrorMessage = ValidationMessage.InvalidEmailFormat)]
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]
+    [EmailAddress(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.InvalidEmailFormat)]
     [RegularExpression(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
-        ErrorMessage = ValidationMessage.InvalidEmailFormat)]
+        ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.InvalidEmailFormat)]
     public string Email { set; get; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]
     public string Password { set; get; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
-    [Compare("Password", ErrorMessage = ValidationMessage.InvalidPasswordConfirm)]
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]
+    [Compare("Password",
+    ErrorMessageResourceType = typeof(SharedResource),
+    ErrorMessageResourceName = ValidationMessage.InvalidPasswordConfirm)]
     public string ConfirmPassword { set; get; }
 
-    [Required(ErrorMessage = ValidationMessage.Required)]
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]
     public string RecaptchaToken { set; get; }
 }
 

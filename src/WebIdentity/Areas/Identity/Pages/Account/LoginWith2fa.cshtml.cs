@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.WebIdentity.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -12,14 +13,16 @@ public class LoginWith2fa : PageModel
     private readonly IConfiguration _configuration;
     private readonly ILogger<LoginWith2fa> _logger;
     private readonly IDateTime _dateTime;
+    private readonly SharedResourceService _sharedLocalizer;
 
     public LoginWith2fa(SignInManager<User> signInManager, IConfiguration configuration, ILogger<LoginWith2fa> logger,
-        IDateTime dateTime)
+        IDateTime dateTime, SharedResourceService sharedLocalizer)
     {
         _signInManager = signInManager;
         _configuration = configuration;
         _logger = logger;
         _dateTime = dateTime;
+        _sharedLocalizer = sharedLocalizer;
     }
 
     [BindProperty] public string TwoFactorCode { get; set; }
@@ -58,11 +61,11 @@ public class LoginWith2fa : PageModel
         if (result.IsLockedOut)
         {
             _logger.LogWarning("User account locked out.");
-            ModelState.AddModelError("Default", "User account locked out.");
+            ModelState.AddModelError("Default", _sharedLocalizer.Get("AccountLockout"));
             return Page();
         }
 
-        ModelState.AddModelError("Default", "Անվավեր նույնականացման կոդ");
+        ModelState.AddModelError("Default", _sharedLocalizer.Get("InvalidAuthCode"));
         return Page();
     }
 }

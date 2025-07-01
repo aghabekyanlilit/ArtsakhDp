@@ -1,8 +1,11 @@
 ﻿@page
+@using ArtsakhApp.WebIdentity.Services
+@using Microsoft.AspNetCore.Mvc.TagHelpers
 @model ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account.LoginModel
+@inject SharedResourceService Localizer
 
 @{
-    ViewData["Title"] = "Вход";
+    ViewData["Title"] = Localizer.Get("LoginTitle");
 }
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
@@ -10,26 +13,24 @@
 
 <div class="auth-container">
     <div class="left-side-container">
-        <img src="~/images/tatikpapik.svg"/>
-        <div class="display-small">WELCOME TO</div>
-        <div class="display-small">ARTSAKH DP</div>
+        <img src="~/images/tnjri.png"/>
     </div>
     <div class="form-container">
         <div class="display-medium text-start">
-            Вход
+            @Localizer.Get("LoginTitle")
         </div>
         <form id="form" method="post" class="flex-column">
             <div
                 class="form-field phone-field">
                 <input asp-for="Input.Username" id="username" placeholder=""/>
-                <label for="username">Номер телефона</label>
+                <label for="username">@Localizer.Get("PhoneNumber")</label>
                 <span asp-validation-for="Input.Username" class="error-message"></span>
             </div>
 
             <!-- Password Field -->
             <div class="form-field">
                 <input type="password" id="password" asp-for="Input.Password" placeholder=""/>
-                <label for="password">Пароль</label>
+                <label for="password">@Localizer.Get("Password")</label>
                 <span class="material-icons icon toggle-password"
                       onclick="togglePasswordVisibility()">visibility_off</span>
                 <span asp-validation-for="Input.Password" class="error-message"></span>
@@ -58,20 +59,20 @@
                                 <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
                             </svg>
                         </span>
-                        <span>Запомнить</span>
+                        <span>@Localizer.Get("RememberMe")</span>
                     </label>
                     <span asp-validation-for="Input.RememberMe" class="error-message">
                         @Html.Raw(ViewData.ModelState["Command.RememberMe"]?.Errors.FirstOrDefault()?.ErrorMessage)
                     </span>
                 </div>
                 <div class="f-1-100 flex-end">
-                    <a class="text-button" asp-page="ForgotPassword">Забыли пароль?</a>
+                    <a class="text-button" asp-page="ForgotPassword">@Localizer.Get("ForgotPassword")</a>
                 </div>
             </div>
-            <button id="login-submit" type="submit" class="btn-submit">Войти</button>
+            <button id="login-submit" type="submit" class="btn-submit">@Localizer.Get("LoginButton")</button>
         </form>
         <div class="flex-center">
-            <a class="text-button" asp-page="Registration">Создать аккаунт</a>
+            <a class="text-button" asp-page="Registration">@Localizer.Get("CreateAccount")</a>
         </div>
     </div>
 </div>

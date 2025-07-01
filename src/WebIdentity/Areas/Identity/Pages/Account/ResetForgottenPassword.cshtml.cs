@@ -7,6 +7,8 @@ using System.Text.RegularExpressions;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.WebIdentity.Identity.Auth;
 using ArtsakhApp.WebIdentity.Identity.Auth.Models.Commands;
+using ArtsakhApp.WebIdentity.Resources;
+using ArtsakhApp.WebIdentity.Services;
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 {
@@ -14,10 +16,12 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
     {
         private readonly ILogger<LoginModel> _logger;
         private readonly IAuthService _authService;
-        public ResetForgottenPassword(ILogger<LoginModel> logger, IAuthService authService)
+        private readonly SharedResourceService _localizer;
+        public ResetForgottenPassword(ILogger<LoginModel> logger, IAuthService authService, SharedResourceService localizer)
         {
             _logger = logger;
             _authService = authService;
+            _localizer = localizer;
         }
 
         [BindProperty] public InputModel Input { get; set; }
@@ -27,14 +31,17 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 
         public class InputModel
         {
-            [Required(ErrorMessage = ValidationMessage.Required)]
+            [Required(ErrorMessageResourceType = typeof(SharedResource),
+                ErrorMessageResourceName = ValidationMessage.Required)]
             public string SmsCode { get; set; }
 
-            [Required]
+            [Required(ErrorMessageResourceType = typeof(SharedResource),
+                ErrorMessageResourceName = ValidationMessage.Required)]
             [DataType(DataType.Password)]
             public string NewPassword { get; set; }
 
-            [Required]
+            [Required(ErrorMessageResourceType = typeof(SharedResource),
+                ErrorMessageResourceName = ValidationMessage.Required)]
             [DataType(DataType.Password)]
             public string ConfirmPassword { get; set; }
         }
@@ -55,7 +62,8 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 
             if (!IsStrongPassword(command.NewPassword))
             {
-                ModelState.AddModelError("Command.NewPassword", $"Գաղտնաբառի հուսալիությունը թույլ է");
+                ModelState.AddModelError("Command.NewPassword", 
+                    _localizer.Get("PasswordWeakStrength"));
                 return Page();
             }
 
