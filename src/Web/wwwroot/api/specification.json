@@ -120,10 +120,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "RegistrationAddress.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "CertificateNumber": {
                     "type": "string",
                     "nullable": true
@@ -211,10 +207,6 @@
                     "nullable": true
                   },
                   "RegistrationAddress.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "RegistrationAddress.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -839,10 +831,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "Address.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "Area": {
                     "type": "number",
                     "format": "decimal"
@@ -922,10 +910,6 @@
                     "nullable": true
                   },
                   "Address.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Address.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -1165,10 +1149,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "Address.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "OwnershipPercentage": {
                     "type": "number",
                     "format": "decimal"
@@ -1287,10 +1267,6 @@
                     "nullable": true
                   },
                   "Address.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Address.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -1883,10 +1859,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "RegistrationAddress.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "ResidentialAddress.Id": {
                     "type": "string",
                     "format": "guid",
@@ -1911,10 +1883,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "ResidentialAddress.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "Birthplace.Id": {
                     "type": "string",
                     "format": "guid",
@@ -1936,10 +1904,6 @@
                     "nullable": true
                   },
                   "Birthplace.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Birthplace.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -2341,10 +2305,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "Person.RegistrationAddress.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "Person.ResidentialAddress.Id": {
                     "type": "string",
                     "format": "guid",
@@ -2369,10 +2329,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "Person.ResidentialAddress.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "Person.Birthplace.Id": {
                     "type": "string",
                     "format": "guid",
@@ -2394,10 +2350,6 @@
                     "nullable": true
                   },
                   "Person.Birthplace.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Person.Birthplace.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -2574,10 +2526,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "PersonRequest.RegistrationAddress.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "PersonRequest.ResidentialAddress.Id": {
                     "type": "string",
                     "format": "guid",
@@ -2602,10 +2550,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "PersonRequest.ResidentialAddress.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "PersonRequest.Birthplace.Id": {
                     "type": "string",
                     "format": "guid",
@@ -2627,10 +2571,6 @@
                     "nullable": true
                   },
                   "PersonRequest.Birthplace.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "PersonRequest.Birthplace.Language": {
                     "type": "string",
                     "nullable": true
                   },

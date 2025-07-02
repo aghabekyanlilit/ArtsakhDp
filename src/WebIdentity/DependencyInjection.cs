@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Filters;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure.Data;
@@ -28,7 +29,10 @@ public static class DependencyInjection
         Console.WriteLine($"Environment: {builder.Environment.EnvironmentName}");
 
         builder.Services.AddRazorPages();
-        builder.Services.AddControllersWithViews();
+        builder.Services.AddControllersWithViews(options =>
+        {
+            options.Filters.Add<FluentValidationFilter>();
+        });
 
         builder.Services.AddCors(options =>
         {

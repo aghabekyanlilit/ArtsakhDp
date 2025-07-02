@@ -65,9 +65,11 @@ export class ChangePhoneNumberDialogComponent implements OnInit {
       return;
     }
 
+    const phoneData = this.formGroup.get('phoneNumber').value;
+
     const command = new RequestPhoneChangeVerificationCommand();
-    command.newPhoneNumber = this.formGroup.get('phoneNumber').value.number;
-    command.countryCode = this.formGroup.get('phoneNumber').value.dialCode;
+    command.countryCode = phoneData.dialCode;
+    command.newPhoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
     command.subscriberId = this.data.subscriberId;
 
     this.#verificationCodesClient.verificationCodes_RequestPhoneChangeVerification(command).pipe(
@@ -96,9 +98,11 @@ export class ChangePhoneNumberDialogComponent implements OnInit {
 
 
   changePhoneNumber() {
+    const phoneData = this.formGroup.get('phoneNumber').value;
+
     const cmd = new ChangePhoneNumberCommand();
-    cmd.newPhoneNumber = this.formGroup.get('phoneNumber').value.number;
-    cmd.countryCode = this.formGroup.get('phoneNumber').value.dialCode;
+    cmd.countryCode = phoneData.dialCode;
+    cmd.newPhoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
 
     return this.#user.users_ChangePhoneNumber(cmd).pipe(
       tap(() => {
