@@ -1,0 +1,26 @@
+<h1 matDialogTitle class="mat-headline-medium m-0">{{ 'lostProperties.coOwnerDialogTitle' | translate }}</h1>
+<form class="flex-column gap-20">
+  <mat-dialog-content>
+    <div class="flex-column gap-20">
+      <mat-form-field class="w-100" appearance="outline">
+        <mat-label>{{ 'lostProperties.socialCard' | translate }}</mat-label>
+        <input type="text"
+               [placeholder]="'lostProperties.socialCard' | translate"
+               aria-label="Number"
+               matInput
+               [formControl]="coOwnerControl"
+               [matAutocomplete]="auto">
+        <mat-autocomplete autoActiveFirstOption #auto="matAutocomplete">
+          @for (option of filteredOptions | async; track option) {
+            <mat-option [value]="option">{{ option }}</mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+    </div>
+    <mat-dialog-actions>
+      <div class="flex-row-center">
+        <button mat-flat-button class="bg-gradient" type="submit">{{ 'save' | translate }}</button>
+      </div>
+    </mat-dialog-actions>
+  </mat-dialog-content>
+</form>
