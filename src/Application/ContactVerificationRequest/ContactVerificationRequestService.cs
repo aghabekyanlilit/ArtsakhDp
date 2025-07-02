@@ -10,6 +10,7 @@ using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application.ContactVerificationRequest.Models.Commands;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Constants;
 
 namespace ArtsakhApp.Application.ContactVerificationRequest;
 public class ContactVerificationRequestService : IContactVerificationRequestService
@@ -45,15 +46,17 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
             throw new NotFoundException(nameof(User), userId);
 
         if (user.PhoneNumber == request.NewPhoneNumber)
-            throw new RestApiResponseException("The phone number is already your current number.");
+            return AppErrors.ContactChangeErrors.PhoneAlreadyCurrent;
 
         bool phoneExists = await _context.Users
             .AnyAsync(u => u.PhoneNumber == request.NewPhoneNumber && u.CountryCode == request.CountryCode, cancellationToken);
 
         if (phoneExists)
-            throw new RestApiResponseException("The requested phone number is already in use.");
+            return AppErrors.ContactChangeErrors.PhoneAlreadyInUse;
 
-        await EnsureDailyChangeLimit(userId, ContactType.Phone, cancellationToken);
+        var dailyLimitResult = await EnsureDailyChangeLimit(userId, ContactType.Phone, cancellationToken);
+        if (dailyLimitResult.Failed)
+            return (Result<SmsResponse>)dailyLimitResult;
 
         return await _verificationCodeService.SendAsync(
             user,
@@ -75,15 +78,17 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
             throw new NotFoundException(nameof(User), userId);
 
         if (user.Email == request.NewEmail)
-            throw new RestApiResponseException("The email is already your current email.");
+            return AppErrors.ContactChangeErrors.EmailAlreadyCurrent;
 
         bool emailExists = await _context.Users
             .AnyAsync(u => u.Email == request.NewEmail, cancellationToken);
 
         if (emailExists)
-            throw new RestApiResponseException("The requested email is already in use.");
+            return AppErrors.ContactChangeErrors.EmailAlreadyInUse;
 
-        await EnsureDailyChangeLimit(userId, ContactType.Email, cancellationToken);
+        var dailyLimitResult = await EnsureDailyChangeLimit(userId, ContactType.Email, cancellationToken);
+        if (!dailyLimitResult.Succeeded)
+            return (Result<SmsResponse>)dailyLimitResult;
 
         return await _verificationCodeService.SendAsync(
             user,
@@ -94,7 +99,7 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
             cancellationToken);
     }
 
-    private async Task EnsureDailyChangeLimit(string userId, ContactType contactType, CancellationToken cancellationToken)
+    private async Task<Result> EnsureDailyChangeLimit(string userId, ContactType contactType, CancellationToken cancellationToken)
     {
         var today = _dateTime.Now.Date;
 
@@ -106,7 +111,7 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
 
             if (requestsCount >= _verificationCodeSetting.MaxDailyPhoneChangeAttempts)
             {
-                throw new RestApiResponseException("You have reached the daily limit for phone number changes.");
+                return AppErrors.ContactChangeErrors.DailyPhoneChangeLimitExceeded;
             }
         }
         else if (contactType == ContactType.Email)
@@ -117,8 +122,10 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
 
             if (requestsCount >= _verificationCodeSetting.MaxDailyEmailChangeAttempts)
             {
-                throw new RestApiResponseException("You have reached the daily limit for email number changes.");
+                return AppErrors.ContactChangeErrors.DailyEmailChangeLimitExceeded;
             }
         }
+
+        return Result.Success();
     }
 }

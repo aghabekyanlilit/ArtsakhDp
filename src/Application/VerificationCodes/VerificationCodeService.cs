@@ -55,7 +55,7 @@ public class VerificationCodeService : IVerificationCodeService
 
         if (verificationCode.ResendTime > _dateTime.Now)
         {
-            return AppErrors.VerificationResendLimit;
+            return AppErrors.VerificationErrors.VerificationResendLimit;
         }
 
         if (verificationCode.CodeResendCount == _verificationCodeSetting.ResendMaxAttempts)
@@ -67,21 +67,7 @@ public class VerificationCodeService : IVerificationCodeService
             user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(user.FailedCodeAttemptsLockCount * _verificationCodeSetting.LockTime);
             await _context.SaveChangesAsync(cancellationToken);
 
-            var remaining = user.CodeLockoutEndTime.Value - _dateTime.Now;
-            var minutes = remaining.Minutes;
-            var seconds = remaining.Seconds;
-
-            var errorDetail = new ResultError(
-                AppErrors.VerificationUserLocked.Code,
-                $"You are locked out for {(minutes > 0 ? $"{minutes} minutes" : $"{seconds} seconds")}.",
-                new Dictionary<string, object>
-                {
-                    ["LockoutMinutes"] = minutes,
-                    ["LockoutSeconds"] = seconds
-                }
-            );
-
-            return errorDetail;
+            return AppErrors.VerificationErrors.CreateUserLockedError(user.CodeLockoutEndTime.Value - _dateTime.Now);
         }
 
         verificationCode.CodeResendCount = ++verificationCode.CodeResendCount;
@@ -160,9 +146,9 @@ public class VerificationCodeService : IVerificationCodeService
 
     private static string GetContact(User tempUser, ContactType contactType) => contactType switch
     {
-        ContactType.Phone => tempUser.PhoneNumber ?? throw new RestApiResponseException("Phone number is required."),
-        ContactType.Email => tempUser.Email ?? throw new RestApiResponseException("Email is required."),
-        _ => throw new RestApiResponseException("Invalid contact type.")
+        ContactType.Phone => tempUser.PhoneNumber ?? throw new RestApiResponseException(ErrorMessage.PhoneNumberRequired),
+        ContactType.Email => tempUser.Email ?? throw new RestApiResponseException(ErrorMessage.EmailRequired),
+        _ => throw new RestApiResponseException(ErrorMessage.InvalidContactType)
     };
 
     private Task<bool> SendCodeAsync(ContactType contactType, string contact, string code) => contactType switch
@@ -200,12 +186,12 @@ public class VerificationCodeService : IVerificationCodeService
 
         if (verificationCode.CodeCheckAttemptsCount > _verificationCodeSetting.CodeCheckMaxCnt)
         {
-            return AppErrors.CodeCheckMaxCountExceeded;
+            return AppErrors.VerificationErrors.CodeCheckMaxCountExceeded;
         }
 
         if (verificationCode.ResendTime < _dateTime.Now)
         {
-            return AppErrors.VerificationCodeExpired;
+            return AppErrors.VerificationErrors.VerificationCodeExpired;
         }
 
         var codeHash = _smsSender.HashVerificationCode(request.Code);
@@ -213,7 +199,7 @@ public class VerificationCodeService : IVerificationCodeService
         if (verificationCode.CodeHash != codeHash)
         {
             await _context.SaveChangesAsync(cancellationToken);
-            return AppErrors.InvalidCode;
+            return AppErrors.VerificationErrors.InvalidCode;
         }
 
         if (request.CodeType == VerificationCodeType.ChangePhoneNumber)

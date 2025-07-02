@@ -52,15 +52,7 @@ public class AccountVerificationService : IAccountVerificationService
 
         if (user.CodeLockoutEndTime > DateTime.UtcNow)
         {
-            var remaining = user.CodeLockoutEndTime.Value - DateTime.UtcNow;
-            var minutes = remaining.Minutes;
-            var seconds = remaining.Seconds;
-
-            var message = minutes > 0
-                ? $"{ErrorMessage.SmsLockoutMessage} {minutes} րոպեից։"
-                : $"{ErrorMessage.SmsLockoutMessage} {seconds} վայրկյանից։";
-
-            throw new RestApiResponseException(message);
+            return AppErrors.VerificationErrors.CreateUserLockedError(user.CodeLockoutEndTime.Value - DateTime.UtcNow);
         }
 
         return await _verificationCodeService.SendAsync(user, subscriberId, null, contactType, codeType, cancellationToken);
@@ -69,7 +61,7 @@ public class AccountVerificationService : IAccountVerificationService
     public async Task<Result> CheckVerificationCodeAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.UserId))
-            throw new RestApiResponseException("User ID is required.");
+            return AppErrors.UserErrors.UserIdRequired;
 
         var user = await _userManager.FindByIdAsync(request.UserId)
          ?? throw new NotFoundException(nameof(User));
@@ -92,7 +84,7 @@ public class AccountVerificationService : IAccountVerificationService
                 break;
 
             default:
-                throw new RestApiResponseException("Invalid contact type.");
+                throw new RestApiResponseException(ErrorMessage.InvalidContactType);
         }
 
         await _userManager.UpdateAsync(user);
