@@ -1,6 +1,6 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Addresses.Models.Responses;
-using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;

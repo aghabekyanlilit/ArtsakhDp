@@ -1,8 +1,8 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
-using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.EmailSender;
@@ -41,7 +41,7 @@ public class VerificationCodeService : IVerificationCodeService
         _currentUserService = currentUserService;
     }
 
-    public async Task<DateTime> CreateAsync(CreateVerificationCodeCommand request, User user, CancellationToken cancellationToken = default)
+    public async Task<Result<DateTime>> CreateAsync(CreateVerificationCodeCommand request, User user, CancellationToken cancellationToken = default)
     {
         var verificationCode = await _context.VerificationCodes
                         .SingleOrDefaultAsync(x => x.UserId == user.Id &&
@@ -55,7 +55,7 @@ public class VerificationCodeService : IVerificationCodeService
 
         if (verificationCode.ResendTime > _dateTime.Now)
         {
-            throw new RestApiResponseException(ErrorMessage.ResendTimeLimit);
+            return AppErrors.VerificationErrors.VerificationResendLimit;
         }
 
         if (verificationCode.CodeResendCount == _verificationCodeSetting.ResendMaxAttempts)
@@ -67,15 +67,7 @@ public class VerificationCodeService : IVerificationCodeService
             user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(user.FailedCodeAttemptsLockCount * _verificationCodeSetting.LockTime);
             await _context.SaveChangesAsync(cancellationToken);
 
-            var remaining = user.CodeLockoutEndTime.Value - _dateTime.Now;
-            var minutes = remaining.Minutes;
-            var seconds = remaining.Seconds;
-
-            var message = minutes > 0
-                ? $"{ErrorMessage.SmsLockoutMessage} {minutes} րոպեից։"
-                : $"{ErrorMessage.SmsLockoutMessage} {seconds} վայրկյանից։";
-
-            throw new RestApiResponseException(message);
+            return AppErrors.VerificationErrors.CreateUserLockedError(user.CodeLockoutEndTime.Value - _dateTime.Now);
         }
 
         verificationCode.CodeResendCount = ++verificationCode.CodeResendCount;
@@ -97,14 +89,14 @@ public class VerificationCodeService : IVerificationCodeService
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return verificationCode.ResendTime;
+        return Result<DateTime>.Success(verificationCode.ResendTime);
     }
 
-    public async Task<SmsResponse> SendAsync(
+    public async Task<Result<SmsResponse>> SendAsync(
         User user,
         string subscriberId,
         string? contact,
-        ContactType contactType, 
+        ContactType contactType,
         VerificationCodeType verificationCodeType,
         CancellationToken cancellationToken)
     {
@@ -115,7 +107,7 @@ public class VerificationCodeService : IVerificationCodeService
             contact = GetContact(user, contactType);
         }
 
-        var resendTime = await CreateAsync(new CreateVerificationCodeCommand
+        var createResult = await CreateAsync(new CreateVerificationCodeCommand
         {
             Code = code,
             Contact = contact,
@@ -124,6 +116,9 @@ public class VerificationCodeService : IVerificationCodeService
             SubscriberId = subscriberId,
             VerificationCodeType = verificationCodeType
         }, user, cancellationToken);
+
+        if (createResult.Failed)
+            return Result<SmsResponse>.Failure(createResult.Error!);
 
         bool sendSuccess = await SendCodeAsync(contactType, contact, code);
 
@@ -141,14 +136,19 @@ public class VerificationCodeService : IVerificationCodeService
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return new SmsResponse { Success = true, Code = code, ResendTime = resendTime };
+        return Result<SmsResponse>.Success(new SmsResponse
+        {
+            Success = true,
+            Code = code,
+            ResendTime = createResult.Value
+        });
     }
 
     private static string GetContact(User tempUser, ContactType contactType) => contactType switch
     {
-        ContactType.Phone => tempUser.PhoneNumber ?? throw new RestApiResponseException("Phone number is required."),
-        ContactType.Email => tempUser.Email ?? throw new RestApiResponseException("Email is required."),
-        _ => throw new RestApiResponseException("Invalid contact type.")
+        ContactType.Phone => tempUser.PhoneNumber ?? throw new RestApiResponseException(ErrorMessage.PhoneNumberRequired),
+        ContactType.Email => tempUser.Email ?? throw new RestApiResponseException(ErrorMessage.EmailRequired),
+        _ => throw new RestApiResponseException(ErrorMessage.InvalidContactType)
     };
 
     private Task<bool> SendCodeAsync(ContactType contactType, string contact, string code) => contactType switch
@@ -163,7 +163,7 @@ public class VerificationCodeService : IVerificationCodeService
         _ => Task.FromResult(false)
     };
 
-    public async Task<bool> CheckAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> CheckAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken = default)
     {
         var userId = request.UserId ?? _currentUserService.Id;
 
@@ -185,17 +185,21 @@ public class VerificationCodeService : IVerificationCodeService
         verificationCode.CodeCheckAttemptsCount++;
 
         if (verificationCode.CodeCheckAttemptsCount > _verificationCodeSetting.CodeCheckMaxCnt)
-            throw new RestApiResponseException(ErrorMessage.CodeCheckMaxCnt);
+        {
+            return AppErrors.VerificationErrors.CodeCheckMaxCountExceeded;
+        }
 
         if (verificationCode.ResendTime < _dateTime.Now)
-            throw new RestApiResponseException(ErrorMessage.VerificationCodeExpired);
+        {
+            return AppErrors.VerificationErrors.VerificationCodeExpired;
+        }
 
         var codeHash = _smsSender.HashVerificationCode(request.Code);
 
         if (verificationCode.CodeHash != codeHash)
         {
             await _context.SaveChangesAsync(cancellationToken);
-            throw new RestApiResponseException(ErrorMessage.InvalidCode);
+            return AppErrors.VerificationErrors.InvalidCode;
         }
 
         if (request.CodeType == VerificationCodeType.ChangePhoneNumber)
@@ -210,6 +214,6 @@ public class VerificationCodeService : IVerificationCodeService
         _context.VerificationCodes.Remove(verificationCode);
         await _context.SaveChangesAsync(cancellationToken);
 
-        return true;
+        return Result<bool>.Success(true);
     }
 }

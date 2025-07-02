@@ -1,15 +1,15 @@
 ﻿using ArtsakhApp.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.Common.Models;
 using Microsoft.EntityFrameworkCore;
-using ArtsakhApp.Application.Common.Mappings;
 using ArtsakhApp.WebIdentity.Customers.Models.Queries;
 using ArtsakhApp.WebIdentity.Customers.Models.Responses;
 using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Mappings;
 
 namespace ArtsakhApp.WebIdentity.Customers;
 

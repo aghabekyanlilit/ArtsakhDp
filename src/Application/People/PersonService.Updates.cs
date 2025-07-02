@@ -3,7 +3,6 @@ using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Commands;
-using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;

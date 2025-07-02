@@ -1,6 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.WebIdentity.Identity.Auth.Models.Commands;
 using Microsoft.AspNetCore.Identity;

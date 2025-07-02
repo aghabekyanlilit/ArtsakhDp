@@ -1,10 +1,10 @@
-﻿using ArtsakhApp.Application.Common.Models;
-using ArtsakhApp.Application.PersonRelationships;
+﻿using ArtsakhApp.Application.PersonRelationships;
 using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
+using ArtsakhApp.Application._Common.Models;
 
 namespace ArtsakhApp.Web.Controllers;
 

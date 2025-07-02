@@ -1,6 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.Common.Exceptions;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;

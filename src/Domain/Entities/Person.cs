@@ -15,15 +15,10 @@ public class Person : BaseAuditableEntity
 
     public Guid? RegistrationAddressId { get; set; }
     public Address RegistrationAddress { get; set; }
-    //public AddressBrief? RegistrationBrief { get; set; }
-
     public Guid? ResidentialAddressId { get; set; }
     public Address ResidentialAddress { get; set; }
-    //public AddressBrief? ResidentialBrief { get; set; }
-
     public Guid? BirthplaceId { get; set; }
     public Address Birthplace { get; set; }
-    //public AddressBrief? BirthplaceBrief { get; set; }
 
     public string? Education { get; set; }
     public string? Degree { get; set; }

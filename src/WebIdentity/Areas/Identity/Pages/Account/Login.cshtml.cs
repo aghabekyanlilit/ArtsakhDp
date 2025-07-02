@@ -148,15 +148,13 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
             {
                 if (user.CodeLockoutEndTime > _dateTime.Now)
                 {
-                    var remaining = user.CodeLockoutEndTime.Value - _dateTime.Now;
-                    var minutes = remaining.Minutes;
-                    var seconds = remaining.Seconds;
+                    var resultError = AppErrors.VerificationErrors.CreateUserLockedError(user.CodeLockoutEndTime.Value - _dateTime.Now);
 
-                    var message = minutes > 0
-                        ? _sharedLocalizer.Get(ArtsakhAppErrorMessage.SmsLockoutMessageMin, minutes)
-                        : _sharedLocalizer.Get(ArtsakhAppErrorMessage.SmsLockoutMessageSec, seconds);
+                    //var message = minutes > 0
+                    //    ? _sharedLocalizer.Get(ArtsakhAppErrorMessage.SmsLockoutMessageMin, minutes)
+                    //    : _sharedLocalizer.Get(ArtsakhAppErrorMessage.SmsLockoutMessageSec, seconds);
 
-                    ModelState.AddModelError("Default", message);
+                    //ModelState.AddModelError("Default", message);
                     return Page();
                 }
 

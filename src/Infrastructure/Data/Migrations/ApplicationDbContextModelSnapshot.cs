@@ -238,6 +238,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasIndex("CommunityId");
 
+                    b.HasIndex("CommunityId", "Language");
+
                     b.ToTable("CommunityContents");
                 });
 
@@ -895,6 +897,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasIndex("ProvinceId");
 
+                    b.HasIndex("ProvinceId", "Language");
+
                     b.ToTable("ProvinceContents");
                 });
 
@@ -946,6 +950,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("RepublicId");
+
+                    b.HasIndex("RepublicId", "Language");
 
                     b.ToTable("RepublicContents");
                 });

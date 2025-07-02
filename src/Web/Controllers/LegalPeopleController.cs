@@ -1,5 +1,4 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.Common.Models;
 using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.LegalPeople;
 using ArtsakhApp.Application.FileMetadataEntries;

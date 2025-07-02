@@ -1,8 +1,8 @@
-﻿using ArtsakhApp.Application.Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Domain.Common;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
-using ValidationException = ArtsakhApp.Application.Common.Exceptions.ValidationException;
+using ValidationException = ArtsakhApp.Application._Common.Exceptions.ValidationException;
 
 namespace ArtsakhApp.Application._Common.Exceptions;
 
