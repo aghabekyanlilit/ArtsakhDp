@@ -57,10 +57,10 @@
             <div class="mat-body-large">{{ 'person.birthplace' | translate }}</div>
             <div class="mat-title-medium">
               @if (person()?.birthplaceResponse) {
-              {{ person()?.birthplaceResponse?.republicName }},
-              {{ person()?.birthplaceResponse?.provinceName }},
-              {{ person()?.birthplaceResponse?.communityName }},
-              {{ person()?.birthplaceResponse?.streetAndNumber }}
+                {{ person()?.birthplaceResponse?.republicName }},
+                {{ person()?.birthplaceResponse?.provinceName }},
+                {{ person()?.birthplaceResponse?.communityName }},
+                {{ person()?.birthplaceResponse?.streetAndNumber }}
               } @else {
               -
               }

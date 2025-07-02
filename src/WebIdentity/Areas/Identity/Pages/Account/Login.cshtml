@@ -22,11 +22,11 @@
         <form id="form" method="post" class="flex-column">
             <div
                 class="form-field phone-field">
-                <input asp-for="Input.Username" id="username" placeholder=""/>
+                <input id="phone" type="tel"/>
+                <input type="hidden" asp-for="Input.Username"/>
                 <label for="username">@Localizer.Get("PhoneNumber")</label>
                 <span asp-validation-for="Input.Username" class="error-message"></span>
             </div>
-
             <!-- Password Field -->
             <div class="form-field">
                 <input type="password" id="password" asp-for="Input.Password" placeholder=""/>
@@ -77,12 +77,27 @@
     </div>
 </div>
 
-<script>    
-    @*const input = document.querySelector("#username");
-    window.intlTelInput(input, {
+<script>
+    const input = document.querySelector("#phone");
+    const iti = window.intlTelInput(input, {
         initialCountry: "am",
         loadUtils: () => import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
-    });*@
+        nationalMode: true,
+        separateDialCode: true,                // Keeps dial code outside input
+        formatOnDisplay: true,
+    });
+
+    const form = document.getElementById('form');
+    const phoneInput = document.querySelector("input[name='Input.Username']");
+
+    form.addEventListener("submit", function (e) {
+        const fullNumber = iti.getNumber();
+        const countryCode = '+' + iti.getSelectedCountryData().dialCode;
+        const localNumber = fullNumber.replace(countryCode, '');
+        phoneInput.value = fullNumber;
+    });
+
+
 
     function togglePasswordVisibility() {
 
