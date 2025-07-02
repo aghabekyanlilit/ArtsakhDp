@@ -1,29 +1,26 @@
 @page
+@using ArtsakhApp.WebIdentity.Services
 @model ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account.EmailVerification
+@inject SharedResourceService Localizer
 
 @{
-    ViewData["Title"] = "Подтверждение регистрации";
+    ViewData["Title"] = Localizer.Get("RegistrationConfirmation");
 }
 <div class="auth-container">
     <div class="left-side-container">
-        <img src="~/images/tatikpapik.svg"/>
-        <div class="display-small">WELCOME TO</div>
-        <div class="display-small">ARTSAKH DP</div>
+        <img src="~/images/tnjri.png"/>
     </div>
     <div class="form-container">
-        <div class="display-small">Подтверждение регистрации</div>
+        <div class="display-small">@Localizer.Get("RegistrationConfirmation")</div>
         <div class="phone-infographic">
             <span class="material-icons icon">forward_to_inbox</span>
         </div>
         <div class="title-large">
-            Для защиты вашего профиля мы отправили письмо с кодом подтверждения регистрации на
+            @Localizer.Get("ConfirmationEmailSent")
             <b>@Model.Email</b>
         </div>
-        <div class="title-large">Введите полученный код:</div>
-        @if (ViewData["ErrorMessage"] != null)
-        {
-            <div style="color: red;">@ViewData["ErrorMessage"]</div>
-        }
+        <div class="title-large">@Localizer.Get("EnterReceivedCode")</div>
+
         <form id="form" class="phone-verification-form" method="post" onsubmit="return combineOtp()">
             <div class="otp-container form-field">
                 @for (int i = 0; i < 6; i++)
@@ -38,16 +35,20 @@
                 }
             </div>
             <input type="hidden" id="OtpCode" name="OtpCode"/>
-            <button id="submit" type="submit" class="btn-submit">Продолжить</button>
+            @if (ViewData["ErrorMessage"] != null)
+            {
+                <div style="color: red;">@ViewData["ErrorMessage"]</div>
+            }
+            <button id="submit" type="submit" class="btn-submit">@Localizer.Get("ContinueButton")</button>
         </form>
         <div id="timer">
-            Запросить новый код можно через <span id="countdown"></span>
+            @Localizer.Get("RequestNewCodeIn") <span id="countdown"></span>
         </div>
 
         <div class="flex-center">
             <form method="post" asp-page-handler="Resend" id="resendForm">
                 <button id="resendCodeBtn" type="submit" class="text-button" disabled>
-                    Запросить новый код
+                    @Localizer.Get("RequestNewCodeButton")
                 </button>
             </form>
         </div>

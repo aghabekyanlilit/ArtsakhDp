@@ -20,7 +20,7 @@ export class PhoneInputComponent {
   get formControl(): FormControl {
     return this.control as FormControl;
   }
-  separateDialCode = false;
+  separateDialCode = true;
   SearchCountryField = SearchCountryField;
   CountryISO = CountryISO;
   PhoneNumberFormat = PhoneNumberFormat;

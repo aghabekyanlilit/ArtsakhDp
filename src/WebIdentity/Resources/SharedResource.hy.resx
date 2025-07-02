@@ -1,0 +1,204 @@
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>1.3</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LoginTitle" xml:space="preserve">
+    <value>Մուտք</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Հեռախոսահամար</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Ստեղծել հաշիվ</value>
+  </data>
+  <data name="ForgotPassword" xml:space="preserve">
+    <value>Մոռացե՞լ եք գաղտնաբառը</value>
+  </data>
+  <data name="LoginButton" xml:space="preserve">
+    <value>Մուտք գործել</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Գաղտնաբառ</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>Հիշել</value>
+  </data>
+  <data name="RegistrationTitle" xml:space="preserve">
+    <value>Գրանցում</value>
+  </data>
+  <data name="FormLanguage" xml:space="preserve">
+    <value>Լրացման լեզու
+</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>Անուն</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>Ազգանուն</value>
+  </data>
+  <data name="MiddleName" xml:space="preserve">
+    <value>Հայրանուն</value>
+  </data>
+  <data name="AcceptTerms" xml:space="preserve">
+    <value>Հաստատում եմ գրանցման պայմանները</value>
+  </data>
+  <data name="BirthDate" xml:space="preserve">
+    <value>Ծննդյան ամսաթիվ</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Էլ. փոստ</value>
+  </data>
+  <data name="SSN" xml:space="preserve">
+    <value>Հանրային ծառայությունների համարանիշ (ՀԾՀ)</value>
+  </data>
+  <data name="CitizenshipDeclaration" xml:space="preserve">
+    <value>Ես ՀՀ կամ Արցախի Հանրապետության քաղաքացի եմ</value>
+  </data>
+  <data name="ConfirmPassword" xml:space="preserve">
+    <value>Կրկնել գաղտնաբառը</value>
+  </data>
+  <data name="RegisterButton" xml:space="preserve">
+    <value>Գրանցվել</value>
+  </data>
+  <data name="AlreadyHaveAccount" xml:space="preserve">
+    <value>Արդեն ունե՞ք հաշիվ</value>
+  </data>
+  <data name="RegistrationConfirmation" xml:space="preserve">
+    <value>Գրանցման հաստատում</value>
+  </data>
+  <data name="ConfirmationEmailSent" xml:space="preserve">
+    <value>Ձեր պրոֆիլը պաշտպանելու համար ուղարկել ենք հաստատման կոդ հետևյալ էլ․ փոստին</value>
+  </data>
+  <data name="EnterReceivedCode" xml:space="preserve">
+    <value>Մուտքագրեք ստացած կոդը՝</value>
+  </data>
+  <data name="ContinueButton" xml:space="preserve">
+    <value>Շարունակել</value>
+  </data>
+  <data name="RequestNewCodeIn" xml:space="preserve">
+    <value>Նոր կոդի հարցումը հասանելի կլինի</value>
+  </data>
+  <data name="RequestNewCodeButton" xml:space="preserve">
+    <value>Հարցել նոր կոդ</value>
+  </data>
+  <data name="BackToLogin" xml:space="preserve">
+    <value>Վերադառնալ մուտքին</value>
+  </data>
+  <data name="PasswordResetInstruction" xml:space="preserve">
+    <value>Խնդրում ենք մուտքագրել ձեր հաշվին կցված հեռախոսահամարը՝ վերականգնման կոդ ստանալու համար։</value>
+  </data>
+  <data name="SendResetCodeButton" xml:space="preserve">
+    <value>Ուղարկել կոդը</value>
+  </data>
+  <data name="PasswordResetTitle" xml:space="preserve">
+    <value>Գաղտնաբառի վերականգնում</value>
+  </data>
+  <data name="TwoFactorAuthTitle" xml:space="preserve">
+    <value>Երկուփուլային նույնականացում</value>
+  </data>
+  <data name="EnterCodeSentToEmail" xml:space="preserve">
+    <value>Մուտքագրեք ձեր էլ․ փոստին ուղարկված կոդը։</value>
+  </data>
+  <data name="SmsCodeNotReceivedInstructionPart1" xml:space="preserve">
+    <value>Եթե SMS կոդը չեք ստացել, </value>
+  </data>
+  <data name="ClickHere" xml:space="preserve">
+    <value>սեղմեք այստեղ</value>
+  </data>
+  <data name="SmsCodeNotReceivedInstructionPart2" xml:space="preserve">
+    <value>և կրկին մուտք գործեք {0} րոպե անց։</value>
+  </data>
+  <data name="SmsCodeNotification" xml:space="preserve">
+    <value>Ձեր պրոֆիլը պաշտպանելու համար մենք անվճար SMS կուղարկենք նշված հեռախոսահամարին՝ կոդով։</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Պահպանել</value>
+  </data>
+  <data name="ConfirmNewPassword" xml:space="preserve">
+    <value>Կրկին մուտքագրեք նոր գաղտնաբառը</value>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>Նոր գաղտնաբառ</value>
+  </data>
+  <data name="SmsCodeLabel	" xml:space="preserve">
+    <value>SMS կոդ</value>
+  </data>
+  <data name="CurrentPassword" xml:space="preserve">
+    <value>Ընթացիկ գաղտնաբառ</value>
+  </data>
+  <data name="PasswordWeakStrength" xml:space="preserve">
+    <value>Գաղտնաբառի հուսալիությունը թույլ է</value>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>Դաշտը պարտադիր է</value>
+  </data>
+  <data name="AccountLockout" xml:space="preserve">
+    <value>Հաշիվն արգելափակված է</value>
+  </data>
+  <data name="UniqueUsername" xml:space="preserve">
+    <value>Ձեր մուտքագրած օգտանունն արդեն օգտագործվում է։</value>
+  </data>
+  <data name="InvalidCredentials" xml:space="preserve">
+    <value>Սխալ հեռախոսահամար և/կամ գաղտնաբառ</value>
+  </data>
+  <data name="InvalidEmailFormat" xml:space="preserve">
+    <value>Անվավեր էլ․ հասցեի ձևաչափ</value>
+  </data>
+  <data name="InvalidPasswordConfirm" xml:space="preserve">
+    <value>Գաղտնաբառերը չեն համընկնում</value>
+  </data>
+  <data name="InvalidSocialCardFormat" xml:space="preserve">
+    <value>Հանրային ծառայության համարանիշը պետք է պարունակի միայն 10 թվանշան</value>
+  </data>
+  <data name="InvalidAuthCode" xml:space="preserve">
+    <value>Անվավեր նույնականացման կոդ</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Անսպասելի սխալ տեղի ունեցավ։ Խնդրում ենք կրկին փորձել։</value>
+  </data>
+  <data name="VerificationCodeExpired" xml:space="preserve">
+    <value>Կոդն այլևս վավեր չէ</value>
+  </data>
+  <data name="EmailAlreadyConfirmed" xml:space="preserve">
+    <value>Դուք արդեն հաստատել եք Ձեր էլեկտրոնային հասցեն</value>
+  </data>
+  <data name="CodeCheckMaxCnt" xml:space="preserve">
+    <value>Դուք սպառել եք կոդը ստուգելու հնարավորությունների քանակը</value>
+  </data>
+  <data name="InvalidCode" xml:space="preserve">
+    <value>Մուտքագրված կոդն անվավեր է</value>
+  </data>
+  <data name="CreateFailed" xml:space="preserve">
+    <value>Տվյալների մուտքագրումը ձախողվեց</value>
+  </data>
+  <data name="PasswordChangeFailed" xml:space="preserve">
+    <value>Գաղտնաբառի փոփոխությունը ձախողվեց</value>
+  </data>
+  <data name="ResendTimeLimit" xml:space="preserve">
+    <value>Դուք կարող եք ստանալ նոր կոդ քիչ հետո</value>
+  </data>
+  <data name="CannotSendCode" xml:space="preserve">
+    <value>Չի հաջողվել ուղարկել կոդը</value>
+  </data>
+  <data name="PhoneNumberDoesntExist" xml:space="preserve">
+    <value>Հեռախոսահամարը համակարգում գոյություն չունի</value>
+  </data>
+  <data name="PhoneNumberAlreadyConfirmed" xml:space="preserve">
+    <value>Հեռախոսահամարը արդեն հաստատված է</value>
+  </data>
+  <data name="SmsLockoutMessageMin" xml:space="preserve">
+    <value>Կարող եք կրկին փորձել {0} րոպեից</value>
+  </data>
+  <data name="SmsLockoutMessageSec" xml:space="preserve">
+    <value>Կարող եք կրկին փորձել {0} վայրկյանից</value>
+  </data>
+</root>

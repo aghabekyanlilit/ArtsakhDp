@@ -4,6 +4,7 @@ using ArtsakhApp.Application.VerificationCodes.Models;
 using ArtsakhApp.Application.VerificationCodes.Models.Commands;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification;
+using ArtsakhApp.WebIdentity.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -13,19 +14,23 @@ public class EmailVerification : PageModel
 {
     private readonly IAccountVerificationService _accountVerificationService;
     private readonly ITempUserService _tempUserService;
+    private readonly SharedResourceService _sharedLocalizer;
+
     public EmailVerification(
         IAccountVerificationService accountVerificationService,
-        ITempUserService tempUserService)
+        ITempUserService tempUserService,
+        SharedResourceService sharedLocalizer)
     {
         _accountVerificationService = accountVerificationService;
-        _tempUserService = tempUserService; 
+        _tempUserService = tempUserService;
+        _sharedLocalizer = sharedLocalizer;
     }
 
     public string Email { get; set; }
     public int ResendSecondsRemaining { get; set; }
 
-    [BindProperty]
-    public string OtpCode { get; set; }
+    [BindProperty] public string OtpCode { get; set; }
+
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
         var tempUserId = TempData["TempUserId"]?.ToString();
@@ -68,6 +73,7 @@ public class EmailVerification : PageModel
 
         return Page();
     }
+
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
         var tempUserId = TempData["TempUserId"]?.ToString();
@@ -103,7 +109,7 @@ public class EmailVerification : PageModel
         }
         catch (Exception)
         {
-            ViewData["ErrorMessage"] = "Произошла непредвиденная ошибка. Попробуйте ещё раз.";
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get("UnexpectedError");
         }
 
         TempData.Keep("ResendTime");
@@ -127,10 +133,10 @@ public class EmailVerification : PageModel
             return RedirectToPage("./Registration");
 
         var response = await _accountVerificationService.SendVerificationCodeAsync(
-             userId: tempUserId,
-             subscriberId: subscriberId,
-             type: VerificationCodeType.EmailVerification,
-             cancellationToken: cancellationToken
+            userId: tempUserId,
+            subscriberId: subscriberId,
+            type: VerificationCodeType.EmailVerification,
+            cancellationToken: cancellationToken
         );
 
         TempData["ResendTime"] = response.Value!.ResendTime;

@@ -6,11 +6,17 @@ using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using ArtsakhApp.Application.SmsSender;
+using ArtsakhApp.WebIdentity.Services;
 
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account;
 
-public class ForgotPassword(SignInManager<User> signInManager, UserManager<User> userManager, IConfiguration configuration, ISmsSenderService smsSender, IDateTime dateTime) : PageModel
+public class ForgotPassword(SignInManager<User> signInManager, 
+    UserManager<User> userManager, 
+    IConfiguration configuration, 
+    ISmsSenderService smsSender, 
+    IDateTime dateTime, 
+    SharedResourceService sharedLocalizer) : PageModel
 {
 
     private readonly SignInManager<User> _signInManager = signInManager;
@@ -18,6 +24,7 @@ public class ForgotPassword(SignInManager<User> signInManager, UserManager<User>
     private readonly IConfiguration _configuration = configuration;
     private readonly ISmsSenderService _smsSender = smsSender;
     private readonly IDateTime _dateTime = dateTime;
+    private readonly SharedResourceService _sharedLocalizer = sharedLocalizer;
 
     /// <summary>
     ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
@@ -64,7 +71,7 @@ public class ForgotPassword(SignInManager<User> signInManager, UserManager<User>
         var user = await _userManager.FindByNameAsync(Input.Phone);
         if (user == null)
         {
-            ModelState.AddModelError("Default", Application._Common.Constants.ErrorMessage.PhoneNumberDoesntExist);
+            ModelState.AddModelError("Default", _sharedLocalizer.Get(Application._Common.Constants.ErrorMessage.PhoneNumberDoesntExist));
             return Page();
         }
 

@@ -40,6 +40,18 @@
             <div>
                 <img src="~/images/applogo.svg" alt="logo" height="60" />
             </div>
+            <form method="get" asp-page-handler="ChangeLanguage">
+                <select name="culture" onchange="this.form.submit()">
+                    <option value="en" selected="@IsSelected("en")">English</option>
+                    <option value="fr" selected="@IsSelected("ru")">Русский</option>
+                    <option value="hy" selected="@IsSelected("hy")">Հայերեն</option>
+                </select>
+            </form>
+
+            @functions {
+                bool IsSelected(string culture) =>
+                    System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith(culture, StringComparison.OrdinalIgnoreCase);
+            }
         </div>
     </header>
     @*

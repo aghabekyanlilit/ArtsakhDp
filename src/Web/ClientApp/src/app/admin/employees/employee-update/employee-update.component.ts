@@ -197,7 +197,7 @@ export class EmployeeUpdateComponent implements OnInit {
     this.#employees.update(command).pipe(
       takeUntil(this._onDestroy),
       tap(x => {
-        this.#router.navigate(['employees'])
+        this.#router.navigate(['../../'], {relativeTo: this.#activatedRoute})
       }),
       catchError(x => {
         return EMPTY;

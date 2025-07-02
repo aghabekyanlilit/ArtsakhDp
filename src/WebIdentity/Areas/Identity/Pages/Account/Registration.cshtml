@@ -1,5 +1,11 @@
 @page
-@model OpeniddictServer.Areas.Identity.Pages.Account.Registration
+@using ArtsakhApp.WebIdentity.Services
+@*
+//@model OpeniddictServer.Areas.Identity.Pages.Account.Registration
+*@
+@model ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account.Registration;
+
+@inject SharedResourceService Localizer
 
 @{
     ViewData["Title"] = "Регистрация";
@@ -10,20 +16,18 @@
 
 <div class="auth-container">
     <div class="left-side-container">
-        <img src="~/images/tatikpapik.svg"/>
-        <div class="display-small">WELCOME TO</div>
-        <div class="display-small">ARTSAKH DP</div>
+        <img src="~/images/tnjri.png"/>
     </div>
     <div class="form-container">
         <div class="display-medium text-start">
-            <div>Регистрация</div>
+            <div>@Localizer.Get("RegistrationTitle")</div>
         </div>
         <form id="form" method="post">
             <div class="f-1-100">
                 <div
                     class="form-field max-50 @(ViewData.ModelState["Command.Language"]?.Errors.Count > 0 ? "invalid-field" : "")">
                     <select asp-for="RegistrationModel.Language" asp-items="Model.Languages" placeholder=""></select>
-                    <label asp-for="RegistrationModel.Language">Язык заполнения *</label>
+                    <label asp-for="RegistrationModel.Language">@Localizer.Get("FormLanguage") *</label>
                     <span asp-validation-for="RegistrationModel.Language" class="error-message">
                         @Html.Raw(ViewData.ModelState["Command.Language"]?.Errors.FirstOrDefault()?.ErrorMessage)
                     </span>
@@ -32,7 +36,7 @@
             <div
                 class="form-field @(ViewData.ModelState["Command.Firstname"]?.Errors.Count > 0 ? "invalid-field" : "")">
                 <input asp-for="RegistrationModel.Firstname" placeholder=""/>
-                <label asp-for="RegistrationModel.Firstname">Имя *</label>
+                <label asp-for="RegistrationModel.Firstname">@Localizer.Get("FirstName") *</label>
                 <span asp-validation-for="RegistrationModel.Firstname" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Firstname"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
@@ -40,7 +44,7 @@
 
             <div class="form-field @(ViewData.ModelState["Command.Lastname"]?.Errors.Count > 0 ? "invalid-field" : "")">
                 <input asp-for="RegistrationModel.Lastname" type="text" placeholder=""/>
-                <label asp-for="RegistrationModel.Lastname">Фамилия *</label>
+                <label asp-for="RegistrationModel.Lastname">@Localizer.Get("LastName") *</label>
                 <span asp-validation-for="RegistrationModel.Lastname" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Lastname"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
@@ -48,7 +52,7 @@
             <div
                 class="form-field @(ViewData.ModelState["Command.Patronymic"]?.Errors.Count > 0 ? "invalid-field" : "")">
                 <input asp-for="RegistrationModel.Patronymic" type="text" placeholder=""/>
-                <label asp-for="RegistrationModel.Patronymic">Отчество *</label>
+                <label asp-for="RegistrationModel.Patronymic">@Localizer.Get("MiddleName") *</label>
                 <span asp-validation-for="RegistrationModel.Patronymic" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Patronymic"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
@@ -56,7 +60,7 @@
             <div
                 class="form-field @(ViewData.ModelState["Command.Birthdate"]?.Errors.Count > 0 ? "invalid-field" : "")">
                 <input asp-for="RegistrationModel.Birthdate" type="date" placeholder=""/>
-                <label asp-for="RegistrationModel.Birthdate">Дата рождения *</label>
+                <label asp-for="RegistrationModel.Birthdate">@Localizer.Get("BirthDate") *</label>
                 <span asp-validation-for="RegistrationModel.Birthdate" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Birthdate"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
@@ -71,7 +75,7 @@
                             <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
                         </svg>
                     </span>
-                    <span>Я являюсь гражданином Республики Армения или Республики Арцах</span>
+                    <span>@Localizer.Get("CitizenshipDeclaration")</span>
                 </label>
                 <span asp-validation-for="RegistrationModel.IsArmenianCitizen" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.IsArmenianCitizen"]?.Errors.FirstOrDefault()?.ErrorMessage)
@@ -81,7 +85,7 @@
                 id="ssn" style="display: none"
                 class="form-field f-1-100 @(ViewData.ModelState["Command.SocialCard"]?.Errors.Count > 0 ? "invalid-field" : "")">
                 <input asp-for="RegistrationModel.SocialCard" type="text" placeholder=""/>
-                <label asp-for="RegistrationModel.SocialCard">Номерной знак общественных услуг (НЗОУ) *</label>
+                <label asp-for="RegistrationModel.SocialCard">@Localizer.Get("SSN") *</label>
                 <span asp-validation-for="RegistrationModel.SocialCard" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.SocialCard"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
@@ -91,14 +95,14 @@
                 <input id="phone" type="tel"/>
                 <input type="hidden" asp-for="RegistrationModel.Phone" />
                 <input type="hidden" asp-for="RegistrationModel.CountryCode" />
-                <label asp-for="RegistrationModel.Phone">Номер телефона *</label>
+                <label asp-for="RegistrationModel.Phone">@Localizer.Get("PhoneNumber") *</label>
                 <span asp-validation-for="RegistrationModel.Phone" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Phone"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div class="form-field @(ViewData.ModelState["Command.Email"]?.Errors.Count > 0 ? "invalid-field" : "")">
                 <input asp-for="RegistrationModel.Email" type="email" id="email" placeholder=""/>
-                <label asp-for="RegistrationModel.Email">Электронная почта *</label>
+                <label asp-for="RegistrationModel.Email">@Localizer.Get("Email") *</label>
                 <span asp-validation-for="RegistrationModel.Email" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Email"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
@@ -107,7 +111,7 @@
                 <input asp-for="RegistrationModel.Password" type="password" id="password" placeholder=""
                        oncopy="return false;"
                        oninput="checkStrength(this.value, 8)"/>
-                <label asp-for="RegistrationModel.Password">Пароль *</label>
+                <label asp-for="RegistrationModel.Password">@Localizer.Get("Password") *</label>
                 <span class="material-icons icon toggle-password"
                       onclick="togglePasswordVisibility()">visibility_off</span>
                 <span asp-validation-for="RegistrationModel.Password" class="error-message">
@@ -123,7 +127,7 @@
             <div
                 class="form-field @(ViewData.ModelState["Command.ConfirmPassword"]?.Errors.Count > 0 ? "invalid-field" : "")">
                 <input asp-for="RegistrationModel.ConfirmPassword" type="password" id="confirmPassword" placeholder=""/>
-                <label asp-for="RegistrationModel.ConfirmPassword">Подтверждение пароля *</label>
+                <label asp-for="RegistrationModel.ConfirmPassword">@Localizer.Get("ConfirmPassword") *</label>
                 <span class="material-icons icon toggle-password2"
                       onclick="togglePasswordVisibility2()">visibility_off</span>
                 <span asp-validation-for="RegistrationModel.ConfirmPassword" class="error-message">
@@ -139,7 +143,7 @@
                             <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
                         </svg>
                     </span>
-                    <span>Я принимаю условия регистрации</span>
+                    <span>@Localizer.Get("AcceptTerms")</span>
                 </label>
                 <span asp-validation-for="RegistrationModel.HasAcceptedTerms" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.FirstOrDefault()?.ErrorMessage)
@@ -153,12 +157,12 @@
             {
                 <div style="color: red;">@ViewData["ErrorMessage"]</div>
             }
-            <button id="submit" type="submit" class="btn-submit">Зарегистрироваться</button>
+            <button id="submit" type="submit" class="btn-submit">@Localizer.Get("RegisterButton")</button>
 
             <div class="login-btn w-100">
                 <div class="flex-center">
-                    <span>Уже есть аккаунт?</span>
-                    <a class="text-button" asp-page="Login">Войти</a>
+                    <span>@Localizer.Get("AlreadyHaveAccount")</span>
+                    <a class="text-button" asp-page="Login">@Localizer.Get("LoginButton")</a>
                 </div>
             </div>
         </form>
