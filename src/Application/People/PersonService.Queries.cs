@@ -50,8 +50,16 @@ public partial class PersonService
         return response;
     }
 
-    public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(Guid personId, Language? lang, CancellationToken cancellationToken)
+    public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(
+       Guid? personId,
+       Language? lang,
+       CancellationToken cancellationToken)
     {
+        personId ??= currentUserService.PersonId;
+
+        if (personId == null)
+            throw new NotFoundException(nameof(Person), "PersonId is null");
+
         var personData = await context.People
             .AsNoTracking()
             .Where(p => p.Id == personId)
@@ -59,141 +67,89 @@ public partial class PersonService
             {
                 Person = p,
                 p.PersonTranslations,
-                PersonFiles = p.PersonFiles.Select(f => new FileMetadataResponse
-                {
-                    Id = f.FileMetadata.Id,
-                    Filename = f.FileMetadata.Filename,
-                    Path = f.FileMetadata.Path,
-                    FileSize = f.FileMetadata.FileSize,
-                    Extenstion = f.FileMetadata.Extenstion
-                }).ToList(),
-                RegistrationAddress = p.ResidentialAddress == null ? null : new
-                {
-                    p.RegistrationAddress.Id,
-                    p.RegistrationAddress.StreetAndNumber,
-                    Republic = p.RegistrationAddress.Republic == null ? null : new
-                    {
-                        p.RegistrationAddress.Republic.Id,
-                        Contents = p.RegistrationAddress.Republic.RepublicContents
-                            .Select(c => new
-                            {
-                                c.Name,
-                                c.Language
-                            }).ToList()
-                    },
-                    Province = p.RegistrationAddress.Province == null ? null : new
-                    {
-                        p.RegistrationAddress.Province.Id,
-                        Contents = p.RegistrationAddress.Province.ProvinceContents
-                            .Select(c => new
-                            {
-                                c.Name,
-                                c.Language
-                            }).ToList()
-                    },
-                    Community = p.RegistrationAddress.Community == null ? null : new
-                    {
-                        p.RegistrationAddress.Community.Id,
-                        Contents = p.RegistrationAddress.Community.CommunityContents
-                            .Select(c => new
-                            {
-                                c.Name,
-                               c.Language
-                            }).ToList()
-                    }
-                },
-                ResidentialAddress = p.ResidentialAddress == null ? null : new
-                {
-                    p.ResidentialAddress.Id,
-                    p.ResidentialAddress.StreetAndNumber,
-                    Republic = p.ResidentialAddress.Republic == null ? null : new
-                    {
-                        p.ResidentialAddress.Republic.Id,
-                        Contents = p.ResidentialAddress.Republic.RepublicContents
-                            .Select(c => new
-                            {
-                                c.Name,
-                                c.Language
-                            }).ToList()
-                    },
-                    Province = p.ResidentialAddress.Province == null ? null : new
-                    {
-                        p.ResidentialAddress.Province.Id,
-                        Contents = p.ResidentialAddress.Province.ProvinceContents
-                            .Select(c => new
-                            {
-                                c.Name,
-                                c.Language
-                            }).ToList()
-                    },
-                    Community = p.ResidentialAddress.Community == null ? null : new
-                    {
-                        p.ResidentialAddress.Community.Id,
-                        Contents = p.ResidentialAddress.Community.CommunityContents
-                            .Select(c => new
-                            {
-                                c.Name,
-                                c.Language
-                            }).ToList()
-                    }
-                },
-
-                BirthplaceAddress = p.Birthplace == null ? null : new
-                {
-                    p.Birthplace.Id,
-                    p.Birthplace.StreetAndNumber,
-                    Republic = p.Birthplace.Republic == null ? null : new
-                    {
-                        p.Birthplace.Republic.Id,
-                        Contents = p.Birthplace.Republic.RepublicContents
-                            .Select(c => new
-                            {
-                                c.Name,
-                                c.Language
-                            }).ToList()
-                    },
-                    Province = p.Birthplace.Province == null ? null : new
-                    {
-                        p.Birthplace.Province.Id,
-                        Contents = p.Birthplace.Province.ProvinceContents
-                            .Select(c => new
-                            {
-                                c.Name,
-                                c.Language
-                            }).ToList()
-                    },
-                    Community = p.Birthplace.Community == null ? null : new
-                    {
-                        p.Birthplace.Community.Id,
-                        Contents = p.Birthplace.Community.CommunityContents
-                            .Select(c => new
-                            {
-                                c.Name,
-                                c.Language
-                            }).ToList()
-                    }
-                },
+                PersonFileIds = p.PersonFiles.Select(f => f.FileMetadataId).ToList(),
+                p.RegistrationAddressId,
+                p.ResidentialAddressId,
+                BirthplaceAddressId = p.BirthplaceId,
                 FallbackLanguage = p.RelationshipsTo
                     .Where(r => r.FromPersonId == currentUserService.PersonId)
                     .Select(r => r.Language)
                     .FirstOrDefault()
             })
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException(nameof(Person), personId);
+            ?? throw new NotFoundException(nameof(Person), personId.Value);
+
+        var fileMetas = await context.FileMetadataEntries
+            .AsNoTracking()
+            .Where(f => personData.PersonFileIds.Contains(f.Id))
+            .Select(f => new FileMetadataResponse
+            {
+                Id = f.Id,
+                Filename = f.Filename,
+                Path = f.Path,
+                FileSize = f.FileSize,
+                Extenstion = f.Extenstion
+            })
+            .ToListAsync(cancellationToken);
+
+        async Task<AddressProjection?> LoadAddress(Guid? addressId)
+        {
+            if (addressId == null) return null;
+
+            return await context.Addresses
+                .AsNoTracking()
+                .Where(x => x.Id == addressId.Value)
+                .Select(x => new AddressProjection
+                {
+                    Id = x.Id,
+                    StreetAndNumber = x.StreetAndNumber,
+                    Republic = x.Republic == null ? null : new AddressPart
+                    {
+                        Id = x.Republic.Id,
+                        Contents = x.Republic.RepublicContents.Select(c => new AddressContent
+                        {
+                            Name = c.Name,
+                            Language = c.Language
+                        })
+                    },
+                    Province = x.Province == null ? null : new AddressPart
+                    {
+                        Id = x.Province.Id,
+                        Contents = x.Province.ProvinceContents.Select(c => new AddressContent
+                        {
+                            Name = c.Name,
+                            Language = c.Language
+                        })
+                    },
+                    Community = x.Community == null ? null : new AddressPart
+                    {
+                        Id = x.Community.Id,
+                        Contents = x.Community.CommunityContents.Select(c => new AddressContent
+                        {
+                            Name = c.Name,
+                            Language = c.Language
+                        })
+                    }
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
+        var registrationAddress = await LoadAddress(personData.RegistrationAddressId);
+        var residentialAddress = await LoadAddress(personData.ResidentialAddressId);
+        var birthplaceAddress = await LoadAddress(personData.BirthplaceAddressId);
 
         var resolvedLanguage = lang ?? personData.FallbackLanguage;
+        var langCode = LanguageHelper.ToCode(resolvedLanguage);
 
         var response = MapBaseResponse(
             personData.Person,
             personData.PersonTranslations,
-            personData.PersonFiles,
-            resolvedLanguage
-        );
+            fileMetas,
+            resolvedLanguage);
 
-        var langCode = LanguageHelper.ToCode(resolvedLanguage);
-        response.RegistrationAddressResponse = AddressMappingHelper.MapProjectedAddress(personData.RegistrationAddress!, langCode);
-        response.ResidentialAddressResponse = AddressMappingHelper.MapProjectedAddress(personData.ResidentialAddress!, langCode);
-        response.BirthplaceResponse = AddressMappingHelper.MapProjectedAddress(personData.BirthplaceAddress!, langCode);
+        response.RegistrationAddressResponse = AddressMappingHelper.MapProjectedAddress(registrationAddress!, langCode);
+        response.ResidentialAddressResponse = AddressMappingHelper.MapProjectedAddress(residentialAddress!, langCode);
+        response.BirthplaceResponse = AddressMappingHelper.MapProjectedAddress(birthplaceAddress!, langCode);
 
         return response;
     }
@@ -270,6 +226,78 @@ public partial class PersonService
         };
     }
 
+    public async Task<PersonProfileResponse> GetPersonProfileAsync(CancellationToken cancellationToken)
+    {
+        var personId = currentUserService.PersonId
+            ?? throw new NotFoundException(nameof(Person), "PersonId is null");
+
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+        return await context.People
+            .AsNoTracking()
+            .Where(p => p.Id == personId)
+            .Select(p => new PersonProfileResponse
+            {
+                IdentityDocumentType = p.IdentityDocumentType,
+                IdentityDocumentNumber = p.IdentityDocumentNumber,
+                DocumentIssueDate = p.DocumentIssueDate,
+                DocumentExpiryDate = p.DocumentExpiryDate,
+                DocumentIssuer = p.DocumentIssuer,
+                Gender = p.Gender,
+                AddressMatches = p.AddressMatches,
+                RegistrationAddressResponse = p.RegistrationAddress == null ? null : new AddressResponse
+                {
+                    Id = p.RegistrationAddress.Id,
+                    RepublicId = p.RegistrationAddress.RepublicId,
+                    ProvinceId = p.RegistrationAddress.ProvinceId,
+                    CommunityId = p.RegistrationAddress.CommunityId,
+                    StreetAndNumber = p.RegistrationAddress.StreetAndNumber
+                },
+                ResidentialAddressResponse = p.ResidentialAddress == null ? null : new AddressResponse
+                {
+                    Id = p.ResidentialAddress.Id,
+                    RepublicId = p.ResidentialAddress.RepublicId,
+                    ProvinceId = p.ResidentialAddress.ProvinceId,
+                    CommunityId = p.ResidentialAddress.CommunityId,
+                    StreetAndNumber = p.ResidentialAddress.StreetAndNumber
+                },
+                BirthplaceResponse = p.Birthplace == null ? null : new AddressResponse
+                {
+                    Id = p.Birthplace.Id,
+                    RepublicId = p.Birthplace.RepublicId,
+                    ProvinceId = p.Birthplace.ProvinceId,
+                    CommunityId = p.Birthplace.CommunityId,
+                    StreetAndNumber = p.Birthplace.StreetAndNumber
+                },
+                Education = p.Education,
+                Degree = p.Degree,
+                Profession = p.Profession,
+                Occupation = p.Occupation,
+                StudyInstitution = p.StudyInstitution,
+                HealthCondition = p.HealthCondition,
+                DependentsCount = p.DependentsCount,
+                IsWillingToReturnToHomeland = p.IsWillingToReturnToHomeland,
+                ReturnToHomelandComment = p.ReturnToHomelandComment,
+                NeedsFinancialAssistance = p.NeedsFinancialAssistance,
+                FinancialAssistanceNeedComment = p.FinancialAssistanceNeedComment,
+                IsWillingToProvideFinancialAssistance = p.IsWillingToProvideFinancialAssistance,
+                FinancialAssistanceOfferComment = p.FinancialAssistanceOfferComment,
+                HasPropertyInArtsakh = p.HasPropertyInArtsakh,
+                PersonFiles = p.PersonFiles
+                    .Select(f => new FileMetadataResponse
+                    {
+                        Id = f.FileMetadata.Id,
+                        Filename = f.FileMetadata.Filename,
+                        Path = f.FileMetadata.Path,
+                        FileSize = f.FileMetadata.FileSize,
+                        Extenstion = f.FileMetadata.Extenstion,
+                        CopyPath = $"{copyPath}/{f.FileMetadata.Path}"
+                    }).ToList()
+            })
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new NotFoundException(nameof(Person), personId);
+    }
+
     private static AddressResponse? MapAddress(Address? address, Guid? addressId)
     {
         return address == null
@@ -284,3 +312,4 @@ public partial class PersonService
         };
     }
 }
+

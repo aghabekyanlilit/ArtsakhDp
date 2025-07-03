@@ -75,6 +75,7 @@ public class UsersController(UserManager<User> userManager,
 
         var userInfo = new UserInfoResponse(
             user.Id,
+            user.PersonId,
             user.UserName ?? string.Empty,
             firstName,
             lastName,

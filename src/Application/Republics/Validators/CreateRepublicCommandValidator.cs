@@ -1,8 +1,7 @@
-﻿using ArtsakhApp.Application._Common.Constants;
-using ArtsakhApp.Application.Republics.Models.Commands;
+﻿using ArtsakhApp.Application.Republics.Models.Commands;
 
 namespace ArtsakhApp.Application.Republics.Validators;
-public class CreateRepublicRequestValidator : AbstractValidator<CreateRepublicCommand>
+public class CreateRepublicCommandValidator : AbstractValidator<CreateRepublicCommand>
 {
     //public CreateRepublicRequestValidator()
     //{

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Identity.Registration;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account;
 
@@ -86,10 +88,14 @@ public class Registration : PageModel
 {
     private readonly IConfiguration _configuration;
     private readonly IRegistrationService _registrationService;
-    public Registration(IConfiguration configuration, IRegistrationService registrationService)
+    private readonly IApplicationDbContext _context;
+    public Registration(IConfiguration configuration, 
+        IRegistrationService registrationService, 
+        IApplicationDbContext context)
     {
         _configuration = configuration;
         _registrationService = registrationService;
+        _context = context;
     }
 
     public void OnGet()
@@ -108,15 +114,26 @@ public class Registration : PageModel
 
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken = default)
     {
-        // var recaptchaResponse = await _recaptchaService.RecaptchaValid(Command.RecaptchaToken);
-        //
-        // if (!recaptchaResponse.Success)
-        // {
-        //     ModelState.AddModelError($"Command.Recaptcha", "Invalid recaptcha");
-        //     return Page();
-        // }
-
         await Task.Delay(1000);
+
+        //var emailExists = await _context.Users.AnyAsync(u => u.Email == RegistrationModel.Email, cancellationToken);
+        //if (emailExists)
+        //{
+        //    //ModelState.AddModelError(nameof(RegistrationModel.Email), Localizer.Get("EmailAlreadyExists"));
+        //}
+
+        //var phoneExists = await _context.Users.AnyAsync(
+        //    u => u.PhoneNumber == RegistrationModel.Phone && u.CountryCode == RegistrationModel.CountryCode,
+        //    cancellationToken);
+        //if (phoneExists)
+        //{
+        //    //ModelState.AddModelError(nameof(RegistrationModel.Phone), Localizer.Get("PhoneAlreadyExists"));
+        //}
+
+        //if (!ModelState.IsValid)
+        //{
+        //    return Page();
+        //}
 
         var registrationRequest = new RegistrationCommand
         {

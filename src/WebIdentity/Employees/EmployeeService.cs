@@ -117,9 +117,9 @@ public class EmployeeService(
          })
          .ToListAsync(cancellationToken);
 
-        var (langEnum, firstFirstname) = TranslationHelper.GetFirstTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Firstname);
-        var (_, firstLastname) = TranslationHelper.GetFirstTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Lastname);
-        var (_, firstMiddlename) = TranslationHelper.GetFirstTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Middlename);
+        var (langEnum, lastFirstname) = TranslationHelper.GetTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Firstname, true);
+        var (_, lastLastname) = TranslationHelper.GetTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Lastname, true);
+        var (_, lastMiddlename) = TranslationHelper.GetTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Middlename, true);
 
         return new EmployeeResponse
         {
@@ -129,9 +129,9 @@ public class EmployeeService(
             PhoneNumber = user.PhoneNumber,
             Role = role,
             Language = langEnum,
-            Firstname = firstFirstname,
-            Lastname = firstLastname,
-            Middlename = firstMiddlename,
+            Firstname = lastFirstname,
+            Lastname = lastLastname,
+            Middlename = lastMiddlename,
             IsLocalCitizen = user.Person?.IsLocalCitizen,
             SocialCard = user.Person?.SocialCard,
             Birthdate = user.Person?.Birthdate,

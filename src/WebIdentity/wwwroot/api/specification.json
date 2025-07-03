@@ -801,10 +801,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "RegistrationAddress.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "ResidentialAddress.Id": {
                     "type": "string",
                     "format": "guid",
@@ -829,10 +825,6 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "ResidentialAddress.Language": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "Birthplace.Id": {
                     "type": "string",
                     "format": "guid",
@@ -854,10 +846,6 @@
                     "nullable": true
                   },
                   "Birthplace.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Birthplace.Language": {
                     "type": "string",
                     "nullable": true
                   },
@@ -1669,6 +1657,11 @@
         "properties": {
           "id": {
             "type": "string"
+          },
+          "personId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
           },
           "phoneNumber": {
             "type": "string"

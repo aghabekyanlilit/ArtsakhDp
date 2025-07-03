@@ -2,6 +2,7 @@ namespace ArtsakhApp.WebIdentity._Common.Models;
 
 public record UserInfoResponse(
     string Id,
+    Guid? PersonId,
     string PhoneNumber,
     string Firstname,
     string Lastname,
