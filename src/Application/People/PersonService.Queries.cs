@@ -51,10 +51,15 @@ public partial class PersonService
     }
 
     public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(
-    Guid personId,
-    Language? lang,
-    CancellationToken cancellationToken)
+       Guid? personId,
+       Language? lang,
+       CancellationToken cancellationToken)
     {
+        personId ??= currentUserService.PersonId;
+
+        if (personId == null)
+            throw new NotFoundException(nameof(Person), "PersonId is null");
+
         var personData = await context.People
             .AsNoTracking()
             .Where(p => p.Id == personId)
@@ -72,7 +77,7 @@ public partial class PersonService
                     .FirstOrDefault()
             })
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException(nameof(Person), personId);
+            ?? throw new NotFoundException(nameof(Person), personId.Value);
 
         var fileMetas = await context.FileMetadataEntries
             .AsNoTracking()
@@ -219,6 +224,78 @@ public partial class PersonService
                 CopyPath = $"{copyPath}/{f.Path}"
             }).ToList()
         };
+    }
+
+    public async Task<PersonProfileResponse> GetPersonProfileAsync(CancellationToken cancellationToken)
+    {
+        var personId = currentUserService.PersonId
+            ?? throw new NotFoundException(nameof(Person), "PersonId is null");
+
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+        return await context.People
+            .AsNoTracking()
+            .Where(p => p.Id == personId)
+            .Select(p => new PersonProfileResponse
+            {
+                IdentityDocumentType = p.IdentityDocumentType,
+                IdentityDocumentNumber = p.IdentityDocumentNumber,
+                DocumentIssueDate = p.DocumentIssueDate,
+                DocumentExpiryDate = p.DocumentExpiryDate,
+                DocumentIssuer = p.DocumentIssuer,
+                Gender = p.Gender,
+                AddressMatches = p.AddressMatches,
+                RegistrationAddressResponse = p.RegistrationAddress == null ? null : new AddressResponse
+                {
+                    Id = p.RegistrationAddress.Id,
+                    RepublicId = p.RegistrationAddress.RepublicId,
+                    ProvinceId = p.RegistrationAddress.ProvinceId,
+                    CommunityId = p.RegistrationAddress.CommunityId,
+                    StreetAndNumber = p.RegistrationAddress.StreetAndNumber
+                },
+                ResidentialAddressResponse = p.ResidentialAddress == null ? null : new AddressResponse
+                {
+                    Id = p.ResidentialAddress.Id,
+                    RepublicId = p.ResidentialAddress.RepublicId,
+                    ProvinceId = p.ResidentialAddress.ProvinceId,
+                    CommunityId = p.ResidentialAddress.CommunityId,
+                    StreetAndNumber = p.ResidentialAddress.StreetAndNumber
+                },
+                BirthplaceResponse = p.Birthplace == null ? null : new AddressResponse
+                {
+                    Id = p.Birthplace.Id,
+                    RepublicId = p.Birthplace.RepublicId,
+                    ProvinceId = p.Birthplace.ProvinceId,
+                    CommunityId = p.Birthplace.CommunityId,
+                    StreetAndNumber = p.Birthplace.StreetAndNumber
+                },
+                Education = p.Education,
+                Degree = p.Degree,
+                Profession = p.Profession,
+                Occupation = p.Occupation,
+                StudyInstitution = p.StudyInstitution,
+                HealthCondition = p.HealthCondition,
+                DependentsCount = p.DependentsCount,
+                IsWillingToReturnToHomeland = p.IsWillingToReturnToHomeland,
+                ReturnToHomelandComment = p.ReturnToHomelandComment,
+                NeedsFinancialAssistance = p.NeedsFinancialAssistance,
+                FinancialAssistanceNeedComment = p.FinancialAssistanceNeedComment,
+                IsWillingToProvideFinancialAssistance = p.IsWillingToProvideFinancialAssistance,
+                FinancialAssistanceOfferComment = p.FinancialAssistanceOfferComment,
+                HasPropertyInArtsakh = p.HasPropertyInArtsakh,
+                PersonFiles = p.PersonFiles
+                    .Select(f => new FileMetadataResponse
+                    {
+                        Id = f.FileMetadata.Id,
+                        Filename = f.FileMetadata.Filename,
+                        Path = f.FileMetadata.Path,
+                        FileSize = f.FileMetadata.FileSize,
+                        Extenstion = f.FileMetadata.Extenstion,
+                        CopyPath = $"{copyPath}/{f.FileMetadata.Path}"
+                    }).ToList()
+            })
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new NotFoundException(nameof(Person), personId);
     }
 
     private static AddressResponse? MapAddress(Address? address, Guid? addressId)

@@ -2205,6 +2205,7 @@ export interface IUserResponse {
 
 export class UserInfoResponse implements IUserInfoResponse {
     id?: string;
+    personId?: string | undefined;
     phoneNumber?: string;
     firstname?: string;
     lastname?: string;
@@ -2227,6 +2228,7 @@ export class UserInfoResponse implements IUserInfoResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
+            this.personId = _data["personId"];
             this.phoneNumber = _data["phoneNumber"];
             this.firstname = _data["firstname"];
             this.lastname = _data["lastname"];
@@ -2253,6 +2255,7 @@ export class UserInfoResponse implements IUserInfoResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
+        data["personId"] = this.personId;
         data["phoneNumber"] = this.phoneNumber;
         data["firstname"] = this.firstname;
         data["lastname"] = this.lastname;
@@ -2272,6 +2275,7 @@ export class UserInfoResponse implements IUserInfoResponse {
 
 export interface IUserInfoResponse {
     id?: string;
+    personId?: string | undefined;
     phoneNumber?: string;
     firstname?: string;
     lastname?: string;

@@ -1658,6 +1658,11 @@
           "id": {
             "type": "string"
           },
+          "personId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "phoneNumber": {
             "type": "string"
           },

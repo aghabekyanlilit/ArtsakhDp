@@ -57,9 +57,9 @@ public class PeopleController(
         return person is null ? NotFound() : Ok(person);
     }
 
-    [HttpGet("{personId:guid}")]
+    [HttpGet]
     public async Task<ActionResult<PersonDetailResponse>> GetById(
-      Guid personId,
+      [FromQuery] Guid? personId,
       [FromQuery] Language? language,
       CancellationToken cancellationToken)
     {
@@ -83,5 +83,12 @@ public class PeopleController(
     {
         await personService.ChangeVerificationStatusAsync(request, cancellationToken);
         return NoContent();
+    }
+
+    [HttpGet("profile")]
+    public async Task<ActionResult<PersonProfileResponse>> GetProfile(CancellationToken cancellationToken)
+    {
+        var result = await personService.GetPersonProfileAsync(cancellationToken);
+        return Ok(result);
     }
 }
