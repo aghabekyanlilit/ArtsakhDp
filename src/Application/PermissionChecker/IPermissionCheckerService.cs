@@ -8,4 +8,10 @@ public interface IPermissionCheckerService
        InformationType informationType,
        ActionType requiredActionType,
        CancellationToken cancellationToken);
+
+    Task EnsureHasAnyPermissionAsync(
+        string? userId,
+        InformationType informationType,
+        ActionType[] allowedActionTypes,
+        CancellationToken cancellationToken);
 }

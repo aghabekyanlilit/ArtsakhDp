@@ -91,4 +91,30 @@ public class PeopleController(
         var result = await personService.GetPersonProfileAsync(cancellationToken);
         return Ok(result);
     }
+
+    [HttpPost("{personId:guid}/translations")]
+    public async Task<IActionResult> UpsertPersonTranslations(
+        Guid personId,
+        [FromBody] List<PersonTranslationDto> translations,
+        CancellationToken cancellationToken)
+    {
+        var command = new UpsertPersonTranslationsCommand
+        {
+            PersonId = personId,
+            Translations = translations
+        };
+
+        await personService.UpsertPersonTranslationsAsync(command, cancellationToken);
+
+        return NoContent();
+    }
+
+    [HttpGet("{personId:guid}/translations")]
+    public async Task<ActionResult<List<PersonTranslationResponse>>> GetPersonTranslations(
+        Guid personId,
+        CancellationToken cancellationToken)
+    {
+        var translations = await personService.GetPersonTranslationsAsync(personId, cancellationToken);
+        return Ok(translations);
+    }
 }
