@@ -2201,6 +2201,87 @@
         }
       }
     },
+    "/api/People/{personId}/translations": {
+      "post": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "People_UpsertPersonTranslations",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "translations",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PersonTranslationDto"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "People_GetPersonTranslations",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonTranslationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/PersonRelationships/family-member/attach": {
       "post": {
         "tags": [
@@ -4472,6 +4553,42 @@
             "items": {
               "$ref": "#/components/schemas/FileMetadataResponse"
             }
+          }
+        }
+      },
+      "PersonTranslationDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "firstname": {
+            "type": "string"
+          },
+          "lastname": {
+            "type": "string"
+          },
+          "middlename": {
+            "type": "string"
+          }
+        }
+      },
+      "PersonTranslationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "firstname": {
+            "type": "string"
+          },
+          "lastname": {
+            "type": "string"
+          },
+          "middlename": {
+            "type": "string"
           }
         }
       },

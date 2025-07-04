@@ -2424,6 +2424,8 @@ export interface IPeopleClient {
     people_GetNameBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonNameResponse>;
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
     people_GetProfile(): Observable<PersonProfileResponse>;
+    people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse>;
+    people_GetPersonTranslations(personId: string): Observable<PersonTranslationResponse[]>;
 }
 
 @Injectable({
@@ -2900,6 +2902,123 @@ export class PeopleClient implements IPeopleClient {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PersonProfileResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/People/{personId}/translations";
+        if (personId === undefined || personId === null)
+            throw new Error("The parameter 'personId' must be defined.");
+        url_ = url_.replace("{personId}", encodeURIComponent("" + personId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(translations);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeople_UpsertPersonTranslations(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeople_UpsertPersonTranslations(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processPeople_UpsertPersonTranslations(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    people_GetPersonTranslations(personId: string): Observable<PersonTranslationResponse[]> {
+        let url_ = this.baseUrl + "/api/People/{personId}/translations";
+        if (personId === undefined || personId === null)
+            throw new Error("The parameter 'personId' must be defined.");
+        url_ = url_.replace("{personId}", encodeURIComponent("" + personId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeople_GetPersonTranslations(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeople_GetPersonTranslations(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PersonTranslationResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PersonTranslationResponse[]>;
+        }));
+    }
+
+    protected processPeople_GetPersonTranslations(response: HttpResponseBase): Observable<PersonTranslationResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(PersonTranslationResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -6148,6 +6267,102 @@ export interface IPersonProfileResponse {
     financialAssistanceOfferComment?: string | undefined;
     hasPropertyInArtsakh?: boolean | undefined;
     personFiles?: FileMetadataResponse[];
+}
+
+export class PersonTranslationDto implements IPersonTranslationDto {
+    language?: Language;
+    firstname?: string;
+    lastname?: string;
+    middlename?: string;
+
+    constructor(data?: IPersonTranslationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.language = _data["language"];
+            this.firstname = _data["firstname"];
+            this.lastname = _data["lastname"];
+            this.middlename = _data["middlename"];
+        }
+    }
+
+    static fromJS(data: any): PersonTranslationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonTranslationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["language"] = this.language;
+        data["firstname"] = this.firstname;
+        data["lastname"] = this.lastname;
+        data["middlename"] = this.middlename;
+        return data;
+    }
+}
+
+export interface IPersonTranslationDto {
+    language?: Language;
+    firstname?: string;
+    lastname?: string;
+    middlename?: string;
+}
+
+export class PersonTranslationResponse implements IPersonTranslationResponse {
+    language?: Language;
+    firstname?: string;
+    lastname?: string;
+    middlename?: string;
+
+    constructor(data?: IPersonTranslationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.language = _data["language"];
+            this.firstname = _data["firstname"];
+            this.lastname = _data["lastname"];
+            this.middlename = _data["middlename"];
+        }
+    }
+
+    static fromJS(data: any): PersonTranslationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonTranslationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["language"] = this.language;
+        data["firstname"] = this.firstname;
+        data["lastname"] = this.lastname;
+        data["middlename"] = this.middlename;
+        return data;
+    }
+}
+
+export interface IPersonTranslationResponse {
+    language?: Language;
+    firstname?: string;
+    lastname?: string;
+    middlename?: string;
 }
 
 export class Result implements IResult {

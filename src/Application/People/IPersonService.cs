@@ -17,9 +17,11 @@ public interface IPersonService
     Task UpdatePersonAsync(UpdatePersonCommand request, CancellationToken cancellationToken);
     Task UpdateLanguageNamesAsync(UpdatePersonNameRequest request, CancellationToken cancellationToken);
     Task ChangeVerificationStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
+    Task UpsertPersonTranslationsAsync(UpsertPersonTranslationsCommand request, CancellationToken cancellationToken);
 
     Task<PersonDetailResponse?> GetBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken);
     Task<PersonDetailResponse> GetPersonDetailByIdAsync(Guid? personId, Language? lang, CancellationToken cancellationToken);
     Task<PersonNameResponse?> GetNameBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken);
     Task<PersonProfileResponse> GetPersonProfileAsync(CancellationToken cancellationToken);
+    Task<List<PersonTranslationResponse>> GetPersonTranslationsAsync(Guid personId, CancellationToken cancellationToken);
 }

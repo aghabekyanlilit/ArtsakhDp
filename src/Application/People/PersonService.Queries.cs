@@ -311,5 +311,26 @@ public partial class PersonService
             StreetAndNumber = address.StreetAndNumber
         };
     }
+
+    public async Task<List<PersonTranslationResponse>> GetPersonTranslationsAsync(Guid personId, CancellationToken cancellationToken)
+    {
+        var person = await context.People
+            .AsNoTracking()
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken) 
+            ?? throw new NotFoundException(nameof(Person), personId);
+
+        return [.. person.PersonTranslations
+            .Select(t => new PersonTranslationResponse
+            {
+                Language = Enum.TryParse<Language>(t.Language, ignoreCase: true, out var lang)
+                ? lang
+                : Language.Hy,
+                Firstname = t.Firstname,
+                Lastname = t.Lastname,
+                Middlename = t.Middlename
+            })
+            .OrderBy(t => t.Language)];
+    }
 }
 

@@ -304,4 +304,54 @@ public partial class PersonService
         person.VerificationStatus = request.VerificationStatus;
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task UpsertPersonTranslationsAsync(
+        UpsertPersonTranslationsCommand request,
+        CancellationToken cancellationToken)
+    {
+        await permissionCheckerService.EnsureHasAnyPermissionAsync(
+             currentUserService.Id,
+             InformationType.Person,
+             [ActionType.Edit, ActionType.Process, ActionType.Review],
+             cancellationToken);
+
+        var person = await context.People
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p => p.Id == request.PersonId, cancellationToken) 
+            ?? throw new NotFoundException(nameof(Person), request.PersonId);
+
+        if (person.VerificationStatus != VerificationStatus.InProgress &&
+            person.VerificationStatus != VerificationStatus.UnderReview)
+        {
+            throw new InvalidOperationException("Person verification status must be InProgress or UnderReview.");
+        }
+
+        foreach (var dto in request.Translations)
+        {
+            var langCode = LanguageHelper.ToCode(dto.Language);
+
+            var translation = person.PersonTranslations
+                .FirstOrDefault(t => string.Equals(t.Language, langCode, StringComparison.OrdinalIgnoreCase));
+
+            if (translation == null)
+            {
+                person.PersonTranslations.Add(new PersonTranslation
+                {
+                    PersonId = person.Id,
+                    Language = langCode,
+                    Firstname = dto.Firstname,
+                    Middlename = dto.Middlename,
+                    Lastname = dto.Lastname
+                });
+            }
+            else
+            {
+                translation.Firstname = dto.Firstname;
+                translation.Middlename = dto.Middlename;
+                translation.Lastname = dto.Lastname;
+            }
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }

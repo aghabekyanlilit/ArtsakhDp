@@ -27,4 +27,27 @@ public class PermissionCheckerService(
                 $"Missing permission: {requiredActionType} on {informationType}.");
         }
     }
+
+    public async Task EnsureHasAnyPermissionAsync(
+        string? userId,
+        InformationType informationType,
+        ActionType[] allowedActionTypes,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(userId))
+            throw new RestApiResponseException("Unauthorized access.");
+
+        var hasPermission = await context.EmployeePermissions.AnyAsync(p =>
+            p.UserId == userId &&
+            p.InformationType == informationType &&
+            allowedActionTypes.Contains(p.ActionType),
+            cancellationToken);
+
+        if (!hasPermission)
+        {
+            var actions = string.Join(", ", allowedActionTypes);
+            throw new RestApiResponseException(
+                $"Missing permission: any of [{actions}] on {informationType}.");
+        }
+    }
 }
