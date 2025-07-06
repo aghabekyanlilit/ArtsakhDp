@@ -2,6 +2,7 @@
 using System.Reflection;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Entities.Chatting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +52,13 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<IdentityRole> AspNetRoles => Set<IdentityRole>();
     public DbSet<PersonTranslation> PersonTranslations => Set<PersonTranslation>();
     public new DbSet<User> Users => Set<User>();
+    
+    public  DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<TechnicalNotification> TechnicalNotifications => Set<TechnicalNotification>();
+    public DbSet<Message> Messages => Set<Message>();
+    public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
+    public DbSet<UserMessage> UserMessages => Set<UserMessage>();
+    
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return await base.SaveChangesAsync(cancellationToken);

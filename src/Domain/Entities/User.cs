@@ -1,3 +1,4 @@
+using ArtsakhApp.Domain.Entities.Chatting;
 using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.Domain.Entities;
@@ -30,4 +31,7 @@ public class User : IdentityUser
        EmailConfirmed &&
        RegistrationStatus == RegistrationStatus.Completed;
     public bool IsTempUser => !IsFullyVerified;
+
+    public ICollection<UserNotification> UserNotifications { get; set; }
+    public ICollection<UserMessage> UserMessages { get; set; }
 }

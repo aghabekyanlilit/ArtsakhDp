@@ -6,5 +6,5 @@ public class Message : BaseEntity
     public string SenderId { set; get; }
     public User Sender { set; get; }
     public DateTime Created { get; set; }
-    public List<MessageReceiver> Receivers { set; get; }
+    public ICollection<UserMessage> UserMessages { set; get; }
 }
