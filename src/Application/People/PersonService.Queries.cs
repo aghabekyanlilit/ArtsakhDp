@@ -343,5 +343,40 @@ public partial class PersonService
             Translations = translations
         };
     }
+
+    public async Task<PersonBaseAccountInfoResponse?> GetPersonBaseAccountInfoAsync(string socialCard, CancellationToken cancellationToken)
+    {
+        var person = await context.People
+            .AsNoTracking()
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p => p.SocialCard == socialCard, cancellationToken);
+
+        if (person == null)
+            return null;
+
+        var user = await context.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.PersonId == person.Id, cancellationToken);
+
+        var preferredLang = user?.PreferredLanguage;
+
+        var preferredLangCode = LanguageHelper.ToCode(preferredLang ?? Language.Hy);
+
+        var firstTranslation = person.PersonTranslations.FirstOrDefault(t => t.Language == preferredLangCode);
+
+        return new PersonBaseAccountInfoResponse
+        {
+            Firstname = firstTranslation?.Firstname,
+            Lastname = firstTranslation?.Lastname,
+            Middlename = firstTranslation?.Middlename,
+            Birthdate = person.Birthdate,
+            PreferredLanguage = preferredLang,
+            SocialCard = person.SocialCard,
+            CountryCode = user?.CountryCode,
+            PhoneNumber = user?.PhoneNumber,
+            Email = user?.Email,
+            HasAccount = user != null
+        };
+    }
 }
 

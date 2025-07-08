@@ -24,4 +24,5 @@ public interface IPersonService
     Task<PersonNameResponse?> GetNameBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken);
     Task<PersonProfileResponse> GetPersonProfileAsync(CancellationToken cancellationToken);
     Task<PersonTranslationsResponse> GetPersonTranslationsAsync(Guid personId, CancellationToken cancellationToken);
+    Task<PersonBaseAccountInfoResponse?> GetPersonBaseAccountInfoAsync(string socialCard, CancellationToken cancellationToken);
 }

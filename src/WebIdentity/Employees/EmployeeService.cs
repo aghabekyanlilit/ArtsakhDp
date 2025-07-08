@@ -37,10 +37,23 @@ public class EmployeeService(
         if (user == null)
             throw new RestApiResponseException("User not found.");
 
-        user.Email = request.Email;
-        user.CountryCode = request.CountryCode;
-        user.PhoneNumber = request.PhoneNumber;
-        user.UserName = $"{request.CountryCode}{request.PhoneNumber}";
+        var newUserName = $"{request.CountryCode}{request.PhoneNumber}";
+
+        if (!string.IsNullOrWhiteSpace(newUserName) && user.UserName != newUserName)
+        {
+            user.CountryCode = request.CountryCode;
+            user.PhoneNumber = request.PhoneNumber;
+            user.PhoneNumberConfirmed = false;
+            user.UserName = newUserName;
+            user.SmsVerificationAttempts = 0;
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
+        {
+            user.Email = request.Email;
+            user.EmailConfirmed = false;
+            user.EmailVerificationAttempts = 0;
+        }
 
         if (user.PersonId != null)
             await personService.UpdateBasicInfoAsync((Guid)user.PersonId, null, request, cancellationToken);

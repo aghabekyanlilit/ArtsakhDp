@@ -2279,6 +2279,36 @@
         }
       }
     },
+    "/api/People/base-account-info": {
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "People_GetPersonBaseAccountInfo",
+        "parameters": [
+          {
+            "name": "socialCard",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonBaseAccountInfoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/PersonRelationships/family-member/attach": {
       "post": {
         "tags": [
@@ -4601,6 +4631,56 @@
           },
           "middlename": {
             "type": "string"
+          }
+        }
+      },
+      "PersonBaseAccountInfoResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "firstname": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastname": {
+            "type": "string",
+            "nullable": true
+          },
+          "middlename": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthdate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "preferredLanguage": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              }
+            ]
+          },
+          "socialCard": {
+            "type": "string",
+            "nullable": true
+          },
+          "countryCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasAccount": {
+            "type": "boolean"
           }
         }
       },
