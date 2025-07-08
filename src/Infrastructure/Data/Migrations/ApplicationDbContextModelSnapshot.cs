@@ -1165,6 +1165,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("PreferredLanguage")
+                        .HasColumnType("integer");
+
                     b.Property<int>("RegistrationStatus")
                         .HasColumnType("integer");
 

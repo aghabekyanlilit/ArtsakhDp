@@ -2271,10 +2271,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PersonTranslationResponse"
-                  }
+                  "$ref": "#/components/schemas/PersonTranslationsResponse"
                 }
               }
             }
@@ -4571,6 +4568,21 @@
           },
           "middlename": {
             "type": "string"
+          }
+        }
+      },
+      "PersonTranslationsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "preferredLanguage": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonTranslationResponse"
+            }
           }
         }
       },

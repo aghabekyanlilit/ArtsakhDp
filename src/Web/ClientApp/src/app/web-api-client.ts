@@ -2425,7 +2425,7 @@ export interface IPeopleClient {
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
     people_GetProfile(): Observable<PersonProfileResponse>;
     people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse>;
-    people_GetPersonTranslations(personId: string): Observable<PersonTranslationResponse[]>;
+    people_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
 }
 
 @Injectable({
@@ -2971,7 +2971,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetPersonTranslations(personId: string): Observable<PersonTranslationResponse[]> {
+    people_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse> {
         let url_ = this.baseUrl + "/api/People/{personId}/translations";
         if (personId === undefined || personId === null)
             throw new Error("The parameter 'personId' must be defined.");
@@ -2993,14 +2993,14 @@ export class PeopleClient implements IPeopleClient {
                 try {
                     return this.processPeople_GetPersonTranslations(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<PersonTranslationResponse[]>;
+                    return _observableThrow(e) as any as Observable<PersonTranslationsResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<PersonTranslationResponse[]>;
+                return _observableThrow(response_) as any as Observable<PersonTranslationsResponse>;
         }));
     }
 
-    protected processPeople_GetPersonTranslations(response: HttpResponseBase): Observable<PersonTranslationResponse[]> {
+    protected processPeople_GetPersonTranslations(response: HttpResponseBase): Observable<PersonTranslationsResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -3011,14 +3011,7 @@ export class PeopleClient implements IPeopleClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            if (Array.isArray(resultData200)) {
-                result200 = [] as any;
-                for (let item of resultData200)
-                    result200!.push(PersonTranslationResponse.fromJS(item));
-            }
-            else {
-                result200 = <any>null;
-            }
+            result200 = PersonTranslationsResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -6315,6 +6308,54 @@ export interface IPersonTranslationDto {
     firstname?: string;
     lastname?: string;
     middlename?: string;
+}
+
+export class PersonTranslationsResponse implements IPersonTranslationsResponse {
+    preferredLanguage?: Language;
+    translations?: PersonTranslationResponse[];
+
+    constructor(data?: IPersonTranslationsResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.preferredLanguage = _data["preferredLanguage"];
+            if (Array.isArray(_data["translations"])) {
+                this.translations = [] as any;
+                for (let item of _data["translations"])
+                    this.translations!.push(PersonTranslationResponse.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): PersonTranslationsResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonTranslationsResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["preferredLanguage"] = this.preferredLanguage;
+        if (Array.isArray(this.translations)) {
+            data["translations"] = [];
+            for (let item of this.translations)
+                data["translations"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IPersonTranslationsResponse {
+    preferredLanguage?: Language;
+    translations?: PersonTranslationResponse[];
 }
 
 export class PersonTranslationResponse implements IPersonTranslationResponse {

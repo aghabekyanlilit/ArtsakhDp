@@ -110,7 +110,7 @@ public class PeopleController(
     }
 
     [HttpGet("{personId:guid}/translations")]
-    public async Task<ActionResult<List<PersonTranslationResponse>>> GetPersonTranslations(
+    public async Task<ActionResult<PersonTranslationsResponse>> GetPersonTranslations(
         Guid personId,
         CancellationToken cancellationToken)
     {

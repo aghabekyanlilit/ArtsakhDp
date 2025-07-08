@@ -25,6 +25,7 @@ public class User : IdentityUser
 
     public DateTime? CodeLockoutEndTime { get; set; }
     public DateTime? DisableDate { get; set; }
+    public Language PreferredLanguage { get; set; }
     public ICollection<EmployeePermission> Permissions { get; set; }
     public bool IsFullyVerified =>
        PhoneNumberConfirmed &&
