@@ -16,7 +16,7 @@ import {DatePipe, NgTemplateOutlet} from "@angular/common";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, finalize, Subject, takeUntil} from "rxjs";
+import {concatMap, debounceTime, filter, finalize, Subject, takeUntil} from "rxjs";
 import {IdentityDocumentType} from "../../web-api-client";
 import {Role} from "../../core/enums/role.enum";
 import {MatTooltipModule} from "@angular/material/tooltip";
@@ -25,6 +25,7 @@ import {CustomerResponse, UserProgressStatus} from "../../auth-api-client";
 import {AddressFormComponent} from "../../shared/address-form/address-form.component";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
+import {TranslateDataComponent} from "./translate-data/translate-data.component";
 
 export interface StatusTab {
   tab: number,
@@ -269,6 +270,24 @@ export class PeopleComponent implements OnInit {
 
   viewDetails(id: string) {
     this.#router.navigate([id], {relativeTo: this.#activatedRoute});
+  }
+
+  translateData(personId: string) {
+    const dialogRef = this.#dialog.open(TranslateDataComponent, {
+      data: {
+        personId: personId,
+      },
+      minWidth: "80vw"
+    });
+    dialogRef.afterClosed().pipe(
+      takeUntil(this._onDestroy),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.#router.navigated = false;
+        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe();
   }
 
   buildFilterForm() {

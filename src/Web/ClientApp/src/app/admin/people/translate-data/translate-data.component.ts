@@ -55,11 +55,16 @@ export class TranslateDataComponent implements OnInit {
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
   personTranslations = [];
+  sourceLanguage: Language;
 
   ngOnInit() {
     this.buildForm();
     this.#people.getPersonTranslations(this.data.personId).pipe(
-      tap(x => this.buildFields(x))
+      tap(x => {
+          this.buildFields(x.translations);
+          this.sourceLanguage = x.preferredLanguage;
+        }
+      )
     ).subscribe()
   }
 
@@ -69,7 +74,8 @@ export class TranslateDataComponent implements OnInit {
         this.#fb.array([])
     })
   }
-      //(data.translations || []).map(translation => this.buildTranslationGroup(translation))
+
+  //(data.translations || []).map(translation => this.buildTranslationGroup(translation))
 
   buildFields(personTranslations: any[]) {
     this.languages.forEach(lang => {
@@ -89,13 +95,15 @@ export class TranslateDataComponent implements OnInit {
     return this.formGroup.get('translations') as FormArray;
   }
 
-  get firstname(){
+  get firstname() {
     return this.formGroup.get('firstname');
   }
-  get lastname(){
+
+  get lastname() {
     return this.formGroup.get('lastname');
   }
-  get middlename(){
+
+  get middlename() {
     return this.formGroup.get('middlename');
   }
 

@@ -106,7 +106,7 @@
             </div>
           </ng-template>
           <ng-container
-            *ngTemplateOutlet="table; context: {dataSource: dataSource, isDisabled: false}">
+            *ngTemplateOutlet="table; context: {dataSource: dataSource, isDisabled: false, status: tab.status}">
           </ng-container>
           <mat-paginator #paginator
                          class="demo-paginator"
@@ -126,7 +126,7 @@
   </div>
 </mat-drawer-container>
 
-<ng-template #table let-dataSource="dataSource" let-isDisabled="isDisabled">
+<ng-template #table let-dataSource="dataSource" let-isDisabled="isDisabled" let-status="status">
   <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 demo-table">
     <!-- Fullname Column -->
     <ng-container matColumnDef="fullname">
@@ -201,6 +201,12 @@
                   (click)="viewDetails(element.personId)">
             <mat-icon class="material-icons-outlined">info</mat-icon>
           </button>
+          @if(status === UserProgressStatus.InProgress || status === UserProgressStatus.UnderReview) {
+            <button mat-icon-button class="flat-icon-button" [matTooltip]="'language' | translate"
+                    (click)="translateData(element.personId)">
+              <mat-icon class="material-icons-outlined">language</mat-icon>
+            </button>
+          }
         </div>
       </td>
     </ng-container>

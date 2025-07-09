@@ -5,27 +5,32 @@
   <mat-dialog-content>
     <div formArrayName="translations" class="flex-column gap-16">
       <div class="flex-column" *ngFor="let group of translations.controls; let i = index" [formGroupName]="i">
-        <div class="lang mat-title-medium">{{ Language[group.value.language].toUpperCase() }}</div>
+        <div class="lang mat-title-medium">
+          {{ Language[group.value.language].toUpperCase() }}
+          @if (group.value.language === sourceLanguage) {
+           <span class="text-lowercase"> [{{'sourceLanguage' | translate}}] </span>
+          }
+        </div>
         <div class="flex-row gap-16 input-container">
           <mat-form-field appearance="outline">
             <mat-label>{{ 'person.firstname' | translate }}</mat-label>
             <input matInput formControlName="firstname">
             <mat-error *ngIf="group.get('firstname')?.hasError('pattern')">
-              {{'validationMessages.languagePattern' + Language[group.value.language] | translate}}
+              {{ 'validationMessages.languagePattern' + Language[group.value.language] | translate }}
             </mat-error>
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>{{ 'person.lastname' | translate }}</mat-label>
             <input matInput formControlName="lastname">
             <mat-error *ngIf="group.get('lastname')?.hasError('pattern')">
-              {{'validationMessages.languagePattern' + Language[group.value.language] | translate}}
+              {{ 'validationMessages.languagePattern' + Language[group.value.language] | translate }}
             </mat-error>
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>{{ 'person.middlename' | translate }}</mat-label>
             <input matInput formControlName="middlename">
             <mat-error *ngIf="group.get('middlename')?.hasError('pattern')">
-              {{'validationMessages.languagePattern' + Language[group.value.language] | translate}}
+              {{ 'validationMessages.languagePattern' + Language[group.value.language] | translate }}
             </mat-error>
           </mat-form-field>
         </div>
