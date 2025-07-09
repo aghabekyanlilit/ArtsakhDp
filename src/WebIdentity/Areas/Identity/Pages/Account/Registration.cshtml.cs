@@ -7,8 +7,10 @@ using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Identity.Registration;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
 using ArtsakhApp.WebIdentity.Resources;
+using ArtsakhApp.WebIdentity.Services;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -20,17 +22,17 @@ public class RegistrationModel
     public string Language { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
-        ErrorMessageResourceName = ValidationMessage.Required)]    
+        ErrorMessageResourceName = ValidationMessage.Required)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string Firstname { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
-        ErrorMessageResourceName = ValidationMessage.Required)]    
+        ErrorMessageResourceName = ValidationMessage.Required)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string Lastname { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
-        ErrorMessageResourceName = ValidationMessage.Required)]    
+        ErrorMessageResourceName = ValidationMessage.Required)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string Patronymic { set; get; }
 
@@ -46,13 +48,12 @@ public class RegistrationModel
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
-    [RegularExpression(@"^\d{10}$", 
+    [RegularExpression(@"^\d{10}$",
         ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.InvalidSocialCardFormat)]
     public string SocialCard { set; get; }
 
-    [Required]
-    public string CountryCode { get; set; }
+    [Required] public string CountryCode { get; set; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
@@ -75,8 +76,8 @@ public class RegistrationModel
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
     [Compare("Password",
-    ErrorMessageResourceType = typeof(SharedResource),
-    ErrorMessageResourceName = ValidationMessage.InvalidPasswordConfirm)]
+        ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.InvalidPasswordConfirm)]
     public string ConfirmPassword { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
@@ -89,13 +90,18 @@ public class Registration : PageModel
     private readonly IConfiguration _configuration;
     private readonly IRegistrationService _registrationService;
     private readonly IApplicationDbContext _context;
-    public Registration(IConfiguration configuration, 
-        IRegistrationService registrationService, 
-        IApplicationDbContext context)
+    private readonly SharedResourceService _sharedLocalizer;
+
+
+    public Registration(IConfiguration configuration,
+        IRegistrationService registrationService,
+        IApplicationDbContext context,
+        SharedResourceService sharedLocalizer)
     {
         _configuration = configuration;
         _registrationService = registrationService;
         _context = context;
+        _sharedLocalizer = sharedLocalizer;
     }
 
     public void OnGet()
@@ -134,21 +140,34 @@ public class Registration : PageModel
         //{
         //    return Page();
         //}
+        
+        // Custom server-side validation based on language
+       var language = Enum.Parse<Language>(RegistrationModel.Language, ignoreCase: true);
+       ValidateLanguageField(RegistrationModel.Firstname, "Firstname", _sharedLocalizer.Get("FirstName"), language);
+       ValidateLanguageField(RegistrationModel.Lastname, "Lastname",  _sharedLocalizer.Get("LastName"), language);
+       ValidateLanguageField(RegistrationModel.Patronymic, "Patronymic",  _sharedLocalizer.Get("MiddleName"), language);
 
+        // If any model error exists, return early
+        if (ModelState.GetValidationState("RegistrationModel.Firstname") != ModelValidationState.Valid 
+            || ModelState.GetValidationState("RegistrationModel.Lastname") != ModelValidationState.Valid 
+            || ModelState.GetValidationState("RegistrationModel.Patronymic") != ModelValidationState.Valid)
+        {
+            return Page();
+        }
+        
         var registrationRequest = new RegistrationCommand
         {
-            Firstname = RegistrationModel.Firstname,
+            Firstname = RegistrationModel.Firstname!,
             Lastname = RegistrationModel.Lastname,
             Middlename = RegistrationModel.Patronymic,
             SocialCard = RegistrationModel.SocialCard,
             Birthdate = RegistrationModel.Birthdate,
-            Language = Enum.Parse<Language>(RegistrationModel.Language, ignoreCase: true),
+            Language = language,
             Email = RegistrationModel.Email,
             Password = RegistrationModel.Password,
             CountryCode = RegistrationModel.CountryCode,
             PhoneNumber = RegistrationModel.Phone
         };
-
         try
         {
             var userId = await _registrationService.RegisterAsync(registrationRequest, cancellationToken);
@@ -168,4 +187,32 @@ public class Registration : PageModel
         string pattern = $@"^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{{{PasswordOptions.MinLength},}}$";
         return Regex.IsMatch(password ?? string.Empty, pattern);
     }
+    
+    private void ValidateLanguageField(string fieldValue, string fieldName, string displayName, Language language)
+    {
+        string? pattern = language switch
+        {
+            Language.Hy => @"^[Ա-Ֆա-ֆև \-]*$",
+            Language.Ru => @"^[А-Яа-яЁё \-]*$",
+            Language.En => @"^[A-Za-z \-]*$",
+            _ => null
+        };
+
+        if (string.IsNullOrWhiteSpace(fieldValue) || string.IsNullOrWhiteSpace(pattern))
+            return;
+
+        if (!Regex.IsMatch(fieldValue, pattern))
+        {
+            var errorMessage = language switch
+            {
+                Language.Hy => _sharedLocalizer.Get("AcceptedLanguageHy"),
+                Language.Ru => _sharedLocalizer.Get("AcceptedLanguageRu"),
+                Language.En => _sharedLocalizer.Get("AcceptedLanguageEn"),
+                _ => _sharedLocalizer.Get("invalidField")
+            };
+
+            ModelState.AddModelError($"RegistrationModel.{fieldName}", errorMessage);
+        }
+    }
+
 }

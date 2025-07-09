@@ -201,4 +201,22 @@
   <data name="SmsLockoutMessageSec" xml:space="preserve">
     <value>Կարող եք կրկին փորձել {0} վայրկյանից</value>
   </data>
+  <data name="AuthCodeLabel" xml:space="preserve">
+    <value>Նույնականացման կոդ</value>
+  </data>
+  <data name="LoginWith2faTitle" xml:space="preserve">
+    <value>Երկուփուլային նույնականացում</value>
+  </data>
+  <data name="ConfirmButton" xml:space="preserve">
+    <value>Հաստատել</value>
+  </data>
+  <data name="AcceptedLanguageHy" xml:space="preserve">
+    <value>Դաշտը կարող է պարունակել միայն հայերեն տառեր, բացատներ և գծիկներ։</value>
+  </data>
+  <data name="AcceptedLanguageEn" xml:space="preserve">
+    <value>Դաշտը կարող է պարունակել միայն անգլերեն տառեր, բացատներ և գծիկներ։</value>
+  </data>
+  <data name="AcceptedLanguageRu" xml:space="preserve">
+    <value>Դաշտը կարող է պարունակել միայն ռուսերեն տառեր, բացատներ և գծիկներ։</value>
+  </data>
 </root>

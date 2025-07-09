@@ -200,4 +200,22 @@
   <data name="SmsLockoutMessageSec" xml:space="preserve">
     <value>Вы сможете повторить попытку через {0} секунд</value>
   </data>
+  <data name="ConfirmButton" xml:space="preserve">
+    <value>Подтвердить</value>
+  </data>
+  <data name="LoginWith2faTitle" xml:space="preserve">
+    <value>Двухфакторная аутентификация</value>
+  </data>
+  <data name="AuthCodeLabel" xml:space="preserve">
+    <value>Код подтверждения</value>
+  </data>
+  <data name="AcceptedLanguageRu" xml:space="preserve">
+    <value>Поле может содержать только русские буквы, пробелы и дефисы.</value>
+  </data>
+  <data name="AcceptedLanguageHy" xml:space="preserve">
+    <value>Поле может содержать только армянские буквы, пробелы и дефисы.</value>
+  </data>
+  <data name="AcceptedLanguageEn" xml:space="preserve">
+    <value>Поле может содержать только английские буквы, пробелы и дефисы.</value>
+  </data>
 </root>

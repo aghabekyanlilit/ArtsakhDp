@@ -204,4 +204,22 @@
   <data name="SmsLockoutMessageSec" xml:space="preserve">
     <value>You can try again in {0} seconds	</value>
   </data>
+  <data name="LoginWith2faTitle" xml:space="preserve">
+    <value>Two-Factor Authentication</value>
+  </data>
+  <data name="ConfirmButton" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="AuthCodeLabel" xml:space="preserve">
+    <value>Authentication code</value>
+  </data>
+  <data name="AcceptedLanguageEn" xml:space="preserve">
+    <value>The field can contain only English letters, spaces, and hyphens.</value>
+  </data>
+  <data name="AcceptedLanguageRu" xml:space="preserve">
+    <value>The field can contain only Russian letters, spaces, and hyphens.</value>
+  </data>
+  <data name="AcceptedLanguageHy" xml:space="preserve">
+    <value>The field can contain only Armenian letters, spaces, and hyphens.</value>
+  </data>
 </root>

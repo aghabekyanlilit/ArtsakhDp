@@ -62,6 +62,33 @@ namespace ArtsakhApp.WebIdentity.Resources {
         /// <summary>
         ///   Looks up a localized string similar to .
         /// </summary>
+        internal static string AcceptedLanguageEn {
+            get {
+                return ResourceManager.GetString("AcceptedLanguageEn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        internal static string AcceptedLanguageHy {
+            get {
+                return ResourceManager.GetString("AcceptedLanguageHy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        internal static string AcceptedLanguageRu {
+            get {
+                return ResourceManager.GetString("AcceptedLanguageRu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
         internal static string AcceptTerms {
             get {
                 return ResourceManager.GetString("AcceptTerms", resourceCulture);
@@ -83,6 +110,15 @@ namespace ArtsakhApp.WebIdentity.Resources {
         internal static string AlreadyHaveAccount {
             get {
                 return ResourceManager.GetString("AlreadyHaveAccount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        internal static string AuthCodeLabel {
+            get {
+                return ResourceManager.GetString("AuthCodeLabel", resourceCulture);
             }
         }
         
@@ -146,6 +182,15 @@ namespace ArtsakhApp.WebIdentity.Resources {
         internal static string ConfirmationEmailSent {
             get {
                 return ResourceManager.GetString("ConfirmationEmailSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        internal static string ConfirmButton {
+            get {
+                return ResourceManager.GetString("ConfirmButton", resourceCulture);
             }
         }
         
@@ -344,6 +389,15 @@ namespace ArtsakhApp.WebIdentity.Resources {
         internal static string LoginTitle {
             get {
                 return ResourceManager.GetString("LoginTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        internal static string LoginWith2faTitle {
+            get {
+                return ResourceManager.GetString("LoginWith2faTitle", resourceCulture);
             }
         }
         

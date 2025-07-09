@@ -122,7 +122,7 @@ form {
 }
 
 .form-field input:focus {
-    border-color: #964900;
+    border-color: #333333;
 }
 
 .form-field label {
@@ -137,6 +137,7 @@ form {
 }
 
 /* Move label on focus */
+.form-field .datepicker-input.valid.in-edit,
 .form-field input:focus + label,
 .form-field input:not(:placeholder-shown) + label,
 .form-field select:focus + label,
@@ -144,7 +145,7 @@ form {
     top: -8px;
     left: 12px;
     font-size: 12px;
-    color: #964900;
+    color: #333333;
     background-color: #fff;
     padding: 0 4px;
 }
@@ -186,7 +187,7 @@ option {
     top: -8px;
     left: 12px;
     font-size: 12px;
-    color: #964900;
+    color: #333333;
     background-color: #fff;
     padding: 0 4px;
 }
@@ -212,11 +213,11 @@ option {
     border-radius: 100px;
     cursor: pointer;
     transition: background-color 0.3s ease;
-    background: linear-gradient(270.66deg, #cc5500 14.48%, #e37100 96.6%);
+    background: linear-gradient(270.66deg, #E50011 14.48%, #A90000 96.6%);
 }
 
 .btn-submit:hover {
-    background-color: #cc5500;
+    background-color: #a90100;
 }
 
 .btn-submit:disabled {
@@ -418,7 +419,7 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     content: "";
     width: 100%;
     height: 100%;
-    background: #964900;
+    background: #333333;
     display: block;
     transform: scale(0);
     opacity: 1;
@@ -430,12 +431,12 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
 }
 
 .checkbox-wrapper-46 .cbx:hover span:first-child {
-    border-color: #964900;
+    border-color: #333333;
 }
 
 .checkbox-wrapper-46 .inp-cbx:checked + .cbx span:first-child {
-    background: #964900;
-    border-color: #964900;
+    background: #333333;
+    border-color: #333333;
     animation: wave-46 0.4s ease;
 }
 
@@ -455,15 +456,15 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     }
 }
 
-@media (max-width: 720px) {
-    .form-field {
+@media (max-width: 760px) {
+/*    .form-field {
         flex: 1 1 100%;
     }
 
     .material-checkbox {
         flex: 1 1 100%;
     }
-
+*/
     .form-container {
         width: 100%;
         padding: 10px;
@@ -475,6 +476,15 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     }
 }
 
+@media (max-width: 500px) {
+        .form-field {
+            flex: 1 1 100%;
+        }
+    
+        .material-checkbox {
+            flex: 1 1 100%;
+        }
+}
 
 .otp-container {
     display: flex;
@@ -496,7 +506,7 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
 }
 
 .phone-infographic {
-    background: #ffe9d9;
+    background: #ffe0e0;
     height: 70px;
     width: 70px;
     margin: 0 auto;
@@ -504,13 +514,13 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     align-items: center;
     justify-content: center;
     border-radius: 100%;
-    color: #cc5500;
+    color: #c00100;
 }
 
 .phone-infographic .icon{
     font-size: 36px;
     display: inline-block;
-    background: linear-gradient(270.66deg, #cc5500 14.48%, #e37100 96.6%);
+    background: linear-gradient(270.66deg, #c00100 14.48%, #a90100 96.6%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
