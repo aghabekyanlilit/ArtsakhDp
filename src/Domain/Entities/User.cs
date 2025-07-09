@@ -30,8 +30,7 @@ public class User : IdentityUser
     public bool HasVerificationProgress =>
          PhoneNumberConfirmed &&
          EmailConfirmed &&
-         Person?.VerificationStatus is VerificationStatus status &&
-         status is not (VerificationStatus.None or VerificationStatus.Pending);
+         RegistrationStatus == RegistrationStatus.Completed;
 
     public bool IsTempUser => !HasVerificationProgress;
 
