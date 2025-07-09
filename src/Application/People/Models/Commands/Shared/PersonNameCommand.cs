@@ -1,6 +1,6 @@
 ﻿using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.People.Models.Commands;
+namespace ArtsakhApp.Application.People.Models.Commands.Shared;
 public class UpdatePersonNameRequest
 {
     public Guid PersonId { get; set; }

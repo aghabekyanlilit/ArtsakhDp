@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,8 @@ public class RegisterEmployeeCommandValidator : AbstractValidator<RegisterEmploy
     {
         _context = context;
 
-        Include(new PersonBasicCommandValidator(_context));
+        RuleFor(x => x)
+           .SetValidator(x => new PersonBasicCommandValidator(_context));
 
         RuleFor(x => x.Password)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)

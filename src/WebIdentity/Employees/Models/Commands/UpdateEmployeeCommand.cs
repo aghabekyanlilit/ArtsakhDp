@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.People.Models.Commands;
+﻿using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
 
 namespace ArtsakhApp.WebIdentity.Employees.Models.Commands;

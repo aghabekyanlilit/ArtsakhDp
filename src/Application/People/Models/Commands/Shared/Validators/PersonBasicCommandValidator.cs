@@ -1,14 +1,16 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.DbContexts;
 
-namespace ArtsakhApp.Application.People.Models.Commands;
+namespace ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 public class PersonBasicCommandValidator : AbstractValidator<PersonBasicCommand>
 {
     private readonly IApplicationDbContext _context;
+    //private readonly string? _userId;
     private const int MaxLengthValue = 50;
     public PersonBasicCommandValidator(IApplicationDbContext context)
     {
         _context = context;
+        //_userId = userId;
 
         RuleFor(x => x.Firstname)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
@@ -35,6 +37,7 @@ public class PersonBasicCommandValidator : AbstractValidator<PersonBasicCommand>
             RuleFor(x => x.SocialCard)
                 .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
                 .Matches(ValidationPattern.SocialCard).WithMessage(ValidationMessage.InvalidSocialCard);
+                //.MustAsync(BeUniqueSocialCard).WithMessage(ValidationMessage.SocialCardExists);
         });
 
         When(x => !x.IsLocalCitizen, () =>
@@ -50,15 +53,29 @@ public class PersonBasicCommandValidator : AbstractValidator<PersonBasicCommand>
         return DateTime.TryParse(birthdate, out var dt) && dt <= DateTime.Today;
     }
 
-    //private async Task<bool> BeUniqueSocialCard(PersonBasicCommand command, string socialCard, CancellationToken cancellationToken)
+    //private async Task<bool> BeUniqueSocialCard(string socialCard, CancellationToken cancellationToken)
     //{
-    //    if (string.IsNullOrWhiteSpace(socialCard))
-    //        return true;
+    //    Guid? personId = null;
+
+    //    if (!string.IsNullOrEmpty(_userId))
+    //    {
+    //        personId = await _context.Users
+    //            .AsNoTracking()
+    //            .Where(x => x.Id == _userId)
+    //            .Select(x => x.PersonId)
+    //            .FirstOrDefaultAsync(cancellationToken);
+
+    //        if (personId == null)
+    //        {
+    //            personId = Guid.Empty;
+    //        }
+    //    }
 
     //    return !await _context.People
+    //        .AsNoTracking()
     //        .AnyAsync(p =>
     //            p.SocialCard == socialCard &&
-    //            (command.Id == null || p.Id != command.Id.Value),
+    //            (personId == null || p.Id != personId.Value),
     //            cancellationToken);
     //}
 }

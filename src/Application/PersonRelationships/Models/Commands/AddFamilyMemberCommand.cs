@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.People.Models.Commands;
+﻿using ArtsakhApp.Application.People.Models.Commands.Create;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.PersonRelationships.Models.Commands;

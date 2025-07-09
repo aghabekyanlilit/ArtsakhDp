@@ -363,7 +363,7 @@
         ]
       }
     },
-    "/api/Employees/register-employee": {
+    "/api/Employees": {
       "post": {
         "tags": [
           "Employees"
@@ -408,9 +408,7 @@
             "JWT": []
           }
         ]
-      }
-    },
-    "/api/Employees": {
+      },
       "put": {
         "tags": [
           "Employees"
@@ -1690,8 +1688,11 @@
           "phoneConfirmed": {
             "type": "boolean"
           },
-          "fullyVerified": {
+          "hasVerificationProgress": {
             "type": "boolean"
+          },
+          "preferredLanguage": {
+            "$ref": "#/components/schemas/Language"
           }
         }
       },

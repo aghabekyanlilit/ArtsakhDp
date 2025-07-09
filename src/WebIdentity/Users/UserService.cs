@@ -4,13 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.WebIdentity.Users.Models.Commands;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.TimeProvider;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
 
 namespace ArtsakhApp.WebIdentity.Users;
 

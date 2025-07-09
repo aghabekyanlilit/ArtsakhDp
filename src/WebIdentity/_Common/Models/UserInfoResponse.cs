@@ -1,3 +1,5 @@
+using ArtsakhApp.Domain.Enums;
+
 namespace ArtsakhApp.WebIdentity._Common.Models;
 
 public record UserInfoResponse(
@@ -11,5 +13,6 @@ public record UserInfoResponse(
     List<string> Roles,
     bool EmailConfirmed,
     bool PhoneConfirmed,
-    bool FullyVerified
+    bool HasVerificationProgress,
+    Language PreferredLanguage
 );

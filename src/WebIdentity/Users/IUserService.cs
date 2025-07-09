@@ -1,5 +1,5 @@
 ﻿using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
-using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.WebIdentity.Users.Models.Commands;
 
 namespace ArtsakhApp.WebIdentity.Users;

@@ -1777,7 +1777,8 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid"
+              "format": "guid",
+              "nullable": true
             },
             "x-position": 1
           }
@@ -1793,40 +1794,38 @@
                     "nullable": true
                   },
                   "Firstname": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Lastname": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Middlename": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Birthdate": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
+                  },
+                  "IsLocalCitizen": {
+                    "type": "boolean"
+                  },
+                  "SocialCard": {
+                    "type": "string"
                   },
                   "IdentityDocumentType": {
                     "type": "string",
                     "nullable": true
                   },
                   "IdentityDocumentNumber": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "DocumentIssueDate": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "DocumentExpiryDate": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "DocumentIssuer": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Gender": {
                     "type": "string",
@@ -2353,52 +2352,43 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "Person.IsLocalCitizen": {
-                    "type": "boolean"
-                  },
-                  "Person.SocialCard": {
-                    "type": "string",
-                    "nullable": true
-                  },
                   "Person.Language": {
                     "type": "string",
                     "nullable": true
                   },
                   "Person.Firstname": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Person.Lastname": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Person.Middlename": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Person.Birthdate": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
+                  },
+                  "Person.IsLocalCitizen": {
+                    "type": "boolean"
+                  },
+                  "Person.SocialCard": {
+                    "type": "string"
                   },
                   "Person.IdentityDocumentType": {
                     "type": "string",
                     "nullable": true
                   },
                   "Person.IdentityDocumentNumber": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Person.DocumentIssueDate": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Person.DocumentExpiryDate": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Person.DocumentIssuer": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Person.Gender": {
                     "type": "string",
@@ -2586,40 +2576,38 @@
                     "nullable": true
                   },
                   "PersonRequest.Firstname": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "PersonRequest.Lastname": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "PersonRequest.Middlename": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "PersonRequest.Birthdate": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
+                  },
+                  "PersonRequest.IsLocalCitizen": {
+                    "type": "boolean"
+                  },
+                  "PersonRequest.SocialCard": {
+                    "type": "string"
                   },
                   "PersonRequest.IdentityDocumentType": {
                     "type": "string",
                     "nullable": true
                   },
                   "PersonRequest.IdentityDocumentNumber": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "PersonRequest.DocumentIssueDate": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "PersonRequest.DocumentExpiryDate": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "PersonRequest.DocumentIssuer": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "PersonRequest.Gender": {
                     "type": "string",
@@ -4278,6 +4266,9 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
           "firstname": {
             "type": "string"
           },
@@ -4410,6 +4401,9 @@
           "hasPropertyInArtsakh": {
             "type": "boolean",
             "nullable": true
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           },
           "personFiles": {
             "type": "array",
@@ -4681,6 +4675,10 @@
           },
           "hasAccount": {
             "type": "boolean"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
           }
         }
       },

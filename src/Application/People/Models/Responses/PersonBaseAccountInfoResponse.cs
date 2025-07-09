@@ -13,5 +13,6 @@ public class PersonBaseAccountInfoResponse
     public string? PhoneNumber { get; set; }
     public string? Email { get; set; }
     public bool HasAccount { get; set; }
+    public string? UserId { get; set; }
 }
 

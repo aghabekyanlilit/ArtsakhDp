@@ -1,17 +1,57 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.Addresses.Models.Commands;
+using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
 
-namespace ArtsakhApp.Application.People.Models.Commands;
-public class PersonExtendedCommandValidator : AbstractValidator<PersonExtendedCommand>
+namespace ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
+public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsCommand>
 {
     private readonly IApplicationDbContext _context;
-    public PersonExtendedCommandValidator(IApplicationDbContext context)
+    private const int MaxLengthValue = 50;
+    private readonly ICurrentUserService _currentUserService;
+    public PersonDetailsCommandValidator(IApplicationDbContext context, 
+        ICurrentUserService currentUserService)
     {
         _context = context;
+        _currentUserService = currentUserService;
+
+        RuleFor(x => x.Firstname)
+          .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+           .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
+
+        RuleFor(x => x.Lastname)
+            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
+
+        RuleFor(x => x.Middlename)
+           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+           .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
+
+        RuleFor(x => x.Birthdate)
+            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDateFormat);
+
+        RuleFor(x => x.Language)
+            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
+
+        When(x => x.IsLocalCitizen, () =>
+        {
+            RuleFor(x => x.SocialCard)
+                .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
+                .Matches(ValidationPattern.SocialCard).WithMessage(ValidationMessage.InvalidSocialCard)
+                .MustAsync(BeUniqueSocialCard).WithMessage(ValidationMessage.SocialCardExists);
+        });
+
+        When(x => !x.IsLocalCitizen, () =>
+        {
+            RuleFor(x => x.SocialCard)
+                .Empty()
+                .WithMessage(ValidationMessage.SocialCardMustBeEmptyForNonLocal);
+        });
 
         RuleFor(x => x.IdentityDocumentType)
-            .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
+         .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
 
         RuleFor(x => x.IdentityDocumentNumber)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
@@ -37,12 +77,12 @@ public class PersonExtendedCommandValidator : AbstractValidator<PersonExtendedCo
             RuleFor(x => x.RegistrationAddress)
                 .Must(addr =>
                     addr == null ||
-                    (
+                    
                         addr.RepublicId == null &&
                         addr.ProvinceId == null &&
                         addr.CommunityId == null &&
                         string.IsNullOrWhiteSpace(addr.StreetAndNumber)
-                    ))
+                    )
                 .WithMessage("Registration address must be empty if AddressMatches is true.");
         });
 
@@ -50,16 +90,24 @@ public class PersonExtendedCommandValidator : AbstractValidator<PersonExtendedCo
         {
             RuleFor(x => x.RegistrationAddress)
                 .NotNull().WithMessage("Registration address is required when addresses do not match.")
+                .DependentRules(() =>
+                {
+                    RuleFor(x => x.RegistrationAddress!)
+                        .SetValidator(new UpsertAddressCommandValidator(_context));
+                });
+        });
+
+        When(x => x.ResidentialAddress is not null, () =>
+        {
+            RuleFor(x => x.ResidentialAddress!)
                 .SetValidator(new UpsertAddressCommandValidator(_context));
         });
 
-        RuleFor(x => x.ResidentialAddress)
-            .NotNull().WithMessage(ValidationMessage.NotEmpty)
-            .SetValidator(new UpsertAddressCommandValidator(_context));
-
-        RuleFor(x => x.Birthplace)
-            .NotNull().WithMessage(ValidationMessage.NotEmpty)
-            .SetValidator(new UpsertAddressCommandValidator(_context));
+        When(x => x.Birthplace is not null, () =>
+        {
+            RuleFor(x => x.Birthplace!)
+                .SetValidator(new UpsertAddressCommandValidator(_context));
+        });
 
         RuleFor(x => x.Education)
             .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100");
@@ -95,5 +143,15 @@ public class PersonExtendedCommandValidator : AbstractValidator<PersonExtendedCo
     private bool BeValidDate(string date)
     {
         return DateTime.TryParse(date, out _);
+    }
+
+    private async Task<bool> BeUniqueSocialCard(string socialCard, CancellationToken cancellationToken)
+    {
+        return !await _context.People
+            .AsNoTracking()
+            .AnyAsync(p =>
+                p.SocialCard == socialCard &&
+                p.Id != _currentUserService.PersonId!.Value,
+                cancellationToken);
     }
 }

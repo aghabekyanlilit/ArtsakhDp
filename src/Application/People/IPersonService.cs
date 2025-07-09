@@ -1,6 +1,9 @@
 ﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
-using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.People.Models.Commands.Create;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
+using ArtsakhApp.Application.People.Models.Commands.Update;
+using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Entities;
@@ -22,7 +25,7 @@ public interface IPersonService
     Task<PersonDetailResponse?> GetBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken);
     Task<PersonDetailResponse> GetPersonDetailByIdAsync(Guid? personId, Language? lang, CancellationToken cancellationToken);
     Task<PersonNameResponse?> GetNameBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken);
-    Task<PersonProfileResponse> GetPersonProfileAsync(CancellationToken cancellationToken);
+    Task<PersonDetailResponse> GetPersonProfileAsync(CancellationToken cancellationToken);
     Task<PersonTranslationsResponse> GetPersonTranslationsAsync(Guid personId, CancellationToken cancellationToken);
     Task<PersonBaseAccountInfoResponse?> GetPersonBaseAccountInfoAsync(string socialCard, CancellationToken cancellationToken);
 }

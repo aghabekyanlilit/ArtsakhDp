@@ -27,11 +27,13 @@ public class User : IdentityUser
     public DateTime? DisableDate { get; set; }
     public Language PreferredLanguage { get; set; }
     public ICollection<EmployeePermission> Permissions { get; set; }
-    public bool IsFullyVerified =>
-       PhoneNumberConfirmed &&
-       EmailConfirmed &&
-       RegistrationStatus == RegistrationStatus.Completed;
-    public bool IsTempUser => !IsFullyVerified;
+    public bool HasVerificationProgress =>
+         PhoneNumberConfirmed &&
+         EmailConfirmed &&
+         Person?.VerificationStatus is VerificationStatus status &&
+         status is not (VerificationStatus.None or VerificationStatus.Pending);
+
+    public bool IsTempUser => !HasVerificationProgress;
 
     public ICollection<UserNotification> UserNotifications { get; set; }
     public ICollection<UserMessage> UserMessages { get; set; }

@@ -5,6 +5,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.People.Models.Responses;
 public class PersonDetailResponse
 {
+    public Language Language { get; set; }
     public string Firstname { get; set; }
     public string Lastname { get; set; }
     public string Middlename { get; set; }
@@ -35,5 +36,6 @@ public class PersonDetailResponse
     public bool? IsWillingToProvideFinancialAssistance { get; set; }
     public string? FinancialAssistanceOfferComment { get; set; }
     public bool? HasPropertyInArtsakh { get; set; }
+    public VerificationStatus VerificationStatus { get; set; }
     public List<FileMetadataResponse> PersonFiles { get; set; }
 }

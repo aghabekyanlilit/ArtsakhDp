@@ -3,7 +3,9 @@ using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Commands;
-using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
+using ArtsakhApp.Application.People.Models.Commands.Update;
+using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
@@ -16,7 +18,7 @@ public partial class PersonService
         person ??= await GetPersonByIdAsync(personId, cancellationToken);
 
         if (personId != null)
-            await EnsureValidSocialCardAsync(person, request, cancellationToken);
+            await EnsureValidSocialCardAsync(person, request.IsLocalCitizen, request.SocialCard, cancellationToken);
 
         UpdatePersonTranslation(person, request);
         UpdateBirthdate(person, request.Birthdate);
@@ -28,6 +30,7 @@ public partial class PersonService
     {
         var uploadedFileIds = new List<Guid>();
         bool hasFiles = request.CreateFileMetadataRequests?.Count > 0;
+        var personId = request.Id ?? currentUserService.PersonId;
 
         try
         {
@@ -43,15 +46,22 @@ public partial class PersonService
                 .Include(p => p.RegistrationAddress)
                 .Include(p => p.ResidentialAddress)
                 .Include(p => p.Birthplace)
-                .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
+                .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken);
 
             if (person == null)
-                throw new NotFoundException(nameof(Person), request.Id);
+                throw new NotFoundException(nameof(Person), personId!);
+
+            if (person.VerificationStatus != VerificationStatus.None && person.VerificationStatus != VerificationStatus.Pending)
+            {
+                throw new InvalidOperationException("Person verification status must be None or Pending.");
+            }
 
             var personRequest = request.PersonDetailsRequest;
             var lang = LanguageHelper.ToCode(personRequest.Language);
 
             var translation = person.PersonTranslations.FirstOrDefault(t => t.Language == lang);
+
+            await EnsureValidSocialCardAsync(person, personRequest.IsLocalCitizen, personRequest.SocialCard, cancellationToken);
 
             if (translation == null)
             {
@@ -228,22 +238,33 @@ public partial class PersonService
         return person;
     }
 
-    private async Task EnsureValidSocialCardAsync(Person person, PersonBasicCommand request, CancellationToken cancellationToken)
+    private async Task EnsureValidSocialCardAsync(Person person, bool isLocalCitizen, string socialCard, CancellationToken cancellationToken)
     {
-        var exists = await context.People
-            .AnyAsync(p => p.SocialCard == request.SocialCard && p.Id != person.Id, cancellationToken);
-
-        if (exists)
-            throw new RestApiResponseException("Person with this SocialCard already exists.");
-
-        person.IsLocalCitizen = request.IsLocalCitizen;
-
-        if (request.IsLocalCitizen)
+        if (!string.Equals(person.SocialCard, socialCard, StringComparison.Ordinal))
         {
+            var hasRelationships = await context.PersonRelationships
+                .AnyAsync(r => r.ToPersonId == person.Id, cancellationToken);
+
+            if (hasRelationships)
+                throw new RestApiResponseException("SOCIAL_CARD_LINKED_RELATIONSHIPS");
+        }
+
+        person.IsLocalCitizen = isLocalCitizen;
+
+        if (isLocalCitizen)
+        {
+            var socialCardExists = await context.People
+                .AsNoTracking()
+                .AnyAsync(p => p.SocialCard == socialCard && p.Id != person.Id, cancellationToken);
+
+            if (socialCardExists)
+                throw new RestApiResponseException("SOCIAL_CARD_ALREADY_EXISTS");
+
             person.IsPreverified = await context.PreverifiedSocialCards
                 .AsNoTracking()
-                .AnyAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
-            person.SocialCard = request.SocialCard;
+                .AnyAsync(p => p.SocialCard == socialCard, cancellationToken);
+
+            person.SocialCard = socialCard;
         }
         else
         {

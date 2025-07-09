@@ -398,7 +398,7 @@ export class EmployeesClient implements IEmployeesClient {
     }
 
     employees_RegisterEmployee(request: RegisterEmployeeCommand): Observable<string> {
-        let url_ = this.baseUrl + "/api/Employees/register-employee";
+        let url_ = this.baseUrl + "/api/Employees";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(request);
@@ -2214,7 +2214,8 @@ export class UserInfoResponse implements IUserInfoResponse {
     roles?: string[];
     emailConfirmed?: boolean;
     phoneConfirmed?: boolean;
-    fullyVerified?: boolean;
+    hasVerificationProgress?: boolean;
+    preferredLanguage?: Language;
 
     constructor(data?: IUserInfoResponse) {
         if (data) {
@@ -2241,7 +2242,8 @@ export class UserInfoResponse implements IUserInfoResponse {
             }
             this.emailConfirmed = _data["emailConfirmed"];
             this.phoneConfirmed = _data["phoneConfirmed"];
-            this.fullyVerified = _data["fullyVerified"];
+            this.hasVerificationProgress = _data["hasVerificationProgress"];
+            this.preferredLanguage = _data["preferredLanguage"];
         }
     }
 
@@ -2268,7 +2270,8 @@ export class UserInfoResponse implements IUserInfoResponse {
         }
         data["emailConfirmed"] = this.emailConfirmed;
         data["phoneConfirmed"] = this.phoneConfirmed;
-        data["fullyVerified"] = this.fullyVerified;
+        data["hasVerificationProgress"] = this.hasVerificationProgress;
+        data["preferredLanguage"] = this.preferredLanguage;
         return data;
     }
 }
@@ -2284,7 +2287,8 @@ export interface IUserInfoResponse {
     roles?: string[];
     emailConfirmed?: boolean;
     phoneConfirmed?: boolean;
-    fullyVerified?: boolean;
+    hasVerificationProgress?: boolean;
+    preferredLanguage?: Language;
 }
 
 export class ChangePhoneNumberCommand implements IChangePhoneNumberCommand {

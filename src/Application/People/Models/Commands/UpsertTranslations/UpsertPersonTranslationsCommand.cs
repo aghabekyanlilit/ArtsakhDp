@@ -1,6 +1,6 @@
 ﻿using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.People.Models.Commands;
+namespace ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 public class UpsertPersonTranslationsCommand
 {
     public Guid PersonId { get; set; }

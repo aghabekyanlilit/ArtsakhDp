@@ -20,7 +20,7 @@ public class EmployeesController(
     ICurrentUserService currentUserService,
     IRegistrationService registrationService) : ApiControllerBase
 {
-    [HttpPost("register-employee")]
+    [HttpPost]
     [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> RegisterEmployee([FromBody] RegisterEmployeeCommand request, CancellationToken cancellationToken)
@@ -32,7 +32,7 @@ public class EmployeesController(
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> UpdateEmployeeAsync([FromBody] UpdateEmployeeCommand updateRequest, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateEmployee([FromBody] UpdateEmployeeCommand updateRequest, CancellationToken cancellationToken)
     {
         await employeeService.UpdateEmployeeAsync(updateRequest, cancellationToken);
         return NoContent();

@@ -1,6 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,7 +14,8 @@ public class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmployeeCo
     {
         _context = context;
 
-        Include(new PersonBasicCommandValidator(_context));
+        RuleFor(x => x)
+           .SetValidator(x => new PersonBasicCommandValidator(_context));
 
         RuleFor(x => x.UserId)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty);

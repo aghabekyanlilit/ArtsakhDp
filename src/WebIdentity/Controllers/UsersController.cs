@@ -2,7 +2,7 @@ using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
@@ -84,7 +84,8 @@ public class UsersController(UserManager<User> userManager,
             [.. roles],
             user.EmailConfirmed,
             user.PhoneNumberConfirmed,
-            user.IsFullyVerified
+            user.HasVerificationProgress,
+            user.PreferredLanguage
         );
 
         return Ok(userInfo);

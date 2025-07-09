@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using System;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
@@ -6,6 +7,7 @@ using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using Azure.Core;
 
 namespace ArtsakhApp.Application.People;
 public partial class PersonService
@@ -19,7 +21,9 @@ public partial class PersonService
             {
                 Person = p,
                 Translations = p.PersonTranslations,
-                Files = p.PersonFiles.Select(f => new FileMetadataResponse
+                Files = p.PersonFiles
+                .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
+                .Select(f => new FileMetadataResponse
                 {
                     Id = f.FileMetadata.Id,
                     Filename = f.FileMetadata.Filename,
@@ -67,12 +71,14 @@ public partial class PersonService
             {
                 Person = p,
                 p.PersonTranslations,
-                PersonFileIds = p.PersonFiles.Select(f => f.FileMetadataId).ToList(),
+                PersonFileIds = p.PersonFiles
+                    .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
+                    .Select(f => f.FileMetadataId).ToList(),
                 p.RegistrationAddressId,
                 p.ResidentialAddressId,
                 BirthplaceAddressId = p.BirthplaceId,
                 FallbackLanguage = p.RelationshipsTo
-                    .Where(r => r.FromPersonId == currentUserService.PersonId)
+                    .Where(r => r.FromPersonId == personId)
                     .Select(r => r.Language)
                     .FirstOrDefault()
             })
@@ -186,6 +192,7 @@ public partial class PersonService
 
         return new PersonDetailResponse
         {
+            Language = language,
             Firstname = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.Firstname),
             Lastname = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.Lastname),
             Middlename = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.Middlename),
@@ -214,6 +221,7 @@ public partial class PersonService
             FinancialAssistanceOfferComment = person.FinancialAssistanceOfferComment,
             HasPropertyInArtsakh = person.HasPropertyInArtsakh,
             RegistrationAddressResponse = MapAddress(person.RegistrationAddress, person.RegistrationAddressId),
+            VerificationStatus = person.VerificationStatus,
             PersonFiles = files.Select(f => new FileMetadataResponse
             {
                 Id = f.Id,
@@ -226,76 +234,53 @@ public partial class PersonService
         };
     }
 
-    public async Task<PersonProfileResponse> GetPersonProfileAsync(CancellationToken cancellationToken)
+    public async Task<PersonDetailResponse> GetPersonProfileAsync(CancellationToken cancellationToken)
     {
-        var personId = currentUserService.PersonId
-            ?? throw new NotFoundException(nameof(Person), "PersonId is null");
+        var personId = currentUserService.PersonId;
+        var personData = await context.People
+           .AsNoTracking()
+           .Where(p => p.Id == personId)
+           .Select(p => new
+           {
+               Person = p,
+               Translations = p.PersonTranslations,
+               Files = p.PersonFiles
+               .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
+               .Select(f => new FileMetadataResponse
+               {
+                   Id = f.FileMetadata.Id,
+                   Filename = f.FileMetadata.Filename,
+                   Path = f.FileMetadata.Path,
+                   FileSize = f.FileMetadata.FileSize,
+                   Extenstion = f.FileMetadata.Extenstion
+               }).ToList(),
+               p.RegistrationAddress,
+               p.ResidentialAddress,
+               p.Birthplace
+           })
+           .FirstOrDefaultAsync(cancellationToken);
 
-        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        if (personData == null)
+            throw new NotFoundException(nameof(Person), personId!);
 
-        return await context.People
-            .AsNoTracking()
-            .Where(p => p.Id == personId)
-            .Select(p => new PersonProfileResponse
-            {
-                IdentityDocumentType = p.IdentityDocumentType,
-                IdentityDocumentNumber = p.IdentityDocumentNumber,
-                DocumentIssueDate = p.DocumentIssueDate,
-                DocumentExpiryDate = p.DocumentExpiryDate,
-                DocumentIssuer = p.DocumentIssuer,
-                Gender = p.Gender,
-                AddressMatches = p.AddressMatches,
-                RegistrationAddressResponse = p.RegistrationAddress == null ? null : new AddressResponse
-                {
-                    Id = p.RegistrationAddress.Id,
-                    RepublicId = p.RegistrationAddress.RepublicId,
-                    ProvinceId = p.RegistrationAddress.ProvinceId,
-                    CommunityId = p.RegistrationAddress.CommunityId,
-                    StreetAndNumber = p.RegistrationAddress.StreetAndNumber
-                },
-                ResidentialAddressResponse = p.ResidentialAddress == null ? null : new AddressResponse
-                {
-                    Id = p.ResidentialAddress.Id,
-                    RepublicId = p.ResidentialAddress.RepublicId,
-                    ProvinceId = p.ResidentialAddress.ProvinceId,
-                    CommunityId = p.ResidentialAddress.CommunityId,
-                    StreetAndNumber = p.ResidentialAddress.StreetAndNumber
-                },
-                BirthplaceResponse = p.Birthplace == null ? null : new AddressResponse
-                {
-                    Id = p.Birthplace.Id,
-                    RepublicId = p.Birthplace.RepublicId,
-                    ProvinceId = p.Birthplace.ProvinceId,
-                    CommunityId = p.Birthplace.CommunityId,
-                    StreetAndNumber = p.Birthplace.StreetAndNumber
-                },
-                Education = p.Education,
-                Degree = p.Degree,
-                Profession = p.Profession,
-                Occupation = p.Occupation,
-                StudyInstitution = p.StudyInstitution,
-                HealthCondition = p.HealthCondition,
-                DependentsCount = p.DependentsCount,
-                IsWillingToReturnToHomeland = p.IsWillingToReturnToHomeland,
-                ReturnToHomelandComment = p.ReturnToHomelandComment,
-                NeedsFinancialAssistance = p.NeedsFinancialAssistance,
-                FinancialAssistanceNeedComment = p.FinancialAssistanceNeedComment,
-                IsWillingToProvideFinancialAssistance = p.IsWillingToProvideFinancialAssistance,
-                FinancialAssistanceOfferComment = p.FinancialAssistanceOfferComment,
-                HasPropertyInArtsakh = p.HasPropertyInArtsakh,
-                PersonFiles = p.PersonFiles
-                    .Select(f => new FileMetadataResponse
-                    {
-                        Id = f.FileMetadata.Id,
-                        Filename = f.FileMetadata.Filename,
-                        Path = f.FileMetadata.Path,
-                        FileSize = f.FileMetadata.FileSize,
-                        Extenstion = f.FileMetadata.Extenstion,
-                        CopyPath = $"{copyPath}/{f.FileMetadata.Path}"
-                    }).ToList()
-            })
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException(nameof(Person), personId);
+        var user = await context.Users
+           .AsNoTracking()
+           .FirstOrDefaultAsync(u => u.PersonId == personId, cancellationToken);
+
+        var preferredLang = user?.PreferredLanguage;
+
+        var response = MapBaseResponse(
+            personData.Person,
+            personData.Translations,
+            personData.Files,
+            preferredLang ?? Language.Hy
+        );
+
+        response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
+        response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
+        response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
+
+        return response;
     }
 
     private static AddressResponse? MapAddress(Address? address, Guid? addressId)
@@ -375,7 +360,8 @@ public partial class PersonService
             CountryCode = user?.CountryCode,
             PhoneNumber = user?.PhoneNumber,
             Email = user?.Email,
-            HasAccount = user != null
+            HasAccount = user != null,
+            UserId = user?.Id
         };
     }
 }

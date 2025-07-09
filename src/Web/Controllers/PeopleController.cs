@@ -2,7 +2,9 @@
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People;
-using ArtsakhApp.Application.People.Models.Commands;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
+using ArtsakhApp.Application.People.Models.Commands.Update;
+using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Enums;
@@ -16,7 +18,7 @@ public class PeopleController(
 {
     [HttpPut]
     public async Task<IActionResult> UpdatePerson(
-        Guid id,
+        Guid? id,
         [FromForm] PersonDetailsCommand personDetailsRequest,
         [FromForm] string deletedFileRequests,
         List<IFormFile> files,
