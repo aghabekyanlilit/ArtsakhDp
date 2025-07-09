@@ -7,6 +7,7 @@
   "confirm": "Подтверждать",
   "continue": "Продолжать",
   "welcome": "Добро пожаловать в ARTSAKH DP",
+  "sourceLanguage": "Исходный язык",
   "navbar": {
     "family": "Семья",
     "lostProperty": "Утерянное имущество",
@@ -102,7 +103,8 @@
     "phoneNumber": "Номер телефона",
     "email": "Электронная почта",
     "isPreverified": "Предварительно проверено",
-    "actions": "Действия"
+    "actions": "Действия",
+    "translateDataTitle": "Перевести данные"
   },
   "address": {
     "republic": "Государство",
@@ -363,6 +365,13 @@
     "emailChangeSucceeded": "Электронная почта успешно изменена",
     "emailChangeFailed": "Не удалось изменить электронную почту",
     "phoneNumberChangeSucceeded": "Номер телефона успешно изменён",
-    "phoneNumberChangeFailed": "Не удалось изменить номер телефона"
+    "phoneNumberChangeFailed": "Не удалось изменить номер телефона",
+    "translationsSucceeded": "Переводы успешно сохранены.",
+    "translationsFailed": "Не удалось сохранить переводы."
+  },
+  "validationMessages": {
+    "languagePatternHy": "Допустимы только армянские символы, пробелы и тире.",
+    "languagePatternRu": "Допустимы только русские символы, пробелы и тире.",
+    "languagePatternEn": "Допустимы только английские символы, пробелы и тире."
   }
 }
