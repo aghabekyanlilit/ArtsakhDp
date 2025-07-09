@@ -101,30 +101,37 @@ $palettes: (
     98: #F5FBF0,
     99: #F8FEF2,
     100: #FFFFFF
-  )
+  ),
 );
 
 $theme: mat.define-theme(
     (
       color: (
         theme-type: light,
-        primary: mat.$orange-palette
+        primary: mat.$azure-palette
       )
     )
 );
 $typography: mat.define-typography();
 
+$pomegranate: #A90000;
+$pomegranate-bright: #E50011;
+
 :root {
   @include mat.all-component-themes($theme);
   @include mat.typography-hierarchy($typography);
   // You can also define your own tokens:
+  --mdc-primary-20: #{mat.get-theme-color($theme, primary, 20)};
+  --mdc-primary-30: #{mat.get-theme-color($theme, primary, 30)};
   --mdc-primary-40: #{mat.get-theme-color($theme, primary, 40)};
   --mdc-primary-60: #{mat.get-theme-color($theme, primary, 60)};
   --mdc-primary-90: #{mat.get-theme-color($theme, primary, 90)};
   --mdc-primary-95: #{mat.get-theme-color($theme, primary, 95)};
-  --mdc-neutral-80: #{mat.get-theme-color($theme, neutral, 80)};
-  --mdc-neutral-70: #{mat.get-theme-color($theme, neutral, 70)};
+  --mdc-primary-98: #{mat.get-theme-color($theme, primary, 98)};
+  --mdc-neutral-20: #{mat.get-theme-color($theme, neutral, 20)};
   --mdc-neutral-40: #{mat.get-theme-color($theme, neutral, 40)};
+  --mdc-neutral-70: #{mat.get-theme-color($theme, neutral, 70)};
+  --mdc-neutral-80: #{mat.get-theme-color($theme, neutral, 80)};
   --mdc-neutral-90: #{mat.get-theme-color($theme, neutral, 90)};
   --mdc-neutral-95: #{mat.get-theme-color($theme, neutral, 95)};
   --mdc-neutral-98: #{mat.get-theme-color($theme, neutral, 98)};
@@ -282,7 +289,7 @@ main.container {
 
 .bg-gradient {
   /*background: linear-gradient(270.66deg, #13A342 14.48%, #0E6948 96.6%) !important;*/
-  background: linear-gradient(270.66deg, var(--mdc-primary-60) 14.48%, #cc5500 96.6%) !important;
+  background: linear-gradient(270.66deg, $pomegranate-bright 14.48%, $pomegranate 96.6%) !important;
   //background: #CC5500!important;
   //background: #333333!important;
 }
@@ -393,4 +400,10 @@ table {
 
 .home {
   height: -webkit-fill-available;
+}
+
+
+//.mat-mdc-outlined-button:not(:disabled) {
+.mat-mdc-dialog-actions .mat-mdc-button:not(:disabled) {
+  color: var(--mdc-neutral-20) !important;
 }

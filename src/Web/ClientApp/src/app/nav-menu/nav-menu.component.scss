@@ -36,7 +36,7 @@ li {
 
 ul li:not(:last-child):hover {
   //ul li:not(:nth-last-child(-n+2)):hover {
-  background: #fff8f5;
+  background: var(--mdc-primary-98);
 }
 
 .link-active {

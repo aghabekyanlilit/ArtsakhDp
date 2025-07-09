@@ -124,11 +124,11 @@
       <td mat-cell *matCellDef="let element">
         <div class="flex-row-between gap-10">
           {{ 'roles.' + element.role | translate }}
-          <button mat-icon-button>
+<!--          <button mat-icon-button>
             <mat-icon class="material-icons-outlined" [matTooltip]="'employees.allowedActions' | translate">
               admin_panel_settings
             </mat-icon>
-          </button>
+          </button>-->
         </div>
       </td>
     </ng-container>
@@ -137,7 +137,7 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef>{{ 'employees.actions' | translate }}</th>
       <td mat-cell *matCellDef="let element">
-        <div class="flex-row-center gap-10">
+        <div class="flex-row gap-10">
           <button mat-icon-button class="flat-icon-button" [matTooltip]="'employees.edit' | translate"
                   (click)="updateEmployee(element.id)">
             <mat-icon class="material-icons-outlined">edit</mat-icon>
