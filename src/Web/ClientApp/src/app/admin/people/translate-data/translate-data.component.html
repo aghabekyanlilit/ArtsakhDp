@@ -1,0 +1,39 @@
+<h1 class="mat-headline-medium m-0" matDialogTitle>
+  {{ 'person.translateDataTitle' | translate }}
+</h1>
+<form [formGroup]="formGroup" (ngSubmit)="submit()">
+  <mat-dialog-content>
+    <div formArrayName="translations" class="flex-column gap-16">
+      <div class="flex-column" *ngFor="let group of translations.controls; let i = index" [formGroupName]="i">
+        <div class="lang mat-title-medium">{{ Language[group.value.language].toUpperCase() }}</div>
+        <div class="flex-row gap-16 input-container">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'person.firstname' | translate }}</mat-label>
+            <input matInput formControlName="firstname">
+            <mat-error *ngIf="group.get('firstname')?.hasError('pattern')">
+              {{'validationMessages.languagePattern' + Language[group.value.language] | translate}}
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'person.lastname' | translate }}</mat-label>
+            <input matInput formControlName="lastname">
+            <mat-error *ngIf="group.get('lastname')?.hasError('pattern')">
+              {{'validationMessages.languagePattern' + Language[group.value.language] | translate}}
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'person.middlename' | translate }}</mat-label>
+            <input matInput formControlName="middlename">
+            <mat-error *ngIf="group.get('middlename')?.hasError('pattern')">
+              {{'validationMessages.languagePattern' + Language[group.value.language] | translate}}
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button mat-button mat-dialog-close type="button">{{ 'cancel' | translate }}</button>
+    <button mat-flat-button type="submit" class="bg-gradient">{{ 'save' | translate }}</button>
+  </mat-dialog-actions>
+</form>

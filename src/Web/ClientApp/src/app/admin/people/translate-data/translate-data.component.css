@@ -1,0 +1,18 @@
+.lang {
+  width: 100%;
+  padding: 5px 10px;
+  background: var(--mdc-primary-95);
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.input-container {
+  padding: 16px 10px 5px;
+  border: 1px solid var(--mdc-primary-90);
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.mat-mdc-form-field {
+  width: 100%;
+}
