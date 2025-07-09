@@ -52,7 +52,6 @@ export class AddressFormComponent implements OnInit {
         this.loadCommunities(provinceId);
       }
     });
-    //this.loadFormAddress();
   }
   loadFormAddress(){
     this.formGroup.value.republicId ? this.loadProvinces(this.formGroup.value.republicId) : '';

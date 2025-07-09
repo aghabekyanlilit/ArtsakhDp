@@ -37,6 +37,7 @@ import {
   LegalEntityUpsertComponent
 } from "./lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component";
 import {PersonInfoComponent} from "./shared/person-info/person-info.component";
+import {profileResolver} from "./resolvers/profile/profile.resolver";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -68,7 +69,11 @@ export function initializeLanguageService(languageService: LanguageSupportServic
         pathMatch: 'full'
       },
       {path: 'account', component: AccountComponent},
-      {path: 'head-data-form', component: HeadDataFormComponent},
+      {
+        path: 'head-data-form',
+        component: HeadDataFormComponent,
+        resolve: {data: profileResolver}
+      },
       {path: 'family', component: FamilyComponent},
       {path: 'family/family-member-form', component: FamilyMemberFormComponent},
       {path: 'lost-properties', component: LostPropertiesComponent},
@@ -81,11 +86,6 @@ export function initializeLanguageService(languageService: LanguageSupportServic
       {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent},
       {path: 'lost-properties/legal-entities/create', component: LegalEntityUpsertComponent},
       {path: 'person-info', component: PersonInfoComponent},
-      /*      {
-              path: 'client',
-              loadChildren: () => import('./client/client.module').then(m => m.ClientModule),
-              data: {urlSegment: '/client'}
-            },*/
       {
         path: 'admin',
         loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),

@@ -43,6 +43,11 @@
                          (filesChanged)="handleFiles($event)"></app-file-selector>
     </section>
     <section class="flex-column gap-16">
+      @for (file of personFiles; track file.id) {
+        <app-file-view [file]="file"></app-file-view>
+      }
+    </section>
+    <section class="flex-column gap-16">
       <div>{{ 'person.residentialAddress' | translate }}</div>
       <app-address-form [formGroup]="residentialAddress"></app-address-form>
     </section>
