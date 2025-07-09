@@ -28,6 +28,7 @@ public class RegistrationService(
             request.PhoneNumber,
             request.Password,
             personId,
+            request.Language,
             cancellationToken
         );
 
@@ -50,6 +51,7 @@ public class RegistrationService(
             request.PhoneNumber,
             request.Password,
             personId,
+            request.Language,
             cancellationToken
         );
 
@@ -82,7 +84,7 @@ public class RegistrationService(
         return user.Id;
     }
 
-    private async Task<User> CreateUserWithDefaultRoleAsync(string email, string countryCode, string phoneNumber, string password, Guid personId, CancellationToken cancellationToken)
+    private async Task<User> CreateUserWithDefaultRoleAsync(string email, string countryCode, string phoneNumber, string password, Guid personId, Language language, CancellationToken cancellationToken)
     {
         var user = new User
         {
@@ -93,6 +95,7 @@ public class RegistrationService(
             PhoneNumber = phoneNumber,
             PersonId = personId,
             RegistrationStatus = RegistrationStatus.InitialProfileCompleted,
+            PreferredLanguage = language
         };
 
         var userCreationResult = await userManager.CreateAsync(user, password);

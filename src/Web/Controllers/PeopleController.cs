@@ -110,11 +110,27 @@ public class PeopleController(
     }
 
     [HttpGet("{personId:guid}/translations")]
-    public async Task<ActionResult<List<PersonTranslationResponse>>> GetPersonTranslations(
+    public async Task<ActionResult<PersonTranslationsResponse>> GetPersonTranslations(
         Guid personId,
         CancellationToken cancellationToken)
     {
         var translations = await personService.GetPersonTranslationsAsync(personId, cancellationToken);
         return Ok(translations);
+    }
+
+    [HttpGet("base-account-info")]
+    public async Task<ActionResult<PersonBaseAccountInfoResponse?>> GetPersonBaseAccountInfo(
+        [FromQuery] string socialCard,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(socialCard))
+            return BadRequest("Social card must be provided.");
+
+        var result = await personService.GetPersonBaseAccountInfoAsync(socialCard, cancellationToken);
+
+        if (result == null)
+            return NoContent();
+
+        return Ok(result);
     }
 }

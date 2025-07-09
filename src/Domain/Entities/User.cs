@@ -1,3 +1,4 @@
+using ArtsakhApp.Domain.Entities.Chatting;
 using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.Domain.Entities;
@@ -24,10 +25,14 @@ public class User : IdentityUser
 
     public DateTime? CodeLockoutEndTime { get; set; }
     public DateTime? DisableDate { get; set; }
+    public Language PreferredLanguage { get; set; }
     public ICollection<EmployeePermission> Permissions { get; set; }
     public bool IsFullyVerified =>
        PhoneNumberConfirmed &&
        EmailConfirmed &&
        RegistrationStatus == RegistrationStatus.Completed;
     public bool IsTempUser => !IsFullyVerified;
+
+    public ICollection<UserNotification> UserNotifications { get; set; }
+    public ICollection<UserMessage> UserMessages { get; set; }
 }
