@@ -53,6 +53,10 @@ export class PeopleService {
     return this.#people.people_GetPersonTranslations(personId);
   }
 
+  getPersonBaseAccountInfo(socialCard: string) {
+    return this.#people.people_GetPersonBaseAccountInfo(socialCard);
+  }
+
   translatePersonalData(personId: string, translations: PersonTranslationDto[]) {
     return this.#people.people_UpsertPersonTranslations(personId, translations).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.translationsSucceeded'))),

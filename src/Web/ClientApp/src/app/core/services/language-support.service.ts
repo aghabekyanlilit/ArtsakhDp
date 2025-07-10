@@ -11,16 +11,16 @@ export interface DisplayLanguage {
 @Injectable({ providedIn: 'root' })
 export class LanguageSupportService {
 
-  languages = ['am', 'en', 'ru'];
+  languages = ['hy', 'en', 'ru'];
 
   languagesToDisplay: DisplayLanguage[] = [
-    { key: 'am', value: 'Հայերեն' },
+    { key: 'hy', value: 'Հայերեն' },
     { key: 'en', value: 'English' },
     { key: 'ru', value: 'Русский' },
   ];
 
   private localeMapping: Record<string, string> = {
-    am: 'am-AM',
+    hy: 'am-AM',
     en: 'en-US',
     ru: 'ru-RU',
   };
@@ -79,7 +79,7 @@ export class LanguageSupportService {
   }
 
   langStrToEnumMapping: Record<string, Language> = {
-    ['am']: Language.Hy,
+    ['hy']: Language.Hy,
     ['en']: Language.En,
     ['ru']: Language.Ru,
   };
@@ -90,7 +90,7 @@ export class LanguageSupportService {
 
   registerLocaleData(data: string) {
     const localeMap: Record<string, () => Promise<any>> = {
-      am: () => import('@angular/common/locales/am'),
+      hy: () => import('@angular/common/locales/am'),
       en: () => import('@angular/common/locales/en'),
       ru: () => import('@angular/common/locales/ru'),
     };
