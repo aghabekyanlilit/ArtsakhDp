@@ -42,6 +42,7 @@ public static class ValidationMessage
     public const string InvalidEnum = "INVALID_ENUM";
     public const string MustBePositiveOrZero = "MustBePositiveOrZero";
     public const string SocialCardExists = "SocialCardExists";
+    public const string SocialCardMustBeUnchangedOrEmptyForNonLocal = "SOCIAL_CARD_MUST_BE_EMPTY_OR_UNCHANGED_FOR_NON_LOCAL";
     /*public const string EmailAlreadyExists = "Введённый адрес эл. почты уже используется";
     public const string EmailInvalidLength = "Недопустимая длина адреса эл. почты";
     public const string InvalidSmsCode = "Недопустимый SMS-код";

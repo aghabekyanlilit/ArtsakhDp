@@ -31,51 +31,10 @@ public class PersonBasicCommandValidator : AbstractValidator<PersonBasicCommand>
         RuleFor(x => x.Language)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
-
-        When(x => x.IsLocalCitizen, () =>
-        {
-            RuleFor(x => x.SocialCard)
-                .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
-                .Matches(ValidationPattern.SocialCard).WithMessage(ValidationMessage.InvalidSocialCard);
-                //.MustAsync(BeUniqueSocialCard).WithMessage(ValidationMessage.SocialCardExists);
-        });
-
-        When(x => !x.IsLocalCitizen, () =>
-        {
-            RuleFor(x => x.SocialCard)
-                .Empty()
-                .WithMessage(ValidationMessage.SocialCardMustBeEmptyForNonLocal);
-        });
     }
 
     private bool BeAValidDate(string birthdate)
     {
         return DateTime.TryParse(birthdate, out var dt) && dt <= DateTime.Today;
     }
-
-    //private async Task<bool> BeUniqueSocialCard(string socialCard, CancellationToken cancellationToken)
-    //{
-    //    Guid? personId = null;
-
-    //    if (!string.IsNullOrEmpty(_userId))
-    //    {
-    //        personId = await _context.Users
-    //            .AsNoTracking()
-    //            .Where(x => x.Id == _userId)
-    //            .Select(x => x.PersonId)
-    //            .FirstOrDefaultAsync(cancellationToken);
-
-    //        if (personId == null)
-    //        {
-    //            personId = Guid.Empty;
-    //        }
-    //    }
-
-    //    return !await _context.People
-    //        .AsNoTracking()
-    //        .AnyAsync(p =>
-    //            p.SocialCard == socialCard &&
-    //            (personId == null || p.Id != personId.Value),
-    //            cancellationToken);
-    //}
 }

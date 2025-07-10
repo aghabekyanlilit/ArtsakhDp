@@ -6,6 +6,7 @@ using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.EmailSender;
+using ArtsakhApp.Application.EmailTemplates;
 using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Application.VerificationCodes.Models;
@@ -120,7 +121,7 @@ public class VerificationCodeService : IVerificationCodeService
         if (createResult.Failed)
             return Result<SmsResponse>.Failure(createResult.Error!);
 
-        bool sendSuccess = await SendCodeAsync(contactType, contact, code);
+        bool sendSuccess = await SendCodeAsync(contactType, contact, code, user.PreferredLanguage);
 
         if (!sendSuccess)
         {
@@ -151,17 +152,25 @@ public class VerificationCodeService : IVerificationCodeService
         _ => throw new RestApiResponseException(ErrorMessage.InvalidContactType)
     };
 
-    private Task<bool> SendCodeAsync(ContactType contactType, string contact, string code) => contactType switch
+    private Task<bool> SendCodeAsync(ContactType contactType, string contact, string code, Language language) =>
+        contactType switch
+        {
+            ContactType.Phone => _smsSender.SendMessage(contact, code),
+            ContactType.Email => SendVerificationEmail(contact, code, language),
+            _ => Task.FromResult(false)
+        };
+
+    private Task<bool> SendVerificationEmail(string email, string code, Language language)
     {
-        ContactType.Phone => _smsSender.SendMessage(contact, code),
-        ContactType.Email => _emailSender.SendEmailAsync(
-           contact,
-           "Ваш код подтверждения электронной почты",
-           $"Ваш код для подтверждения: {code}",
-           $"<p>Ваш код для подтверждения: <strong>{code}</strong></p>"
-        ),
-        _ => Task.FromResult(false)
-    };
+        var (subject, plainText, htmlText) = VerificationEmailTemplate.Get(language, code);
+
+        return _emailSender.SendEmailAsync(
+            email,
+            subject,
+            plainText,
+            htmlText
+        );
+    }
 
     public async Task<Result<bool>> CheckAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken = default)
     {

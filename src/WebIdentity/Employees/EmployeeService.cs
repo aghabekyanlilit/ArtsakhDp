@@ -59,13 +59,14 @@ public class EmployeeService(
             await personService.UpdateBasicInfoAsync((Guid)user.PersonId, null, request, cancellationToken);
 
         var currentRoles = await userManager.GetRolesAsync(user);
-        var currentRole = currentRoles.FirstOrDefault(r => !string.Equals(r, Roles.User, StringComparison.OrdinalIgnoreCase))
-                          ?? Roles.User;
+        var currentRole = currentRoles.FirstOrDefault(r => !string.Equals(r, Roles.User, StringComparison.OrdinalIgnoreCase));
 
-        if (currentRole != request.Role)
+        if (!string.Equals(currentRole, request.Role, StringComparison.OrdinalIgnoreCase))
         {
             if (!string.IsNullOrEmpty(currentRole))
+            {
                 await userManager.RemoveFromRoleAsync(user, currentRole);
+            }
 
             var roleResult = await userManager.AddToRoleAsync(user, request.Role);
             if (!roleResult.Succeeded)

@@ -1,6 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.People.Models.Commands;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +32,23 @@ public class RegisterEmployeeCommandValidator : AbstractValidator<RegisterEmploy
         RuleFor(x => x.PhoneNumber)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .MustAsync(BeUniquePhone).WithMessage(ValidationMessage.PhoneAlreadyExists);
+
+        When(x => x.IsLocalCitizen, () =>
+        {
+            RuleFor(x => x.SocialCard)
+                .NotEmpty()
+                .WithMessage(ValidationMessage.SocialCardRequiredForLocal)
+                .Matches(ValidationPattern.SocialCard)
+                .WithMessage(ValidationMessage.InvalidSocialCard)   
+                .MustAsync(BeUniqueSocialCard).WithMessage(ValidationMessage.SocialCardExists);
+        });
+
+        When(x => !x.IsLocalCitizen, () =>
+        {
+            RuleFor(x => x.SocialCard)
+                .Empty()
+                .WithMessage(ValidationMessage.SocialCardMustBeEmptyForNonLocal);
+        });
     }
     private async Task<bool> BeUniqueEmail(string email, CancellationToken cancellationToken)
     {
@@ -44,6 +60,15 @@ public class RegisterEmployeeCommandValidator : AbstractValidator<RegisterEmploy
         return !await _context.Users.AnyAsync(
             u => u.PhoneNumber == phone && u.CountryCode == command.CountryCode,
             cancellationToken);
+    }
+
+    private async Task<bool> BeUniqueSocialCard(string socialCard, CancellationToken cancellationToken)
+    {
+        return !await _context.People
+            .AsNoTracking()
+            .AnyAsync(p =>
+                p.SocialCard == socialCard,
+                cancellationToken);
     }
 }
 
