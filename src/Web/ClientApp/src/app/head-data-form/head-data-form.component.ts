@@ -8,13 +8,7 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
 import {AddressFormComponent} from "../shared/address-form/address-form.component";
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatButton} from "@angular/material/button";
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators
-} from "@angular/forms";
+import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {NgIf} from "@angular/common";
 import {animate, style, transition, trigger} from "@angular/animations";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
@@ -63,6 +57,8 @@ export class HeadDataFormComponent implements OnInit {
   oidcSecurityService = inject(OidcSecurityService);
   files: FileParameter[] = [];
   personFiles: FileMetadataResponse[] = [];
+  filesAreRequiredError = false;
+
   ngOnInit(): void {
     this.#route.data.pipe(
       takeUntil(this._onDestroy),
@@ -79,7 +75,7 @@ export class HeadDataFormComponent implements OnInit {
 
   buildForm(data?: PersonProfileResponse) {
     this.formGroup = this.#fb.group({
-      identityDocumentType: [data.identityDocumentType, Validators.required],
+      identityDocumentType: [data?.identityDocumentType || IdentityDocumentType.Passport, Validators.required],
       identityDocumentNumber: [data?.identityDocumentNumber, Validators.required],
       documentIssueDate: [data?.documentIssueDate, Validators.required],
       documentExpiryDate: [data?.documentExpiryDate, Validators.required],
@@ -87,22 +83,22 @@ export class HeadDataFormComponent implements OnInit {
       gender: [data?.gender, Validators.required],
       addressMatches: [data?.addressMatches],
       registrationAddress: this.#fb.group({
-        republicId: [data?.registrationAddressResponse?.republicId],
-        provinceId: [data?.registrationAddressResponse?.provinceId],
-        communityId: [data?.registrationAddressResponse?.communityId],
-        streetAndNumber: [data?.registrationAddressResponse?.streetAndNumber],
+        republicId: [data?.registrationAddressResponse?.republicId, Validators.required],
+        provinceId: [data?.registrationAddressResponse?.provinceId, Validators.required],
+        communityId: [data?.registrationAddressResponse?.communityId, Validators.required],
+        streetAndNumber: [data?.registrationAddressResponse?.streetAndNumber, Validators.required],
       }),
       residentialAddress: this.#fb.group({
-        republicId: [data?.residentialAddressResponse?.republicId],
-        provinceId: [data?.residentialAddressResponse?.provinceId],
-        communityId: [data?.residentialAddressResponse?.communityId],
-        streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber]
+        republicId: [data?.residentialAddressResponse?.republicId, Validators.required],
+        provinceId: [data?.residentialAddressResponse?.provinceId, Validators.required],
+        communityId: [data?.residentialAddressResponse?.communityId, Validators.required],
+        streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber, Validators.required]
       }),
       birthplace: this.#fb.group({
-        republicId: [data?.residentialAddressResponse?.republicId],
-        provinceId: [data?.residentialAddressResponse?.provinceId],
-        communityId: [data?.residentialAddressResponse?.communityId],
-        streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber]
+        republicId: [data?.residentialAddressResponse?.republicId, Validators.required],
+        provinceId: [data?.residentialAddressResponse?.provinceId, Validators.required],
+        communityId: [data?.residentialAddressResponse?.communityId, Validators.required],
+        streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber, Validators.required]
       }),
       education: [data?.education],
       degree: [data?.degree],
@@ -136,6 +132,8 @@ export class HeadDataFormComponent implements OnInit {
   onSubmit() {
     if (this.formGroup.invalid) {
       this.formGroup.markAllAsTouched();
+      if (this.files.length === 0)
+        this.filesAreRequiredError = true;
       return;
     }
     this.#user.users_CompleteProfile(
@@ -205,7 +203,7 @@ export class HeadDataFormComponent implements OnInit {
           control.clearValidators();
           //registrationAddressGroup.clearValidators();
         } //else {
-         // control.setValidators(Validators.required);
+        // control.setValidators(Validators.required);
         //}
         //control.updateValueAndValidity();
       });

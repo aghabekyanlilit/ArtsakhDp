@@ -112,5 +112,9 @@ ngx-intl-tel-input input[disabled] {
   color: var(--mdc-outlined-text-field-focus-outline-color);
 }
 
-
+.error {
+  position: absolute;
+  top: 56px;
+  padding: 0 16px;
+}
 

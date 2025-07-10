@@ -3,32 +3,48 @@
   <form class="flex-column gap-20" [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
     <div class="flex-column gap-10">
       <div>{{ 'person.chooseDocumentType' | translate }}</div>
-      <mat-radio-group aria-label="Select an option" formControlName="identityDocumentType">
-        <mat-radio-button [value]="IdentityDocumentType.Passport">{{ 'person.passport' | translate }}</mat-radio-button>
-        <mat-radio-button [value]="IdentityDocumentType.BirthCertificate">{{ 'person.birthCertificate' | translate }}
-        </mat-radio-button>
-      </mat-radio-group>
+        <mat-radio-group aria-label="Select an option" formControlName="identityDocumentType">
+          <mat-radio-button [value]="IdentityDocumentType.Passport">{{ 'person.passport' | translate }}
+          </mat-radio-button>
+          <mat-radio-button [value]="IdentityDocumentType.BirthCertificate">{{ 'person.birthCertificate' | translate }}
+          </mat-radio-button>
+        </mat-radio-group>
+        <mat-error *ngIf="formGroup.get('identityDocumentType').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
     </div>
     <div class="flex-row-wrap gap-20">
       <mat-form-field appearance="outline">
         <mat-label>{{ 'person.identityDocumentNumber' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="identityDocumentNumber">
+        <mat-error *ngIf="formGroup.get('identityDocumentNumber').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'person.documentIssueDate' | translate }}</mat-label>
         <input matInput [matDatepicker]="picker1" formControlName="documentIssueDate">
         <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
         <mat-datepicker #picker1></mat-datepicker>
+        <mat-error *ngIf="formGroup.get('documentIssueDate').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'person.documentExpiryDate' | translate }}</mat-label>
         <input matInput [matDatepicker]="picker2" formControlName="documentExpiryDate">
         <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
         <mat-datepicker #picker2></mat-datepicker>
+        <mat-error *ngIf="formGroup.get('documentExpiryDate').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'person.documentIssuer' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="documentIssuer">
+        <mat-error *ngIf="formGroup.get('documentIssuer').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'person.gender' | translate }}</mat-label>
@@ -36,11 +52,17 @@
           <mat-option [value]="Gender.Female">{{ 'person.female' | translate }}</mat-option>
           <mat-option [value]="Gender.Male">{{ 'person.male' | translate }}</mat-option>
         </mat-select>
+        <mat-error *ngIf="formGroup.get('gender').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
     </div>
     <section>
       <app-file-selector [fileInfoText]="'person.documentUploadInfo' | translate"
                          (filesChanged)="handleFiles($event)"></app-file-selector>
+      <mat-error *ngIf="filesAreRequiredError" class="text-danger mat-body-small">
+        {{'validationMessages.filesAreRequired' | translate}}
+      </mat-error>
     </section>
     <section class="flex-column gap-16">
       @for (file of personFiles; track file.id) {

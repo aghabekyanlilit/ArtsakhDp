@@ -3,7 +3,7 @@ import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatSelectModule} from "@angular/material/select";
 import {MatInput} from "@angular/material/input";
 import {FormGroup, ReactiveFormsModule} from "@angular/forms";
-import {NgFor} from "@angular/common";
+import {NgFor, NgIf} from "@angular/common";
 import {TranslateModule} from "@ngx-translate/core";
 import {AddressService} from "./address.service";
 import {tap} from "rxjs/operators";
@@ -14,7 +14,7 @@ import { LanguageSupportService } from '../../core/services/language-support.ser
 @Component({
   selector: 'app-address-form',
   standalone: true,
-  imports: [MatFormFieldModule, MatSelectModule, MatInput, ReactiveFormsModule, TranslateModule, NgFor],
+  imports: [MatFormFieldModule, MatSelectModule, MatInput, ReactiveFormsModule, TranslateModule, NgFor, NgIf],
   templateUrl: './address-form.component.html',
   styleUrl: './address-form.component.css'
 })

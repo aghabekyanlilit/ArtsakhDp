@@ -34,7 +34,7 @@ import {CountryISO, NgxIntlTelInputModule, PhoneNumberFormat, SearchCountryField
 import {animate, style, transition, trigger} from "@angular/animations";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {MatInput} from "@angular/material/input";
-import {MatMenuModule} from "@angular/material/menu";
+import {LanguageValidatorService} from "../../../core/services/language-validator.service";
 
 @Component({
   selector: 'app-employee-update',
@@ -81,6 +81,7 @@ export class EmployeeUpdateComponent implements OnInit {
 
   #employees = inject(EmployeesService);
   #router = inject(Router);
+  #languageValidator = inject(LanguageValidatorService);
 
   language = Language;
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
@@ -121,20 +122,30 @@ export class EmployeeUpdateComponent implements OnInit {
       }
       this.permissions!.updateValueAndValidity();
     });
+
+
+    this.formGroup.get('isLocalCitizen').valueChanges.subscribe(value => {
+      if(value) {
+        this.formGroup.get('socialCard').enable();
+        this.formGroup.get('socialCard')?.setValidators([Validators.required]);
+      } else {
+        this.formGroup.get('socialCard').disable();
+      }
+    })
   }
 
   buildForm(data ?: any): any {
     this.formGroup = this.#fb.group({
-      firstname: [data.firstname, Validators.required],
-      lastname: [data.lastname, Validators.required],
-      middlename: [data.middlename, Validators.required],
+      language: [data.language, Validators.required],
+      firstname: [data.firstname, [Validators.required, this.#languageValidator.getPattern(data.language)]],
+      lastname: [data.lastname, [Validators.required, this.#languageValidator.getPattern(data.language)]],
+      middlename: [data.middlename, [Validators.required, this.#languageValidator.getPattern(data.language)]],
       role: [data.role, Validators.required],
       isLocalCitizen: [data.isLocalCitizen],
-      socialCard: [data.socialCard],
-      birthdate: [data.birthdate],
-      language: [data.language],
-      phoneNumber: [data.phoneNumber],
-      email: [data.email, Validators.required],
+      socialCard: [{value: data.socialCard, disabled: true}],
+      birthdate: [data.birthdate, Validators.required],
+      phoneNumber: [data.phoneNumber, Validators.required],
+      email: [data.email, [Validators.required, Validators.email]],
       permissions:
         this.#fb.array(
           (data.permissions || []).map(permission => this.buildPermissionGroup(permission))
@@ -193,7 +204,7 @@ export class EmployeeUpdateComponent implements OnInit {
       newPermission.actionTypes = control.get('actionTypes').value;
       command.permissions.push(newPermission)
     });
-    console.log(command)
+
     this.#employees.update(command).pipe(
       takeUntil(this._onDestroy),
       tap(x => {
@@ -254,4 +265,5 @@ export class EmployeeUpdateComponent implements OnInit {
   }
 
   protected readonly Role = Role;
+  protected readonly Language = Language;
 }

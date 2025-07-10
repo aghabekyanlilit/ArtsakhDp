@@ -22,17 +22,22 @@ import {
   ActionType,
   InformationActionPermissionDto,
   InformationType,
-  RegisterEmployeeCommand
+  RegisterEmployeeCommand, UpdateEmployeeCommand
 } from "../../../auth-api-client";
 import {MatDatepickerModule} from "@angular/material/datepicker";
 import {MatCheckbox} from "@angular/material/checkbox";
 import {animate, style, transition, trigger} from "@angular/animations";
 import {EmployeesService} from "../employees.service";
-import {EMPTY, Subject, takeUntil} from "rxjs";
+import {EMPTY, Subject, takeUntil, throwError} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {Language} from "../../../web-api-client";
 import {Role} from "../../../core/enums/role.enum";
 import {ActivatedRoute, Router} from "@angular/router";
+import {PeopleService} from "../../people/people.service";
+import {MatCardModule} from "@angular/material/card";
+import {SnackbarService} from "../../../core/services/snackbar.service";
+import {LanguageValidatorService} from "../../../core/services/language-validator.service";
+import {LanguageSupportService} from "../../../core/services/language-support.service";
 
 @Component({
   selector: 'app-employee-registration',
@@ -53,7 +58,8 @@ import {ActivatedRoute, Router} from "@angular/router";
     NgFor,
     PhoneInputComponent,
     MatDatepickerModule,
-    MatCheckbox
+    MatCheckbox,
+    MatCardModule
   ],
   templateUrl: './employee-registration.component.html',
   styleUrl: './employee-registration.component.css',
@@ -69,15 +75,37 @@ export class EmployeeRegistrationComponent implements OnInit {
   formGroup: FormGroup;
   private _onDestroy = new Subject<void>();
   #activatedRoute = inject(ActivatedRoute);
+  #fb = inject(FormBuilder);
+  #employees = inject(EmployeesService);
+  #people = inject(PeopleService);
+  #router = inject(Router);
+  #snackbar = inject(SnackbarService);
+  #languageValidator = inject(LanguageValidatorService);
+  #languageService = inject(LanguageSupportService);
+  selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1) ;
 
-  constructor(
-    private _fb: FormBuilder,
-    private _employees: EmployeesService,
-    private _router: Router
-  ) {
-  }
-
+  existingUser: any;
   oldPermissions: FormGroup[] = [];
+  ssnSearchValue: string = '';
+
+  separateDialCode = false;
+  SearchCountryField = SearchCountryField;
+  CountryISO = CountryISO;
+  PhoneNumberFormat = PhoneNumberFormat;
+  preferredCountries: CountryISO[] = [CountryISO.Armenia, CountryISO.Russia];
+
+  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
+  roles = Object.values(Role);
+  informationTypes = Object.keys(InformationType)
+    .filter(key => !isNaN(Number(key)))          // Get numeric keys
+    .map(key => Number(key))
+    .filter(value => value !== InformationType.None); // Exclude `None`
+  actionTypes = Object.keys(ActionType)
+    .filter(key => !isNaN(Number(key)))         // Get numeric keys
+    .map(key => Number(key))
+    .filter(value => value !== ActionType.None);// Exclude `None`
+
+  hide = signal(true);
 
   ngOnInit(): void {
     this.buildForm();
@@ -96,20 +124,41 @@ export class EmployeeRegistrationComponent implements OnInit {
       }
       this.permissions!.updateValueAndValidity();
     });
+
+    this.formGroup.get('language')?.valueChanges.subscribe(() => {
+      this.formGroup.get('firstname')?.setValidators([
+        this.#languageValidator.getPattern(this.formGroup.get('language').value)
+      ]);
+      this.formGroup.get('lastname')?.setValidators([
+        this.#languageValidator.getPattern(this.formGroup.get('language').value)
+      ]);
+      this.formGroup.get('middlename')?.setValidators([
+        this.#languageValidator.getPattern(this.formGroup.get('language').value)
+      ]);
+      this.formGroup.updateValueAndValidity()//.get('firstname')?.updateValueAndValidity();
+    });
+
+    this.formGroup.get('isLocalCitizen').valueChanges.subscribe(value => {
+      if(value) {
+        this.formGroup.get('socialCard')?.setValidators([Validators.required]);
+      } else {
+        this.formGroup.get('socialCard')?.clearValidators();
+      }
+    })
   }
 
   buildForm(data?: any): any {
-    this.formGroup = this._fb.group({
-      firstname: ['', Validators.required],
-      lastname: ['', Validators.required],
-      middlename: ['', Validators.required],
+    this.formGroup = this.#fb.group({
+      language: [Language[this.selectedLanguage], Validators.required],
+      firstname: new FormControl('', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]),
+      lastname: new FormControl('', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]),
+      middlename: new FormControl('', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]),
       role: ['', Validators.required],
       isLocalCitizen: [true],
       socialCard: [''],
-      birthdate: [new Date()],
-      language: [this.language.En],
-      phoneNumber: [],
-      email: ['', Validators.required],
+      birthdate: ['', Validators.required],
+      phoneNumber: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required],
       permissions: new FormArray([
         new FormGroup(
@@ -124,6 +173,9 @@ export class EmployeeRegistrationComponent implements OnInit {
     })
   }
 
+  get languageControl(): any {
+    return this.formGroup.get('language');
+  }
   get permissions(): FormArray {
     return this.formGroup.get('permissions') as FormArray;
   }
@@ -160,33 +212,10 @@ export class EmployeeRegistrationComponent implements OnInit {
     }
   }
 
-  hide = signal(true);
-
   clickEvent(event: MouseEvent) {
     this.hide.set(!this.hide());
     event.stopPropagation();
   }
-
-  separateDialCode = false;
-  SearchCountryField = SearchCountryField;
-  CountryISO = CountryISO;
-  PhoneNumberFormat = PhoneNumberFormat;
-  preferredCountries: CountryISO[] = [CountryISO.Armenia, CountryISO.Russia];
-
-  language = Language;
-  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
-  roles = Object.values(Role);
-
-  informationType = InformationType;
-  informationTypes = Object.keys(InformationType)
-    .filter(key => !isNaN(Number(key)))          // Get numeric keys
-    .map(key => Number(key))
-    .filter(value => value !== InformationType.None); // Exclude `None`
-  actionType = ActionType;
-  actionTypes = Object.keys(ActionType)
-    .filter(key => !isNaN(Number(key)))         // Get numeric keys
-    .map(key => Number(key))
-    .filter(value => value !== ActionType.None);// Exclude `None`
 
   onSubmit() {
     if (this.formGroup.invalid) {
@@ -195,8 +224,9 @@ export class EmployeeRegistrationComponent implements OnInit {
     }
     const phoneData = this.formGroup.get('phoneNumber').value;
 
-    let command = new RegisterEmployeeCommand();
-    command.firstname = this.formGroup.get('firstname').value;
+    let command =
+      this.existingUser ? Object.assign(this.formGroup.value, new UpdateEmployeeCommand()) : Object.assign(this.formGroup.value, new RegisterEmployeeCommand());
+    /*command.firstname = this.formGroup.get('firstname').value;
     command.lastname = this.formGroup.get('lastname').value;
     command.middlename = this.formGroup.get('middlename').value;
     command.email = this.formGroup.get('email').value;
@@ -209,7 +239,10 @@ export class EmployeeRegistrationComponent implements OnInit {
     command.isLocalCitizen = this.formGroup.get('isLocalCitizen').value;
     command.socialCard = this.formGroup.get('socialCard').value;
     command.role = this.formGroup.get('role').value;
-    command.password = this.formGroup.get('password').value;
+    command.password = this.formGroup.get('password').value;*/
+    command.countryCode = phoneData.dialCode;
+    command.phoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
+    this.existingUser ? command.userId = this.existingUser.userId : '';
     command.permissions = [];
     this.permissions.controls.forEach(control => {
       let newPermission = new InformationActionPermissionDto();
@@ -217,13 +250,16 @@ export class EmployeeRegistrationComponent implements OnInit {
       newPermission.actionTypes = control.get('actionTypes').value;
       command.permissions.push(newPermission)
     });
-
-    this._employees.create(command).pipe(
+    const request$: any = this.existingUser
+      ? this.#employees.update(command)
+      : this.#employees.create(command);
+    request$.pipe(
       takeUntil(this._onDestroy),
-      tap(x => {
-        this._router.navigate(['../'], {relativeTo: this.#activatedRoute})
+      tap(() => {
+        this.#router.navigate(['../'], {relativeTo: this.#activatedRoute})
       }),
       catchError(x => {
+        this.#snackbar.error(x)
         return EMPTY;
       })
     ).subscribe();
@@ -249,5 +285,39 @@ export class EmployeeRegistrationComponent implements OnInit {
     return selectedTypes.length < this.informationTypes.length;
   }
 
+  checkExistingUser() {
+    if (this.ssnSearchValue) {
+      this.#people.getPersonBaseAccountInfo(this.ssnSearchValue).pipe(
+        takeUntil(this._onDestroy),
+        tap(existingUser => {
+          if (existingUser) {
+            this.existingUser = existingUser;
+            this.formGroup.patchValue({
+              firstname: existingUser.firstname,
+              lastname: existingUser.lastname,
+              middlename: existingUser.middlename,
+              email: existingUser.email,
+              countryCode: existingUser.countryCode,
+              phoneNumber: existingUser.phoneNumber,
+              socialCard: existingUser.socialCard,
+              birthdate: existingUser.birthdate,
+              language: existingUser.preferredLanguage
+            });
+          } else {
+            this.#snackbar.error('nothingFound');
+          }
+        }),
+        catchError(err => {
+          this.#snackbar.error('nothingFound');
+          return throwError(() => err);
+        })
+      ).subscribe();
+    }
+  }
+
   protected readonly Role = Role;
+  protected readonly Language = Language;
+  protected readonly InformationType = InformationType;
+  protected readonly ActionType = ActionType;
+
 }
