@@ -46,8 +46,8 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
         When(x => !x.IsLocalCitizen, () =>
         {
             RuleFor(x => x.SocialCard)
-                .Empty()
-                .WithMessage(ValidationMessage.SocialCardMustBeEmptyForNonLocal);
+                .MustAsync(BeEmptyOrSameSocialCard)
+                .WithMessage(ValidationMessage.SocialCardMustBeUnchangedOrEmptyForNonLocal);
         });
 
         RuleFor(x => x.IdentityDocumentType)
@@ -153,5 +153,22 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
                 p.SocialCard == socialCard &&
                 p.Id != _currentUserService.PersonId!.Value,
                 cancellationToken);
+    }
+
+    private async Task<bool> BeEmptyOrSameSocialCard(PersonDetailsCommand command, string socialCard, CancellationToken cancellationToken)
+    {
+        var existingSocialCard = await _context.People
+            .AsNoTracking()
+            .Where(p => p.Id == _currentUserService.PersonId!.Value)
+            .Select(p => p.SocialCard)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(socialCard))
+            return true;
+
+        if (socialCard == existingSocialCard)
+            return true;
+
+        return false;
     }
 }
