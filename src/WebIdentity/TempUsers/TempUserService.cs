@@ -52,7 +52,9 @@ public class TempUserService : ITempUserService
         return new TempUserResponse
         {
             Id = user.Id,
+            EmailConfirmed = user.EmailConfirmed,
             Email = user.Email!,
+            PhoneNumberConfirmed = user.PhoneNumberConfirmed,
             FullPhoneNumber = $"{user.CountryCode} {user.PhoneNumber}"
         };
     }

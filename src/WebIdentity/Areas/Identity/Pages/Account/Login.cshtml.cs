@@ -2,6 +2,7 @@
 using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.EmailSender;
+using ArtsakhApp.Application.EmailTemplates;
 using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Domain.Entities;
@@ -161,12 +162,15 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
                 //await _signInManager.SignInAsync(user, isPersistent: false, authenticationMethod: "TwoFactorUserId");
                 var smsCode = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
 
+                var (subject, plainText, htmlText) = TwoFactorEmailTemplate.Get(user.PreferredLanguage, smsCode);
+
                 await _emailSenderService.SendEmailAsync(
                     user.Email!,
-                    "Код двухфакторной аутентификации",
-                    $"Ваш код для входа: {smsCode}",
-                    $"<p>Ваш код для входа: <strong>{smsCode}</strong></p>"
+                    subject,
+                    plainText,
+                    htmlText
                 );
+
                 user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(TwoFactorCodeSendLimitMinutes);
                 await _userManager.UpdateAsync(user);
 

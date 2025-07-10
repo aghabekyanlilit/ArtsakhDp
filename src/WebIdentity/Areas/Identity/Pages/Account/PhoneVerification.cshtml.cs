@@ -5,6 +5,8 @@ using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification;
 using ArtsakhApp.Application.VerificationCodes.Models.Commands;
+using ArtsakhApp.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account;
 
@@ -86,9 +88,14 @@ public class PhoneVerification : PageModel
         try
         {
             await _accountVerificationService.CheckVerificationCodeAsync(request, cancellationToken);
-
             TempData.Remove("ResendTime");
-            return RedirectToPage("./EmailVerification");
+
+            if (!tempUserData.EmailConfirmed)
+            {
+                return RedirectToPage("./EmailVerification");
+            }
+
+            return RedirectToPage("./Login");
         }
         catch (RestApiResponseException ex)
         {
