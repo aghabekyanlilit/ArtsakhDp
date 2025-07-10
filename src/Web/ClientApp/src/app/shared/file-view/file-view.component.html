@@ -7,7 +7,7 @@
     <div class="flex-row-start gap-5">
       <div class="mat-label-medium">{{ file().fileSize | fileSize }}</div>
       <div class="dot"></div>
-      <div class="preview-btn mat-label-medium">{{'files.preview' | translate}}</div>
+      <div class="preview-btn mat-label-medium" (click)="openFile()">{{'files.preview' | translate}}</div>
     </div>
   </div>
 </div>

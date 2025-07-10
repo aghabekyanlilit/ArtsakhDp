@@ -1,0 +1,14 @@
+<div class="img-viewer-header">
+  <div>{{data.filename}}</div>
+  <button mat-icon-button (click)="closeImage()">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<div class="image-wrapper" *ngIf="!isLoading()">
+  <img [src]="imageUrl()" class="fullscreen-image" [alt]="data.filename" />
+</div>
+
+<div *ngIf="isLoading()" class="mat-spinner-container">
+  <mat-spinner></mat-spinner>
+</div>
