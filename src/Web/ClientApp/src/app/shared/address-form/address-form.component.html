@@ -6,6 +6,9 @@
         {{ republic.name }}
       </mat-option>
     </mat-select>
+    <mat-error *ngIf="formGroup.get('republicId').hasError('required')">
+      {{ 'validationMessages.required' | translate }}
+    </mat-error>
   </mat-form-field>
   <mat-form-field appearance="outline">
     <mat-label>{{ 'address.province' | translate }}</mat-label>
@@ -14,6 +17,9 @@
         {{ province.name }}
       </mat-option>
     </mat-select>
+    <mat-error *ngIf="formGroup.get('provinceId').hasError('required')">
+      {{ 'validationMessages.required' | translate }}
+    </mat-error>
   </mat-form-field>
   <mat-form-field appearance="outline">
     <mat-label>{{ 'address.community' | translate }}</mat-label>
@@ -22,9 +28,15 @@
         {{ community.name }}
       </mat-option>
     </mat-select>
+    <mat-error *ngIf="formGroup.get('communityId').hasError('required')">
+      {{ 'validationMessages.required' | translate }}
+    </mat-error>
   </mat-form-field>
   <mat-form-field appearance="outline">
     <mat-label>{{ 'address.streetAndNumber' | translate }}</mat-label>
     <input matInput placeholder="" formControlName="streetAndNumber">
+    <mat-error *ngIf="formGroup.get('streetAndNumber').hasError('required')">
+      {{ 'validationMessages.required' | translate }}
+    </mat-error>
   </mat-form-field>
 </div>

@@ -49,7 +49,7 @@ export class SnackbarService {
   template: `
     <div class="snackbar-content">
       <mat-icon class="snackbar-icon material-icons-outlined" [class]="data.type">{{ data.icon }}</mat-icon>
-      <span>{{ data.key }}</span>
+      <span class="flex-auto">{{ data.key }}</span>
       <button mat-icon-button (click)="onActionClick()">
         <mat-icon>close</mat-icon>
       </button>

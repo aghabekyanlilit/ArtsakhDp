@@ -242,24 +242,18 @@ public partial class PersonService
     {
         if (!string.Equals(person.SocialCard, socialCard, StringComparison.Ordinal))
         {
-            var hasRelationships = await context.PersonRelationships
+            bool hasRelationships = await context.PersonRelationships
                 .AnyAsync(r => r.ToPersonId == person.Id, cancellationToken);
 
             if (hasRelationships)
                 throw new RestApiResponseException("SOCIAL_CARD_LINKED_RELATIONSHIPS");
         }
 
+        bool wasLocalCitizen = person.IsLocalCitizen;
         person.IsLocalCitizen = isLocalCitizen;
 
         if (isLocalCitizen)
         {
-            var socialCardExists = await context.People
-                .AsNoTracking()
-                .AnyAsync(p => p.SocialCard == socialCard && p.Id != person.Id, cancellationToken);
-
-            if (socialCardExists)
-                throw new RestApiResponseException("SOCIAL_CARD_ALREADY_EXISTS");
-
             person.IsPreverified = await context.PreverifiedSocialCards
                 .AsNoTracking()
                 .AnyAsync(p => p.SocialCard == socialCard, cancellationToken);
@@ -269,7 +263,11 @@ public partial class PersonService
         else
         {
             person.IsPreverified = false;
-            person.SocialCard = await GenerateUniqueSocialCardAsync(cancellationToken);
+
+            if (wasLocalCitizen)
+            {
+                person.SocialCard = await GenerateUniqueSocialCardAsync(cancellationToken);
+            }
         }
     }
 

@@ -22,9 +22,9 @@ export class NavMenuComponent implements OnInit {
   oidcSecurityService = inject(OidcSecurityService);
   user$ = this.oidcSecurityService.userData$;
 
-  _languageService = inject(LanguageSupportService);
-  languages = this._languageService.languagesToDisplay;
-  selectedLanguage = this._languageService.currentLanguage;
+  #languageService = inject(LanguageSupportService);
+  languages = this.#languageService.languagesToDisplay;
+  selectedLanguage = this.#languageService.currentLanguage;
   #avatar = inject(AvatarService);
   imageUrl = this.#avatar.imageUrl;
 
@@ -33,7 +33,7 @@ export class NavMenuComponent implements OnInit {
   }
   setLanguage(language: string) {
     this.selectedLanguage = language;
-    this._languageService.currentLanguage = language;
+    this.#languageService.currentLanguage = language;
   }
 
   collapse() {

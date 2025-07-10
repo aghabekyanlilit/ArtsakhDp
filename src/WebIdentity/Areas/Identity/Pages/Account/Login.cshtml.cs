@@ -140,9 +140,13 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
             if (result.Succeeded)
             {
                 _logger.LogInformation("User logged in.");
-                return !string.IsNullOrWhiteSpace(returnUrl)
-                    ? LocalRedirect(returnUrl)
-                    : Redirect($"{_configuration["Urls:CustomerUrl"]!}");
+
+                if (string.IsNullOrWhiteSpace(returnUrl) || returnUrl == "/")
+                {
+                    return Redirect(_configuration["Urls:CustomerUrl"]!);
+                }
+
+                return LocalRedirect(returnUrl);
             }
 
             if (result.RequiresTwoFactor)
