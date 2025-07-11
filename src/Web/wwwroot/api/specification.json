@@ -4405,6 +4405,14 @@
           "verificationStatus": {
             "$ref": "#/components/schemas/VerificationStatus"
           },
+          "profilePhoto": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FileMetadataResponse"
+              }
+            ]
+          },
           "personFiles": {
             "type": "array",
             "items": {

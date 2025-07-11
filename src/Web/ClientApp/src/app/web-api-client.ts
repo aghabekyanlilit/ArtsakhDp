@@ -6058,6 +6058,7 @@ export class PersonDetailResponse implements IPersonDetailResponse {
     financialAssistanceOfferComment?: string | undefined;
     hasPropertyInArtsakh?: boolean | undefined;
     verificationStatus?: VerificationStatus;
+    profilePhoto?: FileMetadataResponse | undefined;
     personFiles?: FileMetadataResponse[];
 
     constructor(data?: IPersonDetailResponse) {
@@ -6103,6 +6104,7 @@ export class PersonDetailResponse implements IPersonDetailResponse {
             this.financialAssistanceOfferComment = _data["financialAssistanceOfferComment"];
             this.hasPropertyInArtsakh = _data["hasPropertyInArtsakh"];
             this.verificationStatus = _data["verificationStatus"];
+            this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
             if (Array.isArray(_data["personFiles"])) {
                 this.personFiles = [] as any;
                 for (let item of _data["personFiles"])
@@ -6152,6 +6154,7 @@ export class PersonDetailResponse implements IPersonDetailResponse {
         data["financialAssistanceOfferComment"] = this.financialAssistanceOfferComment;
         data["hasPropertyInArtsakh"] = this.hasPropertyInArtsakh;
         data["verificationStatus"] = this.verificationStatus;
+        data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
         if (Array.isArray(this.personFiles)) {
             data["personFiles"] = [];
             for (let item of this.personFiles)
@@ -6194,6 +6197,7 @@ export interface IPersonDetailResponse {
     financialAssistanceOfferComment?: string | undefined;
     hasPropertyInArtsakh?: boolean | undefined;
     verificationStatus?: VerificationStatus;
+    profilePhoto?: FileMetadataResponse | undefined;
     personFiles?: FileMetadataResponse[];
 }
 

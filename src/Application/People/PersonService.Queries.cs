@@ -74,6 +74,10 @@ public partial class PersonService
                 PersonFileIds = p.PersonFiles
                     .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
                     .Select(f => f.FileMetadataId).ToList(),
+                ProfilePhotoId = p.PersonFiles
+                    .Where(pf => pf.FileType == PersonFileType.ProfilePhoto)
+                    .Select(f => f.FileMetadataId)
+                    .FirstOrDefault(),
                 p.RegistrationAddressId,
                 p.ResidentialAddressId,
                 BirthplaceAddressId = p.BirthplaceId,
@@ -97,6 +101,26 @@ public partial class PersonService
                 Extenstion = f.Extenstion
             })
             .ToListAsync(cancellationToken);
+
+        FileMetadataResponse? profilePhoto = null;
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+        if (personData.ProfilePhotoId != Guid.Empty)
+        {
+            profilePhoto = await context.FileMetadataEntries
+                .AsNoTracking()
+                .Where(f => f.Id == personData.ProfilePhotoId)
+                .Select(f => new FileMetadataResponse
+                {
+                    Id = f.Id,
+                    Filename = f.Filename,
+                    Path = f.Path,
+                    FileSize = f.FileSize,
+                    Extenstion = f.Extenstion,
+                    CopyPath = $"{copyPath}/{f.Path}"
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+        }
 
         async Task<AddressProjection?> LoadAddress(Guid? addressId)
         {
@@ -153,6 +177,7 @@ public partial class PersonService
             fileMetas,
             resolvedLanguage);
 
+        response.ProfilePhoto = profilePhoto;
         response.RegistrationAddressResponse = AddressMappingHelper.MapProjectedAddress(registrationAddress!, langCode);
         response.ResidentialAddressResponse = AddressMappingHelper.MapProjectedAddress(residentialAddress!, langCode);
         response.BirthplaceResponse = AddressMappingHelper.MapProjectedAddress(birthplaceAddress!, langCode);

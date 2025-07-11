@@ -37,5 +37,6 @@ public class PersonDetailResponse
     public string? FinancialAssistanceOfferComment { get; set; }
     public bool? HasPropertyInArtsakh { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
+    public FileMetadataResponse? ProfilePhoto { get; set; }
     public List<FileMetadataResponse> PersonFiles { get; set; }
 }
