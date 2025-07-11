@@ -1,0 +1,12 @@
+<div class="pdf-header">
+  <div>{{data?.fileName}}</div>
+  <button mat-icon-button (click)="onNoClick()">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+<mat-dialog-content>
+  <mat-progress-bar *ngIf="isLoading() || !isIframeLoaded()" mode="indeterminate"></mat-progress-bar>
+  <div *ngIf="!isLoading()" style="height: 100%">
+    <iframe (load)="onIframeLoad()" [src]="pdfUrl()" width="100%" height="100%"></iframe>
+  </div>
+</mat-dialog-content>

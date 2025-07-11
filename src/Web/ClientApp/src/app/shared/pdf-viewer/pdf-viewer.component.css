@@ -1,0 +1,19 @@
+::ng-deep .pdf-dialog .mat-mdc-dialog-surface{
+  border-radius: 0;
+}
+
+::ng-deep .pdf-dialog .mat-mdc-dialog-content{
+  padding: 0;
+}
+
+::ng-deep .pdf-dialog mat-dialog-content{
+  overflow: hidden;
+  min-height: calc(100% - 66px);
+}
+
+.pdf-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1% 2%;
+}
