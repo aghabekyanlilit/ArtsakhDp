@@ -1,4 +1,4 @@
-import {Component, computed, inject, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, signal} from '@angular/core';
 import {toSignal} from "@angular/core/rxjs-interop";
 import {MatCardModule} from "@angular/material/card";
 import {TranslatePipe} from "@ngx-translate/core";
@@ -27,7 +27,7 @@ import {MatButton} from "@angular/material/button";
     RouterLink
   ],
   templateUrl: './person-details.component.html',
-  styleUrl: './person-details.component.css'
+  styleUrl: './person-details.component.scss'
 })
 export class PersonDetailsComponent {
   #people = inject(PeopleService);

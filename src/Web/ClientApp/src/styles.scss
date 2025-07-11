@@ -1,109 +1,6 @@
 @use '@angular/material' as mat;
 @use 'sass:map';
 
-$palettes: (
-  primary: (
-    0: #000000,
-    5: #001503,
-    10: #002107,
-    15: #002D0C,
-    20: #003911,
-    25: #004617,
-    30: #00531C,
-    35: #006022,
-    40: #006E28,
-    50: #008A34,
-    60: #1BA745,
-    70: #42C35D,
-    80: #60DF75,
-    90: #7EFC8F,
-    95: #C6FFC5,
-    98: #EBFFE6,
-    99: #F6FFF1,
-    100: #FFFFFF
-  ),
-  secondary: (
-    0: #000000,
-    5: #101114,
-    10: #1B1B1F,
-    15: #252529,
-    20: #303033,
-    25: #3B3B3F,
-    30: #46464A,
-    35: #525256,
-    40: #5E5E62,
-    50: #77767A,
-    60: #919094,
-    70: #ACAAAF,
-    80: #C7C6CA,
-    90: #E4E2E6,
-    95: #F2F0F4,
-    98: #FBF8FD,
-    99: #FEFBFF,
-    100: #FFFFFF
-  ),
-  tertiary: (
-    0: #000000,
-    5: #091401,
-    10: #141F07,
-    15: #1E2910,
-    20: #283419,
-    25: #333F24,
-    30: #3E4B2E,
-    35: #4A5739,
-    40: #566344,
-    50: #6E7C5B,
-    60: #879673,
-    70: #A2B08C,
-    80: #BDCCA6,
-    90: #D9E8C1,
-    95: #E7F6CE,
-    98: #F0FFD7,
-    99: #F9FFE8,
-    100: #FFFFFF
-  ),
-  neutral: (
-    0: #000000,
-    5: #0F120E,
-    10: #1A1C19,
-    15: #242623,
-    20: #2F312D,
-    25: #3A3C38,
-    30: #454743,
-    35: #51534F,
-    40: #5D5F5B,
-    50: #767873,
-    60: #8F918C,
-    70: #AAACA7,
-    80: #C6C7C2,
-    90: #E2E3DD,
-    95: #F0F1EB,
-    98: #F9FAF4,
-    99: #FCFDF7,
-    100: #FFFFFF
-  ),
-  neutralVariant: (
-    0: #000000,
-    5: #0C120C,
-    10: #171D16,
-    15: #212720,
-    20: #2B322A,
-    25: #363D35,
-    30: #424940,
-    35: #4D544C,
-    40: #596057,
-    50: #72796F,
-    60: #8C9389,
-    70: #A6ADA3,
-    80: #C2C9BD,
-    90: #DEE5D9,
-    95: #ECF3E7,
-    98: #F5FBF0,
-    99: #F8FEF2,
-    100: #FFFFFF
-  ),
-);
-
 $theme: mat.define-theme(
     (
       color: (
@@ -113,9 +10,6 @@ $theme: mat.define-theme(
     )
 );
 $typography: mat.define-typography();
-
-$pomegranate: #A90000;
-$pomegranate-bright: #E50011;
 
 :root {
   @include mat.all-component-themes($theme);
@@ -136,6 +30,10 @@ $pomegranate-bright: #E50011;
   --mdc-neutral-95: #{mat.get-theme-color($theme, neutral, 95)};
   --mdc-neutral-98: #{mat.get-theme-color($theme, neutral, 98)};
   --mdc-error-40: #{mat.get-theme-color($theme, error, 40)};
+
+  --pomegranate: #A90000;
+  --pomegranate-bright: #E50011;
+  --success: #00a751;
 }
 
 html, body {
@@ -288,10 +186,7 @@ main.container {
 }
 
 .bg-gradient {
-  /*background: linear-gradient(270.66deg, #13A342 14.48%, #0E6948 96.6%) !important;*/
-  background: linear-gradient(270.66deg, $pomegranate-bright 14.48%, $pomegranate 96.6%) !important;
-  //background: #CC5500!important;
-  //background: #333333!important;
+  background: linear-gradient(270.66deg, var(--pomegranate-bright) 14.48%, var(--pomegranate) 96.6%) !important;
 }
 
 
