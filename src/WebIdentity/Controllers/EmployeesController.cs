@@ -69,23 +69,5 @@ public class EmployeesController(
         var users = await employeeService.GetEmployeesByDisabledStatusAsync(query, cancellationToken);
         return Ok(users);
     }
-
-    [HttpPut("disable/{userId}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> DisableUser(string userId, CancellationToken cancellationToken)
-    {
-        await employeeService.DisableUserAsync(userId, cancellationToken);
-        return NoContent();
-    }
-
-    [HttpPut("restore/{userId}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> RestoreUser(string userId, CancellationToken cancellationToken)
-    {
-        await employeeService.RestoreUserAsync(userId, cancellationToken);
-        return NoContent();
-    }
 }
 

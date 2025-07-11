@@ -11,6 +11,10 @@ using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
+using ArtsakhApp.Domain.Constants;
+using OpenIddict.Abstractions;
+using ArtsakhApp.WebIdentity._Common.Helpers;
+using ArtsakhApp.Application._Common.Constants;
 
 namespace ArtsakhApp.WebIdentity.Users;
 
@@ -21,19 +25,21 @@ public class UserService : IUserService
     private readonly IPersonService _personService;
     private readonly VerificationCodeSetting _verificationCodeSetting;
     private readonly IDateTime _dateTime;
-
+    private readonly IOpenIddictTokenManager _tokenManager;
     public UserService(
         UserManager<User> userManager,
         ICurrentUserService currentUserService,
         IPersonService personService,
         IApplicationSettings settings,
-        IDateTime dateTime)
+        IDateTime dateTime,
+        IOpenIddictTokenManager tokenManager)
     {
         _userManager = userManager;
         _currentUserService = currentUserService;
         _personService = personService;
         _verificationCodeSetting = settings.VerificationCodeSetting;
         _dateTime = dateTime;
+        _tokenManager = tokenManager;
     }
 
     public async Task CompleteUserProfileAsync(
@@ -100,7 +106,7 @@ public class UserService : IUserService
             if (user.LastPhoneChangeDate?.Date == today)
             {
                 if (user.DailyPhoneChangeAttempts >= _verificationCodeSetting.MaxDailyPhoneChanges)
-                    throw new RestApiResponseException("You have reached the daily limit for phone number changes.");
+                    throw new RestApiResponseException(ErrorMessage.ExceededDailyPhoneChanges);
 
                 user.DailyPhoneChangeAttempts++;
             }
@@ -115,7 +121,7 @@ public class UserService : IUserService
             if (user.LastEmailChangeDate?.Date == today)
             {
                 if (user.DailyEmailChangeAttempts >= _verificationCodeSetting.MaxDailyEmailChanges)
-                    throw new RestApiResponseException("You have reached the daily limit for email changes.");
+                    throw new RestApiResponseException(ErrorMessage.ExceededDailyEmailChanges);
 
                 user.DailyEmailChangeAttempts++;
             }
@@ -124,6 +130,56 @@ public class UserService : IUserService
                 user.LastEmailChangeDate = now;
                 user.DailyEmailChangeAttempts = 1;
             }
+        }
+    }
+
+    public async Task DisableUserAsync(string userId, CancellationToken cancellationToken)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+            throw new RestApiResponseException("User not found.");
+
+        if (user.DisableDate is not null || user.Id == _currentUserService.Id)
+            throw new RestApiResponseException("User is already disabled or you're trying to disable yourself.");
+
+        if (await _userManager.IsInRoleAsync(user, Roles.SuperAdmin))
+            throw new RestApiResponseException("Cannot disable SuperAdmin.");
+
+        user.DisableDate = DateTime.UtcNow;
+        await LockoutUserAsync(user);
+        await RevokeUserTokensAsync(user.Id, cancellationToken);
+
+        await _userManager.UpdateSecurityStampAsync(user);
+    }
+
+    public async Task RestoreUserAsync(string userId, CancellationToken cancellationToken)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+            throw new RestApiResponseException("User not found.");
+
+        if (user.DisableDate is null)
+            throw new RestApiResponseException("User is not disabled.");
+
+        user.DisableDate = null;
+
+        await _userManager.SetLockoutEndDateAsync(user, null);
+        await _userManager.ResetAccessFailedCountAsync(user);
+        await _userManager.UpdateSecurityStampAsync(user);
+    }
+
+    private async Task LockoutUserAsync(User user)
+    {
+        await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
+        await _userManager.ResetAccessFailedCountAsync(user);
+    }
+
+    private async Task RevokeUserTokensAsync(string userId, CancellationToken cancellationToken)
+    {
+        var tokens = await _tokenManager.FindBySubjectAsync(userId, cancellationToken).ToListAsync();
+        foreach (var token in tokens)
+        {
+            await _tokenManager.TryRevokeAsync(token, cancellationToken);
         }
     }
 }

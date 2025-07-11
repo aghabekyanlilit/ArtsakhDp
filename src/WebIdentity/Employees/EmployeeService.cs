@@ -22,8 +22,6 @@ namespace ArtsakhApp.WebIdentity.Employees;
 public class EmployeeService(
     UserManager<User> userManager,
     IApplicationDbContext context,
-    ICurrentUserService currentUserService,
-    IOpenIddictTokenManager tokenManager,
     IPersonService personService,
     IEmployeePermissionService employeePermissionService) : IEmployeeService
 {
@@ -245,55 +243,5 @@ public class EmployeeService(
         }
 
         return new PaginatedList<UserResponse>(userResponses, pagedUsers.TotalCount, query.PageNumber, query.PageSize);
-    }
-
-    public async Task DisableUserAsync(string userId, CancellationToken cancellationToken)
-    {
-        var user = await userManager.FindByIdAsync(userId);
-        if (user is null)
-            throw new RestApiResponseException("User not found.");
-
-        if (user.DisableDate is not null || user.Id == currentUserService.Id)
-            throw new RestApiResponseException("User is already disabled or you're trying to disable yourself.");
-
-        if (await userManager.IsInRoleAsync(user, Roles.SuperAdmin))
-            throw new RestApiResponseException("Cannot disable SuperAdmin.");
-
-        user.DisableDate = DateTime.UtcNow;
-        await LockoutUserAsync(user);
-        await RevokeUserTokensAsync(user.Id, cancellationToken);
-
-        await userManager.UpdateSecurityStampAsync(user);
-    }
-
-    public async Task RestoreUserAsync(string userId, CancellationToken cancellationToken)
-    {
-        var user = await userManager.FindByIdAsync(userId);
-        if (user is null)
-            throw new RestApiResponseException("User not found.");
-
-        if (user.DisableDate is null)
-            throw new RestApiResponseException("User is not disabled.");
-
-        user.DisableDate = null;
-
-        await userManager.SetLockoutEndDateAsync(user, null);
-        await userManager.ResetAccessFailedCountAsync(user);
-        await userManager.UpdateSecurityStampAsync(user);
-    }
-
-    private async Task LockoutUserAsync(User user)
-    {
-        await userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
-        await userManager.ResetAccessFailedCountAsync(user);
-    }
-
-    private async Task RevokeUserTokensAsync(string userId, CancellationToken cancellationToken)
-    {
-        var tokens = await tokenManager.FindBySubjectAsync(userId, cancellationToken).ToListAsync();
-        foreach (var token in tokens)
-        {
-            await tokenManager.TryRevokeAsync(token, cancellationToken);
-        }
     }
 }

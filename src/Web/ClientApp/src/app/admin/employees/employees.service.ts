@@ -12,6 +12,7 @@ import {EmployeesResponse} from "../../resolvers/employees/employees.resolver";
 export class EmployeesService {
   #translate = inject(TranslateService);
   #employee = inject(EmployeesClient);
+  #user = inject(UsersClient);
   #auth = inject(AuthClient);
   #snackbar = inject(SnackbarService);
 
@@ -37,7 +38,7 @@ export class EmployeesService {
   }
 
   disable(userId: string) {
-    return this.#employee.employees_DisableUser(userId).pipe(
+    return this.#user.users_DisableUser(userId).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.disableSucceeded'))),
       catchError(res => {
         if(!res.errors)
@@ -47,7 +48,7 @@ export class EmployeesService {
     );
   }
   enable(userId: string) {
-    return this.#employee.employees_RestoreUser(userId).pipe(
+    return this.#user.users_RestoreUser(userId).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.restoreSucceeded'))),
       catchError(res => {
         if(!res.errors)

@@ -41,4 +41,7 @@ public class ErrorMessage
     public const string PhoneNumberRequired = "PhoneNumberRequired";
     public const string EmailRequired = "EmailRequired";
     public const string InvalidContactType = "InvalidContactType";
+    public const string ExceededMessageAttempts = "ExceededMessageAttempts";
+    public const string ExceededDailyPhoneChanges = "ExceededDailyPhoneChanges";
+    public const string ExceededDailyEmailChanges = "ExceededDailyEmailChanges";
 }

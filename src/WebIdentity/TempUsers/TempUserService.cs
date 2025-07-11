@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Domain.Entities;
@@ -32,13 +33,12 @@ public class TempUserService : ITempUserService
         {
             ContactType.Phone => tempUser.SmsVerificationAttempts >= _verificationCodeSetting.SmsAttemptsMaxCnt,
             ContactType.Email => tempUser.EmailVerificationAttempts >= _verificationCodeSetting.EmailAttemptsMaxCnt,
-            _ => throw new RestApiResponseException("Invalid contact type.")
+            _ => throw new RestApiResponseException(ErrorMessage.InvalidContactType)
         };
 
         if (hasExceededAttempts)
         {
-            throw new RestApiResponseException(
-                "Օգտատերը սպառել է հաղորդագրություն ստանալու հնարավորությունը։ Մանրամասն տեղեկությունների համար դիմել բանկ։");
+            throw new RestApiResponseException(ErrorMessage.ExceededMessageAttempts);
         }
 
         return tempUser;

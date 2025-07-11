@@ -12,6 +12,4 @@ public interface IEmployeeService
     Task<List<EmployeePermissionResponse>> GetPermissionsByEmployeeIdAsync(string userId, CancellationToken cancellationToken);
     Task<EmployeeResponse> GetEmployeeByIdAsync(string userId, CancellationToken cancellationToken);
     Task<PaginatedList<UserResponse>> GetEmployeesByDisabledStatusAsync(GetEmployeesByDisabledStatusQuery query, CancellationToken cancellationToken);
-    Task DisableUserAsync(string userId, CancellationToken cancellationToken);
-    Task RestoreUserAsync(string userId, CancellationToken cancellationToken);
 }

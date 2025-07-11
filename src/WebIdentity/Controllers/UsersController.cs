@@ -1,6 +1,5 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Common.Interfaces;
-using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Domain.Common;
@@ -107,5 +106,23 @@ public class UsersController(UserManager<User> userManager,
     {
         await userService.ChangeEmailAsync(request, cancellationToken);
         return Ok();
+    }
+
+    [HttpPut("disable/{userId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DisableUser(string userId, CancellationToken cancellationToken)
+    {
+        await userService.DisableUserAsync(userId, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("restore/{userId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RestoreUser(string userId, CancellationToken cancellationToken)
+    {
+        await userService.RestoreUserAsync(userId, cancellationToken);
+        return NoContent();
     }
 }
