@@ -1,7 +1,7 @@
-import {Component, inject, OnInit, ViewChild} from '@angular/core';
+import {Component, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {ConfirmDialogComponent} from "../../../shared/confirm-dialog/confirm-dialog.component";
 import {Messages} from "../../../core/constants/messages";
-import {concatMap, filter, finalize, Subject, takeUntil} from "rxjs";
+import {concatMap, debounceTime, filter, finalize, Subject, takeUntil} from "rxjs";
 import {MatDialog} from "@angular/material/dialog";
 import {TranslateModule, TranslateService} from "@ngx-translate/core";
 import {UserService} from "../../user/user.service";
@@ -16,12 +16,21 @@ import {DatePipe, NgForOf} from "@angular/common";
 import {map, tap} from "rxjs/operators";
 import {MatMenuModule} from "@angular/material/menu";
 import {MatCheckbox} from "@angular/material/checkbox";
-import {FormsModule} from "@angular/forms";
+import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
+import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
+import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
+import {MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
+import {MatInput} from "@angular/material/input";
+import {MatOption} from "@angular/material/autocomplete";
+import {MatSelect} from "@angular/material/select";
+import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
+import {IdentityDocumentType, VerificationStatus} from "../../../web-api-client";
 
 @Component({
   selector: 'app-disabled-people',
   standalone: true,
-  imports: [MatTableModule, TranslateModule, MatPaginatorModule, MatIconModule, MatTooltipModule, MatIconButton, DatePipe, MatMenuModule, MatCheckbox, FormsModule, MatButton, NgForOf],
+  imports: [MatTableModule, TranslateModule, MatPaginatorModule, MatIconModule, MatTooltipModule, MatIconButton, DatePipe, MatMenuModule, MatCheckbox, FormsModule, MatButton, NgForOf, AddressFormComponent, MatDatepicker, MatDatepickerInput, MatDatepickerToggle, MatDrawer, MatDrawerContainer, MatFormField, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, NgxIntlTelInputModule, ReactiveFormsModule],
   templateUrl: './disabled-people.component.html',
   styleUrl: './disabled-people.component.css'
 })
@@ -33,6 +42,13 @@ export class DisabledPeopleComponent implements OnInit {
   #activatedRoute = inject(ActivatedRoute);
   isLoading = false;
   dataSource = new MatTableDataSource<CustomerResponse>([]);
+  filterForm: FormGroup;
+  filterDrawerOpened = signal<boolean>(false);
+
+  statuses = Object.keys(UserProgressStatus)
+    .filter(key => !isNaN(Number(key)))         // Get numeric keys
+    .map(key => Number(key))
+    .filter(value => value !== UserProgressStatus.None);// Exclude `None`
 
   private _onDestroy = new Subject<void>();
 
@@ -56,26 +72,12 @@ export class DisabledPeopleComponent implements OnInit {
     {def: "registrationAddress", visible: true},
     {def: "email", visible: true},
     {def: "isPreverified", visible: true},
+    {def: "status", visible: true},
     {def: "actions", visible: true}
   ];
 
   getDisplayedColumns(): string[] {
     return this.columnDefinitions.filter(cd => cd.visible).map(cd => cd.def);
-  }
-  restorePerson(data: any) {
-    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_PERSON, {name: data.fullName});
-
-    dialogRef.afterClosed().pipe(
-      takeUntil(this._onDestroy),
-      filter(res => !!res),
-      concatMap(x => this.#user.enable(data.userId)),
-      concatMap(_ => {
-        this.#router.navigated = false;
-        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe();
   }
 
   handlePageEvent(e: PageEvent) {
@@ -98,6 +100,10 @@ export class DisabledPeopleComponent implements OnInit {
   }
 
   ngOnInit() {
+
+    this.buildFilterForm();
+    this.subscribeToFilter();
+
     this.#activatedRoute.data.pipe(
       takeUntil(this._onDestroy),
       map((data: any) => data.paginatedList),
@@ -109,20 +115,125 @@ export class DisabledPeopleComponent implements OnInit {
         }
         const queryParams = this.#activatedRoute.snapshot.queryParams;
 
+        let formValue = Object.assign(queryParams, new CustomerResponse());
+
+        if (this.checkQueryParams(formValue)) {
+          this.filterDrawerOpened.set(true);
+        }
+        if (this.checkFilterForm()) {
+          const addressFields = ['republicId', 'provinceId', 'communityId', 'streetAndNumber'];
+
+          // Extract address-related fields
+          const address = {} as any;
+          const rest = { ...queryParams };
+
+          for (const key of addressFields) {
+            if (key in queryParams) {
+              address[key] = queryParams[key];
+              delete rest[key];
+            }
+          }
+          this.filterForm.patchValue({
+            ...rest,
+            address: address
+          }, {emitEvent: false});
+          //  this.filterForm.patchValue(formValue, {emitEvent: false});
+        }
+
         this.pageSize = queryParams['pageSize'] || 5;
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
       }),
       finalize(() => this.isLoading = false)
     ).subscribe();
+
   }
+
   checkQueryParams(query: any) {
     return !!query.firstname || !!query.lastname || !!query.middlename || !!query.email || !!query.phoneNumber
       || !!query.socialCard || !!query.identityDocumentType || !!query.identityDocumentNumber
       || !!query.birthdateStart || !!query.birthdateEnd || !!query.republicId || !!query.provinceId
-      || !!query.communityId || !!query.streetAndNumber;
+      || !!query.communityId || !!query.streetAndNumber || !!query.userProgressStatus;
+  }
+
+  checkFilterForm(): boolean {
+    return Object.keys(this.filterForm.controls).some(key => {
+      const control = this.filterForm.get(key);
+      return control?.value !== null && control?.value !== '';
+    });
+  }
+
+  subscribeToFilter() {
+    this.filterForm.valueChanges.pipe(
+      debounceTime(500),
+      takeUntil(this._onDestroy),
+      tap(value => {
+        this.isLoading = true;
+        const queryParams = {
+          ...value,
+          ...value.address,
+          //  ...this.#activatedRoute.snapshot.queryParams
+        };
+        delete queryParams.address; // optional: remove nested object
+        this.#router.navigate([], {
+          relativeTo: this.#activatedRoute,
+          queryParams: queryParams,
+          queryParamsHandling: 'merge'
+
+        });
+        this.isLoading = false;
+      })
+    ).subscribe()
+  }
+
+  buildFilterForm() {
+    this.filterForm = new FormGroup({
+      userProgressStatus: new FormControl(),
+      firstname: new FormControl(),
+      lastname: new FormControl(),
+      middlename: new FormControl(),
+      email: new FormControl(),
+      phoneNumber: new FormControl(),
+      socialCard: new FormControl(),
+      identityDocumentType: new FormControl(),
+      identityDocumentNumber: new FormControl(),
+      birthdateStart: new FormControl(),
+      birthdateEnd: new FormControl(),
+      address: new FormGroup({
+        republicId: new FormControl(),
+        provinceId: new FormControl(),
+        communityId: new FormControl(),
+        streetAndNumber: new FormControl()
+      }),
+    })
+  }
+
+  get address(): FormGroup {
+    return this.filterForm.get('address') as FormGroup;
   }
 
 
+  clearFilters() {
+    this.filterForm.reset();
+  }
+
+  restorePerson(data: any) {
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_PERSON, {name: data.fullName});
+
+    dialogRef.afterClosed().pipe(
+      takeUntil(this._onDestroy),
+      filter(res => !!res),
+      concatMap(x => this.#user.enable(data.userId)),
+      concatMap(_ => {
+        this.#router.navigated = false;
+        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe();
+  }
+
   protected readonly UserProgressStatus = UserProgressStatus;
+  protected readonly IdentityDocumentType = IdentityDocumentType;
+  protected readonly VerificationStatus = VerificationStatus;
 }

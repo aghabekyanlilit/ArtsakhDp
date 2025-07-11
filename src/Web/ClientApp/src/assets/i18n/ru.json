@@ -106,7 +106,8 @@
     "email": "Электронная почта",
     "isPreverified": "Предварительно проверено",
     "actions": "Действия",
-    "translateDataTitle": "Перевести данные"
+    "translateDataTitle": "Перевести данные",
+    "status": "Статус"
   },
   "address": {
     "republic": "Государство",

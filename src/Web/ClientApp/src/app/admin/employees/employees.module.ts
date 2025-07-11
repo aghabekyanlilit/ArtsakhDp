@@ -22,7 +22,7 @@ export const EMPLOYEE_ROUTES: Routes = [
     path: '',
     redirectTo: 'active',
     pathMatch: 'full'
-  }, // default
+  },
   {
     path: 'active',
     component: EmployeesComponent,
