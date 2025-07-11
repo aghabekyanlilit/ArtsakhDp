@@ -1,4 +1,6 @@
 export const Messages = {
   DISABLE_EMPLOYEE: 'employees.disableWarningMessage',
   RESTORE_EMPLOYEE: 'employees.restoreWarningMessage',
+  DISABLE_PERSON: 'people.disableWarningMessage',
+  RESTORE_PERSON: 'people.restoreWarningMessage',
 };

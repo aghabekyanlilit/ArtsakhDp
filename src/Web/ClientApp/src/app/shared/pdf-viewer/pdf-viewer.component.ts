@@ -1,9 +1,8 @@
-import {ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogContent, MatDialogRef, MatDialogTitle} from "@angular/material/dialog";
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import {MAT_DIALOG_DATA, MatDialogContent, MatDialogRef} from "@angular/material/dialog";
 import {MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {NgxExtendedPdfViewerModule} from "ngx-extended-pdf-viewer";
-import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {NgIf} from "@angular/common";
 import {tap} from "rxjs/operators";
 import {HttpClient} from "@angular/common/http";
@@ -20,12 +19,10 @@ export class PdfViewerData{
   selector: 'app-pdf-viewer',
   standalone: true,
   imports: [
-    MatDialogTitle,
     MatIconButton,
     MatIcon,
     MatDialogContent,
     NgxExtendedPdfViewerModule,
-    MatProgressSpinner,
     NgIf,
     MatProgressBar
   ],

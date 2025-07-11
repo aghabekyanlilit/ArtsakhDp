@@ -335,6 +335,8 @@
   "people": {
     "sendToNextStage": "Отправить на следующий этап",
     "export": "Экспорт",
+    "disableWarningMessage": "Вы уверены, что хотите деактивировать пользователя {{name}}?",
+    "restoreWarningMessage": "Вы уверены, что хотите активировать пользователя {{name}}?",
     "stages": {
       "InitialProfileCompleted": "Неполные данные",
       "Completed": "Новые",

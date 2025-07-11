@@ -329,7 +329,7 @@ export class PeopleComponent implements OnInit {
 
   disablePerson(data: any) {
     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(Messages.DISABLE_EMPLOYEE, {name: data.fullName});
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.DISABLE_PERSON, {name: data.fullName});
 
     dialogRef.afterClosed().pipe(
       takeUntil(this._onDestroy),
@@ -345,7 +345,7 @@ export class PeopleComponent implements OnInit {
 
   restorePerson(data: any) {
     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_EMPLOYEE, {name: data.fullName});
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_PERSON, {name: data.fullName});
 
     dialogRef.afterClosed().pipe(
       takeUntil(this._onDestroy),
