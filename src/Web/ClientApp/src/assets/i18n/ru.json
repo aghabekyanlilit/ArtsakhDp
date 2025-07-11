@@ -8,6 +8,8 @@
   "continue": "Продолжать",
   "welcome": "Добро пожаловать в ARTSAKH DP",
   "sourceLanguage": "Исходный язык",
+  "disable": "Деактивировать",
+  "restore": "Активировать",
   "navbar": {
     "family": "Семья",
     "lostProperty": "Утерянное имущество",
@@ -269,8 +271,6 @@
     "inactiveUsers": "Деактивированные пользователи",
     "edit": "Редактировать",
     "changePassword": "Изменить пароль",
-    "disable": "Деактивировать",
-    "restore": "Активировать",
     "changePasswordTitle": "Изменение пароля сотрудника “{{name}}”",
     "newPassword": "Новый пароль",
     "confirmNewPassword": "Введите новый пароль еще раз",
@@ -375,6 +375,10 @@
     "languagePatternEn": "Допустимы только английские символы, пробелы и тире",
     "required": "Это поле обязательно к заполнению",
     "emailFormat": "Неверный формат электронной почты",
-    "filesAreRequired": "Необходимо выбрать файлы"
+    "filesAreRequired": "Необходимо выбрать файлы",
+    "passwordStrengthWeak":	"Надёжность пароля: слабая",
+    "passwordStrengthMedium":	"Надёжность пароля: средняя",
+    "passwordStrengthStrong":	"Надёжность пароля: высокая",
+    "passwordMismatch": "Пароли не совпадают"
   }
 }
