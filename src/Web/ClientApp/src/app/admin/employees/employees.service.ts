@@ -12,7 +12,6 @@ import {EmployeesResponse} from "../../resolvers/employees/employees.resolver";
 export class EmployeesService {
   #translate = inject(TranslateService);
   #employee = inject(EmployeesClient);
-  #user = inject(UsersClient);
   #auth = inject(AuthClient);
   #snackbar = inject(SnackbarService);
 
@@ -37,26 +36,6 @@ export class EmployeesService {
     );
   }
 
-  disable(userId: string) {
-    return this.#user.users_DisableUser(userId).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.disableSucceeded'))),
-      catchError(res => {
-        if(!res.errors)
-          this.#snackbar.error(res.message || this.#translate.instant('messages.disableFailed'));
-        return throwError(() => res.errors)
-      })
-    );
-  }
-  enable(userId: string) {
-    return this.#user.users_RestoreUser(userId).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.restoreSucceeded'))),
-      catchError(res => {
-        if(!res.errors)
-          this.#snackbar.error(res.message || this.#translate.instant('messages.restoreFailed'));
-        return throwError(() => res.errors)
-      })
-    );
-  }
   resetPassword(command: ResetPasswordCommand) {
     return this.#auth.auth_ResetPassword(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.passwordResetSucceeded'))),

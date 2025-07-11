@@ -26,6 +26,9 @@ import {AddressFormComponent} from "../../shared/address-form/address-form.compo
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 import {TranslateDataComponent} from "./translate-data/translate-data.component";
+import {ConfirmDialogComponent} from "../../shared/confirm-dialog/confirm-dialog.component";
+import {Messages} from "../../core/constants/messages";
+import {UserService} from "../user/user.service";
 
 export interface StatusTab {
   tab: number,
@@ -70,6 +73,7 @@ export class PeopleComponent implements OnInit {
   showFiller = false;
   #dialog = inject(MatDialog);
   #translate = inject(TranslateService);
+  #user = inject(UserService);
   filterForm: FormGroup;
 
   private _onDestroy = new Subject<void>();
@@ -321,6 +325,38 @@ export class PeopleComponent implements OnInit {
   }
 
   export() {
+  }
+
+  disablePerson(data: any) {
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.DISABLE_EMPLOYEE, {name: data.fullName});
+
+    dialogRef.afterClosed().pipe(
+      takeUntil(this._onDestroy),
+      filter(res => !!res),
+      concatMap(x => this.#user.disable(data.userId)),
+      concatMap(_ => {
+        this.#router.navigated = false;
+        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe();
+  }
+
+  restorePerson(data: any) {
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_EMPLOYEE, {name: data.fullName});
+
+    dialogRef.afterClosed().pipe(
+      takeUntil(this._onDestroy),
+      filter(res => !!res),
+      concatMap(x => this.#user.enable(data.userId)),
+      concatMap(_ => {
+        this.#router.navigated = false;
+        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe();
   }
 
   protected readonly UserProgressStatus = UserProgressStatus;

@@ -22,12 +22,12 @@ import {Messages} from "../../core/constants/messages";
 import {concatMap, debounceTime, filter, finalize, Subject, takeUntil} from "rxjs";
 import {map, tap} from "rxjs/operators";
 import {EmployeesResponse} from "../../resolvers/employees/employees.resolver";
-import {EmployeesService} from "./employees.service";
 import {MatMenuModule} from "@angular/material/menu";
 import {MatCheckboxModule} from "@angular/material/checkbox";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {Role} from "../../core/enums/role.enum";
 import {EmployeeResponse} from "../../auth-api-client";
+import {UserService} from "../user/user.service";
 
 @Component({
   selector: 'app-employees',
@@ -43,7 +43,7 @@ export class EmployeesComponent implements OnInit {
   showFiller = false;
   #dialog = inject(MatDialog);
   #translate = inject(TranslateService);
-  #employee = inject(EmployeesService);
+  #user = inject(UserService);
   filterForm: FormGroup;
 
   private _onDestroy = new Subject<void>();
@@ -213,7 +213,7 @@ export class EmployeesComponent implements OnInit {
     dialogRef.afterClosed().pipe(
       takeUntil(this._onDestroy),
       filter(res => !!res),
-      concatMap(x => this.#employee.disable(data.id)),
+      concatMap(x => this.#user.disable(data.id)),
       concatMap(_ => {
         this.#router.navigated = false;
         return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
@@ -229,7 +229,7 @@ export class EmployeesComponent implements OnInit {
     dialogRef.afterClosed().pipe(
       takeUntil(this._onDestroy),
       filter(res => !!res),
-      concatMap(x => this.#employee.enable(data.id)),
+      concatMap(x => this.#user.enable(data.id)),
       concatMap(_ => {
         this.#router.navigated = false;
         return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});

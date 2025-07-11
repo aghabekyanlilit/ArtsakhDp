@@ -147,12 +147,12 @@
             <mat-icon class="material-icons-outlined">password</mat-icon>
           </button>
           @if (isDisabled) {
-            <button mat-icon-button class="outlined-icon-button" [matTooltip]="'employees.restore' | translate"
+            <button mat-icon-button class="outlined-icon-button" [matTooltip]="'restore' | translate"
                     (click)="restoreEmployee(element)">
               <mat-icon class="material-icons-outlined">lock_open_right</mat-icon>
             </button>
           } @else {
-            <button mat-icon-button class="outlined-icon-button" [matTooltip]="'employees.disable' | translate"
+            <button mat-icon-button class="outlined-icon-button" [matTooltip]="'disable' | translate"
                     (click)="disableEmployee(element)">
               <mat-icon class="material-icons-outlined">lock_person</mat-icon>
             </button>
