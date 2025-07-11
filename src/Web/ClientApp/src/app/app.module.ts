@@ -36,8 +36,8 @@ import {LegalEntitiesComponent} from "./lost-properties/legal-entities/legal-ent
 import {
   LegalEntityUpsertComponent
 } from "./lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component";
-import {PersonInfoComponent} from "./shared/person-info/person-info.component";
 import {profileResolver} from "./resolvers/profile/profile.resolver";
+import {PersonDetailsComponent} from "./shared/person-details/person-details.component";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -85,7 +85,7 @@ export function initializeLanguageService(languageService: LanguageSupportServic
       {path: 'lost-properties/movable-properties/create', component: MovablePropertyUpsertComponent},
       {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent},
       {path: 'lost-properties/legal-entities/create', component: LegalEntityUpsertComponent},
-      {path: 'person-info', component: PersonInfoComponent},
+      {path: 'basic-info', component: PersonDetailsComponent},
       {
         path: 'admin',
         loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),

@@ -1,15 +1,16 @@
 import {Component, computed, inject, signal} from '@angular/core';
-import {PeopleService} from "../people.service";
 import {toSignal} from "@angular/core/rxjs-interop";
 import {MatCardModule} from "@angular/material/card";
 import {TranslatePipe} from "@ngx-translate/core";
 import {DatePipe, NgTemplateOutlet} from "@angular/common";
-import {Gender} from "../../../web-api-client";
-import {FileViewComponent} from "../../../shared/file-view/file-view.component";
 import {MatDivider} from "@angular/material/divider";
 import {MatIcon} from "@angular/material/icon";
-import {ActivatedRoute} from "@angular/router";
-import {AvatarService} from "../../../account/avatar.service";
+import {ActivatedRoute, RouterLink} from "@angular/router";
+import {FileViewComponent} from "../file-view/file-view.component";
+import {PeopleService} from "../../admin/people/people.service";
+import {AvatarService} from "../../account/avatar.service";
+import {Gender} from "../../web-api-client";
+import {MatButton} from "@angular/material/button";
 
 @Component({
   selector: 'app-person-details',
@@ -21,10 +22,12 @@ import {AvatarService} from "../../../account/avatar.service";
     FileViewComponent,
     MatDivider,
     MatIcon,
-    NgTemplateOutlet
+    NgTemplateOutlet,
+    MatButton,
+    RouterLink
   ],
   templateUrl: './person-details.component.html',
-  styleUrl: './person-details.component.css'
+  styleUrl: './person-details.component.scss'
 })
 export class PersonDetailsComponent {
   #people = inject(PeopleService);

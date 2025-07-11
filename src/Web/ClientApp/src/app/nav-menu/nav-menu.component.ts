@@ -1,4 +1,4 @@
-import {Component, Inject, OnInit} from '@angular/core';
+import {Component, computed, Inject, OnInit} from '@angular/core';
 import {OidcSecurityService} from "angular-auth-oidc-client";
 import {inject} from '@angular/core';
 import {MatIcon} from "@angular/material/icon";
@@ -9,6 +9,8 @@ import {MatMenuModule} from "@angular/material/menu";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {TranslateModule} from "@ngx-translate/core";
 import {AvatarService} from "../account/avatar.service";
+import {UsersClient} from "../auth-api-client";
+import {toSignal} from "@angular/core/rxjs-interop";
 
 @Component({
   selector: 'app-nav-menu',
@@ -20,14 +22,18 @@ import {AvatarService} from "../account/avatar.service";
 export class NavMenuComponent implements OnInit {
   isExpanded = false;
   oidcSecurityService = inject(OidcSecurityService);
-  user$ = this.oidcSecurityService.userData$;
+  //user$ = this.oidcSecurityService.userData$;
 
   #languageService = inject(LanguageSupportService);
   languages = this.#languageService.languagesToDisplay;
   selectedLanguage = this.#languageService.currentLanguage;
   #avatar = inject(AvatarService);
   imageUrl = this.#avatar.imageUrl;
-
+  #user = inject(UsersClient);
+  private user$ = computed(() =>
+    this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum)
+  );
+  user = toSignal(this.user$(), {initialValue: null});
   ngOnInit() {
     this.#avatar.loadProfilePhoto();
   }
@@ -50,5 +56,12 @@ export class NavMenuComponent implements OnInit {
 
   toggle() {
     this.isExpanded = !this.isExpanded;
+  }
+
+  get isCustomer() {
+    return this.user()?.roles.length === 1 && this.user()?.roles.includes('User');
+  }
+  get isSuperAdmin() {
+    return this.user()?.roles.length === 1 && this.user()?.roles.includes('SuperAdmin');
   }
 }
