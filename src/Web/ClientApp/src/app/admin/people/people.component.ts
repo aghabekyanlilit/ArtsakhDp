@@ -14,7 +14,7 @@ import {MatSelectModule} from "@angular/material/select";
 import {MatTabsModule} from "@angular/material/tabs";
 import {DatePipe, NgTemplateOutlet} from "@angular/common";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {concatMap, debounceTime, filter, finalize, Subject, takeUntil} from "rxjs";
 import {IdentityDocumentType} from "../../web-api-client";
@@ -62,7 +62,8 @@ export interface StatusTab {
     NgxIntlTelInputModule,
     MatDatepicker,
     MatDatepickerInput,
-    MatDatepickerToggle
+    MatDatepickerToggle,
+    RouterLink
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css'
@@ -335,22 +336,6 @@ export class PeopleComponent implements OnInit {
       takeUntil(this._onDestroy),
       filter(res => !!res),
       concatMap(x => this.#user.disable(data.userId)),
-      concatMap(_ => {
-        this.#router.navigated = false;
-        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe();
-  }
-
-  restorePerson(data: any) {
-    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_PERSON, {name: data.fullName});
-
-    dialogRef.afterClosed().pipe(
-      takeUntil(this._onDestroy),
-      filter(res => !!res),
-      concatMap(x => this.#user.enable(data.userId)),
       concatMap(_ => {
         this.#router.navigated = false;
         return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});

@@ -87,10 +87,13 @@
             }
           </div>
         </mat-menu>
-        <mat-divider vertical></mat-divider>
         <button mat-stroked-button (click)="export()">
           <mat-icon class="material-icons-outlined">file_download</mat-icon>
           {{ 'people.export' | translate }}
+        </button>
+        <button mat-stroked-button [routerLink]="'../disabled-people'">
+          <mat-icon class="material-icons-outlined">lock_person</mat-icon>
+          {{ 'people.inactiveUsers' | translate }}
         </button>
       </div>
     </div>
@@ -201,17 +204,10 @@
                   (click)="viewDetails(element.personId)">
             <mat-icon class="material-icons-outlined">info</mat-icon>
           </button>
-          @if (isDisabled) {
-            <button mat-icon-button class="outlined-icon-button" [matTooltip]="'restore' | translate"
-                    (click)="restorePerson(element)">
-              <mat-icon class="material-icons-outlined">lock_open_right</mat-icon>
-            </button>
-          } @else {
-            <button mat-icon-button class="outlined-icon-button" [matTooltip]="'disable' | translate"
-                    (click)="disablePerson(element)">
-              <mat-icon class="material-icons-outlined">lock_person</mat-icon>
-            </button>
-          }
+          <button mat-icon-button class="outlined-icon-button" [matTooltip]="'disable' | translate"
+                  (click)="disablePerson(element)">
+            <mat-icon class="material-icons-outlined">lock_person</mat-icon>
+          </button>
           @if (status === UserProgressStatus.InProgress || status === UserProgressStatus.UnderReview) {
             <button mat-icon-button class="flat-icon-button" [matTooltip]="'language' | translate"
                     (click)="translateData(element.personId)">

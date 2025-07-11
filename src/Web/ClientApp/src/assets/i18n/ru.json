@@ -274,6 +274,7 @@
     "changePasswordTitle": "Изменение пароля сотрудника “{{name}}”",
     "newPassword": "Новый пароль",
     "confirmNewPassword": "Введите новый пароль еще раз",
+    "registrationAddress": "Адрес регистрации",
     "disableWarningMessage": "Вы уверены, что хотите деактивировать пользователя {{name}}?",
     "restoreWarningMessage": "Вы уверены, что хотите активировать пользователя {{name}}?"
   },
@@ -337,6 +338,7 @@
     "export": "Экспорт",
     "disableWarningMessage": "Вы уверены, что хотите деактивировать пользователя {{name}}?",
     "restoreWarningMessage": "Вы уверены, что хотите активировать пользователя {{name}}?",
+    "inactiveUsers": "Деактивированные пользователи",
     "stages": {
       "InitialProfileCompleted": "Неполные данные",
       "Completed": "Новые",
