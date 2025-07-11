@@ -12,3 +12,7 @@ mat-card {
   border-top-left-radius: var(--mdc-elevated-card-container-shape);
   border-top-right-radius: var(--mdc-elevated-card-container-shape);
 }
+img {
+  border: 1px solid var(--mdc-outlined-card-outline-color);
+  border-radius: 100%;
+}

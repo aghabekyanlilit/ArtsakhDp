@@ -1,9 +1,17 @@
 @if (person()) {
   <div class="flex-column p-20 gap-30">
     <div>
-      <img [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-female.svg'" height="150" width="150" />
+      <img [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'" height="150" width="150"/>
     </div>
-    <h1 class="mat-headline-large">{{ person().firstname }} {{ person().lastname }} {{ person().middlename }}</h1>
+    <div class="flex-row-between">
+      <h1 class="mat-headline-large">{{ person().firstname }} {{ person().lastname }} {{ person().middlename }}</h1>
+      @if (!personId()) {
+        <button mat-stroked-button [routerLink]="'/head-data-form'">
+          {{ 'edit' | translate }}
+          <mat-icon>edit</mat-icon>
+        </button>
+      }
+    </div>
     <div class="flex-row-wrap gap-30">
       <mat-card appearance="outlined" class="flex-auto">
         <mat-card-title class="mat-title-medium">{{ 'person.personalData' | translate }}</mat-card-title>
@@ -62,7 +70,7 @@
                 {{ person()?.birthplaceResponse?.communityName }},
                 {{ person()?.birthplaceResponse?.streetAndNumber }}
               } @else {
-              -
+                -
               }
             </div>
           </div>
