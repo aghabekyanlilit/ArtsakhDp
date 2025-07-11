@@ -258,7 +258,7 @@ export class AuthClient implements IAuthClient {
 }
 
 export interface ICustomersClient {
-    customers_GetUsersByProgressStatus(status: UserProgressStatus | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse>;
+    customers_GetUsersByFilter(status: UserProgressStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse>;
 }
 
 @Injectable({
@@ -274,11 +274,9 @@ export class CustomersClient implements ICustomersClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    customers_GetUsersByProgressStatus(status: UserProgressStatus | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse> {
-        let url_ = this.baseUrl + "/api/Customers/by-progress-status?";
-        if (status === null)
-            throw new Error("The parameter 'status' cannot be null.");
-        else if (status !== undefined)
+    customers_GetUsersByFilter(status: UserProgressStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCustomerResponse> {
+        let url_ = this.baseUrl + "/api/Customers/by-filter?";
+        if (status !== undefined && status !== null)
             url_ += "Status=" + encodeURIComponent("" + status) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -312,6 +310,10 @@ export class CustomersClient implements ICustomersClient {
             url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
         if (streetAndNumber !== undefined && streetAndNumber !== null)
             url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (isDisabled === null)
+            throw new Error("The parameter 'isDisabled' cannot be null.");
+        else if (isDisabled !== undefined)
+            url_ += "IsDisabled=" + encodeURIComponent("" + isDisabled) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -331,11 +333,11 @@ export class CustomersClient implements ICustomersClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processCustomers_GetUsersByProgressStatus(response_);
+            return this.processCustomers_GetUsersByFilter(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processCustomers_GetUsersByProgressStatus(response_ as any);
+                    return this.processCustomers_GetUsersByFilter(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<PaginatedListOfCustomerResponse>;
                 }
@@ -344,7 +346,7 @@ export class CustomersClient implements ICustomersClient {
         }));
     }
 
-    protected processCustomers_GetUsersByProgressStatus(response: HttpResponseBase): Observable<PaginatedListOfCustomerResponse> {
+    protected processCustomers_GetUsersByFilter(response: HttpResponseBase): Observable<PaginatedListOfCustomerResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1456,6 +1458,8 @@ export class CustomerResponse implements ICustomerResponse {
     email?: string | undefined;
     phoneNumber?: string | undefined;
     registrationAddressResponse?: AddressResponse | undefined;
+    status?: UserProgressStatus;
+    disableDate?: Date | undefined;
 
     constructor(data?: ICustomerResponse) {
         if (data) {
@@ -1479,6 +1483,8 @@ export class CustomerResponse implements ICustomerResponse {
             this.email = _data["email"];
             this.phoneNumber = _data["phoneNumber"];
             this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
+            this.status = _data["status"];
+            this.disableDate = _data["disableDate"] ? new Date(_data["disableDate"].toString()) : <any>undefined;
         }
     }
 
@@ -1502,6 +1508,8 @@ export class CustomerResponse implements ICustomerResponse {
         data["email"] = this.email;
         data["phoneNumber"] = this.phoneNumber;
         data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
+        data["status"] = this.status;
+        data["disableDate"] = this.disableDate ? this.disableDate.toISOString() : <any>undefined;
         return data;
     }
 }
@@ -1518,6 +1526,8 @@ export interface ICustomerResponse {
     email?: string | undefined;
     phoneNumber?: string | undefined;
     registrationAddressResponse?: AddressResponse | undefined;
+    status?: UserProgressStatus;
+    disableDate?: Date | undefined;
 }
 
 export enum IdentityDocumentType {

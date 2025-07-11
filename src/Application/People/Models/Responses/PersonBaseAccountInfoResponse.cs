@@ -8,6 +8,7 @@ public class PersonBaseAccountInfoResponse
     public string? Middlename { get; set; }
     public DateTime? Birthdate { get; set; }
     public Language? PreferredLanguage { get; set; }
+    public bool IsLocalCitizen { get; set; }
     public string? SocialCard { get; set; }
     public string? CountryCode { get; set; }
     public string? PhoneNumber { get; set; }

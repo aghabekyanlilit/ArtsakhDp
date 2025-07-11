@@ -6,6 +6,7 @@ using ArtsakhApp.Application.Buildings.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
 using ArtsakhApp.Application._Common.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ArtsakhApp.Web.Controllers;
 

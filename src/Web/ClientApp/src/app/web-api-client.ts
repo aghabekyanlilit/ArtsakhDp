@@ -6541,6 +6541,7 @@ export class PersonBaseAccountInfoResponse implements IPersonBaseAccountInfoResp
     middlename?: string | undefined;
     birthdate?: Date | undefined;
     preferredLanguage?: Language | undefined;
+    isLocalCitizen?: boolean;
     socialCard?: string | undefined;
     countryCode?: string | undefined;
     phoneNumber?: string | undefined;
@@ -6564,6 +6565,7 @@ export class PersonBaseAccountInfoResponse implements IPersonBaseAccountInfoResp
             this.middlename = _data["middlename"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
             this.preferredLanguage = _data["preferredLanguage"];
+            this.isLocalCitizen = _data["isLocalCitizen"];
             this.socialCard = _data["socialCard"];
             this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
@@ -6587,6 +6589,7 @@ export class PersonBaseAccountInfoResponse implements IPersonBaseAccountInfoResp
         data["middlename"] = this.middlename;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         data["preferredLanguage"] = this.preferredLanguage;
+        data["isLocalCitizen"] = this.isLocalCitizen;
         data["socialCard"] = this.socialCard;
         data["countryCode"] = this.countryCode;
         data["phoneNumber"] = this.phoneNumber;
@@ -6603,6 +6606,7 @@ export interface IPersonBaseAccountInfoResponse {
     middlename?: string | undefined;
     birthdate?: Date | undefined;
     preferredLanguage?: Language | undefined;
+    isLocalCitizen?: boolean;
     socialCard?: string | undefined;
     countryCode?: string | undefined;
     phoneNumber?: string | undefined;

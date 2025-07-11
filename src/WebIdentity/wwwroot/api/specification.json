@@ -159,18 +159,23 @@
         ]
       }
     },
-    "/api/Customers/by-progress-status": {
+    "/api/Customers/by-filter": {
       "get": {
         "tags": [
           "Customers"
         ],
-        "operationId": "Customers_GetUsersByProgressStatus",
+        "operationId": "Customers_GetUsersByFilter",
         "parameters": [
           {
             "name": "Status",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/UserProgressStatus"
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/UserProgressStatus"
+                }
+              ]
             },
             "x-position": 1
           },
@@ -316,13 +321,21 @@
             "x-position": 16
           },
           {
+            "name": "IsDisabled",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "x-position": 17
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 17
+            "x-position": 18
           },
           {
             "name": "PageSize",
@@ -331,7 +344,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 18
+            "x-position": 19
           }
         ],
         "responses": {
@@ -1232,6 +1245,14 @@
                 "$ref": "#/components/schemas/AddressResponse"
               }
             ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserProgressStatus"
+          },
+          "disableDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       },

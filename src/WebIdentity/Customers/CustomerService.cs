@@ -17,20 +17,26 @@ public class CustomerService(
     UserManager<User> userManager,
     IApplicationDbContext context) : ICustomerService
 {
-    public async Task<PaginatedList<CustomerResponse>> GetUsersByProgressStatusAsync(
-        GetUsersByProgressStatusQuery query,
+    public async Task<PaginatedList<CustomerResponse>> GetUsersByFilterAsync(
+        GetUsersByFilterQuery query,
         CancellationToken cancellationToken)
     {
         var langCode = query.Language.ToCode();
 
-        var regStatus = UserProgressStatusMapper.RegistrationMap.TryGetValue(query.Status, out var r) ? r : null;
-        var verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status, out var v) ? v : null;
+        RegistrationStatus? regStatus = null;
+        VerificationStatus? verStatus = null;
+
+        if (query.Status.HasValue)
+        {
+            regStatus = UserProgressStatusMapper.RegistrationMap.TryGetValue(query.Status.Value, out var r) ? r : null;
+            verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status.Value, out var v) ? v : null;
+        }
 
         var usersQueryable = from user in userManager.Users
                              let roleCount = context.AspNetUserRoles.Count(r => r.UserId == user.Id)
-                             where
+                             where query.IsDisabled ? user.DisableDate != null : user.DisableDate == null && (
                                  roleCount == 1
-                                 || (roleCount > 1 && user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted)
+                                 || (roleCount > 1 && user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted))
                              select user;
 
         usersQueryable = usersQueryable.AsNoTracking();
@@ -107,6 +113,8 @@ public class CustomerService(
              u.Person.IdentityDocumentType,
              u.Person.IdentityDocumentNumber,
              u.Person.Birthdate,
+             u.RegistrationStatus,
+             u.Person.VerificationStatus,
              PersonTranslations = u.Person.PersonTranslations.ToList(),
              RegistrationAddress = new
              {
@@ -130,7 +138,8 @@ public class CustomerService(
                     : null,
                  StreetAndNumber = u.Person.RegistrationAddress != null ? u.Person.RegistrationAddress.StreetAndNumber : null
              },
-             u.CreatedAt
+             u.CreatedAt,
+             u.DisableDate
          });
 
         var users = await projectedQuery
@@ -143,6 +152,12 @@ public class CustomerService(
             var lastName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Lastname);
             var middleName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Middlename);
             var fullName = $"{lastName} {firstName} {middleName}".Trim();
+
+            UserProgressStatus status = user.RegistrationStatus == RegistrationStatus.InitialProfileCompleted
+                ? UserProgressStatus.InitialProfileCompleted
+                : UserProgressStatusMapper.VerificationMap
+                    .FirstOrDefault(kv => kv.Value == user.VerificationStatus)
+                    .Key;
 
             return new CustomerResponse
             {
@@ -162,7 +177,9 @@ public class CustomerService(
                     ProvinceName = user.RegistrationAddress.ProvinceName ?? "",
                     CommunityName = user.RegistrationAddress.CommunityName ?? "",
                     StreetAndNumber = user.RegistrationAddress.StreetAndNumber
-                }
+                },
+                Status = status,
+                DisableDate = user.DisableDate
             };
         }).ToList();
 
