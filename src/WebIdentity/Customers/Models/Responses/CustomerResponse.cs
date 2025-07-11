@@ -16,4 +16,6 @@ public class CustomerResponse
     public string? Email { get; set; }
     public string? PhoneNumber { get; set; }
     public AddressResponse? RegistrationAddressResponse { get; set; }
+    public UserProgressStatus Status { get; set; }
+    public DateTime? DisableDate { get; set; }
 }

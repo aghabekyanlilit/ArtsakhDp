@@ -4665,6 +4665,9 @@
               }
             ]
           },
+          "isLocalCitizen": {
+            "type": "boolean"
+          },
           "socialCard": {
             "type": "string",
             "nullable": true

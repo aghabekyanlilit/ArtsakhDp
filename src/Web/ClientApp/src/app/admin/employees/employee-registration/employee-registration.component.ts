@@ -299,6 +299,7 @@ export class EmployeeRegistrationComponent implements OnInit {
               email: existingUser.email,
               countryCode: existingUser.countryCode,
               phoneNumber: existingUser.phoneNumber,
+              isLocalCitizen: existingUser.isLocalCitizen,
               socialCard: existingUser.socialCard,
               birthdate: existingUser.birthdate,
               language: existingUser.preferredLanguage

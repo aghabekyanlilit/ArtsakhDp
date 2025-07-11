@@ -364,10 +364,24 @@ public partial class PersonService
         if (person == null)
             return null;
 
-        var user = await context.Users
-            .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.PersonId == person.Id, cancellationToken);
+        var userWithRoles = await context.Users
+            .Where(u => u.PersonId == person.Id)
+            .Select(u => new
+            {
+                User = u,
+                Roles = (
+                    from ur in context.AspNetUserRoles
+                    join r in context.AspNetRoles on ur.RoleId equals r.Id
+                    where ur.UserId == u.Id
+                    select r.Name
+                ).ToList()
+            })
+            .FirstOrDefaultAsync(cancellationToken);
 
+        if (userWithRoles != null && userWithRoles.Roles.Count > 1)
+            throw new RestApiResponseException("USER_ALREADY_EMPLOYEE");
+
+        var user = userWithRoles?.User;
         var preferredLang = user?.PreferredLanguage;
 
         var preferredLangCode = LanguageHelper.ToCode(preferredLang ?? Language.Hy);
@@ -381,6 +395,7 @@ public partial class PersonService
             Middlename = firstTranslation?.Middlename,
             Birthdate = person.Birthdate,
             PreferredLanguage = preferredLang,
+            IsLocalCitizen = person.IsLocalCitizen,
             SocialCard = person.SocialCard,
             CountryCode = user?.CountryCode,
             PhoneNumber = user?.PhoneNumber,

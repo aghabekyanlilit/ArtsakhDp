@@ -3,9 +3,9 @@ using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.WebIdentity.Customers.Models.Queries;
 
-public class GetUsersByProgressStatusQuery : PaginatedQuery
+public class GetUsersByFilterQuery : PaginatedQuery
 {
-    public UserProgressStatus Status { get; set; }
+    public UserProgressStatus? Status { get; set; }
     public Language Language { get; set; }
     public string? Firstname { get; set; }
     public string? Lastname { get; set; }
@@ -21,4 +21,5 @@ public class GetUsersByProgressStatusQuery : PaginatedQuery
     public Guid? ProvinceId { get; set; }
     public Guid? CommunityId { get; set; }
     public string? StreetAndNumber { get; set; }
+    public bool IsDisabled { get; set; }
 }

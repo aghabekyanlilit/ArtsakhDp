@@ -12,14 +12,14 @@ namespace ArtsakhApp.WebIdentity.Controllers;
 [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class CustomersController(ICustomerService customerService) : ApiControllerBase
 {
-    [HttpGet("by-progress-status")]
+    [HttpGet("by-filter")]
     [ProducesResponseType(typeof(PaginatedList<CustomerResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<PaginatedList<CustomerResponse>>> GetUsersByProgressStatus(
-        [FromQuery] GetUsersByProgressStatusQuery query,
+    public async Task<ActionResult<PaginatedList<CustomerResponse>>> GetUsersByFilter(
+        [FromQuery] GetUsersByFilterQuery query,
         CancellationToken cancellationToken)
     {
-        var result = await customerService.GetUsersByProgressStatusAsync(query, cancellationToken);
+        var result = await customerService.GetUsersByFilterAsync(query, cancellationToken);
         return Ok(result);
     }
 }

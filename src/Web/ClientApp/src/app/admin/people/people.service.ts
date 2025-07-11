@@ -20,7 +20,7 @@ export class PeopleService {
   #translate = inject(TranslateService);
 
   getPeople(query: CustomersResponse) {
-    return this.#customer.customers_GetUsersByProgressStatus(
+    return this.#customer.customers_GetUsersByFilter(
       query.userProgressStatus,
       query.language,
       query.firstname,
@@ -37,6 +37,7 @@ export class PeopleService {
       query.provinceId,
       query.communityId,
       query.streetAndNumber,
+      query.isDisabled,
       query.pageNumber,
       query.pageSize);
   }

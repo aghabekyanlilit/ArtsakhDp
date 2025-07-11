@@ -6,5 +6,5 @@ namespace ArtsakhApp.WebIdentity.Customers;
 
 public interface ICustomerService
 {
-    Task<PaginatedList<CustomerResponse>> GetUsersByProgressStatusAsync(GetUsersByProgressStatusQuery query, CancellationToken cancellationToken);
+    Task<PaginatedList<CustomerResponse>> GetUsersByFilterAsync(GetUsersByFilterQuery query, CancellationToken cancellationToken);
 }
