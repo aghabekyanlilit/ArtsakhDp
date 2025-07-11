@@ -1,4 +1,4 @@
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, computed, effect, inject, signal} from '@angular/core';
 import {toSignal} from "@angular/core/rxjs-interop";
 import {MatCardModule} from "@angular/material/card";
 import {TranslatePipe} from "@ngx-translate/core";
@@ -8,9 +8,11 @@ import {MatIcon} from "@angular/material/icon";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {FileViewComponent} from "../file-view/file-view.component";
 import {PeopleService} from "../../admin/people/people.service";
-import {AvatarService} from "../../account/avatar.service";
 import {Gender} from "../../web-api-client";
 import {MatButton} from "@angular/material/button";
+import {map, tap} from "rxjs/operators";
+import {HttpClient} from "@angular/common/http";
+import {DomSanitizer, SafeUrl} from "@angular/platform-browser";
 
 @Component({
   selector: 'app-person-details',
@@ -32,19 +34,32 @@ import {MatButton} from "@angular/material/button";
 export class PersonDetailsComponent {
   #people = inject(PeopleService);
   #route = inject(ActivatedRoute);
-  #avatar = inject(AvatarService);
-  imageUrl = this.#avatar.imageUrl;
+  #http = inject(HttpClient);
+  #sanitizer = inject(DomSanitizer);
 
-  // A signal holding the current user ID
   personId = signal(this.#route.snapshot.params['personId']); // You could change this based on routing or UI interaction
 
-  // Use `computed` to trigger a new Observable fetch when ID changes
   private person$ = computed(() =>
     this.#people.getPersonDetails(this.personId())
   );
-
-  // Convert the observable into a signal
   person = toSignal(this.person$(), {initialValue: null});
+  readonly imageUrl = signal<SafeUrl | null>(null);
 
+  constructor() {
+    effect(() => {
+      const photoId = this.person().profilePhoto?.id;
+
+      if (!photoId) return;
+
+      this.#http.get(`/api/FileMetadataEntries/download/${photoId}`, {
+        responseType: 'blob',
+      }).pipe(
+        map(blob => URL.createObjectURL(blob)),
+        tap(blobUrl => {
+          this.imageUrl.set(this.#sanitizer.bypassSecurityTrustUrl(blobUrl));
+        })
+      ).subscribe();
+    });
+  }
   protected readonly Gender = Gender;
 }
