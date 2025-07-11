@@ -4,6 +4,8 @@ import { Routes, RouterModule } from '@angular/router';
 import { AdminComponent } from './admin.component';
 import {PermissionGuard} from "../core/guard/permission.guard";
 import {HomeComponent} from "../home/home.component";
+import {DisabledPeopleComponent} from "./people/disabled-people/disabled-people.component";
+import {peopleResolver} from "../resolvers/people/people.resolver";
 
 
 const routes: Routes = [
@@ -18,6 +20,13 @@ const routes: Routes = [
     loadChildren: () => import('./people/people.module').then(file => file.PEOPLE_ROUTES),
     canActivate: [PermissionGuard]
   },
+  {
+    path: 'disabled-people',
+    data: {isDisabled: true},
+    component: DisabledPeopleComponent,
+    resolve: { paginatedList: peopleResolver },
+    runGuardsAndResolvers: 'always',
+  }
 ];
 
 @NgModule({
