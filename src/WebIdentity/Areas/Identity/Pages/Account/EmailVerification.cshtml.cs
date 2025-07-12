@@ -65,6 +65,12 @@ public class EmailVerification : PageModel
                 cancellationToken: cancellationToken
             );
 
+            if (response == null || response.Value == null)
+            {
+                ViewData["ErrorMessage"] = response?.Error?.Message;
+                return Page();
+            }
+
             TempData["ResendTime"] = response.Value!.ResendTime;
             storedResendTime = response.Value!.ResendTime;
         }
@@ -138,6 +144,12 @@ public class EmailVerification : PageModel
             type: VerificationCodeType.EmailVerification,
             cancellationToken: cancellationToken
         );
+
+        if (response == null || response.Value == null)
+        {
+            ViewData["ErrorMessage"] = response?.Error?.Message;
+            return Page();
+        }
 
         TempData["ResendTime"] = response.Value!.ResendTime;
         TempData.Keep("TempUserId");

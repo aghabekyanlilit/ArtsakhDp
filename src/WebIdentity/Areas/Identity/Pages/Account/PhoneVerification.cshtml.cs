@@ -5,8 +5,6 @@ using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification;
 using ArtsakhApp.Application.VerificationCodes.Models.Commands;
-using ArtsakhApp.Domain.Entities;
-using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account;
 
@@ -53,8 +51,16 @@ public class PhoneVerification : PageModel
                 cancellationToken
             );
 
+            if (response == null || response.Value == null)
+            {
+                ViewData["ErrorMessage"] = response?.Error?.Message;
+                return Page();
+            }
+
             TempData["ResendTime"] = response.Value!.ResendTime;
             storedResendTime = response.Value!.ResendTime;
+
+            return RedirectToPage(new { code = response.Value!.Code });
         }
 
         ResendSecondsRemaining = Math.Max(0, (int)(storedResendTime - DateTime.UtcNow).TotalSeconds);
@@ -133,6 +139,12 @@ public class PhoneVerification : PageModel
             cancellationToken
         );
 
+        if (response == null || response.Value == null)
+        {
+            ViewData["ErrorMessage"] = response?.Error?.Message;
+            return Page();
+        }
+
         TempData["ResendTime"] = response.Value!.ResendTime;
         TempData.Keep("TempUserId");
         TempData.Keep("SubscriberId");
@@ -140,6 +152,6 @@ public class PhoneVerification : PageModel
 
         ResendSecondsRemaining = Math.Max(0, (int)(response.Value!.ResendTime - DateTime.UtcNow).TotalSeconds);
 
-        return RedirectToPage();
+        return RedirectToPage(new { code = response.Value!.Code });
     }
 }
