@@ -50,7 +50,7 @@ public class ForgotPassword(SignInManager<User> signInManager,
     public class InputModel
     {
         [Required(ErrorMessage = ValidationMessage.Required)]
-        public string Phone { get; set; }
+        public string Username { get; set; }
     }
 
     public void OnGetAsync()
@@ -68,7 +68,7 @@ public class ForgotPassword(SignInManager<User> signInManager,
             return Page();
         }
 
-        var user = await _userManager.FindByNameAsync(Input.Phone);
+        var user = await _userManager.FindByNameAsync(Input.Username);
         if (user == null)
         {
             ModelState.AddModelError("Default", _sharedLocalizer.Get(Application._Common.Constants.ErrorMessage.PhoneNumberDoesntExist));

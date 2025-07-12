@@ -153,13 +153,8 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
             {
                 if (user.CodeLockoutEndTime > _dateTime.Now)
                 {
-                    var resultError = AppErrors.VerificationErrors.CreateUserLockedError(user.CodeLockoutEndTime.Value - _dateTime.Now);
-
-                    //var message = minutes > 0
-                    //    ? _sharedLocalizer.Get(ArtsakhAppErrorMessage.SmsLockoutMessageMin, minutes)
-                    //    : _sharedLocalizer.Get(ArtsakhAppErrorMessage.SmsLockoutMessageSec, seconds);
-
-                    //ModelState.AddModelError("Default", message);
+                    var lockoutDuration = user.CodeLockoutEndTime.Value - _dateTime.Now;
+                    ModelState.AddModelError(string.Empty, $"Код двухфакторной аутентификации недавно отправлен. Попробуйте снова через {lockoutDuration.Minutes} мин {lockoutDuration.Seconds} сек.");
                     return Page();
                 }
 
