@@ -40,7 +40,7 @@ public class RegistrationModel
         ErrorMessageResourceName = ValidationMessage.Required)]
     public string Birthdate { set; get; }
 
-    public Boolean IsArmenianCitizen { set; get; }
+    public Boolean IsLocalCitizen { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
@@ -160,6 +160,7 @@ public class Registration : PageModel
             Firstname = RegistrationModel.Firstname!,
             Lastname = RegistrationModel.Lastname,
             Middlename = RegistrationModel.Patronymic,
+            IsLocalCitizen = RegistrationModel.IsLocalCitizen,
             SocialCard = RegistrationModel.SocialCard,
             Birthdate = RegistrationModel.Birthdate,
             Language = language,

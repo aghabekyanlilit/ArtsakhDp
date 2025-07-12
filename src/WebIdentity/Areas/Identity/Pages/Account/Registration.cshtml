@@ -69,11 +69,10 @@
                     @Html.Raw(ViewData.ModelState["Command.Birthdate"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
-            <div
-                class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.IsArmenianCitizen"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input class="inp-cbx" asp-for="RegistrationModel.IsArmenianCitizen" type="checkbox"
-                       id="isArmenianCitizen"/>
-                <label class="cbx" for="isArmenianCitizen" asp-for="RegistrationModel.IsArmenianCitizen">
+            <div class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.IsLocalCitizen"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input class="inp-cbx" asp-for="RegistrationModel.IsLocalCitizen" type="checkbox"
+                       id="IsLocalCitizen" />
+                <label class="cbx" for="IsLocalCitizen" asp-for="RegistrationModel.IsLocalCitizen">
                     <span>
                         <svg width="12px" height="10px" viewbox="0 0 12 10">
                             <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
@@ -81,8 +80,8 @@
                     </span>
                     <span>@Localizer.Get("CitizenshipDeclaration")</span>
                 </label>
-                <span asp-validation-for="RegistrationModel.IsArmenianCitizen" class="error-message">
-                    @Html.Raw(ViewData.ModelState["Command.IsArmenianCitizen"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                <span asp-validation-for="RegistrationModel.IsLocalCitizen" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.IsLocalCitizen"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div
@@ -208,7 +207,7 @@
     const confPasswordInp = document.getElementById('confirmPassword');
 
     const ssn = document.getElementById('ssn');
-    const checkbox = document.getElementById('isArmenianCitizen');
+    const checkbox = document.getElementById('IsLocalCitizen');
     checkbox.checked = false;
 
     // Listen to checkbox change event
