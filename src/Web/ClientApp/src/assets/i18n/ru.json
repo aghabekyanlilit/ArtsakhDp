@@ -384,6 +384,8 @@
     "passwordStrengthWeak":	"Надёжность пароля: слабая",
     "passwordStrengthMedium":	"Надёжность пароля: средняя",
     "passwordStrengthStrong":	"Надёжность пароля: высокая",
-    "passwordMismatch": "Пароли не совпадают"
+    "passwordMismatch": "Пароли не совпадают",
+    "issueDateAfterExpiry": "Дата выдачи не может быть позже срока действия.",
+    "expiryDateBeforeIssue": "Срок действия не может быть раньше даты выдачи."
   }
 }

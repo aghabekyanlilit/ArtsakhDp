@@ -8,7 +8,7 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
 import {AddressFormComponent} from "../shared/address-form/address-form.component";
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatButton} from "@angular/material/button";
-import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators} from "@angular/forms";
 import {NgIf} from "@angular/common";
 import {animate, style, transition, trigger} from "@angular/animations";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
@@ -70,51 +70,59 @@ export class HeadDataFormComponent implements OnInit {
       }),
     ).subscribe();
     this.setupConditionalValidators();
+    this.formGroup.get('documentIssueDate')?.valueChanges.subscribe(() => {
+      this.formGroup.updateValueAndValidity();
+    });
+    this.formGroup.get('documentExpiryDate')?.valueChanges.subscribe(() => {
+      this.formGroup.updateValueAndValidity();
+    });
   }
 
 
   buildForm(data?: PersonProfileResponse) {
     this.formGroup = this.#fb.group({
-      identityDocumentType: [data?.identityDocumentType || IdentityDocumentType.Passport, Validators.required],
-      identityDocumentNumber: [data?.identityDocumentNumber, Validators.required],
-      documentIssueDate: [data?.documentIssueDate, Validators.required],
-      documentExpiryDate: [data?.documentExpiryDate, Validators.required],
-      documentIssuer: [data?.documentIssuer, Validators.required],
-      gender: [data?.gender, Validators.required],
-      addressMatches: [data?.addressMatches],
-      registrationAddress: this.#fb.group({
-        republicId: [data?.registrationAddressResponse?.republicId, Validators.required],
-        provinceId: [data?.registrationAddressResponse?.provinceId, Validators.required],
-        communityId: [data?.registrationAddressResponse?.communityId, Validators.required],
-        streetAndNumber: [data?.registrationAddressResponse?.streetAndNumber, Validators.required],
-      }),
-      residentialAddress: this.#fb.group({
-        republicId: [data?.residentialAddressResponse?.republicId, Validators.required],
-        provinceId: [data?.residentialAddressResponse?.provinceId, Validators.required],
-        communityId: [data?.residentialAddressResponse?.communityId, Validators.required],
-        streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber, Validators.required]
-      }),
-      birthplace: this.#fb.group({
-        republicId: [data?.residentialAddressResponse?.republicId, Validators.required],
-        provinceId: [data?.residentialAddressResponse?.provinceId, Validators.required],
-        communityId: [data?.residentialAddressResponse?.communityId, Validators.required],
-        streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber, Validators.required]
-      }),
-      education: [data?.education],
-      degree: [data?.degree],
-      profession: [data?.profession],
-      occupation: [data?.occupation],
-      studyInstitution: [data?.studyInstitution],
-      healthCondition: [data?.healthCondition],
-      dependentsCount: [data?.dependentsCount],
-      isWillingToReturnToHomeland: [data?.isWillingToReturnToHomeland],
-      returnToHomelandComment: [data?.returnToHomelandComment],
-      needsFinancialAssistance: [data?.needsFinancialAssistance],
-      financialAssistanceNeedComment: [data?.financialAssistanceNeedComment],
-      isWillingToProvideFinancialAssistance: [data?.isWillingToProvideFinancialAssistance],
-      financialAssistanceOfferComment: [data?.financialAssistanceOfferComment],
-      hasPropertyInArtsakh: [data?.hasPropertyInArtsakh]
-    });
+        identityDocumentType: [data?.identityDocumentType || IdentityDocumentType.Passport, Validators.required],
+        identityDocumentNumber: [data?.identityDocumentNumber, Validators.required],
+        documentIssueDate: [data?.documentIssueDate, Validators.required],
+        documentExpiryDate: [data?.documentExpiryDate, Validators.required],
+        documentIssuer: [data?.documentIssuer, Validators.required],
+        gender: [data?.gender, Validators.required],
+        addressMatches: [data?.addressMatches],
+        registrationAddress: this.#fb.group({
+          republicId: [data?.registrationAddressResponse?.republicId, Validators.required],
+          provinceId: [data?.registrationAddressResponse?.provinceId, Validators.required],
+          communityId: [data?.registrationAddressResponse?.communityId, Validators.required],
+          streetAndNumber: [data?.registrationAddressResponse?.streetAndNumber, Validators.required],
+        }),
+        residentialAddress: this.#fb.group({
+          republicId: [data?.residentialAddressResponse?.republicId, Validators.required],
+          provinceId: [data?.residentialAddressResponse?.provinceId, Validators.required],
+          communityId: [data?.residentialAddressResponse?.communityId, Validators.required],
+          streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber, Validators.required]
+        }),
+        birthplace: this.#fb.group({
+          republicId: [data?.residentialAddressResponse?.republicId, Validators.required],
+          provinceId: [data?.residentialAddressResponse?.provinceId, Validators.required],
+          communityId: [data?.residentialAddressResponse?.communityId, Validators.required],
+          streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber, Validators.required]
+        }),
+        education: [data?.education],
+        degree: [data?.degree],
+        profession: [data?.profession],
+        occupation: [data?.occupation],
+        studyInstitution: [data?.studyInstitution],
+        healthCondition: [data?.healthCondition],
+        dependentsCount: [data?.dependentsCount],
+        isWillingToReturnToHomeland: [data?.isWillingToReturnToHomeland],
+        returnToHomelandComment: [data?.returnToHomelandComment],
+        needsFinancialAssistance: [data?.needsFinancialAssistance],
+        financialAssistanceNeedComment: [data?.financialAssistanceNeedComment],
+        isWillingToProvideFinancialAssistance: [data?.isWillingToProvideFinancialAssistance],
+        financialAssistanceOfferComment: [data?.financialAssistanceOfferComment],
+        hasPropertyInArtsakh: [data?.hasPropertyInArtsakh]
+      },
+      {validators: this.dateRangeValidator}
+    );
   }
 
   get registrationAddress(): FormGroup {
@@ -128,6 +136,30 @@ export class HeadDataFormComponent implements OnInit {
   get birthplace(): FormGroup {
     return this.formGroup.get('birthplace') as FormGroup;
   }
+
+  dateRangeValidator(group: any): ValidationErrors | null {
+    const fromCtrl = group.get('documentIssueDate');
+    const toCtrl = group.get('documentExpiryDate');
+    const from = fromCtrl?.value;
+    const to = toCtrl?.value;
+
+    if (from && to && from > to) {
+      fromCtrl?.setErrors({ fromAfterTo: true });
+      toCtrl?.setErrors({ toBeforeFrom: true });
+      return { dateRangeInvalid: true };
+    }
+
+    // Clear errors if valid
+    if (fromCtrl?.hasError('fromAfterTo')) {
+      fromCtrl.setErrors(null);
+    }
+    if (toCtrl?.hasError('toBeforeFrom')) {
+      toCtrl.setErrors(null);
+    }
+
+    return null;
+  }
+
 
   onSubmit() {
     if (this.formGroup.invalid) {
@@ -203,7 +235,7 @@ export class HeadDataFormComponent implements OnInit {
           control.clearValidators();
           //registrationAddressGroup.clearValidators();
         } else {
-         control.setValidators(Validators.required);
+          control.setValidators(Validators.required);
         }
         control.updateValueAndValidity();
       });

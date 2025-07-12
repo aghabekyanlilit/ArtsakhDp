@@ -21,13 +21,16 @@
           {{ 'validationMessages.required' | translate }}
         </mat-error>
       </mat-form-field>
-      <mat-form-field appearance="outline">
+     <mat-form-field appearance="outline">
         <mat-label>{{ 'person.documentIssueDate' | translate }}</mat-label>
         <input matInput [matDatepicker]="picker1" formControlName="documentIssueDate">
         <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
         <mat-datepicker #picker1></mat-datepicker>
         <mat-error *ngIf="formGroup.get('documentIssueDate').hasError('required')">
           {{ 'validationMessages.required' | translate }}
+        </mat-error>
+        <mat-error *ngIf="formGroup.get('documentIssueDate')?.hasError('fromAfterTo')">
+          {{'validationMessages.issueDateAfterExpiry' | translate}}
         </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
@@ -37,6 +40,9 @@
         <mat-datepicker #picker2></mat-datepicker>
         <mat-error *ngIf="formGroup.get('documentExpiryDate').hasError('required')">
           {{ 'validationMessages.required' | translate }}
+        </mat-error>
+        <mat-error *ngIf="formGroup.get('documentExpiryDate')?.hasError('toBeforeFrom')">
+          {{'validationMessages.expiryDateBeforeIssue' | translate}}
         </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
