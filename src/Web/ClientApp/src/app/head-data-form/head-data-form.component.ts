@@ -202,10 +202,10 @@ export class HeadDataFormComponent implements OnInit {
           control.reset();
           control.clearValidators();
           //registrationAddressGroup.clearValidators();
-        } //else {
-        // control.setValidators(Validators.required);
-        //}
-        //control.updateValueAndValidity();
+        } else {
+         control.setValidators(Validators.required);
+        }
+        control.updateValueAndValidity();
       });
       console.log(this.formGroup)
     };
