@@ -112,11 +112,11 @@
             </div>
             <div class="form-field @(ViewData.ModelState["Command.Password"]?.Errors.Count > 0 ? "invalid-field" : "")">
                 <input asp-for="RegistrationModel.Password" type="password" id="password" placeholder=""
-                       oncopy="return false;"
                        oninput="checkStrength(this.value, 8)"/>
                 <label asp-for="RegistrationModel.Password">@Localizer.Get("Password") *</label>
                 <span class="material-icons icon toggle-password"
                       onclick="togglePasswordVisibility()">visibility_off</span>
+                <span class="password-hint">@Localizer.Get("PasswordHint")</span>
                 <span asp-validation-for="RegistrationModel.Password" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Password"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
@@ -225,9 +225,6 @@
 
         submitBtn.disabled = true;
     });*@
-
-    document.getElementById('password').addEventListener('copy', e => e.preventDefault());
-    confPasswordInp.addEventListener('paste', e => e.preventDefault());
 
     function togglePasswordVisibility() {
         const passwordInput = document.getElementById('password');

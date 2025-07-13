@@ -219,4 +219,7 @@
   <data name="AcceptedLanguageRu" xml:space="preserve">
     <value>Դաշտը կարող է պարունակել միայն ռուսերեն տառեր, բացատներ և գծիկներ։</value>
   </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Գաղտնաբառը պետք է լինի առնվազն 8 նիշ երկարությամբ և պարունակի առնվազն մեկ մեծատառ, մեկ փոքրատառ, մեկ թիվ և մեկ հատուկ նշան (օրինակ՝ !, @, #, $):</value>
+  </data>
 </root>

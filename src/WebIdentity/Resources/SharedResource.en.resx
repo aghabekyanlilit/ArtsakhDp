@@ -222,4 +222,7 @@
   <data name="AcceptedLanguageHy" xml:space="preserve">
     <value>The field can contain only Armenian letters, spaces, and hyphens.</value>
   </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Password must be at least 8 characters long and include at least one uppercase letter, one lowercase, one number, and one special character (e.g., !, @, #, $).</value>
+  </data>
 </root>

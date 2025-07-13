@@ -225,4 +225,7 @@
   <data name="AcceptedLanguageHy" xml:space="preserve">
     <value />
   </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value />
+  </data>
 </root>

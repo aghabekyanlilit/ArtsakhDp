@@ -218,4 +218,7 @@
   <data name="AcceptedLanguageEn" xml:space="preserve">
     <value>Поле может содержать только английские буквы, пробелы и дефисы.</value>
   </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Пароль должен содержать не менее 8 символов, включая как минимум одну заглавную букву, одну строчную букву, одну цифру и один специальный символ (например: !, @, #, $).</value>
+  </data>
 </root>
