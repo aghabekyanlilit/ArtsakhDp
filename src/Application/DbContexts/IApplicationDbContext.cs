@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Entities.Chatting;
 using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.Application.DbContexts;
@@ -32,6 +33,11 @@ public interface IApplicationDbContext
     DbSet<IdentityRole> AspNetRoles { get; }
     DbSet<PersonTranslation> PersonTranslations { get; }
     DbSet<User> Users { get; }
+    DbSet<Notification> Notifications { get; }
+    DbSet<TechnicalNotification> TechnicalNotifications { get; }
+    DbSet<Message> Messages { get; }
+    DbSet<UserNotification> UserNotifications { get; }
+    DbSet<UserMessage> UserMessages { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();

@@ -26,6 +26,8 @@ using ArtsakhApp.Application.ProfilePhotos;
 using ArtsakhApp.Application.Provinces;
 using ArtsakhApp.Application.Republics;
 using ArtsakhApp.Application.SmsSender;
+using ArtsakhApp.Application.TechnicalNotifications;
+using ArtsakhApp.Application.TechnicalNotifications.Interfaces;
 using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Application.VerificationCodes;
 using Microsoft.Extensions.Configuration;
@@ -63,7 +65,8 @@ public static class DependencyInjection
         builder.Services.AddScoped<ILegalPersonFileService, LegalPersonFileService>();
         builder.Services.AddScoped<IPermissionCheckerService, PermissionCheckerService>();
         builder.Services.AddScoped<IProfilePhotoService, ProfilePhotoService>();
-
+        builder.Services.AddScoped<ITechnicalNotificationService, TechnicalNotificationService>();
+        
         builder.Services.AddSingleton<ISmsSenderService, SmsSenderService>();
         builder.Services.AddSingleton<IDateTime, CurrentDateTime>();
 
