@@ -26,10 +26,7 @@ public class TechnicalNotificationsController(ITechnicalNotificationService tech
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<RepublicResponse>> GetById(
-        Guid id,
-        [FromQuery] Language language,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<RepublicResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var result = await technicalNotificationService.GetByIdAsync(id, cancellationToken);
         return Ok(result);

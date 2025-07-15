@@ -3534,14 +3534,6 @@
               "format": "guid"
             },
             "x-position": 1
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Language"
-            },
-            "x-position": 2
           }
         ],
         "responses": {

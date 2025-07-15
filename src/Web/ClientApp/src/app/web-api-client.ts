@@ -4600,7 +4600,7 @@ export class RepublicsClient implements IRepublicsClient {
 export interface ITechnicalNotificationsClient {
     technicalNotifications_Create(request: CreateTechnicalNotificationRequest): Observable<string>;
     technicalNotifications_Delete(id: string): Observable<FileResponse>;
-    technicalNotifications_GetById(id: string, language: Language | undefined): Observable<RepublicResponse>;
+    technicalNotifications_GetById(id: string): Observable<RepublicResponse>;
     technicalNotifications_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
 }
 
@@ -4725,15 +4725,11 @@ export class TechnicalNotificationsClient implements ITechnicalNotificationsClie
         return _observableOf(null as any);
     }
 
-    technicalNotifications_GetById(id: string, language: Language | undefined): Observable<RepublicResponse> {
-        let url_ = this.baseUrl + "/api/TechnicalNotifications/{id}?";
+    technicalNotifications_GetById(id: string): Observable<RepublicResponse> {
+        let url_ = this.baseUrl + "/api/TechnicalNotifications/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        if (language === null)
-            throw new Error("The parameter 'language' cannot be null.");
-        else if (language !== undefined)
-            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
