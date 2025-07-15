@@ -3454,6 +3454,150 @@
         }
       }
     },
+    "/api/TechnicalNotifications": {
+      "post": {
+        "tags": [
+          "TechnicalNotifications"
+        ],
+        "operationId": "TechnicalNotifications_Create",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTechnicalNotificationRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/TechnicalNotifications/{id}": {
+      "delete": {
+        "tags": [
+          "TechnicalNotifications"
+        ],
+        "operationId": "TechnicalNotifications_Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "TechnicalNotifications"
+        ],
+        "operationId": "TechnicalNotifications_GetById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepublicResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/TechnicalNotifications/paginated": {
+      "get": {
+        "tags": [
+          "TechnicalNotifications"
+        ],
+        "operationId": "TechnicalNotifications_GetPaginated",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedListOfRepublicResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/VerificationCodes/request-phone-change-code": {
       "post": {
         "tags": [
@@ -4979,6 +5123,18 @@
           },
           "hasNextPage": {
             "type": "boolean"
+          }
+        }
+      },
+      "CreateTechnicalNotificationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
           }
         }
       },
