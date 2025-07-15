@@ -14,4 +14,6 @@ public interface ITechnicalNotificationService
         CancellationToken cancellationToken);
 
     Task<TechnicalNotificationResposne> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+
+    Task UpdateAsync(Guid id, UpdateTechnicalNotificationRequest request, CancellationToken cancellationToken);
 }

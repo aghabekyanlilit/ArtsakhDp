@@ -3492,7 +3492,7 @@
         "tags": [
           "TechnicalNotifications"
         ],
-        "operationId": "TechnicalNotifications_Delete",
+        "operationId": "TechnicalNotifications_DeleteDELETE",
         "parameters": [
           {
             "name": "id",
@@ -3505,6 +3505,49 @@
             "x-position": 1
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "TechnicalNotifications"
+        ],
+        "operationId": "TechnicalNotifications_DeletePUT",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTechnicalNotificationRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
         "responses": {
           "200": {
             "description": "",
@@ -5129,6 +5172,17 @@
             "type": "string"
           }
         }
+      },
+      "UpdateTechnicalNotificationRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CreateTechnicalNotificationRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
       },
       "RequestPhoneChangeVerificationCommand": {
         "type": "object",

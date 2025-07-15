@@ -4599,7 +4599,8 @@ export class RepublicsClient implements IRepublicsClient {
 
 export interface ITechnicalNotificationsClient {
     technicalNotifications_Create(request: CreateTechnicalNotificationRequest): Observable<string>;
-    technicalNotifications_Delete(id: string): Observable<FileResponse>;
+    technicalNotifications_DeleteDELETE(id: string): Observable<FileResponse>;
+    technicalNotifications_DeletePUT(id: string, request: UpdateTechnicalNotificationRequest): Observable<FileResponse>;
     technicalNotifications_GetById(id: string): Observable<RepublicResponse>;
     technicalNotifications_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
 }
@@ -4670,7 +4671,7 @@ export class TechnicalNotificationsClient implements ITechnicalNotificationsClie
         return _observableOf(null as any);
     }
 
-    technicalNotifications_Delete(id: string): Observable<FileResponse> {
+    technicalNotifications_DeleteDELETE(id: string): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/TechnicalNotifications/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -4686,11 +4687,11 @@ export class TechnicalNotificationsClient implements ITechnicalNotificationsClie
         };
 
         return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processTechnicalNotifications_Delete(response_);
+            return this.processTechnicalNotifications_DeleteDELETE(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processTechnicalNotifications_Delete(response_ as any);
+                    return this.processTechnicalNotifications_DeleteDELETE(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<FileResponse>;
                 }
@@ -4699,7 +4700,66 @@ export class TechnicalNotificationsClient implements ITechnicalNotificationsClie
         }));
     }
 
-    protected processTechnicalNotifications_Delete(response: HttpResponseBase): Observable<FileResponse> {
+    protected processTechnicalNotifications_DeleteDELETE(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    technicalNotifications_DeletePUT(id: string, request: UpdateTechnicalNotificationRequest): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/TechnicalNotifications/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processTechnicalNotifications_DeletePUT(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processTechnicalNotifications_DeletePUT(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processTechnicalNotifications_DeletePUT(response: HttpResponseBase): Observable<FileResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -7517,6 +7577,33 @@ export class CreateTechnicalNotificationRequest implements ICreateTechnicalNotif
 export interface ICreateTechnicalNotificationRequest {
     title?: string;
     body?: string;
+}
+
+export class UpdateTechnicalNotificationRequest extends CreateTechnicalNotificationRequest implements IUpdateTechnicalNotificationRequest {
+
+    constructor(data?: IUpdateTechnicalNotificationRequest) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+    }
+
+    static override fromJS(data: any): UpdateTechnicalNotificationRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateTechnicalNotificationRequest();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IUpdateTechnicalNotificationRequest extends ICreateTechnicalNotificationRequest {
 }
 
 export class RequestPhoneChangeVerificationCommand implements IRequestPhoneChangeVerificationCommand {
