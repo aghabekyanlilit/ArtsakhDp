@@ -133,9 +133,9 @@ public class UserService : IUserService
         }
     }
 
-    public async Task DisableUserAsync(string userId, CancellationToken cancellationToken)
+    public async Task DisableUserAsync(DisableUserCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByIdAsync(userId);
+        var user = await _userManager.FindByIdAsync(request.UserId);
         if (user is null)
             throw new RestApiResponseException("User not found.");
 
@@ -146,9 +146,12 @@ public class UserService : IUserService
             throw new RestApiResponseException("Cannot disable SuperAdmin.");
 
         user.DisableDate = DateTime.UtcNow;
+        user.DisableReason = request.Reason;
+
         await LockoutUserAsync(user);
         await RevokeUserTokensAsync(user.Id, cancellationToken);
 
+        await _userManager.UpdateAsync(user);
         await _userManager.UpdateSecurityStampAsync(user);
     }
 
@@ -162,9 +165,11 @@ public class UserService : IUserService
             throw new RestApiResponseException("User is not disabled.");
 
         user.DisableDate = null;
+        user.DisableReason = null;
 
         await _userManager.SetLockoutEndDateAsync(user, null);
         await _userManager.ResetAccessFailedCountAsync(user);
+        await _userManager.UpdateAsync(user);
         await _userManager.UpdateSecurityStampAsync(user);
     }
 

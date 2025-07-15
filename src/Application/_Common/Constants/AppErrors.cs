@@ -7,12 +7,12 @@ public static class AppErrors
     {
         public static readonly ResultError UserNotFound = new
         (
-            "USER_NOT_FOUND",
+            "UserNotFound",
             "User Not Found"
         );
 
         public static readonly ResultError UserIdRequired = new(
-            "USER_ID_REQUIRED",
+            "UserIdRequired",
             "User ID is required."
         );
     }
@@ -20,32 +20,32 @@ public static class AppErrors
     public static class VerificationErrors
     {
         public static readonly ResultError VerificationResendLimit = new(
-            "VERIFICATION_RESEND_LIMIT",
+            "VerificationResendLimit",
             "You have reached the resend limit. Please try again later."
         );
 
         public static readonly ResultError VerificationUserLocked = new(
-            "VERIFICATION_USER_LOCKED",
+            "VerificationUserLocked",
             "Your account is temporarily locked due to multiple failed attempts."
         );
 
         public static readonly ResultError CannotSendCode = new(
-            "CANNOT_SEND_CODE",
+            "CannotSendCode",
             "Failed to send the verification code."
         );
 
         public static readonly ResultError InvalidCode = new(
-            "INVALID_CODE",
+            "InvalidCode",
             "The verification code you entered is invalid."
         );
 
         public static readonly ResultError VerificationCodeExpired = new(
-            "VERIFICATION_CODE_EXPIRED",
+            "VerificationCodeExpired",
             "The verification code has expired."
         );
 
         public static readonly ResultError CodeCheckMaxCountExceeded = new(
-            "CODE_CHECK_MAX_COUNT_EXCEEDED",
+            "CodeCheckMaxCountExceeded",
             "You have exceeded the maximum number of verification attempts."
         );
 

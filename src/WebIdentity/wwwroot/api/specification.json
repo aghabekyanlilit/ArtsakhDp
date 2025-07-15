@@ -999,23 +999,24 @@
         ]
       }
     },
-    "/api/Users/disable/{userId}": {
+    "/api/Users/disable": {
       "put": {
         "tags": [
           "Users"
         ],
         "operationId": "Users_DisableUser",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          }
-        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisableUserCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "204": {
             "description": ""
@@ -1252,6 +1253,10 @@
           "disableDate": {
             "type": "string",
             "format": "date-time",
+            "nullable": true
+          },
+          "disableReason": {
+            "type": "string",
             "nullable": true
           }
         }
@@ -1667,6 +1672,15 @@
           },
           "role": {
             "type": "string"
+          },
+          "disableDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "disableReason": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -1735,6 +1749,19 @@
         "properties": {
           "newEmail": {
             "type": "string"
+          }
+        }
+      },
+      "DisableUserCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
           }
         }
       }

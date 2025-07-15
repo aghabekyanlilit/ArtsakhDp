@@ -105,6 +105,12 @@ form {
     gap: 40px;
 }
 
+.phone-verification-form > .error-message {
+    flex: 1 1 100%;
+    font-size: 14px;
+    color: #dc3545 !important;
+}
+
 /* Input fields with outline style */
 .form-field {
     position: relative;

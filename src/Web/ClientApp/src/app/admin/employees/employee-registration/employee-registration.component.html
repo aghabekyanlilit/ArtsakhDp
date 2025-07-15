@@ -94,7 +94,7 @@
           {{ 'validationMessages.required' | translate }}
         </mat-error>
       </mat-form-field>
-      <div *ngIf="formGroup.get('role')?.value !== Role.Viewer">
+      <div *ngIf="formGroup.get('role')?.value !== Role.Secretary">
         <div formArrayName="permissions">
           <fieldset *ngFor="let group of permissions.controls; let i = index" [formGroupName]="i">
             <legend class="mat-body-medium">{{ 'employees.allowedActions' | translate }}</legend>

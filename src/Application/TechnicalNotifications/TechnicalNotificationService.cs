@@ -1,26 +1,24 @@
-using ArtsakhApp.Application.TechnicalNotifications.Models;
+using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application.Common.Interfaces;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.TechnicalNotifications.Interfaces;
+using ArtsakhApp.Domain.Entities.Chatting;
 
 namespace ArtsakhApp.Application.TechnicalNotifications;
 
-public class TechnicalNotificationService : ITechnicalNotificationService
+public partial class TechnicalNotificationService(IApplicationDbContext context, ICurrentUserService currentUserService) : ITechnicalNotificationService
 {
-    public Task<bool> Create()
+    private async Task<TechnicalNotification> GetEntityByIdAsync(Guid id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
-    }
+        var notification = await context.TechnicalNotifications
+            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 
-    public Task<bool> Delete(Guid id)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<TechicalNotificationResposne> GetAll()
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<TechicalNotificationResposne> GetById(Guid id)
-    {
-        throw new NotImplementedException();
+        if (notification == null)
+        {
+            throw new NotFoundException(nameof(TechnicalNotification), id);
+        }
+        
+        return notification;
     }
 }
+

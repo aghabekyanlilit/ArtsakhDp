@@ -8,7 +8,7 @@
 }
 <div class="auth-container">
     <div class="left-side-container">
-        <img src="~/images/tnjri.png"/>
+        <img src="~/images/tnjri.png" />
     </div>
     <div class="form-container">
         <div class="display-small">@Localizer.Get("RegistrationConfirmation")</div>
@@ -31,24 +31,27 @@
                            class="otp-box"
                            oninput="moveToNext(@i)"
                            onkeydown="moveToPrev(event, @i)"
-                           onpaste="handlePaste(event)"/>
+                           onpaste="handlePaste(event)" />
                 }
             </div>
-            <input type="hidden" id="OtpCode" name="OtpCode"/>
+            <input type="hidden" id="OtpCode" name="OtpCode" />
             @if (ViewData["ErrorMessage"] != null)
             {
-                <div style="color: red;">@ViewData["ErrorMessage"]</div>
+                <div class="error-message">@ViewData["ErrorMessage"]</div>
             }
             <button id="submit" type="submit" class="btn-submit">@Localizer.Get("ContinueButton")</button>
         </form>
-        <div id="timer">
-            @Localizer.Get("RequestNewCodeIn") <span id="countdown"></span>
-        </div>
-
         <div class="flex-center">
             <form method="post" asp-page-handler="Resend" id="resendForm">
-                <button id="resendCodeBtn" type="submit" class="text-button" disabled>
-                    @Localizer.Get("RequestNewCodeButton")
+                <button id="resendCodeBtn"
+                        type="submit"
+                        class="text-button"
+                        disabled
+                        data-text-ready="@Localizer.Get("RequestNewCodeButton")"
+                        data-text-waiting="@Localizer.Get("RequestNewCodeIn")">
+                    <span id="resendButtonText">
+                        @Localizer.Get("RequestNewCodeIn") <span id="countdown"></span>
+                    </span>
                 </button>
             </form>
         </div>
@@ -58,9 +61,15 @@
 <script>
      const initialSeconds = @Model.ResendSecondsRemaining;
 
-    document.addEventListener('DOMContentLoaded', () => {
-        if (initialSeconds > 0) startTimer(initialSeconds);
-        else document.getElementById('timer').style.display = 'none';
+     document.addEventListener('DOMContentLoaded', () => {
+        if (initialSeconds > 0) {
+            startTimer(initialSeconds);
+        } else {
+            const button = document.getElementById('resendCodeBtn');
+            const textSpan = document.getElementById('resendButtonText');
+            textSpan.textContent = button.dataset.textReady;
+            button.disabled = false;
+        }
     });
 
     function moveToNext(index) {
@@ -113,23 +122,26 @@
 
     function startTimer(seconds) {
         let remaining = seconds;
-        const countdown = document.getElementById('countdown');
         const resendBtn = document.getElementById('resendCodeBtn');
-        const timer = document.getElementById('timer');
+        const resendText = document.getElementById('resendButtonText');
+
+        const textWhenReady = resendBtn.dataset.textReady;
+        const textWhileWaiting = resendBtn.dataset.textWaiting;
 
         resendBtn.disabled = true;
-        timer.style.display = 'block';
-        countdown.textContent = formatTime(remaining);
+        resendText.innerHTML = `${textWhileWaiting} <span id="countdown"></span>`;
 
+        const countdownSpan = document.getElementById('countdown');
+        countdownSpan.textContent = formatTime(remaining);
 
         const interval = setInterval(() => {
             remaining--;
             if (remaining <= 0) {
                 clearInterval(interval);
-                timer.style.display = 'none';
                 resendBtn.disabled = false;
+                resendText.textContent = textWhenReady;
             } else {
-                countdown.textContent = formatTime(remaining);
+                countdownSpan.textContent = formatTime(remaining);
             }
         }, 1000);
     }

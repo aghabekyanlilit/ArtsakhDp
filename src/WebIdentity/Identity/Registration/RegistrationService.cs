@@ -64,9 +64,9 @@ public class RegistrationService(
             throw new RestApiResponseException(errors);
         }
 
-        if (request.Role == Roles.Viewer && request.Permissions?.Count > 0)
+        if (request.Role == Roles.Secretary && request.Permissions?.Count > 0)
         {
-            throw new RestApiResponseException("Viewer role is not allowed to have any permissions.");
+            throw new RestApiResponseException("Secretary role is not allowed to have any permissions.");
         }
 
         if (request.Permissions?.Count > 0)

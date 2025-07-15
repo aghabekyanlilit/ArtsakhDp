@@ -721,7 +721,7 @@ export interface IUsersClient {
     users_GetUserInfo(language: Language | undefined): Observable<UserInfoResponse>;
     users_ChangePhoneNumber(request: ChangePhoneNumberCommand): Observable<void>;
     users_ChangeEmail(request: ChangeEmailCommand): Observable<void>;
-    users_DisableUser(userId: string): Observable<void>;
+    users_DisableUser(request: DisableUserCommand): Observable<void>;
     users_RestoreUser(userId: string): Observable<void>;
 }
 
@@ -1045,17 +1045,18 @@ export class UsersClient implements IUsersClient {
         return _observableOf(null as any);
     }
 
-    users_DisableUser(userId: string): Observable<void> {
-        let url_ = this.baseUrl + "/api/Users/disable/{userId}";
-        if (userId === undefined || userId === null)
-            throw new Error("The parameter 'userId' must be defined.");
-        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
+    users_DisableUser(request: DisableUserCommand): Observable<void> {
+        let url_ = this.baseUrl + "/api/Users/disable";
         url_ = url_.replace(/[?&]$/, "");
 
+        const content_ = JSON.stringify(request);
+
         let options_ : any = {
+            body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
             })
         };
 
@@ -1460,6 +1461,7 @@ export class CustomerResponse implements ICustomerResponse {
     registrationAddressResponse?: AddressResponse | undefined;
     status?: UserProgressStatus;
     disableDate?: Date | undefined;
+    disableReason?: string | undefined;
 
     constructor(data?: ICustomerResponse) {
         if (data) {
@@ -1485,6 +1487,7 @@ export class CustomerResponse implements ICustomerResponse {
             this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
             this.status = _data["status"];
             this.disableDate = _data["disableDate"] ? new Date(_data["disableDate"].toString()) : <any>undefined;
+            this.disableReason = _data["disableReason"];
         }
     }
 
@@ -1510,6 +1513,7 @@ export class CustomerResponse implements ICustomerResponse {
         data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
         data["status"] = this.status;
         data["disableDate"] = this.disableDate ? this.disableDate.toISOString() : <any>undefined;
+        data["disableReason"] = this.disableReason;
         return data;
     }
 }
@@ -1528,6 +1532,7 @@ export interface ICustomerResponse {
     registrationAddressResponse?: AddressResponse | undefined;
     status?: UserProgressStatus;
     disableDate?: Date | undefined;
+    disableReason?: string | undefined;
 }
 
 export enum IdentityDocumentType {
@@ -2167,6 +2172,8 @@ export class UserResponse implements IUserResponse {
     phoneNumber?: string | undefined;
     email?: string | undefined;
     role?: string;
+    disableDate?: Date | undefined;
+    disableReason?: string | undefined;
 
     constructor(data?: IUserResponse) {
         if (data) {
@@ -2184,6 +2191,8 @@ export class UserResponse implements IUserResponse {
             this.phoneNumber = _data["phoneNumber"];
             this.email = _data["email"];
             this.role = _data["role"];
+            this.disableDate = _data["disableDate"] ? new Date(_data["disableDate"].toString()) : <any>undefined;
+            this.disableReason = _data["disableReason"];
         }
     }
 
@@ -2201,6 +2210,8 @@ export class UserResponse implements IUserResponse {
         data["phoneNumber"] = this.phoneNumber;
         data["email"] = this.email;
         data["role"] = this.role;
+        data["disableDate"] = this.disableDate ? this.disableDate.toISOString() : <any>undefined;
+        data["disableReason"] = this.disableReason;
         return data;
     }
 }
@@ -2211,6 +2222,8 @@ export interface IUserResponse {
     phoneNumber?: string | undefined;
     email?: string | undefined;
     role?: string;
+    disableDate?: Date | undefined;
+    disableReason?: string | undefined;
 }
 
 export class UserInfoResponse implements IUserInfoResponse {
@@ -2375,6 +2388,46 @@ export class ChangeEmailCommand implements IChangeEmailCommand {
 
 export interface IChangeEmailCommand {
     newEmail?: string;
+}
+
+export class DisableUserCommand implements IDisableUserCommand {
+    userId?: string;
+    reason?: string | undefined;
+
+    constructor(data?: IDisableUserCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.userId = _data["userId"];
+            this.reason = _data["reason"];
+        }
+    }
+
+    static fromJS(data: any): DisableUserCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new DisableUserCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["userId"] = this.userId;
+        data["reason"] = this.reason;
+        return data;
+    }
+}
+
+export interface IDisableUserCommand {
+    userId?: string;
+    reason?: string | undefined;
 }
 
 export interface FileParameter {

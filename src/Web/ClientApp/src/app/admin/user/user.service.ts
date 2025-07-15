@@ -1,7 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {catchError, tap} from "rxjs/operators";
 import {throwError} from "rxjs";
-import {UsersClient} from "../../auth-api-client";
+import {DisableUserCommand, UsersClient} from "../../auth-api-client";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {TranslateService} from "@ngx-translate/core";
 
@@ -16,8 +16,8 @@ export class UserService {
   #translate = inject(TranslateService);
 
 
-  disable(userId: string) {
-    return this.#user.users_DisableUser(userId).pipe(
+  disable(command: DisableUserCommand) {
+    return this.#user.users_DisableUser(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.disableSucceeded'))),
       catchError(res => {
         if(!res.errors)

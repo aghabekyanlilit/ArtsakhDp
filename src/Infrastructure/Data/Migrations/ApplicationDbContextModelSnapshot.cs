@@ -1110,6 +1110,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<DateTime?>("DisableDate")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<string>("DisableReason")
+                        .HasColumnType("text");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");

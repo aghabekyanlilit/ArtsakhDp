@@ -21,7 +21,7 @@ import {IdentityDocumentType} from "../../web-api-client";
 import {Role} from "../../core/enums/role.enum";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {map, tap} from "rxjs/operators";
-import {CustomerResponse, UserProgressStatus} from "../../auth-api-client";
+import {CustomerResponse, DisableUserCommand, UserProgressStatus} from "../../auth-api-client";
 import {AddressFormComponent} from "../../shared/address-form/address-form.component";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
@@ -335,8 +335,12 @@ export class PeopleComponent implements OnInit {
     dialogRef.afterClosed().pipe(
       takeUntil(this._onDestroy),
       filter(res => !!res),
-      concatMap(x => this.#user.disable(data.userId)),
-      concatMap(_ => {
+      concatMap(() => {
+        const command = new DisableUserCommand({
+          userId: data.userId,
+        });
+        return this.#user.disable(command);
+      }),      concatMap(_ => {
         this.#router.navigated = false;
         return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
       }),

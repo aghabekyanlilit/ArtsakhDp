@@ -108,7 +108,7 @@ export class EmployeeUpdateComponent implements OnInit {
       finalize(() => this.isLoading.set(false))).subscribe();
 
     this.formGroup.get('role')!.valueChanges.subscribe(value => {
-      if (value === Role.Viewer) {
+      if (value === Role.Secretary) {
         // Keep old permissions
         this.oldPermissions = this.permissions.controls.map(ctrl => this.buildPermissionGroup(ctrl.value));
         // Clear permissions and remove validator
