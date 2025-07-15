@@ -10,6 +10,8 @@
   "sourceLanguage": "Սկզբնաղբյուր լեզու",
   "disable": "Ապաակտիվացնել",
   "restore": "Ակտիվացնել",
+  "disableReasonDescription": "Նշել ապաակտիվացման պատճառը",
+  "reason": "Ապաակտիվացման պատճառը",
   "navbar": {
     "family": "Ընտանիք",
     "lostProperty": "Կորցրած ունեցվածք",
@@ -78,7 +80,7 @@
     "gender": "Սեռ",
     "female": "Արական",
     "male": "Իգական",
-    "residentialAddress": "Բնակության հասցե",
+    "residentialAddress": "Ներկայիս բնակության հասցե",
     "registrationAddress": "Գրանցման հասցե",
     "addressMatches": "Գրանցման հասցեն համընկնում է բնակության հասցեի հետ",
     "birthplace": "Ծննդավայր",
@@ -107,7 +109,8 @@
     "isPreverified": "Նախապես հաստատված",
     "actions": "Գործողություններ",
     "translateDataTitle": "Թարգմանել տվյալները",
-    "status": "Կարգավիճակ"
+    "status": "Կարգավիճակ",
+    "reason": "Ապաակտիվացման պատճառը"
   },
   "address": {
     "republic": "Երկիր",
@@ -277,7 +280,8 @@
     "confirmNewPassword": "Նոր գաղտնաբառը գրեք կրկնությամբ",
     "registrationAddress": "Գրանցման հասցե",
     "disableWarningMessage": "Վստա՞հ եք, որ ցանկանում եք ապաակտիվացնել {{name}} օգտատիրոջը։",
-    "restoreWarningMessage": "Վստա՞հ եք, որ ցանկանում եք ակտիվացնել {{name}} օգտատիրոջը։"
+    "restoreWarningMessage": "Վստա՞հ եք, որ ցանկանում եք ակտիվացնել {{name}} օգտատիրոջը։",
+    "reason": "Ապաակտիվացման պատճառը"
   },
   "table": {
     "columns": "Սյուներ",
@@ -321,7 +325,7 @@
     "Admin": "Ադմին",
     "Coordinator": "Կոորդինատոր",
     "Operator": "Օպերատոր",
-    "Viewer": "Դիտորդ",
+    "Viewer": "Քարտուղար",
     "SuperAdmin": "Սուպերադմին",
     "User": "Սովորական օգտատեր"
   },

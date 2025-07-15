@@ -167,12 +167,20 @@
           </td>
         </ng-container>
 
+        <!-- Reason Column -->
+        <ng-container matColumnDef="disableReason">
+          <th mat-header-cell *matHeaderCellDef>{{ 'person.disableReason' | translate }}</th>
+          <td mat-cell *matCellDef="let element">
+            {{  element.disableReason }}
+          </td>
+        </ng-container>
+
         <!-- Actions Column -->
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>{{ 'table.actions' | translate }}</th>
           <td mat-cell *matCellDef="let element">
             <div class="flex-row-center gap-10">
-              <button mat-icon-button class="outlined-icon-button" [matTooltip]="'restore' | translate"
+              <button mat-icon-button class="flat-icon-button" [matTooltip]="'restore' | translate"
                       (click)="restorePerson(element)">
                 <mat-icon class="material-icons-outlined">lock_open_right</mat-icon>
               </button>

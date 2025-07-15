@@ -10,6 +10,8 @@
   "sourceLanguage": "Исходный язык",
   "disable": "Деактивировать",
   "restore": "Активировать",
+  "disableReasonDescription": "Укажите причину деактивации:",
+  "disableReason": "Причина деактивации",
   "navbar": {
     "family": "Семья",
     "lostProperty": "Утерянное имущество",
@@ -78,9 +80,9 @@
     "gender": "Пол",
     "female": "Женский",
     "male": "Мужской",
-    "residentialAddress": "Адрес места жительства",
+    "residentialAddress": "Текущий адрес проживания",
     "registrationAddress": "Адрес регистрации",
-    "addressMatches": "Адрес регистрации совпадает с адресом места жительства",
+    "addressMatches": "Адрес регистрации совпадает с адресом проживания",
     "birthplace": "Адрес места рождения",
     "additionalData": "Дополнительные данные",
     "education": "Образование",
@@ -107,7 +109,8 @@
     "isPreverified": "Предварительно проверено",
     "actions": "Действия",
     "translateDataTitle": "Перевести данные",
-    "status": "Статус"
+    "status": "Статус",
+    "disableReason": "Причина деактивации"
   },
   "address": {
     "republic": "Государство",
@@ -277,7 +280,8 @@
     "confirmNewPassword": "Введите новый пароль еще раз",
     "registrationAddress": "Адрес регистрации",
     "disableWarningMessage": "Вы уверены, что хотите деактивировать пользователя {{name}}?",
-    "restoreWarningMessage": "Вы уверены, что хотите активировать пользователя {{name}}?"
+    "restoreWarningMessage": "Вы уверены, что хотите активировать пользователя {{name}}?",
+    "disableReason": "Причина деактивации"
   },
   "table": {
     "columns": "Столбцы",
@@ -321,7 +325,7 @@
     "Admin": "Администратор",
     "Coordinator": "Координатор",
     "Operator": "Оператор",
-    "Secretary": "Секретарь",
+    "Viewer": "Секретарь",
     "SuperAdmin": "Суперадминистратор",
     "User": "Пользователь"
   },

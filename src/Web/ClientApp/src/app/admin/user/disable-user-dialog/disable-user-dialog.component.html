@@ -1,0 +1,19 @@
+<h1 mat-dialog-title class="mat-headline-medium">{{ message }}</h1>
+<form class="flex-column gap-20" [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
+<mat-dialog-content>
+  <div class="flex-column gap-16">
+    <div class="mat-body-large">{{ 'disableReasonDescription' | translate }}</div>
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>{{ 'disableReason' | translate }}</mat-label>
+      <textarea matInput formControlName="reason"></textarea>
+      <mat-error *ngIf="formGroup.get('reason').hasError('required')">
+        {{ 'validationMessages.required' | translate }}
+      </mat-error>
+    </mat-form-field>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>{{ 'cancel' | translate }}</button>
+  <button mat-flat-button class="bg-gradient">{{ 'confirm' | translate }}</button>
+</mat-dialog-actions>
+</form>

@@ -204,16 +204,18 @@
                   (click)="viewDetails(element.personId)">
             <mat-icon class="material-icons-outlined">info</mat-icon>
           </button>
-          <button mat-icon-button class="outlined-icon-button" [matTooltip]="'disable' | translate"
-                  (click)="disablePerson(element)">
-            <mat-icon class="material-icons-outlined">lock_person</mat-icon>
-          </button>
+<!--
           @if (status === UserProgressStatus.InProgress || status === UserProgressStatus.UnderReview) {
+-->
             <button mat-icon-button class="flat-icon-button" [matTooltip]="'language' | translate"
                     (click)="translateData(element.personId)">
               <mat-icon class="material-icons-outlined">language</mat-icon>
             </button>
-          }
+          <!--}-->
+          <button mat-icon-button class="flat-icon-button" [matTooltip]="'disable' | translate"
+                  (click)="disablePerson(element)">
+            <mat-icon class="material-icons-outlined">lock_person</mat-icon>
+          </button>
         </div>
       </td>
     </ng-container>

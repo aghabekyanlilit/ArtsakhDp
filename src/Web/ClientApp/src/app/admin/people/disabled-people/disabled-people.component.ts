@@ -73,6 +73,7 @@ export class DisabledPeopleComponent implements OnInit {
     {def: "email", visible: true},
     {def: "isPreverified", visible: true},
     {def: "status", visible: true},
+    {def: "disableReason", visible: true},
     {def: "actions", visible: true}
   ];
 

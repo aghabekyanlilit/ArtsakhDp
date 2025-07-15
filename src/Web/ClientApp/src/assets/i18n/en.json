@@ -10,6 +10,8 @@
   "sourceLanguage": "Source language",
   "disable": "Disable",
   "restore": "Restore",
+  "disableReasonDescription": "Provide explanation for deactivation:",
+  "reason": "The reason of deactivation",
   "navbar": {
     "family": "Family",
     "lostProperty": "Lost property",
@@ -78,10 +80,10 @@
     "gender": "Gender",
     "female": "Female",
     "male": "Male",
-    "residentialAddress": "Residential Address",
-    "registrationAddress": "Registration Address",
+    "residentialAddress": "Current residential address",
+    "registrationAddress": "Registration address",
     "addressMatches": "Registration address matches residential address",
-    "birthplace": "Place of Birth",
+    "birthplace": "Place of birth",
     "additionalData": "Additional Data",
     "education": "Education",
     "degree": "Academic Degree",
@@ -107,7 +109,8 @@
     "isPreverified": "Pre-verified",
     "actions": "Actions",
     "translateDataTitle": "Translate Data",
-    "status": "Status"
+    "status": "Status",
+    "reason": "The reason of deactivation"
   },
   "address": {
     "republic": "Country",
@@ -277,7 +280,8 @@
     "confirmNewPassword": "Enter the new password again",
     "registrationAddress": "Registration address",
     "disableWarningMessage": "Are you sure you want to deactivate user {{name}}?",
-    "restoreWarningMessage": "Are you sure you want to activate user {{name}}?"
+    "restoreWarningMessage": "Are you sure you want to activate user {{name}}?",
+    "reason": "The reason of deactivation"
   },
   "table": {
     "columns": "Columns",
@@ -321,7 +325,7 @@
     "Admin": "Admin",
     "Coordinator": "Coordinator",
     "Operator": "Operator",
-    "Viewer": "Viewer",
+    "Viewer": "Secretary",
     "SuperAdmin": "SuperAdmin",
     "User": "User"
   },

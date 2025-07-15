@@ -28,6 +28,7 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {Role} from "../../core/enums/role.enum";
 import {DisableUserCommand, EmployeeResponse} from "../../auth-api-client";
 import {UserService} from "../user/user.service";
+import {DisableUserDialogComponent} from "../user/disable-user-dialog/disable-user-dialog.component";
 
 @Component({
   selector: 'app-employees',
@@ -48,7 +49,14 @@ export class EmployeesComponent implements OnInit {
 
   private _onDestroy = new Subject<void>();
   isLoading = false;
-  columnDefinitions = [
+  columnDefinitions = this.#activatedRoute.snapshot.data['isDisabled'] ? [
+    {def: "fullname", visible: true},
+    {def: "phoneNumber", visible: true},
+    {def: "email", visible: true},
+    {def: "role", visible: true},
+    {def: "disableReason", visible: true},
+    {def: "actions", visible: true}
+  ] : [
     {def: "fullname", visible: true},
     {def: "phoneNumber", visible: true},
     {def: "email", visible: true},
@@ -207,15 +215,16 @@ export class EmployeesComponent implements OnInit {
   }
 
   disableEmployee(data: any) {
-    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    const dialogRef = this.#dialog.open(DisableUserDialogComponent, {});
     dialogRef.componentInstance.message = this.#translate.instant(Messages.DISABLE_EMPLOYEE, {name: data.fullName});
 
     dialogRef.afterClosed().pipe(
       takeUntil(this._onDestroy),
       filter(res => !!res),
-      concatMap(() => {
+      concatMap((x) => {
         const command = new DisableUserCommand({
           userId: data.id,
+          reason: x.reason,
         });
         return this.#user.disable(command);
       }),

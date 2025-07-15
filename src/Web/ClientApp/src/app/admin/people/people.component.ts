@@ -26,9 +26,9 @@ import {AddressFormComponent} from "../../shared/address-form/address-form.compo
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 import {TranslateDataComponent} from "./translate-data/translate-data.component";
-import {ConfirmDialogComponent} from "../../shared/confirm-dialog/confirm-dialog.component";
 import {Messages} from "../../core/constants/messages";
 import {UserService} from "../user/user.service";
+import {DisableUserDialogComponent} from "../user/disable-user-dialog/disable-user-dialog.component";
 
 export interface StatusTab {
   tab: number,
@@ -329,15 +329,16 @@ export class PeopleComponent implements OnInit {
   }
 
   disablePerson(data: any) {
-    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    const dialogRef = this.#dialog.open(DisableUserDialogComponent, {});
     dialogRef.componentInstance.message = this.#translate.instant(Messages.DISABLE_PERSON, {name: data.fullName});
 
     dialogRef.afterClosed().pipe(
       takeUntil(this._onDestroy),
       filter(res => !!res),
-      concatMap(() => {
+      concatMap((x) => {
         const command = new DisableUserCommand({
           userId: data.userId,
+          reason: x.reason
         });
         return this.#user.disable(command);
       }),      concatMap(_ => {
