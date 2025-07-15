@@ -5,6 +5,7 @@ using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification;
 using ArtsakhApp.Application.VerificationCodes.Models.Commands;
+using ArtsakhApp.WebIdentity.Services;
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account;
 
@@ -12,12 +13,15 @@ public class PhoneVerification : PageModel
 {
     private readonly IAccountVerificationService _accountVerificationService;
     private readonly ITempUserService _tempUserService;
+    private readonly SharedResourceService _sharedLocalizer;
     public PhoneVerification(
         IAccountVerificationService accountVerificationService,
-        ITempUserService tempUserService)
+        ITempUserService tempUserService,
+        SharedResourceService sharedResourceService)
     {
         _accountVerificationService = accountVerificationService;
         _tempUserService = tempUserService;
+        _sharedLocalizer = sharedResourceService;
     }
 
     public string PhoneNumber { get; set; }
@@ -35,35 +39,30 @@ public class PhoneVerification : PageModel
         var tempUserData = await _tempUserService.GetTempUserDataAsync(tempUserId, cancellationToken);
         PhoneNumber = tempUserData.FullPhoneNumber;
 
-        var subscriberId = TempData["SubscriberId"]?.ToString() ?? Guid.NewGuid().ToString();
-        TempData["SubscriberId"] = subscriberId;
+        if (!TempData.TryGetValue("SubscriberId", out var subscriber) || string.IsNullOrWhiteSpace(subscriber?.ToString()))
+        {
+            subscriber = Guid.NewGuid().ToString();
+            TempData["SubscriberId"] = subscriber;
+        }
+
+        var subscriberId = subscriber.ToString();
+
         TempData.Keep("TempUserId");
         TempData.Keep("SubscriberId");
 
         if (!TempData.TryGetValue("ResendTime", out var stored) ||
-            !DateTime.TryParse(stored?.ToString(), out var storedResendTime) ||
-            storedResendTime <= DateTime.UtcNow)
+           !DateTime.TryParse(stored?.ToString(), out var storedResendTime) ||
+           storedResendTime <= DateTime.UtcNow)
         {
-            var response = await _accountVerificationService.SendVerificationCodeAsync(
-                tempUserId,
-                subscriberId,
-                VerificationCodeType.RegistrationPhoneNumberVerify,
-                cancellationToken
-            );
+            var code = await TrySendVerificationCodeAsync(tempUserId, subscriberId!, VerificationCodeType.RegistrationPhoneNumberVerify, cancellationToken);
 
-            if (response == null || response.Value == null)
-            {
-                ViewData["ErrorMessage"] = response?.Error?.Message;
-                return Page();
-            }
-
-            TempData["ResendTime"] = response.Value!.ResendTime;
-            storedResendTime = response.Value!.ResendTime;
-
-            return RedirectToPage(new { code = response.Value!.Code });
+            return code == null ? Page() : RedirectToPage(new { code });
         }
-
-        ResendSecondsRemaining = Math.Max(0, (int)(storedResendTime - DateTime.UtcNow).TotalSeconds);
+        else
+        {
+            ResendSecondsRemaining = Math.Max(0, (int)(storedResendTime - DateTime.UtcNow).TotalSeconds);
+            TempData.Keep("ResendTime");
+        }
 
         return Page();
     }
@@ -82,26 +81,26 @@ public class PhoneVerification : PageModel
         var tempUserData = await _tempUserService.GetTempUserDataAsync(tempUserId, cancellationToken);
         PhoneNumber = tempUserData.FullPhoneNumber;
 
-        var request = new CheckVerificationCodeCommand
-        {
-            UserId = tempUserId,
-            SubscriberId = subscriberId,
-            Code = OtpCode,
-            ContactType = ContactType.Phone,
-            CodeType = VerificationCodeType.RegistrationPhoneNumberVerify
-        };
-
         try
         {
-            await _accountVerificationService.CheckVerificationCodeAsync(request, cancellationToken);
-            TempData.Remove("ResendTime");
-
-            if (!tempUserData.EmailConfirmed)
+            var request = new CheckVerificationCodeCommand
             {
-                return RedirectToPage("./EmailVerification");
+                UserId = tempUserId,
+                SubscriberId = subscriberId,
+                Code = OtpCode,
+                ContactType = ContactType.Phone,
+                CodeType = VerificationCodeType.RegistrationPhoneNumberVerify
+            };
+
+            var response = await _accountVerificationService.CheckVerificationCodeAsync(request, cancellationToken);
+            if (response.Succeeded)
+            {
+                TempData.Remove("ResendTime");
+
+                return !tempUserData.EmailConfirmed ? RedirectToPage("./EmailVerification") : (IActionResult)RedirectToPage("./Login");
             }
 
-            return RedirectToPage("./Login");
+            ViewData["ErrorMessage"] = response?.Error?.Code ?? _sharedLocalizer.Get("UnexpectedError"); //todo localize
         }
         catch (RestApiResponseException ex)
         {
@@ -109,7 +108,7 @@ public class PhoneVerification : PageModel
         }
         catch
         {
-            ViewData["ErrorMessage"] = "Произошла непредвиденная ошибка. Попробуйте ещё раз.";
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get("UnexpectedError");
         }
 
         TempData.Keep("ResendTime");
@@ -132,26 +131,51 @@ public class PhoneVerification : PageModel
         if (string.IsNullOrWhiteSpace(tempUserId) || string.IsNullOrWhiteSpace(subscriberId))
             return RedirectToPage("./Registration");
 
-        var response = await _accountVerificationService.SendVerificationCodeAsync(
-            tempUserId,
-            subscriberId,
-            VerificationCodeType.RegistrationPhoneNumberVerify,
-            cancellationToken
-        );
+        var code = await TrySendVerificationCodeAsync(tempUserId, subscriberId, VerificationCodeType.RegistrationPhoneNumberVerify, cancellationToken);
 
-        if (response == null || response.Value == null)
-        {
-            ViewData["ErrorMessage"] = response?.Error?.Message;
-            return Page();
-        }
-
-        TempData["ResendTime"] = response.Value!.ResendTime;
         TempData.Keep("TempUserId");
         TempData.Keep("SubscriberId");
         TempData.Keep("ResendTime");
 
-        ResendSecondsRemaining = Math.Max(0, (int)(response.Value!.ResendTime - DateTime.UtcNow).TotalSeconds);
+        return code == null ? Page() : RedirectToPage(new { code });
+    }
 
-        return RedirectToPage(new { code = response.Value!.Code });
+    private async Task<string?> TrySendVerificationCodeAsync(
+       string tempUserId,
+       string subscriberId,
+       VerificationCodeType type,
+       CancellationToken cancellationToken)
+    {
+        try
+        {
+            var response = await _accountVerificationService.SendVerificationCodeAsync(
+                userId: tempUserId,
+                subscriberId: subscriberId,
+                type: type,
+                cancellationToken: cancellationToken
+            );
+
+            if (!response.Succeeded)
+            {
+                ViewData["ErrorMessage"] = response?.Error?.Code;
+                return null;
+            }
+
+            TempData["ResendTime"] = response.Value!.ResendTime;
+            TempData.Keep("ResendTime");
+
+            ResendSecondsRemaining = Math.Max(0, (int)(response.Value.ResendTime - DateTime.UtcNow).TotalSeconds);
+            return response.Value.Code;
+        }
+        catch (RestApiResponseException ex)
+        {
+            ViewData["ErrorMessage"] = ex.Message;
+            return null;
+        }
+        catch (Exception)
+        {
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get("UnexpectedError");
+            return null;
+        }
     }
 }

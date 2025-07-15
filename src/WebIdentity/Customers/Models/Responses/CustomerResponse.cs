@@ -18,4 +18,5 @@ public class CustomerResponse
     public AddressResponse? RegistrationAddressResponse { get; set; }
     public UserProgressStatus Status { get; set; }
     public DateTime? DisableDate { get; set; }
+    public string? DisableReason { get; set; }
 }

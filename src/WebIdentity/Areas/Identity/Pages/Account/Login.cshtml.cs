@@ -22,11 +22,7 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
         private readonly UserManager<User> _userManager;
         private readonly IConfiguration _configuration;
         private readonly ILogger<LoginModel> _logger;
-        private readonly IDateTime _dateTime;
-        private readonly IEmailSenderService _emailSenderService;
         private readonly SharedResourceService _sharedLocalizer;
-
-        public const int TwoFactorCodeSendLimitMinutes = 2;
 
         public LoginModel(SignInManager<User> signInManager,
             ILogger<LoginModel> logger, UserManager<User> userManager, IConfiguration configuration,
@@ -36,8 +32,6 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
             _logger = logger;
             _userManager = userManager;
             _configuration = configuration;
-            _dateTime = dateTime;
-            _emailSenderService = emailSenderService;
             _sharedLocalizer = sharedLocalizer;
         }
 
@@ -151,27 +145,25 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 
             if (result.RequiresTwoFactor)
             {
-                if (user.CodeLockoutEndTime > _dateTime.Now)
-                {
-                    var lockoutDuration = user.CodeLockoutEndTime.Value - _dateTime.Now;
-                    ModelState.AddModelError(string.Empty, $"Код двухфакторной аутентификации недавно отправлен. Попробуйте снова через {lockoutDuration.Minutes} мин {lockoutDuration.Seconds} сек.");
-                    return Page();
-                }
+                //if (user.CodeLockoutEndTime > _dateTime.Now)
+                //{
+                //    return RedirectToPage($"./LoginWith2fa", new { ReturnUrl = returnUrl });
+                //}
 
-                //await _signInManager.SignInAsync(user, isPersistent: false, authenticationMethod: "TwoFactorUserId");
-                var smsCode = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
+                ////await _signInManager.SignInAsync(user, isPersistent: false, authenticationMethod: "TwoFactorUserId");
+                //var smsCode = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
 
-                var (subject, plainText, htmlText) = TwoFactorEmailTemplate.Get(user.PreferredLanguage, smsCode);
+                //var (subject, plainText, htmlText) = TwoFactorEmailTemplate.Get(user.PreferredLanguage, smsCode);
 
-                await _emailSenderService.SendEmailAsync(
-                    user.Email!,
-                    subject,
-                    plainText,
-                    htmlText
-                );
+                //await _emailSenderService.SendEmailAsync(
+                //    user.Email!,
+                //    subject,
+                //    plainText,
+                //    htmlText
+                //);
 
-                user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(TwoFactorCodeSendLimitMinutes);
-                await _userManager.UpdateAsync(user);
+                //user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(TwoFactorCodeSendLimitMinutes);
+                //await _userManager.UpdateAsync(user);
 
                 return RedirectToPage($"./LoginWith2fa", new { ReturnUrl = returnUrl });
             }

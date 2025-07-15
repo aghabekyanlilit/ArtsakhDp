@@ -139,7 +139,8 @@ public class CustomerService(
                  StreetAndNumber = u.Person.RegistrationAddress != null ? u.Person.RegistrationAddress.StreetAndNumber : null
              },
              u.CreatedAt,
-             u.DisableDate
+             u.DisableDate,
+             u.DisableReason
          });
 
         var users = await projectedQuery
@@ -179,7 +180,8 @@ public class CustomerService(
                     StreetAndNumber = user.RegistrationAddress.StreetAndNumber
                 },
                 Status = status,
-                DisableDate = user.DisableDate
+                DisableDate = user.DisableDate,
+                DisableReason = user.DisableReason
             };
         }).ToList();
 

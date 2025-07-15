@@ -26,7 +26,7 @@ import {MatMenuModule} from "@angular/material/menu";
 import {MatCheckboxModule} from "@angular/material/checkbox";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {Role} from "../../core/enums/role.enum";
-import {EmployeeResponse} from "../../auth-api-client";
+import {DisableUserCommand, EmployeeResponse} from "../../auth-api-client";
 import {UserService} from "../user/user.service";
 
 @Component({
@@ -213,7 +213,12 @@ export class EmployeesComponent implements OnInit {
     dialogRef.afterClosed().pipe(
       takeUntil(this._onDestroy),
       filter(res => !!res),
-      concatMap(x => this.#user.disable(data.id)),
+      concatMap(() => {
+        const command = new DisableUserCommand({
+          userId: data.id,
+        });
+        return this.#user.disable(command);
+      }),
       concatMap(_ => {
         this.#router.navigated = false;
         return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});

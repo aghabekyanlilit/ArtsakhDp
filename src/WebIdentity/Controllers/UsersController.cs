@@ -108,12 +108,12 @@ public class UsersController(UserManager<User> userManager,
         return Ok();
     }
 
-    [HttpPut("disable/{userId}")]
+    [HttpPut("disable")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> DisableUser(string userId, CancellationToken cancellationToken)
+    public async Task<IActionResult> DisableUser([FromBody] DisableUserCommand request, CancellationToken cancellationToken)
     {
-        await userService.DisableUserAsync(userId, cancellationToken);
+        await userService.DisableUserAsync(request, cancellationToken);
         return NoContent();
     }
 

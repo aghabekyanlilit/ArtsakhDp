@@ -2,7 +2,6 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;
@@ -15,7 +14,6 @@ using ArtsakhApp.WebIdentity.Employees.Models.Commands;
 using ArtsakhApp.WebIdentity.Employees.Models.Responses;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using OpenIddict.Abstractions;
 
 namespace ArtsakhApp.WebIdentity.Employees;
 
@@ -74,9 +72,9 @@ public class EmployeeService(
             }
         }
 
-        if (request.Role == Roles.Viewer && request.Permissions?.Count > 0)
+        if (request.Role == Roles.Secretary && request.Permissions?.Count > 0)
         {
-            throw new RestApiResponseException("Viewer role is not allowed to have any permissions.");
+            throw new RestApiResponseException("Secretary role is not allowed to have any permissions.");
         }
 
         var existingPermissions = await context.EmployeePermissions
@@ -238,7 +236,9 @@ public class EmployeeService(
                 FullName = fullName,
                 Email = user.Email,
                 PhoneNumber = user.UserName,
-                Role = role
+                Role = role,
+                DisableDate = user.DisableDate,
+                DisableReason = user.DisableReason,
             });
         }
 
