@@ -217,11 +217,16 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("Body")
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("Created")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("SenderId")
-                        .IsRequired()
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
                     b.Property<string>("Title")
@@ -229,8 +234,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("SenderId");
 
                     b.ToTable("Notifications");
                 });
@@ -244,11 +247,16 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("Body")
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("Created")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("SenderId")
-                        .IsRequired()
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
                     b.Property<string>("Title")
@@ -256,8 +264,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("SenderId");
 
                     b.ToTable("TechnicalNotifications");
                 });
@@ -1674,28 +1680,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Message", b =>
-                {
-                    b.HasOne("ArtsakhApp.Domain.Entities.User", "Sender")
-                        .WithMany()
-                        .HasForeignKey("SenderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Sender");
-                });
-
-            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Notification", b =>
-                {
-                    b.HasOne("ArtsakhApp.Domain.Entities.User", "Sender")
-                        .WithMany()
-                        .HasForeignKey("SenderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Sender");
-                });
-
-            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.TechnicalNotification", b =>
                 {
                     b.HasOne("ArtsakhApp.Domain.Entities.User", "Sender")
                         .WithMany()

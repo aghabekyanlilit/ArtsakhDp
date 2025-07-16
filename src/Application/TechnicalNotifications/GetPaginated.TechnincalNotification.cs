@@ -13,6 +13,6 @@ public partial class TechnicalNotificationService
         => await context.TechnicalNotifications
             .AsNoTracking()
             .OrderByDescending(t => t.Created)
-            .Select(t => new TechnicalNotificationResposne(t.Title, t.Body, t.SenderId, t.Created))
+            .Select(t => new TechnicalNotificationResposne(t.Id, t.Title, t.Body, t.CreatedBy, t.Created))
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
 }

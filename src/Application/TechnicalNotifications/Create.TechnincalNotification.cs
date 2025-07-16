@@ -1,4 +1,3 @@
-using ArtsakhApp.Application.TechnicalNotifications.Models;
 using ArtsakhApp.Application.TechnicalNotifications.Models.Requests;
 using ArtsakhApp.Domain.Entities.Chatting;
 
@@ -8,7 +7,7 @@ public partial class TechnicalNotificationService
 {
     public async Task<Guid> CreateAsync(CreateTechnicalNotificationRequest request, CancellationToken cancellationToken)
     {
-        var notification = new TechnicalNotification(request.Title, currentUserService.Id!, request.Body);
+        var notification = new TechnicalNotification(request.Title, request.Body);
         
         await context.TechnicalNotifications.AddAsync(notification, cancellationToken);
         

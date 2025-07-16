@@ -6,7 +6,7 @@ using ArtsakhApp.Domain.Entities.Chatting;
 
 namespace ArtsakhApp.Application.TechnicalNotifications;
 
-public partial class TechnicalNotificationService(IApplicationDbContext context, ICurrentUserService currentUserService) : ITechnicalNotificationService
+public partial class TechnicalNotificationService(IApplicationDbContext context) : ITechnicalNotificationService
 {
     private async Task<TechnicalNotification> GetEntityByIdAsync(Guid id, CancellationToken cancellationToken)
     {

@@ -8,7 +8,7 @@ public partial class TechnicalNotificationService
     {
         var notification = await GetEntityByIdAsync(id, cancellationToken);
 
-        return new TechnicalNotificationResposne(notification.Title, notification.Body, notification.SenderId,
+        return new TechnicalNotificationResposne(notification.Id, notification.Title, notification.Body, notification.CreatedBy,
             notification.Created);
     }
     
