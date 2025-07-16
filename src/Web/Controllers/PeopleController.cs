@@ -52,11 +52,11 @@ public class PeopleController(
     }
 
     [HttpGet("by-social-card")]
-    public async Task<ActionResult<PersonDetailResponse>> GetBySocialCard(
+    public async Task<ActionResult<PersonDetailResponse?>> GetBySocialCard(
         [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
         var person = await personService.GetBySocialCardAsync(request, cancellationToken);
-        return person is null ? NotFound() : Ok(person);
+        return person;
     }
 
     [HttpGet]

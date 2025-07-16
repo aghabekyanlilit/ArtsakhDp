@@ -36,7 +36,7 @@ public partial class PersonService
             .FirstOrDefaultAsync(cancellationToken);
 
         if (personData == null)
-            throw new NotFoundException(nameof(Person), request.SocialCard);
+           return null;
 
         var response = MapBaseResponse(
             personData.Person,
