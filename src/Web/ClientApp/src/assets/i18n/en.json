@@ -325,7 +325,7 @@
     "Admin": "Admin",
     "Coordinator": "Coordinator",
     "Operator": "Operator",
-    "Viewer": "Secretary",
+    "Secretary": "Secretary",
     "SuperAdmin": "SuperAdmin",
     "User": "User"
   },
