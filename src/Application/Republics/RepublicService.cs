@@ -102,9 +102,16 @@ public class RepublicService(
         GetPaginatedRepublicsQuery query,
         CancellationToken cancellationToken)
     {
-        return await context.Republics
+        var republicsQuery = context.Republics
             .AsNoTracking()
-            .Where(r => r.DisableTime == null && r.RepublicContents.Any(c => c.Language == query.Language))
+            .Where(r => r.DisableTime == null && r.RepublicContents.Any(c => c.Language == query.Language));
+
+        if (query.ExcludeArtsakh)
+        {
+            republicsQuery = republicsQuery.Where(r => r.RepublicType != RepublicType.Artsakh);
+        }
+
+        return await republicsQuery
             .Select(r => new RepublicResponse
             {
                 Id = r.Id,

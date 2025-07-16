@@ -3353,13 +3353,21 @@
             "x-position": 1
           },
           {
+            "name": "ExcludeArtsakh",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "x-position": 2
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           },
           {
             "name": "PageSize",
@@ -3368,7 +3376,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 3
+            "x-position": 4
           }
         ],
         "responses": {
@@ -3401,13 +3409,21 @@
             "x-position": 1
           },
           {
+            "name": "ExcludeArtsakh",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "x-position": 2
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 3
           },
           {
             "name": "PageSize",
@@ -3416,7 +3432,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 3
+            "x-position": 4
           }
         ],
         "responses": {
@@ -5103,13 +5119,15 @@
         "description": "",
         "x-enumNames": [
           "None",
-          "Homeland",
+          "Artsakh",
+          "Armenia",
           "Another"
         ],
         "enum": [
           0,
           1,
-          2
+          2,
+          3
         ]
       },
       "UpdateRepublicCommand": {

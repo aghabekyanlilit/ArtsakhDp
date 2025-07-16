@@ -60,7 +60,7 @@ public class PersonExtendedCommandValidator : AbstractValidator<PersonExtendedCo
         When(x => x.ResidentialAddress is not null, () =>
         {
             RuleFor(x => x.ResidentialAddress!)
-                .SetValidator(new UpsertAddressCommandValidator(_context));
+                .SetValidator(new UpsertAddressCommandValidator(_context, isResidential: true));
         });
 
         When(x => x.Birthplace is not null, () =>

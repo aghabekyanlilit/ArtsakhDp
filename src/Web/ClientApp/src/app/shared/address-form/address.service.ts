@@ -12,8 +12,8 @@ export class AddressService {
   #provinces = inject(ProvincesClient);
   #communities = inject(CommunitiesClient);
 
-  getRepublics(language: Language, pageNumber: number, pageSize: number) {
-    return this.#republics.republics_GetPaginated(language, pageNumber, pageSize);
+  getRepublics(language: Language, excludeArtsakh: boolean, pageNumber: number, pageSize: number) {
+    return this.#republics.republics_GetPaginatedActive(language, excludeArtsakh, pageNumber, pageSize);
   }
 
   getProvincesByRepublic(republicId: any, language: any) {

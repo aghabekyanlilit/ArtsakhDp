@@ -6,16 +6,24 @@ namespace ArtsakhApp.Application.Addresses.Models.Commands;
 public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressCommand>
 {
     private readonly IApplicationDbContext _context;
-
-    public UpsertAddressCommandValidator(IApplicationDbContext context)
+    private readonly bool _isResidential;
+    public UpsertAddressCommandValidator(IApplicationDbContext context, bool isResidential = false)
     {
         _context = context;
+        _isResidential = isResidential;
 
         RuleFor(x => x.RepublicId)
             .NotNull().WithMessage(ValidationMessage.NotEmpty);
 
         RuleFor(x => x.StreetAndNumber)
             .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100");
+
+        When(_ => _isResidential, () =>
+        {
+            RuleFor(x => x.RepublicId)
+                .MustAsync(NotBeArtsakhRepublic)
+                .WithMessage("Artsakh cannot be selected as a residential address.");
+        });
 
         WhenAsync(IsHomelandRepublic, () =>
         {
@@ -36,6 +44,7 @@ public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressComm
                 .Must(x => x == null)
                 .WithMessage("CommunityId must be empty for non-Homeland republics.");
         });
+        _isResidential = isResidential;
     }
 
     private async Task<bool> IsHomelandRepublic(UpsertAddressCommand command, CancellationToken ct)
@@ -43,12 +52,13 @@ public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressComm
         if (command.RepublicId == null)
             return false;
 
-        var republic = await _context.Republics
+        var republicType = await _context.Republics
             .Where(r => r.Id == command.RepublicId)
             .Select(r => r.RepublicType)
             .FirstOrDefaultAsync(ct);
 
-        return republic == RepublicType.Homeland;
+        return republicType == RepublicType.Artsakh
+                || republicType == RepublicType.Armenia;
     }
 
     private async Task<bool> IsNotHomelandRepublic(UpsertAddressCommand command, CancellationToken ct)
@@ -56,11 +66,25 @@ public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressComm
         if (command.RepublicId == null)
             return true;
 
-        var republic = await _context.Republics
+        var republicType = await _context.Republics
             .Where(r => r.Id == command.RepublicId)
             .Select(r => r.RepublicType)
             .FirstOrDefaultAsync(ct);
 
-        return republic != RepublicType.Homeland;
+        return republicType != RepublicType.Artsakh
+            && republicType != RepublicType.Armenia;
+    }
+
+    private async Task<bool> NotBeArtsakhRepublic(Guid? republicId, CancellationToken ct)
+    {
+        if (republicId == null)
+            return true;
+
+        var republicType = await _context.Republics
+            .Where(r => r.Id == republicId)
+            .Select(r => r.RepublicType)
+            .FirstOrDefaultAsync(ct);
+
+        return republicType != RepublicType.Artsakh;
     }
 }

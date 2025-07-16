@@ -4245,8 +4245,8 @@ export interface IRepublicsClient {
     republics_Create(request: CreateRepublicCommand): Observable<string>;
     republics_Update(request: UpdateRepublicCommand): Observable<FileResponse>;
     republics_GetById(id: string, language: Language | undefined): Observable<RepublicResponse>;
-    republics_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
-    republics_GetPaginatedActive(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
+    republics_GetPaginated(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
+    republics_GetPaginatedActive(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
     republics_Disable(id: string): Observable<FileResponse>;
 }
 
@@ -4427,12 +4427,16 @@ export class RepublicsClient implements IRepublicsClient {
         return _observableOf(null as any);
     }
 
-    republics_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse> {
+    republics_GetPaginated(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse> {
         let url_ = this.baseUrl + "/api/Republics/paginated?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (excludeArtsakh === null)
+            throw new Error("The parameter 'excludeArtsakh' cannot be null.");
+        else if (excludeArtsakh !== undefined)
+            url_ += "ExcludeArtsakh=" + encodeURIComponent("" + excludeArtsakh) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -4487,12 +4491,16 @@ export class RepublicsClient implements IRepublicsClient {
         return _observableOf(null as any);
     }
 
-    republics_GetPaginatedActive(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse> {
+    republics_GetPaginatedActive(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse> {
         let url_ = this.baseUrl + "/api/Republics/active-paginated?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (excludeArtsakh === null)
+            throw new Error("The parameter 'excludeArtsakh' cannot be null.");
+        else if (excludeArtsakh !== undefined)
+            url_ += "ExcludeArtsakh=" + encodeURIComponent("" + excludeArtsakh) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -7397,8 +7405,9 @@ export interface ICreateRepublicCommand {
 
 export enum RepublicType {
     None = 0,
-    Homeland = 1,
-    Another = 2,
+    Artsakh = 1,
+    Armenia = 2,
+    Another = 3,
 }
 
 export class UpdateRepublicCommand implements IUpdateRepublicCommand {

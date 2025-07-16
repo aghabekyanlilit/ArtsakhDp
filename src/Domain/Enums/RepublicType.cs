@@ -2,6 +2,7 @@
 public enum RepublicType
 {
     None,
-    Homeland,
+    Artsakh,
+    Armenia,
     Another
 }

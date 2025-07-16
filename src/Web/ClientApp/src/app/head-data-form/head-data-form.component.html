@@ -77,7 +77,7 @@
     </section>
     <section class="flex-column gap-16">
       <div>{{ 'person.residentialAddress' | translate }}</div>
-      <app-address-form [formGroup]="residentialAddress"></app-address-form>
+      <app-address-form [formGroup]="residentialAddress" [excludeArtsakh]="true"></app-address-form>
     </section>
     <section class="flex-column gap-16">
       <div>{{ 'person.registrationAddress' | translate }}</div>

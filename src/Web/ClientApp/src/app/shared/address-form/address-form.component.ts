@@ -20,6 +20,8 @@ import { LanguageSupportService } from '../../core/services/language-support.ser
 })
 export class AddressFormComponent implements OnInit {
   @Input() formGroup!: FormGroup;
+  @Input() excludeArtsakh?: boolean;
+
   republics: any[] = [];
   provinces: any[] = [];
   communities: any[] = [];
@@ -59,7 +61,7 @@ export class AddressFormComponent implements OnInit {
   }
 
   loadRepublics() {
-    this.#address.getRepublics(this.currentLanguage, 1, 10000000).pipe(
+    this.#address.getRepublics(this.currentLanguage, this.excludeArtsakh, 1, 10000000).pipe(
       tap(republics => {
         this.republics = republics.items;
       })

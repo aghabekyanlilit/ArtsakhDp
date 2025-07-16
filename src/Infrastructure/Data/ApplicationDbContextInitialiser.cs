@@ -143,7 +143,7 @@ public class ApplicationDbContextInitialiser
 
         var artsakh = new Republic
         {
-            RepublicType = RepublicType.Homeland,
+            RepublicType = RepublicType.Artsakh,
             RepublicContents = new List<RepublicContent>
             {
                 new RepublicContent { Name = "Արցախի Հանրապետություն", Language = Language.Hy },
@@ -154,7 +154,7 @@ public class ApplicationDbContextInitialiser
 
         var armenia = new Republic
         {
-            RepublicType = RepublicType.Homeland,
+            RepublicType = RepublicType.Armenia,
             RepublicContents = new List<RepublicContent>
             {
                 new RepublicContent { Name = "Հայաստանի Հանրապետություն", Language = Language.Hy },
