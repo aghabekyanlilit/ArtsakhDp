@@ -1963,6 +1963,10 @@
                     "type": "boolean",
                     "nullable": true
                   },
+                  "TribeName": {
+                    "type": "string",
+                    "nullable": true
+                  },
                   "deletedFileRequests": {
                     "type": "string",
                     "nullable": true
@@ -2526,6 +2530,10 @@
                     "type": "boolean",
                     "nullable": true
                   },
+                  "Person.TribeName": {
+                    "type": "string",
+                    "nullable": true
+                  },
                   "RelationshipType": {
                     "type": "string",
                     "nullable": true
@@ -2743,6 +2751,10 @@
                   },
                   "PersonRequest.HasPropertyInArtsakh": {
                     "type": "boolean",
+                    "nullable": true
+                  },
+                  "PersonRequest.TribeName": {
+                    "type": "string",
                     "nullable": true
                   },
                   "RelationshipType": {
@@ -4402,6 +4414,10 @@
             "type": "boolean",
             "nullable": true
           },
+          "tribeName": {
+            "type": "string",
+            "nullable": true
+          },
           "verificationStatus": {
             "$ref": "#/components/schemas/VerificationStatus"
           },
@@ -4417,6 +4433,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FileMetadataResponse"
+            }
+          },
+          "personTranslations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonTranslationResponse"
             }
           }
         }
@@ -4444,6 +4466,24 @@
           1,
           2
         ]
+      },
+      "PersonTranslationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "firstname": {
+            "type": "string"
+          },
+          "lastname": {
+            "type": "string"
+          },
+          "middlename": {
+            "type": "string"
+          }
+        }
       },
       "PersonNameResponse": {
         "type": "object",
@@ -4615,24 +4655,6 @@
             "items": {
               "$ref": "#/components/schemas/PersonTranslationResponse"
             }
-          }
-        }
-      },
-      "PersonTranslationResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "language": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "firstname": {
-            "type": "string"
-          },
-          "lastname": {
-            "type": "string"
-          },
-          "middlename": {
-            "type": "string"
           }
         }
       },

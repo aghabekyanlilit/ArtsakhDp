@@ -819,6 +819,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("StudyInstitution")
                         .HasColumnType("text");
 
+                    b.Property<string>("TribeName")
+                        .HasColumnType("text");
+
                     b.Property<int>("VerificationStatus")
                         .HasColumnType("integer");
 

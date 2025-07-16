@@ -208,6 +208,7 @@ public partial class PersonService
                 FinancialAssistanceOfferComment = request.FinancialAssistanceOfferComment,
                 HasPropertyInArtsakh = request.HasPropertyInArtsakh,
                 AddressMatches = request.AddressMatches,
+                TribeName = request.TribeName,
                 PersonTranslations = new List<PersonTranslation>
                 {
                     new PersonTranslation

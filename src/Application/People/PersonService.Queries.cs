@@ -1,5 +1,4 @@
-﻿using System;
-using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
@@ -7,7 +6,6 @@ using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using Azure.Core;
 
 namespace ArtsakhApp.Application.People;
 public partial class PersonService
@@ -247,6 +245,7 @@ public partial class PersonService
             HasPropertyInArtsakh = person.HasPropertyInArtsakh,
             RegistrationAddressResponse = MapAddress(person.RegistrationAddress, person.RegistrationAddressId),
             VerificationStatus = person.VerificationStatus,
+            TribeName = person.TribeName,
             PersonFiles = files.Select(f => new FileMetadataResponse
             {
                 Id = f.Id,
@@ -255,7 +254,14 @@ public partial class PersonService
                 FileSize = f.FileSize,
                 Extenstion = f.Extenstion,
                 CopyPath = $"{copyPath}/{f.Path}"
-            }).ToList()
+            }).ToList(),
+            PersonTranslations = translations.Select(t => new PersonTranslationResponse
+            {
+                Language = LanguageHelper.FromCode(t.Language),
+                Firstname = t.Firstname,
+                Lastname = t.Lastname,
+                Middlename = t.Middlename
+            }).ToList(),
         };
     }
 
@@ -339,7 +345,7 @@ public partial class PersonService
         var translations = person.PersonTranslations
              .Select(t => new PersonTranslationResponse
              {
-                 Language = Enum.TryParse<Language>(t.Language, true, out var lang) ? lang : Language.Hy,
+                 Language = LanguageHelper.FromCode(t.Language),
                  Firstname = t.Firstname,
                  Middlename = t.Middlename,
                  Lastname = t.Lastname

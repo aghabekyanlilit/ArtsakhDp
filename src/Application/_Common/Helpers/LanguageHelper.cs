@@ -7,4 +7,15 @@ public static class LanguageHelper
     {
         return lang.ToString().ToLower();
     }
+
+    public static Language FromCode(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            throw new ArgumentException("Language code cannot be null or empty.", nameof(code));
+
+        if (Enum.TryParse<Language>(code, true, out var result))
+            return result;
+
+        throw new ArgumentException($"Invalid language code '{code}'.", nameof(code));
+    }
 }

@@ -15,7 +15,6 @@ public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressComm
             .NotNull().WithMessage(ValidationMessage.NotEmpty);
 
         RuleFor(x => x.StreetAndNumber)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100");
 
         WhenAsync(IsHomelandRepublic, () =>

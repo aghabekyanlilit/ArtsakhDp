@@ -36,7 +36,9 @@ public class PersonDetailResponse
     public bool? IsWillingToProvideFinancialAssistance { get; set; }
     public string? FinancialAssistanceOfferComment { get; set; }
     public bool? HasPropertyInArtsakh { get; set; }
+    public string? TribeName { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
     public FileMetadataResponse? ProfilePhoto { get; set; }
     public List<FileMetadataResponse> PersonFiles { get; set; }
+    public List<PersonTranslationResponse> PersonTranslations { get; set; }
 }
