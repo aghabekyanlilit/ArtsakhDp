@@ -104,6 +104,7 @@ public partial class PersonService
             person.FinancialAssistanceOfferComment = personRequest.FinancialAssistanceOfferComment;
             person.HasPropertyInArtsakh = personRequest.HasPropertyInArtsakh;
             person.AddressMatches = personRequest.AddressMatches;
+            person.TribeName = personRequest.TribeName;
 
             Guid? regId = await UpsertOrDeleteAddressAsync(
                 personRequest.RegistrationAddress,

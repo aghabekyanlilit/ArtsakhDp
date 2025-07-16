@@ -205,6 +205,7 @@ export class HeadDataFormComponent implements OnInit {
       this.formGroup.get('isWillingToProvideFinancialAssistance').value,
       this.formGroup.get('financialAssistanceOfferComment').value,
       this.formGroup.get('hasPropertyInArtsakh').value,
+      null,
       this.files
     ).pipe(
       takeUntil(this._onDestroy),

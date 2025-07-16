@@ -839,6 +839,10 @@
                     "type": "boolean",
                     "nullable": true
                   },
+                  "TribeName": {
+                    "type": "string",
+                    "nullable": true
+                  },
                   "files": {
                     "type": "array",
                     "nullable": true,

@@ -28,4 +28,5 @@ public class PersonExtendedCommand
     public bool? IsWillingToProvideFinancialAssistance { get; set; }
     public string? FinancialAssistanceOfferComment { get; set; }
     public bool? HasPropertyInArtsakh { get; set; }
+    public string? TribeName { get; set; }
 }

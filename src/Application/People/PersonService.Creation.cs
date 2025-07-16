@@ -103,6 +103,7 @@ public partial class PersonService
             person.HasPropertyInArtsakh = request.HasPropertyInArtsakh;
             person.AddressMatches = request.AddressMatches;
             person.VerificationStatus = VerificationStatus.Pending;
+            person.TribeName = request.TribeName;
 
             if (request.ResidentialAddress != null)
             {
