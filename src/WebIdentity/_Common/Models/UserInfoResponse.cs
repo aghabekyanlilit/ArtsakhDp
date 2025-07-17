@@ -9,6 +9,7 @@ public record UserInfoResponse(
     string Firstname,
     string Lastname,
     string Middlename,
+    DateTime? Birthdate,
     string Email,
     List<string> Roles,
     bool EmailConfirmed,

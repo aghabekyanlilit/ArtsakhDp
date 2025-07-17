@@ -1,6 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
-using ArtsakhApp.Application.People.Models.Commands.Create;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
@@ -14,7 +13,7 @@ public interface IPersonService
 {
     Task<Guid> StartPersonProfileAsync(PersonBasicCommand request, CancellationToken cancellationToken); // phase 1
     Task CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // phase 2
-    Task<Guid> CreatePersonAsync(CreatePersonCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // full family member creation
+    Task<Guid> CreatePersonAsync(PersonDetailsCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // full family member creation
     
     Task UpdateBasicInfoAsync(Guid? personId, Person? person, PersonBasicCommand request, CancellationToken cancellationToken);
     Task UpdatePersonAsync(UpdatePersonCommand request, CancellationToken cancellationToken);

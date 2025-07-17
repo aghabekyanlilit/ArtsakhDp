@@ -4,6 +4,7 @@ using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
@@ -35,21 +36,64 @@ public class PersonRelationshipService(
         return Result.Success();
     }
 
-    public async Task<Result> AddFamilyMemberAsync(AddFamilyMemberCommand request, List<CreateFileMetadataCommand> createFileRequests, CancellationToken cancellationToken)
+    public async Task<Result> AddFamilyMemberAsync(
+        AddFamilyMemberCommand request,
+        List<CreateFileMetadataCommand> createFileRequests,
+        CancellationToken cancellationToken)
     {
         if (request.Person == null)
-        {
             throw new ArgumentNullException(nameof(request.Person), "Person information cannot be null.");
-        }
-
-        await context.BeginTransactionAsync();
 
         var personRequest = request.Person;
-        Guid familyMemberId = await personService.CreatePersonAsync(personRequest, createFileRequests, cancellationToken);
+
+        var existingPerson = await context.People
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.SocialCard == personRequest.SocialCard, cancellationToken);
+
+        Guid familyMemberId;
+
+        if (existingPerson == null)
+        {
+            familyMemberId = await personService.CreatePersonAsync(personRequest, createFileRequests, cancellationToken);
+        }
+        else
+        {
+            familyMemberId = existingPerson.Id;
+
+            var alreadyRelated = await context.PersonRelationships
+                .AnyAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == familyMemberId, cancellationToken);
+
+            if (alreadyRelated)
+                throw new RestApiResponseException("FAMILY_MEMBER_EXISTS");
+
+            switch (existingPerson.VerificationStatus)
+            {
+                case VerificationStatus.None:
+                    await personService.UpdatePersonAsync(new UpdatePersonCommand
+                    {
+                        Id = familyMemberId,
+                        PersonDetailsRequest = personRequest,
+                        CreateFileMetadataRequests = createFileRequests
+                    }, cancellationToken);
+                    break;
+
+                case VerificationStatus.Pending:
+                    await personService.UpdateLanguageNamesAsync(new UpdatePersonNameRequest
+                    {
+                        PersonId = familyMemberId,
+                        Language = personRequest.Language,
+                        Firstname = personRequest.Firstname,
+                        Lastname = personRequest.Lastname,
+                        Middlename = personRequest.Middlename
+                    }, cancellationToken);
+                    break;
+            }
+        }
 
         var relationship = CreatePersonRelationship(familyMemberId, request.RelationshipType, request.Person.Language);
         context.PersonRelationships.Add(relationship);
-        await context.CommitTransactionAsync();
+
+        await context.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
     }

@@ -1,7 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
-using ArtsakhApp.Application.People.Models.Commands.Create;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
@@ -155,7 +154,7 @@ public partial class PersonService
         }
     }
 
-    public async Task<Guid> CreatePersonAsync(CreatePersonCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken)
+    public async Task<Guid> CreatePersonAsync(PersonDetailsCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
         bool hasFiles = createFileMetadataRequests?.Count > 0;
@@ -210,6 +209,7 @@ public partial class PersonService
                 HasPropertyInArtsakh = request.HasPropertyInArtsakh,
                 AddressMatches = request.AddressMatches,
                 TribeName = request.TribeName,
+                VerificationStatus = VerificationStatus.Pending,
                 PersonTranslations = new List<PersonTranslation>
                 {
                     new PersonTranslation

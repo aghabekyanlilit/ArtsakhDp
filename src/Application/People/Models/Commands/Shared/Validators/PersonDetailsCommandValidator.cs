@@ -1,7 +1,9 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+﻿using System.Text.RegularExpressions;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.Addresses.Models.Commands;
 using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsCommand>
@@ -9,11 +11,13 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
     private readonly IApplicationDbContext _context;
     private const int MaxLengthValue = 50;
     private readonly ICurrentUserService _currentUserService;
+    private readonly bool _isCreateMode;
     public PersonDetailsCommandValidator(IApplicationDbContext context, 
-        ICurrentUserService currentUserService)
+        ICurrentUserService currentUserService, bool isCreateMode = true)
     {
         _context = context;
         _currentUserService = currentUserService;
+        _isCreateMode = isCreateMode;
 
         RuleFor(x => x.Firstname)
           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
@@ -35,23 +39,41 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
 
-        When(x => x.IsLocalCitizen, () =>
+        if (_isCreateMode)
         {
-            RuleFor(x => x.SocialCard)
-                .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
-                .Matches(ValidationPattern.SocialCard).WithMessage(ValidationMessage.InvalidSocialCard)
-                .MustAsync(BeUniqueSocialCard).WithMessage(ValidationMessage.SocialCardExists);
-        });
+            When(x => x.IsLocalCitizen, () =>
+            {
+                RuleFor(x => x.SocialCard)
+                    .Cascade(CascadeMode.Stop)
+                    .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
+                    .Matches(ValidationPattern.SocialCard).WithMessage(ValidationMessage.InvalidSocialCard)
+                    .MustAsync(BeUniqueSocialCard).WithMessage(ValidationMessage.SocialCardExists);
+            });
 
-        When(x => !x.IsLocalCitizen, () =>
+            When(x => !x.IsLocalCitizen, () =>
+            {
+                RuleFor(x => x.SocialCard)
+                    .MustAsync(BeEmptyOrSameSocialCard)
+                    .WithMessage(ValidationMessage.SocialCardMustBeUnchangedOrEmptyForNonLocal);
+            });
+        }
+        else
         {
             RuleFor(x => x.SocialCard)
-                .MustAsync(BeEmptyOrSameSocialCard)
-                .WithMessage(ValidationMessage.SocialCardMustBeUnchangedOrEmptyForNonLocal);
-        });
+                .Cascade(CascadeMode.Stop)
+                .Must((x, value) =>
+                {
+                    return x.IsLocalCitizen
+                        ? !string.IsNullOrWhiteSpace(value) && Regex.IsMatch(value, ValidationPattern.SocialCard)
+                        : string.IsNullOrWhiteSpace(value);
+                })
+                .WithMessage(x => x.IsLocalCitizen
+                    ? ValidationMessage.SocialCardRequiredForLocal
+                    : ValidationMessage.SocialCardMustBeEmptyForNonLocal);
+        }
 
         RuleFor(x => x.IdentityDocumentType)
-         .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
+            .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
 
         RuleFor(x => x.IdentityDocumentNumber)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
@@ -62,12 +84,18 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
             .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDateFormat);
 
         RuleFor(x => x.DocumentExpiryDate)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDateFormat);
+                .When(x => x.IdentityDocumentType != IdentityDocumentType.BirthCertificate)
+            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDateFormat)
+                .When(x => x.DocumentExpiryDate != null);
 
         RuleFor(x => x.DocumentIssuer)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100");
+                .When(x => x.IdentityDocumentType != IdentityDocumentType.BirthCertificate)
+            .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100")
+                .When(x => !string.IsNullOrWhiteSpace(x.DocumentIssuer));
 
         RuleFor(x => x.Gender)
             .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);

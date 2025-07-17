@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.Addresses.Models.Commands;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 public class PersonExtendedCommandValidator : AbstractValidator<PersonExtendedCommand>
@@ -22,12 +23,18 @@ public class PersonExtendedCommandValidator : AbstractValidator<PersonExtendedCo
             .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDateFormat);
 
         RuleFor(x => x.DocumentExpiryDate)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDateFormat);
+                .When(x => x.IdentityDocumentType != IdentityDocumentType.BirthCertificate)
+            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDateFormat)
+                .When(x => x.DocumentExpiryDate != null);
 
         RuleFor(x => x.DocumentIssuer)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100");
+                .When(x => x.IdentityDocumentType != IdentityDocumentType.BirthCertificate)
+            .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100")
+                .When(x => !string.IsNullOrWhiteSpace(x.DocumentIssuer));
 
         RuleFor(x => x.Gender)
             .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);

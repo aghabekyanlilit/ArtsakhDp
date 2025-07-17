@@ -2235,6 +2235,7 @@ export class UserInfoResponse implements IUserInfoResponse {
     firstname?: string;
     lastname?: string;
     middlename?: string;
+    birthdate?: Date | undefined;
     email?: string;
     roles?: string[];
     emailConfirmed?: boolean;
@@ -2259,6 +2260,7 @@ export class UserInfoResponse implements IUserInfoResponse {
             this.firstname = _data["firstname"];
             this.lastname = _data["lastname"];
             this.middlename = _data["middlename"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
             this.email = _data["email"];
             if (Array.isArray(_data["roles"])) {
                 this.roles = [] as any;
@@ -2287,6 +2289,7 @@ export class UserInfoResponse implements IUserInfoResponse {
         data["firstname"] = this.firstname;
         data["lastname"] = this.lastname;
         data["middlename"] = this.middlename;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         data["email"] = this.email;
         if (Array.isArray(this.roles)) {
             data["roles"] = [];
@@ -2308,6 +2311,7 @@ export interface IUserInfoResponse {
     firstname?: string;
     lastname?: string;
     middlename?: string;
+    birthdate?: Date | undefined;
     email?: string;
     roles?: string[];
     emailConfirmed?: boolean;

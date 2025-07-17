@@ -1,10 +1,10 @@
-﻿using ArtsakhApp.Application.People.Models.Commands.Create;
+﻿using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.PersonRelationships.Models.Commands;
 public class AddFamilyMemberCommand
 {
-    public CreatePersonCommand Person { get; set; }
+    public PersonDetailsCommand Person { get; set; }
     public RelationshipType RelationshipType { get; set; }
 }
 

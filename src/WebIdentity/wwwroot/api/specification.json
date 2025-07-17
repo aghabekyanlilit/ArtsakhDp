@@ -1712,6 +1712,11 @@
           "middlename": {
             "type": "string"
           },
+          "birthdate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "email": {
             "type": "string"
           },
