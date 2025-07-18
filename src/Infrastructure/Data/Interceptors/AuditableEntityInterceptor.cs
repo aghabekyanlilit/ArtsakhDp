@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -46,9 +47,19 @@ public class AuditableEntityInterceptor : SaveChangesInterceptor
                 {
                     entry.Entity.CreatedBy = _currentUserService.Id;
                     entry.Entity.Created = utcNow;
-                } 
+                }
                 entry.Entity.LastModifiedBy = _currentUserService.Id;
                 entry.Entity.LastModified = utcNow;
+            }
+        }
+
+        foreach (var personEntry in context.ChangeTracker.Entries<PersonTranslation>())
+        {
+            if (personEntry.State == EntityState.Added || personEntry.State == EntityState.Modified)
+            {
+                personEntry.Entity.Firstname = personEntry.Entity.Firstname is not null ? personEntry.Entity.Firstname.ToUpperInvariant() : string.Empty;
+                personEntry.Entity.Lastname = personEntry.Entity.Lastname is not null ? personEntry.Entity.Lastname.ToUpperInvariant() : string.Empty;
+                personEntry.Entity.Middlename = personEntry.Entity.Middlename is not null ? personEntry.Entity.Middlename.ToUpperInvariant() : string.Empty;
             }
         }
     }
