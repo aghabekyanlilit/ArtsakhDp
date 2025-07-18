@@ -2427,6 +2427,8 @@ export interface IPeopleClient {
     people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse>;
     people_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
     people_GetPersonBaseAccountInfo(socialCard: string | undefined): Observable<PersonBaseAccountInfoResponse>;
+    people_GetPeopleByFilter(status: UserProgressStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
+    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, status: UserProgressStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, registrationAddressStreetAndNumber: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, residentialAddressStreetAndNumber: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, birthplaceStreetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
 }
 
 @Injectable({
@@ -3089,6 +3091,190 @@ export class PeopleClient implements IPeopleClient {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PersonBaseAccountInfoResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    people_GetPeopleByFilter(status: UserProgressStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse> {
+        let url_ = this.baseUrl + "/api/People/by-filter?";
+        if (status !== undefined && status !== null)
+            url_ += "Status=" + encodeURIComponent("" + status) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (firstname !== undefined && firstname !== null)
+            url_ += "Firstname=" + encodeURIComponent("" + firstname) + "&";
+        if (lastname !== undefined && lastname !== null)
+            url_ += "Lastname=" + encodeURIComponent("" + lastname) + "&";
+        if (middlename !== undefined && middlename !== null)
+            url_ += "Middlename=" + encodeURIComponent("" + middlename) + "&";
+        if (phoneNumber !== undefined && phoneNumber !== null)
+            url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
+        if (email !== undefined && email !== null)
+            url_ += "Email=" + encodeURIComponent("" + email) + "&";
+        if (socialCard !== undefined && socialCard !== null)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (identityDocumentType !== undefined && identityDocumentType !== null)
+            url_ += "IdentityDocumentType=" + encodeURIComponent("" + identityDocumentType) + "&";
+        if (identityDocumentNumber !== undefined && identityDocumentNumber !== null)
+            url_ += "IdentityDocumentNumber=" + encodeURIComponent("" + identityDocumentNumber) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (isDisabled === null)
+            throw new Error("The parameter 'isDisabled' cannot be null.");
+        else if (isDisabled !== undefined)
+            url_ += "IsDisabled=" + encodeURIComponent("" + isDisabled) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeople_GetPeopleByFilter(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeople_GetPeopleByFilter(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfPersonResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfPersonResponse>;
+        }));
+    }
+
+    protected processPeople_GetPeopleByFilter(response: HttpResponseBase): Observable<PaginatedListOfPersonResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfPersonResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, status: UserProgressStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, registrationAddressStreetAndNumber: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, residentialAddressStreetAndNumber: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, birthplaceStreetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
+        let url_ = this.baseUrl + "/api/People/for-notifications?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (status !== undefined && status !== null)
+            url_ += "Status=" + encodeURIComponent("" + status) + "&";
+        if (registrationAddressRepublicId !== undefined && registrationAddressRepublicId !== null)
+            url_ += "RegistrationAddressRepublicId=" + encodeURIComponent("" + registrationAddressRepublicId) + "&";
+        if (registrationAddressProvinceId !== undefined && registrationAddressProvinceId !== null)
+            url_ += "RegistrationAddressProvinceId=" + encodeURIComponent("" + registrationAddressProvinceId) + "&";
+        if (registrationAddressCommunityId !== undefined && registrationAddressCommunityId !== null)
+            url_ += "RegistrationAddressCommunityId=" + encodeURIComponent("" + registrationAddressCommunityId) + "&";
+        if (registrationAddressStreetAndNumber !== undefined && registrationAddressStreetAndNumber !== null)
+            url_ += "RegistrationAddressStreetAndNumber=" + encodeURIComponent("" + registrationAddressStreetAndNumber) + "&";
+        if (residentialAddressRepublicId !== undefined && residentialAddressRepublicId !== null)
+            url_ += "ResidentialAddressRepublicId=" + encodeURIComponent("" + residentialAddressRepublicId) + "&";
+        if (residentialAddressProvinceId !== undefined && residentialAddressProvinceId !== null)
+            url_ += "ResidentialAddressProvinceId=" + encodeURIComponent("" + residentialAddressProvinceId) + "&";
+        if (residentialAddressCommunityId !== undefined && residentialAddressCommunityId !== null)
+            url_ += "ResidentialAddressCommunityId=" + encodeURIComponent("" + residentialAddressCommunityId) + "&";
+        if (residentialAddressStreetAndNumber !== undefined && residentialAddressStreetAndNumber !== null)
+            url_ += "ResidentialAddressStreetAndNumber=" + encodeURIComponent("" + residentialAddressStreetAndNumber) + "&";
+        if (birthplaceRepublicId !== undefined && birthplaceRepublicId !== null)
+            url_ += "BirthplaceRepublicId=" + encodeURIComponent("" + birthplaceRepublicId) + "&";
+        if (birthplaceProvinceId !== undefined && birthplaceProvinceId !== null)
+            url_ += "BirthplaceProvinceId=" + encodeURIComponent("" + birthplaceProvinceId) + "&";
+        if (birthplaceCommunityId !== undefined && birthplaceCommunityId !== null)
+            url_ += "BirthplaceCommunityId=" + encodeURIComponent("" + birthplaceCommunityId) + "&";
+        if (birthplaceStreetAndNumber !== undefined && birthplaceStreetAndNumber !== null)
+            url_ += "BirthplaceStreetAndNumber=" + encodeURIComponent("" + birthplaceStreetAndNumber) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeople_GetPeopleForNotification(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeople_GetPeopleForNotification(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfPersonForNotificationResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfPersonForNotificationResponse>;
+        }));
+    }
+
+    protected processPeople_GetPeopleForNotification(response: HttpResponseBase): Observable<PaginatedListOfPersonForNotificationResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfPersonForNotificationResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -6939,6 +7125,304 @@ export interface IPersonBaseAccountInfoResponse {
     email?: string | undefined;
     hasAccount?: boolean;
     userId?: string | undefined;
+}
+
+export class PaginatedListOfPersonResponse implements IPaginatedListOfPersonResponse {
+    items?: PersonResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfPersonResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(PersonResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfPersonResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfPersonResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfPersonResponse {
+    items?: PersonResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class PersonResponse implements IPersonResponse {
+    userId?: string;
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    isPreverified?: boolean;
+    identityDocumentType?: IdentityDocumentType | undefined;
+    identityDocumentNumber?: string | undefined;
+    birthdate?: Date | undefined;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
+    status?: UserProgressStatus;
+    disableDate?: Date | undefined;
+    disableReason?: string | undefined;
+
+    constructor(data?: IPersonResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.userId = _data["userId"];
+            this.personId = _data["personId"];
+            this.fullName = _data["fullName"];
+            this.socialCard = _data["socialCard"];
+            this.isPreverified = _data["isPreverified"];
+            this.identityDocumentType = _data["identityDocumentType"];
+            this.identityDocumentNumber = _data["identityDocumentNumber"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.email = _data["email"];
+            this.phoneNumber = _data["phoneNumber"];
+            this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
+            this.status = _data["status"];
+            this.disableDate = _data["disableDate"] ? new Date(_data["disableDate"].toString()) : <any>undefined;
+            this.disableReason = _data["disableReason"];
+        }
+    }
+
+    static fromJS(data: any): PersonResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["userId"] = this.userId;
+        data["personId"] = this.personId;
+        data["fullName"] = this.fullName;
+        data["socialCard"] = this.socialCard;
+        data["isPreverified"] = this.isPreverified;
+        data["identityDocumentType"] = this.identityDocumentType;
+        data["identityDocumentNumber"] = this.identityDocumentNumber;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["email"] = this.email;
+        data["phoneNumber"] = this.phoneNumber;
+        data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
+        data["status"] = this.status;
+        data["disableDate"] = this.disableDate ? this.disableDate.toISOString() : <any>undefined;
+        data["disableReason"] = this.disableReason;
+        return data;
+    }
+}
+
+export interface IPersonResponse {
+    userId?: string;
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    isPreverified?: boolean;
+    identityDocumentType?: IdentityDocumentType | undefined;
+    identityDocumentNumber?: string | undefined;
+    birthdate?: Date | undefined;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
+    status?: UserProgressStatus;
+    disableDate?: Date | undefined;
+    disableReason?: string | undefined;
+}
+
+export enum UserProgressStatus {
+    None = 0,
+    InitialProfileCompleted = 1,
+    Completed = 2,
+    InProgress = 3,
+    UnderReview = 4,
+    Approved = 5,
+    Rejected = 6,
+}
+
+export class PaginatedListOfPersonForNotificationResponse implements IPaginatedListOfPersonForNotificationResponse {
+    items?: PersonForNotificationResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfPersonForNotificationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(PersonForNotificationResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfPersonForNotificationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfPersonForNotificationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfPersonForNotificationResponse {
+    items?: PersonForNotificationResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class PersonForNotificationResponse implements IPersonForNotificationResponse {
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    birthdate?: Date | undefined;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
+    residentialAddressResponse?: AddressResponse | undefined;
+    birthplaceResponse?: AddressResponse | undefined;
+    status?: UserProgressStatus;
+
+    constructor(data?: IPersonForNotificationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.personId = _data["personId"];
+            this.fullName = _data["fullName"];
+            this.socialCard = _data["socialCard"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.email = _data["email"];
+            this.phoneNumber = _data["phoneNumber"];
+            this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
+            this.residentialAddressResponse = _data["residentialAddressResponse"] ? AddressResponse.fromJS(_data["residentialAddressResponse"]) : <any>undefined;
+            this.birthplaceResponse = _data["birthplaceResponse"] ? AddressResponse.fromJS(_data["birthplaceResponse"]) : <any>undefined;
+            this.status = _data["status"];
+        }
+    }
+
+    static fromJS(data: any): PersonForNotificationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonForNotificationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["personId"] = this.personId;
+        data["fullName"] = this.fullName;
+        data["socialCard"] = this.socialCard;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["email"] = this.email;
+        data["phoneNumber"] = this.phoneNumber;
+        data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
+        data["residentialAddressResponse"] = this.residentialAddressResponse ? this.residentialAddressResponse.toJSON() : <any>undefined;
+        data["birthplaceResponse"] = this.birthplaceResponse ? this.birthplaceResponse.toJSON() : <any>undefined;
+        data["status"] = this.status;
+        return data;
+    }
+}
+
+export interface IPersonForNotificationResponse {
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    birthdate?: Date | undefined;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
+    residentialAddressResponse?: AddressResponse | undefined;
+    birthplaceResponse?: AddressResponse | undefined;
+    status?: UserProgressStatus;
 }
 
 export class Result implements IResult {

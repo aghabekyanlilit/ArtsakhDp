@@ -1,9 +1,8 @@
 ﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.WebIdentity.Customers.Models.Queries;
-
-public class GetUsersByFilterQuery : PaginatedQuery
+namespace ArtsakhApp.Application.People.Models.Queries;
+public class GetPeopleByFilterQuery : PaginatedQuery
 {
     public UserProgressStatus? Status { get; set; }
     public Language Language { get; set; }

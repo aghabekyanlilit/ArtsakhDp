@@ -7,7 +7,6 @@ import {TranslateModule, TranslateService} from "@ngx-translate/core";
 import {UserService} from "../../user/user.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatTableDataSource, MatTableModule} from "@angular/material/table";
-import {CustomerResponse, UserProgressStatus} from "../../../auth-api-client";
 import {MatPaginator, MatPaginatorModule, PageEvent} from "@angular/material/paginator";
 import {MatIconModule} from "@angular/material/icon";
 import {MatTooltipModule} from "@angular/material/tooltip";
@@ -25,7 +24,7 @@ import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {IdentityDocumentType, VerificationStatus} from "../../../web-api-client";
+import {IdentityDocumentType, PersonResponse, UserProgressStatus, VerificationStatus} from "../../../web-api-client";
 
 @Component({
   selector: 'app-disabled-people',
@@ -41,7 +40,7 @@ export class DisabledPeopleComponent implements OnInit {
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
   isLoading = false;
-  dataSource = new MatTableDataSource<CustomerResponse>([]);
+  dataSource = new MatTableDataSource<PersonResponse>([]);
   filterForm: FormGroup;
   filterDrawerOpened = signal<boolean>(false);
 
@@ -116,7 +115,7 @@ export class DisabledPeopleComponent implements OnInit {
         }
         const queryParams = this.#activatedRoute.snapshot.queryParams;
 
-        let formValue = Object.assign(queryParams, new CustomerResponse());
+        let formValue = Object.assign(queryParams, new PersonResponse());
 
         if (this.checkQueryParams(formValue)) {
           this.filterDrawerOpened.set(true);

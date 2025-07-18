@@ -1,6 +1,5 @@
 import {inject, Injectable} from '@angular/core';
 import {PeopleClient, PersonTranslationDto} from "../../web-api-client";
-import {CustomersClient} from "../../auth-api-client";
 import {CustomersResponse} from "../../resolvers/people/people.resolver";
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import {catchError, tap} from "rxjs/operators";
@@ -14,13 +13,12 @@ import {TranslateService} from "@ngx-translate/core";
 export class PeopleService {
 
   #people = inject(PeopleClient);
-  #customer = inject(CustomersClient);
   #language = inject(LanguageSupportService);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
 
   getPeople(query: CustomersResponse) {
-    return this.#customer.customers_GetUsersByFilter(
+    return this.#people.people_GetPeopleByFilter(
       query.userProgressStatus,
       query.language,
       query.firstname,

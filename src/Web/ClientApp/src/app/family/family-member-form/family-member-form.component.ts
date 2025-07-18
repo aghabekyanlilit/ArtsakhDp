@@ -12,8 +12,7 @@ import {NgIf} from "@angular/common";
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {animate, style, transition, trigger} from "@angular/animations";
-import {IdentityDocumentType} from "../../auth-api-client";
-import {Gender} from "../../web-api-client";
+import {Gender, IdentityDocumentType} from "../../web-api-client";
 
 @Component({
   selector: 'app-family-member-form',

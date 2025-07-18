@@ -5,7 +5,6 @@ using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.WebIdentity._Common.Workers;
-using ArtsakhApp.WebIdentity.Customers;
 using ArtsakhApp.WebIdentity.Employees;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification;
@@ -74,7 +73,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<IAccountVerificationService, AccountVerificationService>();
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IEmployeeService, EmployeeService>();
-        builder.Services.AddScoped<ICustomerService, CustomerService>();
 
         builder.Services.AddOpenIddict()
             .AddCore(options =>

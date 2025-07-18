@@ -135,4 +135,22 @@ public class PeopleController(
 
         return Ok(result);
     }
+
+    [HttpGet("by-filter")]
+    public async Task<ActionResult<PaginatedList<PersonResponse>>> GetPeopleByFilter(
+       [FromQuery] GetPeopleByFilterQuery query,
+       CancellationToken cancellationToken)
+    {
+        var result = await personService.GetPeopleByFilterAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("for-notifications")]
+    public async Task<ActionResult<PaginatedList<PersonForNotificationResponse>>> GetPeopleForNotification(
+        [FromQuery] GetPeopleForNotificationQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await personService.GetPeopleForNotificationAsync(query, cancellationToken);
+        return Ok(result);
+    }
 }

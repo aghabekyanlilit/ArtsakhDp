@@ -17,11 +17,11 @@ import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {concatMap, debounceTime, filter, finalize, Subject, takeUntil} from "rxjs";
-import {IdentityDocumentType} from "../../web-api-client";
+import {IdentityDocumentType, PersonResponse, UserProgressStatus} from "../../web-api-client";
 import {Role} from "../../core/enums/role.enum";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {map, tap} from "rxjs/operators";
-import {CustomerResponse, DisableUserCommand, UserProgressStatus} from "../../auth-api-client";
+import {DisableUserCommand} from "../../auth-api-client";
 import {AddressFormComponent} from "../../shared/address-form/address-form.component";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
@@ -94,7 +94,7 @@ export class PeopleComponent implements OnInit {
     return this.columnDefinitions.filter(cd => cd.visible).map(cd => cd.def);
   }
 
-  dataSource = new MatTableDataSource<CustomerResponse>([]);
+  dataSource = new MatTableDataSource<PersonResponse>([]);
   selectedIndex = signal<number>(0);
   filterDrawerOpened = signal<boolean>(false);
 
@@ -198,7 +198,7 @@ export class PeopleComponent implements OnInit {
         }
         const queryParams = this.#activatedRoute.snapshot.queryParams;
 
-        let formValue = Object.assign(queryParams, new CustomerResponse());
+        let formValue = Object.assign(queryParams, new PersonResponse());
 
         if (this.checkQueryParams(formValue)) {
           this.filterDrawerOpened.set(true);

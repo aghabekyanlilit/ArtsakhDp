@@ -3,8 +3,8 @@ import {CommonModule} from '@angular/common';
 import {Routes} from "@angular/router";
 import {peopleResolver} from "../../resolvers/people/people.resolver";
 import {PeopleComponent} from "./people.component";
-import {UserProgressStatus} from "../../auth-api-client";
 import {PersonDetailsComponent} from "../../shared/person-details/person-details.component";
+import { UserProgressStatus } from '../../web-api-client';
 
 
 @NgModule({

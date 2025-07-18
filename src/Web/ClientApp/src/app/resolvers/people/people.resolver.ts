@@ -1,9 +1,9 @@
 import { ResolveFn } from '@angular/router';
 import {inject} from "@angular/core";
 import {Observable} from "rxjs";
-import {Language, PaginatedListOfCustomerResponse, UserProgressStatus} from "../../auth-api-client";
+import {Language} from "../../auth-api-client";
 import {PeopleService} from "../../admin/people/people.service";
-import {IdentityDocumentType} from "../../web-api-client";
+import {IdentityDocumentType, PaginatedListOfPersonResponse, UserProgressStatus} from "../../web-api-client";
 import { LanguageSupportService } from '../../core/services/language-support.service';
 export interface CustomersResponse {
 
@@ -27,7 +27,7 @@ export interface CustomersResponse {
   pageNumber: number | undefined,
   pageSize: number | undefined
 }
-export const peopleResolver: ResolveFn<Observable<PaginatedListOfCustomerResponse>> = (route, state) => {
+export const peopleResolver: ResolveFn<Observable<PaginatedListOfPersonResponse>> = (route, state) => {
   const languageService = inject(LanguageSupportService);
 
   let query: CustomersResponse = {
