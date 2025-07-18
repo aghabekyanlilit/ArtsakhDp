@@ -2548,6 +2548,19 @@
             "x-position": 3
           },
           {
+            "name": "Gender",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Gender"
+                }
+              ]
+            },
+            "x-position": 4
+          },
+          {
             "name": "Status",
             "in": "query",
             "schema": {
@@ -2558,7 +2571,7 @@
                 }
               ]
             },
-            "x-position": 4
+            "x-position": 5
           },
           {
             "name": "RegistrationAddressRepublicId",
@@ -2568,7 +2581,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 5
+            "x-position": 6
           },
           {
             "name": "RegistrationAddressProvinceId",
@@ -2578,7 +2591,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 7
           },
           {
             "name": "RegistrationAddressCommunityId",
@@ -2586,15 +2599,6 @@
             "schema": {
               "type": "string",
               "format": "guid",
-              "nullable": true
-            },
-            "x-position": 7
-          },
-          {
-            "name": "RegistrationAddressStreetAndNumber",
-            "in": "query",
-            "schema": {
-              "type": "string",
               "nullable": true
             },
             "x-position": 8
@@ -2630,15 +2634,6 @@
             "x-position": 11
           },
           {
-            "name": "ResidentialAddressStreetAndNumber",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 12
-          },
-          {
             "name": "BirthplaceRepublicId",
             "in": "query",
             "schema": {
@@ -2646,7 +2641,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 13
+            "x-position": 12
           },
           {
             "name": "BirthplaceProvinceId",
@@ -2656,7 +2651,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 14
+            "x-position": 13
           },
           {
             "name": "BirthplaceCommunityId",
@@ -2666,16 +2661,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 15
-          },
-          {
-            "name": "BirthplaceStreetAndNumber",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 16
+            "x-position": 14
           },
           {
             "name": "PageNumber",
@@ -2684,7 +2670,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 17
+            "x-position": 15
           },
           {
             "name": "PageSize",
@@ -2693,7 +2679,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 18
+            "x-position": 16
           }
         ],
         "responses": {

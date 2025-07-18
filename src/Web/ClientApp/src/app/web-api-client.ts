@@ -2428,7 +2428,7 @@ export interface IPeopleClient {
     people_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
     people_GetPersonBaseAccountInfo(socialCard: string | undefined): Observable<PersonBaseAccountInfoResponse>;
     people_GetPeopleByFilter(status: UserProgressStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
-    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, status: UserProgressStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, registrationAddressStreetAndNumber: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, residentialAddressStreetAndNumber: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, birthplaceStreetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
+    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: UserProgressStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
 }
 
 @Injectable({
@@ -3195,7 +3195,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, status: UserProgressStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, registrationAddressStreetAndNumber: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, residentialAddressStreetAndNumber: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, birthplaceStreetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
+    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: UserProgressStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
         let url_ = this.baseUrl + "/api/People/for-notifications?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -3205,6 +3205,8 @@ export class PeopleClient implements IPeopleClient {
             url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
         if (birthdateEnd !== undefined && birthdateEnd !== null)
             url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (gender !== undefined && gender !== null)
+            url_ += "Gender=" + encodeURIComponent("" + gender) + "&";
         if (status !== undefined && status !== null)
             url_ += "Status=" + encodeURIComponent("" + status) + "&";
         if (registrationAddressRepublicId !== undefined && registrationAddressRepublicId !== null)
@@ -3213,24 +3215,18 @@ export class PeopleClient implements IPeopleClient {
             url_ += "RegistrationAddressProvinceId=" + encodeURIComponent("" + registrationAddressProvinceId) + "&";
         if (registrationAddressCommunityId !== undefined && registrationAddressCommunityId !== null)
             url_ += "RegistrationAddressCommunityId=" + encodeURIComponent("" + registrationAddressCommunityId) + "&";
-        if (registrationAddressStreetAndNumber !== undefined && registrationAddressStreetAndNumber !== null)
-            url_ += "RegistrationAddressStreetAndNumber=" + encodeURIComponent("" + registrationAddressStreetAndNumber) + "&";
         if (residentialAddressRepublicId !== undefined && residentialAddressRepublicId !== null)
             url_ += "ResidentialAddressRepublicId=" + encodeURIComponent("" + residentialAddressRepublicId) + "&";
         if (residentialAddressProvinceId !== undefined && residentialAddressProvinceId !== null)
             url_ += "ResidentialAddressProvinceId=" + encodeURIComponent("" + residentialAddressProvinceId) + "&";
         if (residentialAddressCommunityId !== undefined && residentialAddressCommunityId !== null)
             url_ += "ResidentialAddressCommunityId=" + encodeURIComponent("" + residentialAddressCommunityId) + "&";
-        if (residentialAddressStreetAndNumber !== undefined && residentialAddressStreetAndNumber !== null)
-            url_ += "ResidentialAddressStreetAndNumber=" + encodeURIComponent("" + residentialAddressStreetAndNumber) + "&";
         if (birthplaceRepublicId !== undefined && birthplaceRepublicId !== null)
             url_ += "BirthplaceRepublicId=" + encodeURIComponent("" + birthplaceRepublicId) + "&";
         if (birthplaceProvinceId !== undefined && birthplaceProvinceId !== null)
             url_ += "BirthplaceProvinceId=" + encodeURIComponent("" + birthplaceProvinceId) + "&";
         if (birthplaceCommunityId !== undefined && birthplaceCommunityId !== null)
             url_ += "BirthplaceCommunityId=" + encodeURIComponent("" + birthplaceCommunityId) + "&";
-        if (birthplaceStreetAndNumber !== undefined && birthplaceStreetAndNumber !== null)
-            url_ += "BirthplaceStreetAndNumber=" + encodeURIComponent("" + birthplaceStreetAndNumber) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)

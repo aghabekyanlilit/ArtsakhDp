@@ -614,6 +614,9 @@ public partial class PersonService
         if (DateTime.TryParse(query.BirthdateEnd, out var endDate))
             usersQueryable = usersQueryable.Where(u => u.Person.Birthdate <= endDate.Date);
 
+        if (query.Gender.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.Gender == query.Gender);
+
         if (query.RegistrationAddressRepublicId.HasValue)
             usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RegistrationAddressRepublicId);
 
@@ -622,9 +625,6 @@ public partial class PersonService
 
         if (query.RegistrationAddressRepublicId.HasValue)
             usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.RegistrationAddressRepublicId);
-
-        if (!string.IsNullOrWhiteSpace(query.RegistrationAddressStreetAndNumber))
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.RegistrationAddressStreetAndNumber));
 
         if (query.ResidentialAddressRepublicId.HasValue)
             usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.RepublicId == query.ResidentialAddressRepublicId);
@@ -635,9 +635,6 @@ public partial class PersonService
         if (query.ResidentialAddressCommunityId.HasValue)
             usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.CommunityId == query.ResidentialAddressCommunityId);
 
-        if (!string.IsNullOrWhiteSpace(query.ResidentialAddressStreetAndNumber))
-            usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.StreetAndNumber.Contains(query.ResidentialAddressStreetAndNumber));
-
         if (query.BirthplaceRepublicId.HasValue)
             usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.RepublicId == query.BirthplaceRepublicId);
 
@@ -646,9 +643,6 @@ public partial class PersonService
 
         if (query.BirthplaceCommunityId.HasValue)
             usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.CommunityId == query.BirthplaceCommunityId);
-
-        if (!string.IsNullOrWhiteSpace(query.BirthplaceStreetAndNumber))
-            usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.StreetAndNumber.Contains(query.BirthplaceStreetAndNumber));
 
         var projectedQuery = usersQueryable
          .Select(u => new
