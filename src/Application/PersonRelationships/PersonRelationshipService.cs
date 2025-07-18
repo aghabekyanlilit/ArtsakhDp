@@ -46,49 +46,7 @@ public class PersonRelationshipService(
 
         var personRequest = request.Person;
 
-        var existingPerson = await context.People
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.SocialCard == personRequest.SocialCard, cancellationToken);
-
-        Guid familyMemberId;
-
-        if (existingPerson == null)
-        {
-            familyMemberId = await personService.CreatePersonAsync(personRequest, createFileRequests, cancellationToken);
-        }
-        else
-        {
-            familyMemberId = existingPerson.Id;
-
-            var alreadyRelated = await context.PersonRelationships
-                .AnyAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == familyMemberId, cancellationToken);
-
-            if (alreadyRelated)
-                throw new RestApiResponseException("FAMILY_MEMBER_EXISTS");
-
-            switch (existingPerson.VerificationStatus)
-            {
-                case VerificationStatus.None:
-                    await personService.UpdatePersonAsync(new UpdatePersonCommand
-                    {
-                        Id = familyMemberId,
-                        PersonDetailsRequest = personRequest,
-                        CreateFileMetadataRequests = createFileRequests
-                    }, cancellationToken);
-                    break;
-
-                case VerificationStatus.Pending:
-                    await personService.UpdateLanguageNamesAsync(new UpdatePersonNameRequest
-                    {
-                        PersonId = familyMemberId,
-                        Language = personRequest.Language,
-                        Firstname = personRequest.Firstname,
-                        Lastname = personRequest.Lastname,
-                        Middlename = personRequest.Middlename
-                    }, cancellationToken);
-                    break;
-            }
-        }
+        var familyMemberId = await personService.CreatePersonAsync(personRequest, createFileRequests, cancellationToken);
 
         var relationship = CreatePersonRelationship(familyMemberId, request.RelationshipType, request.Person.Language);
         context.PersonRelationships.Add(relationship);

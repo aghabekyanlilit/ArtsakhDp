@@ -2420,7 +2420,7 @@ export interface IPeopleClient {
     people_UpdatePerson(id: string | null | undefined, language: string | null | undefined, firstname: string | undefined, lastname: string | undefined, middlename: string | undefined, birthdate: string | undefined, isLocalCitizen: boolean | undefined, socialCard: string | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, deletedFileRequests: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     people_UpdateLanguageNames(request: UpdatePersonNameRequest): Observable<FileResponse>;
-    people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonDetailResponse>;
+    people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonSearchMinimalResponse>;
     people_GetNameBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonNameResponse>;
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
     people_GetProfile(): Observable<PersonProfileResponse>;
@@ -2723,7 +2723,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonDetailResponse> {
+    people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonSearchMinimalResponse> {
         let url_ = this.baseUrl + "/api/People/by-social-card?";
         if (socialCard === null)
             throw new Error("The parameter 'socialCard' cannot be null.");
@@ -2750,14 +2750,14 @@ export class PeopleClient implements IPeopleClient {
                 try {
                     return this.processPeople_GetBySocialCard(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<PersonDetailResponse>;
+                    return _observableThrow(e) as any as Observable<PersonSearchMinimalResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<PersonDetailResponse>;
+                return _observableThrow(response_) as any as Observable<PersonSearchMinimalResponse>;
         }));
     }
 
-    protected processPeople_GetBySocialCard(response: HttpResponseBase): Observable<PersonDetailResponse> {
+    protected processPeople_GetBySocialCard(response: HttpResponseBase): Observable<PersonSearchMinimalResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -2768,7 +2768,7 @@ export class PeopleClient implements IPeopleClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PersonDetailResponse.fromJS(resultData200);
+            result200 = PersonSearchMinimalResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -6519,6 +6519,50 @@ export interface IUpdatePersonNameRequest {
     lastname?: string;
     middlename?: string;
     language?: Language;
+}
+
+export class PersonSearchMinimalResponse implements IPersonSearchMinimalResponse {
+    id?: string;
+    fullName?: string;
+    birthdate?: Date;
+
+    constructor(data?: IPersonSearchMinimalResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.fullName = _data["fullName"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): PersonSearchMinimalResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonSearchMinimalResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["fullName"] = this.fullName;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IPersonSearchMinimalResponse {
+    id?: string;
+    fullName?: string;
+    birthdate?: Date;
 }
 
 export class PersonDetailResponse implements IPersonDetailResponse {

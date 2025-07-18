@@ -2105,7 +2105,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonDetailResponse"
+                  "$ref": "#/components/schemas/PersonSearchMinimalResponse"
                 }
               }
             }
@@ -4864,6 +4864,23 @@
           },
           "language": {
             "$ref": "#/components/schemas/Language"
+          }
+        }
+      },
+      "PersonSearchMinimalResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "birthdate": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

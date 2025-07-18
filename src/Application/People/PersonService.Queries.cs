@@ -9,51 +9,38 @@ using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.Application.People;
 public partial class PersonService
 {
-    public async Task<PersonDetailResponse?> GetBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
+    public async Task<PersonSearchMinimalResponse?> GetBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
+        var langCode = LanguageHelper.ToCode(request.Language);
+
         var personData = await context.People
             .AsNoTracking()
             .Where(p => p.SocialCard == request.SocialCard)
             .Select(p => new
             {
-                Person = p,
-                Translations = p.PersonTranslations,
-                Files = p.PersonFiles
-                .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
-                .Select(f => new FileMetadataResponse
-                {
-                    Id = f.FileMetadata.Id,
-                    Filename = f.FileMetadata.Filename,
-                    Path = f.FileMetadata.Path,
-                    FileSize = f.FileMetadata.FileSize,
-                    Extenstion = f.FileMetadata.Extenstion
-                }).ToList(),
-                p.RegistrationAddress,
-                p.ResidentialAddress,
-                p.Birthplace
+                p.Id,
+                p.Birthdate,
+                Translations = p.PersonTranslations
             })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (personData == null)
-           return null;
+            return null;
 
-        var response = MapBaseResponse(
-            personData.Person,
-            personData.Translations,
-            personData.Files,
-            request.Language
-        );
+        var firstName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.Firstname);
+        var lastName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.Lastname);
+        var middleName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.Middlename);
 
-        response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
-        response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
-        response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
-
-        return response;
+        return new PersonSearchMinimalResponse
+        {
+            Id = personData.Id,
+            FullName = MaskFullName(firstName, lastName, middleName),
+            Birthdate = personData.Birthdate
+        };
     }
 
     public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(
@@ -799,6 +786,26 @@ public partial class PersonService
             query.PageNumber,
             query.PageSize
         );
+    }
+
+    private static string MaskFullName(string? firstName, string? lastName, string? middleName)
+    {
+        static string Mask(string? namePart)
+        {
+            if (string.IsNullOrWhiteSpace(namePart))
+                return string.Empty;
+
+            if (namePart.Length == 1)
+                return namePart;
+
+            return $"{namePart[0]}*****{namePart[^1]}";
+        }
+
+        var parts = new[] { firstName, lastName, middleName }
+            .Select(Mask)
+            .Where(m => !string.IsNullOrEmpty(m));
+
+        return string.Join(" ", parts);
     }
 }
 

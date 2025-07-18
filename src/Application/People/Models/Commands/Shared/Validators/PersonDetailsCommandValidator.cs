@@ -11,13 +11,11 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
     private readonly IApplicationDbContext _context;
     private const int MaxLengthValue = 50;
     private readonly ICurrentUserService _currentUserService;
-    private readonly bool _isCreateMode;
     public PersonDetailsCommandValidator(IApplicationDbContext context, 
-        ICurrentUserService currentUserService, bool isCreateMode = true)
+        ICurrentUserService currentUserService)
     {
         _context = context;
         _currentUserService = currentUserService;
-        _isCreateMode = isCreateMode;
 
         RuleFor(x => x.Firstname)
           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
@@ -39,38 +37,21 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
 
-        if (_isCreateMode)
-        {
-            When(x => x.IsLocalCitizen, () =>
-            {
-                RuleFor(x => x.SocialCard)
-                    .Cascade(CascadeMode.Stop)
-                    .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
-                    .Matches(ValidationPattern.SocialCard).WithMessage(ValidationMessage.InvalidSocialCard)
-                    .MustAsync(BeUniqueSocialCard).WithMessage(ValidationMessage.SocialCardExists);
-            });
-
-            When(x => !x.IsLocalCitizen, () =>
-            {
-                RuleFor(x => x.SocialCard)
-                    .MustAsync(BeEmptyOrSameSocialCard)
-                    .WithMessage(ValidationMessage.SocialCardMustBeUnchangedOrEmptyForNonLocal);
-            });
-        }
-        else
+        When(x => x.IsLocalCitizen, () =>
         {
             RuleFor(x => x.SocialCard)
                 .Cascade(CascadeMode.Stop)
-                .Must((x, value) =>
-                {
-                    return x.IsLocalCitizen
-                        ? !string.IsNullOrWhiteSpace(value) && Regex.IsMatch(value, ValidationPattern.SocialCard)
-                        : string.IsNullOrWhiteSpace(value);
-                })
-                .WithMessage(x => x.IsLocalCitizen
-                    ? ValidationMessage.SocialCardRequiredForLocal
-                    : ValidationMessage.SocialCardMustBeEmptyForNonLocal);
-        }
+                .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
+                .Matches(ValidationPattern.SocialCard).WithMessage(ValidationMessage.InvalidSocialCard)
+                .MustAsync(BeUniqueSocialCard).WithMessage(ValidationMessage.SocialCardExists);
+        });
+
+        When(x => !x.IsLocalCitizen, () =>
+        {
+            RuleFor(x => x.SocialCard)
+                .MustAsync(BeEmptyOrSameSocialCard)
+                .WithMessage(ValidationMessage.SocialCardMustBeUnchangedOrEmptyForNonLocal);
+        });
 
         RuleFor(x => x.IdentityDocumentType)
             .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
