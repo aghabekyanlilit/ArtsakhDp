@@ -70,7 +70,7 @@ public class PeopleController(
     }
 
     [HttpGet("co-owners/by-social-card")]
-    public async Task<ActionResult<CoOwnerSearchResponse?>> GetCoOwnerBySocialCardAsync(
+    public async Task<ActionResult<CoOwnerSearchResponse?>> GetCoOwnerBySocialCard(
         [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
         var result = await personService.GetCoOwnerBySocialCardAsync(request, cancellationToken);
