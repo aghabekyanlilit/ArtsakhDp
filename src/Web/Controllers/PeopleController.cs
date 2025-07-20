@@ -69,13 +69,12 @@ public class PeopleController(
         return Ok(person);
     }
 
-    [HttpGet("by-social-card/name")]
-    public async Task<ActionResult<PersonNameResponse>> GetNameBySocialCardAsync(
+    [HttpGet("co-owners/by-social-card")]
+    public async Task<ActionResult<CoOwnerSearchResponse?>> GetCoOwnerBySocialCardAsync(
         [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
-        var result = await personService.GetNameBySocialCardAsync(request, cancellationToken);
-        if (result == null) return NotFound();
-        return Ok(result);
+        var result = await personService.GetCoOwnerBySocialCardAsync(request, cancellationToken);
+        return result;
     }
 
     [HttpPut("verification-status")]

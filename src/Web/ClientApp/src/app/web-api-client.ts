@@ -146,10 +146,10 @@ export class AssetCoOwnershipsClient implements IAssetCoOwnershipsClient {
 }
 
 export interface IBuildingsClient {
-    buildings_Create(coOwnerIds: string | null | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, files: FileParameter[] | null | undefined): Observable<string>;
-    buildings_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
+    buildings_Create(request: CreateBuildingCommand): Observable<string>;
+    buildings_Update(request: UpdateBuildingCommand): Observable<FileResponse>;
     buildings_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingResponse>;
-    buildings_GetById(id: string): Observable<BuildingResponse>;
+    buildings_GetById(id: string, language: Language | undefined): Observable<BuildingResponse>;
     buildings_GetUserBuildings(language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
 }
@@ -167,41 +167,18 @@ export class BuildingsClient implements IBuildingsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    buildings_Create(coOwnerIds: string | null | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, files: FileParameter[] | null | undefined): Observable<string> {
+    buildings_Create(request: CreateBuildingCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/Buildings";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = new FormData();
-        if (coOwnerIds !== null && coOwnerIds !== undefined)
-            content_.append("CoOwnerIds", coOwnerIds.toString());
-        if (buildingType !== null && buildingType !== undefined)
-            content_.append("BuildingType", buildingType.toString());
-        if (area === null || area === undefined)
-            throw new Error("The parameter 'area' cannot be null.");
-        else
-            content_.append("Area", area.toString());
-        if (registrationAddress_Id !== null && registrationAddress_Id !== undefined)
-            content_.append("RegistrationAddress.Id", registrationAddress_Id.toString());
-        if (registrationAddress_RepublicId !== null && registrationAddress_RepublicId !== undefined)
-            content_.append("RegistrationAddress.RepublicId", registrationAddress_RepublicId.toString());
-        if (registrationAddress_ProvinceId !== null && registrationAddress_ProvinceId !== undefined)
-            content_.append("RegistrationAddress.ProvinceId", registrationAddress_ProvinceId.toString());
-        if (registrationAddress_CommunityId !== null && registrationAddress_CommunityId !== undefined)
-            content_.append("RegistrationAddress.CommunityId", registrationAddress_CommunityId.toString());
-        if (registrationAddress_StreetAndNumber !== null && registrationAddress_StreetAndNumber !== undefined)
-            content_.append("RegistrationAddress.StreetAndNumber", registrationAddress_StreetAndNumber.toString());
-        if (certificateNumber !== null && certificateNumber !== undefined)
-            content_.append("CertificateNumber", certificateNumber.toString());
-        if (certificateDetails !== null && certificateDetails !== undefined)
-            content_.append("CertificateDetails", certificateDetails.toString());
-        if (files !== null && files !== undefined)
-            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
                 "Accept": "application/json"
             })
         };
@@ -243,47 +220,18 @@ export class BuildingsClient implements IBuildingsClient {
         return _observableOf(null as any);
     }
 
-    buildings_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, buildingType: string | null | undefined, area: number | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, certificateNumber: string | null | undefined, certificateDetails: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse> {
+    buildings_Update(request: UpdateBuildingCommand): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/Buildings";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = new FormData();
-        if (coOwnerIds !== null && coOwnerIds !== undefined)
-            content_.append("CoOwnerIds", coOwnerIds.toString());
-        if (deletedFileMetadataIds !== null && deletedFileMetadataIds !== undefined)
-            content_.append("DeletedFileMetadataIds", deletedFileMetadataIds.toString());
-        if (id === null || id === undefined)
-            throw new Error("The parameter 'id' cannot be null.");
-        else
-            content_.append("Id", id.toString());
-        if (buildingType !== null && buildingType !== undefined)
-            content_.append("BuildingType", buildingType.toString());
-        if (area === null || area === undefined)
-            throw new Error("The parameter 'area' cannot be null.");
-        else
-            content_.append("Area", area.toString());
-        if (registrationAddress_Id !== null && registrationAddress_Id !== undefined)
-            content_.append("RegistrationAddress.Id", registrationAddress_Id.toString());
-        if (registrationAddress_RepublicId !== null && registrationAddress_RepublicId !== undefined)
-            content_.append("RegistrationAddress.RepublicId", registrationAddress_RepublicId.toString());
-        if (registrationAddress_ProvinceId !== null && registrationAddress_ProvinceId !== undefined)
-            content_.append("RegistrationAddress.ProvinceId", registrationAddress_ProvinceId.toString());
-        if (registrationAddress_CommunityId !== null && registrationAddress_CommunityId !== undefined)
-            content_.append("RegistrationAddress.CommunityId", registrationAddress_CommunityId.toString());
-        if (registrationAddress_StreetAndNumber !== null && registrationAddress_StreetAndNumber !== undefined)
-            content_.append("RegistrationAddress.StreetAndNumber", registrationAddress_StreetAndNumber.toString());
-        if (certificateNumber !== null && certificateNumber !== undefined)
-            content_.append("CertificateNumber", certificateNumber.toString());
-        if (certificateDetails !== null && certificateDetails !== undefined)
-            content_.append("CertificateDetails", certificateDetails.toString());
-        if (files !== null && files !== undefined)
-            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
                 "Accept": "application/octet-stream"
             })
         };
@@ -388,11 +336,15 @@ export class BuildingsClient implements IBuildingsClient {
         return _observableOf(null as any);
     }
 
-    buildings_GetById(id: string): Observable<BuildingResponse> {
-        let url_ = this.baseUrl + "/api/Buildings/{id}";
+    buildings_GetById(id: string, language: Language | undefined): Observable<BuildingResponse> {
+        let url_ = this.baseUrl + "/api/Buildings/{id}?";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -1183,10 +1135,10 @@ export class FileMetadataEntriesClient implements IFileMetadataEntriesClient {
 }
 
 export interface ILandsClient {
-    lands_Create(coOwnerIds: string | null | undefined, landType: string | null | undefined, address_Id: string | null | undefined, address_RepublicId: string | null | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, area: number | undefined, files: FileParameter[] | null | undefined): Observable<string>;
-    lands_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, landType: string | null | undefined, address_Id: string | null | undefined, address_RepublicId: string | null | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, area: number | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
+    lands_Create(request: CreateLandCommand): Observable<string>;
+    lands_Update(request: UpdateLandCommand): Observable<FileResponse>;
     lands_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandResponse>;
-    lands_GetById(id: string): Observable<LandResponse>;
+    lands_GetById(id: string, language: Language | undefined): Observable<LandResponse>;
     lands_GetUserLands(language: Language | undefined): Observable<LandResponse[]>;
     lands_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
 }
@@ -1204,37 +1156,18 @@ export class LandsClient implements ILandsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    lands_Create(coOwnerIds: string | null | undefined, landType: string | null | undefined, address_Id: string | null | undefined, address_RepublicId: string | null | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, area: number | undefined, files: FileParameter[] | null | undefined): Observable<string> {
+    lands_Create(request: CreateLandCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/Lands";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = new FormData();
-        if (coOwnerIds !== null && coOwnerIds !== undefined)
-            content_.append("CoOwnerIds", coOwnerIds.toString());
-        if (landType !== null && landType !== undefined)
-            content_.append("LandType", landType.toString());
-        if (address_Id !== null && address_Id !== undefined)
-            content_.append("Address.Id", address_Id.toString());
-        if (address_RepublicId !== null && address_RepublicId !== undefined)
-            content_.append("Address.RepublicId", address_RepublicId.toString());
-        if (address_ProvinceId !== null && address_ProvinceId !== undefined)
-            content_.append("Address.ProvinceId", address_ProvinceId.toString());
-        if (address_CommunityId !== null && address_CommunityId !== undefined)
-            content_.append("Address.CommunityId", address_CommunityId.toString());
-        if (address_StreetAndNumber !== null && address_StreetAndNumber !== undefined)
-            content_.append("Address.StreetAndNumber", address_StreetAndNumber.toString());
-        if (area === null || area === undefined)
-            throw new Error("The parameter 'area' cannot be null.");
-        else
-            content_.append("Area", area.toString());
-        if (files !== null && files !== undefined)
-            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
                 "Accept": "application/json"
             })
         };
@@ -1276,43 +1209,18 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, landType: string | null | undefined, address_Id: string | null | undefined, address_RepublicId: string | null | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, area: number | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse> {
+    lands_Update(request: UpdateLandCommand): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/Lands";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = new FormData();
-        if (coOwnerIds !== null && coOwnerIds !== undefined)
-            content_.append("CoOwnerIds", coOwnerIds.toString());
-        if (deletedFileMetadataIds !== null && deletedFileMetadataIds !== undefined)
-            content_.append("DeletedFileMetadataIds", deletedFileMetadataIds.toString());
-        if (id === null || id === undefined)
-            throw new Error("The parameter 'id' cannot be null.");
-        else
-            content_.append("Id", id.toString());
-        if (landType !== null && landType !== undefined)
-            content_.append("LandType", landType.toString());
-        if (address_Id !== null && address_Id !== undefined)
-            content_.append("Address.Id", address_Id.toString());
-        if (address_RepublicId !== null && address_RepublicId !== undefined)
-            content_.append("Address.RepublicId", address_RepublicId.toString());
-        if (address_ProvinceId !== null && address_ProvinceId !== undefined)
-            content_.append("Address.ProvinceId", address_ProvinceId.toString());
-        if (address_CommunityId !== null && address_CommunityId !== undefined)
-            content_.append("Address.CommunityId", address_CommunityId.toString());
-        if (address_StreetAndNumber !== null && address_StreetAndNumber !== undefined)
-            content_.append("Address.StreetAndNumber", address_StreetAndNumber.toString());
-        if (area === null || area === undefined)
-            throw new Error("The parameter 'area' cannot be null.");
-        else
-            content_.append("Area", area.toString());
-        if (files !== null && files !== undefined)
-            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
                 "Accept": "application/octet-stream"
             })
         };
@@ -1417,11 +1325,15 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_GetById(id: string): Observable<LandResponse> {
-        let url_ = this.baseUrl + "/api/Lands/{id}";
+    lands_GetById(id: string, language: Language | undefined): Observable<LandResponse> {
+        let url_ = this.baseUrl + "/api/Lands/{id}?";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -1585,10 +1497,10 @@ export class LandsClient implements ILandsClient {
 }
 
 export interface ILegalPeopleClient {
-    legalPeople_Create(coOwnersJson: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: string | null | undefined, registrationNumber: string | null | undefined, registrationDate: Date | undefined, address_Id: string | null | undefined, address_RepublicId: string | null | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, ownershipPercentage: number | undefined, lastYearTurnover: number | null | undefined, assetsValue: number | null | undefined, businessEstimatedValue: number | null | undefined, registrationCertificateFiles: FileParameter[] | null | undefined, registryExtractFiles: FileParameter[] | null | undefined): Observable<string>;
-    legalPeople_Update(coOwnersJson: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: string | null | undefined, registrationNumber: string | null | undefined, registrationDate: Date | undefined, address_Id: string | null | undefined, address_RepublicId: string | null | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, ownershipPercentage: number | undefined, lastYearTurnover: number | null | undefined, assetsValue: number | null | undefined, businessEstimatedValue: number | null | undefined, registrationCertificateFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<FileResponse>;
+    legalPeople_Create(request: CreateLegalPersonCommand): Observable<string>;
+    legalPeople_Update(request: UpdateLegalPersonCommand): Observable<FileResponse>;
     legalPeople_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyResponse>;
-    legalPeople_GetById(id: string): Observable<MovablePropertyResponse>;
+    legalPeople_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse>;
     legalPeople_GetUserLegalPeople(language: Language | undefined): Observable<LegalPersonResponse[]>;
     legalPeople_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
 }
@@ -1606,55 +1518,18 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    legalPeople_Create(coOwnersJson: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: string | null | undefined, registrationNumber: string | null | undefined, registrationDate: Date | undefined, address_Id: string | null | undefined, address_RepublicId: string | null | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, ownershipPercentage: number | undefined, lastYearTurnover: number | null | undefined, assetsValue: number | null | undefined, businessEstimatedValue: number | null | undefined, registrationCertificateFiles: FileParameter[] | null | undefined, registryExtractFiles: FileParameter[] | null | undefined): Observable<string> {
+    legalPeople_Create(request: CreateLegalPersonCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/LegalPeople";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = new FormData();
-        if (coOwnersJson !== null && coOwnersJson !== undefined)
-            content_.append("CoOwnersJson", coOwnersJson.toString());
-        if (name !== null && name !== undefined)
-            content_.append("Name", name.toString());
-        if (taxNumber !== null && taxNumber !== undefined)
-            content_.append("TaxNumber", taxNumber.toString());
-        if (organizationType !== null && organizationType !== undefined)
-            content_.append("OrganizationType", organizationType.toString());
-        if (registrationNumber !== null && registrationNumber !== undefined)
-            content_.append("RegistrationNumber", registrationNumber.toString());
-        if (registrationDate === null || registrationDate === undefined)
-            throw new Error("The parameter 'registrationDate' cannot be null.");
-        else
-            content_.append("RegistrationDate", registrationDate.toJSON());
-        if (address_Id !== null && address_Id !== undefined)
-            content_.append("Address.Id", address_Id.toString());
-        if (address_RepublicId !== null && address_RepublicId !== undefined)
-            content_.append("Address.RepublicId", address_RepublicId.toString());
-        if (address_ProvinceId !== null && address_ProvinceId !== undefined)
-            content_.append("Address.ProvinceId", address_ProvinceId.toString());
-        if (address_CommunityId !== null && address_CommunityId !== undefined)
-            content_.append("Address.CommunityId", address_CommunityId.toString());
-        if (address_StreetAndNumber !== null && address_StreetAndNumber !== undefined)
-            content_.append("Address.StreetAndNumber", address_StreetAndNumber.toString());
-        if (ownershipPercentage === null || ownershipPercentage === undefined)
-            throw new Error("The parameter 'ownershipPercentage' cannot be null.");
-        else
-            content_.append("OwnershipPercentage", ownershipPercentage.toString());
-        if (lastYearTurnover !== null && lastYearTurnover !== undefined)
-            content_.append("LastYearTurnover", lastYearTurnover.toString());
-        if (assetsValue !== null && assetsValue !== undefined)
-            content_.append("AssetsValue", assetsValue.toString());
-        if (businessEstimatedValue !== null && businessEstimatedValue !== undefined)
-            content_.append("BusinessEstimatedValue", businessEstimatedValue.toString());
-        if (registrationCertificateFiles !== null && registrationCertificateFiles !== undefined)
-            registrationCertificateFiles.forEach(item_ => content_.append("registrationCertificateFiles", item_.data, item_.fileName ? item_.fileName : "registrationCertificateFiles") );
-        if (registryExtractFiles !== null && registryExtractFiles !== undefined)
-            registryExtractFiles.forEach(item_ => content_.append("registryExtractFiles", item_.data, item_.fileName ? item_.fileName : "registryExtractFiles") );
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
                 "Accept": "application/json"
             })
         };
@@ -1696,61 +1571,18 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         return _observableOf(null as any);
     }
 
-    legalPeople_Update(coOwnersJson: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: string | null | undefined, registrationNumber: string | null | undefined, registrationDate: Date | undefined, address_Id: string | null | undefined, address_RepublicId: string | null | undefined, address_ProvinceId: string | null | undefined, address_CommunityId: string | null | undefined, address_StreetAndNumber: string | null | undefined, ownershipPercentage: number | undefined, lastYearTurnover: number | null | undefined, assetsValue: number | null | undefined, businessEstimatedValue: number | null | undefined, registrationCertificateFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<FileResponse> {
+    legalPeople_Update(request: UpdateLegalPersonCommand): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/LegalPeople";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = new FormData();
-        if (coOwnersJson !== null && coOwnersJson !== undefined)
-            content_.append("CoOwnersJson", coOwnersJson.toString());
-        if (deletedFileMetadataIds !== null && deletedFileMetadataIds !== undefined)
-            content_.append("DeletedFileMetadataIds", deletedFileMetadataIds.toString());
-        if (id === null || id === undefined)
-            throw new Error("The parameter 'id' cannot be null.");
-        else
-            content_.append("Id", id.toString());
-        if (name !== null && name !== undefined)
-            content_.append("Name", name.toString());
-        if (taxNumber !== null && taxNumber !== undefined)
-            content_.append("TaxNumber", taxNumber.toString());
-        if (organizationType !== null && organizationType !== undefined)
-            content_.append("OrganizationType", organizationType.toString());
-        if (registrationNumber !== null && registrationNumber !== undefined)
-            content_.append("RegistrationNumber", registrationNumber.toString());
-        if (registrationDate === null || registrationDate === undefined)
-            throw new Error("The parameter 'registrationDate' cannot be null.");
-        else
-            content_.append("RegistrationDate", registrationDate.toJSON());
-        if (address_Id !== null && address_Id !== undefined)
-            content_.append("Address.Id", address_Id.toString());
-        if (address_RepublicId !== null && address_RepublicId !== undefined)
-            content_.append("Address.RepublicId", address_RepublicId.toString());
-        if (address_ProvinceId !== null && address_ProvinceId !== undefined)
-            content_.append("Address.ProvinceId", address_ProvinceId.toString());
-        if (address_CommunityId !== null && address_CommunityId !== undefined)
-            content_.append("Address.CommunityId", address_CommunityId.toString());
-        if (address_StreetAndNumber !== null && address_StreetAndNumber !== undefined)
-            content_.append("Address.StreetAndNumber", address_StreetAndNumber.toString());
-        if (ownershipPercentage === null || ownershipPercentage === undefined)
-            throw new Error("The parameter 'ownershipPercentage' cannot be null.");
-        else
-            content_.append("OwnershipPercentage", ownershipPercentage.toString());
-        if (lastYearTurnover !== null && lastYearTurnover !== undefined)
-            content_.append("LastYearTurnover", lastYearTurnover.toString());
-        if (assetsValue !== null && assetsValue !== undefined)
-            content_.append("AssetsValue", assetsValue.toString());
-        if (businessEstimatedValue !== null && businessEstimatedValue !== undefined)
-            content_.append("BusinessEstimatedValue", businessEstimatedValue.toString());
-        if (registrationCertificateFiles !== null && registrationCertificateFiles !== undefined)
-            registrationCertificateFiles.forEach(item_ => content_.append("registrationCertificateFiles", item_.data, item_.fileName ? item_.fileName : "registrationCertificateFiles") );
-        if (ownershipDocumentFiles !== null && ownershipDocumentFiles !== undefined)
-            ownershipDocumentFiles.forEach(item_ => content_.append("ownershipDocumentFiles", item_.data, item_.fileName ? item_.fileName : "ownershipDocumentFiles") );
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
                 "Accept": "application/octet-stream"
             })
         };
@@ -1855,11 +1687,15 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         return _observableOf(null as any);
     }
 
-    legalPeople_GetById(id: string): Observable<MovablePropertyResponse> {
-        let url_ = this.baseUrl + "/api/LegalPeople/{id}";
+    legalPeople_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse> {
+        let url_ = this.baseUrl + "/api/LegalPeople/{id}?";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -2023,10 +1859,10 @@ export class LegalPeopleClient implements ILegalPeopleClient {
 }
 
 export interface IMovablePropertiesClient {
-    movableProperties_Create(coOwnerIds: string | null | undefined, type: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDate: Date | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, technicalPassportFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<string>;
-    movableProperties_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, type: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDate: Date | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, technicalPassportFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<FileResponse>;
+    movableProperties_Create(request: CreateMovablePropertyCommand): Observable<string>;
+    movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<FileResponse>;
     movableProperties_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyResponse>;
-    movableProperties_GetById(id: string): Observable<MovablePropertyResponse>;
+    movableProperties_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse>;
     movableProperties_GetUserMovableProperties(language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
 }
@@ -2044,35 +1880,18 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    movableProperties_Create(coOwnerIds: string | null | undefined, type: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDate: Date | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, technicalPassportFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<string> {
+    movableProperties_Create(request: CreateMovablePropertyCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/MovableProperties";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = new FormData();
-        if (coOwnerIds !== null && coOwnerIds !== undefined)
-            content_.append("CoOwnerIds", coOwnerIds.toString());
-        if (type !== null && type !== undefined)
-            content_.append("Type", type.toString());
-        if (brand !== null && brand !== undefined)
-            content_.append("Brand", brand.toString());
-        if (bodyType !== null && bodyType !== undefined)
-            content_.append("BodyType", bodyType.toString());
-        if (releaseDate !== null && releaseDate !== undefined)
-            content_.append("ReleaseDate", releaseDate.toJSON());
-        if (vinCode !== null && vinCode !== undefined)
-            content_.append("VinCode", vinCode.toString());
-        if (registrationNumber !== null && registrationNumber !== undefined)
-            content_.append("RegistrationNumber", registrationNumber.toString());
-        if (technicalPassportFiles !== null && technicalPassportFiles !== undefined)
-            technicalPassportFiles.forEach(item_ => content_.append("technicalPassportFiles", item_.data, item_.fileName ? item_.fileName : "technicalPassportFiles") );
-        if (ownershipDocumentFiles !== null && ownershipDocumentFiles !== undefined)
-            ownershipDocumentFiles.forEach(item_ => content_.append("ownershipDocumentFiles", item_.data, item_.fileName ? item_.fileName : "ownershipDocumentFiles") );
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
                 "Accept": "application/json"
             })
         };
@@ -2114,41 +1933,18 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         return _observableOf(null as any);
     }
 
-    movableProperties_Update(coOwnerIds: string | null | undefined, deletedFileMetadataIds: string | null | undefined, id: string | undefined, type: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDate: Date | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, technicalPassportFiles: FileParameter[] | null | undefined, ownershipDocumentFiles: FileParameter[] | null | undefined): Observable<FileResponse> {
+    movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/MovableProperties";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = new FormData();
-        if (coOwnerIds !== null && coOwnerIds !== undefined)
-            content_.append("CoOwnerIds", coOwnerIds.toString());
-        if (deletedFileMetadataIds !== null && deletedFileMetadataIds !== undefined)
-            content_.append("DeletedFileMetadataIds", deletedFileMetadataIds.toString());
-        if (id === null || id === undefined)
-            throw new Error("The parameter 'id' cannot be null.");
-        else
-            content_.append("Id", id.toString());
-        if (type !== null && type !== undefined)
-            content_.append("Type", type.toString());
-        if (brand !== null && brand !== undefined)
-            content_.append("Brand", brand.toString());
-        if (bodyType !== null && bodyType !== undefined)
-            content_.append("BodyType", bodyType.toString());
-        if (releaseDate !== null && releaseDate !== undefined)
-            content_.append("ReleaseDate", releaseDate.toJSON());
-        if (vinCode !== null && vinCode !== undefined)
-            content_.append("VinCode", vinCode.toString());
-        if (registrationNumber !== null && registrationNumber !== undefined)
-            content_.append("RegistrationNumber", registrationNumber.toString());
-        if (technicalPassportFiles !== null && technicalPassportFiles !== undefined)
-            technicalPassportFiles.forEach(item_ => content_.append("technicalPassportFiles", item_.data, item_.fileName ? item_.fileName : "technicalPassportFiles") );
-        if (ownershipDocumentFiles !== null && ownershipDocumentFiles !== undefined)
-            ownershipDocumentFiles.forEach(item_ => content_.append("ownershipDocumentFiles", item_.data, item_.fileName ? item_.fileName : "ownershipDocumentFiles") );
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
                 "Accept": "application/octet-stream"
             })
         };
@@ -2249,11 +2045,15 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         return _observableOf(null as any);
     }
 
-    movableProperties_GetById(id: string): Observable<MovablePropertyResponse> {
-        let url_ = this.baseUrl + "/api/MovableProperties/{id}";
+    movableProperties_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse> {
+        let url_ = this.baseUrl + "/api/MovableProperties/{id}?";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -2421,7 +2221,7 @@ export interface IPeopleClient {
     people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     people_UpdateLanguageNames(request: UpdatePersonNameRequest): Observable<FileResponse>;
     people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonSearchMinimalResponse>;
-    people_GetNameBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonNameResponse>;
+    people_GetCoOwnerBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<CoOwnerSearchResponse>;
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
     people_GetProfile(): Observable<PersonProfileResponse>;
     people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse>;
@@ -2779,8 +2579,8 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetNameBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonNameResponse> {
-        let url_ = this.baseUrl + "/api/People/by-social-card/name?";
+    people_GetCoOwnerBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<CoOwnerSearchResponse> {
+        let url_ = this.baseUrl + "/api/People/co-owners/by-social-card?";
         if (socialCard === null)
             throw new Error("The parameter 'socialCard' cannot be null.");
         else if (socialCard !== undefined)
@@ -2800,20 +2600,20 @@ export class PeopleClient implements IPeopleClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_GetNameBySocialCard(response_);
+            return this.processPeople_GetCoOwnerBySocialCard(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processPeople_GetNameBySocialCard(response_ as any);
+                    return this.processPeople_GetCoOwnerBySocialCard(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<PersonNameResponse>;
+                    return _observableThrow(e) as any as Observable<CoOwnerSearchResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<PersonNameResponse>;
+                return _observableThrow(response_) as any as Observable<CoOwnerSearchResponse>;
         }));
     }
 
-    protected processPeople_GetNameBySocialCard(response: HttpResponseBase): Observable<PersonNameResponse> {
+    protected processPeople_GetCoOwnerBySocialCard(response: HttpResponseBase): Observable<CoOwnerSearchResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -2824,7 +2624,7 @@ export class PeopleClient implements IPeopleClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PersonNameResponse.fromJS(resultData200);
+            result200 = CoOwnerSearchResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -5376,14 +5176,203 @@ export interface ICoOwnerWithPercentage {
     ownershipPercentage?: number;
 }
 
+export class CreateBuildingCommand implements ICreateBuildingCommand {
+    buildingType?: BuildingType;
+    area?: number;
+    certificateNumber?: string;
+    hasCertificateFiles?: boolean;
+    registrationAddress?: UpsertAddressCommand;
+    coOwnerIds?: string[];
+
+    constructor(data?: ICreateBuildingCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.buildingType = _data["buildingType"];
+            this.area = _data["area"];
+            this.certificateNumber = _data["certificateNumber"];
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.registrationAddress = _data["registrationAddress"] ? UpsertAddressCommand.fromJS(_data["registrationAddress"]) : <any>undefined;
+            if (Array.isArray(_data["coOwnerIds"])) {
+                this.coOwnerIds = [] as any;
+                for (let item of _data["coOwnerIds"])
+                    this.coOwnerIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): CreateBuildingCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateBuildingCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["buildingType"] = this.buildingType;
+        data["area"] = this.area;
+        data["certificateNumber"] = this.certificateNumber;
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["registrationAddress"] = this.registrationAddress ? this.registrationAddress.toJSON() : <any>undefined;
+        if (Array.isArray(this.coOwnerIds)) {
+            data["coOwnerIds"] = [];
+            for (let item of this.coOwnerIds)
+                data["coOwnerIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface ICreateBuildingCommand {
+    buildingType?: BuildingType;
+    area?: number;
+    certificateNumber?: string;
+    hasCertificateFiles?: boolean;
+    registrationAddress?: UpsertAddressCommand;
+    coOwnerIds?: string[];
+}
+
+export enum BuildingType {
+    Apartment = 1,
+    House = 2,
+    Garage = 3,
+}
+
+export class UpsertAddressCommand implements IUpsertAddressCommand {
+    id?: string | undefined;
+    republicId?: string | undefined;
+    provinceId?: string | undefined;
+    communityId?: string | undefined;
+    streetAndNumber?: string | undefined;
+
+    constructor(data?: IUpsertAddressCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.republicId = _data["republicId"];
+            this.provinceId = _data["provinceId"];
+            this.communityId = _data["communityId"];
+            this.streetAndNumber = _data["streetAndNumber"];
+        }
+    }
+
+    static fromJS(data: any): UpsertAddressCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpsertAddressCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["republicId"] = this.republicId;
+        data["provinceId"] = this.provinceId;
+        data["communityId"] = this.communityId;
+        data["streetAndNumber"] = this.streetAndNumber;
+        return data;
+    }
+}
+
+export interface IUpsertAddressCommand {
+    id?: string | undefined;
+    republicId?: string | undefined;
+    provinceId?: string | undefined;
+    communityId?: string | undefined;
+    streetAndNumber?: string | undefined;
+}
+
+export class UpdateBuildingCommand implements IUpdateBuildingCommand {
+    id?: string;
+    buildingType?: BuildingType;
+    area?: number;
+    certificateNumber?: string;
+    hasCertificateFiles?: boolean;
+    registrationAddress?: UpsertAddressCommand;
+    coOwnerIds?: string[];
+
+    constructor(data?: IUpdateBuildingCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.buildingType = _data["buildingType"];
+            this.area = _data["area"];
+            this.certificateNumber = _data["certificateNumber"];
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.registrationAddress = _data["registrationAddress"] ? UpsertAddressCommand.fromJS(_data["registrationAddress"]) : <any>undefined;
+            if (Array.isArray(_data["coOwnerIds"])) {
+                this.coOwnerIds = [] as any;
+                for (let item of _data["coOwnerIds"])
+                    this.coOwnerIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): UpdateBuildingCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateBuildingCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["buildingType"] = this.buildingType;
+        data["area"] = this.area;
+        data["certificateNumber"] = this.certificateNumber;
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["registrationAddress"] = this.registrationAddress ? this.registrationAddress.toJSON() : <any>undefined;
+        if (Array.isArray(this.coOwnerIds)) {
+            data["coOwnerIds"] = [];
+            for (let item of this.coOwnerIds)
+                data["coOwnerIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface IUpdateBuildingCommand {
+    id?: string;
+    buildingType?: BuildingType;
+    area?: number;
+    certificateNumber?: string;
+    hasCertificateFiles?: boolean;
+    registrationAddress?: UpsertAddressCommand;
+    coOwnerIds?: string[];
+}
+
 export class BuildingResponse implements IBuildingResponse {
     id?: string;
     buildingType?: BuildingType;
     area?: number;
     address?: AddressResponse | undefined;
     certificateNumber?: string;
-    certificateDetails?: string;
-    files?: FileMetadataResponse[];
+    hasCertificateFiles?: boolean;
     coOwners?: CoOwnerResponse[];
 
     constructor(data?: IBuildingResponse) {
@@ -5402,12 +5391,7 @@ export class BuildingResponse implements IBuildingResponse {
             this.area = _data["area"];
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
             this.certificateNumber = _data["certificateNumber"];
-            this.certificateDetails = _data["certificateDetails"];
-            if (Array.isArray(_data["files"])) {
-                this.files = [] as any;
-                for (let item of _data["files"])
-                    this.files!.push(FileMetadataResponse.fromJS(item));
-            }
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
             if (Array.isArray(_data["coOwners"])) {
                 this.coOwners = [] as any;
                 for (let item of _data["coOwners"])
@@ -5430,12 +5414,7 @@ export class BuildingResponse implements IBuildingResponse {
         data["area"] = this.area;
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
         data["certificateNumber"] = this.certificateNumber;
-        data["certificateDetails"] = this.certificateDetails;
-        if (Array.isArray(this.files)) {
-            data["files"] = [];
-            for (let item of this.files)
-                data["files"].push(item.toJSON());
-        }
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
         if (Array.isArray(this.coOwners)) {
             data["coOwners"] = [];
             for (let item of this.coOwners)
@@ -5451,15 +5430,8 @@ export interface IBuildingResponse {
     area?: number;
     address?: AddressResponse | undefined;
     certificateNumber?: string;
-    certificateDetails?: string;
-    files?: FileMetadataResponse[];
+    hasCertificateFiles?: boolean;
     coOwners?: CoOwnerResponse[];
-}
-
-export enum BuildingType {
-    Apartment = 1,
-    House = 2,
-    Garage = 3,
 }
 
 export class AddressResponse implements IAddressResponse {
@@ -5526,62 +5498,6 @@ export interface IAddressResponse {
     streetAndNumber?: string | undefined;
 }
 
-export class FileMetadataResponse implements IFileMetadataResponse {
-    id?: string;
-    filename?: string;
-    path?: string;
-    extenstion?: string;
-    fileSize?: number;
-    copyPath?: string;
-
-    constructor(data?: IFileMetadataResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.filename = _data["filename"];
-            this.path = _data["path"];
-            this.extenstion = _data["extenstion"];
-            this.fileSize = _data["fileSize"];
-            this.copyPath = _data["copyPath"];
-        }
-    }
-
-    static fromJS(data: any): FileMetadataResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new FileMetadataResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["filename"] = this.filename;
-        data["path"] = this.path;
-        data["extenstion"] = this.extenstion;
-        data["fileSize"] = this.fileSize;
-        data["copyPath"] = this.copyPath;
-        return data;
-    }
-}
-
-export interface IFileMetadataResponse {
-    id?: string;
-    filename?: string;
-    path?: string;
-    extenstion?: string;
-    fileSize?: number;
-    copyPath?: string;
-}
-
 export class CoOwnerResponse implements ICoOwnerResponse {
     assetCoOwnershipId?: string;
     personId?: string;
@@ -5632,6 +5548,12 @@ export interface ICoOwnerResponse {
     fullName?: string;
     socialCard?: string;
     ownershipPercentage?: number | undefined;
+}
+
+export enum Language {
+    Hy = 1,
+    Ru = 2,
+    En = 3,
 }
 
 export class PaginatedListOfBuildingResponse implements IPaginatedListOfBuildingResponse {
@@ -5696,12 +5618,6 @@ export interface IPaginatedListOfBuildingResponse {
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
-}
-
-export enum Language {
-    Hy = 1,
-    Ru = 2,
-    En = 3,
 }
 
 export class ChangeVerificationStatusCommand implements IChangeVerificationStatusCommand {
@@ -6030,12 +5946,156 @@ export interface IUpdateCommunityCommand {
     language?: Language;
 }
 
+export class CreateLandCommand implements ICreateLandCommand {
+    landType?: LandType;
+    area?: number;
+    certificateNumber?: string;
+    hasCertificateFiles?: boolean;
+    address?: UpsertAddressCommand;
+    coOwnerIds?: string[];
+
+    constructor(data?: ICreateLandCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.landType = _data["landType"];
+            this.area = _data["area"];
+            this.certificateNumber = _data["certificateNumber"];
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.address = _data["address"] ? UpsertAddressCommand.fromJS(_data["address"]) : <any>undefined;
+            if (Array.isArray(_data["coOwnerIds"])) {
+                this.coOwnerIds = [] as any;
+                for (let item of _data["coOwnerIds"])
+                    this.coOwnerIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): CreateLandCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateLandCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["landType"] = this.landType;
+        data["area"] = this.area;
+        data["certificateNumber"] = this.certificateNumber;
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["address"] = this.address ? this.address.toJSON() : <any>undefined;
+        if (Array.isArray(this.coOwnerIds)) {
+            data["coOwnerIds"] = [];
+            for (let item of this.coOwnerIds)
+                data["coOwnerIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface ICreateLandCommand {
+    landType?: LandType;
+    area?: number;
+    certificateNumber?: string;
+    hasCertificateFiles?: boolean;
+    address?: UpsertAddressCommand;
+    coOwnerIds?: string[];
+}
+
+export enum LandType {
+    ResidentialPlot = 1,
+    Orchard = 2,
+    VegetableGarden = 3,
+    ArableLand = 4,
+    Pasture = 5,
+    Industrial = 6,
+    PrivateHousing = 7,
+    Other = 99,
+}
+
+export class UpdateLandCommand implements IUpdateLandCommand {
+    id?: string;
+    landType?: LandType;
+    area?: number;
+    certificateNumber?: string;
+    hasCertificateFiles?: boolean;
+    address?: UpsertAddressCommand;
+    coOwnerIds?: string[];
+
+    constructor(data?: IUpdateLandCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.landType = _data["landType"];
+            this.area = _data["area"];
+            this.certificateNumber = _data["certificateNumber"];
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.address = _data["address"] ? UpsertAddressCommand.fromJS(_data["address"]) : <any>undefined;
+            if (Array.isArray(_data["coOwnerIds"])) {
+                this.coOwnerIds = [] as any;
+                for (let item of _data["coOwnerIds"])
+                    this.coOwnerIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): UpdateLandCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateLandCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["landType"] = this.landType;
+        data["area"] = this.area;
+        data["certificateNumber"] = this.certificateNumber;
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["address"] = this.address ? this.address.toJSON() : <any>undefined;
+        if (Array.isArray(this.coOwnerIds)) {
+            data["coOwnerIds"] = [];
+            for (let item of this.coOwnerIds)
+                data["coOwnerIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface IUpdateLandCommand {
+    id?: string;
+    landType?: LandType;
+    area?: number;
+    certificateNumber?: string;
+    hasCertificateFiles?: boolean;
+    address?: UpsertAddressCommand;
+    coOwnerIds?: string[];
+}
+
 export class LandResponse implements ILandResponse {
     id?: string;
     landType?: LandType;
     area?: number;
+    certificateNumber?: string;
+    hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
-    files?: FileMetadataResponse[];
     coOwners?: CoOwnerResponse[];
 
     constructor(data?: ILandResponse) {
@@ -6052,12 +6112,9 @@ export class LandResponse implements ILandResponse {
             this.id = _data["id"];
             this.landType = _data["landType"];
             this.area = _data["area"];
+            this.certificateNumber = _data["certificateNumber"];
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
-            if (Array.isArray(_data["files"])) {
-                this.files = [] as any;
-                for (let item of _data["files"])
-                    this.files!.push(FileMetadataResponse.fromJS(item));
-            }
             if (Array.isArray(_data["coOwners"])) {
                 this.coOwners = [] as any;
                 for (let item of _data["coOwners"])
@@ -6078,12 +6135,9 @@ export class LandResponse implements ILandResponse {
         data["id"] = this.id;
         data["landType"] = this.landType;
         data["area"] = this.area;
+        data["certificateNumber"] = this.certificateNumber;
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
-        if (Array.isArray(this.files)) {
-            data["files"] = [];
-            for (let item of this.files)
-                data["files"].push(item.toJSON());
-        }
         if (Array.isArray(this.coOwners)) {
             data["coOwners"] = [];
             for (let item of this.coOwners)
@@ -6097,20 +6151,10 @@ export interface ILandResponse {
     id?: string;
     landType?: LandType;
     area?: number;
+    certificateNumber?: string;
+    hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
-    files?: FileMetadataResponse[];
     coOwners?: CoOwnerResponse[];
-}
-
-export enum LandType {
-    ResidentialPlot = 1,
-    Orchard = 2,
-    VegetableGarden = 3,
-    ArableLand = 4,
-    Pasture = 5,
-    Industrial = 6,
-    PrivateHousing = 7,
-    Other = 99,
 }
 
 export class PaginatedListOfLandResponse implements IPaginatedListOfLandResponse {
@@ -6177,6 +6221,202 @@ export interface IPaginatedListOfLandResponse {
     hasNextPage?: boolean;
 }
 
+export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
+    name?: string;
+    taxNumber?: string;
+    organizationType?: OrganizationType;
+    registrationNumber?: string;
+    registrationDate?: Date;
+    address?: UpsertAddressCommand;
+    ownershipPercentage?: number;
+    lastYearTurnover?: number | undefined;
+    assetsValue?: number | undefined;
+    businessEstimatedValue?: number | undefined;
+    hasCertificateFiles?: boolean;
+    hasRegistryExtractFiles?: boolean;
+    coOwners?: CoOwnerWithPercentage[];
+
+    constructor(data?: ICreateLegalPersonCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.name = _data["name"];
+            this.taxNumber = _data["taxNumber"];
+            this.organizationType = _data["organizationType"];
+            this.registrationNumber = _data["registrationNumber"];
+            this.registrationDate = _data["registrationDate"] ? new Date(_data["registrationDate"].toString()) : <any>undefined;
+            this.address = _data["address"] ? UpsertAddressCommand.fromJS(_data["address"]) : <any>undefined;
+            this.ownershipPercentage = _data["ownershipPercentage"];
+            this.lastYearTurnover = _data["lastYearTurnover"];
+            this.assetsValue = _data["assetsValue"];
+            this.businessEstimatedValue = _data["businessEstimatedValue"];
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.hasRegistryExtractFiles = _data["hasRegistryExtractFiles"];
+            if (Array.isArray(_data["coOwners"])) {
+                this.coOwners = [] as any;
+                for (let item of _data["coOwners"])
+                    this.coOwners!.push(CoOwnerWithPercentage.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): CreateLegalPersonCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateLegalPersonCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["name"] = this.name;
+        data["taxNumber"] = this.taxNumber;
+        data["organizationType"] = this.organizationType;
+        data["registrationNumber"] = this.registrationNumber;
+        data["registrationDate"] = this.registrationDate ? this.registrationDate.toISOString() : <any>undefined;
+        data["address"] = this.address ? this.address.toJSON() : <any>undefined;
+        data["ownershipPercentage"] = this.ownershipPercentage;
+        data["lastYearTurnover"] = this.lastYearTurnover;
+        data["assetsValue"] = this.assetsValue;
+        data["businessEstimatedValue"] = this.businessEstimatedValue;
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["hasRegistryExtractFiles"] = this.hasRegistryExtractFiles;
+        if (Array.isArray(this.coOwners)) {
+            data["coOwners"] = [];
+            for (let item of this.coOwners)
+                data["coOwners"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface ICreateLegalPersonCommand {
+    name?: string;
+    taxNumber?: string;
+    organizationType?: OrganizationType;
+    registrationNumber?: string;
+    registrationDate?: Date;
+    address?: UpsertAddressCommand;
+    ownershipPercentage?: number;
+    lastYearTurnover?: number | undefined;
+    assetsValue?: number | undefined;
+    businessEstimatedValue?: number | undefined;
+    hasCertificateFiles?: boolean;
+    hasRegistryExtractFiles?: boolean;
+    coOwners?: CoOwnerWithPercentage[];
+}
+
+export enum OrganizationType {
+    LLC = 1,
+    CJSC = 2,
+    OJSC = 3,
+    NGO = 4,
+    Other = 99,
+}
+
+export class UpdateLegalPersonCommand implements IUpdateLegalPersonCommand {
+    id?: string;
+    name?: string;
+    taxNumber?: string;
+    organizationType?: OrganizationType;
+    registrationNumber?: string;
+    registrationDate?: Date;
+    address?: UpsertAddressCommand;
+    ownershipPercentage?: number;
+    lastYearTurnover?: number | undefined;
+    assetsValue?: number | undefined;
+    businessEstimatedValue?: number | undefined;
+    hasCertificateFiles?: boolean;
+    hasRegistryExtractFiles?: boolean;
+    coOwners?: CoOwnerWithPercentage[];
+
+    constructor(data?: IUpdateLegalPersonCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.taxNumber = _data["taxNumber"];
+            this.organizationType = _data["organizationType"];
+            this.registrationNumber = _data["registrationNumber"];
+            this.registrationDate = _data["registrationDate"] ? new Date(_data["registrationDate"].toString()) : <any>undefined;
+            this.address = _data["address"] ? UpsertAddressCommand.fromJS(_data["address"]) : <any>undefined;
+            this.ownershipPercentage = _data["ownershipPercentage"];
+            this.lastYearTurnover = _data["lastYearTurnover"];
+            this.assetsValue = _data["assetsValue"];
+            this.businessEstimatedValue = _data["businessEstimatedValue"];
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.hasRegistryExtractFiles = _data["hasRegistryExtractFiles"];
+            if (Array.isArray(_data["coOwners"])) {
+                this.coOwners = [] as any;
+                for (let item of _data["coOwners"])
+                    this.coOwners!.push(CoOwnerWithPercentage.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): UpdateLegalPersonCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateLegalPersonCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["taxNumber"] = this.taxNumber;
+        data["organizationType"] = this.organizationType;
+        data["registrationNumber"] = this.registrationNumber;
+        data["registrationDate"] = this.registrationDate ? this.registrationDate.toISOString() : <any>undefined;
+        data["address"] = this.address ? this.address.toJSON() : <any>undefined;
+        data["ownershipPercentage"] = this.ownershipPercentage;
+        data["lastYearTurnover"] = this.lastYearTurnover;
+        data["assetsValue"] = this.assetsValue;
+        data["businessEstimatedValue"] = this.businessEstimatedValue;
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["hasRegistryExtractFiles"] = this.hasRegistryExtractFiles;
+        if (Array.isArray(this.coOwners)) {
+            data["coOwners"] = [];
+            for (let item of this.coOwners)
+                data["coOwners"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IUpdateLegalPersonCommand {
+    id?: string;
+    name?: string;
+    taxNumber?: string;
+    organizationType?: OrganizationType;
+    registrationNumber?: string;
+    registrationDate?: Date;
+    address?: UpsertAddressCommand;
+    ownershipPercentage?: number;
+    lastYearTurnover?: number | undefined;
+    assetsValue?: number | undefined;
+    businessEstimatedValue?: number | undefined;
+    hasCertificateFiles?: boolean;
+    hasRegistryExtractFiles?: boolean;
+    coOwners?: CoOwnerWithPercentage[];
+}
+
 export class MovablePropertyResponse implements IMovablePropertyResponse {
     id?: string;
     type?: MovablePropertyType;
@@ -6185,8 +6425,8 @@ export class MovablePropertyResponse implements IMovablePropertyResponse {
     releaseDate?: Date | undefined;
     vinCode?: string;
     registrationNumber?: string;
-    technicalPassportFiles?: FileMetadataResponse[];
-    ownershipDocumentFiles?: FileMetadataResponse[];
+    hasCertificateFiles?: boolean;
+    hasTechnicalPassportFiles?: boolean;
     coOwners?: CoOwnerResponse[];
 
     constructor(data?: IMovablePropertyResponse) {
@@ -6207,16 +6447,8 @@ export class MovablePropertyResponse implements IMovablePropertyResponse {
             this.releaseDate = _data["releaseDate"] ? new Date(_data["releaseDate"].toString()) : <any>undefined;
             this.vinCode = _data["vinCode"];
             this.registrationNumber = _data["registrationNumber"];
-            if (Array.isArray(_data["technicalPassportFiles"])) {
-                this.technicalPassportFiles = [] as any;
-                for (let item of _data["technicalPassportFiles"])
-                    this.technicalPassportFiles!.push(FileMetadataResponse.fromJS(item));
-            }
-            if (Array.isArray(_data["ownershipDocumentFiles"])) {
-                this.ownershipDocumentFiles = [] as any;
-                for (let item of _data["ownershipDocumentFiles"])
-                    this.ownershipDocumentFiles!.push(FileMetadataResponse.fromJS(item));
-            }
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.hasTechnicalPassportFiles = _data["hasTechnicalPassportFiles"];
             if (Array.isArray(_data["coOwners"])) {
                 this.coOwners = [] as any;
                 for (let item of _data["coOwners"])
@@ -6241,16 +6473,8 @@ export class MovablePropertyResponse implements IMovablePropertyResponse {
         data["releaseDate"] = this.releaseDate ? this.releaseDate.toISOString() : <any>undefined;
         data["vinCode"] = this.vinCode;
         data["registrationNumber"] = this.registrationNumber;
-        if (Array.isArray(this.technicalPassportFiles)) {
-            data["technicalPassportFiles"] = [];
-            for (let item of this.technicalPassportFiles)
-                data["technicalPassportFiles"].push(item.toJSON());
-        }
-        if (Array.isArray(this.ownershipDocumentFiles)) {
-            data["ownershipDocumentFiles"] = [];
-            for (let item of this.ownershipDocumentFiles)
-                data["ownershipDocumentFiles"].push(item.toJSON());
-        }
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["hasTechnicalPassportFiles"] = this.hasTechnicalPassportFiles;
         if (Array.isArray(this.coOwners)) {
             data["coOwners"] = [];
             for (let item of this.coOwners)
@@ -6268,8 +6492,8 @@ export interface IMovablePropertyResponse {
     releaseDate?: Date | undefined;
     vinCode?: string;
     registrationNumber?: string;
-    technicalPassportFiles?: FileMetadataResponse[];
-    ownershipDocumentFiles?: FileMetadataResponse[];
+    hasCertificateFiles?: boolean;
+    hasTechnicalPassportFiles?: boolean;
     coOwners?: CoOwnerResponse[];
 }
 
@@ -6357,8 +6581,8 @@ export class LegalPersonResponse implements ILegalPersonResponse {
     lastYearTurnover?: number | undefined;
     assetsValue?: number | undefined;
     businessEstimatedValue?: number | undefined;
-    registrationCertificatesFiles?: FileMetadataResponse[];
-    registryExtractsFiles?: FileMetadataResponse[];
+    hasCertificateFiles?: boolean;
+    hasRegistryExtractFiles?: boolean;
     coOwners?: CoOwnerResponse[];
 
     constructor(data?: ILegalPersonResponse) {
@@ -6383,16 +6607,8 @@ export class LegalPersonResponse implements ILegalPersonResponse {
             this.lastYearTurnover = _data["lastYearTurnover"];
             this.assetsValue = _data["assetsValue"];
             this.businessEstimatedValue = _data["businessEstimatedValue"];
-            if (Array.isArray(_data["registrationCertificatesFiles"])) {
-                this.registrationCertificatesFiles = [] as any;
-                for (let item of _data["registrationCertificatesFiles"])
-                    this.registrationCertificatesFiles!.push(FileMetadataResponse.fromJS(item));
-            }
-            if (Array.isArray(_data["registryExtractsFiles"])) {
-                this.registryExtractsFiles = [] as any;
-                for (let item of _data["registryExtractsFiles"])
-                    this.registryExtractsFiles!.push(FileMetadataResponse.fromJS(item));
-            }
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.hasRegistryExtractFiles = _data["hasRegistryExtractFiles"];
             if (Array.isArray(_data["coOwners"])) {
                 this.coOwners = [] as any;
                 for (let item of _data["coOwners"])
@@ -6421,16 +6637,8 @@ export class LegalPersonResponse implements ILegalPersonResponse {
         data["lastYearTurnover"] = this.lastYearTurnover;
         data["assetsValue"] = this.assetsValue;
         data["businessEstimatedValue"] = this.businessEstimatedValue;
-        if (Array.isArray(this.registrationCertificatesFiles)) {
-            data["registrationCertificatesFiles"] = [];
-            for (let item of this.registrationCertificatesFiles)
-                data["registrationCertificatesFiles"].push(item.toJSON());
-        }
-        if (Array.isArray(this.registryExtractsFiles)) {
-            data["registryExtractsFiles"] = [];
-            for (let item of this.registryExtractsFiles)
-                data["registryExtractsFiles"].push(item.toJSON());
-        }
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["hasRegistryExtractFiles"] = this.hasRegistryExtractFiles;
         if (Array.isArray(this.coOwners)) {
             data["coOwners"] = [];
             for (let item of this.coOwners)
@@ -6452,17 +6660,165 @@ export interface ILegalPersonResponse {
     lastYearTurnover?: number | undefined;
     assetsValue?: number | undefined;
     businessEstimatedValue?: number | undefined;
-    registrationCertificatesFiles?: FileMetadataResponse[];
-    registryExtractsFiles?: FileMetadataResponse[];
+    hasCertificateFiles?: boolean;
+    hasRegistryExtractFiles?: boolean;
     coOwners?: CoOwnerResponse[];
 }
 
-export enum OrganizationType {
-    LLC = 1,
-    CJSC = 2,
-    OJSC = 3,
-    NGO = 4,
-    Other = 99,
+export class CreateMovablePropertyCommand implements ICreateMovablePropertyCommand {
+    type?: MovablePropertyType;
+    brand?: string;
+    bodyType?: string;
+    releaseDate?: Date | undefined;
+    vinCode?: string;
+    registrationNumber?: string;
+    hasCertificateFiles?: boolean;
+    hasTechnicalPassportFiles?: boolean;
+    coOwnerIds?: string[];
+
+    constructor(data?: ICreateMovablePropertyCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.type = _data["type"];
+            this.brand = _data["brand"];
+            this.bodyType = _data["bodyType"];
+            this.releaseDate = _data["releaseDate"] ? new Date(_data["releaseDate"].toString()) : <any>undefined;
+            this.vinCode = _data["vinCode"];
+            this.registrationNumber = _data["registrationNumber"];
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.hasTechnicalPassportFiles = _data["hasTechnicalPassportFiles"];
+            if (Array.isArray(_data["coOwnerIds"])) {
+                this.coOwnerIds = [] as any;
+                for (let item of _data["coOwnerIds"])
+                    this.coOwnerIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): CreateMovablePropertyCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateMovablePropertyCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["type"] = this.type;
+        data["brand"] = this.brand;
+        data["bodyType"] = this.bodyType;
+        data["releaseDate"] = this.releaseDate ? this.releaseDate.toISOString() : <any>undefined;
+        data["vinCode"] = this.vinCode;
+        data["registrationNumber"] = this.registrationNumber;
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["hasTechnicalPassportFiles"] = this.hasTechnicalPassportFiles;
+        if (Array.isArray(this.coOwnerIds)) {
+            data["coOwnerIds"] = [];
+            for (let item of this.coOwnerIds)
+                data["coOwnerIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface ICreateMovablePropertyCommand {
+    type?: MovablePropertyType;
+    brand?: string;
+    bodyType?: string;
+    releaseDate?: Date | undefined;
+    vinCode?: string;
+    registrationNumber?: string;
+    hasCertificateFiles?: boolean;
+    hasTechnicalPassportFiles?: boolean;
+    coOwnerIds?: string[];
+}
+
+export class UpdateMovablePropertyCommand implements IUpdateMovablePropertyCommand {
+    id?: string;
+    type?: MovablePropertyType;
+    brand?: string;
+    bodyType?: string;
+    releaseDate?: Date | undefined;
+    vinCode?: string;
+    registrationNumber?: string;
+    hasCertificateFiles?: boolean;
+    hasTechnicalPassportFiles?: boolean;
+    coOwnerIds?: string[];
+
+    constructor(data?: IUpdateMovablePropertyCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.type = _data["type"];
+            this.brand = _data["brand"];
+            this.bodyType = _data["bodyType"];
+            this.releaseDate = _data["releaseDate"] ? new Date(_data["releaseDate"].toString()) : <any>undefined;
+            this.vinCode = _data["vinCode"];
+            this.registrationNumber = _data["registrationNumber"];
+            this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.hasTechnicalPassportFiles = _data["hasTechnicalPassportFiles"];
+            if (Array.isArray(_data["coOwnerIds"])) {
+                this.coOwnerIds = [] as any;
+                for (let item of _data["coOwnerIds"])
+                    this.coOwnerIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): UpdateMovablePropertyCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateMovablePropertyCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["type"] = this.type;
+        data["brand"] = this.brand;
+        data["bodyType"] = this.bodyType;
+        data["releaseDate"] = this.releaseDate ? this.releaseDate.toISOString() : <any>undefined;
+        data["vinCode"] = this.vinCode;
+        data["registrationNumber"] = this.registrationNumber;
+        data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["hasTechnicalPassportFiles"] = this.hasTechnicalPassportFiles;
+        if (Array.isArray(this.coOwnerIds)) {
+            data["coOwnerIds"] = [];
+            for (let item of this.coOwnerIds)
+                data["coOwnerIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface IUpdateMovablePropertyCommand {
+    id?: string;
+    type?: MovablePropertyType;
+    brand?: string;
+    bodyType?: string;
+    releaseDate?: Date | undefined;
+    vinCode?: string;
+    registrationNumber?: string;
+    hasCertificateFiles?: boolean;
+    hasTechnicalPassportFiles?: boolean;
+    coOwnerIds?: string[];
 }
 
 export class UpdatePersonNameRequest implements IUpdatePersonNameRequest {
@@ -6763,6 +7119,62 @@ export enum Gender {
     Female = 2,
 }
 
+export class FileMetadataResponse implements IFileMetadataResponse {
+    id?: string;
+    filename?: string;
+    path?: string;
+    extenstion?: string;
+    fileSize?: number;
+    copyPath?: string;
+
+    constructor(data?: IFileMetadataResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.filename = _data["filename"];
+            this.path = _data["path"];
+            this.extenstion = _data["extenstion"];
+            this.fileSize = _data["fileSize"];
+            this.copyPath = _data["copyPath"];
+        }
+    }
+
+    static fromJS(data: any): FileMetadataResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new FileMetadataResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["filename"] = this.filename;
+        data["path"] = this.path;
+        data["extenstion"] = this.extenstion;
+        data["fileSize"] = this.fileSize;
+        data["copyPath"] = this.copyPath;
+        return data;
+    }
+}
+
+export interface IFileMetadataResponse {
+    id?: string;
+    filename?: string;
+    path?: string;
+    extenstion?: string;
+    fileSize?: number;
+    copyPath?: string;
+}
+
 export class PersonTranslationResponse implements IPersonTranslationResponse {
     language?: Language;
     firstname?: string;
@@ -6811,11 +7223,12 @@ export interface IPersonTranslationResponse {
     middlename?: string;
 }
 
-export class PersonNameResponse implements IPersonNameResponse {
-    firstname?: string | undefined;
-    lastname?: string | undefined;
+export class CoOwnerSearchResponse implements ICoOwnerSearchResponse {
+    id?: string;
+    fullName?: string;
+    socialCard?: string;
 
-    constructor(data?: IPersonNameResponse) {
+    constructor(data?: ICoOwnerSearchResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -6826,29 +7239,32 @@ export class PersonNameResponse implements IPersonNameResponse {
 
     init(_data?: any) {
         if (_data) {
-            this.firstname = _data["firstname"];
-            this.lastname = _data["lastname"];
+            this.id = _data["id"];
+            this.fullName = _data["fullName"];
+            this.socialCard = _data["socialCard"];
         }
     }
 
-    static fromJS(data: any): PersonNameResponse {
+    static fromJS(data: any): CoOwnerSearchResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new PersonNameResponse();
+        let result = new CoOwnerSearchResponse();
         result.init(data);
         return result;
     }
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["firstname"] = this.firstname;
-        data["lastname"] = this.lastname;
+        data["id"] = this.id;
+        data["fullName"] = this.fullName;
+        data["socialCard"] = this.socialCard;
         return data;
     }
 }
 
-export interface IPersonNameResponse {
-    firstname?: string | undefined;
-    lastname?: string | undefined;
+export interface ICoOwnerSearchResponse {
+    id?: string;
+    fullName?: string;
+    socialCard?: string;
 }
 
 export class PersonProfileResponse implements IPersonProfileResponse {

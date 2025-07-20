@@ -2,13 +2,14 @@
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.MovableProperties;
 public interface IMovablePropertyService
 {
-    Task<Guid> CreateAsync(ParsedCreateMovablePropertyRequest request, CancellationToken cancellationToken);
-    Task UpdateAsync(ParsedUpdateMovablePropertyRequest request, CancellationToken cancellationToken);
-    Task<MovablePropertyResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<Guid> CreateAsync(CreateMovablePropertyCommand request, CancellationToken cancellationToken);
+    Task UpdateAsync(UpdateMovablePropertyCommand request, CancellationToken cancellationToken);
+    Task<MovablePropertyResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
     Task<PaginatedList<MovablePropertyResponse>> GetAllPaginatedAsync(
         PaginatedQuery query,
         CancellationToken cancellationToken);

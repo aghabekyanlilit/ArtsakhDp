@@ -9,4 +9,6 @@ public abstract class CreateMovablePropertyCommandBase
     public DateTime? ReleaseDate { get; set; }
     public string VinCode { get; set; }
     public string RegistrationNumber { get; set; }
+    public bool HasCertificateFiles { get; set; }
+    public bool HasTechnicalPassportFiles { get; set; }
 }

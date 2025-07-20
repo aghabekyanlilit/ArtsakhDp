@@ -2,13 +2,14 @@
 using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public interface ILegalPersonService
 {
-    Task<Guid> CreateAsync(ParsedCreateLegalPersonRequest request, CancellationToken cancellationToken);
-    Task UpdateAsync(ParsedUpdateLegalPersonRequest request, CancellationToken cancellationToken);
-    Task<LegalPersonResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<Guid> CreateAsync(CreateLegalPersonCommand request, CancellationToken cancellationToken);
+    Task UpdateAsync(UpdateLegalPersonCommand request, CancellationToken cancellationToken);
+    Task<LegalPersonResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
     Task<PaginatedList<LegalPersonResponse>> GetAllPaginatedAsync(
         GetPaginatedLegalPeopleQuery query,
         CancellationToken cancellationToken);

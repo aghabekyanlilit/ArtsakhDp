@@ -1,15 +1,13 @@
-﻿using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
-using ArtsakhApp.Application.Lands.Models.Commands.Base;
+﻿using ArtsakhApp.Application.Addresses.Models.Commands;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Lands.Models.Commands;
-public class CreateLandCommand : CreateLandCommandBase
+public class CreateLandCommand 
 {
-    public string CoOwnerIds { get; set; }
-}
-
-public class ParsedCreateLandRequest : CreateLandCommandBase
-{
+    public LandType LandType { get; set; }
+    public decimal Area { get; set; }
+    public string CertificateNumber { get; set; }
+    public bool HasCertificateFiles { get; set; }
+    public UpsertAddressCommand Address { get; set; }
     public List<Guid> CoOwnerIds { get; set; }
-    public List<CreateFileMetadataCommand> FileMetadataRequests { get; set; }
 }
-
