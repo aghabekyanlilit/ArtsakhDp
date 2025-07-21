@@ -97,6 +97,7 @@ public class PersonRelationshipService(
             .Where(r => r.FromPersonId == CurrentPersonId && r.ToPerson != null)
             .Select(r => new
             {
+                r.RelationshipType,
                 Person = r.ToPerson,
                 Language = r.Language.ToString(),
             })
@@ -117,7 +118,8 @@ public class PersonRelationshipService(
                     ?? x.Person.PersonTranslations.Select(t => t.Lastname).FirstOrDefault()
                     ?? string.Empty,
 
-                Birthdate = x.Person.Birthdate
+                Birthdate = x.Person.Birthdate,
+                RelationshipType = x.RelationshipType
             })
             .ToListAsync(cancellationToken);
 

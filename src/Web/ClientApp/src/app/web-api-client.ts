@@ -8040,6 +8040,7 @@ export class MiniPersonInfoResponse implements IMiniPersonInfoResponse {
     firstname?: string;
     lastname?: string;
     birthdate?: Date;
+    relationshipType?: RelationshipType;
 
     constructor(data?: IMiniPersonInfoResponse) {
         if (data) {
@@ -8056,6 +8057,7 @@ export class MiniPersonInfoResponse implements IMiniPersonInfoResponse {
             this.firstname = _data["firstname"];
             this.lastname = _data["lastname"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.relationshipType = _data["relationshipType"];
         }
     }
 
@@ -8072,6 +8074,7 @@ export class MiniPersonInfoResponse implements IMiniPersonInfoResponse {
         data["firstname"] = this.firstname;
         data["lastname"] = this.lastname;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["relationshipType"] = this.relationshipType;
         return data;
     }
 }
@@ -8081,6 +8084,7 @@ export interface IMiniPersonInfoResponse {
     firstname?: string;
     lastname?: string;
     birthdate?: Date;
+    relationshipType?: RelationshipType;
 }
 
 export class CreateProvinceCommand implements ICreateProvinceCommand {

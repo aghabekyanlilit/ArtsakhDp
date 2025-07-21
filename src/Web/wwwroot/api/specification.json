@@ -5507,6 +5507,9 @@
           "birthdate": {
             "type": "string",
             "format": "date-time"
+          },
+          "relationshipType": {
+            "$ref": "#/components/schemas/RelationshipType"
           }
         }
       },
