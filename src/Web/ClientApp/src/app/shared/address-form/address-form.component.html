@@ -1,4 +1,5 @@
-<div class="address-form flex-row-wrap gap-20" [formGroup]="formGroup">
+<div class="address-form" [formGroup]="formGroup"
+     [ngClass]="columnStyle ? 'flex-column' : 'flex-row-wrap gap-20'">
   <mat-form-field appearance="outline">
     <mat-label>{{ 'address.republic' | translate }}</mat-label>
     <mat-select formControlName="republicId">
@@ -32,7 +33,7 @@
       {{ 'validationMessages.required' | translate }}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="outline">
+  <mat-form-field appearance="outline" *ngIf="showStreetAndNumberField">
     <mat-label>{{ 'address.streetAndNumber' | translate }}</mat-label>
     <input matInput placeholder="" formControlName="streetAndNumber">
     <mat-error *ngIf="formGroup.get('streetAndNumber').hasError('required')">
