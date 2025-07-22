@@ -4,13 +4,13 @@ using ArtsakhApp.Application.VerificationCodes.Models.Responses;
 using ArtsakhApp.Application.VerificationCodes;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application.ContactVerificationRequest.Models.Commands;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application.CurrentUsers;
 
 namespace ArtsakhApp.Application.ContactVerificationRequest;
 public class ContactVerificationRequestService : IContactVerificationRequestService
