@@ -77,7 +77,7 @@
     </section>
     <section class="flex-column gap-16">
       <div>{{ 'person.residentialAddress' | translate }}</div>
-      <app-address-form [formGroup]="residentialAddress" [excludeArtsakh]="true" [showStreetAndNumberField]="true">
+      <app-address-form [formGroup]="residentialAddress" [excludeArtsakh]="true">
       </app-address-form>
     </section>
     <section class="flex-column gap-16">
@@ -86,12 +86,12 @@
         {{ 'person.addressMatches' | translate }}
       </mat-checkbox>
       @if (!formGroup.get('addressMatches')?.value) {
-        <app-address-form [formGroup]="registrationAddress" [showStreetAndNumberField]="true"></app-address-form>
+        <app-address-form [formGroup]="registrationAddress"></app-address-form>
       }
     </section>
     <section class="flex-column gap-16">
       <div>{{ 'person.birthplace' | translate }}</div>
-      <app-address-form [formGroup]="birthplace" [showStreetAndNumberField]="true"></app-address-form>
+      <app-address-form [formGroup]="birthplace"></app-address-form>
     </section>
     <section class="flex-column gap-16">
       <div>{{ 'person.additionalData' | translate }}</div>

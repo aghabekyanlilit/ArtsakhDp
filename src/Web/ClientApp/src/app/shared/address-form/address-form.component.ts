@@ -21,7 +21,7 @@ import { LanguageSupportService } from '../../core/services/language-support.ser
 export class AddressFormComponent implements OnInit {
   @Input() formGroup!: FormGroup;
   @Input() excludeArtsakh?: boolean;
-  @Input() showStreetAndNumberField?: boolean;
+  @Input() showStreetAndNumberField?: boolean = true;
   @Input() columnStyle?: boolean;
 
   republics: any[] = [];
