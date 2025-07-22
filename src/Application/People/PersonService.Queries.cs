@@ -174,7 +174,7 @@ public partial class PersonService
         return response;
     }
 
-    public async Task<PersonNameResponse?> GetNameBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
+    public async Task<CoOwnerSearchResponse?> GetCoOwnerBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
         var person = await context.People
             .AsNoTracking()
@@ -185,13 +185,14 @@ public partial class PersonService
         if (person == null) return null;
 
         var langCode = LanguageHelper.ToCode(request.Language);
-        var firstname = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Firstname);
-        var lastname = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Lastname);
+        var fullName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Firstname) + " " +
+                          NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Lastname));
 
-        return new PersonNameResponse
+        return new CoOwnerSearchResponse
         {
-            Firstname = firstname,
-            Lastname = lastname
+            Id = person.Id,
+            FullName = fullName,
+            SocialCard = person.SocialCard,
         };
     }
 

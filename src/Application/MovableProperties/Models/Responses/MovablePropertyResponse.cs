@@ -1,5 +1,4 @@
 ﻿using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
-using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.MovableProperties.Models.Responses;
@@ -12,7 +11,9 @@ public class MovablePropertyResponse
     public DateTime? ReleaseDate { get; set; }
     public string VinCode { get; set; }
     public string RegistrationNumber { get; set; }
-    public List<FileMetadataResponse> TechnicalPassportFiles { get; set; }
-    public List<FileMetadataResponse> OwnershipDocumentFiles { get; set; }
+    public bool HasCertificateFiles { get; set; }
+    public bool HasTechnicalPassportFiles { get; set; }
+    //public List<FileMetadataResponse> TechnicalPassportFiles { get; set; }
+    //public List<FileMetadataResponse> OwnershipDocumentFiles { get; set; }
     public List<CoOwnerResponse> CoOwners { get; set; }
 }

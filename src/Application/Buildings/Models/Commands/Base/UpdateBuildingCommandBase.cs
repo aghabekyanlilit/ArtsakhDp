@@ -9,5 +9,6 @@ public abstract class UpdateBuildingCommandBase
     public decimal Area { get; set; }
     public UpsertAddressCommand RegistrationAddress { get; set; }
     public string CertificateNumber { get; set; }
-    public string CertificateDetails { get; set; }
+    public bool HasCertificateFiles { get; set; }
+    public List<Guid> CoOwnerIds { get; set; }
 }

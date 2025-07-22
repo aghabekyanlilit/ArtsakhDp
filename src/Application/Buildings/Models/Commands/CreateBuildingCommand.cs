@@ -1,15 +1,13 @@
-﻿using ArtsakhApp.Application.Buildings.Models.Commands.Base;
-using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
+﻿using ArtsakhApp.Application.Addresses.Models.Commands;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Buildings.Models.Commands;
-public class CreateBuildingCommand : CreateBuildingCommandBase
+public class CreateBuildingCommand
 {
-    public string CoOwnerIds { get; set; }
-}
-
-public class ParsedCreateBuildingRequest : CreateBuildingCommandBase
-{
+    public BuildingType BuildingType { get; set; }
+    public decimal Area { get; set; }
+    public string CertificateNumber { get; set; }
+    public bool HasCertificateFiles { get; set; }
+    public UpsertAddressCommand RegistrationAddress { get; set; }
     public List<Guid> CoOwnerIds { get; set; }
-    public List<CreateFileMetadataCommand> FileMetadataRequests { get; set; }
 }
-

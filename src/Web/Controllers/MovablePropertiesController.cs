@@ -1,78 +1,73 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.MovableProperties;
+﻿using ArtsakhApp.Application.MovableProperties;
 using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class MovablePropertiesController(IMovablePropertyService movablePropertyService, IFileMetadataService fileMetadataService) : ApiControllerBase
+public class MovablePropertiesController(IMovablePropertyService movablePropertyService) : ApiControllerBase
 {
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
-        [FromForm] CreateMovablePropertyCommand request,
-        List<IFormFile> technicalPassportFiles,
-        List<IFormFile> ownershipDocumentFiles,
+        [FromBody] CreateMovablePropertyCommand request,
         CancellationToken cancellationToken)
     {
-        var technicalPassportFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(technicalPassportFiles);
-        var ownershipDocumentFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(ownershipDocumentFiles);
+        //var technicalPassportFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(technicalPassportFiles);
+        //var ownershipDocumentFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(ownershipDocumentFiles);
 
-        var parsedRequest = new ParsedCreateMovablePropertyRequest
-        {
-            Type = request.Type,
-            Brand = request.Brand,
-            BodyType = request.BodyType,
-            ReleaseDate = request.ReleaseDate,
-            VinCode = request.VinCode,
-            RegistrationNumber = request.RegistrationNumber,
-            CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
-            TechnicalPassportFileRequests = technicalPassportFileRequests,
-            OwnershipDocumentFileRequests = ownershipDocumentFileRequests,
-        };
+        //var parsedRequest = new ParsedCreateMovablePropertyRequest
+        //{
+        //    Type = request.Type,
+        //    Brand = request.Brand,
+        //    BodyType = request.BodyType,
+        //    ReleaseDate = request.ReleaseDate,
+        //    VinCode = request.VinCode,
+        //    RegistrationNumber = request.RegistrationNumber,
+        //    CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
+        //    TechnicalPassportFileRequests = technicalPassportFileRequests,
+        //    OwnershipDocumentFileRequests = ownershipDocumentFileRequests,
+        //};
 
-        var id = await movablePropertyService.CreateAsync(parsedRequest, cancellationToken);
+        var id = await movablePropertyService.CreateAsync(request, cancellationToken);
 
         return Ok(id);
     }
 
     [HttpPut]
     public async Task<IActionResult> Update(
-        [FromForm] UpdateMovablePropertyCommand request,
-        List<IFormFile> technicalPassportFiles,
-        List<IFormFile> ownershipDocumentFiles,
+        [FromBody] UpdateMovablePropertyCommand request,
         CancellationToken cancellationToken)
     {
-        var technicalPassportFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(technicalPassportFiles);
-        var ownershipDocumentFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(ownershipDocumentFiles);
+        //var technicalPassportFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(technicalPassportFiles);
+        //var ownershipDocumentFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(ownershipDocumentFiles);
 
-        var parsedRequest = new ParsedUpdateMovablePropertyRequest
-        {
-            Id = request.Id,
-            Type = request.Type,
-            Brand = request.Brand,
-            BodyType = request.BodyType,
-            ReleaseDate = request.ReleaseDate,
-            VinCode = request.VinCode,
-            RegistrationNumber = request.RegistrationNumber,
-            CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
-            DeletedFileMetadataIds = GuidParserHelper.ParseGuids(request.DeletedFileMetadataIds),
-            TechnicalPassportFileRequests = technicalPassportFileRequests,
-            OwnershipDocumentFileRequests = ownershipDocumentFileRequests,
-        };
+        //var parsedRequest = new ParsedUpdateMovablePropertyRequest
+        //{
+        //    Id = request.Id,
+        //    Type = request.Type,
+        //    Brand = request.Brand,
+        //    BodyType = request.BodyType,
+        //    ReleaseDate = request.ReleaseDate,
+        //    VinCode = request.VinCode,
+        //    RegistrationNumber = request.RegistrationNumber,
+        //    CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
+        //    DeletedFileMetadataIds = GuidParserHelper.ParseGuids(request.DeletedFileMetadataIds),
+        //    TechnicalPassportFileRequests = technicalPassportFileRequests,
+        //    OwnershipDocumentFileRequests = ownershipDocumentFileRequests,
+        //};
 
-        await movablePropertyService.UpdateAsync(parsedRequest, cancellationToken);
+        await movablePropertyService.UpdateAsync(request, cancellationToken);
 
         return NoContent();
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<MovablePropertyResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<MovablePropertyResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
     {
-        var movableProperty = await movablePropertyService.GetByIdAsync(id, cancellationToken);
+        var movableProperty = await movablePropertyService.GetByIdAsync(id, language, cancellationToken);
         if (movableProperty == null)
             return NotFound();
 

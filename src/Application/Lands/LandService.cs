@@ -6,15 +6,11 @@ using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.LandFiles;
 using ArtsakhApp.Application.Lands.Models.Commands;
 using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.Lands.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
-using ArtsakhApp.Application.LandFiles.Models.Commands;
 using ArtsakhApp.Application.Addresses.Models.Responses;
-using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Common.Extensions;
@@ -25,26 +21,24 @@ namespace ArtsakhApp.Application.Lands;
 public class LandService(
     IApplicationDbContext context,
     IAddressService addressService,
-    ILandFileService landFileService,
     IAssetCoOwnershipService assetCoOwnershipService,
-    IFileMetadataService fileMetadataService,
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService) : ILandService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
-    public async Task<Guid> CreateAsync(ParsedCreateLandRequest request, CancellationToken cancellationToken)
+    public async Task<Guid> CreateAsync(CreateLandCommand request, CancellationToken cancellationToken)
     {
-        var uploadedFileIds = new List<Guid>();
-        bool hasFiles = request.FileMetadataRequests?.Count > 0;
+        //var uploadedFileIds = new List<Guid>();
+        //bool hasFiles = request.FileMetadataRequests?.Count > 0;
 
         try
         {
-            if (hasFiles)
-            {
-                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.FileMetadataRequests!, cancellationToken);
-            }
+            //if (hasFiles)
+            //{
+            //    uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.FileMetadataRequests!, cancellationToken);
+            //}
 
             await context.BeginTransactionAsync();
 
@@ -61,6 +55,8 @@ public class LandService(
                 PersonId = personId,
                 LandType = request.LandType,
                 Area = request.Area,
+                CertificateNumber = request.CertificateNumber,
+                HasCertificateFiles = request.HasCertificateFiles,
                 AddressId = addressId,
                 VerificationStatus = VerificationStatus.Pending,
             };
@@ -73,40 +69,40 @@ public class LandService(
                 await HandleCoOwnershipsAsync(land, request.CoOwnerIds, cancellationToken);
             }
 
-            if (hasFiles)
-            {
-                await HandleFilesAsync(land, uploadedFileIds, cancellationToken);
-            }
+            //if (hasFiles)
+            //{
+            //    await HandleFilesAsync(land, uploadedFileIds, cancellationToken);
+            //}
 
             await context.CommitTransactionAsync();
             return land.Id;
         }
         catch (Exception ex)
         {
-            if (uploadedFileIds.Count > 0)
-            {
-                foreach (var fileId in uploadedFileIds)
-                {
-                    await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
-                }
-            }
+            //if (uploadedFileIds.Count > 0)
+            //{
+            //    foreach (var fileId in uploadedFileIds)
+            //    {
+            //        await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
+            //    }
+            //}
 
             throw new RestApiResponseException($"Error while creating land: {ex.Message}");
         }
     }
 
-    public async Task UpdateAsync(ParsedUpdateLandRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync(UpdateLandCommand request, CancellationToken cancellationToken)
     {
-        var uploadedFileIds = new List<Guid>();
-        bool hasNewFiles = request.FileMetadataRequests?.Count > 0;
-        bool hasDeleted = request.DeletedFileMetadataIds?.Count > 0;
+        //var uploadedFileIds = new List<Guid>();
+       // bool hasNewFiles = request.FileMetadataRequests?.Count > 0;
+       // bool hasDeleted = request.DeletedFileMetadataIds?.Count > 0;
 
         try
         {
-            if (hasNewFiles)
-            {
-                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.FileMetadataRequests!, cancellationToken);
-            }
+            //if (hasNewFiles)
+            //{
+            //    uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.FileMetadataRequests!, cancellationToken);
+            //}
 
             await context.BeginTransactionAsync();
 
@@ -126,22 +122,22 @@ public class LandService(
                 await UpdateCoOwnersAsync(land.Id, request.CoOwnerIds, cancellationToken);
             }
 
-            if (hasDeleted || hasNewFiles)
-            {
-                await UpdateFilesAsync(land, uploadedFileIds, request.DeletedFileMetadataIds ?? [], cancellationToken);
-            }
+            //if (hasDeleted || hasNewFiles)
+            //{
+            //    await UpdateFilesAsync(land, uploadedFileIds, request.DeletedFileMetadataIds ?? [], cancellationToken);
+            //}
 
             await context.CommitTransactionAsync();
         }
         catch (Exception ex)
         {
-            if (uploadedFileIds.Count > 0)
-            {
-                foreach (var fileId in uploadedFileIds)
-                {
-                    await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
-                }
-            }
+            //if (uploadedFileIds.Count > 0)
+            //{
+            //    foreach (var fileId in uploadedFileIds)
+            //    {
+            //        await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
+            //    }
+            //}
 
             throw new RestApiResponseException($"Error while creating land: {ex.Message}");
         }
@@ -159,21 +155,23 @@ public class LandService(
         await assetCoOwnershipService.CreateAssetCoOwnershipsAsync(createAssetCoOwnershipRequest, cancellationToken);
     }
 
-    private async Task HandleFilesAsync(Land land, List<Guid> fileMetadataIds, CancellationToken cancellationToken)
-    {
-        var createBuildingFileRequest = new CreateLandFilesCommand
-        {
-            LandId = land.Id,
-            FileMetadataIds = fileMetadataIds
-        };
+    //private async Task HandleFilesAsync(Land land, List<Guid> fileMetadataIds, CancellationToken cancellationToken)
+    //{
+    //    var createBuildingFileRequest = new CreateLandFilesCommand
+    //    {
+    //        LandId = land.Id,
+    //        FileMetadataIds = fileMetadataIds
+    //    };
 
-        await landFileService.CreateLandFilesAsync(createBuildingFileRequest, cancellationToken);
-    }
+    //    await landFileService.CreateLandFilesAsync(createBuildingFileRequest, cancellationToken);
+    //}
 
-    private async Task UpdateLandDetailsAsync(ParsedUpdateLandRequest request, Land land, CancellationToken cancellationToken)
+    private async Task UpdateLandDetailsAsync(UpdateLandCommand request, Land land, CancellationToken cancellationToken)
     {
         land.LandType = request.LandType;
         land.Area = request.Area;
+        land.CertificateNumber = request.CertificateNumber;
+        land.HasCertificateFiles = request.HasCertificateFiles;
 
         context.Lands.Update(land);
         await context.SaveChangesAsync(cancellationToken);
@@ -212,36 +210,54 @@ public class LandService(
         }
     }
 
-    private async Task UpdateFilesAsync(
-        Land land,
-        List<Guid> newFileMetadataIds,
-        List<Guid> deletedFileMetadataIds,
-        CancellationToken cancellationToken)
-    {
-        if (deletedFileMetadataIds?.Count > 0)
-        {
-            var deleteRequest = new DeleteLandFilesCommand
-            {
-                LandId = land.Id,
-                FileMetadataIds = deletedFileMetadataIds
-            };
-            await landFileService.DeleteLandFilesAsync(deleteRequest, cancellationToken);
-        }
+    //private async Task UpdateFilesAsync(
+    //    Land land,
+    //    List<Guid> newFileMetadataIds,
+    //    List<Guid> deletedFileMetadataIds,
+    //    CancellationToken cancellationToken)
+    //{
+    //    if (deletedFileMetadataIds?.Count > 0)
+    //    {
+    //        var deleteRequest = new DeleteLandFilesCommand
+    //        {
+    //            LandId = land.Id,
+    //            FileMetadataIds = deletedFileMetadataIds
+    //        };
+    //        await landFileService.DeleteLandFilesAsync(deleteRequest, cancellationToken);
+    //    }
 
-        if (newFileMetadataIds?.Count > 0)
-        {
-            var addRequest = new CreateLandFilesCommand
-            {
-                LandId = land.Id,
-                FileMetadataIds = newFileMetadataIds
-            };
-            await landFileService.CreateLandFilesAsync(addRequest, cancellationToken);
-        }
-    }
+    //    if (newFileMetadataIds?.Count > 0)
+    //    {
+    //        var addRequest = new CreateLandFilesCommand
+    //        {
+    //            LandId = land.Id,
+    //            FileMetadataIds = newFileMetadataIds
+    //        };
+    //        await landFileService.CreateLandFilesAsync(addRequest, cancellationToken);
+    //    }
+    //}
 
-    public async Task<LandResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<LandResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+        var langCode = LanguageHelper.ToCode(language);
+        var coOwnersData = await context.AssetCoOwnerships
+           .AsNoTracking()
+           .Where(a => a.AssetId == id && a.AssetType == AssetType.Land)
+           .Include(a => a.Person)
+               .ThenInclude(p => p.PersonTranslations)
+           .ToListAsync(cancellationToken);
+
+        var coOwners = coOwnersData.Select(a => new CoOwnerResponse
+        {
+            AssetCoOwnershipId = a.Id,
+            PersonId = a.PersonId,
+            FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
+                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
+            SocialCard = a.Person.SocialCard,
+            OwnershipPercentage = a.OwnershipPercentage
+        }).ToList();
 
         var land = await context.Lands
             .AsNoTracking()
@@ -251,6 +267,8 @@ public class LandService(
                 Id = l.Id,
                 LandType = l.LandType,
                 Area = l.Area,
+                CertificateNumber = l.CertificateNumber,
+                HasCertificateFiles = l.HasCertificateFiles,
                 Address = new AddressResponse
                 {
                     Id = l.Address.Id,
@@ -259,15 +277,16 @@ public class LandService(
                     CommunityId = l.Address.CommunityId,
                     StreetAndNumber = l.Address.StreetAndNumber
                 },
-                Files = l.LandFiles.Select(f => new FileMetadataResponse
-                {
-                    Id = f.FileMetadata.Id,
-                    Filename = f.FileMetadata.Filename,
-                    Path = f.FileMetadata.Path,
-                    FileSize = f.FileMetadata.FileSize,
-                    Extenstion = f.FileMetadata.Extenstion,
-                    CopyPath = $"{copyPath}/{f.FileMetadata.Path}"
-                }).ToList()
+                CoOwners = coOwners,
+                //Files = l.LandFiles.Select(f => new FileMetadataResponse
+                //{
+                //    Id = f.FileMetadata.Id,
+                //    Filename = f.FileMetadata.Filename,
+                //    Path = f.FileMetadata.Path,
+                //    FileSize = f.FileMetadata.FileSize,
+                //    Extenstion = f.FileMetadata.Extenstion,
+                //    CopyPath = $"{copyPath}/{f.FileMetadata.Path}"
+                //}).ToList()
             })
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException(nameof(Land));
@@ -288,6 +307,8 @@ public class LandService(
                 Id = b.Id,
                 LandType = b.LandType,
                 Area = b.Area,
+                CertificateNumber = b.CertificateNumber,
+                HasCertificateFiles = b.HasCertificateFiles,
                 Address = new AddressResponse
                 {
                     Id = b.Address.Id,
@@ -304,74 +325,86 @@ public class LandService(
                         .Select(c => c.Name)
                         .FirstOrDefault(),
                     StreetAndNumber = b.Address.StreetAndNumber
-                },
-                Files = b.LandFiles.Select(x => new FileMetadataResponse
-                {
-                    Id = x.FileMetadata.Id,
-                    Filename = x.FileMetadata.Filename,
-                    Path = x.FileMetadata.Path,
-                    FileSize = x.FileMetadata.FileSize,
-                    Extenstion = x.FileMetadata.Extenstion,
-                    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
-                }).ToList()
+                }
+                //Files = b.LandFiles.Select(x => new FileMetadataResponse
+                //{
+                //    Id = x.FileMetadata.Id,
+                //    Filename = x.FileMetadata.Filename,
+                //    Path = x.FileMetadata.Path,
+                //    FileSize = x.FileMetadata.FileSize,
+                //    Extenstion = x.FileMetadata.Extenstion,
+                //    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
+                //}).ToList()
             })
            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }
 
     public async Task<List<LandResponse>> GetUserLandsAsync(GetUserLandsQuery query, CancellationToken cancellationToken)
     {
-        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var currentPersonId = CurrentPersonId;
 
-        return await context.Lands
+        var lands = await context.Lands
             .AsNoTracking()
-            .Where(b => b.PersonId == CurrentPersonId)
-            .OrderByDescending(b => b.Created)
-            .Select(b => new LandResponse
+            .Where(l => l.PersonId == currentPersonId)
+            .OrderByDescending(l => l.Created)
+            .Select(l => new
             {
-                Id = b.Id,
-                LandType = b.LandType,
-                Area = b.Area,
-                Address = new AddressResponse
+                l.Id,
+                l.LandType,
+                l.Area,
+                l.CertificateNumber,
+                l.HasCertificateFiles,
+                Address = new
                 {
-                    Id = b.Address.Id,
-                    RepublicName = b.Address.Republic.RepublicContents
-                        .Where(r => r.Language == language)
-                        .Select(r => r.Name)
-                        .FirstOrDefault(),
-                    ProvinceName = b.Address.Province.ProvinceContents
-                        .Where(p => p.Language == language)
-                        .Select(p => p.Name)
-                        .FirstOrDefault(),
-                    CommunityName = b.Address.Community.CommunityContents
-                        .Where(c => c.Language == language)
-                        .Select(c => c.Name)
-                        .FirstOrDefault(),
-                    StreetAndNumber = b.Address.StreetAndNumber
+                    l.Address.Id,
+                    l.Address.Republic.RepublicContents,
+                    l.Address.Province.ProvinceContents,
+                    l.Address.Community.CommunityContents,
+                    l.Address.StreetAndNumber
                 },
-                Files = b.LandFiles.Select(x => new FileMetadataResponse
-                {
-                    Id = x.FileMetadata.Id,
-                    Filename = x.FileMetadata.Filename,
-                    Path = x.FileMetadata.Path,
-                    FileSize = x.FileMetadata.FileSize,
-                    Extenstion = x.FileMetadata.Extenstion,
-                    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
-                }).ToList(),
                 CoOwners = context.AssetCoOwnerships
-                    .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.Building)
-                    .Select(a => new CoOwnerResponse
+                    .Where(a => a.AssetId == l.Id && a.AssetType == AssetType.Land)
+                    .Select(a => new
                     {
-                        AssetCoOwnershipId = a.Id,
-                        PersonId = a.PersonId,
-                        FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
-                            NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
-                        SocialCard = a.Person.SocialCard,
-                        OwnershipPercentage = a.OwnershipPercentage
+                        a.Id,
+                        a.PersonId,
+                        a.OwnershipPercentage,
+                        a.Person.SocialCard,
+                        a.Person.PersonTranslations
                     }).ToList()
             })
             .ToListAsync(cancellationToken);
+
+        var result = lands.Select(l => new LandResponse
+        {
+            Id = l.Id,
+            LandType = l.LandType,
+            Area = l.Area,
+            CertificateNumber = l.CertificateNumber,
+            HasCertificateFiles = l.HasCertificateFiles,
+            Address = new AddressResponse
+            {
+                Id = l.Address.Id,
+                RepublicName = l.Address.RepublicContents.FirstOrDefault(r => r.Language == language)?.Name ?? "",
+                ProvinceName = l.Address.ProvinceContents.FirstOrDefault(p => p.Language == language)?.Name ?? "",
+                CommunityName = l.Address.CommunityContents.FirstOrDefault(c => c.Language == language)?.Name ?? "",
+                StreetAndNumber = l.Address.StreetAndNumber
+            },
+            CoOwners = l.CoOwners.Select(co => new CoOwnerResponse
+            {
+                AssetCoOwnershipId = co.Id,
+                PersonId = co.PersonId,
+                FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.Firstname) + " " +
+                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.Lastname)),
+                SocialCard = co.SocialCard,
+                OwnershipPercentage = co.OwnershipPercentage
+            }).ToList()
+        }).ToList();
+
+        return result;
     }
 
     public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)

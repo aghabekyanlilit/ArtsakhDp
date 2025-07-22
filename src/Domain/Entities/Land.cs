@@ -3,10 +3,13 @@ public class Land : BaseAuditableEntity
 {
     public LandType LandType { get; set; }
     public decimal Area { get; set; }
+    public string CertificateNumber { get; set; }
+
     public Guid AddressId { get; set; }
     public Address Address { get; set; }
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
+    public bool HasCertificateFiles { get; set; }
     public ICollection<LandFile> LandFiles { get; set; }
 }

@@ -1,101 +1,94 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.LegalPeople;
-using ArtsakhApp.Application.FileMetadataEntries;
-using System.Text.Json;
-using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class LegalPeopleController(ILegalPersonService legalPersonService, IFileMetadataService fileMetadataService) : ApiControllerBase
+public class LegalPeopleController(ILegalPersonService legalPersonService) : ApiControllerBase
 {
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
-        [FromForm] CreateLegalPersonCommand request,
-        List<IFormFile> registrationCertificateFiles,
-        List<IFormFile> registryExtractFiles,
+        [FromBody] CreateLegalPersonCommand request,
         CancellationToken cancellationToken)
     {
-        var registrationCertificateFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(registrationCertificateFiles);
-        var registryExtractsFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(registryExtractFiles);
+        //var registrationCertificateFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(registrationCertificateFiles);
+        //var registryExtractsFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(registryExtractFiles);
 
-        List<CoOwnerWithPercentage> coOwners = new();
-        if (!string.IsNullOrWhiteSpace(request.CoOwnersJson))
-        {
-            coOwners = JsonSerializer.Deserialize<List<CoOwnerWithPercentage>>(request.CoOwnersJson) ?? [];
-        }
+        //List<CoOwnerWithPercentage> coOwners = new();
+        //if (!string.IsNullOrWhiteSpace(request.CoOwnersJson))
+        //{
+        //    coOwners = JsonSerializer.Deserialize<List<CoOwnerWithPercentage>>(request.CoOwnersJson) ?? [];
+        //}
 
-        var parsedRequest = new ParsedCreateLegalPersonRequest
-        {
-            Name = request.Name,
-            TaxNumber = request.TaxNumber,
-            OrganizationType = request.OrganizationType,
-            RegistrationNumber = request.RegistrationNumber,
-            RegistrationDate = request.RegistrationDate,
-            Address = request.Address,
-            OwnershipPercentage = request.OwnershipPercentage,
-            LastYearTurnover = request.LastYearTurnover,
-            AssetsValue = request.AssetsValue,
-            BusinessEstimatedValue = request.BusinessEstimatedValue,
-            CoOwners = coOwners,
-            RegistrationCertificatesFileRequests = registrationCertificateFileRequests,
-            RegistryExtractsFileRequests = registryExtractsFileRequests
-        };
+        //var parsedRequest = new ParsedCreateLegalPersonRequest
+        //{
+        //    Name = request.Name,
+        //    TaxNumber = request.TaxNumber,
+        //    OrganizationType = request.OrganizationType,
+        //    RegistrationNumber = request.RegistrationNumber,
+        //    RegistrationDate = request.RegistrationDate,
+        //    Address = request.Address,
+        //    OwnershipPercentage = request.OwnershipPercentage,
+        //    LastYearTurnover = request.LastYearTurnover,
+        //    AssetsValue = request.AssetsValue,
+        //    BusinessEstimatedValue = request.BusinessEstimatedValue,
+        //    CoOwners = coOwners,
+        //    RegistrationCertificatesFileRequests = registrationCertificateFileRequests,
+        //    RegistryExtractsFileRequests = registryExtractsFileRequests
+        //};
 
-        var id = await legalPersonService.CreateAsync(parsedRequest, cancellationToken);
+        var id = await legalPersonService.CreateAsync(request, cancellationToken);
 
         return Ok(id);
     }
 
     [HttpPut]
     public async Task<IActionResult> Update(
-        [FromForm] UpdateLegalPersonCommand request,
-        List<IFormFile> registrationCertificateFiles,
-        List<IFormFile> ownershipDocumentFiles,
+        [FromBody] UpdateLegalPersonCommand request,
         CancellationToken cancellationToken)
     {
-        var registrationCertificateFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(registrationCertificateFiles);
-        var registryExtractsFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(ownershipDocumentFiles);
+        //var registrationCertificateFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(registrationCertificateFiles);
+        //var registryExtractsFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(ownershipDocumentFiles);
 
-        List<CoOwnerWithPercentage> coOwners = new();
-        if (!string.IsNullOrWhiteSpace(request.CoOwnersJson))
-        {
-            coOwners = JsonSerializer.Deserialize<List<CoOwnerWithPercentage>>(request.CoOwnersJson) ?? [];
-        }
+        //List<CoOwnerWithPercentage> coOwners = new();
+        //if (!string.IsNullOrWhiteSpace(request.CoOwnersJson))
+        //{
+        //    coOwners = JsonSerializer.Deserialize<List<CoOwnerWithPercentage>>(request.CoOwnersJson) ?? [];
+        //}
 
-        var parsedRequest = new ParsedUpdateLegalPersonRequest
-        {
-            Id = request.Id,
-            Name = request.Name,
-            TaxNumber = request.TaxNumber,
-            OrganizationType = request.OrganizationType,
-            RegistrationNumber = request.RegistrationNumber,
-            RegistrationDate = request.RegistrationDate,
-            Address = request.Address,
-            OwnershipPercentage = request.OwnershipPercentage,
-            LastYearTurnover = request.LastYearTurnover,
-            AssetsValue = request.AssetsValue,
-            BusinessEstimatedValue = request.BusinessEstimatedValue,
-            CoOwners = coOwners,
-            DeletedFileMetadataIds = GuidParserHelper.ParseGuids(request.DeletedFileMetadataIds),
-            RegistrationCertificatesFileRequests = registrationCertificateFileRequests,
-            RegistryExtractsFileRequests = registryExtractsFileRequests
-        };
+        //var parsedRequest = new ParsedUpdateLegalPersonRequest
+        //{
+        //    Id = request.Id,
+        //    Name = request.Name,
+        //    TaxNumber = request.TaxNumber,
+        //    OrganizationType = request.OrganizationType,
+        //    RegistrationNumber = request.RegistrationNumber,
+        //    RegistrationDate = request.RegistrationDate,
+        //    Address = request.Address,
+        //    OwnershipPercentage = request.OwnershipPercentage,
+        //    LastYearTurnover = request.LastYearTurnover,
+        //    AssetsValue = request.AssetsValue,
+        //    BusinessEstimatedValue = request.BusinessEstimatedValue,
+        //    CoOwners = coOwners,
+        //    DeletedFileMetadataIds = GuidParserHelper.ParseGuids(request.DeletedFileMetadataIds),
+        //    RegistrationCertificatesFileRequests = registrationCertificateFileRequests,
+        //    RegistryExtractsFileRequests = registryExtractsFileRequests
+        //};
 
-        await legalPersonService.UpdateAsync(parsedRequest, cancellationToken);
+        await legalPersonService.UpdateAsync(request, cancellationToken);
 
         return NoContent();
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<MovablePropertyResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<MovablePropertyResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
     {
-        var building = await legalPersonService.GetByIdAsync(id, cancellationToken);
+        var building = await legalPersonService.GetByIdAsync(id, language, cancellationToken);
         if (building == null)
             return NotFound();
 

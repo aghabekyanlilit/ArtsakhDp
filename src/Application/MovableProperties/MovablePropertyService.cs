@@ -6,7 +6,6 @@ using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.MovablePropertyFiles;
-using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
@@ -24,30 +23,29 @@ public class MovablePropertyService(
     IApplicationDbContext context,
     IMovablePropertyFileService movablePropertyFileService,
     IAssetCoOwnershipService assetCoOwnershipService,
-    IFileMetadataService fileMetadataService,
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService) : IMovablePropertyService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
-    public async Task<Guid> CreateAsync(ParsedCreateMovablePropertyRequest request, CancellationToken cancellationToken)
+    public async Task<Guid> CreateAsync(CreateMovablePropertyCommand request, CancellationToken cancellationToken)
     {
-        var uploadedFileIdsMap = new Dictionary<MovablePropertyFileType, List<Guid>>();
+        //var uploadedFileIdsMap = new Dictionary<MovablePropertyFileType, List<Guid>>();
 
         try
         {
-            if (request.TechnicalPassportFileRequests != null && request.TechnicalPassportFileRequests.Count > 0)
-            {
-                uploadedFileIdsMap[MovablePropertyFileType.TechnicalPassport] =
-                    await fileMetadataService.CreateFileMetadataEntriesAsync(request.TechnicalPassportFileRequests, cancellationToken);
-            }
+        //    if (request.TechnicalPassportFileRequests != null && request.TechnicalPassportFileRequests.Count > 0)
+        //    {
+        //        uploadedFileIdsMap[MovablePropertyFileType.TechnicalPassport] =
+        //            await fileMetadataService.CreateFileMetadataEntriesAsync(request.TechnicalPassportFileRequests, cancellationToken);
+        //    }
 
-            if (request.OwnershipDocumentFileRequests != null && request.OwnershipDocumentFileRequests.Count > 0)
-            {
-                uploadedFileIdsMap[MovablePropertyFileType.OwnershipDocument] =
-                    await fileMetadataService.CreateFileMetadataEntriesAsync(request.OwnershipDocumentFileRequests, cancellationToken);
-            }
+        //    if (request.OwnershipDocumentFileRequests != null && request.OwnershipDocumentFileRequests.Count > 0)
+        //    {
+        //        uploadedFileIdsMap[MovablePropertyFileType.OwnershipDocument] =
+        //            await fileMetadataService.CreateFileMetadataEntriesAsync(request.OwnershipDocumentFileRequests, cancellationToken);
+        //    }
 
             await context.BeginTransactionAsync();
 
@@ -66,6 +64,8 @@ public class MovablePropertyService(
                 ReleaseDate = request.ReleaseDate,
                 VinCode = request.VinCode,
                 RegistrationNumber = request.RegistrationNumber,
+                HasCertificateFiles = request.HasCertificateFiles,
+                HasTechnicalPassportFiles = request.HasTechnicalPassportFiles,
                 VerificationStatus = VerificationStatus.Pending
             };
 
@@ -77,46 +77,46 @@ public class MovablePropertyService(
                 await HandleCoOwnershipsAsync(movableProperty, request.CoOwnerIds, cancellationToken);
             }
 
-            foreach (var (fileType, fileIds) in uploadedFileIdsMap)
-            {
-                await HandleFilesAsync(movableProperty, fileIds, fileType, cancellationToken);
-            }
+            //foreach (var (fileType, fileIds) in uploadedFileIdsMap)
+            //{
+            //    await HandleFilesAsync(movableProperty, fileIds, fileType, cancellationToken);
+            //}
 
             await context.CommitTransactionAsync();
             return movableProperty.Id;
         }
         catch (Exception ex)
         {
-            var ids = uploadedFileIdsMap.Values.SelectMany(ids => ids);
+            //var ids = uploadedFileIdsMap.Values.SelectMany(ids => ids);
 
-            foreach (var id in ids)
-            {
-                await fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken);
-            }
+            //foreach (var id in ids)
+            //{
+            //    await fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken);
+            //}
 
             throw new RestApiResponseException($"Error while creating movable property: {ex.Message}");
         }
     }
 
-    public async Task UpdateAsync(ParsedUpdateMovablePropertyRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync(UpdateMovablePropertyCommand request, CancellationToken cancellationToken)
     {
-        var uploadedFileIdsMap = new Dictionary<MovablePropertyFileType, List<Guid>>();
+        //var uploadedFileIdsMap = new Dictionary<MovablePropertyFileType, List<Guid>>();
 
-        bool hasDeletedFiles = request.DeletedFileMetadataIds?.Count > 0;
+        //bool hasDeletedFiles = request.DeletedFileMetadataIds?.Count > 0;
 
         try
         {
-            if (request.TechnicalPassportFileRequests != null && request.TechnicalPassportFileRequests.Count > 0)
-            {
-                uploadedFileIdsMap[MovablePropertyFileType.TechnicalPassport] =
-                    await fileMetadataService.CreateFileMetadataEntriesAsync(request.TechnicalPassportFileRequests, cancellationToken);
-            }
+            //if (request.TechnicalPassportFileRequests != null && request.TechnicalPassportFileRequests.Count > 0)
+            //{
+            //    uploadedFileIdsMap[MovablePropertyFileType.TechnicalPassport] =
+            //        await fileMetadataService.CreateFileMetadataEntriesAsync(request.TechnicalPassportFileRequests, cancellationToken);
+            //}
 
-            if (request.OwnershipDocumentFileRequests != null && request.OwnershipDocumentFileRequests.Count > 0)
-            {
-                uploadedFileIdsMap[MovablePropertyFileType.OwnershipDocument] =
-                    await fileMetadataService.CreateFileMetadataEntriesAsync(request.OwnershipDocumentFileRequests, cancellationToken);
-            }
+            //if (request.OwnershipDocumentFileRequests != null && request.OwnershipDocumentFileRequests.Count > 0)
+            //{
+            //    uploadedFileIdsMap[MovablePropertyFileType.OwnershipDocument] =
+            //        await fileMetadataService.CreateFileMetadataEntriesAsync(request.OwnershipDocumentFileRequests, cancellationToken);
+            //}
 
             await context.BeginTransactionAsync();
 
@@ -131,26 +131,26 @@ public class MovablePropertyService(
                 await UpdateCoOwnersAsync(movableProperty.Id, request.CoOwnerIds, cancellationToken);
             }
 
-            if (hasDeletedFiles)
-            {
-                await DeleteFilesAsync(request.Id, request.DeletedFileMetadataIds ?? [], cancellationToken);
-            }
+            //if (hasDeletedFiles)
+            //{
+            //    await DeleteFilesAsync(request.Id, request.DeletedFileMetadataIds ?? [], cancellationToken);
+            //}
 
-            foreach (var (fileType, fileIds) in uploadedFileIdsMap)
-            {
-                await HandleFilesAsync(movableProperty, fileIds, fileType, cancellationToken);
-            }
+            //foreach (var (fileType, fileIds) in uploadedFileIdsMap)
+            //{
+            //    await HandleFilesAsync(movableProperty, fileIds, fileType, cancellationToken);
+            //}
 
             await context.CommitTransactionAsync();
         }
         catch (Exception ex)
         {
-            var ids = uploadedFileIdsMap.Values.SelectMany(ids => ids);
+            //var ids = uploadedFileIdsMap.Values.SelectMany(ids => ids);
 
-            foreach (var id in ids)
-            {
-                await fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken);
-            }
+            //foreach (var id in ids)
+            //{
+            //    await fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken);
+            //}
 
             throw new RestApiResponseException($"Error while creating movable property: {ex.Message}");
         }
@@ -180,7 +180,7 @@ public class MovablePropertyService(
         await movablePropertyFileService.CreateMovablePropertyFilesAsync(createMovablePropertyFileRequest, cancellationToken);
     }
 
-    private async Task UpdateMovablePropertyDetailsAsync(ParsedUpdateMovablePropertyRequest request, MovableProperty movableProperty, CancellationToken cancellationToken)
+    private async Task UpdateMovablePropertyDetailsAsync(UpdateMovablePropertyCommand request, MovableProperty movableProperty, CancellationToken cancellationToken)
     {
         movableProperty.Type = request.Type;
         movableProperty.Brand = request.Brand;
@@ -188,6 +188,8 @@ public class MovablePropertyService(
         movableProperty.ReleaseDate = request.ReleaseDate;
         movableProperty.VinCode = request.VinCode;
         movableProperty.RegistrationNumber = request.RegistrationNumber;
+        movableProperty.HasCertificateFiles = request.HasCertificateFiles;
+        movableProperty.HasTechnicalPassportFiles = request.HasTechnicalPassportFiles;
 
         context.MovableProperties.Update(movableProperty);
         await context.SaveChangesAsync(cancellationToken);
@@ -240,9 +242,10 @@ public class MovablePropertyService(
         }
     }
 
-    public async Task<MovablePropertyResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<MovablePropertyResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var langCode = LanguageHelper.ToCode(language);
 
         var movableProperty = await context.MovableProperties
             .AsNoTracking()
@@ -256,42 +259,61 @@ public class MovablePropertyService(
                 mp.ReleaseDate,
                 mp.VinCode,
                 mp.RegistrationNumber,
-                Files = mp.MovablePropertyFiles.Select(f => new
-                {
-                    f.Id,
-                    f.FileType,
-                    f.FileMetadata.Filename,
-                    f.FileMetadata.Path,
-                    f.FileMetadata.FileSize,
-                    f.FileMetadata.Extenstion
-                }).ToList()
+                mp.HasCertificateFiles,
+                mp.HasTechnicalPassportFiles
+                //Files = mp.MovablePropertyFiles.Select(f => new
+                //{
+                //    f.Id,
+                //    f.FileType,
+                //    f.FileMetadata.Filename,
+                //    f.FileMetadata.Path,
+                //    f.FileMetadata.FileSize,
+                //    f.FileMetadata.Extenstion
+                //}).ToList()
             })
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException(nameof(MovableProperty));
 
-        var technicalPassportFiles = movableProperty.Files
-            .Where(f => f.FileType == MovablePropertyFileType.TechnicalPassport)
-            .Select(f => new FileMetadataResponse
-            {
-                Id = f.Id,
-                Filename = f.Filename,
-                Path = f.Path,
-                FileSize = f.FileSize,
-                Extenstion = f.Extenstion,
-                CopyPath = $"{copyPath}/{f.Path}"
-            }).ToList();
+        var coOwnersData = await context.AssetCoOwnerships
+             .AsNoTracking()
+             .Where(a => a.AssetId == id && a.AssetType == AssetType.MovableProperty)
+             .Include(a => a.Person)
+                 .ThenInclude(p => p.PersonTranslations)
+             .ToListAsync(cancellationToken);
 
-        var ownershipDocumentFiles = movableProperty.Files
-            .Where(f => f.FileType == MovablePropertyFileType.OwnershipDocument)
-            .Select(f => new FileMetadataResponse
-            {
-                Id = f.Id,
-                Filename = f.Filename,
-                Path = f.Path,
-                FileSize = f.FileSize,
-                Extenstion = f.Extenstion,
-                CopyPath = $"{copyPath}/{f.Path}"
-            }).ToList();
+        var coOwners = coOwnersData.Select(a => new CoOwnerResponse
+        {
+            AssetCoOwnershipId = a.Id,
+            PersonId = a.PersonId,
+            FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
+                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
+            SocialCard = a.Person.SocialCard,
+            OwnershipPercentage = a.OwnershipPercentage
+        }).ToList();
+
+        //var technicalPassportFiles = movableProperty.Files
+        //    .Where(f => f.FileType == MovablePropertyFileType.TechnicalPassport)
+        //    .Select(f => new FileMetadataResponse
+        //    {
+        //        Id = f.Id,
+        //        Filename = f.Filename,
+        //        Path = f.Path,
+        //        FileSize = f.FileSize,
+        //        Extenstion = f.Extenstion,
+        //        CopyPath = $"{copyPath}/{f.Path}"
+        //    }).ToList();
+
+        //var ownershipDocumentFiles = movableProperty.Files
+        //    .Where(f => f.FileType == MovablePropertyFileType.OwnershipDocument)
+        //    .Select(f => new FileMetadataResponse
+        //    {
+        //        Id = f.Id,
+        //        Filename = f.Filename,
+        //        Path = f.Path,
+        //        FileSize = f.FileSize,
+        //        Extenstion = f.Extenstion,
+        //        CopyPath = $"{copyPath}/{f.Path}"
+        //    }).ToList();
 
         return new MovablePropertyResponse
         {
@@ -302,8 +324,9 @@ public class MovablePropertyService(
             ReleaseDate = movableProperty.ReleaseDate,
             VinCode = movableProperty.VinCode,
             RegistrationNumber = movableProperty.RegistrationNumber,
-            TechnicalPassportFiles = technicalPassportFiles,
-            OwnershipDocumentFiles = ownershipDocumentFiles
+            HasCertificateFiles = movableProperty.HasCertificateFiles,
+            HasTechnicalPassportFiles = movableProperty.HasTechnicalPassportFiles,
+            CoOwners = coOwners
         };
     }
 
@@ -325,14 +348,16 @@ public class MovablePropertyService(
                 ReleaseDate = b.ReleaseDate,
                 VinCode = b.VinCode,
                 RegistrationNumber = b.RegistrationNumber,
-                TechnicalPassportFiles = MapToFileMetadataResponse(
-                    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport),
-                    copyPath
-                ),
-                OwnershipDocumentFiles = MapToFileMetadataResponse(
-                    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.OwnershipDocument),
-                    copyPath
-                )
+                HasCertificateFiles = b.HasCertificateFiles,
+                HasTechnicalPassportFiles = b.HasTechnicalPassportFiles,
+                //TechnicalPassportFiles = MapToFileMetadataResponse(
+                //    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport),
+                //    copyPath
+                //),
+                //OwnershipDocumentFiles = MapToFileMetadataResponse(
+                //    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.OwnershipDocument),
+                //    copyPath
+                //)
             })
            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }
@@ -342,43 +367,80 @@ public class MovablePropertyService(
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
+        var currentPersonId = CurrentPersonId;
 
-        return await context.MovableProperties
+        var movables = await context.MovableProperties
             .AsNoTracking()
-            .Where(b => b.PersonId == CurrentPersonId)
-            .Include(x => x.MovablePropertyFiles)
-                .ThenInclude(f => f.FileMetadata)
+            .Where(b => b.PersonId == currentPersonId)
             .OrderByDescending(b => b.Created)
-            .Select(b => new MovablePropertyResponse
+            .Select(b => new
             {
-                Id = b.Id,
-                Type = b.Type,
-                Brand = b.Brand,
-                BodyType = b.BodyType,
-                ReleaseDate = b.ReleaseDate,
-                VinCode = b.VinCode,
-                RegistrationNumber = b.RegistrationNumber,
-                TechnicalPassportFiles = MapToFileMetadataResponse(
-                    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport),
-                    copyPath
-                ),
-                OwnershipDocumentFiles = MapToFileMetadataResponse(
-                    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.OwnershipDocument),
-                    copyPath
-                ),
-                CoOwners = context.AssetCoOwnerships
-                    .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.Building)
-                    .Select(a => new CoOwnerResponse
+                b.Id,
+                b.Type,
+                b.Brand,
+                b.BodyType,
+                b.ReleaseDate,
+                b.VinCode,
+                b.RegistrationNumber,
+                b.HasCertificateFiles,
+                b.HasTechnicalPassportFiles,
+                MovablePropertyFiles = b.MovablePropertyFiles.Select(f => new
+                {
+                    f.FileType,
+                    FileMetadata = new
                     {
-                        AssetCoOwnershipId = a.Id,
-                        PersonId = a.PersonId,
-                        FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
-                            NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
-                        SocialCard = a.Person.SocialCard,
-                        OwnershipPercentage = a.OwnershipPercentage
+                        f.FileMetadata.Id,
+                        f.FileMetadata.Filename,
+                        f.FileMetadata.Path,
+                        f.FileMetadata.FileSize,
+                        f.FileMetadata.Extenstion
+                    }
+                }).ToList(),
+                CoOwners = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.MovableProperty)
+                    .Select(a => new
+                    {
+                        a.Id,
+                        a.PersonId,
+                        a.OwnershipPercentage,
+                        a.Person.SocialCard,
+                        PersonTranslations = a.Person.PersonTranslations
                     }).ToList()
             })
-           .ToListAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        var result = movables.Select(b => new MovablePropertyResponse
+        {
+            Id = b.Id,
+            Type = b.Type,
+            Brand = b.Brand,
+            BodyType = b.BodyType,
+            ReleaseDate = b.ReleaseDate,
+            VinCode = b.VinCode,
+            RegistrationNumber = b.RegistrationNumber,
+            HasCertificateFiles = b.HasCertificateFiles,
+            HasTechnicalPassportFiles = b.HasTechnicalPassportFiles,
+            // Map files if you want
+            //TechnicalPassportFiles = MapToFileMetadataResponse(
+            //    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport).Select(x => x.FileMetadata),
+            //    copyPath
+            //),
+            //OwnershipDocumentFiles = MapToFileMetadataResponse(
+            //    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.OwnershipDocument).Select(x => x.FileMetadata),
+            //    copyPath
+            //),
+            CoOwners = b.CoOwners.Select(co => new CoOwnerResponse
+            {
+                AssetCoOwnershipId = co.Id,
+                PersonId = co.PersonId,
+                FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.Firstname) + " " +
+                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.Lastname)),
+                SocialCard = co.SocialCard,
+                OwnershipPercentage = co.OwnershipPercentage
+            }).ToList()
+        }).ToList();
+
+        return result;
     }
 
     private static List<FileMetadataResponse> MapToFileMetadataResponse(IEnumerable<MovablePropertyFile> files, string copyPath)
