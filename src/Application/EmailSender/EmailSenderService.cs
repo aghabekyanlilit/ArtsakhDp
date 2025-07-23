@@ -37,4 +37,31 @@ public class EmailSenderService : IEmailSenderService
 
         return response.IsSuccessStatusCode;
     }
+
+    //TODO
+    public async Task<bool> SendBatchEmailsAsync(List<string> toEmail, List<string> subject, string plainTextContent, string htmlContent)
+    {
+        // var client = new SendGridClient(_emailSenderSetting.ApiKey);
+        //
+        // var msg = MailHelper.CreateSingleEmail(
+        //     new EmailAddress(_emailSenderSetting.SenderEmail),
+        //     new EmailAddress(toEmail),
+        //     subject,
+        //     plainTextContent,
+        //     htmlContent
+        // );
+        //
+        // var response = await client.SendEmailAsync(msg);
+        //
+        // if (!response.IsSuccessStatusCode)
+        // {
+        //     var bodyMessage = await response.Body.ReadAsStringAsync();
+        //     //    Log.Logger.Fatal($"Failed to send email to {to} {Environment.NewLine} {bodyMessage}");
+        // }
+        //
+        // return response.IsSuccessStatusCode;
+
+        await Task.Delay(100);
+        return true;
+    }
 }

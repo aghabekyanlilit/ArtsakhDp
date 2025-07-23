@@ -11,7 +11,6 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.People;
 public interface IPersonService
 {
-    IQueryable<User> GetUsersByFilter(GetPeopleByFilterQuery query);
     Task<Guid> StartPersonProfileAsync(PersonBasicCommand request, CancellationToken cancellationToken); // phase 1
     Task CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // phase 2
     Task<Guid> CreatePersonAsync(PersonDetailsCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // full family member creation
@@ -30,4 +29,6 @@ public interface IPersonService
     Task<PersonBaseAccountInfoResponse?> GetPersonBaseAccountInfoAsync(string socialCard, CancellationToken cancellationToken);
     Task<PaginatedList<PersonResponse>> GetPeopleByFilterAsync(GetPeopleByFilterQuery query, CancellationToken cancellationToken);
     Task<PaginatedList<PersonForNotificationResponse>> GetPeopleForNotificationAsync(GetPeopleForNotificationQuery query, CancellationToken cancellationToken);
+    IQueryable<User> GetUsersByFilter(GetPeopleByFilterQuery query);
+    IQueryable<User> GetUsersForNotification(GetPeopleForNotificationQuery query);
 }

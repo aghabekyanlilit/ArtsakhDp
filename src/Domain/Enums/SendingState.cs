@@ -1,8 +1,8 @@
 namespace ArtsakhApp.Domain.Enums;
 
-public enum ReceivingState
+public enum SendingState
 {
     Pending,
-    Received,
+    Sent,
     Viewed
 }

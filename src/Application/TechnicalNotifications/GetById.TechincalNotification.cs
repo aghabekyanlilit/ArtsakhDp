@@ -4,12 +4,16 @@ namespace ArtsakhApp.Application.TechnicalNotifications;
 
 public partial class TechnicalNotificationService
 {
-    public async Task<TechnicalNotificationResposne> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<TechnicalNotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var notification = await GetEntityByIdAsync(id, cancellationToken);
 
-        return new TechnicalNotificationResposne(notification.Id, notification.Title, notification.Body, notification.CreatedBy,
-            notification.Created);
+        return new TechnicalNotificationResponse(
+            notification.Id,
+            notification.Title,
+            notification.Body,
+            notification.CreatedBy,
+            notification.Created
+        );
     }
-    
 }

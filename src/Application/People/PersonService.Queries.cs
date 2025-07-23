@@ -11,21 +11,18 @@ using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.People;
+
 public partial class PersonService
 {
-    public async Task<PersonSearchMinimalResponse?> GetBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
+    public async Task<PersonSearchMinimalResponse?> GetBySocialCardAsync(GetPersonBySocialCardQuery request,
+        CancellationToken cancellationToken)
     {
         var langCode = LanguageHelper.ToCode(request.Language);
 
         var personData = await context.People
             .AsNoTracking()
             .Where(p => p.SocialCard == request.SocialCard)
-            .Select(p => new
-            {
-                p.Id,
-                p.Birthdate,
-                Translations = p.PersonTranslations
-            })
+            .Select(p => new { p.Id, p.Birthdate, Translations = p.PersonTranslations })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (personData == null)
@@ -44,9 +41,9 @@ public partial class PersonService
     }
 
     public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(
-       Guid? personId,
-       Language? lang,
-       CancellationToken cancellationToken)
+        Guid? personId,
+        Language? lang,
+        CancellationToken cancellationToken)
     {
         personId ??= currentUserService.PersonId;
 
@@ -54,29 +51,29 @@ public partial class PersonService
             throw new NotFoundException(nameof(Person), "PersonId is null");
 
         var personData = await context.People
-            .AsNoTracking()
-            .Where(p => p.Id == personId)
-            .Select(p => new
-            {
-                Person = p,
-                p.PersonTranslations,
-                PersonFileIds = p.PersonFiles
-                    .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
-                    .Select(f => f.FileMetadataId).ToList(),
-                ProfilePhotoId = p.PersonFiles
-                    .Where(pf => pf.FileType == PersonFileType.ProfilePhoto)
-                    .Select(f => f.FileMetadataId)
-                    .FirstOrDefault(),
-                p.RegistrationAddressId,
-                p.ResidentialAddressId,
-                BirthplaceAddressId = p.BirthplaceId,
-                FallbackLanguage = p.RelationshipsTo
-                    .Where(r => r.FromPersonId == personId)
-                    .Select(r => r.Language)
-                    .FirstOrDefault()
-            })
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException(nameof(Person), personId.Value);
+                             .AsNoTracking()
+                             .Where(p => p.Id == personId)
+                             .Select(p => new
+                             {
+                                 Person = p,
+                                 p.PersonTranslations,
+                                 PersonFileIds = p.PersonFiles
+                                     .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
+                                     .Select(f => f.FileMetadataId).ToList(),
+                                 ProfilePhotoId = p.PersonFiles
+                                     .Where(pf => pf.FileType == PersonFileType.ProfilePhoto)
+                                     .Select(f => f.FileMetadataId)
+                                     .FirstOrDefault(),
+                                 p.RegistrationAddressId,
+                                 p.ResidentialAddressId,
+                                 BirthplaceAddressId = p.BirthplaceId,
+                                 FallbackLanguage = p.RelationshipsTo
+                                     .Where(r => r.FromPersonId == personId)
+                                     .Select(r => r.Language)
+                                     .FirstOrDefault()
+                             })
+                             .FirstOrDefaultAsync(cancellationToken)
+                         ?? throw new NotFoundException(nameof(Person), personId.Value);
 
         var fileMetas = await context.FileMetadataEntries
             .AsNoTracking()
@@ -122,33 +119,36 @@ public partial class PersonService
                 {
                     Id = x.Id,
                     StreetAndNumber = x.StreetAndNumber,
-                    Republic = x.Republic == null ? null : new AddressPart
-                    {
-                        Id = x.Republic.Id,
-                        Contents = x.Republic.RepublicContents.Select(c => new AddressContent
+                    Republic =
+                        x.Republic == null
+                            ? null
+                            : new AddressPart
+                            {
+                                Id = x.Republic.Id,
+                                Contents =
+                                    x.Republic.RepublicContents.Select(c =>
+                                        new AddressContent { Name = c.Name, Language = c.Language })
+                            },
+                    Province =
+                        x.Province == null
+                            ? null
+                            : new AddressPart
+                            {
+                                Id = x.Province.Id,
+                                Contents =
+                                    x.Province.ProvinceContents.Select(c =>
+                                        new AddressContent { Name = c.Name, Language = c.Language })
+                            },
+                    Community = x.Community == null
+                        ? null
+                        : new AddressPart
                         {
-                            Name = c.Name,
-                            Language = c.Language
-                        })
-                    },
-                    Province = x.Province == null ? null : new AddressPart
-                    {
-                        Id = x.Province.Id,
-                        Contents = x.Province.ProvinceContents.Select(c => new AddressContent
-                        {
-                            Name = c.Name,
-                            Language = c.Language
-                        })
-                    },
-                    Community = x.Community == null ? null : new AddressPart
-                    {
-                        Id = x.Community.Id,
-                        Contents = x.Community.CommunityContents.Select(c => new AddressContent
-                        {
-                            Name = c.Name,
-                            Language = c.Language
-                        })
-                    }
+                            Id = x.Community.Id,
+                            Contents = x.Community.CommunityContents.Select(c => new AddressContent
+                            {
+                                Name = c.Name, Language = c.Language
+                            })
+                        }
                 })
                 .FirstOrDefaultAsync(cancellationToken);
         }
@@ -174,7 +174,8 @@ public partial class PersonService
         return response;
     }
 
-    public async Task<PersonNameResponse?> GetNameBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
+    public async Task<PersonNameResponse?> GetNameBySocialCardAsync(GetPersonBySocialCardQuery request,
+        CancellationToken cancellationToken)
     {
         var person = await context.People
             .AsNoTracking()
@@ -188,11 +189,7 @@ public partial class PersonService
         var firstname = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Firstname);
         var lastname = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Lastname);
 
-        return new PersonNameResponse
-        {
-            Firstname = firstname,
-            Lastname = lastname
-        };
+        return new PersonNameResponse { Firstname = firstname, Lastname = lastname };
     }
 
     private PersonDetailResponse MapBaseResponse(
@@ -237,15 +234,16 @@ public partial class PersonService
             RegistrationAddressResponse = MapAddress(person.RegistrationAddress, person.RegistrationAddressId),
             VerificationStatus = person.VerificationStatus,
             TribeName = person.TribeName,
-            PersonFiles = files.Select(f => new FileMetadataResponse
-            {
-                Id = f.Id,
-                Filename = f.Filename,
-                Path = f.Path,
-                FileSize = f.FileSize,
-                Extenstion = f.Extenstion,
-                CopyPath = $"{copyPath}/{f.Path}"
-            }).ToList(),
+            PersonFiles =
+                files.Select(f => new FileMetadataResponse
+                {
+                    Id = f.Id,
+                    Filename = f.Filename,
+                    Path = f.Path,
+                    FileSize = f.FileSize,
+                    Extenstion = f.Extenstion,
+                    CopyPath = $"{copyPath}/{f.Path}"
+                }).ToList(),
             PersonTranslations = translations.Select(t => new PersonTranslationResponse
             {
                 Language = LanguageHelper.FromCode(t.Language),
@@ -260,34 +258,34 @@ public partial class PersonService
     {
         var personId = currentUserService.PersonId;
         var personData = await context.People
-           .AsNoTracking()
-           .Where(p => p.Id == personId)
-           .Select(p => new
-           {
-               Person = p,
-               Translations = p.PersonTranslations,
-               Files = p.PersonFiles
-               .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
-               .Select(f => new FileMetadataResponse
-               {
-                   Id = f.FileMetadata.Id,
-                   Filename = f.FileMetadata.Filename,
-                   Path = f.FileMetadata.Path,
-                   FileSize = f.FileMetadata.FileSize,
-                   Extenstion = f.FileMetadata.Extenstion
-               }).ToList(),
-               p.RegistrationAddress,
-               p.ResidentialAddress,
-               p.Birthplace
-           })
-           .FirstOrDefaultAsync(cancellationToken);
+            .AsNoTracking()
+            .Where(p => p.Id == personId)
+            .Select(p => new
+            {
+                Person = p,
+                Translations = p.PersonTranslations,
+                Files = p.PersonFiles
+                    .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
+                    .Select(f => new FileMetadataResponse
+                    {
+                        Id = f.FileMetadata.Id,
+                        Filename = f.FileMetadata.Filename,
+                        Path = f.FileMetadata.Path,
+                        FileSize = f.FileMetadata.FileSize,
+                        Extenstion = f.FileMetadata.Extenstion
+                    }).ToList(),
+                p.RegistrationAddress,
+                p.ResidentialAddress,
+                p.Birthplace
+            })
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (personData == null)
             throw new NotFoundException(nameof(Person), personId!);
 
         var user = await context.Users
-           .AsNoTracking()
-           .FirstOrDefaultAsync(u => u.PersonId == personId, cancellationToken);
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.PersonId == personId, cancellationToken);
 
         var preferredLang = user?.PreferredLanguage;
 
@@ -298,8 +296,10 @@ public partial class PersonService
             preferredLang ?? Language.Hy
         );
 
-        response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
-        response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
+        response.RegistrationAddressResponse =
+            MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
+        response.ResidentialAddressResponse =
+            MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
         response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
 
         return response;
@@ -310,22 +310,23 @@ public partial class PersonService
         return address == null
             ? null
             : new AddressResponse
-        {
-            Id = addressId ?? Guid.Empty,
-            RepublicId = address.RepublicId,
-            ProvinceId = address.ProvinceId,
-            CommunityId = address.CommunityId,
-            StreetAndNumber = address.StreetAndNumber
-        };
+            {
+                Id = addressId ?? Guid.Empty,
+                RepublicId = address.RepublicId,
+                ProvinceId = address.ProvinceId,
+                CommunityId = address.CommunityId,
+                StreetAndNumber = address.StreetAndNumber
+            };
     }
 
-    public async Task<PersonTranslationsResponse> GetPersonTranslationsAsync(Guid personId, CancellationToken cancellationToken)
+    public async Task<PersonTranslationsResponse> GetPersonTranslationsAsync(Guid personId,
+        CancellationToken cancellationToken)
     {
         var person = await context.People
-            .AsNoTracking()
-            .Include(p => p.PersonTranslations)
-            .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken) 
-            ?? throw new NotFoundException(nameof(Person), personId);
+                         .AsNoTracking()
+                         .Include(p => p.PersonTranslations)
+                         .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken)
+                     ?? throw new NotFoundException(nameof(Person), personId);
 
         var user = await context.Users
             .AsNoTracking()
@@ -334,24 +335,21 @@ public partial class PersonService
         var preferredLanguage = user.PreferredLanguage;
 
         var translations = person.PersonTranslations
-             .Select(t => new PersonTranslationResponse
-             {
-                 Language = LanguageHelper.FromCode(t.Language),
-                 Firstname = t.Firstname,
-                 Middlename = t.Middlename,
-                 Lastname = t.Lastname
-             })
-             .OrderBy(t => t.Language)
-             .ToList();
+            .Select(t => new PersonTranslationResponse
+            {
+                Language = LanguageHelper.FromCode(t.Language),
+                Firstname = t.Firstname,
+                Middlename = t.Middlename,
+                Lastname = t.Lastname
+            })
+            .OrderBy(t => t.Language)
+            .ToList();
 
-        return new PersonTranslationsResponse
-        {
-            PreferredLanguage = preferredLanguage,
-            Translations = translations
-        };
+        return new PersonTranslationsResponse { PreferredLanguage = preferredLanguage, Translations = translations };
     }
 
-    public async Task<PersonBaseAccountInfoResponse?> GetPersonBaseAccountInfoAsync(string socialCard, CancellationToken cancellationToken)
+    public async Task<PersonBaseAccountInfoResponse?> GetPersonBaseAccountInfoAsync(string socialCard,
+        CancellationToken cancellationToken)
     {
         var person = await context.People
             .AsNoTracking()
@@ -403,130 +401,53 @@ public partial class PersonService
     }
 
     public async Task<PaginatedList<PersonResponse>> GetPeopleByFilterAsync(
-       GetPeopleByFilterQuery query,
-       CancellationToken cancellationToken)
+        GetPeopleByFilterQuery query,
+        CancellationToken cancellationToken)
     {
         var langCode = query.Language.ToCode();
 
-        RegistrationStatus? regStatus = null;
-        VerificationStatus? verStatus = null;
-
-        if (query.Status.HasValue)
+        var filteredUsers = GetUsersByFilter(query);
+        var projectedQuery = filteredUsers.Select(u => new
         {
-            regStatus = UserProgressStatusMapper.RegistrationMap.TryGetValue(query.Status.Value, out var r) ? r : null;
-            verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status.Value, out var v) ? v : null;
-        }
-
-        var usersQueryable = from user in context.Users
-                             let roleCount = context.AspNetUserRoles.Count(r => r.UserId == user.Id)
-                             where query.IsDisabled ? user.DisableDate != null : user.DisableDate == null && (
-                                 roleCount == 1
-                                 || (roleCount > 1 && user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted))
-                             select user;
-
-        usersQueryable = usersQueryable.AsNoTracking();
-
-        if (regStatus.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.RegistrationStatus == regStatus.Value);
-
-        if (verStatus.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.VerificationStatus == verStatus.Value);
-
-        if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
-            usersQueryable = usersQueryable.Where(u => u.UserName!.Contains(query.PhoneNumber));
-
-        if (!string.IsNullOrWhiteSpace(query.Email))
-            usersQueryable = usersQueryable.Where(u => u.Email!.Contains(query.Email));
-
-        if (!string.IsNullOrWhiteSpace(query.SocialCard))
-            usersQueryable = usersQueryable.Where(u => u.Person.SocialCard.Contains(query.SocialCard));
-
-        if (query.IdentityDocumentType.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.IdentityDocumentType == query.IdentityDocumentType);
-
-        if (!string.IsNullOrWhiteSpace(query.IdentityDocumentNumber))
-            usersQueryable = usersQueryable.Where(u => u.Person.IdentityDocumentNumber!.Contains(query.IdentityDocumentNumber));
-
-        if (DateTime.TryParse(query.BirthdateStart, out var startDate))
-            usersQueryable = usersQueryable.Where(u => u.Person.Birthdate >= startDate.Date);
-
-        if (DateTime.TryParse(query.BirthdateEnd, out var endDate))
-            usersQueryable = usersQueryable.Where(u => u.Person.Birthdate <= endDate.Date);
-
-        if (query.RepublicId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RepublicId);
-
-        if (query.ProvinceId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.ProvinceId);
-
-        if (query.CommunityId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.CommunityId);
-
-        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
-
-        if (!string.IsNullOrWhiteSpace(query.Firstname))
-        {
-            var lower = query.Firstname.Trim().ToLower();
-            usersQueryable = usersQueryable.Where(u => u.Person.PersonTranslations
-                .Any(t => t.Firstname.Trim().ToLower().Contains(lower)));
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.Lastname))
-        {
-            var lower = query.Lastname.Trim().ToLower();
-            usersQueryable = usersQueryable.Where(u => u.Person.PersonTranslations
-                .Any(t => t.Lastname.Trim().ToLower().Contains(lower)));
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.Middlename))
-        {
-            var lower = query.Middlename.Trim().ToLower();
-            usersQueryable = usersQueryable.Where(u => u.Person.PersonTranslations
-                .Any(t => t.Middlename.Trim().ToLower().Contains(lower)));
-        }
-
-        var projectedQuery = usersQueryable
-         .Select(u => new
-         {
-             u.Id,
-             u.PersonId,
-             u.UserName,
-             u.Email,
-             u.Person.SocialCard,
-             u.Person.IsPreverified,
-             u.Person.IdentityDocumentType,
-             u.Person.IdentityDocumentNumber,
-             u.Person.Birthdate,
-             u.RegistrationStatus,
-             u.Person.VerificationStatus,
-             PersonTranslations = u.Person.PersonTranslations.ToList(),
-             RegistrationAddress = new
-             {
-                 RepublicName = u.Person.RegistrationAddress!.Republic != null
+            u.Id,
+            u.PersonId,
+            u.UserName,
+            u.Email,
+            u.Person.SocialCard,
+            u.Person.IsPreverified,
+            u.Person.IdentityDocumentType,
+            u.Person.IdentityDocumentNumber,
+            u.Person.Birthdate,
+            u.RegistrationStatus,
+            u.Person.VerificationStatus,
+            PersonTranslations = u.Person.PersonTranslations.ToList(),
+            RegistrationAddress = new
+            {
+                RepublicName = u.Person.RegistrationAddress!.Republic != null
                     ? u.Person.RegistrationAddress.Republic.RepublicContents
                         .Where(rc => rc.Language == query.Language)
                         .Select(rc => rc.Name)
                         .FirstOrDefault()
                     : null,
-                 ProvinceName = u.Person.RegistrationAddress.Province != null
+                ProvinceName = u.Person.RegistrationAddress.Province != null
                     ? u.Person.RegistrationAddress.Province.ProvinceContents
                         .Where(pc => pc.Language == query.Language)
                         .Select(pc => pc.Name)
                         .FirstOrDefault()
                     : null,
-                 CommunityName = u.Person.RegistrationAddress.Community != null
+                CommunityName = u.Person.RegistrationAddress.Community != null
                     ? u.Person.RegistrationAddress.Community.CommunityContents
                         .Where(cc => cc.Language == query.Language)
                         .Select(cc => cc.Name)
                         .FirstOrDefault()
                     : null,
-                 StreetAndNumber = u.Person.RegistrationAddress != null ? u.Person.RegistrationAddress.StreetAndNumber : null
-             },
-             u.CreatedAt,
-             u.DisableDate,
-             u.DisableReason
-         });
+                StreetAndNumber =
+                    u.Person.RegistrationAddress != null ? u.Person.RegistrationAddress.StreetAndNumber : null
+            },
+            u.CreatedAt,
+            u.DisableDate,
+            u.DisableReason
+        });
 
         var users = await projectedQuery
             .OrderByDescending(u => u.CreatedAt)
@@ -578,12 +499,8 @@ public partial class PersonService
         );
     }
 
-    public async Task<PaginatedList<PersonForNotificationResponse>> GetPeopleForNotificationAsync(
-        GetPeopleForNotificationQuery query, 
-        CancellationToken cancellationToken)
+    public IQueryable<User> GetUsersByFilter(GetPeopleByFilterQuery query)
     {
-        var langCode = query.Language.ToCode();
-
         RegistrationStatus? regStatus = null;
         VerificationStatus? verStatus = null;
 
@@ -594,11 +511,98 @@ public partial class PersonService
         }
 
         var usersQueryable = from user in context.Users
-                             let roleCount = context.AspNetUserRoles.Count(r => r.UserId == user.Id)
-                             where user.DisableDate == null && (
-                                 roleCount == 1
-                                 || (roleCount > 1 && user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted))
-                             select user;
+            let roleCount = context.AspNetUserRoles.Count(r => r.UserId == user.Id)
+            where query.IsDisabled
+                ? user.DisableDate != null
+                : user.DisableDate == null && (
+                    roleCount == 1
+                    || (roleCount > 1 && user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted))
+            select user;
+
+        usersQueryable = usersQueryable.AsNoTracking();
+
+        if (regStatus.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.RegistrationStatus == regStatus.Value);
+
+        if (verStatus.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.VerificationStatus == verStatus.Value);
+
+        if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
+            usersQueryable = usersQueryable.Where(u => u.UserName!.Contains(query.PhoneNumber));
+
+        if (!string.IsNullOrWhiteSpace(query.Email))
+            usersQueryable = usersQueryable.Where(u => u.Email!.Contains(query.Email));
+
+        if (!string.IsNullOrWhiteSpace(query.SocialCard))
+            usersQueryable = usersQueryable.Where(u => u.Person.SocialCard.Contains(query.SocialCard));
+
+        if (query.IdentityDocumentType.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.IdentityDocumentType == query.IdentityDocumentType);
+
+        if (!string.IsNullOrWhiteSpace(query.IdentityDocumentNumber))
+            usersQueryable =
+                usersQueryable.Where(u => u.Person.IdentityDocumentNumber!.Contains(query.IdentityDocumentNumber));
+
+        if (DateTime.TryParse(query.BirthdateStart, out var startDate))
+            usersQueryable = usersQueryable.Where(u => u.Person.Birthdate >= startDate.Date);
+
+        if (DateTime.TryParse(query.BirthdateEnd, out var endDate))
+            usersQueryable = usersQueryable.Where(u => u.Person.Birthdate <= endDate.Date);
+
+        if (query.RepublicId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RepublicId);
+
+        if (query.ProvinceId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.ProvinceId);
+
+        if (query.CommunityId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.CommunityId);
+
+        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+
+        if (!string.IsNullOrWhiteSpace(query.Firstname))
+        {
+            var lower = query.Firstname.Trim().ToLower();
+            usersQueryable = usersQueryable.Where(u => u.Person.PersonTranslations
+                .Any(t => t.Firstname.Trim().ToLower().Contains(lower)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Lastname))
+        {
+            var lower = query.Lastname.Trim().ToLower();
+            usersQueryable = usersQueryable.Where(u => u.Person.PersonTranslations
+                .Any(t => t.Lastname.Trim().ToLower().Contains(lower)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Middlename))
+        {
+            var lower = query.Middlename.Trim().ToLower();
+            usersQueryable = usersQueryable.Where(u => u.Person.PersonTranslations
+                .Any(t => t.Middlename.Trim().ToLower().Contains(lower)));
+        }
+
+        return usersQueryable;
+    }
+
+    public IQueryable<User> GetUsersForNotification(GetPeopleForNotificationQuery query)
+    {
+        RegistrationStatus? regStatus = null;
+        VerificationStatus? verStatus = null;
+
+        if (query.Status.HasValue)
+        {
+            regStatus = UserProgressStatusMapper.RegistrationMap.TryGetValue(query.Status.Value, out var r) ? r : null;
+            verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status.Value, out var v) ? v : null;
+        }
+        
+        var usersQueryable = from user in context.Users
+            let roleCount = context.AspNetUserRoles.Count(r => r.UserId == user.Id)
+            where user.DisableDate == null && (
+                roleCount == 1
+                || (roleCount > 1 && user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted))
+            select user;
 
         usersQueryable = usersQueryable.AsNoTracking();
 
@@ -618,22 +622,28 @@ public partial class PersonService
             usersQueryable = usersQueryable.Where(u => u.Person.Gender == query.Gender);
 
         if (query.RegistrationAddressRepublicId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RegistrationAddressRepublicId);
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.RegistrationAddress.RepublicId == query.RegistrationAddressRepublicId);
 
         if (query.RegistrationAddressProvinceId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.RegistrationAddressProvinceId);
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.RegistrationAddress.ProvinceId == query.RegistrationAddressProvinceId);
 
         if (query.RegistrationAddressRepublicId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.RegistrationAddressRepublicId);
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.RegistrationAddress.CommunityId == query.RegistrationAddressRepublicId);
 
         if (query.ResidentialAddressRepublicId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.RepublicId == query.ResidentialAddressRepublicId);
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.ResidentialAddress.RepublicId == query.ResidentialAddressRepublicId);
 
         if (query.ResidentialAddressProvinceId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.ProvinceId == query.ResidentialAddressProvinceId);
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.ResidentialAddress.ProvinceId == query.ResidentialAddressProvinceId);
 
         if (query.ResidentialAddressCommunityId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.CommunityId == query.ResidentialAddressCommunityId);
+            usersQueryable = usersQueryable.Where(u =>
+                u.Person.ResidentialAddress.CommunityId == query.ResidentialAddressCommunityId);
 
         if (query.BirthplaceRepublicId.HasValue)
             usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.RepublicId == query.BirthplaceRepublicId);
@@ -643,86 +653,99 @@ public partial class PersonService
 
         if (query.BirthplaceCommunityId.HasValue)
             usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.CommunityId == query.BirthplaceCommunityId);
+        
+        return usersQueryable;
+    }
+
+    public async Task<PaginatedList<PersonForNotificationResponse>> GetPeopleForNotificationAsync(
+        GetPeopleForNotificationQuery query,
+        CancellationToken cancellationToken)
+    {
+        var langCode = query.Language.ToCode();
+        
+        var usersQueryable = GetUsersForNotification(query);
 
         var projectedQuery = usersQueryable
-         .Select(u => new
-         {
-             u.PersonId,
-             u.UserName,
-             u.Email,
-             u.Person.SocialCard,
-             u.Person.Birthdate,
-             u.RegistrationStatus,
-             u.Person.VerificationStatus,
-             PersonTranslations = u.Person.PersonTranslations.ToList(),
-             RegistrationAddress = new
-             {
-                 RepublicName = u.Person.RegistrationAddress!.Republic != null
-                    ? u.Person.RegistrationAddress.Republic.RepublicContents
-                        .Where(rc => rc.Language == query.Language)
-                        .Select(rc => rc.Name)
-                        .FirstOrDefault()
-                    : null,
-                 ProvinceName = u.Person.RegistrationAddress.Province != null
-                    ? u.Person.RegistrationAddress.Province.ProvinceContents
-                        .Where(pc => pc.Language == query.Language)
-                        .Select(pc => pc.Name)
-                        .FirstOrDefault()
-                    : null,
-                 CommunityName = u.Person.RegistrationAddress.Community != null
-                    ? u.Person.RegistrationAddress.Community.CommunityContents
-                        .Where(cc => cc.Language == query.Language)
-                        .Select(cc => cc.Name)
-                        .FirstOrDefault()
-                    : null,
-                 StreetAndNumber = u.Person.RegistrationAddress != null ? u.Person.RegistrationAddress.StreetAndNumber : null
-             },
-             ResidentialAddress = new
-             {
-                 RepublicName = u.Person.ResidentialAddress!.Republic != null
-                    ? u.Person.ResidentialAddress.Republic.RepublicContents
-                        .Where(rc => rc.Language == query.Language)
-                        .Select(rc => rc.Name)
-                        .FirstOrDefault()
-                    : null,
-                 ProvinceName = u.Person.ResidentialAddress.Province != null
-                    ? u.Person.ResidentialAddress.Province.ProvinceContents
-                        .Where(pc => pc.Language == query.Language)
-                        .Select(pc => pc.Name)
-                        .FirstOrDefault()
-                    : null,
-                 CommunityName = u.Person.ResidentialAddress.Community != null
-                    ? u.Person.ResidentialAddress.Community.CommunityContents
-                        .Where(cc => cc.Language == query.Language)
-                        .Select(cc => cc.Name)
-                        .FirstOrDefault()
-                    : null,
-                 StreetAndNumber = u.Person.ResidentialAddress != null ? u.Person.ResidentialAddress.StreetAndNumber : null
-             },
-             Birthplace = new
-             {
-                 RepublicName = u.Person.Birthplace!.Republic != null
-                    ? u.Person.Birthplace.Republic.RepublicContents
-                        .Where(rc => rc.Language == query.Language)
-                        .Select(rc => rc.Name)
-                        .FirstOrDefault()
-                    : null,
-                 ProvinceName = u.Person.Birthplace.Province != null
-                    ? u.Person.Birthplace.Province.ProvinceContents
-                        .Where(pc => pc.Language == query.Language)
-                        .Select(pc => pc.Name)
-                        .FirstOrDefault()
-                    : null,
-                 CommunityName = u.Person.Birthplace.Community != null
-                    ? u.Person.Birthplace.Community.CommunityContents
-                        .Where(cc => cc.Language == query.Language)
-                        .Select(cc => cc.Name)
-                        .FirstOrDefault()
-                    : null,
-                 StreetAndNumber = u.Person.Birthplace != null ? u.Person.Birthplace.StreetAndNumber : null
-             },
-             u.CreatedAt
-         });
+            .Select(u => new
+            {
+                u.PersonId,
+                u.UserName,
+                u.Email,
+                u.Person.SocialCard,
+                u.Person.Birthdate,
+                u.RegistrationStatus,
+                u.Person.VerificationStatus,
+                PersonTranslations = u.Person.PersonTranslations.ToList(),
+                RegistrationAddress = new
+                {
+                    RepublicName = u.Person.RegistrationAddress!.Republic != null
+                        ? u.Person.RegistrationAddress.Republic.RepublicContents
+                            .Where(rc => rc.Language == query.Language)
+                            .Select(rc => rc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    ProvinceName = u.Person.RegistrationAddress.Province != null
+                        ? u.Person.RegistrationAddress.Province.ProvinceContents
+                            .Where(pc => pc.Language == query.Language)
+                            .Select(pc => pc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    CommunityName = u.Person.RegistrationAddress.Community != null
+                        ? u.Person.RegistrationAddress.Community.CommunityContents
+                            .Where(cc => cc.Language == query.Language)
+                            .Select(cc => cc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    StreetAndNumber =
+                        u.Person.RegistrationAddress != null ? u.Person.RegistrationAddress.StreetAndNumber : null
+                },
+                ResidentialAddress = new
+                {
+                    RepublicName = u.Person.ResidentialAddress!.Republic != null
+                        ? u.Person.ResidentialAddress.Republic.RepublicContents
+                            .Where(rc => rc.Language == query.Language)
+                            .Select(rc => rc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    ProvinceName = u.Person.ResidentialAddress.Province != null
+                        ? u.Person.ResidentialAddress.Province.ProvinceContents
+                            .Where(pc => pc.Language == query.Language)
+                            .Select(pc => pc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    CommunityName = u.Person.ResidentialAddress.Community != null
+                        ? u.Person.ResidentialAddress.Community.CommunityContents
+                            .Where(cc => cc.Language == query.Language)
+                            .Select(cc => cc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    StreetAndNumber =
+                        u.Person.ResidentialAddress != null ? u.Person.ResidentialAddress.StreetAndNumber : null
+                },
+                Birthplace = new
+                {
+                    RepublicName = u.Person.Birthplace!.Republic != null
+                        ? u.Person.Birthplace.Republic.RepublicContents
+                            .Where(rc => rc.Language == query.Language)
+                            .Select(rc => rc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    ProvinceName = u.Person.Birthplace.Province != null
+                        ? u.Person.Birthplace.Province.ProvinceContents
+                            .Where(pc => pc.Language == query.Language)
+                            .Select(pc => pc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    CommunityName = u.Person.Birthplace.Community != null
+                        ? u.Person.Birthplace.Community.CommunityContents
+                            .Where(cc => cc.Language == query.Language)
+                            .Select(cc => cc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    StreetAndNumber = u.Person.Birthplace != null ? u.Person.Birthplace.StreetAndNumber : null
+                },
+                u.CreatedAt
+            });
 
         var users = await projectedQuery
             .OrderByDescending(u => u.CreatedAt)
@@ -749,13 +772,14 @@ public partial class PersonService
                 Email = user.Email,
                 SocialCard = user.SocialCard,
                 Birthdate = user.Birthdate,
-                RegistrationAddressResponse = new AddressResponse
-                {
-                    RepublicName = user.RegistrationAddress.RepublicName ?? "",
-                    ProvinceName = user.RegistrationAddress.ProvinceName ?? "",
-                    CommunityName = user.RegistrationAddress.CommunityName ?? "",
-                    StreetAndNumber = user.RegistrationAddress.StreetAndNumber
-                },
+                RegistrationAddressResponse =
+                    new AddressResponse
+                    {
+                        RepublicName = user.RegistrationAddress.RepublicName ?? "",
+                        ProvinceName = user.RegistrationAddress.ProvinceName ?? "",
+                        CommunityName = user.RegistrationAddress.CommunityName ?? "",
+                        StreetAndNumber = user.RegistrationAddress.StreetAndNumber
+                    },
                 ResidentialAddressResponse = new AddressResponse
                 {
                     RepublicName = user.ResidentialAddress.RepublicName ?? "",
@@ -802,4 +826,3 @@ public partial class PersonService
         return string.Join(" ", parts);
     }
 }
-
