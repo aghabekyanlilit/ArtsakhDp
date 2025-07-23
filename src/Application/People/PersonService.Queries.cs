@@ -7,6 +7,7 @@ using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -419,10 +420,14 @@ public partial class PersonService
         }
 
         var usersQueryable = from user in context.Users
-                             let roleCount = context.AspNetUserRoles.Count(r => r.UserId == user.Id)
-                             where query.IsDisabled ? user.DisableDate != null : user.DisableDate == null && (
-                                 roleCount == 1
-                                 || (roleCount > 1 && user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted))
+                             join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId
+                             join role in context.AspNetRoles on userRole.RoleId equals role.Id
+                             where query.IsDisabled ? user.DisableDate != null : user.DisableDate == null &&
+                             role.Name != Roles.SuperAdmin &&
+                             (
+                                 context.AspNetUserRoles.Count(r => r.UserId == user.Id) == 1
+                                  || (context.AspNetUserRoles.Count(r => r.UserId == user.Id) > 1 &&
+                                      user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted))
                              select user;
 
         usersQueryable = usersQueryable.AsNoTracking();
@@ -594,12 +599,18 @@ public partial class PersonService
             verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status.Value, out var v) ? v : null;
         }
 
-        var usersQueryable = from user in context.Users
-                             let roleCount = context.AspNetUserRoles.Count(r => r.UserId == user.Id)
-                             where user.DisableDate == null && (
-                                 roleCount == 1
-                                 || (roleCount > 1 && user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted))
-                             select user;
+        var usersQueryable =
+            from user in context.Users
+            join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId
+            join role in context.AspNetRoles on userRole.RoleId equals role.Id
+            where user.DisableDate == null &&
+                  role.Name != Roles.SuperAdmin &&
+                  (
+                      context.AspNetUserRoles.Count(r => r.UserId == user.Id) == 1
+                      || (context.AspNetUserRoles.Count(r => r.UserId == user.Id) > 1 &&
+                          user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted)
+                  )
+            select user;
 
         usersQueryable = usersQueryable.AsNoTracking();
 
