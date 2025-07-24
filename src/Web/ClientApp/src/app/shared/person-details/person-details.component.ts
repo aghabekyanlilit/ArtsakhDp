@@ -13,21 +13,23 @@ import {MatButton} from "@angular/material/button";
 import {map, tap} from "rxjs/operators";
 import {HttpClient} from "@angular/common/http";
 import {DomSanitizer, SafeUrl} from "@angular/platform-browser";
+import {LoaderComponent} from "../loader/loader.component";
 
 @Component({
   selector: 'app-person-details',
   standalone: true,
-  imports: [
-    MatCardModule,
-    TranslatePipe,
-    DatePipe,
-    FileViewComponent,
-    MatDivider,
-    MatIcon,
-    NgTemplateOutlet,
-    MatButton,
-    RouterLink
-  ],
+    imports: [
+        MatCardModule,
+        TranslatePipe,
+        DatePipe,
+        FileViewComponent,
+        MatDivider,
+        MatIcon,
+        NgTemplateOutlet,
+        MatButton,
+        RouterLink,
+        LoaderComponent
+    ],
   templateUrl: './person-details.component.html',
   styleUrl: './person-details.component.scss'
 })
