@@ -1,0 +1,347 @@
+import {Component, inject, OnInit, signal} from '@angular/core';
+import {AddressFormComponent} from "../../shared/address-form/address-form.component";
+import {NgForOf, NgIf} from "@angular/common";
+import {FileSelectorComponent} from "../../shared/file-selector/file-selector.component";
+import {MatButton} from "@angular/material/button";
+import {MatCheckbox} from "@angular/material/checkbox";
+import {MatDatepickerModule} from "@angular/material/datepicker";
+import {MatFormFieldModule} from "@angular/material/form-field";
+import {MatInput} from "@angular/material/input";
+import {MatRadioButton, MatRadioGroup} from "@angular/material/radio";
+import {MatSelectModule} from "@angular/material/select";
+import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
+import {FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
+import {
+  FileMetadataResponse,
+  FileParameter,
+  Gender,
+  IdentityDocumentType,
+  Language, PersonDetailResponse,
+  PersonRelationshipsClient,
+  RelationshipType
+} from "../../web-api-client";
+import {LanguageSupportService} from "../../core/services/language-support.service";
+import {LanguageValidatorService} from "../../core/services/language-validator.service";
+import {LoaderComponent} from "../../shared/loader/loader.component";
+import {EMPTY, finalize, of, Subject, take, takeUntil} from "rxjs";
+import {PeopleService} from "../../admin/people/people.service";
+import {ActivatedRoute, Router} from "@angular/router";
+import {animate, style, transition, trigger} from "@angular/animations";
+import {FileViewComponent} from "../../shared/file-view/file-view.component";
+import {catchError, map, tap} from "rxjs/operators";
+import {SnackbarService} from "../../core/services/snackbar.service";
+
+@Component({
+  selector: 'app-family-member-update',
+  standalone: true,
+  imports: [
+    AddressFormComponent,
+    FileSelectorComponent,
+    MatButton,
+    MatCheckbox,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInput,
+    MatRadioButton,
+    MatRadioGroup,
+    MatSelectModule,
+    NgxIntlTelInputModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+    LoaderComponent,
+    FileViewComponent,
+    NgIf,
+    NgForOf
+  ],
+  templateUrl: './family-member-update.component.html',
+  styleUrl: './family-member-update.component.css',
+  animations: [
+    trigger('fadeInOut', [
+      transition(':enter', [style({opacity: 0}), animate('300ms ease-in', style({opacity: 1}))]),
+      transition(':leave', [animate('200ms ease-out', style({opacity: 0}))]),
+    ])
+  ]
+})
+export class FamilyMemberUpdateComponent implements OnInit {
+  formGroup: FormGroup;
+  filesAreRequiredError = false;
+  files: FileParameter[] = [];
+  personFiles: FileMetadataResponse[] = [];
+
+  private _onDestroy = new Subject<void>();
+
+  #fb = inject(FormBuilder);
+  #route = inject(ActivatedRoute);
+  #router = inject(Router);
+  #languageService = inject(LanguageSupportService);
+  #languageValidator = inject(LanguageValidatorService);
+  #people = inject(PeopleService);
+  #translate = inject(TranslateService);
+  #snackbar = inject(SnackbarService);
+  #personRelationships = inject(PersonRelationshipsClient);
+  relationshipTypes = Object.keys(RelationshipType).filter(key => !isNaN(Number(key)));
+
+  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
+  currentLanguage = this.#languageService.currentLanguageEnum;
+  selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1);
+
+  isLoading = signal(true);
+  personId = signal(this.#route.snapshot.params['personId']);
+  toPersonId: string;
+  deletedFileRequests: string;
+
+  ngOnInit(): void {
+    this.#route.data.pipe(
+      takeUntil(this._onDestroy),
+      take(1),
+      map(x => x.data),
+      tap((data: PersonDetailResponse) => {
+        this.personFiles = data.personFiles;
+        this.buildForm(data);
+      }),
+      finalize(() => this.isLoading.set(false)),
+      catchError(err => {
+        return EMPTY;
+      })
+    ).subscribe();
+
+    this.#route.params.pipe(
+      takeUntil(this._onDestroy),
+      tap((params: any) => this.toPersonId = params.personId)
+    ).subscribe();
+
+    this.setupConditionalValidators();
+  }
+
+  buildForm(data?: PersonDetailResponse): any {
+    this.formGroup = this.#fb.group({
+        language: [data.language, Validators.required],
+        relationshipType: ['', Validators.required],
+        firstname: [data?.firstname, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        lastname: [data?.lastname, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        middlename: [data?.middlename, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        tribeName: [data?.tribeName, Validators.required],
+        birthdate: [data?.birthdate, Validators.required],
+        isLocalCitizen: [data?.isLocalCitizen],
+        socialCard: [data?.socialCard],
+        identityDocumentType: [data?.identityDocumentType, Validators.required],
+        identityDocumentNumber: [data?.identityDocumentNumber, Validators.required],
+        documentIssueDate: [data?.documentIssueDate, Validators.required],
+        documentExpiryDate: [data?.documentExpiryDate],
+        documentIssuer: [data?.documentIssuer],
+        gender: [data?.gender, Validators.required],
+        addressMatches: [data?.addressMatches],
+        registrationAddress: this.#fb.group({
+          republicId: [data?.registrationAddressResponse?.republicId, Validators.required],
+          provinceId: [data?.registrationAddressResponse?.provinceId, Validators.required],
+          communityId: [data?.registrationAddressResponse?.communityId, Validators.required],
+          streetAndNumber: [data?.registrationAddressResponse?.streetAndNumber]
+        }),
+        residentialAddress: this.#fb.group({
+          republicId: [data?.residentialAddressResponse.republicId, Validators.required],
+          provinceId: [data?.residentialAddressResponse.provinceId, Validators.required],
+          communityId: [data?.residentialAddressResponse.communityId, Validators.required],
+          streetAndNumber: [data?.residentialAddressResponse.streetAndNumber]
+        }),
+        birthplace: this.#fb.group({
+          republicId: [data?.birthplaceResponse.republicId, Validators.required],
+          provinceId: [data?.birthplaceResponse.provinceId, Validators.required],
+          communityId: [data?.birthplaceResponse.communityId, Validators.required],
+          streetAndNumber: [data?.birthplaceResponse.streetAndNumber]
+        }),
+        education: [data?.education],
+        degree: [data?.degree],
+        profession: [data?.profession],
+        occupation: [data?.occupation],
+        studyInstitution: [data?.studyInstitution],
+        healthCondition: [data?.healthCondition],
+        dependentsCount: [data?.dependentsCount],
+        isWillingToReturnToHomeland: [data?.isWillingToReturnToHomeland],
+        returnToHomelandComment: [data?.returnToHomelandComment],
+        needsFinancialAssistance: [data?.needsFinancialAssistance],
+        financialAssistanceNeedComment: [data?.financialAssistanceNeedComment],
+        isWillingToProvideFinancialAssistance: [data?.isWillingToProvideFinancialAssistance],
+        financialAssistanceOfferComment: [data?.financialAssistanceOfferComment],
+        hasPropertyInArtsakh: [data?.hasPropertyInArtsakh],
+      },
+      {validators: this.dateRangeValidator}
+    );
+  }
+
+  get registrationAddress(): FormGroup {
+    return this.formGroup?.get('registrationAddress') as FormGroup;
+  }
+
+  get residentialAddress(): FormGroup {
+    return this.formGroup?.get('residentialAddress') as FormGroup;
+  }
+
+  get birthplace(): FormGroup {
+    return this.formGroup?.get('birthplace') as FormGroup;
+  }
+
+  originalValidatorsMap = new Map<string, ValidatorFn | ValidatorFn[] | null>();
+
+  private setupConditionalValidators(): void {
+    this.formGroup?.get('identityDocumentType')?.valueChanges.subscribe(value => {
+      if (value === IdentityDocumentType.Passport) {
+        this.formGroup.get('documentExpiryDate')?.setValidators(Validators.required);
+        this.formGroup.get('documentIssuer')?.setValidators(Validators.required);
+      } else {
+        this.formGroup.get('documentExpiryDate')?.clearValidators();
+        this.formGroup.get('documentIssuer')?.clearValidators();
+        this.formGroup.get('documentExpiryDate')?.reset();
+        this.formGroup.get('documentIssuer')?.reset();
+      }
+      this.formGroup?.get('documentExpiryDate').updateValueAndValidity();
+      this.formGroup?.get('documentIssuer').updateValueAndValidity();
+    });
+
+    this.formGroup?.get('language')?.valueChanges.subscribe(() => {
+      this.formGroup.get('firstname')?.setValidators([
+        this.#languageValidator.getPattern(this.formGroup.get('language').value)
+      ]);
+      this.formGroup.get('firstname')?.updateValueAndValidity();
+
+      this.formGroup.get('lastname')?.setValidators([
+        this.#languageValidator.getPattern(this.formGroup.get('language').value)
+      ]);
+      this.formGroup.get('lastname')?.updateValueAndValidity();
+
+      this.formGroup.get('middlename')?.setValidators([
+        this.#languageValidator.getPattern(this.formGroup.get('language').value)
+      ]);
+      this.formGroup.get('middlename')?.updateValueAndValidity();
+    });
+
+    //social card validation
+    this.formGroup?.get('isLocalCitizen').valueChanges.subscribe(value => {
+      if (value) {
+        this.formGroup.get('socialCard')?.setValidators([Validators.required]);
+      } else {
+        this.formGroup.get('socialCard')?.clearValidators();
+      }
+    });
+    //registration address validation
+    const addressMatchesControl = this.formGroup.get('addressMatches');
+    const registrationAddressGroup = this.formGroup.get('registrationAddress') as FormGroup;
+
+    const toggleValidators = (addressMatches: boolean) => {
+      Object.entries(registrationAddressGroup.controls).forEach(([key, control]) => {
+        if (!this.originalValidatorsMap.has(key)) {
+          this.originalValidatorsMap.set(key, control.validator ?? null);
+        }
+        if (addressMatches) {
+          control.reset();
+          control.clearValidators();
+        } else {
+          const originalValidator = this.originalValidatorsMap.get(key);
+          control.setValidators(originalValidator);
+        }
+        control.updateValueAndValidity();
+      });
+    }
+    // Initial state
+    toggleValidators(addressMatchesControl?.value);
+
+    // Subscribe to changes
+    addressMatchesControl?.valueChanges.subscribe(toggleValidators);
+  }
+
+  dateRangeValidator(group: any): ValidationErrors | null {
+    const fromCtrl = group.get('documentIssueDate');
+    const toCtrl = group.get('documentExpiryDate');
+    const from = fromCtrl?.value;
+    const to = toCtrl?.value;
+
+    if (from && to && from > to) {
+      fromCtrl?.setErrors({fromAfterTo: true});
+      toCtrl?.setErrors({toBeforeFrom: true});
+      return {dateRangeInvalid: true};
+    }
+
+    // Clear errors if valid
+    if (fromCtrl?.hasError('fromAfterTo')) {
+      fromCtrl.setErrors(null);
+    }
+    if (toCtrl?.hasError('toBeforeFrom')) {
+      toCtrl.setErrors(null);
+    }
+
+    return null;
+  }
+
+  handleFiles(files: FileParameter[]) {
+    this.files = files;
+  }
+
+  onSubmit() {
+    this.#personRelationships.personRelationships_UpdateFamilyMember(
+      this.toPersonId,
+      this.formGroup.get('language').value,
+      this.formGroup.get('firstname').value,
+      this.formGroup.get('lastname').value,
+      this.formGroup.get('middlename').value,
+      this.formGroup.get('birthdate').value?.toISOString(),
+      this.formGroup.get('isLocalCitizen').value,
+      this.formGroup.get('socialCard').value,
+      this.formGroup.get('identityDocumentType').value,
+      this.formGroup.get('identityDocumentNumber').value,
+      this.formGroup.get('documentIssueDate').value?.toISOString(),
+      this.formGroup.get('documentExpiryDate').value?.toISOString(),
+      this.formGroup.get('documentIssuer').value,
+      this.formGroup.get('gender').value,
+      this.formGroup.get('addressMatches').value,
+      null,
+      this.formGroup.get('registrationAddress')?.get('republicId')?.value || null,
+      this.formGroup.get('registrationAddress')?.get('provinceId')?.value || null,
+      this.formGroup.get('registrationAddress')?.get('communityId')?.value || null,
+      this.formGroup.get('registrationAddress')?.get('streetAndNumber')?.value || null,
+      null,
+      this.formGroup.get('residentialAddress').get('republicId').value,
+      this.formGroup.get('residentialAddress').get('provinceId').value,
+      this.formGroup.get('residentialAddress').get('communityId').value,
+      this.formGroup.get('residentialAddress').get('streetAndNumber').value,
+      null,
+      this.formGroup.get('birthplace').get('republicId').value,
+      this.formGroup.get('birthplace').get('provinceId').value,
+      this.formGroup.get('birthplace').get('communityId').value,
+      this.formGroup.get('birthplace').get('streetAndNumber').value,
+      this.formGroup.get('education').value,
+      this.formGroup.get('degree').value,
+      this.formGroup.get('profession').value,
+      this.formGroup.get('occupation').value,
+      this.formGroup.get('studyInstitution').value,
+      this.formGroup.get('healthCondition').value,
+      this.formGroup.get('dependentsCount').value,
+      this.formGroup.get('isWillingToReturnToHomeland').value,
+      this.formGroup.get('returnToHomelandComment').value,
+      this.formGroup.get('needsFinancialAssistance').value,
+      this.formGroup.get('financialAssistanceNeedComment').value,
+      this.formGroup.get('isWillingToProvideFinancialAssistance').value,
+      this.formGroup.get('financialAssistanceOfferComment').value,
+      this.formGroup.get('hasPropertyInArtsakh').value,
+      this.formGroup.get('tribeName').value,
+      this.formGroup.get('relationshipType').value,
+      this.deletedFileRequests,
+      this.files
+    ).pipe(
+      takeUntil(this._onDestroy),
+      tap(_ => {
+        this.#snackbar.success(this.#translate.instant('messages.familyMemberCreateSucceeded'))
+        this.#router.navigate(['family'])
+      }),
+      catchError(res => {
+        if (!res.errors)
+          this.#snackbar.error(res.message || this.#translate.instant('messages.familyMemberCreateFailed'));
+        return EMPTY
+      })
+    ).subscribe();
+  }
+
+  protected readonly RelationshipType = RelationshipType;
+  protected readonly Language = Language;
+  protected readonly IdentityDocumentType = IdentityDocumentType;
+  protected readonly Gender = Gender;
+}
