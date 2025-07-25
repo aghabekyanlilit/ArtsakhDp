@@ -9,7 +9,7 @@ namespace ArtsakhApp.Web.Controllers;
 public class NotificationsController(INotificationService notificationService)
     : ApiControllerBase
 {
-    [HttpPost("filter")]
+    [HttpPost("query")]
     public async Task<ActionResult<Guid>> CreateByFilter([FromBody] CreateNotificationByFilterRequest request,
         CancellationToken cancellationToken)
     {

@@ -79,67 +79,16 @@
         ],
         "operationId": "Buildings_Create",
         "requestBody": {
+          "x-name": "request",
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "CoOwnerIds": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "BuildingType": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Area": {
-                    "type": "number",
-                    "format": "decimal"
-                  },
-                  "RegistrationAddress.Id": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "RegistrationAddress.RepublicId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "RegistrationAddress.ProvinceId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "RegistrationAddress.CommunityId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "RegistrationAddress.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "CertificateNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "CertificateDetails": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "files": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/CreateBuildingCommand"
               }
             }
-          }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -161,75 +110,16 @@
         ],
         "operationId": "Buildings_Update",
         "requestBody": {
+          "x-name": "request",
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "CoOwnerIds": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "DeletedFileMetadataIds": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Id": {
-                    "type": "string",
-                    "format": "guid"
-                  },
-                  "BuildingType": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Area": {
-                    "type": "number",
-                    "format": "decimal"
-                  },
-                  "RegistrationAddress.Id": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "RegistrationAddress.RepublicId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "RegistrationAddress.ProvinceId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "RegistrationAddress.CommunityId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "RegistrationAddress.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "CertificateNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "CertificateDetails": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "files": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/UpdateBuildingCommand"
               }
             }
-          }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -308,6 +198,14 @@
               "format": "guid"
             },
             "x-position": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -794,59 +692,16 @@
         ],
         "operationId": "Lands_Create",
         "requestBody": {
+          "x-name": "request",
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "CoOwnerIds": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "LandType": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Address.Id": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.RepublicId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.ProvinceId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.CommunityId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Area": {
-                    "type": "number",
-                    "format": "decimal"
-                  },
-                  "files": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/CreateLandCommand"
               }
             }
-          }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -868,67 +723,16 @@
         ],
         "operationId": "Lands_Update",
         "requestBody": {
+          "x-name": "request",
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "CoOwnerIds": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "DeletedFileMetadataIds": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Id": {
-                    "type": "string",
-                    "format": "guid"
-                  },
-                  "LandType": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Address.Id": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.RepublicId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.ProvinceId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.CommunityId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Area": {
-                    "type": "number",
-                    "format": "decimal"
-                  },
-                  "files": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/UpdateLandCommand"
               }
             }
-          }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -1007,6 +811,14 @@
               "format": "guid"
             },
             "x-position": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1096,98 +908,16 @@
         ],
         "operationId": "LegalPeople_Create",
         "requestBody": {
+          "x-name": "request",
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "CoOwnersJson": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Name": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "TaxNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "OrganizationType": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "RegistrationNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "RegistrationDate": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "Address.Id": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.RepublicId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.ProvinceId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.CommunityId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "OwnershipPercentage": {
-                    "type": "number",
-                    "format": "decimal"
-                  },
-                  "LastYearTurnover": {
-                    "type": "number",
-                    "format": "decimal",
-                    "nullable": true
-                  },
-                  "AssetsValue": {
-                    "type": "number",
-                    "format": "decimal",
-                    "nullable": true
-                  },
-                  "BusinessEstimatedValue": {
-                    "type": "number",
-                    "format": "decimal",
-                    "nullable": true
-                  },
-                  "registrationCertificateFiles": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  },
-                  "registryExtractFiles": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/CreateLegalPersonCommand"
               }
             }
-          }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -1209,106 +939,16 @@
         ],
         "operationId": "LegalPeople_Update",
         "requestBody": {
+          "x-name": "request",
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "CoOwnersJson": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "DeletedFileMetadataIds": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Id": {
-                    "type": "string",
-                    "format": "guid"
-                  },
-                  "Name": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "TaxNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "OrganizationType": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "RegistrationNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "RegistrationDate": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "Address.Id": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.RepublicId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.ProvinceId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.CommunityId": {
-                    "type": "string",
-                    "format": "guid",
-                    "nullable": true
-                  },
-                  "Address.StreetAndNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "OwnershipPercentage": {
-                    "type": "number",
-                    "format": "decimal"
-                  },
-                  "LastYearTurnover": {
-                    "type": "number",
-                    "format": "decimal",
-                    "nullable": true
-                  },
-                  "AssetsValue": {
-                    "type": "number",
-                    "format": "decimal",
-                    "nullable": true
-                  },
-                  "BusinessEstimatedValue": {
-                    "type": "number",
-                    "format": "decimal",
-                    "nullable": true
-                  },
-                  "registrationCertificateFiles": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  },
-                  "ownershipDocumentFiles": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/UpdateLegalPersonCommand"
               }
             }
-          }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -1387,6 +1027,14 @@
               "format": "guid"
             },
             "x-position": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1476,60 +1124,16 @@
         ],
         "operationId": "MovableProperties_Create",
         "requestBody": {
+          "x-name": "request",
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "CoOwnerIds": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Type": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Brand": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "BodyType": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "ReleaseDate": {
-                    "type": "string",
-                    "format": "date-time",
-                    "nullable": true
-                  },
-                  "VinCode": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "RegistrationNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "technicalPassportFiles": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  },
-                  "ownershipDocumentFiles": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/CreateMovablePropertyCommand"
               }
             }
-          }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -1551,68 +1155,16 @@
         ],
         "operationId": "MovableProperties_Update",
         "requestBody": {
+          "x-name": "request",
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "CoOwnerIds": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "DeletedFileMetadataIds": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Id": {
-                    "type": "string",
-                    "format": "guid"
-                  },
-                  "Type": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Brand": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "BodyType": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "ReleaseDate": {
-                    "type": "string",
-                    "format": "date-time",
-                    "nullable": true
-                  },
-                  "VinCode": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "RegistrationNumber": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "technicalPassportFiles": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  },
-                  "ownershipDocumentFiles": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/UpdateMovablePropertyCommand"
               }
             }
-          }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -1683,6 +1235,14 @@
               "format": "guid"
             },
             "x-position": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -2365,12 +1925,12 @@
         }
       }
     },
-    "/api/People/by-social-card/name": {
+    "/api/People/co-owners/by-social-card": {
       "get": {
         "tags": [
           "People"
         ],
-        "operationId": "People_GetNameBySocialCard",
+        "operationId": "People_GetCoOwnerBySocialCard",
         "parameters": [
           {
             "name": "SocialCard",
@@ -2395,7 +1955,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonNameResponse"
+                  "$ref": "#/components/schemas/CoOwnerSearchResponse"
                 }
               }
             }
@@ -4448,6 +4008,112 @@
           }
         }
       },
+      "CreateBuildingCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "buildingType": {
+            "$ref": "#/components/schemas/BuildingType"
+          },
+          "area": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "certificateNumber": {
+            "type": "string"
+          },
+          "hasCertificateFiles": {
+            "type": "boolean"
+          },
+          "registrationAddress": {
+            "$ref": "#/components/schemas/UpsertAddressCommand"
+          },
+          "coOwnerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "guid"
+            }
+          }
+        }
+      },
+      "BuildingType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Apartment",
+          "House",
+          "Garage"
+        ],
+        "enum": [
+          1,
+          2,
+          3
+        ]
+      },
+      "UpsertAddressCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "republicId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "provinceId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "communityId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "streetAndNumber": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateBuildingCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "buildingType": {
+            "$ref": "#/components/schemas/BuildingType"
+          },
+          "area": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "certificateNumber": {
+            "type": "string"
+          },
+          "hasCertificateFiles": {
+            "type": "boolean"
+          },
+          "registrationAddress": {
+            "$ref": "#/components/schemas/UpsertAddressCommand"
+          },
+          "coOwnerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "guid"
+            }
+          }
+        }
+      },
       "BuildingResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -4474,14 +4140,8 @@
           "certificateNumber": {
             "type": "string"
           },
-          "certificateDetails": {
-            "type": "string"
-          },
-          "files": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FileMetadataResponse"
-            }
+          "hasCertificateFiles": {
+            "type": "boolean"
           },
           "coOwners": {
             "type": "array",
@@ -4490,20 +4150,6 @@
             }
           }
         }
-      },
-      "BuildingType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Apartment",
-          "House",
-          "Garage"
-        ],
-        "enum": [
-          1,
-          2,
-          3
-        ]
       },
       "AddressResponse": {
         "type": "object",
@@ -4545,32 +4191,6 @@
           }
         }
       },
-      "FileMetadataResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "filename": {
-            "type": "string"
-          },
-          "path": {
-            "type": "string"
-          },
-          "extenstion": {
-            "type": "string"
-          },
-          "fileSize": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "copyPath": {
-            "type": "string"
-          }
-        }
-      },
       "CoOwnerResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -4595,6 +4215,20 @@
             "nullable": true
           }
         }
+      },
+      "Language": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Hy",
+          "Ru",
+          "En"
+        ],
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "PaginatedListOfBuildingResponse": {
         "type": "object",
@@ -4625,20 +4259,6 @@
             "type": "boolean"
           }
         }
-      },
-      "Language": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Hy",
-          "Ru",
-          "En"
-        ],
-        "enum": [
-          1,
-          2,
-          3
-        ]
       },
       "ChangeVerificationStatusCommand": {
         "type": "object",
@@ -4807,14 +4427,10 @@
           }
         }
       },
-      "LandResponse": {
+      "CreateLandCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
           "landType": {
             "$ref": "#/components/schemas/LandType"
           },
@@ -4822,24 +4438,20 @@
             "type": "number",
             "format": "decimal"
           },
+          "certificateNumber": {
+            "type": "string"
+          },
+          "hasCertificateFiles": {
+            "type": "boolean"
+          },
           "address": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AddressResponse"
-              }
-            ]
+            "$ref": "#/components/schemas/UpsertAddressCommand"
           },
-          "files": {
+          "coOwnerIds": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/FileMetadataResponse"
-            }
-          },
-          "coOwners": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CoOwnerResponse"
+              "type": "string",
+              "format": "guid"
             }
           }
         }
@@ -4867,6 +4479,76 @@
           7,
           99
         ]
+      },
+      "UpdateLandCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "landType": {
+            "$ref": "#/components/schemas/LandType"
+          },
+          "area": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "certificateNumber": {
+            "type": "string"
+          },
+          "hasCertificateFiles": {
+            "type": "boolean"
+          },
+          "address": {
+            "$ref": "#/components/schemas/UpsertAddressCommand"
+          },
+          "coOwnerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "guid"
+            }
+          }
+        }
+      },
+      "LandResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "landType": {
+            "$ref": "#/components/schemas/LandType"
+          },
+          "area": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "certificateNumber": {
+            "type": "string"
+          },
+          "hasCertificateFiles": {
+            "type": "boolean"
+          },
+          "address": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              }
+            ]
+          },
+          "coOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoOwnerResponse"
+            }
+          }
+        }
       },
       "PaginatedListOfLandResponse": {
         "type": "object",
@@ -4898,6 +4580,140 @@
           }
         }
       },
+      "CreateLegalPersonCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "taxNumber": {
+            "type": "string"
+          },
+          "organizationType": {
+            "$ref": "#/components/schemas/OrganizationType"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "registrationDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "address": {
+            "$ref": "#/components/schemas/UpsertAddressCommand"
+          },
+          "ownershipPercentage": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "lastYearTurnover": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "assetsValue": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "businessEstimatedValue": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "hasCertificateFiles": {
+            "type": "boolean"
+          },
+          "hasRegistryExtractFiles": {
+            "type": "boolean"
+          },
+          "coOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoOwnerWithPercentage"
+            }
+          }
+        }
+      },
+      "OrganizationType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "LLC",
+          "CJSC",
+          "OJSC",
+          "NGO",
+          "Other"
+        ],
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          99
+        ]
+      },
+      "UpdateLegalPersonCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "taxNumber": {
+            "type": "string"
+          },
+          "organizationType": {
+            "$ref": "#/components/schemas/OrganizationType"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "registrationDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "address": {
+            "$ref": "#/components/schemas/UpsertAddressCommand"
+          },
+          "ownershipPercentage": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "lastYearTurnover": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "assetsValue": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "businessEstimatedValue": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "hasCertificateFiles": {
+            "type": "boolean"
+          },
+          "hasRegistryExtractFiles": {
+            "type": "boolean"
+          },
+          "coOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoOwnerWithPercentage"
+            }
+          }
+        }
+      },
       "MovablePropertyResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -4926,17 +4742,11 @@
           "registrationNumber": {
             "type": "string"
           },
-          "technicalPassportFiles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FileMetadataResponse"
-            }
+          "hasCertificateFiles": {
+            "type": "boolean"
           },
-          "ownershipDocumentFiles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FileMetadataResponse"
-            }
+          "hasTechnicalPassportFiles": {
+            "type": "boolean"
           },
           "coOwners": {
             "type": "array",
@@ -5045,17 +4855,11 @@
             "format": "decimal",
             "nullable": true
           },
-          "registrationCertificatesFiles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FileMetadataResponse"
-            }
+          "hasCertificateFiles": {
+            "type": "boolean"
           },
-          "registryExtractsFiles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FileMetadataResponse"
-            }
+          "hasRegistryExtractFiles": {
+            "type": "boolean"
           },
           "coOwners": {
             "type": "array",
@@ -5065,23 +4869,87 @@
           }
         }
       },
-      "OrganizationType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "LLC",
-          "CJSC",
-          "OJSC",
-          "NGO",
-          "Other"
-        ],
-        "enum": [
-          1,
-          2,
-          3,
-          4,
-          99
-        ]
+      "CreateMovablePropertyCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/MovablePropertyType"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "bodyType": {
+            "type": "string"
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "vinCode": {
+            "type": "string"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "hasCertificateFiles": {
+            "type": "boolean"
+          },
+          "hasTechnicalPassportFiles": {
+            "type": "boolean"
+          },
+          "coOwnerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "guid"
+            }
+          }
+        }
+      },
+      "UpdateMovablePropertyCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/MovablePropertyType"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "bodyType": {
+            "type": "string"
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "vinCode": {
+            "type": "string"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "hasCertificateFiles": {
+            "type": "boolean"
+          },
+          "hasTechnicalPassportFiles": {
+            "type": "boolean"
+          },
+          "coOwnerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "guid"
+            }
+          }
+        }
       },
       "CreateNotificationByFilterRequest": {
         "type": "object",
@@ -5590,6 +5458,32 @@
           2
         ]
       },
+      "FileMetadataResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "extenstion": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "copyPath": {
+            "type": "string"
+          }
+        }
+      },
       "PersonTranslationResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -5608,17 +5502,19 @@
           }
         }
       },
-      "PersonNameResponse": {
+      "CoOwnerSearchResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "firstname": {
+          "id": {
             "type": "string",
-            "nullable": true
+            "format": "guid"
           },
-          "lastname": {
-            "type": "string",
-            "nullable": true
+          "fullName": {
+            "type": "string"
+          },
+          "socialCard": {
+            "type": "string"
           }
         }
       },
@@ -6116,6 +6012,9 @@
           "birthdate": {
             "type": "string",
             "format": "date-time"
+          },
+          "relationshipType": {
+            "$ref": "#/components/schemas/RelationshipType"
           }
         }
       },
