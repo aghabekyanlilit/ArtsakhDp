@@ -353,6 +353,12 @@
       "Rejected": "Rejected"
     }
   },
+  "groupNotifications": {
+    "selectReceivers": "Select receivers",
+    "filterOtherCriteria": "Other criteria",
+    "birthdateFilter": "Enter a date range",
+    "findReceivers": "Find receivers"
+  },
   "messages": {
     "registrationSucceeded": "Registration was successful",
     "registrationFailed": "Registration error",

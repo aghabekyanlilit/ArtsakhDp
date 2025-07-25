@@ -5,7 +5,6 @@ using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.BuildingFiles;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Buildings.Models.Commands;
@@ -14,7 +13,6 @@ using ArtsakhApp.Application.Buildings.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.BuildingFiles.Models.Commands;
 using ArtsakhApp.Application.Addresses.Models.Responses;
-using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application.PermissionChecker;
@@ -27,24 +25,23 @@ public class BuildingService(
     IAddressService addressService,
     IBuildingFileService buildingFileService,
     IAssetCoOwnershipService assetCoOwnershipService,
-    IFileMetadataService fileMetadataService,
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService) : IBuildingService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
-    public async Task<Guid> CreateBuildingAsync(ParsedCreateBuildingRequest request, CancellationToken cancellationToken)
+    public async Task<Guid> CreateBuildingAsync(CreateBuildingCommand request, CancellationToken cancellationToken)
     {
-        var uploadedFileIds = new List<Guid>();
-        bool hasFiles = request.FileMetadataRequests?.Count > 0;
+        //var uploadedFileIds = new List<Guid>();
+        //bool hasFiles = request.FileMetadataRequests?.Count > 0;
 
         try
         {
-            if (hasFiles)
-            {
-                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.FileMetadataRequests!, cancellationToken);
-            }
+            //if (hasFiles)
+            //{
+            //    uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.FileMetadataRequests!, cancellationToken);
+            //}
 
             await context.BeginTransactionAsync();
 
@@ -62,7 +59,7 @@ public class BuildingService(
                 BuildingType = request.BuildingType,
                 Area = request.Area,
                 CertificateNumber = request.CertificateNumber,
-                CertificateDetails = request.CertificateDetails,
+                HasCertificateFiles = request.HasCertificateFiles,
                 RegistrationAddressId = addressId,
                 VerificationStatus = VerificationStatus.Pending,
             };
@@ -75,46 +72,46 @@ public class BuildingService(
                 await HandleCoOwnershipsAsync(building, request.CoOwnerIds, cancellationToken);
             }
 
-            if (hasFiles)
-            {
-                await HandleFilesAsync(building, uploadedFileIds, cancellationToken);
-            }
+            //if (hasFiles)
+            //{
+            //    await HandleFilesAsync(building, uploadedFileIds, cancellationToken);
+            //}
 
             await context.CommitTransactionAsync();
             return building.Id;
         }
         catch (Exception ex)
         {
-            if (uploadedFileIds.Count > 0)
-            {
-                foreach (var fileId in uploadedFileIds)
-                {
-                    await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
-                }
-            }
+            //if (uploadedFileIds.Count > 0)
+            //{
+            //    foreach (var fileId in uploadedFileIds)
+            //    {
+            //        await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
+            //    }
+            //}
 
             throw new RestApiResponseException($"Error while creating building: {ex.Message}");
         }
     }
 
-    public async Task UpdateBuildingAsync(ParsedUpdateBuildingRequest request, CancellationToken cancellationToken)
+    public async Task UpdateBuildingAsync(UpdateBuildingCommand request, CancellationToken cancellationToken)
     {
-        var uploadedFileIds = new List<Guid>();
-        bool hasNewFiles = request.FileMetadataRequests?.Count > 0;
-        bool hasDeleted = request.DeletedFileMetadataIds?.Count > 0;
+       // var uploadedFileIds = new List<Guid>();
+        //bool hasNewFiles = request.FileMetadataRequests?.Count > 0;
+        //bool hasDeleted = request.DeletedFileMetadataIds?.Count > 0;
 
         try
         {
-            if (hasNewFiles)
-            {
-                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.FileMetadataRequests!, cancellationToken);
-            }
+            //if (hasNewFiles)
+            //{
+            //    uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.FileMetadataRequests!, cancellationToken);
+            //}
 
             await context.BeginTransactionAsync();
 
             var building = await context.Buildings
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
-                ?? throw new NotFoundException("Building not found");
+                ?? throw new NotFoundException(nameof(Building), request.Id);
 
             await UpdateBuildingDetailsAsync(request, building, cancellationToken);
 
@@ -128,22 +125,22 @@ public class BuildingService(
                 await UpdateCoOwnersAsync(building.Id, request.CoOwnerIds, cancellationToken);
             }
 
-            if (hasDeleted || hasNewFiles)
-            {
-                await UpdateFilesAsync(building, uploadedFileIds, request.DeletedFileMetadataIds ?? [], cancellationToken);
-            }
+            //if (hasDeleted || hasNewFiles)
+            //{
+            //    await UpdateFilesAsync(building, uploadedFileIds, request.DeletedFileMetadataIds ?? [], cancellationToken);
+            //}
 
             await context.CommitTransactionAsync();
         }
         catch (Exception ex)
         {
-            if (uploadedFileIds.Count > 0)
-            {
-                foreach (var fileId in uploadedFileIds)
-                {
-                    await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
-                }
-            }
+            //if (uploadedFileIds.Count > 0)
+            //{
+            //    foreach (var fileId in uploadedFileIds)
+            //    {
+            //        await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
+            //    }
+            //}
 
             throw new RestApiResponseException($"Error while creating building: {ex.Message}");
         }
@@ -172,12 +169,12 @@ public class BuildingService(
         await buildingFileService.CreateBuildingFilesAsync(createBuildingFileRequest, cancellationToken);
     }
 
-    private async Task UpdateBuildingDetailsAsync(ParsedUpdateBuildingRequest request, Building building, CancellationToken cancellationToken)
+    private async Task UpdateBuildingDetailsAsync(UpdateBuildingCommand request, Building building, CancellationToken cancellationToken)
     {
         building.BuildingType = request.BuildingType;
         building.Area = request.Area;
         building.CertificateNumber = request.CertificateNumber;
-        building.CertificateDetails = request.CertificateDetails;
+        building.HasCertificateFiles = request.HasCertificateFiles;
 
         context.Buildings.Update(building);
         await context.SaveChangesAsync(cancellationToken);
@@ -243,9 +240,27 @@ public class BuildingService(
         }
     }
 
-    public async Task<BuildingResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<BuildingResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var langCode = LanguageHelper.ToCode(language);
+
+        var coOwnersData = await context.AssetCoOwnerships
+            .AsNoTracking()
+            .Where(a => a.AssetId == id && a.AssetType == AssetType.Building)
+            .Include(a => a.Person)
+                .ThenInclude(p => p.PersonTranslations)
+            .ToListAsync(cancellationToken);
+
+        var coOwners = coOwnersData.Select(a => new CoOwnerResponse
+        {
+            AssetCoOwnershipId = a.Id,
+            PersonId = a.PersonId,
+            FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
+                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
+            SocialCard = a.Person.SocialCard,
+            OwnershipPercentage = a.OwnershipPercentage
+        }).ToList();
 
         var building = await context.Buildings
             .AsNoTracking()
@@ -256,7 +271,7 @@ public class BuildingService(
                 BuildingType = b.BuildingType,
                 Area = b.Area,
                 CertificateNumber = b.CertificateNumber,
-                CertificateDetails = b.CertificateDetails,
+                HasCertificateFiles = b.HasCertificateFiles,
                 Address = new AddressResponse
                 {
                     Id = b.RegistrationAddress.Id,
@@ -265,15 +280,16 @@ public class BuildingService(
                     CommunityId = b.RegistrationAddress.CommunityId,
                     StreetAndNumber = b.RegistrationAddress.StreetAndNumber
                 },
-                Files = b.BuildingFiles.Select(x => new FileMetadataResponse
-                {
-                    Id = x.FileMetadata.Id,
-                    Filename = x.FileMetadata.Filename,
-                    Path = x.FileMetadata.Path,
-                    FileSize = x.FileMetadata.FileSize,
-                    Extenstion = x.FileMetadata.Extenstion,
-                    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
-                }).ToList()
+                CoOwners = coOwners
+                //Files = b.BuildingFiles.Select(x => new FileMetadataResponse
+                //{
+                //    Id = x.FileMetadata.Id,
+                //    Filename = x.FileMetadata.Filename,
+                //    Path = x.FileMetadata.Path,
+                //    FileSize = x.FileMetadata.FileSize,
+                //    Extenstion = x.FileMetadata.Extenstion,
+                //    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
+                //}).ToList()
             })
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException(nameof(Building));
@@ -295,7 +311,7 @@ public class BuildingService(
                 BuildingType = b.BuildingType,
                 Area = b.Area,
                 CertificateNumber = b.CertificateNumber,
-                CertificateDetails = b.CertificateDetails,
+                HasCertificateFiles = b.HasCertificateFiles,
                 Address = new AddressResponse
                 {
                     Id = b.RegistrationAddress.Id,
@@ -312,76 +328,115 @@ public class BuildingService(
                         .Select(c => c.Name)
                         .FirstOrDefault(),
                     StreetAndNumber = b.RegistrationAddress.StreetAndNumber
-                },
-                Files = b.BuildingFiles.Select(x => new FileMetadataResponse
-                {
-                    Id = x.FileMetadata.Id,
-                    Filename = x.FileMetadata.Filename,
-                    Path = x.FileMetadata.Path,
-                    FileSize = x.FileMetadata.FileSize,
-                    Extenstion = x.FileMetadata.Extenstion,
-                    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
-                }).ToList()
+                }
+                //Files = b.BuildingFiles.Select(x => new FileMetadataResponse
+                //{
+                //    Id = x.FileMetadata.Id,
+                //    Filename = x.FileMetadata.Filename,
+                //    Path = x.FileMetadata.Path,
+                //    FileSize = x.FileMetadata.FileSize,
+                //    Extenstion = x.FileMetadata.Extenstion,
+                //    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
+                //}).ToList()
             })
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }
 
     public async Task<List<BuildingResponse>> GetUserBuildingsAsync(GetUserBuildingsQuery query, CancellationToken cancellationToken)
     {
-        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
 
-        return await context.Buildings
+        var buildings = await context.Buildings
             .AsNoTracking()
             .Where(b => b.PersonId == CurrentPersonId)
             .OrderByDescending(b => b.Created)
-            .Select(b => new BuildingResponse
+            .Select(b => new
+            {
+                b.Id,
+                b.BuildingType,
+                b.Area,
+                b.CertificateNumber,
+                b.HasCertificateFiles,
+                b.RegistrationAddressId
+            })
+            .ToListAsync(cancellationToken);
+
+        var addressIds = buildings.Select(b => b.RegistrationAddressId).Distinct().ToList();
+        var buildingIds = buildings.Select(b => b.Id).ToList();
+
+        var addresses = await context.Addresses
+            .AsNoTracking()
+            .Where(a => addressIds.Contains(a.Id))
+            .Select(a => new
+            {
+                a.Id,
+                a.StreetAndNumber,
+                RepublicName = a.Republic.RepublicContents
+                    .Where(rc => rc.Language == language)
+                    .Select(rc => rc.Name)
+                    .FirstOrDefault(),
+                ProvinceName = a.Province.ProvinceContents
+                    .Where(pc => pc.Language == language)
+                    .Select(pc => pc.Name)
+                    .FirstOrDefault(),
+                CommunityName = a.Community.CommunityContents
+                    .Where(cc => cc.Language == language)
+                    .Select(cc => cc.Name)
+                    .FirstOrDefault()
+            })
+            .ToListAsync(cancellationToken);
+
+        var coOwnersRaw = await context.AssetCoOwnerships
+            .AsNoTracking()
+            .Where(a => buildingIds.Contains(a.AssetId) && a.AssetType == AssetType.Building)
+            .Select(a => new
+            {
+                a.Id,
+                a.PersonId,
+                a.AssetId,
+                a.OwnershipPercentage,
+                a.Person.SocialCard,
+                a.Person.PersonTranslations
+            })
+            .ToListAsync(cancellationToken);
+
+        var coOwnersGrouped = coOwnersRaw
+            .GroupBy(c => c.AssetId)
+            .ToDictionary(g => g.Key, g => g.Select(a => new CoOwnerResponse
+            {
+                AssetCoOwnershipId = a.Id,
+                PersonId = a.PersonId,
+                FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Firstname) + " " +
+                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Lastname)),
+                SocialCard = a.SocialCard,
+                OwnershipPercentage = a.OwnershipPercentage
+            }).ToList());
+
+        var result = buildings.Select(b =>
+        {
+            var address = addresses.FirstOrDefault(a => a.Id == b.RegistrationAddressId);
+
+            return new BuildingResponse
             {
                 Id = b.Id,
                 BuildingType = b.BuildingType,
                 Area = b.Area,
                 CertificateNumber = b.CertificateNumber,
-                CertificateDetails = b.CertificateDetails,
-                Address = new AddressResponse
+                HasCertificateFiles = b.HasCertificateFiles,
+                Address = address == null ? null : new AddressResponse
                 {
-                    Id = b.RegistrationAddress.Id,
-                    RepublicName = b.RegistrationAddress.Republic.RepublicContents
-                        .Where(r => r.Language == language)
-                        .Select(r => r.Name)
-                        .FirstOrDefault(),
-                    ProvinceName = b.RegistrationAddress.Province.ProvinceContents
-                        .Where(p => p.Language == language)
-                        .Select(p => p.Name)
-                        .FirstOrDefault(),
-                    CommunityName = b.RegistrationAddress.Community.CommunityContents
-                        .Where(c => c.Language == language)
-                        .Select(c => c.Name)
-                        .FirstOrDefault(),
-                    StreetAndNumber = b.RegistrationAddress.StreetAndNumber
+                    Id = address.Id,
+                    StreetAndNumber = address.StreetAndNumber,
+                    RepublicName = address.RepublicName,
+                    ProvinceName = address.ProvinceName,
+                    CommunityName = address.CommunityName
                 },
-                Files = b.BuildingFiles.Select(x => new FileMetadataResponse
-                {
-                    Id = x.FileMetadata.Id,
-                    Filename = x.FileMetadata.Filename,
-                    Path = x.FileMetadata.Path,
-                    FileSize = x.FileMetadata.FileSize,
-                    Extenstion = x.FileMetadata.Extenstion,
-                    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
-                }).ToList(),
-                CoOwners = context.AssetCoOwnerships
-                    .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.Building)
-                    .Select(a => new CoOwnerResponse
-                    {
-                        AssetCoOwnershipId = a.Id,
-                        PersonId = a.PersonId,
-                        FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
-                            NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
-                        SocialCard = a.Person.SocialCard,
-                        OwnershipPercentage = a.OwnershipPercentage
-                    }).ToList()
-            })
-            .ToListAsync(cancellationToken);
+                CoOwners = coOwnersGrouped.TryGetValue(b.Id, out List<CoOwnerResponse>? value) ? value : []
+            };
+        }).ToList();
+
+        return result;
     }
 
     public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)

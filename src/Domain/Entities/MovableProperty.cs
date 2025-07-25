@@ -10,6 +10,8 @@ public class MovableProperty : BaseAuditableEntity
     public Guid PersonId { get; set; }
     public Person Person { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
+    public bool HasCertificateFiles { get; set; }
+    public bool HasTechnicalPassportFiles { get; set; }
     public ICollection<MovablePropertyFile> MovablePropertyFiles { get; set; }
 }
 

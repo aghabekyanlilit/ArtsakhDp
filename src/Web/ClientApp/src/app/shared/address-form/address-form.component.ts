@@ -3,7 +3,7 @@ import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatSelectModule} from "@angular/material/select";
 import {MatInput} from "@angular/material/input";
 import {FormGroup, ReactiveFormsModule} from "@angular/forms";
-import {NgFor, NgIf} from "@angular/common";
+import {NgClass, NgFor, NgIf} from "@angular/common";
 import {TranslateModule} from "@ngx-translate/core";
 import {AddressService} from "./address.service";
 import {tap} from "rxjs/operators";
@@ -14,13 +14,15 @@ import { LanguageSupportService } from '../../core/services/language-support.ser
 @Component({
   selector: 'app-address-form',
   standalone: true,
-  imports: [MatFormFieldModule, MatSelectModule, MatInput, ReactiveFormsModule, TranslateModule, NgFor, NgIf],
+  imports: [MatFormFieldModule, MatSelectModule, MatInput, ReactiveFormsModule, TranslateModule, NgFor, NgIf, NgClass],
   templateUrl: './address-form.component.html',
   styleUrl: './address-form.component.css'
 })
 export class AddressFormComponent implements OnInit {
   @Input() formGroup!: FormGroup;
   @Input() excludeArtsakh?: boolean;
+  @Input() showStreetAndNumberField?: boolean = true;
+  @Input() columnStyle?: boolean;
 
   republics: any[] = [];
   provinces: any[] = [];

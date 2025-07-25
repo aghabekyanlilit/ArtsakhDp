@@ -1,7 +1,5 @@
 ﻿using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
-using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
-using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.LegalPeople.Models.Responses;
@@ -18,7 +16,9 @@ public class LegalPersonResponse
     public decimal? LastYearTurnover { get; set; }
     public decimal? AssetsValue { get; set; }
     public decimal? BusinessEstimatedValue { get; set; }
-    public List<FileMetadataResponse> RegistrationCertificatesFiles { get; set; }
-    public List<FileMetadataResponse> RegistryExtractsFiles { get; set; }
+    public bool HasCertificateFiles { get; set; }
+    public bool HasRegistryExtractFiles { get; set; }
+   // public List<FileMetadataResponse> RegistrationCertificatesFiles { get; set; }
+   // public List<FileMetadataResponse> RegistryExtractsFiles { get; set; }
     public List<CoOwnerResponse> CoOwners { get; set; }
 }

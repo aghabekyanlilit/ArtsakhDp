@@ -14,5 +14,7 @@ public class CreateLegalPersonCommandBase
     public decimal? LastYearTurnover { get; set; }
     public decimal? AssetsValue { get; set; }
     public decimal? BusinessEstimatedValue { get; set; }
+    public bool HasCertificateFiles { get; set; }
+    public bool HasRegistryExtractFiles { get; set; }
 }
 

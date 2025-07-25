@@ -1,15 +1,15 @@
-﻿using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
-using ArtsakhApp.Application.MovableProperties.Models.Commands.Base;
+﻿using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.MovableProperties.Models.Commands;
-public class CreateMovablePropertyCommand : CreateMovablePropertyCommandBase
+public class CreateMovablePropertyCommand
 {
-    public string CoOwnerIds { get; set; }
-}
-
-public class ParsedCreateMovablePropertyRequest : CreateMovablePropertyCommandBase
-{
+    public MovablePropertyType Type { get; set; }
+    public string Brand { get; set; }
+    public string BodyType { get; set; }
+    public DateTime? ReleaseDate { get; set; }
+    public string VinCode { get; set; }
+    public string RegistrationNumber { get; set; }
+    public bool HasCertificateFiles { get; set; }
+    public bool HasTechnicalPassportFiles { get; set; }
     public List<Guid> CoOwnerIds { get; set; }
-    public List<CreateFileMetadataCommand> TechnicalPassportFileRequests { get; set; }
-    public List<CreateFileMetadataCommand> OwnershipDocumentFileRequests { get; set; }
 }

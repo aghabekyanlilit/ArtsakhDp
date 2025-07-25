@@ -38,6 +38,10 @@ import {
 } from "./lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component";
 import {profileResolver} from "./resolvers/profile/profile.resolver";
 import {PersonDetailsComponent} from "./shared/person-details/person-details.component";
+import {groupNotificationsResolver} from "./resolvers/group-notifications/group-notifications.resolver";
+import {
+  groupNotificationPeopleResolver
+} from "./resolvers/group-notifications/group-notification-people/group-notification-people.resolver";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -91,7 +95,23 @@ export function initializeLanguageService(languageService: LanguageSupportServic
         loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
         data: {urlSegment: '/admin'}
       },
-
+      {
+        path: 'group-notifications',
+        loadComponent: () => import('./group-notifications/group-notifications.component')
+          .then(x => x.GroupNotificationsComponent),
+        resolve: { data: groupNotificationsResolver }
+      },
+      {
+        path: 'group-notifications/create',
+        loadComponent: () => import('./group-notifications/create-notification/create-notification.component')
+          .then(x => x.CreateNotificationComponent),
+        resolve: { data: groupNotificationPeopleResolver }
+      },
+      {
+        path: 'group-notifications/:id',
+        loadComponent: () => import('./group-notifications/notification-details/notification-details.component')
+          .then(x => x.NotificationDetailsComponent)
+      },
       {path: 'not-found', component: NotFoundComponent},
       {path: '**', component: NotFoundComponent}
     ]),

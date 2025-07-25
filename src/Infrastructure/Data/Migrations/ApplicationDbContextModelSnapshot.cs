@@ -114,10 +114,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("BuildingType")
                         .HasColumnType("integer");
 
-                    b.Property<string>("CertificateDetails")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<string>("CertificateNumber")
                         .IsRequired()
                         .HasColumnType("text");
@@ -127,6 +123,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
+
+                    b.Property<bool>("HasCertificateFiles")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -475,11 +474,18 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<decimal>("Area")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("CertificateNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTimeOffset>("Created")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
+
+                    b.Property<bool>("HasCertificateFiles")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("LandType")
                         .HasColumnType("integer");
@@ -558,6 +564,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
+
+                    b.Property<bool>("HasCertificateFiles")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("HasRegistryExtractFiles")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -659,6 +671,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
+
+                    b.Property<bool>("HasCertificateFiles")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("HasTechnicalPassportFiles")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");

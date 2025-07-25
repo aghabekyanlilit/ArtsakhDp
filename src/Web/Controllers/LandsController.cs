@@ -1,66 +1,63 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using ArtsakhApp.Application.Lands;
-using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.Lands.Models.Commands;
 using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.Lands.Models.Responses;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class LandsController(ILandService landService, IFileMetadataService fileMetadataService) : ApiControllerBase
+public class LandsController(ILandService landService) : ApiControllerBase
 {
     [HttpPost]
     public async Task<ActionResult<Guid>> Create(
-        [FromForm] CreateLandCommand request,
-        List<IFormFile> files,
+        [FromBody] CreateLandCommand request,
         CancellationToken cancellationToken)
     {
-        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+        //var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
 
-        var parsedRequest = new ParsedCreateLandRequest
-        {
-            LandType = request.LandType,
-            Address = request.Address,
-            Area = request.Area,
-            CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
-            FileMetadataRequests = fileMetadataRequests
-        };
+        //var parsedRequest = new ParsedCreateLandRequest
+        //{
+        //    LandType = request.LandType,
+        //    Address = request.Address,
+        //    Area = request.Area,
+        //    CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
+        //    FileMetadataRequests = fileMetadataRequests
+        //};
 
-        var id = await landService.CreateAsync(parsedRequest, cancellationToken);
+        var id = await landService.CreateAsync(request, cancellationToken);
 
         return Ok(id);
     }
 
     [HttpPut]
     public async Task<IActionResult> Update(
-       [FromForm] UpdateLandCommand request,
-       List<IFormFile> files,
+       [FromBody] UpdateLandCommand request,
        CancellationToken cancellationToken)
     {
-        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+        //var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
 
-        var parsedRequest = new ParsedUpdateLandRequest
-        {
-            Id = request.Id,
-            LandType = request.LandType,
-            Address = request.Address,
-            Area = request.Area,
-            CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
-            DeletedFileMetadataIds = GuidParserHelper.ParseGuids(request.DeletedFileMetadataIds),
-            FileMetadataRequests = fileMetadataRequests
-        };
+        //var parsedRequest = new ParsedUpdateLandRequest
+        //{
+        //    Id = request.Id,
+        //    LandType = request.LandType,
+        //    Address = request.Address,
+        //    Area = request.Area,
+        //    CoOwnerIds = GuidParserHelper.ParseGuids(request.CoOwnerIds),
+        //    DeletedFileMetadataIds = GuidParserHelper.ParseGuids(request.DeletedFileMetadataIds),
+        //    FileMetadataRequests = fileMetadataRequests
+        //};
 
-        await landService.UpdateAsync(parsedRequest, cancellationToken);
+        await landService.UpdateAsync(request, cancellationToken);
 
         return NoContent();
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<LandResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<LandResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
     {
-        var building = await landService.GetByIdAsync(id, cancellationToken);
+        var building = await landService.GetByIdAsync(id, language, cancellationToken);
         if (building == null)
             return NotFound();
 

@@ -2,13 +2,14 @@
 using ArtsakhApp.Application.Lands.Models.Commands;
 using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.Lands.Models.Responses;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Lands;
 public interface ILandService
 {
-    Task<Guid> CreateAsync(ParsedCreateLandRequest request, CancellationToken cancellationToken);
-    Task UpdateAsync(ParsedUpdateLandRequest request, CancellationToken cancellationToken);
-    Task<LandResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<Guid> CreateAsync(CreateLandCommand request, CancellationToken cancellationToken);
+    Task UpdateAsync(UpdateLandCommand request, CancellationToken cancellationToken);
+    Task<LandResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
     Task<PaginatedList<LandResponse>> GetAllPaginatedAsync(
         GetPaginatedLandsQuery query,
         CancellationToken cancellationToken);

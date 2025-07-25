@@ -11,7 +11,7 @@ public class BuildingResponse
     public decimal Area { get; set; }
     public AddressResponse? Address { get; set; }
     public string CertificateNumber { get; set; }
-    public string CertificateDetails { get; set; }
-    public List<FileMetadataResponse> Files { get; set; }
+    public bool HasCertificateFiles { get; set; }
+    //public List<FileMetadataResponse> Files { get; set; }
     public List<CoOwnerResponse> CoOwners { get; set; }
 }
