@@ -6,4 +6,5 @@ public class BaseNotification(string title, string? body = null) : BaseAuditable
 {
     public string Title { set; get; } = title;
     public string? Body { set; get; } = body;
+    public ISet<string> SendingTypes { get; set; } = new HashSet<string>();
 }
