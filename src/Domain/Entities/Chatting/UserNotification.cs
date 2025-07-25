@@ -2,10 +2,17 @@ namespace ArtsakhApp.Domain.Entities.Chatting;
 
 public class UserNotification : BaseEntity
 {
-    public string ReceiverId { set; get; }
-    public User Receiver { set; get; }
-    public ReceivingState State { get; set; }
+    public string UserId { set; get; }
+    public User User { set; get; }
+    public SendingState State { get; set; }
     
     public Notification Notification { get; set; }
     public Guid NotificationId { get; set; }
+
+    public UserNotification(string userId, Guid notificationId) 
+    {
+        UserId = userId;
+        NotificationId = notificationId;
+        State = SendingState.Pending;
+    }
 }

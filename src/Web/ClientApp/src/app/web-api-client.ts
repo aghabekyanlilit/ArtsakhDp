@@ -2416,6 +2416,366 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
     }
 }
 
+export interface INotificationsClient {
+    notifications_CreateByFilter(request: CreateNotificationByFilterRequest): Observable<string>;
+    notifications_CreateByPeople(request: CreateNotificationByPeopleRequest): Observable<string>;
+    notifications_DeleteDELETE(id: string): Observable<FileResponse>;
+    notifications_DeletePUT(id: string, request: UpdateNotificationRequest): Observable<FileResponse>;
+    notifications_GetById(id: string): Observable<RepublicResponse>;
+    notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, notificationSendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class NotificationsClient implements INotificationsClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    notifications_CreateByFilter(request: CreateNotificationByFilterRequest): Observable<string> {
+        let url_ = this.baseUrl + "/api/Notifications/filter";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_CreateByFilter(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_CreateByFilter(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processNotifications_CreateByFilter(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    notifications_CreateByPeople(request: CreateNotificationByPeopleRequest): Observable<string> {
+        let url_ = this.baseUrl + "/api/Notifications/people";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_CreateByPeople(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_CreateByPeople(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processNotifications_CreateByPeople(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    notifications_DeleteDELETE(id: string): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_DeleteDELETE(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_DeleteDELETE(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processNotifications_DeleteDELETE(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    notifications_DeletePUT(id: string, request: UpdateNotificationRequest): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_DeletePUT(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_DeletePUT(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processNotifications_DeletePUT(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    notifications_GetById(id: string): Observable<RepublicResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_GetById(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_GetById(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<RepublicResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<RepublicResponse>;
+        }));
+    }
+
+    protected processNotifications_GetById(response: HttpResponseBase): Observable<RepublicResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = RepublicResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, notificationSendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/paginated?";
+        if (title !== undefined && title !== null)
+            url_ += "Title=" + encodeURIComponent("" + title) + "&";
+        if (createdStart !== undefined && createdStart !== null)
+            url_ += "CreatedStart=" + encodeURIComponent("" + createdStart) + "&";
+        if (createdEnd !== undefined && createdEnd !== null)
+            url_ += "CreatedEnd=" + encodeURIComponent("" + createdEnd) + "&";
+        if (notificationSendingTypes === null)
+            throw new Error("The parameter 'notificationSendingTypes' cannot be null.");
+        else if (notificationSendingTypes !== undefined)
+            notificationSendingTypes && notificationSendingTypes.forEach(item => { url_ += "NotificationSendingTypes=" + encodeURIComponent("" + item) + "&"; });
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_GetPaginated(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_GetPaginated(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfRepublicResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfRepublicResponse>;
+        }));
+    }
+
+    protected processNotifications_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfRepublicResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfRepublicResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
 export interface IPeopleClient {
     people_UpdatePerson(id: string | null | undefined, language: string | null | undefined, firstname: string | undefined, lastname: string | undefined, middlename: string | undefined, birthdate: string | undefined, isLocalCitizen: boolean | undefined, socialCard: string | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, deletedFileRequests: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
@@ -6465,6 +6825,477 @@ export enum OrganizationType {
     Other = 99,
 }
 
+export class CreateNotificationByFilterRequest implements ICreateNotificationByFilterRequest {
+    title?: string;
+    body?: string;
+    query?: GetPeopleForNotificationQuery;
+
+    constructor(data?: ICreateNotificationByFilterRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.title = _data["title"];
+            this.body = _data["body"];
+            this.query = _data["query"] ? GetPeopleForNotificationQuery.fromJS(_data["query"]) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): CreateNotificationByFilterRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateNotificationByFilterRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["title"] = this.title;
+        data["body"] = this.body;
+        data["query"] = this.query ? this.query.toJSON() : <any>undefined;
+        return data;
+    }
+}
+
+export interface ICreateNotificationByFilterRequest {
+    title?: string;
+    body?: string;
+    query?: GetPeopleForNotificationQuery;
+}
+
+export class PaginatedQuery implements IPaginatedQuery {
+    pageNumber?: number;
+    pageSize?: number;
+
+    constructor(data?: IPaginatedQuery) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.pageNumber = _data["pageNumber"];
+            this.pageSize = _data["pageSize"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedQuery {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedQuery();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["pageNumber"] = this.pageNumber;
+        data["pageSize"] = this.pageSize;
+        return data;
+    }
+}
+
+export interface IPaginatedQuery {
+    pageNumber?: number;
+    pageSize?: number;
+}
+
+export class GetPeopleForNotificationQuery extends PaginatedQuery implements IGetPeopleForNotificationQuery {
+    language?: Language;
+    birthdateStart?: string | undefined;
+    birthdateEnd?: string | undefined;
+    gender?: Gender | undefined;
+    status?: UserProgressStatus | undefined;
+    registrationAddressRepublicId?: string | undefined;
+    registrationAddressProvinceId?: string | undefined;
+    registrationAddressCommunityId?: string | undefined;
+    residentialAddressRepublicId?: string | undefined;
+    residentialAddressProvinceId?: string | undefined;
+    residentialAddressCommunityId?: string | undefined;
+    birthplaceRepublicId?: string | undefined;
+    birthplaceProvinceId?: string | undefined;
+    birthplaceCommunityId?: string | undefined;
+
+    constructor(data?: IGetPeopleForNotificationQuery) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.language = _data["language"];
+            this.birthdateStart = _data["birthdateStart"];
+            this.birthdateEnd = _data["birthdateEnd"];
+            this.gender = _data["gender"];
+            this.status = _data["status"];
+            this.registrationAddressRepublicId = _data["registrationAddressRepublicId"];
+            this.registrationAddressProvinceId = _data["registrationAddressProvinceId"];
+            this.registrationAddressCommunityId = _data["registrationAddressCommunityId"];
+            this.residentialAddressRepublicId = _data["residentialAddressRepublicId"];
+            this.residentialAddressProvinceId = _data["residentialAddressProvinceId"];
+            this.residentialAddressCommunityId = _data["residentialAddressCommunityId"];
+            this.birthplaceRepublicId = _data["birthplaceRepublicId"];
+            this.birthplaceProvinceId = _data["birthplaceProvinceId"];
+            this.birthplaceCommunityId = _data["birthplaceCommunityId"];
+        }
+    }
+
+    static override fromJS(data: any): GetPeopleForNotificationQuery {
+        data = typeof data === 'object' ? data : {};
+        let result = new GetPeopleForNotificationQuery();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["language"] = this.language;
+        data["birthdateStart"] = this.birthdateStart;
+        data["birthdateEnd"] = this.birthdateEnd;
+        data["gender"] = this.gender;
+        data["status"] = this.status;
+        data["registrationAddressRepublicId"] = this.registrationAddressRepublicId;
+        data["registrationAddressProvinceId"] = this.registrationAddressProvinceId;
+        data["registrationAddressCommunityId"] = this.registrationAddressCommunityId;
+        data["residentialAddressRepublicId"] = this.residentialAddressRepublicId;
+        data["residentialAddressProvinceId"] = this.residentialAddressProvinceId;
+        data["residentialAddressCommunityId"] = this.residentialAddressCommunityId;
+        data["birthplaceRepublicId"] = this.birthplaceRepublicId;
+        data["birthplaceProvinceId"] = this.birthplaceProvinceId;
+        data["birthplaceCommunityId"] = this.birthplaceCommunityId;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IGetPeopleForNotificationQuery extends IPaginatedQuery {
+    language?: Language;
+    birthdateStart?: string | undefined;
+    birthdateEnd?: string | undefined;
+    gender?: Gender | undefined;
+    status?: UserProgressStatus | undefined;
+    registrationAddressRepublicId?: string | undefined;
+    registrationAddressProvinceId?: string | undefined;
+    registrationAddressCommunityId?: string | undefined;
+    residentialAddressRepublicId?: string | undefined;
+    residentialAddressProvinceId?: string | undefined;
+    residentialAddressCommunityId?: string | undefined;
+    birthplaceRepublicId?: string | undefined;
+    birthplaceProvinceId?: string | undefined;
+    birthplaceCommunityId?: string | undefined;
+}
+
+export enum Gender {
+    Male = 1,
+    Female = 2,
+}
+
+export enum UserProgressStatus {
+    None = 0,
+    InitialProfileCompleted = 1,
+    Completed = 2,
+    InProgress = 3,
+    UnderReview = 4,
+    Approved = 5,
+    Rejected = 6,
+}
+
+export class CreateNotificationByPeopleRequest implements ICreateNotificationByPeopleRequest {
+    title?: string;
+    body?: string;
+    people?: PersonContactInfoResponse[];
+
+    constructor(data?: ICreateNotificationByPeopleRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.title = _data["title"];
+            this.body = _data["body"];
+            if (Array.isArray(_data["people"])) {
+                this.people = [] as any;
+                for (let item of _data["people"])
+                    this.people!.push(PersonContactInfoResponse.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): CreateNotificationByPeopleRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateNotificationByPeopleRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["title"] = this.title;
+        data["body"] = this.body;
+        if (Array.isArray(this.people)) {
+            data["people"] = [];
+            for (let item of this.people)
+                data["people"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface ICreateNotificationByPeopleRequest {
+    title?: string;
+    body?: string;
+    people?: PersonContactInfoResponse[];
+}
+
+export class PersonContactInfoResponse implements IPersonContactInfoResponse {
+    phoneNumber?: string | undefined;
+    email?: string | undefined;
+    userId?: string | undefined;
+
+    constructor(data?: IPersonContactInfoResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.phoneNumber = _data["phoneNumber"];
+            this.email = _data["email"];
+            this.userId = _data["userId"];
+        }
+    }
+
+    static fromJS(data: any): PersonContactInfoResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonContactInfoResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["phoneNumber"] = this.phoneNumber;
+        data["email"] = this.email;
+        data["userId"] = this.userId;
+        return data;
+    }
+}
+
+export interface IPersonContactInfoResponse {
+    phoneNumber?: string | undefined;
+    email?: string | undefined;
+    userId?: string | undefined;
+}
+
+export class CreateTechnicalNotificationRequest implements ICreateTechnicalNotificationRequest {
+    title?: string;
+    body?: string;
+
+    constructor(data?: ICreateTechnicalNotificationRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.title = _data["title"];
+            this.body = _data["body"];
+        }
+    }
+
+    static fromJS(data: any): CreateTechnicalNotificationRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateTechnicalNotificationRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["title"] = this.title;
+        data["body"] = this.body;
+        return data;
+    }
+}
+
+export interface ICreateTechnicalNotificationRequest {
+    title?: string;
+    body?: string;
+}
+
+export class UpdateNotificationRequest extends CreateTechnicalNotificationRequest implements IUpdateNotificationRequest {
+
+    constructor(data?: IUpdateNotificationRequest) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+    }
+
+    static override fromJS(data: any): UpdateNotificationRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateNotificationRequest();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IUpdateNotificationRequest extends ICreateTechnicalNotificationRequest {
+}
+
+export class RepublicResponse implements IRepublicResponse {
+    id?: string;
+    name?: string | undefined;
+    republicType?: RepublicType;
+    disableTime?: Date | undefined;
+
+    constructor(data?: IRepublicResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.republicType = _data["republicType"];
+            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): RepublicResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new RepublicResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["republicType"] = this.republicType;
+        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IRepublicResponse {
+    id?: string;
+    name?: string | undefined;
+    republicType?: RepublicType;
+    disableTime?: Date | undefined;
+}
+
+export enum RepublicType {
+    None = 0,
+    Artsakh = 1,
+    Armenia = 2,
+    Another = 3,
+}
+
+export class PaginatedListOfRepublicResponse implements IPaginatedListOfRepublicResponse {
+    items?: RepublicResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfRepublicResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(RepublicResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfRepublicResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfRepublicResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfRepublicResponse {
+    items?: RepublicResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export enum NotificationSendingType {
+    Email = 0,
+    Sms = 1,
+}
+
 export class UpdatePersonNameRequest implements IUpdatePersonNameRequest {
     personId?: string;
     firstname?: string;
@@ -6756,11 +7587,6 @@ export interface IPersonDetailResponse {
 export enum IdentityDocumentType {
     Passport = 1,
     BirthCertificate = 2,
-}
-
-export enum Gender {
-    Male = 1,
-    Female = 2,
 }
 
 export class PersonTranslationResponse implements IPersonTranslationResponse {
@@ -7317,16 +8143,6 @@ export interface IPersonResponse {
     status?: UserProgressStatus;
     disableDate?: Date | undefined;
     disableReason?: string | undefined;
-}
-
-export enum UserProgressStatus {
-    None = 0,
-    InitialProfileCompleted = 1,
-    Completed = 2,
-    InProgress = 3,
-    UnderReview = 4,
-    Approved = 5,
-    Rejected = 6,
 }
 
 export class PaginatedListOfPersonForNotificationResponse implements IPaginatedListOfPersonForNotificationResponse {
@@ -7927,13 +8743,6 @@ export interface ICreateRepublicCommand {
     republicContents?: ContentRequest[];
 }
 
-export enum RepublicType {
-    None = 0,
-    Artsakh = 1,
-    Armenia = 2,
-    Another = 3,
-}
-
 export class UpdateRepublicCommand implements IUpdateRepublicCommand {
     id?: string;
     name?: string;
@@ -7980,158 +8789,6 @@ export interface IUpdateRepublicCommand {
     name?: string;
     republicType?: RepublicType;
     language?: Language;
-}
-
-export class RepublicResponse implements IRepublicResponse {
-    id?: string;
-    name?: string | undefined;
-    republicType?: RepublicType;
-    disableTime?: Date | undefined;
-
-    constructor(data?: IRepublicResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.name = _data["name"];
-            this.republicType = _data["republicType"];
-            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
-        }
-    }
-
-    static fromJS(data: any): RepublicResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new RepublicResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["name"] = this.name;
-        data["republicType"] = this.republicType;
-        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
-        return data;
-    }
-}
-
-export interface IRepublicResponse {
-    id?: string;
-    name?: string | undefined;
-    republicType?: RepublicType;
-    disableTime?: Date | undefined;
-}
-
-export class PaginatedListOfRepublicResponse implements IPaginatedListOfRepublicResponse {
-    items?: RepublicResponse[];
-    pageNumber?: number;
-    totalPages?: number;
-    totalCount?: number;
-    hasPreviousPage?: boolean;
-    hasNextPage?: boolean;
-
-    constructor(data?: IPaginatedListOfRepublicResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            if (Array.isArray(_data["items"])) {
-                this.items = [] as any;
-                for (let item of _data["items"])
-                    this.items!.push(RepublicResponse.fromJS(item));
-            }
-            this.pageNumber = _data["pageNumber"];
-            this.totalPages = _data["totalPages"];
-            this.totalCount = _data["totalCount"];
-            this.hasPreviousPage = _data["hasPreviousPage"];
-            this.hasNextPage = _data["hasNextPage"];
-        }
-    }
-
-    static fromJS(data: any): PaginatedListOfRepublicResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new PaginatedListOfRepublicResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.items)) {
-            data["items"] = [];
-            for (let item of this.items)
-                data["items"].push(item.toJSON());
-        }
-        data["pageNumber"] = this.pageNumber;
-        data["totalPages"] = this.totalPages;
-        data["totalCount"] = this.totalCount;
-        data["hasPreviousPage"] = this.hasPreviousPage;
-        data["hasNextPage"] = this.hasNextPage;
-        return data;
-    }
-}
-
-export interface IPaginatedListOfRepublicResponse {
-    items?: RepublicResponse[];
-    pageNumber?: number;
-    totalPages?: number;
-    totalCount?: number;
-    hasPreviousPage?: boolean;
-    hasNextPage?: boolean;
-}
-
-export class CreateTechnicalNotificationRequest implements ICreateTechnicalNotificationRequest {
-    title?: string;
-    body?: string;
-
-    constructor(data?: ICreateTechnicalNotificationRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.title = _data["title"];
-            this.body = _data["body"];
-        }
-    }
-
-    static fromJS(data: any): CreateTechnicalNotificationRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new CreateTechnicalNotificationRequest();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["title"] = this.title;
-        data["body"] = this.body;
-        return data;
-    }
-}
-
-export interface ICreateTechnicalNotificationRequest {
-    title?: string;
-    body?: string;
 }
 
 export class UpdateTechnicalNotificationRequest extends CreateTechnicalNotificationRequest implements IUpdateTechnicalNotificationRequest {

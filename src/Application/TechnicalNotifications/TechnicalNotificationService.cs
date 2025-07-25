@@ -1,5 +1,4 @@
 using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.TechnicalNotifications.Interfaces;
 using ArtsakhApp.Domain.Entities.Chatting;

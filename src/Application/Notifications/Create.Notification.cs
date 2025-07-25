@@ -10,6 +10,7 @@ public partial class NotificationService
         CancellationToken cancellationToken)
     {
         var users = personService.GetUsersForNotification(request.Query);
+        //todo include sending types
         var notification = new Notification(request.Title, request.Body);
 
         var receivers = await users
