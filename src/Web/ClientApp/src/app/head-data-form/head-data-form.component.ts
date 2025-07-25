@@ -8,7 +8,15 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
 import {AddressFormComponent} from "../shared/address-form/address-form.component";
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatButton} from "@angular/material/button";
-import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators} from "@angular/forms";
+import {
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators
+} from "@angular/forms";
 import {NgIf} from "@angular/common";
 import {animate, style, transition, trigger} from "@angular/animations";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
@@ -92,19 +100,19 @@ export class HeadDataFormComponent implements OnInit {
           republicId: [data?.registrationAddressResponse?.republicId, Validators.required],
           provinceId: [data?.registrationAddressResponse?.provinceId, Validators.required],
           communityId: [data?.registrationAddressResponse?.communityId, Validators.required],
-          streetAndNumber: [data?.registrationAddressResponse?.streetAndNumber, Validators.required],
+          streetAndNumber: [data?.registrationAddressResponse?.streetAndNumber],
         }),
         residentialAddress: this.#fb.group({
           republicId: [data?.residentialAddressResponse?.republicId, Validators.required],
           provinceId: [data?.residentialAddressResponse?.provinceId, Validators.required],
           communityId: [data?.residentialAddressResponse?.communityId, Validators.required],
-          streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber, Validators.required]
+          streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber]
         }),
         birthplace: this.#fb.group({
           republicId: [data?.residentialAddressResponse?.republicId, Validators.required],
           provinceId: [data?.residentialAddressResponse?.provinceId, Validators.required],
           communityId: [data?.residentialAddressResponse?.communityId, Validators.required],
-          streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber, Validators.required]
+          streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber]
         }),
         education: [data?.education],
         degree: [data?.degree],
@@ -144,9 +152,9 @@ export class HeadDataFormComponent implements OnInit {
     const to = toCtrl?.value;
 
     if (from && to && from > to) {
-      fromCtrl?.setErrors({ fromAfterTo: true });
-      toCtrl?.setErrors({ toBeforeFrom: true });
-      return { dateRangeInvalid: true };
+      fromCtrl?.setErrors({fromAfterTo: true});
+      toCtrl?.setErrors({toBeforeFrom: true});
+      return {dateRangeInvalid: true};
     }
 
     // Clear errors if valid
@@ -225,24 +233,27 @@ export class HeadDataFormComponent implements OnInit {
     this.files = files;
   }
 
+  originalValidatorsMap = new Map<string, ValidatorFn | ValidatorFn[] | null>();
+
   private setupConditionalValidators(): void {
     const addressMatchesControl = this.formGroup.get('addressMatches');
     const registrationAddressGroup = this.formGroup.get('registrationAddress') as FormGroup;
 
     const toggleValidators = (addressMatches: boolean) => {
-      Object.values(registrationAddressGroup.controls).forEach(control => {
+      Object.entries(registrationAddressGroup.controls).forEach(([key, control]) => {
+        if (!this.originalValidatorsMap.has(key)) {
+          this.originalValidatorsMap.set(key, control.validator ?? null);
+        }
         if (addressMatches) {
           control.reset();
           control.clearValidators();
-          //registrationAddressGroup.clearValidators();
         } else {
-          control.setValidators(Validators.required);
+          const originalValidator = this.originalValidatorsMap.get(key);
+          control.setValidators(originalValidator);
         }
         control.updateValueAndValidity();
       });
-      console.log(this.formGroup)
-    };
-
+    }
     // Initial state
     toggleValidators(addressMatchesControl?.value);
 
@@ -251,7 +262,6 @@ export class HeadDataFormComponent implements OnInit {
   }
 
 
-  protected readonly FormGroup = FormGroup;
   protected readonly IdentityDocumentType = IdentityDocumentType;
   protected readonly Gender = Gender;
 

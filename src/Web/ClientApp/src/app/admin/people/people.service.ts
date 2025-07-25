@@ -1,5 +1,5 @@
 import {inject, Injectable} from '@angular/core';
-import {PeopleClient, PersonTranslationDto} from "../../web-api-client";
+import {Language, PeopleClient, PersonRelationshipsClient, PersonTranslationDto} from "../../web-api-client";
 import {CustomersResponse} from "../../resolvers/people/people.resolver";
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import {catchError, tap} from "rxjs/operators";
@@ -54,6 +54,10 @@ export class PeopleService {
 
   getPersonBaseAccountInfo(socialCard: string) {
     return this.#people.people_GetPersonBaseAccountInfo(socialCard);
+  }
+
+  getBySocialCard(socialCard: string, language: Language) {
+    return this.#people.people_GetBySocialCard(socialCard, language)
   }
 
   translatePersonalData(personId: string, translations: PersonTranslationDto[]) {

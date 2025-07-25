@@ -59,12 +59,14 @@
   "person": {
     "dataForm": "Анкета данных",
     "language": "Язык заполнения",
-    "relationDegree": "Степень родства",
+    "relationshipType": "Степень родства",
+    "isLocalCitizen": "Является гражданином Республики Армения или Республики Арцах",
     "socialCard": "Номерной знак общественных услуг (НЗОУ)",
     "ssn": "НЗОУ",
     "firstname": "Имя",
     "lastname": "Фамилия",
     "middlename": "Отчество",
+    "tribeName": " Родовое имя",
     "birthdate": "Дата рождения",
     "birthdateStart": "От",
     "birthdateEnd": "До",
@@ -76,7 +78,7 @@
     "documentIssueDate": "Дата выдачи",
     "documentExpiryDate": "Срок действия",
     "documentIssuer": "Кем выдан",
-    "documentUploadInfo": "Пожалуйста, загрузите фотографию вашего действующего паспорта в формате PNG, JPEG или XYZ размером не более 3 МБ",
+    "documentUploadInfo": "Пожалуйста, загрузите фотографию вашего действующего удостоверения личности в формате PNG, JPEG или PDF.",
     "gender": "Пол",
     "female": "Женский",
     "male": "Мужской",
@@ -123,36 +125,23 @@
     "family": "Семья",
     "addFamilyMember": "Добавить члена семьи",
     "noFamilyMembersYet": "Вы пока не добавили ни одного члена семьи.",
+    "relateToFamily": "Отметить как члена семьи",
+    "memberAttachDialogSubtitle": "Чтобы установить семейную связь с '{{fullName}}', выберите степень родства и подтвердите свой выбор.",
     "memberDataForm": {
-      "title": "Добавление члена семьи",
+      "createTitle": "Добавление члена семьи",
+      "editTitle": "Обновление данных члена семьи",
       "ssnHint": "Сделайте запрос по НЗОУ, и если человек уже есть в системе, его данные будут автоматически загружены:",
       "ssn": "Номерной знак общественных услуг (НЗОУ)",
       "checkAvailability": "Проверить наличие данных"
     },
-    "relations": {
-      "father": "Отец",
-      "mother": "Мать",
-      "son": "Сын",
-      "daughter": "Дочь",
-      "brother": "Брат",
-      "sister": "Сестра",
-      "grandfather": "Дедушка",
-      "grandmother": "Бабушка",
-      "grandson": "Внук",
-      "granddaughter": "Внучка",
-      "uncle": "Дядя",
-      "aunt": "Тётя",
-      "nephew": "Племянник",
-      "niece": "Племянница",
-      "cousin_male": "Двоюродный брат",
-      "cousin_female": "Двоюродная сестра",
-      "husband": "Муж",
-      "wife": "Жена",
-      "father_in_law": "Тесть / Свёкор",
-      "mother_in_law": "Тёща / Свекровь",
-      "son_in_law": "Зять",
-      "daughter_in_law": "Невестка",
-      "brother_in_law": "Шурин / Деверь / Зять"
+    "relationshipTypes": {
+      "Parent": "Родитель",
+      "Child": "Ребёнок",
+      "Sibling": "Брат / Сестра",
+      "Spouse": "Супруг / Супруга",
+      "Relative": "Родственник",
+      "Guardian": "Опекун",
+      "Other": "Другое"
     }
   },
   "lostProperties": {
@@ -344,6 +333,7 @@
     "disableWarningMessage": "Вы уверены, что хотите деактивировать пользователя {{name}}?",
     "restoreWarningMessage": "Вы уверены, что хотите активировать пользователя {{name}}?",
     "inactiveUsers": "Деактивированные пользователи",
+    "translateData": "Перевести данные",
     "stages": {
       "InitialProfileCompleted": "Неполные данные",
       "Completed": "Новые",
@@ -376,7 +366,10 @@
     "phoneNumberChangeSucceeded": "Номер телефона успешно изменён",
     "phoneNumberChangeFailed": "Не удалось изменить номер телефона",
     "translationsSucceeded": "Переводы успешно сохранены.",
-    "translationsFailed": "Не удалось сохранить переводы."
+    "translationsFailed": "Не удалось сохранить переводы.",
+    "familyMemberCreateSucceeded": "Член семьи успешно добавлен",
+    "familyMemberCreateFailed": "Не удалось добавить члена семьи",
+    "userNotFoundWithAddOption": "Пользователь с указанными данными не найден в системе. Вы можете заполнить форму, чтобы добавить его."
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",

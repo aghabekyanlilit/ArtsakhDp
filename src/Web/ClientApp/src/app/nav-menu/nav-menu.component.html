@@ -1,7 +1,7 @@
 <header>
   <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow">
     <div class="container">
-      <a class="navbar-brand" [routerLink]="['/']"><img src="assets/images/applogo_ru.svg" height="60"/></a>
+      <a class="navbar-brand" [routerLink]="['/']"><img src="assets/images/applogo.svg" height="60"/></a>
       <button
         class="navbar-toggler"
         type="button"
@@ -37,7 +37,7 @@
                [routerLink]="['lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
           </li>
           <li class="nav-item">
-            <ng-container *ngIf="user(); else loginTemplate">
+            @if (user()) {
               <a class="nav-link flex-row-center gap-5" [matMenuTriggerFor]="menu">
                 <!-- <mat-icon class="material-icons-outlined">account_circle</mat-icon>-->
                 <img class="avatar" [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'"
@@ -51,7 +51,8 @@
                   <div class="mat-title-medium">{{ user()?.firstname }} {{ user()?.lastname }}</div>
                 </div>
                 @if (!isSuperAdmin) {
-                  <button mat-menu-item [routerLink]="[user().hasVerificationProgress ? 'basic-info' : 'head-data-form']">
+                  <button mat-menu-item
+                          [routerLink]="[user().hasVerificationProgress ? 'basic-info' : 'head-data-form']">
                     <mat-icon class="material-icons-outlined">account_circle</mat-icon>
                     <span>{{ 'navbar.dataForm' | translate }}</span>
                   </button>
@@ -79,7 +80,7 @@
                   <span>{{ 'navbar.logout' | translate }}</span>
                 </button>
               </mat-menu>
-            </ng-container>
+            }
             <ng-template #loginTemplate>
               <a class="nav-link text-dark" (click)="login()">{{ 'navbar.login' | translate }}</a>
             </ng-template>
