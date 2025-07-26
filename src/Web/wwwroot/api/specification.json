@@ -1325,7 +1325,7 @@
         }
       }
     },
-    "/api/Notifications/filter": {
+    "/api/Notifications/query": {
       "post": {
         "tags": [
           "Notifications"

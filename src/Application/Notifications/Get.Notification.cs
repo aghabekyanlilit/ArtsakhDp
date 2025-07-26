@@ -9,12 +9,11 @@ namespace ArtsakhApp.Application.Notifications;
 
 public partial class NotificationService
 {
-    
     //todo get modification to get all data for admins
     public async Task<NotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var notification = await GetEntityByIdAsync(id, cancellationToken);
-        
+
         //TODO no ownership check 
         return new NotificationResponse(
             notification.Id,
@@ -28,11 +27,26 @@ public partial class NotificationService
     public async Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationRequest request,
         CancellationToken cancellationToken)
     {
-        //TODO no filtration
-        return await context.Notifications
+        var notificationsQuery = context.Notifications
             .AsNoTracking()
             .OrderByDescending(t => t.Created)
-            .Where(n => n.UserNotifications.Any(un => un.UserId == currentUserService.Id))
+            .Where(n => n.UserNotifications.Any(un => un.UserId == currentUserService.Id));
+
+        if (DateTime.TryParse(request.CreatedStart, out var startDate))
+            notificationsQuery = notificationsQuery.Where(n => n.Created >= startDate.Date);
+
+        if (DateTime.TryParse(request.CreatedEnd, out var endDate))
+            notificationsQuery = notificationsQuery.Where(n => n.Created <= endDate.Date);
+
+
+        if (!string.IsNullOrWhiteSpace(request.Title))
+        {
+            var searchTerm = request.Title.ToLowerInvariant();
+            notificationsQuery = notificationsQuery.Where(x => x.Title.ToLowerInvariant().Contains(searchTerm));
+        }
+
+
+        return await notificationsQuery
             .Select(t => new NotificationResponse(t.Id, t.Title, t.Body, t.CreatedBy, t.Created))
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
     }

@@ -2239,7 +2239,7 @@ export class NotificationsClient implements INotificationsClient {
     }
 
     notifications_CreateByFilter(request: CreateNotificationByFilterRequest): Observable<string> {
-        let url_ = this.baseUrl + "/api/Notifications/filter";
+        let url_ = this.baseUrl + "/api/Notifications/query";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(request);
