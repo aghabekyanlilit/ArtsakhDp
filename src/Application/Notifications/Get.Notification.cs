@@ -9,7 +9,6 @@ namespace ArtsakhApp.Application.Notifications;
 
 public partial class NotificationService
 {
-    //todo get modification to get all data for admins
     public async Task<NotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var notification = await GetEntityByIdAsync(id, cancellationToken);
@@ -24,6 +23,7 @@ public partial class NotificationService
         );
     }
 
+    //todo modify to get all data for admins
     public async Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationRequest request,
         CancellationToken cancellationToken)
     {

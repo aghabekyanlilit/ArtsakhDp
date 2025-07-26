@@ -1,6 +1,7 @@
 using ArtsakhApp.Application.Notifications.Models.Requests;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Entities.Chatting;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Notifications;
 
@@ -10,8 +11,8 @@ public partial class NotificationService
         CancellationToken cancellationToken)
     {
         var users = personService.GetUsersForNotification(request.Query);
-        //todo include sending types
-        var notification = new Notification(request.Title, request.Body);
+
+        var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
 
         var receivers = await users
             .Select(u => new UserNotification(u.Id, notification.Id))
@@ -35,12 +36,23 @@ public partial class NotificationService
     public async Task<Guid> CreateByPeopleAsync(CreateNotificationByPeopleRequest request,
         CancellationToken cancellationToken)
     {
-        var notification = new Notification(request.Title, request.Body);
+        var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
+
+        notification.UserNotifications = request.People
+            .Where(p => p.UserId != null)
+            .Select(p => new UserNotification(p.UserId!, notification.Id))
+            .ToList();
+
         await context.Notifications.AddAsync(notification, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        //return notification.Id;
+        //todo sendgrid
+        return notification.Id;
+    }
 
-        throw new NotImplementedException();
+    private Notification CreateNotificationEntity(string title, string? body,
+        ISet<NotificationSendingType> sendingTypes)
+    {
+        return new Notification(title, body) { SendingTypes = sendingTypes.Select(s => s.ToString()).ToHashSet() };
     }
 }
