@@ -8,5 +8,5 @@ public class GetPaginatedNotificationRequest : PaginatedQuery
     public string? Title { get; set; }
     public string? CreatedStart { get; set; }
     public string? CreatedEnd { get; set; }
-    public ICollection<NotificationSendingType> NotificationSendingTypes { get; set; }
+    public ICollection<NotificationSendingType> SendingTypes { get; set; }
 };

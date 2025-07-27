@@ -8,7 +8,7 @@ public interface INotificationService
 {
     Task<Guid> CreateByFilterAsync(CreateNotificationByFilterRequest request, CancellationToken cancellationToken);
 
-    Task<Guid> CreateByPeopleAsync(CreateNotificationByPeopleRequest request, CancellationToken cancellationToken);
+    Task<Guid> CreateByUsersAsync(CreateNotificationByUsersRequest request, CancellationToken cancellationToken);
 
     Task DeleteAsync(Guid id, CancellationToken cancellationToken);
 

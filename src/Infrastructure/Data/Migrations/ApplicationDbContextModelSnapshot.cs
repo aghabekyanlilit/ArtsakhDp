@@ -313,8 +313,14 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("State")
                         .HasColumnType("integer");
 
+                    b.Property<string>("UserEmail")
+                        .HasColumnType("text");
+
                     b.Property<string>("UserId")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserPhoneNumber")
                         .HasColumnType("text");
 
                     b.HasKey("Id");

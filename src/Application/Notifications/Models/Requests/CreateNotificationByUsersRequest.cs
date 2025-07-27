@@ -3,8 +3,8 @@ using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Notifications.Models.Requests;
 
-public record CreateNotificationByPeopleRequest(
+public record CreateNotificationByUsersRequest(
     string Title,
     string? Body,
     ISet<NotificationSendingType> SendingTypes,
-    ICollection<PersonContactInfoResponse> People);
+    ISet<string> UserIds);

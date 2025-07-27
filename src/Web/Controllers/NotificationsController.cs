@@ -9,7 +9,7 @@ namespace ArtsakhApp.Web.Controllers;
 public class NotificationsController(INotificationService notificationService)
     : ApiControllerBase
 {
-    [HttpPost("query")]
+    [HttpPost("by-query")]
     public async Task<ActionResult<Guid>> CreateByFilter([FromBody] CreateNotificationByFilterRequest request,
         CancellationToken cancellationToken)
     {
@@ -17,11 +17,11 @@ public class NotificationsController(INotificationService notificationService)
         return Ok(id);
     }
     
-    [HttpPost("people")]
-    public async Task<ActionResult<Guid>> CreateByPeople([FromBody] CreateNotificationByPeopleRequest request,
+    [HttpPost("by-users")]
+    public async Task<ActionResult<Guid>> CreateByUsers([FromBody] CreateNotificationByUsersRequest request,
         CancellationToken cancellationToken)
     {
-        var id = await notificationService.CreateByPeopleAsync(request, cancellationToken);
+        var id = await notificationService.CreateByUsersAsync(request, cancellationToken);
         return Ok(id);
     }
 
@@ -33,7 +33,7 @@ public class NotificationsController(INotificationService notificationService)
     }
     
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id, [FromBody] UpdateNotificationRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateNotificationRequest request, CancellationToken cancellationToken)
     {
         await notificationService.UpdateAsync(id, request, cancellationToken);
         return NoContent();

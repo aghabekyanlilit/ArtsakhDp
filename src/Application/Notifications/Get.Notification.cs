@@ -38,6 +38,12 @@ public partial class NotificationService
         if (DateTime.TryParse(request.CreatedEnd, out var endDate))
             notificationsQuery = notificationsQuery.Where(n => n.Created <= endDate.Date);
 
+        if (request.SendingTypes.Count != 0)
+        {
+            var sendingTypes = request.SendingTypes.Select(s => s.ToString());
+            notificationsQuery = notificationsQuery
+                .Where(n => n.SendingTypes.Any(type => sendingTypes.Contains(type)));
+        }
 
         if (!string.IsNullOrWhiteSpace(request.Title))
         {

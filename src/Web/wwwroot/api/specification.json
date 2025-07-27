@@ -1325,7 +1325,7 @@
         }
       }
     },
-    "/api/Notifications/query": {
+    "/api/Notifications/by-query": {
       "post": {
         "tags": [
           "Notifications"
@@ -1358,18 +1358,18 @@
         }
       }
     },
-    "/api/Notifications/people": {
+    "/api/Notifications/by-users": {
       "post": {
         "tags": [
           "Notifications"
         ],
-        "operationId": "Notifications_CreateByPeople",
+        "operationId": "Notifications_CreateByUsers",
         "requestBody": {
           "x-name": "request",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateNotificationByPeopleRequest"
+                "$ref": "#/components/schemas/CreateNotificationByUsersRequest"
               }
             }
           },
@@ -1396,7 +1396,7 @@
         "tags": [
           "Notifications"
         ],
-        "operationId": "Notifications_DeleteDELETE",
+        "operationId": "Notifications_Delete",
         "parameters": [
           {
             "name": "id",
@@ -1427,7 +1427,7 @@
         "tags": [
           "Notifications"
         ],
-        "operationId": "Notifications_DeletePUT",
+        "operationId": "Notifications_Update",
         "parameters": [
           {
             "name": "id",
@@ -1532,7 +1532,7 @@
             "x-position": 3
           },
           {
-            "name": "NotificationSendingTypes",
+            "name": "SendingTypes",
             "in": "query",
             "style": "form",
             "explode": true,
@@ -4959,12 +4959,31 @@
             "type": "string"
           },
           "body": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
+          },
+          "sendingTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationSendingType"
+            }
           },
           "query": {
             "$ref": "#/components/schemas/GetPeopleForNotificationQuery"
           }
         }
+      },
+      "NotificationSendingType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Email",
+          "Sms"
+        ],
+        "enum": [
+          0,
+          1
+        ]
       },
       "GetPeopleForNotificationQuery": {
         "allOf": [
@@ -5099,7 +5118,7 @@
           }
         }
       },
-      "CreateNotificationByPeopleRequest": {
+      "CreateNotificationByUsersRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -5107,46 +5126,24 @@
             "type": "string"
           },
           "body": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
-          "people": {
+          "sendingTypes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PersonContactInfoResponse"
+              "$ref": "#/components/schemas/NotificationSendingType"
+            }
+          },
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }
       },
-      "PersonContactInfoResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "phoneNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "userId": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
       "UpdateNotificationRequest": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/CreateTechnicalNotificationRequest"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false
-          }
-        ]
-      },
-      "CreateTechnicalNotificationRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -5225,18 +5222,6 @@
             "type": "boolean"
           }
         }
-      },
-      "NotificationSendingType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Email",
-          "Sms"
-        ],
-        "enum": [
-          0,
-          1
-        ]
       },
       "UpdatePersonNameRequest": {
         "type": "object",
@@ -6145,16 +6130,35 @@
           }
         }
       },
-      "UpdateTechnicalNotificationRequest": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/CreateTechnicalNotificationRequest"
+      "CreateTechnicalNotificationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
           },
-          {
-            "type": "object",
-            "additionalProperties": false
+          "body": {
+            "type": "string"
+          },
+          "sendingTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationSendingType"
+            }
           }
-        ]
+        }
+      },
+      "UpdateTechnicalNotificationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        }
       },
       "RequestPhoneChangeVerificationCommand": {
         "type": "object",
