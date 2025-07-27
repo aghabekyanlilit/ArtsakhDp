@@ -14,7 +14,7 @@ import {MatFormFieldModule, MatSuffix} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatSelectModule} from "@angular/material/select";
 import {NgFor, NgIf} from "@angular/common";
-import {CountryISO, NgxIntlTelInputModule, PhoneNumberFormat, SearchCountryField} from "ngx-intl-tel-input";
+import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatIcon} from "@angular/material/icon";
 import {MatTooltip} from "@angular/material/tooltip";
 import {PhoneInputComponent} from "../../../shared/phone-input/phone-input.component";
@@ -82,17 +82,11 @@ export class EmployeeRegistrationComponent implements OnInit {
   #snackbar = inject(SnackbarService);
   #languageValidator = inject(LanguageValidatorService);
   #languageService = inject(LanguageSupportService);
-  selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1) ;
+  selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1);
 
   existingUser: any;
   oldPermissions: FormGroup[] = [];
   ssnSearchValue: string = '';
-
-  separateDialCode = false;
-  SearchCountryField = SearchCountryField;
-  CountryISO = CountryISO;
-  PhoneNumberFormat = PhoneNumberFormat;
-  preferredCountries: CountryISO[] = [CountryISO.Armenia, CountryISO.Russia];
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
   roles = Object.values(Role);
@@ -109,7 +103,7 @@ export class EmployeeRegistrationComponent implements OnInit {
 
   ngOnInit(): void {
     this.buildForm();
-    this.formGroup.get('role')!.valueChanges.subscribe(value => {
+  /*  this.formGroup.get('role')!.valueChanges.subscribe(value => {
       if (value === Role.Secretary) {
         // Keep old permissions
         this.oldPermissions = this.permissions.controls.map(ctrl => this.buildPermissionGroup(ctrl.value));
@@ -129,13 +123,17 @@ export class EmployeeRegistrationComponent implements OnInit {
       this.formGroup.get('firstname')?.setValidators([
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
+      this.formGroup.get('firstname')?.updateValueAndValidity();
+
       this.formGroup.get('lastname')?.setValidators([
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
+      this.formGroup.get('lastname')?.updateValueAndValidity();
+
       this.formGroup.get('middlename')?.setValidators([
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
-      this.formGroup.updateValueAndValidity()//.get('firstname')?.updateValueAndValidity();
+      this.formGroup.get('middlename')?.updateValueAndValidity();
     });
 
     this.formGroup.get('isLocalCitizen').valueChanges.subscribe(value => {
@@ -144,12 +142,12 @@ export class EmployeeRegistrationComponent implements OnInit {
       } else {
         this.formGroup.get('socialCard')?.clearValidators();
       }
-    })
+    })*/
   }
 
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
-      language: [Language[this.selectedLanguage], Validators.required],
+      language: [Language.Ru, Validators.required],
       firstname: new FormControl('', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]),
       lastname: new FormControl('', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]),
       middlename: new FormControl('', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]),
@@ -226,20 +224,6 @@ export class EmployeeRegistrationComponent implements OnInit {
 
     let command =
       this.existingUser ? Object.assign(this.formGroup.value, new UpdateEmployeeCommand()) : Object.assign(this.formGroup.value, new RegisterEmployeeCommand());
-    /*command.firstname = this.formGroup.get('firstname').value;
-    command.lastname = this.formGroup.get('lastname').value;
-    command.middlename = this.formGroup.get('middlename').value;
-    command.email = this.formGroup.get('email').value;
-
-    command.countryCode = phoneData.dialCode;
-    command.phoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
-
-    command.language = +this.formGroup.get('language').value;
-    command.birthdate = this.formGroup.get('birthdate').value;
-    command.isLocalCitizen = this.formGroup.get('isLocalCitizen').value;
-    command.socialCard = this.formGroup.get('socialCard').value;
-    command.role = this.formGroup.get('role').value;
-    command.password = this.formGroup.get('password').value;*/
     command.countryCode = phoneData.dialCode;
     command.phoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
     this.existingUser ? command.userId = this.existingUser.userId : '';
