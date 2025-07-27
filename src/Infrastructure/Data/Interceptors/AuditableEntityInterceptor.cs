@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.Common.Interfaces;
+﻿using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;

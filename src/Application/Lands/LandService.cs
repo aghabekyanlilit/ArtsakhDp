@@ -1,7 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.AssetCoOwnerships;
-using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application._Common.Helpers;
@@ -16,6 +15,7 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application._Common.Mappings;
+using ArtsakhApp.Application.CurrentUsers;
 
 namespace ArtsakhApp.Application.Lands;
 public class LandService(

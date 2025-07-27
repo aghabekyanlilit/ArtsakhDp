@@ -1,0 +1,100 @@
+using ArtsakhApp.Application.Notifications.Models.Requests;
+using ArtsakhApp.Domain.Entities.Chatting;
+using ArtsakhApp.Domain.Enums;
+using Microsoft.Extensions.Logging;
+
+namespace ArtsakhApp.Application.Notifications;
+
+public partial class NotificationService
+{
+    private const int BatchSize = 300;
+
+    public async Task<Guid> CreateByFilterAsync(CreateNotificationByFilterRequest request,
+        CancellationToken cancellationToken)
+    {
+        var users = personService.GetUsersForNotification(request.Query);
+
+        var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
+
+        notification.UserNotifications = await users
+            .Select(u => new UserNotification(u.Id, u.Email, u.PhoneNumber, notification.Id))
+            .ToHashSetAsync(cancellationToken);
+
+        await context.Notifications.AddAsync(notification, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        await SendBatchNotifications(notification, cancellationToken);
+
+        return notification.Id;
+    }
+
+
+    public async Task<Guid> CreateByUsersAsync(CreateNotificationByUsersRequest request,
+        CancellationToken cancellationToken)
+    {
+        var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
+
+        notification.UserNotifications = await context.Users
+            .Where(u => request.UserIds.Contains(u.Id))
+            .Select(u => new UserNotification(u.Id, u.Email, u.PhoneNumber, notification.Id))
+            .ToListAsync(cancellationToken);
+
+        await context.Notifications.AddAsync(notification, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        await SendBatchNotifications(notification, cancellationToken);
+
+        return notification.Id;
+    }
+
+    private Notification CreateNotificationEntity(string title, string? body,
+        ISet<NotificationSendingType> sendingTypes)
+    {
+        return new Notification(title, body)
+        {
+            SendingTypes = sendingTypes.Distinct().Select(s => s.ToString()).ToList()
+        };
+    }
+
+    private async Task SendBatchNotifications(Notification notification, CancellationToken cancellationToken)
+    {
+        var batches = notification.UserNotifications.Chunk(BatchSize);
+
+        foreach (var batch in batches)
+        {
+            var emails = batch.Select(n => n.UserEmail!).ToList();
+
+            try
+            {
+                var isSuccess = await emailSenderService.SendEmailsAsync(emails, notification.Title, notification.Title,
+                    notification.Body ?? string.Empty, cancellationToken);
+
+                if (!isSuccess)
+                {
+                    foreach (var item in batch)
+                    {
+                        logger.LogError("Failed to send batch emails - no exception thrown");
+                        item.State = SendingState.Failed;
+                    }
+
+                    continue;
+                }
+
+                foreach (var item in batch)
+                {
+                    item.State = SendingState.Sent;
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to send batch emails - exception thrown");
+                foreach (var item in batch)
+                {
+                    item.State = SendingState.Failed;
+                }
+            }
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+}

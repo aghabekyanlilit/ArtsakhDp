@@ -2,18 +2,20 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Notifications.Models.Requests;
 using ArtsakhApp.Application.Notifications.Models.Responses;
 
-namespace ArtsakhApp.Application.Notifications;
+namespace ArtsakhApp.Application.Notifications.Interfaces;
 
 public interface INotificationService
 {
-    Task<Guid> CreateAsync(CreateNotificationRequest request, CancellationToken cancellationToken);
+    Task<Guid> CreateByFilterAsync(CreateNotificationByFilterRequest request, CancellationToken cancellationToken);
+
+    Task<Guid> CreateByUsersAsync(CreateNotificationByUsersRequest request, CancellationToken cancellationToken);
 
     Task DeleteAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<PaginatedList<NotificationResposne>> GetPaginatedAsync(GetPaginatedNotificationRequest request,
+    Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationRequest request,
         CancellationToken cancellationToken);
 
-    Task<NotificationResposne> GetByIdAsync(Guid id, CancellationToken cancellationToken);
-    
+    Task<NotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+
     Task UpdateAsync(Guid id, UpdateNotificationRequest request, CancellationToken cancellationToken);
 }

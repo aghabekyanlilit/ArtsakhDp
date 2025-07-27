@@ -589,73 +589,8 @@ public partial class PersonService
         CancellationToken cancellationToken)
     {
         var langCode = query.Language.ToCode();
-
-        RegistrationStatus? regStatus = null;
-        VerificationStatus? verStatus = null;
-
-        if (query.Status.HasValue)
-        {
-            regStatus = UserProgressStatusMapper.RegistrationMap.TryGetValue(query.Status.Value, out var r) ? r : null;
-            verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status.Value, out var v) ? v : null;
-        }
-
-        var usersQueryable =
-            from user in context.Users
-            join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId
-            join role in context.AspNetRoles on userRole.RoleId equals role.Id
-            where user.DisableDate == null &&
-                  role.Name != Roles.SuperAdmin &&
-                  (
-                      context.AspNetUserRoles.Count(r => r.UserId == user.Id) == 1
-                      || (context.AspNetUserRoles.Count(r => r.UserId == user.Id) > 1 &&
-                          user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted)
-                  )
-            select user;
-
-        usersQueryable = usersQueryable.AsNoTracking();
-
-        if (regStatus.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.RegistrationStatus == regStatus.Value);
-
-        if (verStatus.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.VerificationStatus == verStatus.Value);
-
-        if (DateTime.TryParse(query.BirthdateStart, out var startDate))
-            usersQueryable = usersQueryable.Where(u => u.Person.Birthdate >= startDate.Date);
-
-        if (DateTime.TryParse(query.BirthdateEnd, out var endDate))
-            usersQueryable = usersQueryable.Where(u => u.Person.Birthdate <= endDate.Date);
-
-        if (query.Gender.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.Gender == query.Gender);
-
-        if (query.RegistrationAddressRepublicId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RegistrationAddressRepublicId);
-
-        if (query.RegistrationAddressProvinceId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.RegistrationAddressProvinceId);
-
-        if (query.RegistrationAddressRepublicId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.RegistrationAddressRepublicId);
-
-        if (query.ResidentialAddressRepublicId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.RepublicId == query.ResidentialAddressRepublicId);
-
-        if (query.ResidentialAddressProvinceId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.ProvinceId == query.ResidentialAddressProvinceId);
-
-        if (query.ResidentialAddressCommunityId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.CommunityId == query.ResidentialAddressCommunityId);
-
-        if (query.BirthplaceRepublicId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.RepublicId == query.BirthplaceRepublicId);
-
-        if (query.BirthplaceProvinceId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.ProvinceId == query.BirthplaceProvinceId);
-
-        if (query.BirthplaceCommunityId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.CommunityId == query.BirthplaceCommunityId);
-
+        var usersQueryable = GetUsersForNotification(query);
+      
         var projectedQuery = usersQueryable
          .Select(u => new
          {
@@ -812,6 +747,77 @@ public partial class PersonService
             .Where(m => !string.IsNullOrEmpty(m));
 
         return string.Join(" ", parts);
+    }
+    
+     public IQueryable<User> GetUsersForNotification(GetPeopleForNotificationQuery query)
+    {
+         RegistrationStatus? regStatus = null;
+        VerificationStatus? verStatus = null;
+
+        if (query.Status.HasValue)
+        {
+            regStatus = UserProgressStatusMapper.RegistrationMap.TryGetValue(query.Status.Value, out var r) ? r : null;
+            verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status.Value, out var v) ? v : null;
+        }
+
+        var usersQueryable =
+            from user in context.Users
+            join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId
+            join role in context.AspNetRoles on userRole.RoleId equals role.Id
+            where user.DisableDate == null &&
+                  role.Name != Roles.SuperAdmin &&
+                  (
+                      context.AspNetUserRoles.Count(r => r.UserId == user.Id) == 1
+                      || (context.AspNetUserRoles.Count(r => r.UserId == user.Id) > 1 &&
+                          user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted)
+                  )
+            select user;
+
+        usersQueryable = usersQueryable.AsNoTracking();
+
+        if (regStatus.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.RegistrationStatus == regStatus.Value);
+
+        if (verStatus.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.VerificationStatus == verStatus.Value);
+
+        if (DateTime.TryParse(query.BirthdateStart, out var startDate))
+            usersQueryable = usersQueryable.Where(u => u.Person.Birthdate >= startDate.Date);
+
+        if (DateTime.TryParse(query.BirthdateEnd, out var endDate))
+            usersQueryable = usersQueryable.Where(u => u.Person.Birthdate <= endDate.Date);
+
+        if (query.Gender.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.Gender == query.Gender);
+
+        if (query.RegistrationAddressRepublicId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RegistrationAddressRepublicId);
+
+        if (query.RegistrationAddressProvinceId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.RegistrationAddressProvinceId);
+
+        if (query.RegistrationAddressRepublicId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.RegistrationAddressRepublicId);
+
+        if (query.ResidentialAddressRepublicId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.RepublicId == query.ResidentialAddressRepublicId);
+
+        if (query.ResidentialAddressProvinceId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.ProvinceId == query.ResidentialAddressProvinceId);
+
+        if (query.ResidentialAddressCommunityId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.CommunityId == query.ResidentialAddressCommunityId);
+
+        if (query.BirthplaceRepublicId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.RepublicId == query.BirthplaceRepublicId);
+
+        if (query.BirthplaceProvinceId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.ProvinceId == query.BirthplaceProvinceId);
+
+        if (query.BirthplaceCommunityId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.Birthplace.CommunityId == query.BirthplaceCommunityId);
+
+        return usersQueryable;
     }
 }
 

@@ -1325,6 +1325,258 @@
         }
       }
     },
+    "/api/Notifications/by-query": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "Notifications_CreateByFilter",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNotificationByFilterRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Notifications/by-users": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "Notifications_CreateByUsers",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNotificationByUsersRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Notifications/{id}": {
+      "delete": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "Notifications_Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "Notifications_Update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "Notifications_GetById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepublicResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Notifications/paginated": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "Notifications_GetPaginated",
+        "parameters": [
+          {
+            "name": "Title",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "CreatedStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "CreatedEnd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "SendingTypes",
+            "in": "query",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NotificationSendingType"
+              }
+            },
+            "x-position": 4
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 5
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 6
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedListOfRepublicResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/People": {
       "put": {
         "tags": [
@@ -4699,6 +4951,278 @@
           }
         }
       },
+      "CreateNotificationByFilterRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "nullable": true
+          },
+          "sendingTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationSendingType"
+            }
+          },
+          "query": {
+            "$ref": "#/components/schemas/GetPeopleForNotificationQuery"
+          }
+        }
+      },
+      "NotificationSendingType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Email",
+          "Sms"
+        ],
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "GetPeopleForNotificationQuery": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PaginatedQuery"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "language": {
+                "$ref": "#/components/schemas/Language"
+              },
+              "birthdateStart": {
+                "type": "string",
+                "nullable": true
+              },
+              "birthdateEnd": {
+                "type": "string",
+                "nullable": true
+              },
+              "gender": {
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Gender"
+                  }
+                ]
+              },
+              "status": {
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/UserProgressStatus"
+                  }
+                ]
+              },
+              "registrationAddressRepublicId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
+              "registrationAddressProvinceId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
+              "registrationAddressCommunityId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
+              "residentialAddressRepublicId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
+              "residentialAddressProvinceId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
+              "residentialAddressCommunityId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
+              "birthplaceRepublicId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
+              "birthplaceProvinceId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
+              "birthplaceCommunityId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "Gender": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Male",
+          "Female"
+        ],
+        "enum": [
+          1,
+          2
+        ]
+      },
+      "UserProgressStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "InitialProfileCompleted",
+          "Completed",
+          "InProgress",
+          "UnderReview",
+          "Approved",
+          "Rejected"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "PaginatedQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CreateNotificationByUsersRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "nullable": true
+          },
+          "sendingTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationSendingType"
+            }
+          },
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "UpdateNotificationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        }
+      },
+      "RepublicResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "republicType": {
+            "$ref": "#/components/schemas/RepublicType"
+          },
+          "disableTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "RepublicType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "Artsakh",
+          "Armenia",
+          "Another"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "PaginatedListOfRepublicResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepublicResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
       "UpdatePersonNameRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -4913,18 +5437,6 @@
         "x-enumNames": [
           "Passport",
           "BirthCertificate"
-        ],
-        "enum": [
-          1,
-          2
-        ]
-      },
-      "Gender": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Male",
-          "Female"
         ],
         "enum": [
           1,
@@ -5305,28 +5817,6 @@
           }
         }
       },
-      "UserProgressStatus": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "None",
-          "InitialProfileCompleted",
-          "Completed",
-          "InProgress",
-          "UnderReview",
-          "Approved",
-          "Rejected"
-        ],
-        "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ]
-      },
       "PaginatedListOfPersonForNotificationResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -5621,22 +6111,6 @@
           }
         }
       },
-      "RepublicType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "None",
-          "Artsakh",
-          "Armenia",
-          "Another"
-        ],
-        "enum": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
       "UpdateRepublicCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -5656,59 +6130,25 @@
           }
         }
       },
-      "RepublicResponse": {
+      "CreateTechnicalNotificationRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
+          "title": {
+            "type": "string"
           },
-          "name": {
-            "type": "string",
-            "nullable": true
+          "body": {
+            "type": "string"
           },
-          "republicType": {
-            "$ref": "#/components/schemas/RepublicType"
-          },
-          "disableTime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        }
-      },
-      "PaginatedListOfRepublicResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "items": {
+          "sendingTypes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RepublicResponse"
+              "$ref": "#/components/schemas/NotificationSendingType"
             }
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          },
-          "hasNextPage": {
-            "type": "boolean"
           }
         }
       },
-      "CreateTechnicalNotificationRequest": {
+      "UpdateTechnicalNotificationRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -5719,17 +6159,6 @@
             "type": "string"
           }
         }
-      },
-      "UpdateTechnicalNotificationRequest": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/CreateTechnicalNotificationRequest"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false
-          }
-        ]
       },
       "RequestPhoneChangeVerificationCommand": {
         "type": "object",

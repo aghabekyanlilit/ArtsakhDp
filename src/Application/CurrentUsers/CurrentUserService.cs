@@ -1,5 +1,4 @@
 using ArtsakhApp.Application._Common.Constants;
-using ArtsakhApp.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Http;
 using OpenIddict.Abstractions;
 
@@ -22,5 +21,11 @@ public class CurrentUserService : ICurrentUserService
             var personIdString = _httpContextAccessor.HttpContext?.User?.FindFirst(CustomClaimTypes.PersonId)?.Value;
             return Guid.TryParse(personIdString, out var personId) ? personId : null;
         }
+    }
+    
+    public bool IsInRole(string role)
+    {
+        bool? value = _httpContextAccessor.HttpContext?.User?.IsInRole(role);
+        return value ?? false;
     }
 }

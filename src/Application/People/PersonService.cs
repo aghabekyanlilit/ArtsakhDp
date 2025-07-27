@@ -1,6 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Addresses;
-using ArtsakhApp.Application.Common.Interfaces;
+using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.PermissionChecker;
