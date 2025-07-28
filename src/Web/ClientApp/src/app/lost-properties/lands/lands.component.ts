@@ -2,7 +2,7 @@ import {Component, inject} from '@angular/core';
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
-import {CoOwnerComponent} from "../../shared/co-owner/co-owner.component";
+import {CoOwnerComponent} from "../co-owner/co-owner.component";
 import {FileViewComponent} from "../../shared/file-view/file-view.component";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
 import {BuildingType, LandType} from "../../web-api-client";

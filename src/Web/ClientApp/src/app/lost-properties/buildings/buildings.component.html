@@ -15,7 +15,7 @@
               <div class="mat-headline-medium">
                 {{ 'buildingType.' + BuildingType[building.buildingType] | translate }}
               </div>
-              <button mat-mini-fab>
+              <button mat-mini-fab [routerLink]="['/lost-properties/buildings', building.id]">
                 <mat-icon class="material-icons-outlined">edit</mat-icon>
               </button>
             </div>
@@ -37,17 +37,17 @@
               </div>
             </div>
             <div class="flex-row-wrap gap-20">
-              <div class="flex-column gap-10 flex-auto">
-                <div class="flex-row gap-10">
-                  <mat-icon color="primary">attachment</mat-icon>
-                  <div class="mat-body-large">{{ 'lostProperties.attachments' | translate }}
-                    ({{ building.files.length }})
-                  </div>
-                </div>
-                @for (file of building.files; track file.id) {
-                  <app-file-view [file]="file"></app-file-view>
-                }
-              </div>
+<!--              <div class="flex-column gap-10 flex-auto">-->
+<!--                <div class="flex-row gap-10">-->
+<!--                  <mat-icon color="primary">attachment</mat-icon>-->
+<!--                  <div class="mat-body-large">{{ 'lostProperties.attachments' | translate }}-->
+<!--                    ({{ building.files.length }})-->
+<!--                  </div>-->
+<!--                </div>-->
+<!--                @for (file of building.files; track file.id) {-->
+<!--                  <app-file-view [file]="file"></app-file-view>-->
+<!--                }-->
+<!--              </div>-->
               <div class="flex-column gap-10 flex-auto">
                 <div class="flex-row gap-10">
                   <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
@@ -55,9 +55,9 @@
                     ({{ building.coOwners.length }})
                   </div>
                 </div>
-                @for (coOwner of building.coOwners; track coOwner.id) {
-                  <app-co-owner [coOwner]="coOwner"></app-co-owner>
-                }
+<!--                @for (coOwner of building.coOwners; track coOwner.id) {-->
+<!--                  <app-co-owner [coOwner]="coOwner"></app-co-owner>-->
+<!--                }-->
               </div>
             </div>
           </div>

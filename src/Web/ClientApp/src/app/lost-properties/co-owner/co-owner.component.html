@@ -1,0 +1,20 @@
+<div class="flex-row co-owner-container">
+  <div class="flex-row gap-10">
+    <img src="assets/images/default-avatar-male.svg" width="34" height="34" />
+    <div>
+      <div class="mat-label-large">{{ coOwner()?.fullName }}</div>
+      <div class="flex-row-start gap-5">
+        <div class="mat-label-medium">{{ 'person.ssn' | translate }} - {{ coOwner().socialCard }}</div>
+        @if (isLegal()) {
+          <!--        <div class="dot"></div>-->
+            <!--        <div class="preview-btn mat-label-medium">-->
+            <!--          {{ 'lostProperties.sharePercentage' | translate }} - {{ coOwner().sharePercentage }}%-->
+            <!--        </div>-->
+        }
+      </div>
+    </div>
+  </div>
+  <button mat-icon-button type="button" (click)="emitDelete()">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>

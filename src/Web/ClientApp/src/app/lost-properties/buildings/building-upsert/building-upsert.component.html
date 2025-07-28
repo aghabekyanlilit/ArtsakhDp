@@ -25,20 +25,23 @@
     </section>
     <section class="flex-column gap-16">
       <div class="mat-title-medium">{{ 'lostProperties.coOwnersData' | translate }}</div>
+      @for(cOwner of coOwners(); track cOwner.id){
+        <app-co-owner [coOwner]="cOwner" [isLegal]="false" (deleted)="deleteCoOwner($event)"></app-co-owner>
+      }
       <div>
-        <button mat-button>
+        <button mat-button type="button" (click)="addCoOwner()">
           <mat-icon class="material-icons-outlined">person_add</mat-icon>
           {{ 'lostProperties.addCoOwner' | translate }}
         </button>
       </div>
     </section>
     <section class="flex-column gap-16">
-      <mat-checkbox class="example-margin" formControlName="isCertificateAvailable">
+      <mat-checkbox class="example-margin" formControlName="hasCertificateFiles">
         {{ 'lostProperties.isCertificateAvailable' | translate }}
       </mat-checkbox>
     </section>
     <div class="flex-row-center">
-      <button mat-flat-button class="bg-gradient" type="submit">{{ 'save' | translate }}</button>
+      <button mat-flat-button class="bg-gradient" type="button" (click)="onSubmit()">{{ 'save' | translate }}</button>
     </div>
   </form>
 </div>

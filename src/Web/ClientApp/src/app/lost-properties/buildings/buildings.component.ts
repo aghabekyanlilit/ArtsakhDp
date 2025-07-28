@@ -1,12 +1,21 @@
-import {Component, inject} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {MatCardModule} from "@angular/material/card";
-import {BuildingType} from "../../web-api-client";
+import {
+  BuildingResponse,
+  BuildingType, PaginatedListOfBuildingResponse,
+  PaginatedListOfPersonForNotificationResponse,
+  PersonForNotificationResponse
+} from "../../web-api-client";
 import {FileViewComponent} from "../../shared/file-view/file-view.component";
-import {CoOwnerComponent} from "../../shared/co-owner/co-owner.component";
-import {ActivatedRoute, Router} from "@angular/router";
+import {CoOwnerComponent} from "../co-owner/co-owner.component";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {map, tap} from "rxjs/operators";
+import {MatTableDataSource} from "@angular/material/table";
+import {finalize} from "rxjs";
 
 @Component({
   selector: 'app-buildings',
@@ -18,53 +27,35 @@ import {ActivatedRoute, Router} from "@angular/router";
     MatCardModule,
     MatMiniFabButton,
     FileViewComponent,
-    CoOwnerComponent
+    CoOwnerComponent,
+    RouterLink
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css'
 })
-export class BuildingsComponent {
-
+export class BuildingsComponent implements OnInit{
+  readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   protected readonly BuildingType = BuildingType;
+  buildings: BuildingResponse[] = [];
 
-  buildings: any[] = [
-    {
-      id: '1',
-      buildingType: BuildingType.Apartment,
-      area: 120.5,
-      address: {
-        republicName: 'Армения',
-        provinceName: 'Ереван',
-        communityName: 'Шенгавит',
-        streetAndNumber: 'Нжде 4',
-        id: ''
-      },
-      certificateNumber: 'CERT123',
-      certificateDetails: 'Energy efficiency certificate',
-      files: [
-        {
-          id: '',
-          path: '',
-          copyPath: '',
-          fileSize: 1024,
-          extenstion: '',
-          filename: 'testname.pdf'
-        }
-      ],
-      coOwners: [
-        {
-          id: '',
-          fullname: 'Арсен К.',
-          socialCard: '1020304050'
-        }
-      ]
-    }
-  ]
-
-  addBuilding() {
-    this.router.navigate(['create'], { relativeTo: this.activatedRoute });
+  ngOnInit() {
+    this.activatedRoute.data.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map((data: any) => data.paginatedList as PaginatedListOfBuildingResponse),
+      tap(data=>{
+        this.buildings = data.items;
+      }),
+      //finalize(() => this.isLoading = false)
+    ).subscribe();
   }
 
+  addBuilding() {
+    this.router.navigate(['new'], { relativeTo: this.activatedRoute });
+  }
+
+  editBuilding(id){
+    this.router.navigate(['', id], { relativeTo: this.activatedRoute });
+  }
 }

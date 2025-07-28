@@ -1,0 +1,39 @@
+<h1 matDialogTitle class="mat-headline-medium m-0">{{ 'lostProperties.coOwnerDialogTitle' | translate }}</h1>
+<form class="flex-column gap-20">
+  <mat-dialog-content>
+    <div class="flex-column gap-20">
+      <mat-form-field class="w-100" appearance="outline">
+        <mat-label>{{ 'lostProperties.socialCard' | translate }}</mat-label>
+        <input type="text"
+               aria-label="Number"
+               matInput appOnlyNumbersInput
+               [formControl]="coOwnerControl"
+               [matAutocomplete]="auto">
+        <mat-progress-spinner matSuffix *ngIf="isLoading()"
+                              diameter="20"
+                              mode="indeterminate"
+                              style="margin-right: 10px;">
+        </mat-progress-spinner>
+        <mat-autocomplete autoActiveFirstOption #auto="matAutocomplete" (optionSelected)="onUserSelected($event.option.value)">
+          @if(!!filteredOption){
+            <mat-option [value]="filteredOption">
+              <div class="option-username">{{filteredOption.fullName}}</div>
+              <div>{{filteredOption.socialCard}}</div>
+            </mat-option>
+          }
+          @else if(coOwnerControl.value && !isLoading()){
+            <mat-option disabled>There is no user with such ssn</mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+      @for(cOwner of coOwners(); track cOwner.id){
+        <app-co-owner [coOwner]="cOwner" [isLegal]="false" (deleted)="deleteCoOwner($event)"></app-co-owner>
+      }
+    </div>
+    <mat-dialog-actions>
+      <div class="flex-row-center">
+        <button type="button" mat-flat-button class="bg-gradient" (click)="submit()">{{ 'save' | translate }}</button>
+      </div>
+    </mat-dialog-actions>
+  </mat-dialog-content>
+</form>

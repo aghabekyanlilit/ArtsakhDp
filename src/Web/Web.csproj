@@ -46,6 +46,8 @@
 
   <ItemGroup>
     <Folder Include="ClientApp\src\app\resolvers\group-notifications\group-notification-people\" />
+    <Folder Include="ClientApp\src\app\resolvers\lost-properties\buildings\" />
+    <Folder Include="ClientApp\src\app\shared\directives\" />
   </ItemGroup>
 
   <Target Name="DebugEnsureNodeEnv" BeforeTargets="Build" Condition=" '$(Configuration)' == 'Debug' And !Exists('$(SpaRoot)node_modules') ">
