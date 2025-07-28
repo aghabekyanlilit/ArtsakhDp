@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.Common.Interfaces;
+﻿using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;

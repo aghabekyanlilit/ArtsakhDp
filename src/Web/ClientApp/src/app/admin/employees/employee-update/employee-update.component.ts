@@ -134,7 +134,7 @@ export class EmployeeUpdateComponent implements OnInit {
     })
   }
 
-  buildForm(data ?: any): any {
+  buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
       language: [data.language, Validators.required],
       firstname: [data.firstname, [Validators.required, this.#languageValidator.getPattern(data.language)]],

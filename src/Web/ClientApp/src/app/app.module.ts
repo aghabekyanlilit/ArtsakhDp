@@ -43,6 +43,8 @@ import {
   groupNotificationPeopleResolver
 } from "./resolvers/group-notifications/group-notification-people/group-notification-people.resolver";
 import {buildingsResolver} from "./resolvers/lost-properties/buildings/buildings.resolver";
+import {FamilyMemberUpdateComponent} from "./family/family-member-update/family-member-update.component";
+import {personResolver} from "./resolvers/people/person/person.resolver";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -81,6 +83,8 @@ export function initializeLanguageService(languageService: LanguageSupportServic
       },
       {path: 'family', component: FamilyComponent},
       {path: 'family/family-member-form', component: FamilyMemberFormComponent},
+      {path: 'family/:personId', component: PersonDetailsComponent},
+      {path: 'family/:personId/update', component: FamilyMemberUpdateComponent, resolve: {data: personResolver}},
       {path: 'lost-properties', component: LostPropertiesComponent},
       {path: 'lost-properties/buildings', component: BuildingsComponent, resolve: { paginatedList: buildingsResolver }},
       {path: 'lost-properties/buildings/new', component: BuildingUpsertComponent},

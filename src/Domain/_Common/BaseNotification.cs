@@ -6,4 +6,5 @@ public class BaseNotification(string title, string? body = null) : BaseAuditable
 {
     public string Title { set; get; } = title;
     public string? Body { set; get; } = body;
+    public ICollection<string> SendingTypes { get; set; } = new List<string>();
 }

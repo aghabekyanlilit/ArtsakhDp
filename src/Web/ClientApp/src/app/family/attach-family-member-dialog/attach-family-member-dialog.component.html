@@ -1,0 +1,24 @@
+<h1 class="mat-headline-medium m-0" matDialogTitle>
+  {{ 'family.relateToFamily' | translate : {name: data.name} }}
+</h1>
+<form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
+  <mat-dialog-content class="flex-column gap-20">
+    <div class="mat-body-large">{{'family.memberAttachDialogSubtitle' | translate : {fullName: data.member.fullName} }}</div>
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>{{ 'person.relationshipType' | translate }}</mat-label>
+      <mat-select formControlName="relationshipType">
+        <mat-option *ngFor="let relationshipType of relationshipTypes"
+                    [value]="+relationshipType">
+          {{ 'family.relationshipTypes.' + RelationshipType[relationshipType] | translate }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="formGroup.get('relationshipType').hasError('required')">
+        {{ 'validationMessages.required' | translate }}
+      </mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button mat-button mat-dialog-close>{{ 'cancel' | translate }}</button>
+    <button mat-flat-button class="bg-gradient" type="submit">{{ 'confirm' | translate }}</button>
+  </mat-dialog-actions>
+</form>

@@ -1,5 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
-using ArtsakhApp.Application.Common.Interfaces;
+using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 

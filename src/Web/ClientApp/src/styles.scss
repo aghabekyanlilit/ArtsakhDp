@@ -30,8 +30,9 @@ $typography: mat.define-typography();
   --mdc-neutral-95: #{mat.get-theme-color($theme, neutral, 95)};
   --mdc-neutral-98: #{mat.get-theme-color($theme, neutral, 98)};
   --mdc-error-40: #{mat.get-theme-color($theme, error, 40)};
+  --mdc-error-95: #{mat.get-theme-color($theme, error, 95)};
 
-  --pomegranate: #A90000;
+  --pomegranate: #B92025;
   --pomegranate-bright: #E50011;
   --success: #00a751;
 }
@@ -311,4 +312,14 @@ table {
   justify-content: center;
   align-items: center;
   z-index: 99999;
+}
+
+
+.spinner{
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  position: fixed;
+  top: 50%;
+  z-index: 9999;
 }

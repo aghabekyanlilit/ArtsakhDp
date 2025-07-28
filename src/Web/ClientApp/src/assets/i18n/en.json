@@ -59,12 +59,13 @@
   "person": {
     "dataForm": "Data form",
     "language": "Filling language",
-    "relationDegree": "Degree of kinship",
+    "relationshipType": "Degree of kinship",
     "socialCard": "Social service number (SSN)",
     "ssn": "SSN",
     "firstname": "Firstname",
     "lastname": "Lastname",
     "middlename": "Middle name",
+    "tribeName": "Family name",
     "birthdate": "Date of birth",
     "birthdateStart": "From",
     "birthdateEnd": "To",
@@ -123,8 +124,11 @@
     "family": "Family",
     "addFamilyMember": "Add Family Member",
     "noFamilyMembersYet": "You haven't added any family members yet.",
+    "relateToFamily": "Mark as a family member",
+    "memberAttachDialogSubtitle": "To establish a family connection with '{{fullName}}', choose the relationship type and confirm your selection.",
     "memberDataForm": {
-      "title": "Add Family Member",
+      "createTitle": "Add family member",
+      "editTitle": "Update family member data",
       "ssnHint": "Search by SSN, and if the person already exists in the system, their data will be loaded automatically:",
       "ssn": "Social Service Number (SSN)",
       "checkAvailability": "Check Data Availability"
@@ -344,6 +348,7 @@
     "disableWarningMessage": "Are you sure you want to deactivate user {{name}}?",
     "restoreWarningMessage": "Are you sure you want to activate user {{name}}?",
     "inactiveUsers": "Deactivated users",
+    "translateData": "Translate data",
     "stages": {
       "InitialProfileCompleted": "Incomplete data",
       "Completed": "New",

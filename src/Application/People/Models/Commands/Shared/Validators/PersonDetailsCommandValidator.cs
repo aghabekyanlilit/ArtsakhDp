@@ -1,7 +1,7 @@
 ﻿using System.Text.RegularExpressions;
 using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.Addresses.Models.Commands;
-using ArtsakhApp.Application.Common.Interfaces;
+using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Enums;
 

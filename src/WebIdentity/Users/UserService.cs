@@ -1,7 +1,6 @@
 ﻿using ArtsakhApp.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
@@ -15,6 +14,7 @@ using ArtsakhApp.Domain.Constants;
 using OpenIddict.Abstractions;
 using ArtsakhApp.WebIdentity._Common.Helpers;
 using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application.CurrentUsers;
 
 namespace ArtsakhApp.WebIdentity.Users;
 

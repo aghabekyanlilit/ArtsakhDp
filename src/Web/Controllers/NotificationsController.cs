@@ -1,0 +1,57 @@
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Notifications.Interfaces;
+using ArtsakhApp.Application.Notifications.Models.Requests;
+using ArtsakhApp.Application.Republics.Models.Responses;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ArtsakhApp.Web.Controllers;
+
+public class NotificationsController(INotificationService notificationService)
+    : ApiControllerBase
+{
+    [HttpPost("by-query")]
+    public async Task<ActionResult<Guid>> CreateByFilter([FromBody] CreateNotificationByFilterRequest request,
+        CancellationToken cancellationToken)
+    {
+        var id = await notificationService.CreateByFilterAsync(request, cancellationToken);
+        return Ok(id);
+    }
+    
+    [HttpPost("by-users")]
+    public async Task<ActionResult<Guid>> CreateByUsers([FromBody] CreateNotificationByUsersRequest request,
+        CancellationToken cancellationToken)
+    {
+        var id = await notificationService.CreateByUsersAsync(request, cancellationToken);
+        return Ok(id);
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        await notificationService.DeleteAsync(id, cancellationToken);
+        return NoContent();
+    }
+    
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateNotificationRequest request, CancellationToken cancellationToken)
+    {
+        await notificationService.UpdateAsync(id, request, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<RepublicResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await notificationService.GetByIdAsync(id, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("paginated")]
+    public async Task<ActionResult<PaginatedList<RepublicResponse>>> GetPaginated(
+        [FromQuery] GetPaginatedNotificationRequest query,
+        CancellationToken cancellationToken)
+    {
+        var result = await notificationService.GetPaginatedAsync(query, cancellationToken);
+        return Ok(result);
+    }
+}

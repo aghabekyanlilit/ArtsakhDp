@@ -10,10 +10,10 @@ public interface ITechnicalNotificationService
 
     Task DeleteAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<PaginatedList<TechnicalNotificationResposne>> GetPaginatedAsync(GetPaginatedTechnicalNotificationRequest request,
+    Task<PaginatedList<TechnicalNotificationResponse>> GetPaginatedAsync(GetPaginatedTechnicalNotificationRequest request,
         CancellationToken cancellationToken);
 
-    Task<TechnicalNotificationResposne> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<TechnicalNotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
     Task UpdateAsync(Guid id, UpdateTechnicalNotificationRequest request, CancellationToken cancellationToken);
 }

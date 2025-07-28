@@ -6,7 +6,6 @@ using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.BuildingFiles;
 using ArtsakhApp.Application.Buildings;
-using ArtsakhApp.Application.Common.Interfaces;
 using ArtsakhApp.Application.Communities;
 using ArtsakhApp.Application.ContactVerificationRequest;
 using ArtsakhApp.Application.CurrentUsers;
@@ -18,6 +17,8 @@ using ArtsakhApp.Application.LegalPeople;
 using ArtsakhApp.Application.LegalPersonFiles;
 using ArtsakhApp.Application.MovableProperties;
 using ArtsakhApp.Application.MovablePropertyFiles;
+using ArtsakhApp.Application.Notifications;
+using ArtsakhApp.Application.Notifications.Interfaces;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonFiles;
@@ -66,6 +67,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IPermissionCheckerService, PermissionCheckerService>();
         builder.Services.AddScoped<IProfilePhotoService, ProfilePhotoService>();
         builder.Services.AddScoped<ITechnicalNotificationService, TechnicalNotificationService>();
+        builder.Services.AddScoped<INotificationService, NotificationService>();
         
         builder.Services.AddSingleton<ISmsSenderService, SmsSenderService>();
         builder.Services.AddSingleton<IDateTime, CurrentDateTime>();
