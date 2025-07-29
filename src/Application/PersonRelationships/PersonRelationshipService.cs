@@ -1,10 +1,10 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People;
-using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
@@ -26,8 +26,17 @@ public class PersonRelationshipService(
 
         if (!personExists)
         {
-            throw new NotFoundException($"Person with ID {request.PersonId} not found.");
+            throw new NotFoundException(nameof(Person), request.PersonId);
         }
+
+        var alreadyAttached = await context.PersonRelationships
+           .AnyAsync(r =>
+               r.FromPersonId == CurrentPersonId &&
+               r.ToPersonId == request.PersonId,
+               cancellationToken);
+
+        if (alreadyAttached)
+            return AppErrors.PersonRelationshipErrors.AlreadyAttached;
 
         var relationship = CreatePersonRelationship(request.PersonId, request.RelationshipType, request.Language);
         context.PersonRelationships.Add(relationship);

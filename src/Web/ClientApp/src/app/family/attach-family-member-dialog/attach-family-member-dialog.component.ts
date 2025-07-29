@@ -79,7 +79,13 @@ export class AttachFamilyMemberDialogComponent implements OnInit {
     req.relationshipType = this.formGroup.controls['relationshipType'].value;
     this.#personRelationships.personRelationships_AttachFamilyMember(req).pipe(
       takeUntil(this._onDestroy),
-      tap(x => {
+      tap(result => {
+        if (result.error) {
+          const errorMsg = this.#translate.instant(`messages.${result.error?.code}`);
+          this.dialogRef.close({ success: false, error: errorMsg });
+          return;
+        }
+
         this.dialogRef.close(true);
         this.#snackbar.success(this.#translate.instant('messages.familyMemberCreateSucceeded'))
       }),
