@@ -59,6 +59,7 @@ public class LegalPersonService(
                 .FirstOrDefaultAsync(cancellationToken);
 
             var addressId = await addressService.UpsertAddressAsync(request.Address, cancellationToken);
+            var registrationDate = DateTime.TryParse(request.RegistrationDate, out var dt) ? dt : (DateTime?)null;
 
             var legalPerson = new LegalPerson
             {
@@ -67,7 +68,7 @@ public class LegalPersonService(
                 TaxNumber = request.TaxNumber,
                 OrganizationType = request.OrganizationType,
                 RegistrationNumber = request.RegistrationNumber,
-                RegistrationDate = request.RegistrationDate,
+                RegistrationDate = registrationDate ?? default,
                 AddressId = addressId,
                 OwnershipPercentage = request.OwnershipPercentage,
                 LastYearTurnover = request.LastYearTurnover,
@@ -137,7 +138,13 @@ public class LegalPersonService(
 
             if (request.CoOwners != null)
             {
-                await UpdateCoOwnersAsync(legalPerson.Id, request.CoOwners, cancellationToken);
+                var updateAssetCoOwnershipRequest = new UpsertAssetCoOwnershipWithPercentageCommand
+                {
+                    AssetId = legalPerson.Id,
+                    AssetType = AssetType.LegalPerson,
+                    CoOwners = request.CoOwners
+                };
+                await assetCoOwnershipService.UpdateAssetCoOwnershipsWithPercentagesAsync(updateAssetCoOwnershipRequest, cancellationToken);
             }
 
             //if (hasDeletedFiles)
@@ -191,11 +198,13 @@ public class LegalPersonService(
 
     private async Task UpdateLegalPersonDetailsAsync(UpdateLegalPersonCommand request, LegalPerson legalPerson, CancellationToken cancellationToken)
     {
+        var registrationDate = DateTime.TryParse(request.RegistrationDate, out var dt) ? dt : (DateTime?)null;
+
         legalPerson.Name = request.Name;
         legalPerson.TaxNumber = request.TaxNumber;
         legalPerson.OrganizationType = request.OrganizationType;
         legalPerson.RegistrationNumber = request.RegistrationNumber;
-        legalPerson.RegistrationDate = request.RegistrationDate;
+        legalPerson.RegistrationDate = registrationDate ?? default;
         legalPerson.OwnershipPercentage = request.OwnershipPercentage;
         legalPerson.LastYearTurnover = request.LastYearTurnover;
         legalPerson.AssetsValue = request.AssetsValue;
@@ -205,44 +214,6 @@ public class LegalPersonService(
 
         context.LegalPeople.Update(legalPerson);
         await context.SaveChangesAsync(cancellationToken);
-    }
-
-    private async Task UpdateCoOwnersAsync(Guid legalPersonId, List<CoOwnerWithPercentage> coOwners, CancellationToken cancellationToken)
-    {
-        var existingCoOwnerIds = await context.AssetCoOwnerships
-           .Where(x => x.AssetId == legalPersonId && x.AssetType == AssetType.LegalPerson)
-           .Select(x => x.PersonId)
-           .ToListAsync(cancellationToken);
-
-        var newCoOwnerIds = coOwners.Select(c => c.CoOwnerId).ToList();
-
-        var toAdd = newCoOwnerIds.Except(existingCoOwnerIds).ToList();
-        var toRemove = existingCoOwnerIds.Except(newCoOwnerIds).ToList();
-
-        if (toRemove.Count > 0)
-        {
-            var deleteRequest = new DeleteAssetCoOwnershipCommand
-            {
-                AssetId = legalPersonId,
-                AssetType = AssetType.LegalPerson,
-                CoOwnerIds = toRemove
-            };
-            await assetCoOwnershipService.DeleteAssetCoOwnershipsAsync(deleteRequest, cancellationToken);
-        }
-
-        if (toAdd.Count > 0)
-        {
-            var coOwnersToAdd = coOwners.Where(co => toAdd.Contains(co.CoOwnerId)).ToList();
-
-            var createAssetCoOwnershipRequest = new UpsertAssetCoOwnershipWithPercentageCommand
-            {
-                AssetId = legalPersonId,
-                AssetType = AssetType.LegalPerson,
-                CoOwners = coOwnersToAdd
-            };
-
-            await assetCoOwnershipService.CreateAssetCoOwnershipsWithPercentagesAsync(createAssetCoOwnershipRequest, cancellationToken);
-        }
     }
 
     private async Task DeleteFilesAsync(Guid legalPersonId, List<Guid> deletedFileIds, CancellationToken cancellationToken)

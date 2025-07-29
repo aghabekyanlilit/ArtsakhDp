@@ -9,7 +9,7 @@ public class CreateLegalPersonCommand
     public string TaxNumber { get; set; }
     public OrganizationType OrganizationType { get; set; }
     public string RegistrationNumber { get; set; }
-    public DateTime RegistrationDate { get; set; }
+    public string RegistrationDate { get; set; }
     public UpsertAddressCommand Address { get; set; }
     public decimal OwnershipPercentage { get; set; }
     public decimal? LastYearTurnover { get; set; }

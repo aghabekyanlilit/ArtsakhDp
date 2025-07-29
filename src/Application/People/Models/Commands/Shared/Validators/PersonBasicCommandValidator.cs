@@ -26,7 +26,7 @@ public class PersonBasicCommandValidator : AbstractValidator<PersonBasicCommand>
 
         RuleFor(x => x.Birthdate)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .Must(BeAValidDate).WithMessage(ValidationMessage.InvalidDateFormat);
+            .Must(BeAValidDate).WithMessage(ValidationMessage.InvalidDate);
 
         RuleFor(x => x.Language)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)

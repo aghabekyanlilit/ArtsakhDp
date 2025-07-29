@@ -20,13 +20,13 @@ public class PersonExtendedCommandValidator : AbstractValidator<PersonExtendedCo
 
         RuleFor(x => x.DocumentIssueDate)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDateFormat);
+            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDate);
 
         RuleFor(x => x.DocumentExpiryDate)
             .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
                 .When(x => x.IdentityDocumentType != IdentityDocumentType.BirthCertificate)
-            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDateFormat)
+            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDate)
                 .When(x => x.DocumentExpiryDate != null);
 
         RuleFor(x => x.DocumentIssuer)
@@ -109,6 +109,11 @@ public class PersonExtendedCommandValidator : AbstractValidator<PersonExtendedCo
 
     private bool BeValidDate(string date)
     {
-        return DateTime.TryParse(date, out _);
+        if (DateTime.TryParse(date, out var parsedDate))
+        {
+            return parsedDate <= DateTime.UtcNow;
+        }
+
+        return false;
     }
 }

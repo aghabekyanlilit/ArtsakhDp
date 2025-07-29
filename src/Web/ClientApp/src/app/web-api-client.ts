@@ -6586,7 +6586,7 @@ export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
     taxNumber?: string;
     organizationType?: OrganizationType;
     registrationNumber?: string;
-    registrationDate?: Date;
+    registrationDate?: string;
     address?: UpsertAddressCommand;
     ownershipPercentage?: number;
     lastYearTurnover?: number | undefined;
@@ -6611,7 +6611,7 @@ export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
             this.taxNumber = _data["taxNumber"];
             this.organizationType = _data["organizationType"];
             this.registrationNumber = _data["registrationNumber"];
-            this.registrationDate = _data["registrationDate"] ? new Date(_data["registrationDate"].toString()) : <any>undefined;
+            this.registrationDate = _data["registrationDate"];
             this.address = _data["address"] ? UpsertAddressCommand.fromJS(_data["address"]) : <any>undefined;
             this.ownershipPercentage = _data["ownershipPercentage"];
             this.lastYearTurnover = _data["lastYearTurnover"];
@@ -6640,7 +6640,7 @@ export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
         data["taxNumber"] = this.taxNumber;
         data["organizationType"] = this.organizationType;
         data["registrationNumber"] = this.registrationNumber;
-        data["registrationDate"] = this.registrationDate ? this.registrationDate.toISOString() : <any>undefined;
+        data["registrationDate"] = this.registrationDate;
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
         data["ownershipPercentage"] = this.ownershipPercentage;
         data["lastYearTurnover"] = this.lastYearTurnover;
@@ -6662,7 +6662,7 @@ export interface ICreateLegalPersonCommand {
     taxNumber?: string;
     organizationType?: OrganizationType;
     registrationNumber?: string;
-    registrationDate?: Date;
+    registrationDate?: string;
     address?: UpsertAddressCommand;
     ownershipPercentage?: number;
     lastYearTurnover?: number | undefined;
@@ -6687,7 +6687,7 @@ export class UpdateLegalPersonCommand implements IUpdateLegalPersonCommand {
     taxNumber?: string;
     organizationType?: OrganizationType;
     registrationNumber?: string;
-    registrationDate?: Date;
+    registrationDate?: string;
     address?: UpsertAddressCommand;
     ownershipPercentage?: number;
     lastYearTurnover?: number | undefined;
@@ -6713,7 +6713,7 @@ export class UpdateLegalPersonCommand implements IUpdateLegalPersonCommand {
             this.taxNumber = _data["taxNumber"];
             this.organizationType = _data["organizationType"];
             this.registrationNumber = _data["registrationNumber"];
-            this.registrationDate = _data["registrationDate"] ? new Date(_data["registrationDate"].toString()) : <any>undefined;
+            this.registrationDate = _data["registrationDate"];
             this.address = _data["address"] ? UpsertAddressCommand.fromJS(_data["address"]) : <any>undefined;
             this.ownershipPercentage = _data["ownershipPercentage"];
             this.lastYearTurnover = _data["lastYearTurnover"];
@@ -6743,7 +6743,7 @@ export class UpdateLegalPersonCommand implements IUpdateLegalPersonCommand {
         data["taxNumber"] = this.taxNumber;
         data["organizationType"] = this.organizationType;
         data["registrationNumber"] = this.registrationNumber;
-        data["registrationDate"] = this.registrationDate ? this.registrationDate.toISOString() : <any>undefined;
+        data["registrationDate"] = this.registrationDate;
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
         data["ownershipPercentage"] = this.ownershipPercentage;
         data["lastYearTurnover"] = this.lastYearTurnover;
@@ -6766,7 +6766,7 @@ export interface IUpdateLegalPersonCommand {
     taxNumber?: string;
     organizationType?: OrganizationType;
     registrationNumber?: string;
-    registrationDate?: Date;
+    registrationDate?: string;
     address?: UpsertAddressCommand;
     ownershipPercentage?: number;
     lastYearTurnover?: number | undefined;
@@ -7029,7 +7029,7 @@ export class CreateMovablePropertyCommand implements ICreateMovablePropertyComma
     type?: MovablePropertyType;
     brand?: string;
     bodyType?: string;
-    releaseDate?: Date | undefined;
+    releaseDate?: string | undefined;
     vinCode?: string;
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
@@ -7050,7 +7050,7 @@ export class CreateMovablePropertyCommand implements ICreateMovablePropertyComma
             this.type = _data["type"];
             this.brand = _data["brand"];
             this.bodyType = _data["bodyType"];
-            this.releaseDate = _data["releaseDate"] ? new Date(_data["releaseDate"].toString()) : <any>undefined;
+            this.releaseDate = _data["releaseDate"];
             this.vinCode = _data["vinCode"];
             this.registrationNumber = _data["registrationNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
@@ -7075,7 +7075,7 @@ export class CreateMovablePropertyCommand implements ICreateMovablePropertyComma
         data["type"] = this.type;
         data["brand"] = this.brand;
         data["bodyType"] = this.bodyType;
-        data["releaseDate"] = this.releaseDate ? this.releaseDate.toISOString() : <any>undefined;
+        data["releaseDate"] = this.releaseDate;
         data["vinCode"] = this.vinCode;
         data["registrationNumber"] = this.registrationNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
@@ -7093,7 +7093,7 @@ export interface ICreateMovablePropertyCommand {
     type?: MovablePropertyType;
     brand?: string;
     bodyType?: string;
-    releaseDate?: Date | undefined;
+    releaseDate?: string | undefined;
     vinCode?: string;
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
@@ -7106,7 +7106,7 @@ export class UpdateMovablePropertyCommand implements IUpdateMovablePropertyComma
     type?: MovablePropertyType;
     brand?: string;
     bodyType?: string;
-    releaseDate?: Date | undefined;
+    releaseDate?: string | undefined;
     vinCode?: string;
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
@@ -7128,7 +7128,7 @@ export class UpdateMovablePropertyCommand implements IUpdateMovablePropertyComma
             this.type = _data["type"];
             this.brand = _data["brand"];
             this.bodyType = _data["bodyType"];
-            this.releaseDate = _data["releaseDate"] ? new Date(_data["releaseDate"].toString()) : <any>undefined;
+            this.releaseDate = _data["releaseDate"];
             this.vinCode = _data["vinCode"];
             this.registrationNumber = _data["registrationNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
@@ -7154,7 +7154,7 @@ export class UpdateMovablePropertyCommand implements IUpdateMovablePropertyComma
         data["type"] = this.type;
         data["brand"] = this.brand;
         data["bodyType"] = this.bodyType;
-        data["releaseDate"] = this.releaseDate ? this.releaseDate.toISOString() : <any>undefined;
+        data["releaseDate"] = this.releaseDate;
         data["vinCode"] = this.vinCode;
         data["registrationNumber"] = this.registrationNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
@@ -7173,7 +7173,7 @@ export interface IUpdateMovablePropertyCommand {
     type?: MovablePropertyType;
     brand?: string;
     bodyType?: string;
-    releaseDate?: Date | undefined;
+    releaseDate?: string | undefined;
     vinCode?: string;
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
