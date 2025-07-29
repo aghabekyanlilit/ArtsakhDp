@@ -29,9 +29,8 @@ public class UpdateLandCommandValidator : AbstractValidator<UpdateLandCommand>
             .SetValidator(new UpsertAddressCommandValidator(_context));
 
         RuleFor(x => x.CoOwnerIds)
-            .NotNull().WithMessage(ValidationMessage.NotNull)
-            .Must(ids => ids.Distinct().Count() == ids.Count)
-                .WithMessage(ValidationMessage.ShouldBeUnique);
+            .Must(ids => ids == null || ids.Count == 0 || ids.Distinct().Count() == ids.Count)
+            .WithMessage(ValidationMessage.ShouldBeUnique);
     }
 
     private async Task<bool> BeUniqueCertificateNumber(UpdateLandCommand command, string certificateNumber, CancellationToken cancellationToken)

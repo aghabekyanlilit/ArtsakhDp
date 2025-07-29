@@ -32,12 +32,11 @@ public class CreateMovablePropertyCommandValidator : AbstractValidator<CreateMov
         RuleFor(x => x.RegistrationNumber)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .MaximumLength(20).WithMessage($"{ValidationMessage.MaxLengthPrefix}20");
-            //.MustAsync(BeUniqueRegistrationNumber).WithMessage("The registration number must be unique.");
+        //.MustAsync(BeUniqueRegistrationNumber).WithMessage("The registration number must be unique.");
 
         RuleFor(x => x.CoOwnerIds)
-            .NotNull().WithMessage(ValidationMessage.NotNull)
-            .Must(ids => ids.Distinct().Count() == ids.Count)
-                .WithMessage(ValidationMessage.ShouldBeUnique); 
+            .Must(ids => ids == null || ids.Count == 0 || ids.Distinct().Count() == ids.Count)
+            .WithMessage(ValidationMessage.ShouldBeUnique);
     }
 
     private bool BeValidDate(string? date)

@@ -54,15 +54,20 @@ public class UpdateLegalPersonCommandValidator : AbstractValidator<UpdateLegalPe
             .WithMessage(ValidationMessage.MustBePositiveOrZero);
 
         RuleFor(x => x.CoOwners)
-            .NotNull().WithMessage(ValidationMessage.NotNull)
-            .Must(coOwners => coOwners.Select(c => c.CoOwnerId).Distinct().Count() == coOwners.Count)
-            .WithMessage(ValidationMessage.ShouldBeUnique)
-            .Must((command, coOwners) =>
-                command.OwnershipPercentage + coOwners.Sum(c => c.OwnershipPercentage) <= 100)
-            .WithMessage(ValidationMessage.CoOwnersPercentageExceeded)
-            .Must((command, coOwners) =>
-                command.OwnershipPercentage < 100 || !coOwners.Any())
-            .WithMessage(ValidationMessage.CoOwnersShouldBeEmptyIfFullOwnership);
+             .Must(coOwners =>
+                 coOwners == null ||
+                 coOwners.Select(c => c.CoOwnerId).Distinct().Count() == coOwners.Count)
+             .WithMessage(ValidationMessage.ShouldBeUnique)
+
+             .Must((command, coOwners) =>
+                 coOwners == null ||
+                 command.OwnershipPercentage + coOwners.Sum(c => c.OwnershipPercentage) <= 100)
+             .WithMessage(ValidationMessage.CoOwnersPercentageExceeded)
+
+             .Must((command, coOwners) =>
+                 coOwners == null ||
+                 command.OwnershipPercentage < 100 || !coOwners.Any())
+             .WithMessage(ValidationMessage.CoOwnersShouldBeEmptyIfFullOwnership);
     }
 
     private bool BeValidDate(string date)

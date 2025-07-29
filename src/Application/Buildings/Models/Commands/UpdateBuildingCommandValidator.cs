@@ -28,9 +28,8 @@ public class UpdateBuildingCommandValidator : AbstractValidator<UpdateBuildingCo
             .SetValidator(new UpsertAddressCommandValidator(_context));
 
         RuleFor(x => x.CoOwnerIds)
-            .NotNull().WithMessage(ValidationMessage.NotNull)
-            .Must(ids => ids.Distinct().Count() == ids.Count)
-                .WithMessage(ValidationMessage.ShouldBeUnique);
+            .Must(ids => ids == null || ids.Count == 0 || ids.Distinct().Count() == ids.Count)
+            .WithMessage(ValidationMessage.ShouldBeUnique);
     }
 
     private async Task<bool> BeUniqueCertificateNumber(UpdateBuildingCommand command, string certificateNumber, CancellationToken cancellationToken)
