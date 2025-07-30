@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
@@ -70,7 +71,7 @@ public class PeopleController(
     }
 
     [HttpGet("co-owners/by-social-card")]
-    public async Task<ActionResult<CoOwnerSearchResponse?>> GetCoOwnerBySocialCard(
+    public async Task<ActionResult<CoOwnerResponse?>> GetCoOwnerBySocialCard(
         [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
         var result = await personService.GetCoOwnerBySocialCardAsync(request, cancellationToken);

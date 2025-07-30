@@ -18,6 +18,7 @@ using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.People.Models.Responses;
 
 namespace ArtsakhApp.Application.Buildings;
 public class BuildingService(
@@ -254,8 +255,7 @@ public class BuildingService(
 
         var coOwners = coOwnersData.Select(a => new CoOwnerResponse
         {
-            AssetCoOwnershipId = a.Id,
-            PersonId = a.PersonId,
+            Id = a.PersonId,
             FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
                        NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
             SocialCard = a.Person.SocialCard,
@@ -405,8 +405,7 @@ public class BuildingService(
             .GroupBy(c => c.AssetId)
             .ToDictionary(g => g.Key, g => g.Select(a => new CoOwnerResponse
             {
-                AssetCoOwnershipId = a.Id,
-                PersonId = a.PersonId,
+                Id = a.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Firstname) + " " +
                            NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Lastname)),
                 SocialCard = a.SocialCard,

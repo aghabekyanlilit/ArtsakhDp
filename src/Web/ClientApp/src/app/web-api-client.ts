@@ -2581,7 +2581,7 @@ export interface IPeopleClient {
     people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     people_UpdateLanguageNames(request: UpdatePersonNameRequest): Observable<FileResponse>;
     people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonSearchMinimalResponse>;
-    people_GetCoOwnerBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<CoOwnerSearchResponse>;
+    people_GetCoOwnerBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<CoOwnerResponse>;
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
     people_GetProfile(): Observable<PersonProfileResponse>;
     people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse>;
@@ -2939,7 +2939,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetCoOwnerBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<CoOwnerSearchResponse> {
+    people_GetCoOwnerBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<CoOwnerResponse> {
         let url_ = this.baseUrl + "/api/People/co-owners/by-social-card?";
         if (socialCard === null)
             throw new Error("The parameter 'socialCard' cannot be null.");
@@ -2966,14 +2966,14 @@ export class PeopleClient implements IPeopleClient {
                 try {
                     return this.processPeople_GetCoOwnerBySocialCard(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<CoOwnerSearchResponse>;
+                    return _observableThrow(e) as any as Observable<CoOwnerResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<CoOwnerSearchResponse>;
+                return _observableThrow(response_) as any as Observable<CoOwnerResponse>;
         }));
     }
 
-    protected processPeople_GetCoOwnerBySocialCard(response: HttpResponseBase): Observable<CoOwnerSearchResponse> {
+    protected processPeople_GetCoOwnerBySocialCard(response: HttpResponseBase): Observable<CoOwnerResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -2984,7 +2984,7 @@ export class PeopleClient implements IPeopleClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = CoOwnerSearchResponse.fromJS(resultData200);
+            result200 = CoOwnerResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -5859,8 +5859,7 @@ export interface IAddressResponse {
 }
 
 export class CoOwnerResponse implements ICoOwnerResponse {
-    assetCoOwnershipId?: string;
-    personId?: string;
+    id?: string;
     fullName?: string;
     socialCard?: string;
     ownershipPercentage?: number | undefined;
@@ -5876,8 +5875,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
 
     init(_data?: any) {
         if (_data) {
-            this.assetCoOwnershipId = _data["assetCoOwnershipId"];
-            this.personId = _data["personId"];
+            this.id = _data["id"];
             this.fullName = _data["fullName"];
             this.socialCard = _data["socialCard"];
             this.ownershipPercentage = _data["ownershipPercentage"];
@@ -5893,8 +5891,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["assetCoOwnershipId"] = this.assetCoOwnershipId;
-        data["personId"] = this.personId;
+        data["id"] = this.id;
         data["fullName"] = this.fullName;
         data["socialCard"] = this.socialCard;
         data["ownershipPercentage"] = this.ownershipPercentage;
@@ -5903,8 +5900,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
 }
 
 export interface ICoOwnerResponse {
-    assetCoOwnershipId?: string;
-    personId?: string;
+    id?: string;
     fullName?: string;
     socialCard?: string;
     ownershipPercentage?: number | undefined;
@@ -8000,50 +7996,6 @@ export interface IPersonTranslationResponse {
     firstname?: string;
     lastname?: string;
     middlename?: string;
-}
-
-export class CoOwnerSearchResponse implements ICoOwnerSearchResponse {
-    id?: string;
-    fullName?: string;
-    socialCard?: string;
-
-    constructor(data?: ICoOwnerSearchResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.fullName = _data["fullName"];
-            this.socialCard = _data["socialCard"];
-        }
-    }
-
-    static fromJS(data: any): CoOwnerSearchResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new CoOwnerSearchResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["fullName"] = this.fullName;
-        data["socialCard"] = this.socialCard;
-        return data;
-    }
-}
-
-export interface ICoOwnerSearchResponse {
-    id?: string;
-    fullName?: string;
-    socialCard?: string;
 }
 
 export class PersonProfileResponse implements IPersonProfileResponse {

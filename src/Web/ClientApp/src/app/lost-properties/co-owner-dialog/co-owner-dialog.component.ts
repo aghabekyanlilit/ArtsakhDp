@@ -10,11 +10,11 @@ import {MatAutocompleteModule} from "@angular/material/autocomplete";
 import {debounceTime, distinctUntilChanged, filter, finalize, Observable, startWith, switchMap} from "rxjs";
 import {map, tap} from "rxjs/operators";
 import {LostPropertiesService} from "../lost-properties.service";
-import {CoOwnerSearchResponse} from "../../web-api-client";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {CoOwnerComponent} from "../co-owner/co-owner.component";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {OnlyNumbersInputDirective} from "../../shared/directives/only-numbers-input.directive";
+import { CoOwnerResponse } from '../../web-api-client';
 
 @Component({
   selector: 'app-co-owner-dialog',
@@ -42,9 +42,9 @@ export class CoOwnerDialogComponent implements OnInit {
   readonly data = inject<any>(MAT_DIALOG_DATA);
   readonly lostPropertiesService = inject(LostPropertiesService);
   coOwnerControl = new FormControl(null);
-  filteredOption!: CoOwnerSearchResponse;
+  filteredOption!: CoOwnerResponse;
   isLoading = signal(false);
-  coOwners = signal<CoOwnerSearchResponse[]>([]);
+  coOwners = signal<CoOwnerResponse[]>([]);
 
   ngOnInit() {
     this.coOwnerControl.valueChanges.pipe(
@@ -61,7 +61,7 @@ export class CoOwnerDialogComponent implements OnInit {
     ).subscribe();
   }
 
-  onUserSelected(coOwner: CoOwnerSearchResponse): void {
+  onUserSelected(coOwner: CoOwnerResponse): void {
     this.coOwners.set([...this.coOwners(), coOwner])
     this.coOwnerControl.reset();
   }

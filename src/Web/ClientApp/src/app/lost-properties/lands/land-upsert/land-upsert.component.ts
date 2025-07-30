@@ -11,11 +11,10 @@ import {NgForOf, NgIf} from "@angular/common";
 import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {
-  BuildingType,
-  CoOwnerSearchResponse,
-  CreateBuildingCommand, CreateLandCommand,
+    CoOwnerResponse,
+  CreateLandCommand,
   LandType,
-  UpdateBuildingCommand, UpdateLandCommand
+  UpdateLandCommand
 } from "../../../web-api-client";
 import {OrganizationType} from "../../../core/enums/OrganizationType";
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
@@ -54,7 +53,7 @@ export class LandUpsertComponent implements OnInit {
   readonly destroyRef = inject(DestroyRef);
   readonly route = inject(ActivatedRoute);
   readonly lostPropertiesService = inject(LostPropertiesService);
-  coOwners = signal<CoOwnerSearchResponse[]>([]);
+  coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   landTypes = Object.keys(LandType).filter(key => !isNaN(Number(key)));
   protected readonly LandType = LandType;
@@ -72,7 +71,7 @@ export class LandUpsertComponent implements OnInit {
       tap(res => {
         this.id = res.id;
         this.formGroup.patchValue(res);
-        this.registrationAddress.patchValue(res.address);
+        this.address.patchValue(res.address);
         this.coOwners.set(res.coOwners);
         this.isLoading.set(false)
       }),
@@ -90,7 +89,7 @@ export class LandUpsertComponent implements OnInit {
       area: new FormControl<number | null>(null, Validators.required),
       hasCertificateFiles: new FormControl(false, Validators.required),
       coOwnerIds: new FormArray([]),
-      registrationAddress: new FormGroup({
+      address: new FormGroup({
         republicId: new FormControl(),
         provinceId: new FormControl(),
         communityId: new FormControl(),
@@ -134,8 +133,8 @@ export class LandUpsertComponent implements OnInit {
     }
   }
 
-  get registrationAddress(): FormGroup {
-    return this.formGroup.get('registrationAddress') as FormGroup;
+  get address(): FormGroup {
+    return this.formGroup.get('address') as FormGroup;
   }
 
   addCoOwner(){

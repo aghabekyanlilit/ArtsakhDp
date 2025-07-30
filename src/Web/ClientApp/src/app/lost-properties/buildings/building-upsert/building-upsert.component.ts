@@ -9,7 +9,7 @@ import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect, MatSelectModule} from "@angular/material/select";
 import {
   BuildingType,
-  CoOwnerSearchResponse,
+  CoOwnerResponse,
   CreateBuildingCommand,
   UpdateBuildingCommand
 } from "../../../web-api-client";
@@ -54,7 +54,7 @@ export class BuildingUpsertComponent implements OnInit {
   readonly lostPropertiesService = inject(LostPropertiesService);
   formGroup: FormGroup;
   protected readonly BuildingType = BuildingType;
-  coOwners = signal<CoOwnerSearchResponse[]>([]);
+  coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   id: string;
 

@@ -4,6 +4,7 @@ using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
@@ -175,7 +176,7 @@ public partial class PersonService
         return response;
     }
 
-    public async Task<CoOwnerSearchResponse?> GetCoOwnerBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
+    public async Task<CoOwnerResponse?> GetCoOwnerBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
         var person = await context.People
             .AsNoTracking()
@@ -189,7 +190,7 @@ public partial class PersonService
         var fullName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Firstname) + " " +
                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Lastname));
 
-        return new CoOwnerSearchResponse
+        return new CoOwnerResponse
         {
             Id = person.Id,
             FullName = fullName,

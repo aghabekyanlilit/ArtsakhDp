@@ -281,8 +281,7 @@ public class LegalPersonService(
 
         var coOwners = coOwnersData.Select(a => new CoOwnerResponse
         {
-            AssetCoOwnershipId = a.Id,
-            PersonId = a.PersonId,
+            Id = a.PersonId,
             FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
                        NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
             SocialCard = a.Person.SocialCard,
@@ -484,8 +483,7 @@ public class LegalPersonService(
             // ),
             CoOwners = b.CoOwners.Select(co => new CoOwnerResponse
             {
-                AssetCoOwnershipId = co.Id,
-                PersonId = co.PersonId,
+                Id = co.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.Firstname) + " " +
                            NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.Lastname)),
                 SocialCard = co.SocialCard,
