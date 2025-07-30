@@ -3,6 +3,7 @@ using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Notifications.Models.Requests;
 using ArtsakhApp.Application.Notifications.Models.Responses;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities.Chatting;
 
 namespace ArtsakhApp.Application.Notifications;
@@ -22,35 +23,14 @@ public partial class NotificationService
             notification.Created
         );
     }
-
-    //todo modify to get all data for admins
+    
     public async Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationRequest request,
         CancellationToken cancellationToken)
     {
-        var notificationsQuery = context.Notifications
-            .AsNoTracking()
-            .OrderByDescending(t => t.Created)
-            .Where(n => n.UserNotifications.Any(un => un.UserId == currentUserService.Id));
+        var notificationsQuery = context.Notifications.AsNoTracking();
 
-        if (DateTime.TryParse(request.CreatedStart, out var startDate))
-            notificationsQuery = notificationsQuery.Where(n => n.Created >= startDate.Date);
-
-        if (DateTime.TryParse(request.CreatedEnd, out var endDate))
-            notificationsQuery = notificationsQuery.Where(n => n.Created <= endDate.Date);
-
-        if (request.SendingTypes.Count != 0)
-        {
-            var sendingTypes = request.SendingTypes.Select(s => s.ToString());
-            notificationsQuery = notificationsQuery
-                .Where(n => n.SendingTypes.Any(type => sendingTypes.Contains(type)));
-        }
-
-        if (!string.IsNullOrWhiteSpace(request.Title))
-        {
-            var searchTerm = request.Title.ToLowerInvariant();
-            notificationsQuery = notificationsQuery.Where(x => x.Title.ToLowerInvariant().Contains(searchTerm));
-        }
-
+        notificationsQuery = FilterOwnershipByRoles(notificationsQuery, [Roles.User, Roles.Secretary]);
+        notificationsQuery = FilterNotificationsByQuery(notificationsQuery, request);
 
         return await notificationsQuery
             .Select(t => new NotificationResponse(t.Id, t.Title, t.Body, t.CreatedBy, t.Created))
@@ -70,5 +50,42 @@ public partial class NotificationService
         }
 
         return notification;
+    }
+
+    private IQueryable<Notification> FilterOwnershipByRoles(
+        IQueryable<Notification> notificationsQuery, string[] roles)
+    {
+        if (roles.Any(currentUserService.IsInRole))
+        {
+            return notificationsQuery
+                .Where(n => n.UserNotifications.Any(un => un.UserId == currentUserService.Id));
+        }
+
+        return notificationsQuery;
+    }
+
+    private IQueryable<Notification> FilterNotificationsByQuery(IQueryable<Notification> notificationsQuery,
+        GetPaginatedNotificationRequest request)
+    {
+        if (DateTime.TryParse(request.CreatedStart, out var startDate))
+            notificationsQuery = notificationsQuery.Where(n => n.Created >= startDate.Date);
+
+        if (DateTime.TryParse(request.CreatedEnd, out var endDate))
+            notificationsQuery = notificationsQuery.Where(n => n.Created <= endDate.Date);
+
+        if (request.SendingTypes.Count != 0)
+        {
+            var sendingTypes = request.SendingTypes.Select(s => s.ToString());
+            notificationsQuery = notificationsQuery
+                .Where(n => n.SendingTypes.Any(type => sendingTypes.Contains(type)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Title))
+        {
+            var searchTerm = request.Title.ToLowerInvariant();
+            notificationsQuery = notificationsQuery.Where(x => x.Title.ToLowerInvariant().Contains(searchTerm));
+        }
+
+        return notificationsQuery;
     }
 }

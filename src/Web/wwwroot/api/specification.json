@@ -4597,8 +4597,7 @@
             "type": "string"
           },
           "registrationDate": {
-            "type": "string",
-            "format": "date-time"
+            "type": "string"
           },
           "address": {
             "$ref": "#/components/schemas/UpsertAddressCommand"
@@ -4675,8 +4674,7 @@
             "type": "string"
           },
           "registrationDate": {
-            "type": "string",
-            "format": "date-time"
+            "type": "string"
           },
           "address": {
             "$ref": "#/components/schemas/UpsertAddressCommand"
@@ -4884,7 +4882,6 @@
           },
           "releaseDate": {
             "type": "string",
-            "format": "date-time",
             "nullable": true
           },
           "vinCode": {
@@ -4927,7 +4924,6 @@
           },
           "releaseDate": {
             "type": "string",
-            "format": "date-time",
             "nullable": true
           },
           "vinCode": {

@@ -28,9 +28,9 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
         var coOwnerIds = request.CoOwners.Select(x => x.CoOwnerId).Distinct().ToList();
         var coOwners = await GetCoOwnersAsync(coOwnerIds, cancellationToken);
 
-        var totalOwnership = request.CoOwners.Sum(x => x.OwnershipPercentage);
-        if (totalOwnership > 100m)
-            throw new InvalidOperationException("Total ownership percentage exceeds 100%.");
+        //var totalOwnership = request.CoOwners.Sum(x => x.OwnershipPercentage);
+        //if (totalOwnership > 100m)
+        //    throw new InvalidOperationException("Total ownership percentage exceeds 100%.");
 
         var assetCoOwnerships = coOwners
             .Join(request.CoOwners,

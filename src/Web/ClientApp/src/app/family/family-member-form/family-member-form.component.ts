@@ -372,7 +372,13 @@ export class FamilyMemberFormComponent implements OnInit {
     });
     dialogRef.afterClosed().pipe(
       takeUntil(this._onDestroy),
-      filter(res => !!res),
+      filter(res => {
+        if (!res?.success && res?.error) {
+          this.#snackbar.error(res.error);
+          return false; 
+        }
+        return res?.success;
+      }),
       concatMap(_ => {
         this.#router.navigated = false;
         return this.#router.navigate(['family'], {queryParams: this.#activatedRoute.snapshot.queryParams});

@@ -7,7 +7,7 @@ public class UpdateMovablePropertyCommand
     public MovablePropertyType Type { get; set; }
     public string Brand { get; set; }
     public string BodyType { get; set; }
-    public DateTime? ReleaseDate { get; set; }
+    public string? ReleaseDate { get; set; }
     public string VinCode { get; set; }
     public string RegistrationNumber { get; set; }
     public bool HasCertificateFiles { get; set; }

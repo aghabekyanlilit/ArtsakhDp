@@ -36,14 +36,20 @@ public static class ValidationMessage
     public const string MustBeAdult = "MustBeAdult";
     public const string SocialCardRequiredForLocal = "SocialCardRequiredForLocal";
     public const string SocialCardMustBeEmptyForNonLocal = "SocialCardMustBeEmptyForNonLocal";
-    public const string InvalidDateFormat = "InvalidDateFormat";
+    public const string InvalidDate = "InvalidDate";
     public const string MinLengthPrefix = "MIN_LENGTH.";
     public const string MaxLengthPrefix = "MAX_LENGTH.";
     public const string InvalidEnum = "InvalidEnum";
     public const string MustBePositiveOrZero = "MustBePositiveOrZero";
+    public const string MustBePositive = "MustBePositive";
     public const string SocialCardExists = "SocialCardExists";
     public const string SocialCardMustBeUnchangedOrEmptyForNonLocal = "SocialCardMustBeUnchangedOrEmptyForNonLocal";
     public const string InvalidRelationshipType = "InvalidRelationshipType";
+    public const string GreaterThanZero = "GreaterThanZero";
+    public const string ShouldBeUnique = "ShouldBeUnique";
+    public const string OwnershipPercentageRange = "OwnershipPercentageRange";
+    public const string CoOwnersPercentageExceeded = "CoOwnersPercentageExceeded";
+    public const string CoOwnersShouldBeEmptyIfFullOwnership = "CoOwnersShouldBeEmptyIfFullOwnership";
     /*public const string EmailAlreadyExists = "Введённый адрес эл. почты уже используется";
     public const string EmailInvalidLength = "Недопустимая длина адреса эл. почты";
     public const string InvalidSmsCode = "Недопустимый SMS-код";
@@ -59,5 +65,4 @@ public static class ValidationMessage
     public const string UsernamePattern = "Имя пользователя должно начинаться с английской буквы, может содержать английские буквы, цифры и состоять из 6–15 символов.";
     public const string ProductCategoryNameExists = "Категория с таким названием уже существует";
     public const string UniqueUsername = "Введённое имя пользователя уже используется";*/
-
 }

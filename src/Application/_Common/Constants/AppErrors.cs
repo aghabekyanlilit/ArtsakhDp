@@ -102,4 +102,12 @@ public static class AppErrors
             "You have reached the daily limit for email address changes."
         );
     }
+
+    public static class PersonRelationshipErrors
+    {
+        public static readonly ResultError AlreadyAttached = new(
+            "PERSON_ALREADY_ATTACHED",
+            "This person is already attached as a family member."
+        );
+    }
 }

@@ -55,13 +55,15 @@ public class MovablePropertyService(
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
+            var releaseDate = DateTime.TryParse(request.ReleaseDate, out var dt) ? dt : (DateTime?)null;
+
             var movableProperty = new MovableProperty
             {
                 PersonId = personId,
                 Type = request.Type,
                 Brand = request.Brand,
                 BodyType = request.BodyType,
-                ReleaseDate = request.ReleaseDate,
+                ReleaseDate = releaseDate,
                 VinCode = request.VinCode,
                 RegistrationNumber = request.RegistrationNumber,
                 HasCertificateFiles = request.HasCertificateFiles,
@@ -182,10 +184,12 @@ public class MovablePropertyService(
 
     private async Task UpdateMovablePropertyDetailsAsync(UpdateMovablePropertyCommand request, MovableProperty movableProperty, CancellationToken cancellationToken)
     {
+        var releaseDate = DateTime.TryParse(request.ReleaseDate, out var dt) ? dt : (DateTime?)null;
+
         movableProperty.Type = request.Type;
         movableProperty.Brand = request.Brand;
         movableProperty.BodyType = request.BodyType;
-        movableProperty.ReleaseDate = request.ReleaseDate;
+        movableProperty.ReleaseDate = releaseDate;
         movableProperty.VinCode = request.VinCode;
         movableProperty.RegistrationNumber = request.RegistrationNumber;
         movableProperty.HasCertificateFiles = request.HasCertificateFiles;
