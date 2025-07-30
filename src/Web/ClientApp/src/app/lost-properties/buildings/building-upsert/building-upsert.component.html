@@ -5,8 +5,11 @@
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.buildingType' | translate }}</mat-label>
         <mat-select formControlName="buildingType">
-          <mat-option *ngFor="let type of buildingTypes" [value]="type">
-            {{ 'buildingType.' + BuildingType[type] | translate }}
+          <mat-option [value]="BuildingType.Apartment">{{ 'buildingType.' + BuildingType[BuildingType.Apartment] | translate }}
+          </mat-option>
+          <mat-option [value]="BuildingType.House">{{ 'buildingType.' + BuildingType[BuildingType.House] | translate }}
+          </mat-option>
+          <mat-option [value]="BuildingType.Garage">{{ 'buildingType.' + BuildingType[BuildingType.Garage] | translate }}
           </mat-option>
         </mat-select>
       </mat-form-field>
@@ -16,7 +19,7 @@
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.area' | translate }}</mat-label>
-        <input matInput placeholder="" formControlName="area">
+        <input type="number" matInput placeholder="" formControlName="area">
       </mat-form-field>
     </div>
     <section class="flex-column gap-16">
@@ -44,4 +47,7 @@
       <button mat-flat-button class="bg-gradient" type="button" (click)="onSubmit()">{{ 'save' | translate }}</button>
     </div>
   </form>
+</div>
+<div *ngIf="isLoading()" class="mat-spinner-container">
+  <mat-spinner></mat-spinner>
 </div>

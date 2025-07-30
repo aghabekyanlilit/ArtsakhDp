@@ -1,12 +1,14 @@
-import {Component, inject} from '@angular/core';
+import {Component, DestroyRef, inject} from '@angular/core';
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
 import {CoOwnerComponent} from "../co-owner/co-owner.component";
 import {FileViewComponent} from "../../shared/file-view/file-view.component";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
-import {BuildingType, LandType} from "../../web-api-client";
-import {ActivatedRoute, Router} from "@angular/router";
+import {BuildingResponse, BuildingType, LandResponse, LandType} from "../../web-api-client";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {map, tap} from "rxjs/operators";
 
 @Component({
   selector: 'app-lands',
@@ -20,53 +22,31 @@ import {ActivatedRoute, Router} from "@angular/router";
     MatCard,
     MatCardContent,
     MatCardTitle,
-    MatMiniFabButton
+    MatMiniFabButton,
+    RouterLink
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'
 })
 export class LandsComponent {
-
-
+  readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
-
-  landPlots: any[] = [
-    {
-      id: '1',
-      landType: LandType.Industrial,
-      area: 3000,
-      certificateNumber: '1254541685132',
-      address: {
-        republicName: 'Армения',
-        provinceName: 'Ереван',
-        communityName: 'Шенгавит',
-        streetAndNumber: 'Нжде 4',
-        id: ''
-      },
-      files: [
-        {
-          id: '',
-          path: '',
-          copyPath: '',
-          fileSize: 1024,
-          extenstion: '',
-          filename: 'testname.pdf'
-        }
-      ],
-      coOwners: [
-        {
-          id: '',
-          fullname: 'Арсен К.',
-          socialCard: '1020304050'
-        }
-      ]
-    }
-  ]
-  addLandPlot(){
-    this.router.navigate(['create'], { relativeTo: this.activatedRoute });
-  }
-
   protected readonly BuildingType = BuildingType;
   protected readonly LandType = LandType;
+  landPlots: LandResponse[] = [];
+
+  ngOnInit() {
+    this.activatedRoute.data.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map((res: any) => res.data as LandResponse[]),
+      tap(res=>{
+        this.landPlots = res;
+      }),
+    ).subscribe();
+  }
+
+  addLandPlot() {
+    this.router.navigate(['new'], { relativeTo: this.activatedRoute });
+  }
 }

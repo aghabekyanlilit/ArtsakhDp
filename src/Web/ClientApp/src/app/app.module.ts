@@ -45,6 +45,7 @@ import {
 import {buildingsResolver} from "./resolvers/lost-properties/buildings/buildings.resolver";
 import {FamilyMemberUpdateComponent} from "./family/family-member-update/family-member-update.component";
 import {personResolver} from "./resolvers/people/person/person.resolver";
+import {landsResolver} from "./resolvers/lost-properties/lands/lands.resolver";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -86,11 +87,12 @@ export function initializeLanguageService(languageService: LanguageSupportServic
       {path: 'family/:personId', component: PersonDetailsComponent},
       {path: 'family/:personId/update', component: FamilyMemberUpdateComponent, resolve: {data: personResolver}},
       {path: 'lost-properties', component: LostPropertiesComponent},
-      {path: 'lost-properties/buildings', component: BuildingsComponent, resolve: { paginatedList: buildingsResolver }},
+      {path: 'lost-properties/buildings', component: BuildingsComponent, resolve: { data: buildingsResolver }},
       {path: 'lost-properties/buildings/new', component: BuildingUpsertComponent},
       {path: 'lost-properties/buildings/:id', component: BuildingUpsertComponent},
-      {path: 'lost-properties/lands', component: LandsComponent},
-      {path: 'lost-properties/lands/create', component: LandUpsertComponent},
+      {path: 'lost-properties/lands', component: LandsComponent, resolve: { data: landsResolver }},
+      {path: 'lost-properties/lands/new', component: LandUpsertComponent},
+      {path: 'lost-properties/lands/:id', component: LandUpsertComponent},
       {path: 'lost-properties/movable-properties', component: MovablePropertiesComponent},
       {path: 'lost-properties/movable-properties/create', component: MovablePropertyUpsertComponent},
       {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent},

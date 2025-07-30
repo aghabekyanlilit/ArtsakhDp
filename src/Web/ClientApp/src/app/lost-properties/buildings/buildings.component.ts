@@ -43,19 +43,14 @@ export class BuildingsComponent implements OnInit{
   ngOnInit() {
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
-      map((data: any) => data.paginatedList as PaginatedListOfBuildingResponse),
-      tap(data=>{
-        this.buildings = data.items;
+      map((res: any) => res.data as BuildingResponse[]),
+      tap(res=>{
+        this.buildings = res;
       }),
-      //finalize(() => this.isLoading = false)
     ).subscribe();
   }
 
   addBuilding() {
     this.router.navigate(['new'], { relativeTo: this.activatedRoute });
-  }
-
-  editBuilding(id){
-    this.router.navigate(['', id], { relativeTo: this.activatedRoute });
   }
 }

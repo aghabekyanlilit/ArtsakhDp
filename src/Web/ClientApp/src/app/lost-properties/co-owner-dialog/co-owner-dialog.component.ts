@@ -49,9 +49,8 @@ export class CoOwnerDialogComponent implements OnInit {
   ngOnInit() {
     this.coOwnerControl.valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef),
-      debounceTime(500),
       distinctUntilChanged(),
-      filter(value => !!value),
+      filter(value => !!value && value.length == 10),
       tap(() => this.isLoading.set(true)),
       switchMap(res => this.lostPropertiesService.getCoOwnerBySSN(res)),
       tap(res => {

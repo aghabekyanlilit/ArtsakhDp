@@ -6,7 +6,7 @@
         <mat-label>{{ 'lostProperties.socialCard' | translate }}</mat-label>
         <input type="text"
                aria-label="Number"
-               matInput appOnlyNumbersInput
+               matInput
                [formControl]="coOwnerControl"
                [matAutocomplete]="auto">
         <mat-progress-spinner matSuffix *ngIf="isLoading()"
@@ -21,7 +21,7 @@
               <div>{{filteredOption.socialCard}}</div>
             </mat-option>
           }
-          @else if(coOwnerControl.value && !isLoading()){
+          @else if(!!coOwnerControl.value && coOwnerControl.value.length == 10 && !isLoading()){
             <mat-option disabled>There is no user with such ssn</mat-option>
           }
         </mat-autocomplete>

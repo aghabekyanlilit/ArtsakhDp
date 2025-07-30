@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import {Component, DestroyRef, inject, input, OnInit, signal} from '@angular/core';
 import {MatFormField, MatFormFieldModule, MatLabel} from "@angular/material/form-field";
 import {MatInput, MatInputModule} from "@angular/material/input";
 import {NgFor, NgIf} from "@angular/common";
@@ -7,7 +7,12 @@ import {TranslatePipe} from "@ngx-translate/core";
 import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect, MatSelectModule} from "@angular/material/select";
-import {BuildingType, CoOwnerSearchResponse, CreateBuildingCommand} from "../../../web-api-client";
+import {
+  BuildingType,
+  CoOwnerSearchResponse,
+  CreateBuildingCommand,
+  UpdateBuildingCommand
+} from "../../../web-api-client";
 import {MatButtonModule} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {MatCheckbox} from "@angular/material/checkbox";
@@ -15,9 +20,11 @@ import {MatDialog} from "@angular/material/dialog";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.component";
 import {LostPropertiesService} from "../../lost-properties.service";
-import {tap} from "rxjs/operators";
+import {catchError, map, switchMap, tap} from "rxjs/operators";
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
-import {filter} from "rxjs";
+import {filter, finalize, throwError} from "rxjs";
+import {ActivatedRoute} from "@angular/router";
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
 
 @Component({
   selector: 'app-building-upsert',
@@ -34,7 +41,8 @@ import {filter} from "rxjs";
     MatButtonModule,
     MatIcon,
     MatCheckbox,
-    CoOwnerComponent
+    CoOwnerComponent,
+    MatProgressSpinner
   ],
   templateUrl: './building-upsert.component.html',
   styleUrl: './building-upsert.component.css'
@@ -42,21 +50,41 @@ import {filter} from "rxjs";
 export class BuildingUpsertComponent implements OnInit {
   readonly dialog = inject(MatDialog);
   readonly destroyRef = inject(DestroyRef);
+  readonly route = inject(ActivatedRoute);
   readonly lostPropertiesService = inject(LostPropertiesService);
   formGroup: FormGroup;
-  buildingTypes = Object.keys(BuildingType).filter(key => !isNaN(Number(key)));
   protected readonly BuildingType = BuildingType;
   coOwners = signal<CoOwnerSearchResponse[]>([]);
+  isLoading = signal(false);
+  id: string;
 
   ngOnInit(): void {
-    this.buildForm()
+    this.buildForm();
+    this.route.params.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map(params => params["id"]),
+      filter(res => !!res),
+      tap(() => this.isLoading.set(true)),
+      switchMap(id => this.lostPropertiesService.getBuildingById(id)),
+      tap(res => {
+        this.id = res.id;
+        this.formGroup.patchValue(res);
+        this.registrationAddress.patchValue(res.address);
+        this.coOwners.set(res.coOwners);
+        this.isLoading.set(false)
+      }),
+      catchError(res => {
+        this.isLoading.set(false)
+        return throwError(() => res.errors)
+      })
+    ).subscribe();
   }
 
-  buildForm(data?: any): any {
+  buildForm(): any {
     this.formGroup = new FormGroup({
       buildingType: new FormControl('', Validators.required),
       certificateNumber: new FormControl('', Validators.required),
-      area: new FormControl('', Validators.required),
+      area: new FormControl(null, Validators.required),
       hasCertificateFiles: new FormControl(false, Validators.required),
       coOwnerIds: new FormArray([]),
       registrationAddress: new FormGroup({
@@ -72,12 +100,35 @@ export class BuildingUpsertComponent implements OnInit {
     if(this.formGroup.invalid)
       return;
 
-    let command: CreateBuildingCommand = Object.assign(this.formGroup.value, new CreateBuildingCommand());
-    command.coOwnerIds = this.coOwners().map(x => x.id);
+    this.isLoading.set(true)
 
-    this.lostPropertiesService.createBuilding(command).pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe()
+    if(!!this.id){
+      let command: UpdateBuildingCommand = Object.assign(this.formGroup.value, new UpdateBuildingCommand());
+      command.coOwnerIds = this.coOwners().map(x => x.id);
+      command.id = this.id;
+
+      this.lostPropertiesService.updateBuilding(command).pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap(() => this.isLoading.set(false)),
+        catchError(res => {
+          this.isLoading.set(false)
+          return throwError(() => res.errors)
+        })
+      ).subscribe()
+    }
+    else{
+      let command: CreateBuildingCommand = Object.assign(this.formGroup.value, new CreateBuildingCommand());
+      command.coOwnerIds = this.coOwners().map(x => x.id);
+
+      this.lostPropertiesService.createBuilding(command).pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap(() => this.isLoading.set(false)),
+        catchError(res => {
+          this.isLoading.set(false)
+          return throwError(() => res.errors)
+        })
+      ).subscribe()
+    }
   }
 
   addCoOwner(){
