@@ -82,7 +82,7 @@ public class LegalPersonService(
             await context.LegalPeople.AddAsync(legalPerson, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
 
-            if (request.CoOwners.Count > 0)
+            if (request.CoOwners?.Count > 0)
             {
                 await HandleCoOwnershipsAsync(legalPerson, request.CoOwners, cancellationToken);
             }
