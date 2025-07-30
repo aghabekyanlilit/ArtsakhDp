@@ -13,8 +13,7 @@ public partial class NotificationService
     public async Task<NotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var notification = await GetEntityByIdAsync(id, cancellationToken);
-
-        //TODO no ownership check 
+        
         return new NotificationResponse(
             notification.Id,
             notification.Title,
