@@ -3448,6 +3448,7 @@ export interface IPersonRelationshipsClient {
     personRelationships_UpdateFamilyMember(toPersonId: string | undefined, personRequest_Language: string | null | undefined, personRequest_Firstname: string | undefined, personRequest_Lastname: string | undefined, personRequest_Middlename: string | undefined, personRequest_Birthdate: string | undefined, personRequest_IsLocalCitizen: boolean | undefined, personRequest_SocialCard: string | undefined, personRequest_IdentityDocumentType: string | null | undefined, personRequest_IdentityDocumentNumber: string | undefined, personRequest_DocumentIssueDate: string | undefined, personRequest_DocumentExpiryDate: string | undefined, personRequest_DocumentIssuer: string | undefined, personRequest_Gender: string | null | undefined, personRequest_AddressMatches: boolean | undefined, personRequest_RegistrationAddress_Id: string | null | undefined, personRequest_RegistrationAddress_RepublicId: string | null | undefined, personRequest_RegistrationAddress_ProvinceId: string | null | undefined, personRequest_RegistrationAddress_CommunityId: string | null | undefined, personRequest_RegistrationAddress_StreetAndNumber: string | null | undefined, personRequest_ResidentialAddress_Id: string | null | undefined, personRequest_ResidentialAddress_RepublicId: string | null | undefined, personRequest_ResidentialAddress_ProvinceId: string | null | undefined, personRequest_ResidentialAddress_CommunityId: string | null | undefined, personRequest_ResidentialAddress_StreetAndNumber: string | null | undefined, personRequest_Birthplace_Id: string | null | undefined, personRequest_Birthplace_RepublicId: string | null | undefined, personRequest_Birthplace_ProvinceId: string | null | undefined, personRequest_Birthplace_CommunityId: string | null | undefined, personRequest_Birthplace_StreetAndNumber: string | null | undefined, personRequest_Education: string | null | undefined, personRequest_Degree: string | null | undefined, personRequest_Profession: string | null | undefined, personRequest_Occupation: string | null | undefined, personRequest_StudyInstitution: string | null | undefined, personRequest_HealthCondition: string | null | undefined, personRequest_DependentsCount: number | null | undefined, personRequest_IsWillingToReturnToHomeland: boolean | null | undefined, personRequest_ReturnToHomelandComment: string | null | undefined, personRequest_NeedsFinancialAssistance: boolean | null | undefined, personRequest_FinancialAssistanceNeedComment: string | null | undefined, personRequest_IsWillingToProvideFinancialAssistance: boolean | null | undefined, personRequest_FinancialAssistanceOfferComment: string | null | undefined, personRequest_HasPropertyInArtsakh: boolean | null | undefined, personRequest_TribeName: string | null | undefined, relationshipType: string | null | undefined, deletedFileRequests: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
     personRelationships_GetFamilyMembers(): Observable<MiniPersonInfoResponse[]>;
     personRelationships_GetFamilyMemberDetailById(toPersonId: string, lang: Language | null | undefined): Observable<FamilyMemberDetailResponse>;
+    personRelationships_UpdateRelationshipType(request: UpdateRelationshipTypeCommand): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -3951,6 +3952,62 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             result200 = FamilyMemberDetailResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    personRelationships_UpdateRelationshipType(request: UpdateRelationshipTypeCommand): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/PersonRelationships/relationship-type";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPersonRelationships_UpdateRelationshipType(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPersonRelationships_UpdateRelationshipType(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processPersonRelationships_UpdateRelationshipType(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -8909,6 +8966,7 @@ export class MiniPersonInfoResponse implements IMiniPersonInfoResponse {
     lastname?: string;
     birthdate?: Date;
     relationshipType?: RelationshipType;
+    isEditable?: boolean;
 
     constructor(data?: IMiniPersonInfoResponse) {
         if (data) {
@@ -8926,6 +8984,7 @@ export class MiniPersonInfoResponse implements IMiniPersonInfoResponse {
             this.lastname = _data["lastname"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
             this.relationshipType = _data["relationshipType"];
+            this.isEditable = _data["isEditable"];
         }
     }
 
@@ -8943,6 +9002,7 @@ export class MiniPersonInfoResponse implements IMiniPersonInfoResponse {
         data["lastname"] = this.lastname;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         data["relationshipType"] = this.relationshipType;
+        data["isEditable"] = this.isEditable;
         return data;
     }
 }
@@ -8953,6 +9013,7 @@ export interface IMiniPersonInfoResponse {
     lastname?: string;
     birthdate?: Date;
     relationshipType?: RelationshipType;
+    isEditable?: boolean;
 }
 
 export class FamilyMemberDetailResponse extends PersonDetailBaseResponse implements IFamilyMemberDetailResponse {
@@ -8985,6 +9046,46 @@ export class FamilyMemberDetailResponse extends PersonDetailBaseResponse impleme
 }
 
 export interface IFamilyMemberDetailResponse extends IPersonDetailBaseResponse {
+    relationshipType?: RelationshipType;
+}
+
+export class UpdateRelationshipTypeCommand implements IUpdateRelationshipTypeCommand {
+    toPersonId?: string;
+    relationshipType?: RelationshipType;
+
+    constructor(data?: IUpdateRelationshipTypeCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.toPersonId = _data["toPersonId"];
+            this.relationshipType = _data["relationshipType"];
+        }
+    }
+
+    static fromJS(data: any): UpdateRelationshipTypeCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateRelationshipTypeCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["toPersonId"] = this.toPersonId;
+        data["relationshipType"] = this.relationshipType;
+        return data;
+    }
+}
+
+export interface IUpdateRelationshipTypeCommand {
+    toPersonId?: string;
     relationshipType?: RelationshipType;
 }
 

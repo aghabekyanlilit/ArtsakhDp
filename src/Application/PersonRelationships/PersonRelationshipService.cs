@@ -51,9 +51,6 @@ public class PersonRelationshipService(
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
-        if (request.Person == null)
-            throw new ArgumentNullException(nameof(request.Person), "Person information cannot be null.");
-
         var personRequest = request.Person;
 
         var familyMemberId = await personService.CreatePersonAsync(personRequest, createFileRequests, cancellationToken);
@@ -76,8 +73,6 @@ public class PersonRelationshipService(
             .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken) 
             ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
 
-        await context.BeginTransactionAsync();
-
         var personUpdateRequest = new UpdatePersonCommand
         {
             Id = request.ToPersonId,
@@ -91,7 +86,7 @@ public class PersonRelationshipService(
         relationship.RelationshipType = request.RelationshipType;
         relationship.Language = request.PersonRequest.Language;
 
-        await context.CommitTransactionAsync();
+        await context.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
     }
@@ -106,6 +101,8 @@ public class PersonRelationshipService(
                 r.RelationshipType,
                 Person = r.ToPerson,
                 Language = r.Language.ToString(),
+                IsCreatedByCurrentUser = r.ToPerson.CreatedBy == currentUserService.Id,
+                IsRegisteredUser = context.Users.Any(u => u.PersonId == r.ToPersonId)
             })
             .Select(x => new MiniPersonInfoResponse
             {
@@ -125,13 +122,13 @@ public class PersonRelationshipService(
                     ?? string.Empty,
 
                 Birthdate = x.Person.Birthdate,
-                RelationshipType = x.RelationshipType
+                RelationshipType = x.RelationshipType,
+                IsEditable = x.IsCreatedByCurrentUser && !x.IsRegisteredUser
             })
             .ToListAsync(cancellationToken);
 
         return familyMembers;
     }
-
 
     private PersonRelationship CreatePersonRelationship(Guid toPersonId, RelationshipType relationshipType, Language language)
     {
@@ -168,4 +165,19 @@ public class PersonRelationshipService(
 
         return new FamilyMemberDetailResponse(baseDetails, relationship.RelationshipType);
     }
+
+    public async Task<Result> UpdateRelationshipTypeAsync(
+        UpdateRelationshipTypeCommand request,
+        CancellationToken cancellationToken)
+    {
+        var relationship = await context.PersonRelationships
+            .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken)
+            ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
+
+        relationship.RelationshipType = request.RelationshipType;
+
+        await context.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
 }
+

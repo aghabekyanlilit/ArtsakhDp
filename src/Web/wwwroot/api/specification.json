@@ -3056,6 +3056,39 @@
         }
       }
     },
+    "/api/PersonRelationships/relationship-type": {
+      "put": {
+        "tags": [
+          "PersonRelationships"
+        ],
+        "operationId": "PersonRelationships_UpdateRelationshipType",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRelationshipTypeCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ProfilePhoto": {
       "get": {
         "tags": [
@@ -6064,6 +6097,9 @@
           },
           "relationshipType": {
             "$ref": "#/components/schemas/RelationshipType"
+          },
+          "isEditable": {
+            "type": "boolean"
           }
         }
       },
@@ -6082,6 +6118,19 @@
             }
           }
         ]
+      },
+      "UpdateRelationshipTypeCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "toPersonId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "relationshipType": {
+            "$ref": "#/components/schemas/RelationshipType"
+          }
+        }
       },
       "CreateProvinceCommand": {
         "type": "object",

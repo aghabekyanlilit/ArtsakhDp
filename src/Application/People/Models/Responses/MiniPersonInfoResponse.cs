@@ -8,4 +8,5 @@ public class MiniPersonInfoResponse
     public string Lastname { get; set; }
     public DateTime Birthdate { get; set; }
     public RelationshipType RelationshipType { get; set; }  
+    public bool IsEditable { get; set; }
 }

@@ -21,4 +21,6 @@ public interface IPersonRelationshipService
         Guid toPersonId,
         Language? lang,
         CancellationToken cancellationToken);
+
+    Task<Result> UpdateRelationshipTypeAsync(UpdateRelationshipTypeCommand request, CancellationToken cancellationToken);
 }

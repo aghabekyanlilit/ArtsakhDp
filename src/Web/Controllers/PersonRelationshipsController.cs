@@ -66,4 +66,13 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
         var result = await personRelationshipService.GetFamilyMemberDetailByIdAsync(toPersonId, lang, cancellationToken);
         return Ok(result);
     }
+
+    [HttpPut("relationship-type")]
+    public async Task<IActionResult> UpdateRelationshipType(
+        [FromBody] UpdateRelationshipTypeCommand request,
+        CancellationToken cancellationToken)
+    {
+        await personRelationshipService.UpdateRelationshipTypeAsync(request, cancellationToken);
+        return NoContent();
+    }
 }

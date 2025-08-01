@@ -34,28 +34,39 @@ public partial class PersonService
 
         try
         {
-            if (hasFiles)
-            {
-                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.CreateFileMetadataRequests!, cancellationToken);
-            }
-
-            await context.BeginTransactionAsync();
-
             var person = await context.People
                 .Include(p => p.PersonTranslations)
                 .Include(p => p.RegistrationAddress)
                 .Include(p => p.ResidentialAddress)
                 .Include(p => p.Birthplace)
-                .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken);
+                .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken)
+                ?? throw new NotFoundException(nameof(Person), personId!);
 
-            if (person == null)
-                throw new NotFoundException(nameof(Person), personId!);
+            var user = await context.Users
+                .FirstOrDefaultAsync(u => u.PersonId == personId, cancellationToken);
+
+            if (user != null && user.Id != currentUserService.Id)
+            {
+                throw new InvalidOperationException("Cannot edit another user's data.");
+            }
+
+            if (user == null && person.CreatedBy != currentUserService.Id)
+            {
+                throw new InvalidOperationException("Only the creator can edit this family member.");
+            }
 
             if (person.VerificationStatus != VerificationStatus.None && person.VerificationStatus != VerificationStatus.Pending)
             {
                 throw new InvalidOperationException("Person verification status must be None or Pending.");
             }
 
+            if (hasFiles)
+            {
+                uploadedFileIds = await fileMetadataService.CreateFileMetadataEntriesAsync(request.CreateFileMetadataRequests!, cancellationToken);
+            }
+
+            await context.BeginTransactionAsync();
+            
             var personRequest = request.PersonDetailsRequest;
             var lang = LanguageHelper.ToCode(personRequest.Language);
 
