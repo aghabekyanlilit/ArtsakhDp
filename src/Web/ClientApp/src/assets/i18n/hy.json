@@ -305,8 +305,8 @@
     "previousPage": "Նախորդ էջ",
     "firstPage": "Առաջին էջ",
     "lastPage": "Վերջին էջ",
-    "rangePage": "{{start}} – {{end}} מתוך {{length}}",
-    "rangePageEmpty": "0 מתוך {{length}}"
+    "rangePage": "{{start}} – {{end}}-ը {{length}}-ից",
+    "rangePageEmpty": "0 {{length}}-ից"
   },
   "informationType": {
     "None": "Ոչ մի",

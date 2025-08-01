@@ -16,70 +16,72 @@
            [ngClass]="{ show: isExpanded }">
         <ul class="navbar-nav flex-grow">
           @if (!isCustomer) {
-            <li class="nav-item"
-                [routerLinkActive]="['link-active']"
-                [routerLinkActiveOptions]="{ exact: false }">
-              <a class="nav-link text-dark" [routerLink]="['admin/employees']">{{ 'navbar.employees' | translate }}</a>
-            </li>
-            <li class="nav-item"
-                [routerLinkActive]="['link-active']"
-                [routerLinkActiveOptions]="{ exact: false }">
-              <a class="nav-link text-dark" [routerLink]="['admin/people']">{{ 'navbar.people' | translate }}</a>
-            </li>
-          }
           <li class="nav-item"
               [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: true }">
-            <a class="nav-link text-dark" [routerLink]="['family']">{{ 'navbar.family' | translate }}</a>
+              [routerLinkActiveOptions]="{ exact: false }">
+            <a class="nav-link text-dark" [routerLink]="['admin/employees']">{{ 'navbar.employees' | translate }}</a>
           </li>
+          <li class="nav-item"
+              [routerLinkActive]="['link-active']"
+              [routerLinkActiveOptions]="{ exact: false }">
+            <a class="nav-link text-dark" [routerLink]="['admin/people']">{{ 'navbar.people' | translate }}</a>
+          </li>
+          }
+          @if (!isSuperAdmin) {
+            <li class="nav-item"
+                [routerLinkActive]="['link-active']"
+                [routerLinkActiveOptions]="{ exact: true }">
+              <a class="nav-link text-dark" [routerLink]="['family']">{{ 'navbar.family' | translate }}</a>
+            </li>
+          }
           <li class="nav-item" [routerLinkActive]="['link-active']">
             <a class="nav-link text-dark"
                [routerLink]="['lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
           </li>
           <li class="nav-item">
             @if (user()) {
-              <a class="nav-link flex-row-center gap-5" [matMenuTriggerFor]="menu">
-                <!-- <mat-icon class="material-icons-outlined">account_circle</mat-icon>-->
+            <a class="nav-link flex-row-center gap-5" [matMenuTriggerFor]="menu">
+              <!-- <mat-icon class="material-icons-outlined">account_circle</mat-icon>-->
+              <img class="avatar" [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'"
+                   height="32" width="32" />
+              <mat-icon>keyboard_arrow_down</mat-icon>
+            </a>
+            <mat-menu #menu="matMenu">
+              <div class="flex-column-center gap-10">
                 <img class="avatar" [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'"
-                     height="32" width="32"/>
-                <mat-icon>keyboard_arrow_down</mat-icon>
-              </a>
-              <mat-menu #menu="matMenu">
-                <div class="flex-column-center gap-10">
-                  <img class="avatar" [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'"
-                       height="50" width="50"/>
-                  <div class="mat-title-medium">{{ user()?.firstname }} {{ user()?.lastname }}</div>
-                </div>
-                @if (!isSuperAdmin) {
-                  <button mat-menu-item
-                          [routerLink]="[user().hasVerificationProgress ? 'basic-info' : 'head-data-form']">
-                    <mat-icon class="material-icons-outlined">account_circle</mat-icon>
-                    <span>{{ 'navbar.dataForm' | translate }}</span>
-                  </button>
-                }
-                <button mat-menu-item [matMenuTriggerFor]="language">
-                  <mat-icon>language</mat-icon>
-                  <span>{{ 'navbar.language' | translate }}</span>
-                </button>
-                <mat-menu #language="matMenu" class="language">
-                  @for (language of languages; track language.key) {
-                    <button mat-menu-item (click)="setLanguage(language.key)">
-                      <div>{{ language.value }}</div>
-                      @if (language.key === selectedLanguage) {
-                        <mat-icon>done</mat-icon>
-                      }
-                    </button>
+                     height="50" width="50" />
+                <div class="mat-title-medium">{{ user()?.firstname }} {{ user()?.lastname }}</div>
+              </div>
+              @if (!isSuperAdmin) {
+              <button mat-menu-item
+                      [routerLink]="[user().hasVerificationProgress ? 'basic-info' : 'head-data-form']">
+                <mat-icon class="material-icons-outlined">account_circle</mat-icon>
+                <span>{{ 'navbar.dataForm' | translate }}</span>
+              </button>
+              }
+              <button mat-menu-item [matMenuTriggerFor]="language">
+                <mat-icon>language</mat-icon>
+                <span>{{ 'navbar.language' | translate }}</span>
+              </button>
+              <mat-menu #language="matMenu" class="language">
+                @for (language of languages; track language.key) {
+                <button mat-menu-item (click)="setLanguage(language.key)">
+                  <div>{{ language.value }}</div>
+                  @if (language.key === selectedLanguage) {
+                  <mat-icon>done</mat-icon>
                   }
-                </mat-menu>
-                <button mat-menu-item [routerLink]="['account']">
-                  <mat-icon class="material-icons-outlined">settings</mat-icon>
-                  <span>{{ 'navbar.accountSettings' | translate }}</span>
                 </button>
-                <button mat-menu-item (click)="logout()">
-                  <mat-icon>logout</mat-icon>
-                  <span>{{ 'navbar.logout' | translate }}</span>
-                </button>
+                }
               </mat-menu>
+              <button mat-menu-item [routerLink]="['account']">
+                <mat-icon class="material-icons-outlined">settings</mat-icon>
+                <span>{{ 'navbar.accountSettings' | translate }}</span>
+              </button>
+              <button mat-menu-item (click)="logout()">
+                <mat-icon>logout</mat-icon>
+                <span>{{ 'navbar.logout' | translate }}</span>
+              </button>
+            </mat-menu>
             }
             <ng-template #loginTemplate>
               <a class="nav-link text-dark" (click)="login()">{{ 'navbar.login' | translate }}</a>
