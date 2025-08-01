@@ -5,6 +5,8 @@ using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.PersonRelationships.Models.Responses;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -52,6 +54,16 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
     public async Task<ActionResult<List<MiniPersonInfoResponse>>> GetFamilyMembers(CancellationToken cancellationToken)
     {
         var result = await personRelationshipService.GetFamilyMembersAsync(cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("family-member/{toPersonId}")]
+    public async Task<ActionResult<FamilyMemberDetailResponse>> GetFamilyMemberDetailById(
+        Guid toPersonId,
+        [FromQuery] Language? lang,
+        CancellationToken cancellationToken)
+    {
+        var result = await personRelationshipService.GetFamilyMemberDetailByIdAsync(toPersonId, lang, cancellationToken);
         return Ok(result);
     }
 }

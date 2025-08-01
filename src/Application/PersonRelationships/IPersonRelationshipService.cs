@@ -2,6 +2,8 @@
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
+using ArtsakhApp.Application.PersonRelationships.Models.Responses;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.PersonRelationships;
 public interface IPersonRelationshipService
@@ -14,4 +16,9 @@ public interface IPersonRelationshipService
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken);
     Task<List<MiniPersonInfoResponse>> GetFamilyMembersAsync(CancellationToken cancellationToken);
+
+    Task<FamilyMemberDetailResponse> GetFamilyMemberDetailByIdAsync(
+        Guid toPersonId,
+        Language? lang,
+        CancellationToken cancellationToken);
 }

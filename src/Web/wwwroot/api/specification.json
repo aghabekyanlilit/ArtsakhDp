@@ -1003,7 +1003,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedListOfMovablePropertyResponse"
+                  "$ref": "#/components/schemas/PaginatedListOfLegalPersonResponse"
                 }
               }
             }
@@ -1043,7 +1043,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MovablePropertyResponse"
+                  "$ref": "#/components/schemas/LegalPersonResponse"
                 }
               }
             }
@@ -3011,6 +3011,51 @@
         }
       }
     },
+    "/api/PersonRelationships/family-member/{toPersonId}": {
+      "get": {
+        "tags": [
+          "PersonRelationships"
+        ],
+        "operationId": "PersonRelationships_GetFamilyMemberDetailById",
+        "parameters": [
+          {
+            "name": "toPersonId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                }
+              ]
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyMemberDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ProfilePhoto": {
       "get": {
         "tags": [
@@ -4708,96 +4753,6 @@
           }
         }
       },
-      "MovablePropertyResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "type": {
-            "$ref": "#/components/schemas/MovablePropertyType"
-          },
-          "brand": {
-            "type": "string"
-          },
-          "bodyType": {
-            "type": "string"
-          },
-          "releaseDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "vinCode": {
-            "type": "string"
-          },
-          "registrationNumber": {
-            "type": "string"
-          },
-          "hasCertificateFiles": {
-            "type": "boolean"
-          },
-          "hasTechnicalPassportFiles": {
-            "type": "boolean"
-          },
-          "coOwners": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CoOwnerResponse"
-            }
-          }
-        }
-      },
-      "MovablePropertyType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Vehicle",
-          "SpecialEquipment",
-          "ConstructionEquipment",
-          "AgriculturalEquipment",
-          "Other"
-        ],
-        "enum": [
-          1,
-          2,
-          3,
-          4,
-          5
-        ]
-      },
-      "PaginatedListOfMovablePropertyResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MovablePropertyResponse"
-            }
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          }
-        }
-      },
       "LegalPersonResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -4863,6 +4818,36 @@
           }
         }
       },
+      "PaginatedListOfLegalPersonResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegalPersonResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
       "CreateMovablePropertyCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -4900,6 +4885,24 @@
             }
           }
         }
+      },
+      "MovablePropertyType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Vehicle",
+          "SpecialEquipment",
+          "ConstructionEquipment",
+          "AgriculturalEquipment",
+          "Other"
+        ],
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "UpdateMovablePropertyCommand": {
         "type": "object",
@@ -4940,6 +4943,78 @@
               "type": "string",
               "format": "guid"
             }
+          }
+        }
+      },
+      "MovablePropertyResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/MovablePropertyType"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "bodyType": {
+            "type": "string"
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "vinCode": {
+            "type": "string"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "hasCertificateFiles": {
+            "type": "boolean"
+          },
+          "hasTechnicalPassportFiles": {
+            "type": "boolean"
+          },
+          "coOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoOwnerResponse"
+            }
+          }
+        }
+      },
+      "PaginatedListOfMovablePropertyResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovablePropertyResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
           }
         }
       },
@@ -5255,6 +5330,53 @@
         }
       },
       "PersonDetailResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PersonDetailBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "profilePhoto": {
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/FileMetadataResponse"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "FileMetadataResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "extenstion": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "copyPath": {
+            "type": "string"
+          }
+        }
+      },
+      "PersonDetailBaseResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -5401,14 +5523,6 @@
           "verificationStatus": {
             "$ref": "#/components/schemas/VerificationStatus"
           },
-          "profilePhoto": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/FileMetadataResponse"
-              }
-            ]
-          },
           "personFiles": {
             "type": "array",
             "items": {
@@ -5434,32 +5548,6 @@
           1,
           2
         ]
-      },
-      "FileMetadataResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "filename": {
-            "type": "string"
-          },
-          "path": {
-            "type": "string"
-          },
-          "extenstion": {
-            "type": "string"
-          },
-          "fileSize": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "copyPath": {
-            "type": "string"
-          }
-        }
       },
       "PersonTranslationResponse": {
         "type": "object",
@@ -5978,6 +6066,22 @@
             "$ref": "#/components/schemas/RelationshipType"
           }
         }
+      },
+      "FamilyMemberDetailResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PersonDetailBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "relationshipType": {
+                "$ref": "#/components/schemas/RelationshipType"
+              }
+            }
+          }
+        ]
       },
       "CreateProvinceCommand": {
         "type": "object",

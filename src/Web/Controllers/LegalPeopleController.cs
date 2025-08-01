@@ -3,7 +3,6 @@ using ArtsakhApp.Application.LegalPeople;
 using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
-using ArtsakhApp.Application.MovableProperties.Models.Responses;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Domain.Enums;
 
@@ -86,7 +85,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<MovablePropertyResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<ActionResult<LegalPersonResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
     {
         var building = await legalPersonService.GetByIdAsync(id, language, cancellationToken);
         if (building == null)
@@ -96,7 +95,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
     }
 
     [HttpGet]
-    public async Task<ActionResult<PaginatedList<MovablePropertyResponse>>> GetPaginated(
+    public async Task<ActionResult<PaginatedList<LegalPersonResponse>>> GetPaginated(
         [FromQuery] GetPaginatedLegalPeopleQuery query,
         CancellationToken cancellationToken)
     {

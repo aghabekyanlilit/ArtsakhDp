@@ -6,6 +6,7 @@ using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses.Base;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -31,4 +32,8 @@ public interface IPersonService
     Task<PaginatedList<PersonResponse>> GetPeopleByFilterAsync(GetPeopleByFilterQuery query, CancellationToken cancellationToken);
     Task<PaginatedList<PersonForNotificationResponse>> GetPeopleForNotificationAsync(GetPeopleForNotificationQuery query, CancellationToken cancellationToken);
     IQueryable<User> GetUsersForNotification(GetPeopleForNotificationQuery query);
+    Task<PersonDetailBaseResponse> GetPersonDetailBaseByIdAsync(
+        Guid personId,
+        Language? lang,
+        CancellationToken cancellationToken);
 }

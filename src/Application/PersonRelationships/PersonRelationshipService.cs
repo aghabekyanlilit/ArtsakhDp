@@ -8,6 +8,7 @@ using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
+using ArtsakhApp.Application.PersonRelationships.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -72,12 +73,8 @@ public class PersonRelationshipService(
         CancellationToken cancellationToken)
     {
         var relationship = await context.PersonRelationships
-            .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken);
-
-        if (relationship == null)
-        {
-            throw new NotFoundException($"Relationship with person ID {request.ToPersonId} not found.");
-        }
+            .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken) 
+            ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
 
         await context.BeginTransactionAsync();
 
@@ -145,5 +142,30 @@ public class PersonRelationshipService(
             RelationshipType = relationshipType,
             Language = language,
         };
+    }
+
+    public async Task<FamilyMemberDetailResponse> GetFamilyMemberDetailByIdAsync(
+        Guid toPersonId,
+        Language? lang,
+        CancellationToken cancellationToken)
+    {
+        var relationship = await context.PersonRelationships
+            .AsNoTracking()
+            .Where(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == toPersonId)
+            .Select(r => new
+            {
+                r.RelationshipType,
+                r.Language
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (relationship == null)
+        {
+            throw new NotFoundException(nameof(PersonRelationship), toPersonId);
+        }
+
+        var baseDetails = await personService.GetPersonDetailBaseByIdAsync(toPersonId, lang ?? relationship.Language, cancellationToken);
+
+        return new FamilyMemberDetailResponse(baseDetails, relationship.RelationshipType);
     }
 }

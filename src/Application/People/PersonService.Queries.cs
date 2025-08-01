@@ -8,6 +8,7 @@ using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses.Base;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
@@ -53,7 +54,7 @@ public partial class PersonService
         personId ??= currentUserService.PersonId;
 
         if (personId == null)
-            throw new NotFoundException(nameof(Person), "PersonId is null");
+            throw new NotFoundException(nameof(Person));
 
         var personData = await context.People
             .AsNoTracking()
@@ -172,6 +173,61 @@ public partial class PersonService
         response.RegistrationAddressResponse = AddressMappingHelper.MapProjectedAddress(registrationAddress!, langCode);
         response.ResidentialAddressResponse = AddressMappingHelper.MapProjectedAddress(residentialAddress!, langCode);
         response.BirthplaceResponse = AddressMappingHelper.MapProjectedAddress(birthplaceAddress!, langCode);
+        return response;
+    }
+
+    public async Task<PersonDetailBaseResponse> GetPersonDetailBaseByIdAsync(
+        Guid personId,
+        Language? lang,
+        CancellationToken cancellationToken)
+    {
+        var personData = await context.People
+            .AsNoTracking()
+            .Where(p => p.Id == personId)
+            .Select(p => new
+            {
+                Person = p,
+                p.PersonTranslations,
+                PersonFileIds = p.PersonFiles
+                    .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
+                    .Select(f => f.FileMetadataId).ToList(),
+                p.RegistrationAddressId,
+                p.ResidentialAddressId,
+                p.ResidentialAddress,
+                p.BirthplaceId,
+                p.Birthplace,
+                FallbackLanguage = p.RelationshipsTo
+                    .Where(r => r.FromPersonId == personId)
+                    .Select(r => r.Language)
+                    .FirstOrDefault()
+            })
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new NotFoundException(nameof(Person), personId);
+
+        var fileMetas = await context.FileMetadataEntries
+            .AsNoTracking()
+            .Where(f => personData.PersonFileIds.Contains(f.Id))
+            .Select(f => new FileMetadataResponse
+            {
+                Id = f.Id,
+                Filename = f.Filename,
+                Path = f.Path,
+                FileSize = f.FileSize,
+                Extenstion = f.Extenstion
+            })
+            .ToListAsync(cancellationToken);
+
+        var resolvedLanguage = lang ?? personData.FallbackLanguage;
+        var langCode = LanguageHelper.ToCode(resolvedLanguage);
+
+        var response = MapBaseResponse(
+            personData.Person,
+            personData.PersonTranslations,
+            fileMetas,
+            resolvedLanguage);
+
+        response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
+        response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
 
         return response;
     }
@@ -301,7 +357,6 @@ public partial class PersonService
             preferredLang ?? Language.Hy
         );
 
-        response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
         response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
         response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
 
@@ -753,7 +808,7 @@ public partial class PersonService
      public IQueryable<User> GetUsersForNotification(GetPeopleForNotificationQuery query)
     {
          RegistrationStatus? regStatus = null;
-        VerificationStatus? verStatus = null;
+         VerificationStatus? verStatus = null;
 
         if (query.Status.HasValue)
         {
