@@ -15,7 +15,7 @@
               <div class="mat-headline-medium">
                 {{ 'movablePropertyType.' + MovablePropertyType[movableProperty.type] | translate }}
               </div>
-              <button mat-mini-fab>
+              <button mat-mini-fab [routerLink]="['/lost-properties/movable-properties', movableProperty.id, 'edit']">
                 <mat-icon class="material-icons-outlined">edit</mat-icon>
               </button>
             </div>
@@ -45,30 +45,6 @@
             </div>
             <div class="flex-row-wrap gap-20">
               <div class="flex-column gap-10 flex-auto">
-                <div class="flex-column gap-10">
-                  <div class="flex-row gap-10">
-                    <mat-icon color="primary">attachment</mat-icon>
-                    <div class="mat-body-large">{{ 'lostProperties.technicalPassportFiles' | translate }}
-                      ({{ movableProperty.technicalPassportFiles.length }})
-                    </div>
-                  </div>
-                  @for (file of movableProperty.technicalPassportFiles; track file.id) {
-                    <app-file-view [file]="file"></app-file-view>
-                  }
-                </div>
-                <div class="flex-column gap-10">
-                  <div class="flex-row gap-10">
-                    <mat-icon color="primary">attachment</mat-icon>
-                    <div class="mat-body-large">{{ 'lostProperties.ownershipDocumentFiles' | translate }}
-                      ({{ movableProperty.ownershipDocumentFiles.length }})
-                    </div>
-                  </div>
-                  @for (file of movableProperty.ownershipDocumentFiles; track file.id) {
-                    <app-file-view [file]="file"></app-file-view>
-                  }
-                </div>
-              </div>
-              <div class="flex-column gap-10 flex-auto">
                 <div class="flex-row gap-10">
                   <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
                   <div class="mat-body-large">{{ 'lostProperties.coOwners' | translate }}
@@ -76,7 +52,7 @@
                   </div>
                 </div>
                 @for (coOwner of movableProperty.coOwners; track coOwner.id) {
-                  <app-co-owner [coOwner]="coOwner"></app-co-owner>
+                  <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
                 }
               </div>
             </div>

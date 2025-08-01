@@ -1,8 +1,12 @@
-import {Component, input, OnInit, output} from '@angular/core';
+import {Component, input, model, OnInit, output} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import { CoOwnerResponse } from '../../web-api-client';
+import {NgIf} from "@angular/common";
+import {FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {MatFormField, MatLabel} from "@angular/material/form-field";
+import {MatInput} from "@angular/material/input";
 
 @Component({
   selector: 'app-co-owner',
@@ -10,19 +14,22 @@ import { CoOwnerResponse } from '../../web-api-client';
   imports: [
     TranslatePipe,
     MatIconButton,
-    MatIcon
+    MatIcon,
+    NgIf,
+    FormsModule,
+    MatFormField,
+    MatInput,
+    MatLabel,
+    ReactiveFormsModule
   ],
   templateUrl: './co-owner.component.html',
   styleUrl: './co-owner.component.css'
 })
-export class CoOwnerComponent implements OnInit{
-  readonly coOwner = input<CoOwnerResponse | null>(null);
-  readonly isLegal = input<boolean | null>(null);
+export class CoOwnerComponent{
+  readonly coOwner = model<CoOwnerResponse | null>(null);
+  readonly isLegal = input<boolean>(false);
+  readonly isEditable = input<boolean>(true);
   readonly deleted = output<string>();
-
-  ngOnInit() {
-    console.log('wwwwwwwwwww', this.coOwner(), this.coOwner().fullName)
-  }
 
   emitDelete(){
     this.deleted.emit(this.coOwner().id);

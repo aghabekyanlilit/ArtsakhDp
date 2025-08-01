@@ -1,10 +1,10 @@
 import {inject, Injectable} from '@angular/core';
 import {
   BuildingsClient,
-  CreateBuildingCommand, CreateLandCommand,
-  LandsClient,
+  CreateBuildingCommand, CreateLandCommand, CreateLegalPersonCommand, CreateMovablePropertyCommand,
+  LandsClient, LegalPeopleClient, MovablePropertiesClient,
   PeopleClient,
-  UpdateBuildingCommand, UpdateLandCommand
+  UpdateBuildingCommand, UpdateLandCommand, UpdateLegalPersonCommand, UpdateMovablePropertyCommand
 } from "../web-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {SnackbarService} from "../core/services/snackbar.service";
@@ -19,6 +19,8 @@ export class LostPropertiesService {
   #people = inject(PeopleClient);
   #buildings = inject(BuildingsClient);
   #lands = inject(LandsClient);
+  #movableProperties = inject(MovablePropertiesClient);
+  #legalEntities = inject(LegalPeopleClient);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
   #languageService = inject(LanguageSupportService);
@@ -88,6 +90,70 @@ export class LostPropertiesService {
 
   getUserLands(){
     return this.#lands.lands_GetUserLands(this.#languageService.currentLanguageEnum)
+  }
+  //#endregion
+
+  //#region movableProperties
+  createMovableProperty(command: CreateMovablePropertyCommand){
+    return this.#movableProperties.movableProperties_Create(command).pipe(
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.movablePropertyCreateSuccess'))),
+      catchError(res => {
+        if(!res.errors)
+          this.#snackbar.error(res.message || this.#translate.instant('messages.movablePropertyCreateFailed'));
+        return throwError(() => res.errors)
+      })
+    )
+  }
+
+  updateMovableProperty(command: UpdateMovablePropertyCommand){
+    return this.#movableProperties.movableProperties_Update(command).pipe(
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.movablePropertyUpdateSuccess'))),
+      catchError(res => {
+        if(!res.errors)
+          this.#snackbar.error(res.message || this.#translate.instant('messages.movablePropertyUpdateFailed'));
+        return throwError(() => res.errors)
+      })
+    )
+  }
+
+  getMovablePropertyById(id: string){
+    return this.#movableProperties.movableProperties_GetById(id, this.#languageService.currentLanguageEnum)
+  }
+
+  getUserMovableProperties(){
+    return this.#movableProperties.movableProperties_GetUserMovableProperties(this.#languageService.currentLanguageEnum)
+  }
+  //#endregion
+
+  //#region legalEntities
+  createLegalEntity(command: CreateLegalPersonCommand){
+    return this.#legalEntities.legalPeople_Create(command).pipe(
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.legalEntityCreateSuccess'))),
+      catchError(res => {
+        if(!res.errors)
+          this.#snackbar.error(res.message || this.#translate.instant('messages.legalEntityCreateFailed'));
+        return throwError(() => res.errors)
+      })
+    )
+  }
+
+  updateLegalEntity(command: UpdateLegalPersonCommand){
+    return this.#legalEntities.legalPeople_Update(command).pipe(
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.legalEntityUpdateSuccess'))),
+      catchError(res => {
+        if(!res.errors)
+          this.#snackbar.error(res.message || this.#translate.instant('messages.legalEntityUpdateFailed'));
+        return throwError(() => res.errors)
+      })
+    )
+  }
+
+  getLegalEntityById(id: string){
+    return this.#legalEntities.legalPeople_GetById(id, this.#languageService.currentLanguageEnum)
+  }
+
+  getUserLegalEntities(){
+    return this.#legalEntities.legalPeople_GetUserLegalPeople(this.#languageService.currentLanguageEnum)
   }
   //#endregion
 }

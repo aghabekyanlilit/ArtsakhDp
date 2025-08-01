@@ -9,14 +9,23 @@
             {{ 'landType.' + LandType[type] | translate }}
           </mat-option>
         </mat-select>
+        <mat-error *ngIf="formGroup.get('landType').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.certificateNumber' | translate }}</mat-label>
-        <input matInput placeholder="" formControlName="certificateNumber">
+        <input matInput formControlName="certificateNumber">
+        <mat-error *ngIf="formGroup.get('certificateNumber').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.area' | translate }}</mat-label>
         <input matInput type="number" placeholder="" formControlName="area">
+        <mat-error *ngIf="formGroup.get('area').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
     </div>
     <section class="flex-column gap-16">
@@ -44,4 +53,7 @@
       <button mat-flat-button class="bg-gradient" type="submit">{{ 'save' | translate }}</button>
     </div>
   </form>
+</div>
+<div *ngIf="isLoading()" class="mat-spinner-container">
+  <mat-spinner></mat-spinner>
 </div>

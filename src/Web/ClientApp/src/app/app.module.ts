@@ -17,35 +17,8 @@ import {TranslateHttpLoader} from "@ngx-translate/http-loader";
 import {CustomMatPaginatorIntl} from "./core/paginator-intl";
 import {MatPaginatorIntl} from "@angular/material/paginator";
 import {IDENTITY_API_BASE_URL} from "./auth-api-client";
-import {NotFoundComponent} from "./error-pages/not-found/not-found.component";
 import {FileSelectorComponent} from "./shared/file-selector/file-selector.component";
-import {AccountComponent} from "./account/account.component";
-import {HeadDataFormComponent} from "./head-data-form/head-data-form.component";
-import {FamilyComponent} from "./family/family.component";
-import {FamilyMemberFormComponent} from "./family/family-member-form/family-member-form.component";
-import {LostPropertiesComponent} from "./lost-properties/lost-properties.component";
-import {BuildingsComponent} from "./lost-properties/buildings/buildings.component";
-import {BuildingUpsertComponent} from "./lost-properties/buildings/building-upsert/building-upsert.component";
-import {LandsComponent} from "./lost-properties/lands/lands.component";
-import {LandUpsertComponent} from "./lost-properties/lands/land-upsert/land-upsert.component";
-import {MovablePropertiesComponent} from "./lost-properties/movable-properties/movable-properties.component";
-import {
-  MovablePropertyUpsertComponent
-} from "./lost-properties/movable-properties/movable-property-upsert/movable-property-upsert.component";
-import {LegalEntitiesComponent} from "./lost-properties/legal-entities/legal-entities.component";
-import {
-  LegalEntityUpsertComponent
-} from "./lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component";
-import {profileResolver} from "./resolvers/profile/profile.resolver";
-import {PersonDetailsComponent} from "./shared/person-details/person-details.component";
-import {groupNotificationsResolver} from "./resolvers/group-notifications/group-notifications.resolver";
-import {
-  groupNotificationPeopleResolver
-} from "./resolvers/group-notifications/group-notification-people/group-notification-people.resolver";
-import {buildingsResolver} from "./resolvers/lost-properties/buildings/buildings.resolver";
-import {FamilyMemberUpdateComponent} from "./family/family-member-update/family-member-update.component";
-import {personResolver} from "./resolvers/people/person/person.resolver";
-import {landsResolver} from "./resolvers/lost-properties/lands/lands.resolver";
+import {routes} from "./app.routes";
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
@@ -69,60 +42,7 @@ export function initializeLanguageService(languageService: LanguageSupportServic
   bootstrap: [AppComponent],
   imports: [
     BrowserModule,
-    RouterModule.forRoot([
-      {
-        path: '',
-        /*canActivate: [RedirectGuard],*/
-        component: HomeComponent,
-        pathMatch: 'full'
-      },
-      {path: 'account', component: AccountComponent},
-      {
-        path: 'head-data-form',
-        component: HeadDataFormComponent,
-        resolve: {data: profileResolver}
-      },
-      {path: 'family', component: FamilyComponent},
-      {path: 'family/family-member-form', component: FamilyMemberFormComponent},
-      {path: 'family/:personId', component: PersonDetailsComponent},
-      {path: 'family/:personId/update', component: FamilyMemberUpdateComponent, resolve: {data: personResolver}},
-      {path: 'lost-properties', component: LostPropertiesComponent},
-      {path: 'lost-properties/buildings', component: BuildingsComponent, resolve: { data: buildingsResolver }},
-      {path: 'lost-properties/buildings/new', component: BuildingUpsertComponent},
-      {path: 'lost-properties/buildings/:id', component: BuildingUpsertComponent},
-      {path: 'lost-properties/lands', component: LandsComponent, resolve: { data: landsResolver }},
-      {path: 'lost-properties/lands/new', component: LandUpsertComponent},
-      {path: 'lost-properties/lands/:id', component: LandUpsertComponent},
-      {path: 'lost-properties/movable-properties', component: MovablePropertiesComponent},
-      {path: 'lost-properties/movable-properties/create', component: MovablePropertyUpsertComponent},
-      {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent},
-      {path: 'lost-properties/legal-entities/create', component: LegalEntityUpsertComponent},
-      {path: 'basic-info', component: PersonDetailsComponent},
-      {
-        path: 'admin',
-        loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
-        data: {urlSegment: '/admin'}
-      },
-      {
-        path: 'group-notifications',
-        loadComponent: () => import('./group-notifications/group-notifications.component')
-          .then(x => x.GroupNotificationsComponent),
-        resolve: { data: groupNotificationsResolver }
-      },
-      {
-        path: 'group-notifications/create',
-        loadComponent: () => import('./group-notifications/create-notification/create-notification.component')
-          .then(x => x.CreateNotificationComponent),
-        resolve: { data: groupNotificationPeopleResolver }
-      },
-      {
-        path: 'group-notifications/:id',
-        loadComponent: () => import('./group-notifications/notification-details/notification-details.component')
-          .then(x => x.NotificationDetailsComponent)
-      },
-      {path: 'not-found', component: NotFoundComponent},
-      {path: '**', component: NotFoundComponent}
-    ]),
+    RouterModule.forRoot(routes),
     AuthModule.forRoot({
       config: {
         authority: "https://localhost:6001",

@@ -2,7 +2,7 @@ import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
 import {MatButton} from "@angular/material/button";
 import {MatCheckbox} from "@angular/material/checkbox";
-import {MatFormField, MatLabel} from "@angular/material/form-field";
+import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/autocomplete";
@@ -25,26 +25,29 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {catchError, map, switchMap, tap} from "rxjs/operators";
 import {filter, throwError} from "rxjs";
 import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.component";
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
 
 @Component({
   selector: 'app-land-upsert',
   standalone: true,
-    imports: [
-        AddressFormComponent,
-        MatButton,
-        MatCheckbox,
-        MatFormField,
-        MatIcon,
-        MatInput,
-        MatLabel,
-        MatOption,
-        MatSelect,
-        NgForOf,
-        NgIf,
-        ReactiveFormsModule,
-        TranslatePipe,
-        CoOwnerComponent
-    ],
+  imports: [
+    AddressFormComponent,
+    MatButton,
+    MatCheckbox,
+    MatFormField,
+    MatIcon,
+    MatInput,
+    MatLabel,
+    MatOption,
+    MatSelect,
+    NgForOf,
+    NgIf,
+    ReactiveFormsModule,
+    TranslatePipe,
+    CoOwnerComponent,
+    MatProgressSpinner,
+    MatError
+  ],
   templateUrl: './land-upsert.component.html',
   styleUrl: './land-upsert.component.css'
 })
@@ -82,7 +85,7 @@ export class LandUpsertComponent implements OnInit {
     ).subscribe();
   }
 
-  buildForm(data?: any): any {
+  buildForm(): any {
     this.formGroup = new FormGroup({
       landType: new FormControl<LandType>(null, Validators.required),
       certificateNumber: new FormControl('', Validators.required),
@@ -90,15 +93,17 @@ export class LandUpsertComponent implements OnInit {
       hasCertificateFiles: new FormControl(false, Validators.required),
       coOwnerIds: new FormArray([]),
       address: new FormGroup({
-        republicId: new FormControl(),
-        provinceId: new FormControl(),
-        communityId: new FormControl(),
-        streetAndNumber: new FormControl()
+        republicId: new FormControl('', Validators.required),
+        provinceId: new FormControl('', Validators.required),
+        communityId: new FormControl('', Validators.required),
+        streetAndNumber: new FormControl('', Validators.required)
       })
     });
   }
 
   onSubmit() {
+    this.formGroup.markAllAsTouched()
+
     if(this.formGroup.invalid)
       return;
 

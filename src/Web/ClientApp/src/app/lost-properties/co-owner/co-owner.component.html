@@ -5,16 +5,22 @@
       <div class="mat-label-large">{{ coOwner()?.fullName }}</div>
       <div class="flex-row-start gap-5">
         <div class="mat-label-medium">{{ 'person.ssn' | translate }} - {{ coOwner().socialCard }}</div>
-        @if (isLegal()) {
-          <!--        <div class="dot"></div>-->
-            <!--        <div class="preview-btn mat-label-medium">-->
-            <!--          {{ 'lostProperties.sharePercentage' | translate }} - {{ coOwner().sharePercentage }}%-->
-            <!--        </div>-->
+        @if (isLegal() && !isEditable()) {
+          <div class="dot"></div>
+          <div class="preview-btn mat-label-medium">
+            {{ 'lostProperties.sharePercentage' | translate }} - {{ coOwner().ownershipPercentage }}%
+          </div>
         }
       </div>
     </div>
   </div>
-  <button mat-icon-button type="button" (click)="emitDelete()">
-    <mat-icon>close</mat-icon>
-  </button>
+  <div class="co-actions" *ngIf="isEditable()">
+    <mat-form-field *ngIf="isLegal()" appearance="outline" subscriptSizing="dynamic" class="ownership-percentage-input">
+      <mat-label>{{ 'lostProperties.ownershipPercentage' | translate }}</mat-label>
+      <input matInput type="number" [(ngModel)]="coOwner().ownershipPercentage">
+    </mat-form-field>
+    <button mat-icon-button type="button" (click)="emitDelete()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
 </div>

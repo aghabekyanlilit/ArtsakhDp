@@ -83,20 +83,22 @@ export class BuildingUpsertComponent implements OnInit {
   buildForm(): any {
     this.formGroup = new FormGroup({
       buildingType: new FormControl('', Validators.required),
-      certificateNumber: new FormControl('', Validators.required),
-      area: new FormControl(null, Validators.required),
+      certificateNumber: new FormControl('', [Validators.required, Validators.maxLength(50)]),
+      area: new FormControl(null, [Validators.required, Validators.min(1)]),
       hasCertificateFiles: new FormControl(false, Validators.required),
       coOwnerIds: new FormArray([]),
       registrationAddress: new FormGroup({
-        republicId: new FormControl(),
-        provinceId: new FormControl(),
-        communityId: new FormControl(),
-        streetAndNumber: new FormControl()
+        republicId: new FormControl('', Validators.required),
+        provinceId: new FormControl('', Validators.required),
+        communityId: new FormControl('', Validators.required),
+        streetAndNumber: new FormControl('', Validators.required)
       })
     });
   }
 
   onSubmit() {
+    this.formGroup.markAllAsTouched();
+
     if(this.formGroup.invalid)
       return;
 

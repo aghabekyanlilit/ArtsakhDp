@@ -10,3 +10,14 @@ img {
   border-radius: 100%;
   border: 1px solid var(--mdc-outlined-card-outline-color);
 }
+
+.co-actions{
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.ownership-percentage-input{
+  width: 60%;
+}

@@ -48,6 +48,8 @@
     <Folder Include="ClientApp\src\app\resolvers\group-notifications\group-notification-people\" />
     <Folder Include="ClientApp\src\app\resolvers\lost-properties\buildings\" />
     <Folder Include="ClientApp\src\app\resolvers\lost-properties\lands\" />
+    <Folder Include="ClientApp\src\app\resolvers\lost-properties\legal-entites\" />
+    <Folder Include="ClientApp\src\app\resolvers\lost-properties\movable-properties\" />
     <Folder Include="ClientApp\src\app\shared\directives\" />
   </ItemGroup>
 

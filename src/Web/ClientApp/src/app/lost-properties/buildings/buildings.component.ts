@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
@@ -38,14 +38,14 @@ export class BuildingsComponent implements OnInit{
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   protected readonly BuildingType = BuildingType;
-  buildings: BuildingResponse[] = [];
+  buildings = signal<BuildingResponse[]>([]);
 
   ngOnInit() {
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
       map((res: any) => res.data as BuildingResponse[]),
       tap(res=>{
-        this.buildings = res;
+        this.buildings.set(res);
       }),
     ).subscribe();
   }

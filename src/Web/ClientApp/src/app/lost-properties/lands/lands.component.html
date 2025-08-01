@@ -15,7 +15,7 @@
               <div class="mat-headline-medium">
                 {{ 'landType.' + LandType[land.landType] | translate }}
               </div>
-              <button mat-mini-fab [routerLink]="['/lost-properties/lands', land.id]">
+              <button mat-mini-fab [routerLink]="['/lost-properties/lands', land.id, 'edit']">
                 <mat-icon class="material-icons-outlined">edit</mat-icon>
               </button>
             </div>
@@ -44,9 +44,9 @@
                     ({{ land.coOwners.length }})
                   </div>
                 </div>
-<!--                @for (coOwner of land.coOwners; track coOwner.id) {-->
-<!--                  <app-co-owner [coOwner]="coOwner"></app-co-owner>-->
-<!--                }-->
+                @for (coOwner of land.coOwners; track coOwner.id) {
+                  <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
+                }
               </div>
             </div>
           </div>

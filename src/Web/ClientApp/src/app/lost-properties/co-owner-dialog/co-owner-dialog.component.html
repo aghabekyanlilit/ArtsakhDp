@@ -27,7 +27,7 @@
         </mat-autocomplete>
       </mat-form-field>
       @for(cOwner of coOwners(); track cOwner.id){
-        <app-co-owner [coOwner]="cOwner" [isLegal]="false" (deleted)="deleteCoOwner($event)"></app-co-owner>
+        <app-co-owner [coOwner]="cOwner" [isLegal]="data?.isLegal" (deleted)="deleteCoOwner($event)"></app-co-owner>
       }
     </div>
     <mat-dialog-actions>

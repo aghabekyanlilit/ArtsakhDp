@@ -12,14 +12,23 @@
           <mat-option [value]="BuildingType.Garage">{{ 'buildingType.' + BuildingType[BuildingType.Garage] | translate }}
           </mat-option>
         </mat-select>
+        <mat-error *ngIf="formGroup.get('buildingType').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.certificateNumber' | translate }}</mat-label>
-        <input matInput placeholder="" formControlName="certificateNumber">
+        <input matInput formControlName="certificateNumber">
+        <mat-error *ngIf="formGroup.get('certificateNumber').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.area' | translate }}</mat-label>
         <input type="number" matInput placeholder="" formControlName="area">
+        <mat-error *ngIf="formGroup.get('area').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
       </mat-form-field>
     </div>
     <section class="flex-column gap-16">

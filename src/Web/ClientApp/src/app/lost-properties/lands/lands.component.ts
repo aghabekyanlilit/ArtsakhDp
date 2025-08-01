@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
@@ -28,7 +28,7 @@ import {map, tap} from "rxjs/operators";
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'
 })
-export class LandsComponent {
+export class LandsComponent implements OnInit{
   readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
