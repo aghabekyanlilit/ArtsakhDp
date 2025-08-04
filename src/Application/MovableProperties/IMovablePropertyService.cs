@@ -10,8 +10,8 @@ public interface IMovablePropertyService
     Task<Guid> CreateAsync(CreateMovablePropertyCommand request, CancellationToken cancellationToken);
     Task UpdateAsync(UpdateMovablePropertyCommand request, CancellationToken cancellationToken);
     Task<MovablePropertyResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
-    Task<PaginatedList<MovablePropertyResponse>> GetAllPaginatedAsync(
-        PaginatedQuery query,
+    Task<PaginatedList<MovablePropertyInfoResponse>> GetAllPaginatedAsync(
+        GetPaginatedMovablePropertiesQuery query,
         CancellationToken cancellationToken);
     Task<List<MovablePropertyResponse>> GetUserMovablePropertiesAsync(
        GetUserMovablePropertiesQuery query,

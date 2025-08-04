@@ -1,24 +1,25 @@
-﻿using ArtsakhApp.Application.Addresses;
-using ArtsakhApp.Application.AssetCoOwnerships;
-using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.BuildingFiles;
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Mappings;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Addresses;
+using ArtsakhApp.Application.Addresses.Models.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+using ArtsakhApp.Application.BuildingFiles;
+using ArtsakhApp.Application.BuildingFiles.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
-using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
-using ArtsakhApp.Application.BuildingFiles.Models.Commands;
-using ArtsakhApp.Application.Addresses.Models.Responses;
-using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
-using ArtsakhApp.Application._Common.Extensions;
-using ArtsakhApp.Application.PermissionChecker;
-using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Application.PermissionChecker;
+using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
+using Azure.Core;
 
 namespace ArtsakhApp.Application.Buildings;
 public class BuildingService(
@@ -278,7 +279,21 @@ public class BuildingService(
                     RepublicId = b.RegistrationAddress.RepublicId,
                     ProvinceId = b.RegistrationAddress.ProvinceId,
                     CommunityId = b.RegistrationAddress.CommunityId,
-                    StreetAndNumber = b.RegistrationAddress.StreetAndNumber
+                    StreetAndNumber = b.RegistrationAddress.StreetAndNumber,
+                    RepublicName = b.RegistrationAddress.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault(),
+
+                    ProvinceName = b.RegistrationAddress.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+
+                    CommunityName = b.RegistrationAddress.Community.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
                 },
                 CoOwners = coOwners
                 //Files = b.BuildingFiles.Select(x => new FileMetadataResponse
@@ -297,47 +312,77 @@ public class BuildingService(
         return building;
     }
 
-    public async Task<PaginatedList<BuildingResponse>> GetAllPaginatedAsync(GetPaginatedBuildingsQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<BuildingInfoResponse>> GetAllPaginatedAsync(
+        GetPaginatedBuildingsQuery query, 
+        CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
 
-        return await context.Buildings
+        var buidingsQueryable = context.Buildings
             .AsNoTracking()
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.CertificateNumber))
+            buidingsQueryable = buidingsQueryable.Where(u => u.CertificateNumber!.Contains(query.CertificateNumber));
+
+        if (query.MinArea.HasValue)
+            buidingsQueryable = buidingsQueryable.Where(x => x.Area >= query.MinArea.Value);
+
+        if (query.MaxArea.HasValue)
+            buidingsQueryable = buidingsQueryable.Where(x => x.Area <= query.MaxArea.Value);
+
+        if (query.BuildingType.HasValue)
+            buidingsQueryable = buidingsQueryable.Where(u => u.BuildingType == query.BuildingType.Value);
+
+        if (query.RepublicId.HasValue)
+            buidingsQueryable = buidingsQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RepublicId);
+
+        if (query.ProvinceId.HasValue)
+            buidingsQueryable = buidingsQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.ProvinceId);
+
+        if (query.CommunityId.HasValue)
+            buidingsQueryable = buidingsQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.CommunityId);
+
+        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
+            buidingsQueryable = buidingsQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+
+        var assetType = AssetType.Building;
+
+        return await buidingsQueryable
             .OrderByDescending(b => b.Created)
-            .Select(b => new BuildingResponse
+            .Select(x => new BuildingInfoResponse
             {
-                Id = b.Id,
-                BuildingType = b.BuildingType,
-                Area = b.Area,
-                CertificateNumber = b.CertificateNumber,
-                HasCertificateFiles = b.HasCertificateFiles,
+                Id = x.Id,
+                BuildingType = x.BuildingType,
+                Area = x.Area,
+                CertificateNumber = x.CertificateNumber,
+                HasCertificateFiles = x.HasCertificateFiles,
                 Address = new AddressResponse
                 {
-                    Id = b.RegistrationAddress.Id,
-                    RepublicName = b.RegistrationAddress.Republic.RepublicContents
+                    Id = x.RegistrationAddress.Id,
+                    RepublicName = x.RegistrationAddress.Republic.RepublicContents
                         .Where(r => r.Language == language)
                         .Select(r => r.Name)
                         .FirstOrDefault(),
-                    ProvinceName = b.RegistrationAddress.Province.ProvinceContents
+                    ProvinceName = x.RegistrationAddress.Province.ProvinceContents
                         .Where(p => p.Language == language)
                         .Select(p => p.Name)
                         .FirstOrDefault(),
-                    CommunityName = b.RegistrationAddress.Community.CommunityContents
+                    CommunityName = x.RegistrationAddress.Community.CommunityContents
                         .Where(c => c.Language == language)
                         .Select(c => c.Name)
                         .FirstOrDefault(),
-                    StreetAndNumber = b.RegistrationAddress.StreetAndNumber
-                }
-                //Files = b.BuildingFiles.Select(x => new FileMetadataResponse
-                //{
-                //    Id = x.FileMetadata.Id,
-                //    Filename = x.FileMetadata.Filename,
-                //    Path = x.FileMetadata.Path,
-                //    FileSize = x.FileMetadata.FileSize,
-                //    Extenstion = x.FileMetadata.Extenstion,
-                //    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
-                //}).ToList()
+                    StreetAndNumber = x.RegistrationAddress.StreetAndNumber
+                },
+                FirstCoOwnerSocialCard = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == x.Id && a.AssetType == assetType)
+                    .OrderBy(a => a.Created)
+                    .Select(a => a.Person.SocialCard)
+                    .FirstOrDefault(),
+
+                AdditionalCoOwnerCount = Math.Max(
+                    context.AssetCoOwnerships.Count(a => a.AssetId == x.Id && a.AssetType == assetType) - 1, 0)
             })
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }

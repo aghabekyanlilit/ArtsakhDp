@@ -95,7 +95,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
     }
 
     [HttpGet]
-    public async Task<ActionResult<PaginatedList<LegalPersonResponse>>> GetPaginated(
+    public async Task<ActionResult<PaginatedList<LegalPersonInfoResponse>>> GetPaginated(
         [FromQuery] GetPaginatedLegalPeopleQuery query,
         CancellationToken cancellationToken)
     {

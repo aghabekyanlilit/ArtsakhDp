@@ -333,16 +333,45 @@ public class MovablePropertyService(
         };
     }
 
-    public async Task<PaginatedList<MovablePropertyResponse>> GetAllPaginatedAsync(PaginatedQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<MovablePropertyInfoResponse>> GetAllPaginatedAsync(
+        GetPaginatedMovablePropertiesQuery query, 
+        CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+        var movablePropertiesQueryable = context.MovableProperties
+          .AsNoTracking()
+          .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.Brand))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Brand!.Contains(query.Brand));
+
+        if (!string.IsNullOrWhiteSpace(query.BodyType))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.BodyType!.Contains(query.BodyType));
+
+        if (DateTime.TryParse(query.ReleaseDateStart, out var startDate))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.ReleaseDate >= startDate.Date);
+
+        if (DateTime.TryParse(query.ReleaseDateEnd, out var endDate))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.ReleaseDate <= endDate.Date);
+
+        if (!string.IsNullOrWhiteSpace(query.VinCode))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.VinCode!.Contains(query.VinCode));
+
+        if (!string.IsNullOrWhiteSpace(query.RegistrationNumber))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.RegistrationNumber!.Contains(query.RegistrationNumber));
+
+        if (query.Type.HasValue)
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Type == query.Type);
+
+        var assetType = AssetType.MovableProperty;
 
         return await context.MovableProperties
             .AsNoTracking()
             .Include(x => x.MovablePropertyFiles)
                 .ThenInclude(f => f.FileMetadata)
             .OrderByDescending(b => b.Created)
-            .Select(b => new MovablePropertyResponse
+            .Select(b => new MovablePropertyInfoResponse
             {
                 Id = b.Id,
                 Type = b.Type,
@@ -353,6 +382,13 @@ public class MovablePropertyService(
                 RegistrationNumber = b.RegistrationNumber,
                 HasCertificateFiles = b.HasCertificateFiles,
                 HasTechnicalPassportFiles = b.HasTechnicalPassportFiles,
+                FirstCoOwnerSocialCard = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == b.Id && a.AssetType == assetType)
+                    .OrderBy(a => a.Created)
+                    .Select(a => a.Person.SocialCard)
+                    .FirstOrDefault(),
+                AdditionalCoOwnerCount = Math.Max(
+                    context.AssetCoOwnerships.Count(a => a.AssetId == b.Id && a.AssetType == assetType) - 1, 0)
                 //TechnicalPassportFiles = MapToFileMetadataResponse(
                 //    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport),
                 //    copyPath
@@ -365,7 +401,9 @@ public class MovablePropertyService(
            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }
 
-    public async Task<List<MovablePropertyResponse>> GetUserMovablePropertiesAsync(GetUserMovablePropertiesQuery query, CancellationToken cancellationToken)
+    public async Task<List<MovablePropertyResponse>> GetUserMovablePropertiesAsync(
+        GetUserMovablePropertiesQuery query, 
+        CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;

@@ -258,7 +258,21 @@ public class LegalPersonService(
                     RepublicId = lp.Address.RepublicId,
                     ProvinceId = lp.Address.ProvinceId,
                     CommunityId = lp.Address.CommunityId,
-                    StreetAndNumber = lp.Address.StreetAndNumber
+                    StreetAndNumber = lp.Address.StreetAndNumber,
+                    RepublicName = lp.Address.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault(),
+
+                    ProvinceName = lp.Address.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+
+                    CommunityName = lp.Address.Community.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
                 },
                 //Files = lp.LegalPersonFiles.Select(f => new
                 //{
@@ -330,17 +344,61 @@ public class LegalPersonService(
         };
     }
 
-    public async Task<PaginatedList<LegalPersonResponse>> GetAllPaginatedAsync(GetPaginatedLegalPeopleQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<LegalPersonInfoResponse>> GetAllPaginatedAsync(
+        GetPaginatedLegalPeopleQuery query, 
+        CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
+
+        var legalPeopleQueryable = context.LegalPeople
+         .AsNoTracking()
+         .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.Name))
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Name!.Contains(query.Name));
+
+        if (!string.IsNullOrWhiteSpace(query.TaxNumber))
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.TaxNumber!.Contains(query.TaxNumber));
+
+        if (query.OrganizationType.HasValue)
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.OrganizationType == query.OrganizationType.Value);
+
+        if (!string.IsNullOrWhiteSpace(query.RegistrationNumber))
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.RegistrationNumber!.Contains(query.RegistrationNumber));
+
+        if (DateTime.TryParse(query.RegistrationDateStart, out var startDate))
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.RegistrationDate >= startDate.Date);
+
+        if (DateTime.TryParse(query.RegistrationDateEnd, out var endDate))
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.RegistrationDate <= endDate.Date);
+
+        if (query.MinOwnershipPercentage.HasValue)
+            legalPeopleQueryable = legalPeopleQueryable.Where(x => x.OwnershipPercentage >= query.MinOwnershipPercentage.Value);
+
+        if (query.MaxOwnershipPercentage.HasValue)
+            legalPeopleQueryable = legalPeopleQueryable.Where(x => x.OwnershipPercentage <= query.MaxOwnershipPercentage.Value);
+
+        if (query.RepublicId.HasValue)
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RepublicId);
+
+        if (query.ProvinceId.HasValue)
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.ProvinceId);
+
+        if (query.CommunityId.HasValue)
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.CommunityId);
+
+        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+
+        var assetType = AssetType.LegalPerson;
 
         return await context.LegalPeople
             .AsNoTracking()
             .Include(x => x.LegalPersonFiles)
                 .ThenInclude(f => f.FileMetadata)
             .OrderByDescending(b => b.Created)
-            .Select(b => new LegalPersonResponse
+            .Select(b => new LegalPersonInfoResponse
             {
                 Id = b.Id,
                 Name = b.Name,
@@ -371,6 +429,14 @@ public class LegalPersonService(
                         .FirstOrDefault(),
                     StreetAndNumber = b.Address.StreetAndNumber
                 },
+                FirstCoOwnerSocialCard = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == b.Id && a.AssetType == assetType)
+                    .OrderBy(a => a.Created)
+                    .Select(a => a.Person.SocialCard)
+                    .FirstOrDefault(),
+
+                AdditionalCoOwnerCount = Math.Max(
+                    context.AssetCoOwnerships.Count(a => a.AssetId == b.Id && a.AssetType == assetType) - 1, 0)
                 //RegistrationCertificatesFiles = MapToFileMetadataResponse(
                 //    b.LegalPersonFiles.Where(x => x.FileType == LegalPersonFileType.RegistrationCertificate),
                 //    copyPath

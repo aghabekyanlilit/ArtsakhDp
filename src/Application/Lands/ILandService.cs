@@ -10,7 +10,7 @@ public interface ILandService
     Task<Guid> CreateAsync(CreateLandCommand request, CancellationToken cancellationToken);
     Task UpdateAsync(UpdateLandCommand request, CancellationToken cancellationToken);
     Task<LandResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
-    Task<PaginatedList<LandResponse>> GetAllPaginatedAsync(
+    Task<PaginatedList<LandInfoResponse>> GetAllPaginatedAsync(
         GetPaginatedLandsQuery query,
         CancellationToken cancellationToken);
     Task<List<LandResponse>> GetUserLandsAsync(

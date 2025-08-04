@@ -150,13 +150,93 @@
             "x-position": 1
           },
           {
+            "name": "CertificateNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "MinArea",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "decimal",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "MaxArea",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "decimal",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "BuildingType",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/BuildingType"
+                }
+              ]
+            },
+            "x-position": 5
+          },
+          {
+            "name": "RepublicId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "ProvinceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "CommunityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 8
+          },
+          {
+            "name": "StreetAndNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 9
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 10
           },
           {
             "name": "PageSize",
@@ -165,7 +245,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 3
+            "x-position": 11
           }
         ],
         "responses": {
@@ -174,7 +254,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedListOfBuildingResponse"
+                  "$ref": "#/components/schemas/PaginatedListOfBuildingInfoResponse"
                 }
               }
             }
@@ -763,13 +843,93 @@
             "x-position": 1
           },
           {
+            "name": "CertificateNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "MinArea",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "decimal",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "MaxArea",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "decimal",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "LandType",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LandType"
+                }
+              ]
+            },
+            "x-position": 5
+          },
+          {
+            "name": "RepublicId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "ProvinceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "CommunityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 8
+          },
+          {
+            "name": "StreetAndNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 9
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 10
           },
           {
             "name": "PageSize",
@@ -778,7 +938,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 3
+            "x-position": 11
           }
         ],
         "responses": {
@@ -787,7 +947,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedListOfLandResponse"
+                  "$ref": "#/components/schemas/PaginatedListOfLandInfoResponse"
                 }
               }
             }
@@ -979,13 +1139,130 @@
             "x-position": 1
           },
           {
+            "name": "Name",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "TaxNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "OrganizationType",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/OrganizationType"
+                }
+              ]
+            },
+            "x-position": 4
+          },
+          {
+            "name": "RegistrationNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "RegistrationDateStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "RegistrationDateEnd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "MinOwnershipPercentage",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "decimal",
+              "nullable": true
+            },
+            "x-position": 8
+          },
+          {
+            "name": "MaxOwnershipPercentage",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "decimal",
+              "nullable": true
+            },
+            "x-position": 9
+          },
+          {
+            "name": "RepublicId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 10
+          },
+          {
+            "name": "ProvinceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 11
+          },
+          {
+            "name": "CommunityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 12
+          },
+          {
+            "name": "StreetAndNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 13
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 14
           },
           {
             "name": "PageSize",
@@ -994,7 +1271,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 3
+            "x-position": 15
           }
         ],
         "responses": {
@@ -1003,7 +1280,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedListOfLegalPersonResponse"
+                  "$ref": "#/components/schemas/PaginatedListOfLegalPersonInfoResponse"
                 }
               }
             }
@@ -1187,13 +1464,80 @@
         "operationId": "MovableProperties_GetPaginated",
         "parameters": [
           {
+            "name": "Brand",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "BodyType",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "ReleaseDateStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "ReleaseDateEnd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "VinCode",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "RegistrationNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "Type",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MovablePropertyType"
+                }
+              ]
+            },
+            "x-position": 7
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 8
           },
           {
             "name": "PageSize",
@@ -1202,7 +1546,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 9
           }
         ],
         "responses": {
@@ -1211,7 +1555,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedListOfMovablePropertyResponse"
+                  "$ref": "#/components/schemas/PaginatedListOfMovablePropertyInfoResponse"
                 }
               }
             }
@@ -4193,6 +4537,46 @@
         }
       },
       "BuildingResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BuildingBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "coOwners": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CoOwnerResponse"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CoOwnerResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "socialCard": {
+            "type": "string"
+          },
+          "ownershipPercentage": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          }
+        }
+      },
+      "BuildingBaseResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -4220,12 +4604,6 @@
           },
           "hasCertificateFiles": {
             "type": "boolean"
-          },
-          "coOwners": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CoOwnerResponse"
-            }
           }
         }
       },
@@ -4269,27 +4647,6 @@
           }
         }
       },
-      "CoOwnerResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "socialCard": {
-            "type": "string"
-          },
-          "ownershipPercentage": {
-            "type": "number",
-            "format": "decimal",
-            "nullable": true
-          }
-        }
-      },
       "Language": {
         "type": "integer",
         "description": "",
@@ -4304,14 +4661,14 @@
           3
         ]
       },
-      "PaginatedListOfBuildingResponse": {
+      "PaginatedListOfBuildingInfoResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/BuildingResponse"
+              "$ref": "#/components/schemas/BuildingInfoResponse"
             }
           },
           "pageNumber": {
@@ -4333,6 +4690,27 @@
             "type": "boolean"
           }
         }
+      },
+      "BuildingInfoResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BuildingBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "firstCoOwnerSocialCard": {
+                "type": "string",
+                "nullable": true
+              },
+              "additionalCoOwnerCount": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
       },
       "ChangeVerificationStatusCommand": {
         "type": "object",
@@ -4588,6 +4966,25 @@
         }
       },
       "LandResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LandBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "coOwners": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CoOwnerResponse"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "LandBaseResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -4615,23 +5012,17 @@
                 "$ref": "#/components/schemas/AddressResponse"
               }
             ]
-          },
-          "coOwners": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CoOwnerResponse"
-            }
           }
         }
       },
-      "PaginatedListOfLandResponse": {
+      "PaginatedListOfLandInfoResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LandResponse"
+              "$ref": "#/components/schemas/LandInfoResponse"
             }
           },
           "pageNumber": {
@@ -4653,6 +5044,27 @@
             "type": "boolean"
           }
         }
+      },
+      "LandInfoResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LandBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "firstCoOwnerSocialCard": {
+                "type": "string",
+                "nullable": true
+              },
+              "additionalCoOwnerCount": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
       },
       "CreateLegalPersonCommand": {
         "type": "object",
@@ -4787,6 +5199,25 @@
         }
       },
       "LegalPersonResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LegalPersonBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "coOwners": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CoOwnerResponse"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "LegalPersonBaseResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -4842,23 +5273,17 @@
           },
           "hasRegistryExtractFiles": {
             "type": "boolean"
-          },
-          "coOwners": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CoOwnerResponse"
-            }
           }
         }
       },
-      "PaginatedListOfLegalPersonResponse": {
+      "PaginatedListOfLegalPersonInfoResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LegalPersonResponse"
+              "$ref": "#/components/schemas/LegalPersonInfoResponse"
             }
           },
           "pageNumber": {
@@ -4880,6 +5305,27 @@
             "type": "boolean"
           }
         }
+      },
+      "LegalPersonInfoResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LegalPersonBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "firstCoOwnerSocialCard": {
+                "type": "string",
+                "nullable": true
+              },
+              "additionalCoOwnerCount": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
       },
       "CreateMovablePropertyCommand": {
         "type": "object",
@@ -4980,6 +5426,25 @@
         }
       },
       "MovablePropertyResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MovablePropertyBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "coOwners": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CoOwnerResponse"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "MovablePropertyBaseResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -5012,23 +5477,17 @@
           },
           "hasTechnicalPassportFiles": {
             "type": "boolean"
-          },
-          "coOwners": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CoOwnerResponse"
-            }
           }
         }
       },
-      "PaginatedListOfMovablePropertyResponse": {
+      "PaginatedListOfMovablePropertyInfoResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MovablePropertyResponse"
+              "$ref": "#/components/schemas/MovablePropertyInfoResponse"
             }
           },
           "pageNumber": {
@@ -5050,6 +5509,27 @@
             "type": "boolean"
           }
         }
+      },
+      "MovablePropertyInfoResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MovablePropertyBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "firstCoOwnerSocialCard": {
+                "type": "string",
+                "nullable": true
+              },
+              "additionalCoOwnerCount": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
       },
       "CreateNotificationByFilterRequest": {
         "type": "object",

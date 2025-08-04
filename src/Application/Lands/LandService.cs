@@ -274,7 +274,21 @@ public class LandService(
                     RepublicId = l.Address.RepublicId,
                     ProvinceId = l.Address.ProvinceId,
                     CommunityId = l.Address.CommunityId,
-                    StreetAndNumber = l.Address.StreetAndNumber
+                    StreetAndNumber = l.Address.StreetAndNumber,
+                    RepublicName = l.Address.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault(),
+
+                    ProvinceName = l.Address.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+
+                    CommunityName = l.Address.Community.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
                 },
                 CoOwners = coOwners,
                 //Files = l.LandFiles.Select(f => new FileMetadataResponse
@@ -293,15 +307,44 @@ public class LandService(
         return land;
     }
 
-    public async Task<PaginatedList<LandResponse>> GetAllPaginatedAsync(GetPaginatedLandsQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<LandInfoResponse>> GetAllPaginatedAsync(GetPaginatedLandsQuery query, CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
 
-        return await context.Lands
-            .AsNoTracking()
+        var landsQueryable = context.Lands
+           .AsNoTracking()
+           .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.CertificateNumber))
+            landsQueryable = landsQueryable.Where(u => u.CertificateNumber!.Contains(query.CertificateNumber));
+
+        if (query.MinArea.HasValue)
+            landsQueryable = landsQueryable.Where(x => x.Area >= query.MinArea.Value);
+
+        if (query.MaxArea.HasValue)
+            landsQueryable = landsQueryable.Where(x => x.Area <= query.MaxArea.Value);
+
+        if (query.LandType.HasValue)
+            landsQueryable = landsQueryable.Where(u => u.LandType == query.LandType.Value);
+
+        if (query.RepublicId.HasValue)
+            landsQueryable = landsQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RepublicId);
+
+        if (query.ProvinceId.HasValue)
+            landsQueryable = landsQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.ProvinceId);
+
+        if (query.CommunityId.HasValue)
+            landsQueryable = landsQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.CommunityId);
+
+        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
+            landsQueryable = landsQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+
+        var assetType = AssetType.Land;
+
+        return await landsQueryable
             .OrderByDescending(b => b.Created)
-            .Select(b => new LandResponse
+            .Select(b => new LandInfoResponse
             {
                 Id = b.Id,
                 LandType = b.LandType,
@@ -324,16 +367,15 @@ public class LandService(
                         .Select(c => c.Name)
                         .FirstOrDefault(),
                     StreetAndNumber = b.Address.StreetAndNumber
-                }
-                //Files = b.LandFiles.Select(x => new FileMetadataResponse
-                //{
-                //    Id = x.FileMetadata.Id,
-                //    Filename = x.FileMetadata.Filename,
-                //    Path = x.FileMetadata.Path,
-                //    FileSize = x.FileMetadata.FileSize,
-                //    Extenstion = x.FileMetadata.Extenstion,
-                //    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
-                //}).ToList()
+                },
+                FirstCoOwnerSocialCard = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == b.Id && a.AssetType == assetType)
+                    .OrderBy(a => a.Created)
+                    .Select(a => a.Person.SocialCard)
+                    .FirstOrDefault(),
+
+                AdditionalCoOwnerCount = Math.Max(
+                    context.AssetCoOwnerships.Count(a => a.AssetId == b.Id && a.AssetType == assetType) - 1, 0)
             })
            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }
