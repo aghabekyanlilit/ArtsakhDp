@@ -391,6 +391,9 @@ public class LegalPersonService(
         if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
             legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
 
+        if (query.VerificationStatus != VerificationStatus.None)
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
+
         var assetType = AssetType.LegalPerson;
 
         return await context.LegalPeople

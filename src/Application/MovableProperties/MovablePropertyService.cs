@@ -364,6 +364,9 @@ public class MovablePropertyService(
         if (query.Type.HasValue)
             movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Type == query.Type);
 
+        if (query.VerificationStatus != VerificationStatus.None)
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
+
         var assetType = AssetType.MovableProperty;
 
         return await context.MovableProperties

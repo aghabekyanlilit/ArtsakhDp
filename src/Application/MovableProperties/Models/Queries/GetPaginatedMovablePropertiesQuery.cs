@@ -11,4 +11,5 @@ public class GetPaginatedMovablePropertiesQuery : PaginatedQuery
     public string? VinCode { get; set; }
     public string? RegistrationNumber { get; set; }
     public MovablePropertyType? Type { get; set; }
+    public VerificationStatus VerificationStatus { get; set; }
 }

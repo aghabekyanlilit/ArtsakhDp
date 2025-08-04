@@ -340,6 +340,9 @@ public class LandService(
         if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
             landsQueryable = landsQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
 
+        if (query.VerificationStatus != VerificationStatus.None)
+            landsQueryable = landsQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
+
         var assetType = AssetType.Land;
 
         return await landsQueryable

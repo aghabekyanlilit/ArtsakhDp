@@ -230,13 +230,21 @@
             "x-position": 9
           },
           {
+            "name": "VerificationStatus",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/VerificationStatus"
+            },
+            "x-position": 10
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 10
+            "x-position": 11
           },
           {
             "name": "PageSize",
@@ -245,7 +253,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 11
+            "x-position": 12
           }
         ],
         "responses": {
@@ -923,13 +931,21 @@
             "x-position": 9
           },
           {
+            "name": "VerificationStatus",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/VerificationStatus"
+            },
+            "x-position": 10
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 10
+            "x-position": 11
           },
           {
             "name": "PageSize",
@@ -938,7 +954,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 11
+            "x-position": 12
           }
         ],
         "responses": {
@@ -1256,13 +1272,21 @@
             "x-position": 13
           },
           {
+            "name": "VerificationStatus",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/VerificationStatus"
+            },
+            "x-position": 14
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 14
+            "x-position": 15
           },
           {
             "name": "PageSize",
@@ -1271,7 +1295,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 15
+            "x-position": 16
           }
         ],
         "responses": {
@@ -1531,13 +1555,21 @@
             "x-position": 7
           },
           {
+            "name": "VerificationStatus",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/VerificationStatus"
+            },
+            "x-position": 8
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 8
+            "x-position": 9
           },
           {
             "name": "PageSize",
@@ -1546,7 +1578,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 9
+            "x-position": 10
           }
         ],
         "responses": {
@@ -4712,19 +4744,6 @@
           }
         ]
       },
-      "ChangeVerificationStatusCommand": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "verificationStatus": {
-            "$ref": "#/components/schemas/VerificationStatus"
-          }
-        }
-      },
       "VerificationStatus": {
         "type": "integer",
         "description": "",
@@ -4744,6 +4763,19 @@
           4,
           5
         ]
+      },
+      "ChangeVerificationStatusCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          }
+        }
       },
       "CreateCommunityCommand": {
         "type": "object",

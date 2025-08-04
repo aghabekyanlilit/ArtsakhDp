@@ -148,7 +148,7 @@ export class AssetCoOwnershipsClient implements IAssetCoOwnershipsClient {
 export interface IBuildingsClient {
     buildings_Create(request: CreateBuildingCommand): Observable<string>;
     buildings_Update(request: UpdateBuildingCommand): Observable<FileResponse>;
-    buildings_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse>;
+    buildings_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse>;
     buildings_GetById(id: string, language: Language | undefined): Observable<BuildingResponse>;
     buildings_GetUserBuildings(language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -276,7 +276,7 @@ export class BuildingsClient implements IBuildingsClient {
         return _observableOf(null as any);
     }
 
-    buildings_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse> {
+    buildings_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse> {
         let url_ = this.baseUrl + "/api/Buildings?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -300,6 +300,10 @@ export class BuildingsClient implements IBuildingsClient {
             url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
         if (streetAndNumber !== undefined && streetAndNumber !== null)
             url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (verificationStatus === null)
+            throw new Error("The parameter 'verificationStatus' cannot be null.");
+        else if (verificationStatus !== undefined)
+            url_ += "VerificationStatus=" + encodeURIComponent("" + verificationStatus) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -1155,7 +1159,7 @@ export class FileMetadataEntriesClient implements IFileMetadataEntriesClient {
 export interface ILandsClient {
     lands_Create(request: CreateLandCommand): Observable<string>;
     lands_Update(request: UpdateLandCommand): Observable<FileResponse>;
-    lands_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse>;
+    lands_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse>;
     lands_GetById(id: string, language: Language | undefined): Observable<LandResponse>;
     lands_GetUserLands(language: Language | undefined): Observable<LandResponse[]>;
     lands_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -1283,7 +1287,7 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse> {
+    lands_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse> {
         let url_ = this.baseUrl + "/api/Lands?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -1307,6 +1311,10 @@ export class LandsClient implements ILandsClient {
             url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
         if (streetAndNumber !== undefined && streetAndNumber !== null)
             url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (verificationStatus === null)
+            throw new Error("The parameter 'verificationStatus' cannot be null.");
+        else if (verificationStatus !== undefined)
+            url_ += "VerificationStatus=" + encodeURIComponent("" + verificationStatus) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -1535,7 +1543,7 @@ export class LandsClient implements ILandsClient {
 export interface ILegalPeopleClient {
     legalPeople_Create(request: CreateLegalPersonCommand): Observable<string>;
     legalPeople_Update(request: UpdateLegalPersonCommand): Observable<FileResponse>;
-    legalPeople_GetPaginated(language: Language | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse>;
+    legalPeople_GetPaginated(language: Language | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse>;
     legalPeople_GetById(id: string, language: Language | undefined): Observable<LegalPersonResponse>;
     legalPeople_GetUserLegalPeople(language: Language | undefined): Observable<LegalPersonResponse[]>;
     legalPeople_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -1663,7 +1671,7 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         return _observableOf(null as any);
     }
 
-    legalPeople_GetPaginated(language: Language | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse> {
+    legalPeople_GetPaginated(language: Language | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse> {
         let url_ = this.baseUrl + "/api/LegalPeople?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -1693,6 +1701,10 @@ export class LegalPeopleClient implements ILegalPeopleClient {
             url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
         if (streetAndNumber !== undefined && streetAndNumber !== null)
             url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (verificationStatus === null)
+            throw new Error("The parameter 'verificationStatus' cannot be null.");
+        else if (verificationStatus !== undefined)
+            url_ += "VerificationStatus=" + encodeURIComponent("" + verificationStatus) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -1921,7 +1933,7 @@ export class LegalPeopleClient implements ILegalPeopleClient {
 export interface IMovablePropertiesClient {
     movableProperties_Create(request: CreateMovablePropertyCommand): Observable<string>;
     movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<FileResponse>;
-    movableProperties_GetPaginated(brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse>;
+    movableProperties_GetPaginated(brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse>;
     movableProperties_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse>;
     movableProperties_GetUserMovableProperties(language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -2049,7 +2061,7 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         return _observableOf(null as any);
     }
 
-    movableProperties_GetPaginated(brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse> {
+    movableProperties_GetPaginated(brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse> {
         let url_ = this.baseUrl + "/api/MovableProperties?";
         if (brand !== undefined && brand !== null)
             url_ += "Brand=" + encodeURIComponent("" + brand) + "&";
@@ -2065,6 +2077,10 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
             url_ += "RegistrationNumber=" + encodeURIComponent("" + registrationNumber) + "&";
         if (type !== undefined && type !== null)
             url_ += "Type=" + encodeURIComponent("" + type) + "&";
+        if (verificationStatus === null)
+            throw new Error("The parameter 'verificationStatus' cannot be null.");
+        else if (verificationStatus !== undefined)
+            url_ += "VerificationStatus=" + encodeURIComponent("" + verificationStatus) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -6227,6 +6243,15 @@ export interface IBuildingInfoResponse extends IBuildingBaseResponse {
     additionalCoOwnerCount?: number;
 }
 
+export enum VerificationStatus {
+    None = 0,
+    Pending = 1,
+    InProgress = 2,
+    UnderReview = 3,
+    Approved = 4,
+    Rejected = 5,
+}
+
 export class ChangeVerificationStatusCommand implements IChangeVerificationStatusCommand {
     id?: string;
     verificationStatus?: VerificationStatus;
@@ -6265,15 +6290,6 @@ export class ChangeVerificationStatusCommand implements IChangeVerificationStatu
 export interface IChangeVerificationStatusCommand {
     id?: string;
     verificationStatus?: VerificationStatus;
-}
-
-export enum VerificationStatus {
-    None = 0,
-    Pending = 1,
-    InProgress = 2,
-    UnderReview = 3,
-    Approved = 4,
-    Rejected = 5,
 }
 
 export class CreateCommunityCommand implements ICreateCommunityCommand {

@@ -347,6 +347,9 @@ public class BuildingService(
         if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
             buidingsQueryable = buidingsQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
 
+        if (query.VerificationStatus != VerificationStatus.None)
+            buidingsQueryable = buidingsQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
+
         var assetType = AssetType.Building;
 
         return await buidingsQueryable
