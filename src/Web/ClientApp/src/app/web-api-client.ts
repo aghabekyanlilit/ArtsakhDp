@@ -148,7 +148,7 @@ export class AssetCoOwnershipsClient implements IAssetCoOwnershipsClient {
 export interface IBuildingsClient {
     buildings_Create(request: CreateBuildingCommand): Observable<string>;
     buildings_Update(request: UpdateBuildingCommand): Observable<FileResponse>;
-    buildings_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingResponse>;
+    buildings_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse>;
     buildings_GetById(id: string, language: Language | undefined): Observable<BuildingResponse>;
     buildings_GetUserBuildings(language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -276,12 +276,30 @@ export class BuildingsClient implements IBuildingsClient {
         return _observableOf(null as any);
     }
 
-    buildings_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingResponse> {
+    buildings_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse> {
         let url_ = this.baseUrl + "/api/Buildings?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (certificateNumber === null)
+            throw new Error("The parameter 'certificateNumber' cannot be null.");
+        else if (certificateNumber !== undefined)
+            url_ += "CertificateNumber=" + encodeURIComponent("" + certificateNumber) + "&";
+        if (minArea !== undefined && minArea !== null)
+            url_ += "MinArea=" + encodeURIComponent("" + minArea) + "&";
+        if (maxArea !== undefined && maxArea !== null)
+            url_ += "MaxArea=" + encodeURIComponent("" + maxArea) + "&";
+        if (buildingType !== undefined && buildingType !== null)
+            url_ += "BuildingType=" + encodeURIComponent("" + buildingType) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -307,14 +325,14 @@ export class BuildingsClient implements IBuildingsClient {
                 try {
                     return this.processBuildings_GetPaginated(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<PaginatedListOfBuildingResponse>;
+                    return _observableThrow(e) as any as Observable<PaginatedListOfBuildingInfoResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<PaginatedListOfBuildingResponse>;
+                return _observableThrow(response_) as any as Observable<PaginatedListOfBuildingInfoResponse>;
         }));
     }
 
-    protected processBuildings_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfBuildingResponse> {
+    protected processBuildings_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfBuildingInfoResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -325,7 +343,7 @@ export class BuildingsClient implements IBuildingsClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PaginatedListOfBuildingResponse.fromJS(resultData200);
+            result200 = PaginatedListOfBuildingInfoResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -1137,7 +1155,7 @@ export class FileMetadataEntriesClient implements IFileMetadataEntriesClient {
 export interface ILandsClient {
     lands_Create(request: CreateLandCommand): Observable<string>;
     lands_Update(request: UpdateLandCommand): Observable<FileResponse>;
-    lands_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandResponse>;
+    lands_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse>;
     lands_GetById(id: string, language: Language | undefined): Observable<LandResponse>;
     lands_GetUserLands(language: Language | undefined): Observable<LandResponse[]>;
     lands_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -1265,12 +1283,30 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandResponse> {
+    lands_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse> {
         let url_ = this.baseUrl + "/api/Lands?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (certificateNumber === null)
+            throw new Error("The parameter 'certificateNumber' cannot be null.");
+        else if (certificateNumber !== undefined)
+            url_ += "CertificateNumber=" + encodeURIComponent("" + certificateNumber) + "&";
+        if (minArea !== undefined && minArea !== null)
+            url_ += "MinArea=" + encodeURIComponent("" + minArea) + "&";
+        if (maxArea !== undefined && maxArea !== null)
+            url_ += "MaxArea=" + encodeURIComponent("" + maxArea) + "&";
+        if (landType !== undefined && landType !== null)
+            url_ += "LandType=" + encodeURIComponent("" + landType) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -1296,14 +1332,14 @@ export class LandsClient implements ILandsClient {
                 try {
                     return this.processLands_GetPaginated(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<PaginatedListOfLandResponse>;
+                    return _observableThrow(e) as any as Observable<PaginatedListOfLandInfoResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<PaginatedListOfLandResponse>;
+                return _observableThrow(response_) as any as Observable<PaginatedListOfLandInfoResponse>;
         }));
     }
 
-    protected processLands_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfLandResponse> {
+    protected processLands_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfLandInfoResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1314,7 +1350,7 @@ export class LandsClient implements ILandsClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PaginatedListOfLandResponse.fromJS(resultData200);
+            result200 = PaginatedListOfLandInfoResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -1499,7 +1535,7 @@ export class LandsClient implements ILandsClient {
 export interface ILegalPeopleClient {
     legalPeople_Create(request: CreateLegalPersonCommand): Observable<string>;
     legalPeople_Update(request: UpdateLegalPersonCommand): Observable<FileResponse>;
-    legalPeople_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonResponse>;
+    legalPeople_GetPaginated(language: Language | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse>;
     legalPeople_GetById(id: string, language: Language | undefined): Observable<LegalPersonResponse>;
     legalPeople_GetUserLegalPeople(language: Language | undefined): Observable<LegalPersonResponse[]>;
     legalPeople_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -1627,12 +1663,36 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         return _observableOf(null as any);
     }
 
-    legalPeople_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonResponse> {
+    legalPeople_GetPaginated(language: Language | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse> {
         let url_ = this.baseUrl + "/api/LegalPeople?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (name !== undefined && name !== null)
+            url_ += "Name=" + encodeURIComponent("" + name) + "&";
+        if (taxNumber !== undefined && taxNumber !== null)
+            url_ += "TaxNumber=" + encodeURIComponent("" + taxNumber) + "&";
+        if (organizationType !== undefined && organizationType !== null)
+            url_ += "OrganizationType=" + encodeURIComponent("" + organizationType) + "&";
+        if (registrationNumber !== undefined && registrationNumber !== null)
+            url_ += "RegistrationNumber=" + encodeURIComponent("" + registrationNumber) + "&";
+        if (registrationDateStart !== undefined && registrationDateStart !== null)
+            url_ += "RegistrationDateStart=" + encodeURIComponent("" + registrationDateStart) + "&";
+        if (registrationDateEnd !== undefined && registrationDateEnd !== null)
+            url_ += "RegistrationDateEnd=" + encodeURIComponent("" + registrationDateEnd) + "&";
+        if (minOwnershipPercentage !== undefined && minOwnershipPercentage !== null)
+            url_ += "MinOwnershipPercentage=" + encodeURIComponent("" + minOwnershipPercentage) + "&";
+        if (maxOwnershipPercentage !== undefined && maxOwnershipPercentage !== null)
+            url_ += "MaxOwnershipPercentage=" + encodeURIComponent("" + maxOwnershipPercentage) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -1658,14 +1718,14 @@ export class LegalPeopleClient implements ILegalPeopleClient {
                 try {
                     return this.processLegalPeople_GetPaginated(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<PaginatedListOfLegalPersonResponse>;
+                    return _observableThrow(e) as any as Observable<PaginatedListOfLegalPersonInfoResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<PaginatedListOfLegalPersonResponse>;
+                return _observableThrow(response_) as any as Observable<PaginatedListOfLegalPersonInfoResponse>;
         }));
     }
 
-    protected processLegalPeople_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfLegalPersonResponse> {
+    protected processLegalPeople_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfLegalPersonInfoResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1676,7 +1736,7 @@ export class LegalPeopleClient implements ILegalPeopleClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PaginatedListOfLegalPersonResponse.fromJS(resultData200);
+            result200 = PaginatedListOfLegalPersonInfoResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -1861,7 +1921,7 @@ export class LegalPeopleClient implements ILegalPeopleClient {
 export interface IMovablePropertiesClient {
     movableProperties_Create(request: CreateMovablePropertyCommand): Observable<string>;
     movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<FileResponse>;
-    movableProperties_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyResponse>;
+    movableProperties_GetPaginated(brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse>;
     movableProperties_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse>;
     movableProperties_GetUserMovableProperties(language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -1989,8 +2049,22 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         return _observableOf(null as any);
     }
 
-    movableProperties_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyResponse> {
+    movableProperties_GetPaginated(brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse> {
         let url_ = this.baseUrl + "/api/MovableProperties?";
+        if (brand !== undefined && brand !== null)
+            url_ += "Brand=" + encodeURIComponent("" + brand) + "&";
+        if (bodyType !== undefined && bodyType !== null)
+            url_ += "BodyType=" + encodeURIComponent("" + bodyType) + "&";
+        if (releaseDateStart !== undefined && releaseDateStart !== null)
+            url_ += "ReleaseDateStart=" + encodeURIComponent("" + releaseDateStart) + "&";
+        if (releaseDateEnd !== undefined && releaseDateEnd !== null)
+            url_ += "ReleaseDateEnd=" + encodeURIComponent("" + releaseDateEnd) + "&";
+        if (vinCode !== undefined && vinCode !== null)
+            url_ += "VinCode=" + encodeURIComponent("" + vinCode) + "&";
+        if (registrationNumber !== undefined && registrationNumber !== null)
+            url_ += "RegistrationNumber=" + encodeURIComponent("" + registrationNumber) + "&";
+        if (type !== undefined && type !== null)
+            url_ += "Type=" + encodeURIComponent("" + type) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -2016,14 +2090,14 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
                 try {
                     return this.processMovableProperties_GetPaginated(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<PaginatedListOfMovablePropertyResponse>;
+                    return _observableThrow(e) as any as Observable<PaginatedListOfMovablePropertyInfoResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<PaginatedListOfMovablePropertyResponse>;
+                return _observableThrow(response_) as any as Observable<PaginatedListOfMovablePropertyInfoResponse>;
         }));
     }
 
-    protected processMovableProperties_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfMovablePropertyResponse> {
+    protected processMovableProperties_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfMovablePropertyInfoResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -2034,7 +2108,7 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PaginatedListOfMovablePropertyResponse.fromJS(resultData200);
+            result200 = PaginatedListOfMovablePropertyInfoResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -5837,16 +5911,15 @@ export interface IUpdateBuildingCommand {
     coOwnerIds?: string[];
 }
 
-export class BuildingResponse implements IBuildingResponse {
+export class BuildingBaseResponse implements IBuildingBaseResponse {
     id?: string;
     buildingType?: BuildingType;
     area?: number;
     address?: AddressResponse | undefined;
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
-    coOwners?: CoOwnerResponse[];
 
-    constructor(data?: IBuildingResponse) {
+    constructor(data?: IBuildingBaseResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -5863,17 +5936,12 @@ export class BuildingResponse implements IBuildingResponse {
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
             this.certificateNumber = _data["certificateNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
-            if (Array.isArray(_data["coOwners"])) {
-                this.coOwners = [] as any;
-                for (let item of _data["coOwners"])
-                    this.coOwners!.push(CoOwnerResponse.fromJS(item));
-            }
         }
     }
 
-    static fromJS(data: any): BuildingResponse {
+    static fromJS(data: any): BuildingBaseResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new BuildingResponse();
+        let result = new BuildingBaseResponse();
         result.init(data);
         return result;
     }
@@ -5886,23 +5954,106 @@ export class BuildingResponse implements IBuildingResponse {
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
         data["certificateNumber"] = this.certificateNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
-        if (Array.isArray(this.coOwners)) {
-            data["coOwners"] = [];
-            for (let item of this.coOwners)
-                data["coOwners"].push(item.toJSON());
-        }
         return data;
     }
 }
 
-export interface IBuildingResponse {
+export interface IBuildingBaseResponse {
     id?: string;
     buildingType?: BuildingType;
     area?: number;
     address?: AddressResponse | undefined;
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
+}
+
+export class BuildingResponse extends BuildingBaseResponse implements IBuildingResponse {
     coOwners?: CoOwnerResponse[];
+
+    constructor(data?: IBuildingResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            if (Array.isArray(_data["coOwners"])) {
+                this.coOwners = [] as any;
+                for (let item of _data["coOwners"])
+                    this.coOwners!.push(CoOwnerResponse.fromJS(item));
+            }
+        }
+    }
+
+    static override fromJS(data: any): BuildingResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new BuildingResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.coOwners)) {
+            data["coOwners"] = [];
+            for (let item of this.coOwners)
+                data["coOwners"].push(item.toJSON());
+        }
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IBuildingResponse extends IBuildingBaseResponse {
+    coOwners?: CoOwnerResponse[];
+}
+
+export class CoOwnerResponse implements ICoOwnerResponse {
+    id?: string;
+    fullName?: string;
+    socialCard?: string;
+    ownershipPercentage?: number | undefined;
+
+    constructor(data?: ICoOwnerResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.fullName = _data["fullName"];
+            this.socialCard = _data["socialCard"];
+            this.ownershipPercentage = _data["ownershipPercentage"];
+        }
+    }
+
+    static fromJS(data: any): CoOwnerResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CoOwnerResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["fullName"] = this.fullName;
+        data["socialCard"] = this.socialCard;
+        data["ownershipPercentage"] = this.ownershipPercentage;
+        return data;
+    }
+}
+
+export interface ICoOwnerResponse {
+    id?: string;
+    fullName?: string;
+    socialCard?: string;
+    ownershipPercentage?: number | undefined;
 }
 
 export class AddressResponse implements IAddressResponse {
@@ -5969,69 +6120,21 @@ export interface IAddressResponse {
     streetAndNumber?: string | undefined;
 }
 
-export class CoOwnerResponse implements ICoOwnerResponse {
-    id?: string;
-    fullName?: string;
-    socialCard?: string;
-    ownershipPercentage?: number | undefined;
-
-    constructor(data?: ICoOwnerResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.fullName = _data["fullName"];
-            this.socialCard = _data["socialCard"];
-            this.ownershipPercentage = _data["ownershipPercentage"];
-        }
-    }
-
-    static fromJS(data: any): CoOwnerResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new CoOwnerResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["fullName"] = this.fullName;
-        data["socialCard"] = this.socialCard;
-        data["ownershipPercentage"] = this.ownershipPercentage;
-        return data;
-    }
-}
-
-export interface ICoOwnerResponse {
-    id?: string;
-    fullName?: string;
-    socialCard?: string;
-    ownershipPercentage?: number | undefined;
-}
-
 export enum Language {
     Hy = 1,
     Ru = 2,
     En = 3,
 }
 
-export class PaginatedListOfBuildingResponse implements IPaginatedListOfBuildingResponse {
-    items?: BuildingResponse[];
+export class PaginatedListOfBuildingInfoResponse implements IPaginatedListOfBuildingInfoResponse {
+    items?: BuildingInfoResponse[];
     pageNumber?: number;
     totalPages?: number;
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
 
-    constructor(data?: IPaginatedListOfBuildingResponse) {
+    constructor(data?: IPaginatedListOfBuildingInfoResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -6045,7 +6148,7 @@ export class PaginatedListOfBuildingResponse implements IPaginatedListOfBuilding
             if (Array.isArray(_data["items"])) {
                 this.items = [] as any;
                 for (let item of _data["items"])
-                    this.items!.push(BuildingResponse.fromJS(item));
+                    this.items!.push(BuildingInfoResponse.fromJS(item));
             }
             this.pageNumber = _data["pageNumber"];
             this.totalPages = _data["totalPages"];
@@ -6055,9 +6158,9 @@ export class PaginatedListOfBuildingResponse implements IPaginatedListOfBuilding
         }
     }
 
-    static fromJS(data: any): PaginatedListOfBuildingResponse {
+    static fromJS(data: any): PaginatedListOfBuildingInfoResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new PaginatedListOfBuildingResponse();
+        let result = new PaginatedListOfBuildingInfoResponse();
         result.init(data);
         return result;
     }
@@ -6078,13 +6181,50 @@ export class PaginatedListOfBuildingResponse implements IPaginatedListOfBuilding
     }
 }
 
-export interface IPaginatedListOfBuildingResponse {
-    items?: BuildingResponse[];
+export interface IPaginatedListOfBuildingInfoResponse {
+    items?: BuildingInfoResponse[];
     pageNumber?: number;
     totalPages?: number;
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
+}
+
+export class BuildingInfoResponse extends BuildingBaseResponse implements IBuildingInfoResponse {
+    firstCoOwnerSocialCard?: string | undefined;
+    additionalCoOwnerCount?: number;
+
+    constructor(data?: IBuildingInfoResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
+            this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
+        }
+    }
+
+    static override fromJS(data: any): BuildingInfoResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new BuildingInfoResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
+        data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IBuildingInfoResponse extends IBuildingBaseResponse {
+    firstCoOwnerSocialCard?: string | undefined;
+    additionalCoOwnerCount?: number;
 }
 
 export class ChangeVerificationStatusCommand implements IChangeVerificationStatusCommand {
@@ -6556,16 +6696,15 @@ export interface IUpdateLandCommand {
     coOwnerIds?: string[];
 }
 
-export class LandResponse implements ILandResponse {
+export class LandBaseResponse implements ILandBaseResponse {
     id?: string;
     landType?: LandType;
     area?: number;
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
-    coOwners?: CoOwnerResponse[];
 
-    constructor(data?: ILandResponse) {
+    constructor(data?: ILandBaseResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -6582,17 +6721,12 @@ export class LandResponse implements ILandResponse {
             this.certificateNumber = _data["certificateNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
-            if (Array.isArray(_data["coOwners"])) {
-                this.coOwners = [] as any;
-                for (let item of _data["coOwners"])
-                    this.coOwners!.push(CoOwnerResponse.fromJS(item));
-            }
         }
     }
 
-    static fromJS(data: any): LandResponse {
+    static fromJS(data: any): LandBaseResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new LandResponse();
+        let result = new LandBaseResponse();
         result.init(data);
         return result;
     }
@@ -6605,34 +6739,69 @@ export class LandResponse implements ILandResponse {
         data["certificateNumber"] = this.certificateNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
-        if (Array.isArray(this.coOwners)) {
-            data["coOwners"] = [];
-            for (let item of this.coOwners)
-                data["coOwners"].push(item.toJSON());
-        }
         return data;
     }
 }
 
-export interface ILandResponse {
+export interface ILandBaseResponse {
     id?: string;
     landType?: LandType;
     area?: number;
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
+}
+
+export class LandResponse extends LandBaseResponse implements ILandResponse {
+    coOwners?: CoOwnerResponse[];
+
+    constructor(data?: ILandResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            if (Array.isArray(_data["coOwners"])) {
+                this.coOwners = [] as any;
+                for (let item of _data["coOwners"])
+                    this.coOwners!.push(CoOwnerResponse.fromJS(item));
+            }
+        }
+    }
+
+    static override fromJS(data: any): LandResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new LandResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.coOwners)) {
+            data["coOwners"] = [];
+            for (let item of this.coOwners)
+                data["coOwners"].push(item.toJSON());
+        }
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface ILandResponse extends ILandBaseResponse {
     coOwners?: CoOwnerResponse[];
 }
 
-export class PaginatedListOfLandResponse implements IPaginatedListOfLandResponse {
-    items?: LandResponse[];
+export class PaginatedListOfLandInfoResponse implements IPaginatedListOfLandInfoResponse {
+    items?: LandInfoResponse[];
     pageNumber?: number;
     totalPages?: number;
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
 
-    constructor(data?: IPaginatedListOfLandResponse) {
+    constructor(data?: IPaginatedListOfLandInfoResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -6646,7 +6815,7 @@ export class PaginatedListOfLandResponse implements IPaginatedListOfLandResponse
             if (Array.isArray(_data["items"])) {
                 this.items = [] as any;
                 for (let item of _data["items"])
-                    this.items!.push(LandResponse.fromJS(item));
+                    this.items!.push(LandInfoResponse.fromJS(item));
             }
             this.pageNumber = _data["pageNumber"];
             this.totalPages = _data["totalPages"];
@@ -6656,9 +6825,9 @@ export class PaginatedListOfLandResponse implements IPaginatedListOfLandResponse
         }
     }
 
-    static fromJS(data: any): PaginatedListOfLandResponse {
+    static fromJS(data: any): PaginatedListOfLandInfoResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new PaginatedListOfLandResponse();
+        let result = new PaginatedListOfLandInfoResponse();
         result.init(data);
         return result;
     }
@@ -6679,13 +6848,50 @@ export class PaginatedListOfLandResponse implements IPaginatedListOfLandResponse
     }
 }
 
-export interface IPaginatedListOfLandResponse {
-    items?: LandResponse[];
+export interface IPaginatedListOfLandInfoResponse {
+    items?: LandInfoResponse[];
     pageNumber?: number;
     totalPages?: number;
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
+}
+
+export class LandInfoResponse extends LandBaseResponse implements ILandInfoResponse {
+    firstCoOwnerSocialCard?: string | undefined;
+    additionalCoOwnerCount?: number;
+
+    constructor(data?: ILandInfoResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
+            this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
+        }
+    }
+
+    static override fromJS(data: any): LandInfoResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new LandInfoResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
+        data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface ILandInfoResponse extends ILandBaseResponse {
+    firstCoOwnerSocialCard?: string | undefined;
+    additionalCoOwnerCount?: number;
 }
 
 export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
@@ -6884,7 +7090,7 @@ export interface IUpdateLegalPersonCommand {
     coOwners?: CoOwnerWithPercentage[];
 }
 
-export class LegalPersonResponse implements ILegalPersonResponse {
+export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
     id?: string;
     name?: string;
     taxNumber?: string;
@@ -6898,9 +7104,8 @@ export class LegalPersonResponse implements ILegalPersonResponse {
     businessEstimatedValue?: number | undefined;
     hasCertificateFiles?: boolean;
     hasRegistryExtractFiles?: boolean;
-    coOwners?: CoOwnerResponse[];
 
-    constructor(data?: ILegalPersonResponse) {
+    constructor(data?: ILegalPersonBaseResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -6924,17 +7129,12 @@ export class LegalPersonResponse implements ILegalPersonResponse {
             this.businessEstimatedValue = _data["businessEstimatedValue"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.hasRegistryExtractFiles = _data["hasRegistryExtractFiles"];
-            if (Array.isArray(_data["coOwners"])) {
-                this.coOwners = [] as any;
-                for (let item of _data["coOwners"])
-                    this.coOwners!.push(CoOwnerResponse.fromJS(item));
-            }
         }
     }
 
-    static fromJS(data: any): LegalPersonResponse {
+    static fromJS(data: any): LegalPersonBaseResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new LegalPersonResponse();
+        let result = new LegalPersonBaseResponse();
         result.init(data);
         return result;
     }
@@ -6954,16 +7154,11 @@ export class LegalPersonResponse implements ILegalPersonResponse {
         data["businessEstimatedValue"] = this.businessEstimatedValue;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["hasRegistryExtractFiles"] = this.hasRegistryExtractFiles;
-        if (Array.isArray(this.coOwners)) {
-            data["coOwners"] = [];
-            for (let item of this.coOwners)
-                data["coOwners"].push(item.toJSON());
-        }
         return data;
     }
 }
 
-export interface ILegalPersonResponse {
+export interface ILegalPersonBaseResponse {
     id?: string;
     name?: string;
     taxNumber?: string;
@@ -6977,18 +7172,58 @@ export interface ILegalPersonResponse {
     businessEstimatedValue?: number | undefined;
     hasCertificateFiles?: boolean;
     hasRegistryExtractFiles?: boolean;
+}
+
+export class LegalPersonResponse extends LegalPersonBaseResponse implements ILegalPersonResponse {
+    coOwners?: CoOwnerResponse[];
+
+    constructor(data?: ILegalPersonResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            if (Array.isArray(_data["coOwners"])) {
+                this.coOwners = [] as any;
+                for (let item of _data["coOwners"])
+                    this.coOwners!.push(CoOwnerResponse.fromJS(item));
+            }
+        }
+    }
+
+    static override fromJS(data: any): LegalPersonResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new LegalPersonResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.coOwners)) {
+            data["coOwners"] = [];
+            for (let item of this.coOwners)
+                data["coOwners"].push(item.toJSON());
+        }
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface ILegalPersonResponse extends ILegalPersonBaseResponse {
     coOwners?: CoOwnerResponse[];
 }
 
-export class PaginatedListOfLegalPersonResponse implements IPaginatedListOfLegalPersonResponse {
-    items?: LegalPersonResponse[];
+export class PaginatedListOfLegalPersonInfoResponse implements IPaginatedListOfLegalPersonInfoResponse {
+    items?: LegalPersonInfoResponse[];
     pageNumber?: number;
     totalPages?: number;
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
 
-    constructor(data?: IPaginatedListOfLegalPersonResponse) {
+    constructor(data?: IPaginatedListOfLegalPersonInfoResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -7002,7 +7237,7 @@ export class PaginatedListOfLegalPersonResponse implements IPaginatedListOfLegal
             if (Array.isArray(_data["items"])) {
                 this.items = [] as any;
                 for (let item of _data["items"])
-                    this.items!.push(LegalPersonResponse.fromJS(item));
+                    this.items!.push(LegalPersonInfoResponse.fromJS(item));
             }
             this.pageNumber = _data["pageNumber"];
             this.totalPages = _data["totalPages"];
@@ -7012,9 +7247,9 @@ export class PaginatedListOfLegalPersonResponse implements IPaginatedListOfLegal
         }
     }
 
-    static fromJS(data: any): PaginatedListOfLegalPersonResponse {
+    static fromJS(data: any): PaginatedListOfLegalPersonInfoResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new PaginatedListOfLegalPersonResponse();
+        let result = new PaginatedListOfLegalPersonInfoResponse();
         result.init(data);
         return result;
     }
@@ -7035,13 +7270,50 @@ export class PaginatedListOfLegalPersonResponse implements IPaginatedListOfLegal
     }
 }
 
-export interface IPaginatedListOfLegalPersonResponse {
-    items?: LegalPersonResponse[];
+export interface IPaginatedListOfLegalPersonInfoResponse {
+    items?: LegalPersonInfoResponse[];
     pageNumber?: number;
     totalPages?: number;
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
+}
+
+export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements ILegalPersonInfoResponse {
+    firstCoOwnerSocialCard?: string | undefined;
+    additionalCoOwnerCount?: number;
+
+    constructor(data?: ILegalPersonInfoResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
+            this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
+        }
+    }
+
+    static override fromJS(data: any): LegalPersonInfoResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new LegalPersonInfoResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
+        data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface ILegalPersonInfoResponse extends ILegalPersonBaseResponse {
+    firstCoOwnerSocialCard?: string | undefined;
+    additionalCoOwnerCount?: number;
 }
 
 export class CreateMovablePropertyCommand implements ICreateMovablePropertyCommand {
@@ -7208,7 +7480,7 @@ export interface IUpdateMovablePropertyCommand {
     coOwnerIds?: string[];
 }
 
-export class MovablePropertyResponse implements IMovablePropertyResponse {
+export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse {
     id?: string;
     type?: MovablePropertyType;
     brand?: string;
@@ -7218,9 +7490,8 @@ export class MovablePropertyResponse implements IMovablePropertyResponse {
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
-    coOwners?: CoOwnerResponse[];
 
-    constructor(data?: IMovablePropertyResponse) {
+    constructor(data?: IMovablePropertyBaseResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -7240,17 +7511,12 @@ export class MovablePropertyResponse implements IMovablePropertyResponse {
             this.registrationNumber = _data["registrationNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.hasTechnicalPassportFiles = _data["hasTechnicalPassportFiles"];
-            if (Array.isArray(_data["coOwners"])) {
-                this.coOwners = [] as any;
-                for (let item of _data["coOwners"])
-                    this.coOwners!.push(CoOwnerResponse.fromJS(item));
-            }
         }
     }
 
-    static fromJS(data: any): MovablePropertyResponse {
+    static fromJS(data: any): MovablePropertyBaseResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new MovablePropertyResponse();
+        let result = new MovablePropertyBaseResponse();
         result.init(data);
         return result;
     }
@@ -7266,16 +7532,11 @@ export class MovablePropertyResponse implements IMovablePropertyResponse {
         data["registrationNumber"] = this.registrationNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["hasTechnicalPassportFiles"] = this.hasTechnicalPassportFiles;
-        if (Array.isArray(this.coOwners)) {
-            data["coOwners"] = [];
-            for (let item of this.coOwners)
-                data["coOwners"].push(item.toJSON());
-        }
         return data;
     }
 }
 
-export interface IMovablePropertyResponse {
+export interface IMovablePropertyBaseResponse {
     id?: string;
     type?: MovablePropertyType;
     brand?: string;
@@ -7285,18 +7546,58 @@ export interface IMovablePropertyResponse {
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
+}
+
+export class MovablePropertyResponse extends MovablePropertyBaseResponse implements IMovablePropertyResponse {
+    coOwners?: CoOwnerResponse[];
+
+    constructor(data?: IMovablePropertyResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            if (Array.isArray(_data["coOwners"])) {
+                this.coOwners = [] as any;
+                for (let item of _data["coOwners"])
+                    this.coOwners!.push(CoOwnerResponse.fromJS(item));
+            }
+        }
+    }
+
+    static override fromJS(data: any): MovablePropertyResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new MovablePropertyResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.coOwners)) {
+            data["coOwners"] = [];
+            for (let item of this.coOwners)
+                data["coOwners"].push(item.toJSON());
+        }
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IMovablePropertyResponse extends IMovablePropertyBaseResponse {
     coOwners?: CoOwnerResponse[];
 }
 
-export class PaginatedListOfMovablePropertyResponse implements IPaginatedListOfMovablePropertyResponse {
-    items?: MovablePropertyResponse[];
+export class PaginatedListOfMovablePropertyInfoResponse implements IPaginatedListOfMovablePropertyInfoResponse {
+    items?: MovablePropertyInfoResponse[];
     pageNumber?: number;
     totalPages?: number;
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
 
-    constructor(data?: IPaginatedListOfMovablePropertyResponse) {
+    constructor(data?: IPaginatedListOfMovablePropertyInfoResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -7310,7 +7611,7 @@ export class PaginatedListOfMovablePropertyResponse implements IPaginatedListOfM
             if (Array.isArray(_data["items"])) {
                 this.items = [] as any;
                 for (let item of _data["items"])
-                    this.items!.push(MovablePropertyResponse.fromJS(item));
+                    this.items!.push(MovablePropertyInfoResponse.fromJS(item));
             }
             this.pageNumber = _data["pageNumber"];
             this.totalPages = _data["totalPages"];
@@ -7320,9 +7621,9 @@ export class PaginatedListOfMovablePropertyResponse implements IPaginatedListOfM
         }
     }
 
-    static fromJS(data: any): PaginatedListOfMovablePropertyResponse {
+    static fromJS(data: any): PaginatedListOfMovablePropertyInfoResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new PaginatedListOfMovablePropertyResponse();
+        let result = new PaginatedListOfMovablePropertyInfoResponse();
         result.init(data);
         return result;
     }
@@ -7343,13 +7644,50 @@ export class PaginatedListOfMovablePropertyResponse implements IPaginatedListOfM
     }
 }
 
-export interface IPaginatedListOfMovablePropertyResponse {
-    items?: MovablePropertyResponse[];
+export interface IPaginatedListOfMovablePropertyInfoResponse {
+    items?: MovablePropertyInfoResponse[];
     pageNumber?: number;
     totalPages?: number;
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
+}
+
+export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse implements IMovablePropertyInfoResponse {
+    firstCoOwnerSocialCard?: string | undefined;
+    additionalCoOwnerCount?: number;
+
+    constructor(data?: IMovablePropertyInfoResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
+            this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
+        }
+    }
+
+    static override fromJS(data: any): MovablePropertyInfoResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new MovablePropertyInfoResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
+        data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IMovablePropertyInfoResponse extends IMovablePropertyBaseResponse {
+    firstCoOwnerSocialCard?: string | undefined;
+    additionalCoOwnerCount?: number;
 }
 
 export class CreateNotificationByFilterRequest implements ICreateNotificationByFilterRequest {

@@ -5,7 +5,7 @@ import {MatIcon} from "@angular/material/icon";
 import {MatCardModule} from "@angular/material/card";
 import {
   BuildingResponse,
-  BuildingType, PaginatedListOfBuildingResponse,
+  BuildingType,
   PaginatedListOfPersonForNotificationResponse,
   PersonForNotificationResponse
 } from "../../web-api-client";

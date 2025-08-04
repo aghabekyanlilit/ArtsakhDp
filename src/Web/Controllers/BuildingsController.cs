@@ -70,7 +70,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
     }
 
     [HttpGet]
-    public async Task<ActionResult<PaginatedList<BuildingResponse>>> GetPaginated(
+    public async Task<ActionResult<PaginatedList<BuildingInfoResponse>>> GetPaginated(
         [FromQuery] GetPaginatedBuildingsQuery query,
         CancellationToken cancellationToken)
     {

@@ -65,7 +65,7 @@ public class LandsController(ILandService landService) : ApiControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<PaginatedList<LandResponse>>> GetPaginated(
+    public async Task<ActionResult<PaginatedList<LandInfoResponse>>> GetPaginated(
         [FromQuery] GetPaginatedLandsQuery query,
         CancellationToken cancellationToken)
     {

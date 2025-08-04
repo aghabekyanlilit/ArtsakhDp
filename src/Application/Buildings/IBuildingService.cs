@@ -10,7 +10,7 @@ public interface IBuildingService
     Task<Guid> CreateBuildingAsync(CreateBuildingCommand request, CancellationToken cancellationToken);
     Task UpdateBuildingAsync(UpdateBuildingCommand request, CancellationToken cancellationToken);
     Task<BuildingResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
-    Task<PaginatedList<BuildingResponse>> GetAllPaginatedAsync(
+    Task<PaginatedList<BuildingInfoResponse>> GetAllPaginatedAsync(
         GetPaginatedBuildingsQuery query,
         CancellationToken cancellationToken);
     Task<List<BuildingResponse>> GetUserBuildingsAsync(

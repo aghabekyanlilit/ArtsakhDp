@@ -75,8 +75,8 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
     }
 
     [HttpGet]
-    public async Task<ActionResult<PaginatedList<MovablePropertyResponse>>> GetPaginated(
-        [FromQuery] PaginatedQuery query,
+    public async Task<ActionResult<PaginatedList<MovablePropertyInfoResponse>>> GetPaginated(
+        [FromQuery] GetPaginatedMovablePropertiesQuery query,
         CancellationToken cancellationToken)
     {
         var result = await movablePropertyService.GetAllPaginatedAsync(query, cancellationToken);
