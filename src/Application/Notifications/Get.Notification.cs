@@ -1,4 +1,5 @@
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Notifications.Models.Requests;
@@ -13,16 +14,17 @@ public partial class NotificationService
     public async Task<NotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var notification = await GetEntityByIdAsync(id, cancellationToken);
-        
+
         return new NotificationResponse(
             notification.Id,
             notification.Title,
             notification.Body,
             notification.CreatedBy,
-            notification.Created
+            notification.Created,
+            notification.SendingTypes.ToNotificationSendingTypeEnum()
         );
     }
-    
+
     public async Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationRequest request,
         CancellationToken cancellationToken)
     {
@@ -32,7 +34,13 @@ public partial class NotificationService
         notificationsQuery = FilterNotificationsByQuery(notificationsQuery, request);
 
         return await notificationsQuery
-            .Select(t => new NotificationResponse(t.Id, t.Title, t.Body, t.CreatedBy, t.Created))
+            .Select(t => new NotificationResponse(
+                t.Id,
+                t.Title,
+                t.Body,
+                t.CreatedBy,
+                t.Created,
+                t.SendingTypes.ToNotificationSendingTypeEnum()))
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
     }
 
