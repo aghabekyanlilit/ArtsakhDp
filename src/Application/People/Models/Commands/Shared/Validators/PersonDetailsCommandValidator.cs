@@ -31,7 +31,7 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
 
         RuleFor(x => x.Birthdate)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDate);
+            .Must(BePastOrToday).WithMessage(ValidationMessage.InvalidDate);
 
         RuleFor(x => x.Language)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
@@ -62,13 +62,13 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
 
         RuleFor(x => x.DocumentIssueDate)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDate);
+            .Must(BePastOrToday).WithMessage(ValidationMessage.InvalidDate);
 
         RuleFor(x => x.DocumentExpiryDate)
             .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
                 .When(x => x.IdentityDocumentType != IdentityDocumentType.BirthCertificate)
-            .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDate)
+            .Must(BeValidDateFormat).WithMessage(ValidationMessage.InvalidDate)
                 .When(x => x.DocumentExpiryDate != null);
 
         RuleFor(x => x.DocumentIssuer)
@@ -149,14 +149,19 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
             .GreaterThanOrEqualTo(0).WithMessage(ValidationMessage.MustBePositiveOrZero);
     }
 
-    private bool BeValidDate(string date)
+    private bool BePastOrToday(string date)
     {
         if (DateTime.TryParse(date, out var parsedDate))
         {
-            return parsedDate <= DateTime.UtcNow;
+            return parsedDate <= DateTime.UtcNow.Date;
         }
 
         return false;
+    }
+
+    private bool BeValidDateFormat(string date)
+    {
+        return DateTime.TryParse(date, out _);
     }
 
     private async Task<bool> BeUniqueSocialCard(string socialCard, CancellationToken cancellationToken)
