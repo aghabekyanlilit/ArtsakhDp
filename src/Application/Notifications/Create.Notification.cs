@@ -20,6 +20,23 @@ public partial class NotificationService
             .Select(u => new UserNotification(u.Id, u.Email, u.PhoneNumber, notification.Id))
             .ToHashSetAsync(cancellationToken);
 
+        notification.NotificationUserFilter = new NotificationUserFilter()
+        {
+            BirthdateStart = request.Query.BirthdateStart,
+            BirthdateEnd = request.Query.BirthdateEnd,
+            Gender = request.Query.Gender,
+            Status = request.Query.Status,
+            RegistrationAddressRepublicId = request.Query.RegistrationAddressRepublicId,
+            RegistrationAddressProvinceId = request.Query.RegistrationAddressProvinceId,
+            RegistrationAddressCommunityId = request.Query.RegistrationAddressCommunityId,
+            ResidentialAddressRepublicId = request.Query.ResidentialAddressRepublicId,
+            ResidentialAddressProvinceId = request.Query.ResidentialAddressProvinceId,
+            ResidentialAddressCommunityId = request.Query.ResidentialAddressCommunityId,
+            BirthplaceRepublicId = request.Query.BirthplaceRepublicId,
+            BirthplaceProvinceId = request.Query.BirthplaceProvinceId,
+            BirthplaceCommunityId = request.Query.BirthplaceCommunityId
+        };
+
         await context.Notifications.AddAsync(notification, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 

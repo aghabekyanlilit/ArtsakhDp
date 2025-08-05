@@ -852,8 +852,8 @@ public partial class PersonService
         if (query.RegistrationAddressProvinceId.HasValue)
             usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.RegistrationAddressProvinceId);
 
-        if (query.RegistrationAddressRepublicId.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.RegistrationAddressRepublicId);
+        if (query.RegistrationAddressCommunityId.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.RegistrationAddressCommunityId);
 
         if (query.ResidentialAddressRepublicId.HasValue)
             usersQueryable = usersQueryable.Where(u => u.Person.ResidentialAddress.RepublicId == query.ResidentialAddressRepublicId);

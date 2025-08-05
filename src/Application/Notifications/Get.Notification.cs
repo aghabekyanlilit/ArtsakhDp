@@ -11,9 +11,13 @@ namespace ArtsakhApp.Application.Notifications;
 
 public partial class NotificationService
 {
+    private readonly string[] _notificationWriterRoles = [Roles.Admin, Roles.SuperAdmin];
+    private bool IsInWriterRole => _notificationWriterRoles.Any(currentUserService.IsInRole);
+
     public async Task<NotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var notification = await GetEntityByIdAsync(id, cancellationToken);
+        var notificationUserFilter = notification.NotificationUserFilter;
 
         return new NotificationResponse(
             notification.Id,
@@ -21,7 +25,24 @@ public partial class NotificationService
             notification.Body,
             notification.CreatedBy,
             notification.Created,
-            notification.SendingTypes.ToNotificationSendingTypeEnum()
+            notification.SendingTypes.ToNotificationSendingTypeEnum(),
+            new NotificationUserFilterResponse()
+            {
+                Id = notificationUserFilter.Id,
+                BirthdateStart = notificationUserFilter.BirthdateStart,
+                BirthdateEnd = notificationUserFilter.BirthdateEnd,
+                Gender = notificationUserFilter.Gender,
+                Status = notificationUserFilter.Status,
+                RegistrationAddressRepublicId = notificationUserFilter.RegistrationAddressRepublicId,
+                RegistrationAddressProvinceId = notificationUserFilter.RegistrationAddressProvinceId,
+                RegistrationAddressCommunityId = notificationUserFilter.RegistrationAddressCommunityId,
+                ResidentialAddressRepublicId = notificationUserFilter.ResidentialAddressRepublicId,
+                ResidentialAddressProvinceId = notificationUserFilter.ResidentialAddressProvinceId,
+                ResidentialAddressCommunityId = notificationUserFilter.ResidentialAddressCommunityId,
+                BirthplaceRepublicId = notificationUserFilter.BirthplaceRepublicId,
+                BirthplaceProvinceId = notificationUserFilter.BirthplaceProvinceId,
+                BirthplaceCommunityId = notificationUserFilter.BirthplaceCommunityId
+            }
         );
     }
 
@@ -30,7 +51,7 @@ public partial class NotificationService
     {
         var notificationsQuery = context.Notifications.AsNoTracking();
 
-        notificationsQuery = FilterOwnershipByRoles(notificationsQuery, [Roles.User, Roles.Secretary]);
+        notificationsQuery = FilterOwnershipByRoles(notificationsQuery);
         notificationsQuery = FilterNotificationsByQuery(notificationsQuery, request);
 
         return await notificationsQuery
@@ -40,16 +61,18 @@ public partial class NotificationService
                 t.Body,
                 t.CreatedBy,
                 t.Created,
-                t.SendingTypes.ToNotificationSendingTypeEnum()))
+                t.SendingTypes.ToNotificationSendingTypeEnum(),
+                null))
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
     }
 
     private async Task<Notification> GetEntityByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var notification = await context.Notifications
+            .Include(n => n.NotificationUserFilter)
             .FirstOrDefaultAsync(n =>
                 n.Id == id &&
-                n.UserNotifications.Any(un => un.UserId == currentUserService.Id), cancellationToken);
+                IsInWriterRole || n.UserNotifications.Any(un => un.UserId == currentUserService.Id), cancellationToken);
 
         if (notification == null)
         {
@@ -60,9 +83,9 @@ public partial class NotificationService
     }
 
     private IQueryable<Notification> FilterOwnershipByRoles(
-        IQueryable<Notification> notificationsQuery, string[] roles)
+        IQueryable<Notification> notificationsQuery)
     {
-        if (roles.Any(currentUserService.IsInRole))
+        if (!IsInWriterRole)
         {
             return notificationsQuery
                 .Where(n => n.UserNotifications.Any(un => un.UserId == currentUserService.Id));
