@@ -7,6 +7,7 @@ using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.WebIdentity.Identity.Registration;
 
@@ -21,6 +22,15 @@ public class RegistrationService(
         await context.BeginTransactionAsync();
 
         var personId = await personService.StartPersonProfileAsync(request, cancellationToken);
+
+        var existingUser = await context.Users
+           .Where(u => u.PersonId == personId)
+           .FirstOrDefaultAsync(cancellationToken);
+
+        if (existingUser != null)
+        {
+            throw new InvalidOperationException("A user with this person profile already exists.");
+        }
 
         var user = await CreateUserWithDefaultRoleAsync(
             request.Email,

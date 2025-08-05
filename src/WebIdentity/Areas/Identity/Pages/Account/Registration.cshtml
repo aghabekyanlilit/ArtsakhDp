@@ -27,6 +27,12 @@
             <div>@Localizer.Get("RegistrationTitle")</div>
         </div>
         <form id="form" method="post">
+            @if (ViewData["IsDataVerified"] is true)
+            {
+                <div class="alert alert-info">
+                    @Localizer.Get("VerifiedPersonFound")
+                </div>
+            }
             <div class="f-1-100">
                 <div
                     class="form-field max-50 @(ViewData.ModelState["Command.Language"]?.Errors.Count > 0 ? "invalid-field" : "")">
@@ -39,7 +45,8 @@
             </div>
             <div
                 class="form-field @(ViewData.ModelState["Command.Firstname"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.Firstname" placeholder=""/>
+                <input asp-for="RegistrationModel.Firstname" placeholder=""
+                       readonly="@(ViewData["IsFullReadonly"] != null && ViewData["IsDataVerified"] != null ? "readonly" : null)" />
                 <label asp-for="RegistrationModel.Firstname">@Localizer.Get("FirstName") *</label>
                 <span asp-validation-for="RegistrationModel.Firstname" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Firstname"]?.Errors.FirstOrDefault()?.ErrorMessage)
@@ -47,7 +54,8 @@
             </div>
 
             <div class="form-field @(ViewData.ModelState["Command.Lastname"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.Lastname" type="text" placeholder=""/>
+                <input asp-for="RegistrationModel.Lastname" type="text" placeholder=""
+                       readonly="@(ViewData["IsFullReadonly"] != null && ViewData["IsDataVerified"] != null ? "readonly" : null)" />
                 <label asp-for="RegistrationModel.Lastname">@Localizer.Get("LastName") *</label>
                 <span asp-validation-for="RegistrationModel.Lastname" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Lastname"]?.Errors.FirstOrDefault()?.ErrorMessage)
@@ -55,7 +63,8 @@
             </div>
             <div
                 class="form-field @(ViewData.ModelState["Command.Patronymic"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.Patronymic" type="text" placeholder=""/>
+                <input asp-for="RegistrationModel.Patronymic" type="text" placeholder=""
+                       readonly="@(ViewData["IsFullReadonly"] != null && ViewData["IsDataVerified"] != null ? "readonly" : null)" />
                 <label asp-for="RegistrationModel.Patronymic">@Localizer.Get("MiddleName") *</label>
                 <span asp-validation-for="RegistrationModel.Patronymic" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Patronymic"]?.Errors.FirstOrDefault()?.ErrorMessage)
@@ -63,7 +72,8 @@
             </div>
             <div
                 class="form-field @(ViewData.ModelState["Command.Birthdate"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.Birthdate" type="date" placeholder="" id="birthdate"/>
+                <input asp-for="RegistrationModel.Birthdate" type="date" placeholder="" id="birthdate"
+                       readonly="@(ViewData["IsDataVerified"] != null ? "readonly" : null)" />
                 <label asp-for="RegistrationModel.Birthdate">@Localizer.Get("BirthDate") *</label>
                 <span asp-validation-for="RegistrationModel.Birthdate" class="error-message">
                     @Html.Raw(ViewData.ModelState["Command.Birthdate"]?.Errors.FirstOrDefault()?.ErrorMessage)
@@ -159,7 +169,14 @@
             {
                 <div style="color: red;">@ViewData["ErrorMessage"]</div>
             }
-            <button id="submit" type="submit" class="btn-submit">@Localizer.Get("RegisterButton")</button>
+            @if (ViewData["IsDataVerified"] is true)
+            {
+                <a href="/Support" class="support-link">@Localizer.Get("ContactSupportLink")</a>
+            }
+
+            <button id="submit" type="submit" class="btn-submit">
+                @Localizer.Get(ViewData["IsDataVerified"] is true ? "ContinueButton" : "RegisterButton")
+            </button>
 
             <div class="login-btn w-100">
                 <div class="flex-center">

@@ -154,12 +154,57 @@ public class Registration : PageModel
         {
             return Page();
         }
-        
+
+        var verifiedPerson = await _context.People
+            .AsNoTracking()
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p =>
+                p.SocialCard == RegistrationModel.SocialCard &&
+                p.VerificationStatus == VerificationStatus.Approved,
+                cancellationToken);
+
+        if (verifiedPerson != null)
+        {
+            var personTranslation = verifiedPerson.PersonTranslations
+                .FirstOrDefault(t => t.Language == RegistrationModel.Language);
+
+            ViewData["IsDataVerified"] = true;
+
+            if (personTranslation == null)
+            {
+                ViewData["IsFullReadonly"] = false;
+            }
+            else
+            {
+                bool isModified = !string.Equals(personTranslation.Firstname, RegistrationModel.Firstname?.Trim(), StringComparison.OrdinalIgnoreCase)
+                    || !string.Equals(personTranslation.Lastname, RegistrationModel.Lastname?.Trim(), StringComparison.OrdinalIgnoreCase)
+                    || !string.Equals(personTranslation.Middlename, RegistrationModel.Patronymic?.Trim(), StringComparison.OrdinalIgnoreCase)
+                    || verifiedPerson.Birthdate.ToString("yyyy-MM-dd") != RegistrationModel.Birthdate;
+
+                if (isModified)
+                {
+                    RegistrationModel.Firstname = personTranslation.Firstname;
+                    RegistrationModel.Lastname = personTranslation.Lastname;
+                    RegistrationModel.Patronymic = personTranslation.Middlename;
+                    RegistrationModel.Birthdate = verifiedPerson.Birthdate.ToString("yyyy-MM-dd");
+
+                    ViewData["IsFullReadonly"] = true;
+
+                    ModelState.Clear();
+                    ModelState.AddModelError(string.Empty, _sharedLocalizer.Get("VerifiedPersonFound"));
+
+                    return Page();
+                }
+
+                ViewData["IsFullReadonly"] = true;
+            }
+        }
+
         var registrationRequest = new RegistrationCommand
         {
             Firstname = RegistrationModel.Firstname!,
-            Lastname = RegistrationModel.Lastname,
-            Middlename = RegistrationModel.Patronymic,
+            Lastname = RegistrationModel.Lastname!,
+            Middlename = RegistrationModel.Patronymic!,
             IsLocalCitizen = RegistrationModel.IsLocalCitizen,
             SocialCard = RegistrationModel.SocialCard,
             Birthdate = RegistrationModel.Birthdate,

@@ -21,7 +21,9 @@ public partial class PersonService
             await EnsureValidSocialCardAsync(person, request.IsLocalCitizen, request.SocialCard, cancellationToken);
 
         UpdatePersonTranslation(person, request);
-        UpdateBirthdate(person, request.Birthdate);
+
+        if (person.VerificationStatus != VerificationStatus.Approved)
+            UpdateBirthdate(person, request.Birthdate);
 
         context.People.Update(person);
     }
@@ -302,7 +304,7 @@ public partial class PersonService
                 Lastname = request.Lastname
             });
         }
-        else
+        else if (person.VerificationStatus != VerificationStatus.Approved)
         {
             translation.Firstname = request.Firstname;
             translation.Middlename = request.Middlename;
