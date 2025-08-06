@@ -126,6 +126,8 @@
     "noFamilyMembersYet": "Դուք դեռևս չեք ավելացրել ընտանիքի անդամներին",
     "relateToFamily": "Նշել որպես ընտանիքի անդամ",
     "memberAttachDialogSubtitle": "'{{fullName}}'-ին ձեր ընտանիքում ավելացնելու համար ընտրեք ազգակցական կապը և հաստատեք։",
+    "memberIsNotEditable": "Այս օգտատերը արդեն ունի հաշիվ, այդ պատճառով նրա տվյալները այստեղ հնարավոր չէ փոփոխել։",
+    "updateFamilyMemberRelationshipType": "Ընտանեկան կապի փոփոխում",
     "memberDataForm": {
       "createTitle": "Ընտանիքի անդամի ավելացում",
       "editTitle": "Ընտանիքի անդամի տվյալների թարմացում",
@@ -133,30 +135,14 @@
       "ssn": "Հանրային ծառայության համարանիշ (ՀԾՀ)",
       "checkAvailability": "Ստուգել տվյալների առկայությունը"
     },
-    "relations": {
-      "father": "Отец",
-      "mother": "Мать",
-      "son": "Сын",
-      "daughter": "Дочь",
-      "brother": "Брат",
-      "sister": "Сестра",
-      "grandfather": "Дедушка",
-      "grandmother": "Бабушка",
-      "grandson": "Внук",
-      "granddaughter": "Внучка",
-      "uncle": "Дядя",
-      "aunt": "Тётя",
-      "nephew": "Племянник",
-      "niece": "Племянница",
-      "cousin_male": "Двоюродный брат",
-      "cousin_female": "Двоюродная сестра",
-      "husband": "Муж",
-      "wife": "Жена",
-      "father_in_law": "Тесть / Свёкор",
-      "mother_in_law": "Тёща / Свекровь",
-      "son_in_law": "Зять",
-      "daughter_in_law": "Невестка",
-      "brother_in_law": "Шурин / Деверь / Зять"
+    "relationshipTypes": {
+      "Parent": "Ծնող",
+      "Child": "Երեխա",
+      "Sibling": "Եղբայր / Քույր",
+      "Spouse": "Ամուսին / Կին",
+      "Relative": "Բարեկամ",
+      "Guardian": "Խնամակալ",
+      "Other": "Այլ"
     }
   },
   "lostProperties": {
@@ -382,7 +368,11 @@
     "phoneNumberChangeFailed": "Չհաջողվեց փոխել հեռախոսահամարը",
     "translationsSucceeded": "Թարգմանությունները հաջողությամբ պահպանվել են։",
     "translationsFailed": "Չհաջողվեց պահպանել թարգմանությունները։",
-    "userNotFoundWithAddOption": "Ձեր հարցմանը համապատասխան անձ համակարգում չի գտնվել։ Կարող եք լրացնել ներքոնշյալ ձևը տվյալ անձին որպես ձեր ընտանիքի անդամ ավելացնելու համար։"
+    "familyMemberCreateSucceeded": "Ընտանիքի անդամը հաջողությամբ ավելացվեց",
+    "familyMemberCreateFailed": "Չհաջողվեց ավելացնել ընտանիքի անդամին",
+    "userNotFoundWithAddOption": "Ձեր հարցմանը համապատասխան անձ համակարգում չի գտնվել։ Կարող եք լրացնել ներքոնշյալ ձևը տվյալ անձին որպես ձեր ընտանիքի անդամ ավելացնելու համար։",
+    "familyMemberRelationshipTypeUpdateSucceeded": "Ընտանեկան կապը հաջողությամբ փոփոխվեց",
+    "familyMemberRelationshipTypeUpdateFailed": "Չհաջողվեց փոփոխել ընտանեկան կապը"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",
