@@ -30,6 +30,7 @@ import {
 } from "./resolvers/group-notifications/group-notification-people/group-notification-people.resolver";
 import {NotFoundComponent} from "./error-pages/not-found/not-found.component";
 import {legalEntitiesResolver} from "./resolvers/lost-properties/legal-entites/legal-entities.resolver";
+import {familyMemberResolver} from "./resolvers/family-member/family-member.resolver";
 
 export const routes: Routes = [
   {
@@ -47,7 +48,7 @@ export const routes: Routes = [
   {path: 'family', component: FamilyComponent},
   {path: 'family/family-member-form', component: FamilyMemberFormComponent},
   {path: 'family/:personId', component: PersonDetailsComponent},
-  {path: 'family/:personId/update', component: FamilyMemberUpdateComponent, resolve: {data: personResolver}},
+  {path: 'family/:personId/update', component: FamilyMemberUpdateComponent, resolve: {data: familyMemberResolver}},
   {path: 'lost-properties', component: LostPropertiesComponent},
   {path: 'lost-properties/buildings', component: BuildingsComponent, resolve: { data: buildingsResolver }},
   {path: 'lost-properties/buildings/new', component: BuildingUpsertComponent},
