@@ -13,18 +13,19 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {
+  FamilyMemberDetailResponse,
   FileMetadataResponse,
   FileParameter,
   Gender,
   IdentityDocumentType,
-  Language, PersonDetailResponse,
+  Language,
   PersonRelationshipsClient,
   RelationshipType
 } from "../../web-api-client";
 import {LanguageSupportService} from "../../core/services/language-support.service";
 import {LanguageValidatorService} from "../../core/services/language-validator.service";
 import {LoaderComponent} from "../../shared/loader/loader.component";
-import {EMPTY, finalize, of, Subject, take, takeUntil} from "rxjs";
+import {EMPTY, finalize, Subject, take, takeUntil} from "rxjs";
 import {PeopleService} from "../../admin/people/people.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import {animate, style, transition, trigger} from "@angular/animations";
@@ -96,7 +97,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
       takeUntil(this._onDestroy),
       take(1),
       map(x => x.data),
-      tap((data: PersonDetailResponse) => {
+      tap((data: FamilyMemberDetailResponse) => {
         this.personFiles = data.personFiles;
         this.buildForm(data);
       }),
@@ -114,10 +115,10 @@ export class FamilyMemberUpdateComponent implements OnInit {
     this.setupConditionalValidators();
   }
 
-  buildForm(data?: PersonDetailResponse): any {
+  buildForm(data?: FamilyMemberDetailResponse): any {
     this.formGroup = this.#fb.group({
         language: [data.language, Validators.required],
-        relationshipType: ['', Validators.required],
+        relationshipType: [data.relationshipType, Validators.required],
         firstname: [data?.firstname, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         lastname: [data?.lastname, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         middlename: [data?.middlename, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
