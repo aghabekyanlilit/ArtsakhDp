@@ -26,23 +26,25 @@ public partial class NotificationService
             notification.CreatedBy,
             notification.Created,
             notification.SendingTypes.ToNotificationSendingTypeEnum(),
-            new NotificationUserFilterResponse()
-            {
-                Id = notificationUserFilter.Id,
-                BirthdateStart = notificationUserFilter.BirthdateStart,
-                BirthdateEnd = notificationUserFilter.BirthdateEnd,
-                Gender = notificationUserFilter.Gender,
-                Status = notificationUserFilter.Status,
-                RegistrationAddressRepublicId = notificationUserFilter.RegistrationAddressRepublicId,
-                RegistrationAddressProvinceId = notificationUserFilter.RegistrationAddressProvinceId,
-                RegistrationAddressCommunityId = notificationUserFilter.RegistrationAddressCommunityId,
-                ResidentialAddressRepublicId = notificationUserFilter.ResidentialAddressRepublicId,
-                ResidentialAddressProvinceId = notificationUserFilter.ResidentialAddressProvinceId,
-                ResidentialAddressCommunityId = notificationUserFilter.ResidentialAddressCommunityId,
-                BirthplaceRepublicId = notificationUserFilter.BirthplaceRepublicId,
-                BirthplaceProvinceId = notificationUserFilter.BirthplaceProvinceId,
-                BirthplaceCommunityId = notificationUserFilter.BirthplaceCommunityId
-            }
+            notificationUserFilter == null
+                ? null
+                : new NotificationUserFilterResponse()
+                {
+                    Id = notificationUserFilter.Id,
+                    BirthdateStart = notificationUserFilter.BirthdateStart,
+                    BirthdateEnd = notificationUserFilter.BirthdateEnd,
+                    Gender = notificationUserFilter.Gender,
+                    Status = notificationUserFilter.Status,
+                    RegistrationAddressRepublicId = notificationUserFilter.RegistrationAddressRepublicId,
+                    RegistrationAddressProvinceId = notificationUserFilter.RegistrationAddressProvinceId,
+                    RegistrationAddressCommunityId = notificationUserFilter.RegistrationAddressCommunityId,
+                    ResidentialAddressRepublicId = notificationUserFilter.ResidentialAddressRepublicId,
+                    ResidentialAddressProvinceId = notificationUserFilter.ResidentialAddressProvinceId,
+                    ResidentialAddressCommunityId = notificationUserFilter.ResidentialAddressCommunityId,
+                    BirthplaceRepublicId = notificationUserFilter.BirthplaceRepublicId,
+                    BirthplaceProvinceId = notificationUserFilter.BirthplaceProvinceId,
+                    BirthplaceCommunityId = notificationUserFilter.BirthplaceCommunityId
+                }
         );
     }
 
@@ -112,8 +114,8 @@ public partial class NotificationService
 
         if (!string.IsNullOrWhiteSpace(request.Title))
         {
-            var searchTerm = request.Title.ToLowerInvariant();
-            notificationsQuery = notificationsQuery.Where(x => x.Title.ToLowerInvariant().Contains(searchTerm));
+            var searchTerm = request.Title.ToLower();
+            notificationsQuery = notificationsQuery.Where(x => x.Title.ToLower().Contains(searchTerm));
         }
 
         return notificationsQuery;
