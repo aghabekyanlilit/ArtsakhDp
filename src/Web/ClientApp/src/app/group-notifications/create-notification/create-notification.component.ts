@@ -192,7 +192,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
     if(!!this.secondForm.get('sendingTypes.sms').value)
       command.sendingTypes.push(NotificationSendingType.Sms);
 
-    command.query = this.receiversQueryParams();
+    command.query = new GetPeopleForNotificationQuery(this.receiversQueryParams());
     command.query.language = this.languageService.currentLanguageEnum;
 
     this.groupNotificationsService.createNotification(command).pipe(
