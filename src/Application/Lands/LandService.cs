@@ -16,6 +16,7 @@ using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.VerificationStatusHistories;
 
 namespace ArtsakhApp.Application.Lands;
 public class LandService(
@@ -24,7 +25,8 @@ public class LandService(
     IAssetCoOwnershipService assetCoOwnershipService,
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
-    IPermissionCheckerService permissionCheckerService) : ILandService
+    IPermissionCheckerService permissionCheckerService,
+    IVerificationStatusHistoryService verificationStatusHistoryService) : ILandService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -452,19 +454,32 @@ public class LandService(
 
     public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var requiredActionType = request.VerificationStatus.ToRequiredActionType();
+        var requiredActionType = request.NewStatus.ToRequiredActionType();
 
         await permissionCheckerService.EnsureHasPermissionAsync(
             currentUserService.Id,
-            InformationType.Building,
+            InformationType.Land,
             requiredActionType,
             cancellationToken);
 
         var land = await context.Lands
-            .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken) 
-            ?? throw new NotFoundException(nameof(Land), request.Id);
+            .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken) 
+            ?? throw new NotFoundException(nameof(Land), request.EntityId);
 
-        land.VerificationStatus = request.VerificationStatus;
+        var oldStatus = land.VerificationStatus;
+
+        if (oldStatus == request.NewStatus)
+            return;
+
+        await verificationStatusHistoryService.LogStatusChangeAsync(
+            land.Id,
+            VerificationEntityType.Land,
+            oldStatus,
+            request.NewStatus,
+            request.Comment,
+            cancellationToken);
+
+        land.VerificationStatus = request.NewStatus;
 
         await context.SaveChangesAsync(cancellationToken);
     }

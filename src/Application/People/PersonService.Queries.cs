@@ -192,6 +192,7 @@ public partial class PersonService
                     .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
                     .Select(f => f.FileMetadataId).ToList(),
                 p.RegistrationAddressId,
+                p.RegistrationAddress,
                 p.ResidentialAddressId,
                 p.ResidentialAddress,
                 p.BirthplaceId,
@@ -226,6 +227,7 @@ public partial class PersonService
             fileMetas,
             resolvedLanguage);
 
+        response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
         response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
         response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
 
@@ -357,6 +359,7 @@ public partial class PersonService
             preferredLang ?? Language.Hy
         );
 
+        response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
         response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
         response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
 

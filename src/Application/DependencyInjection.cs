@@ -31,6 +31,7 @@ using ArtsakhApp.Application.TechnicalNotifications;
 using ArtsakhApp.Application.TechnicalNotifications.Interfaces;
 using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Application.VerificationCodes;
+using ArtsakhApp.Application.VerificationStatusHistories;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -76,5 +77,6 @@ public static class DependencyInjection
 
         builder.Services.AddScoped<IVerificationCodeService, VerificationCodeService>();
         builder.Services.AddScoped<IContactVerificationRequestService, ContactVerificationRequestService>();
+        builder.Services.AddScoped<IVerificationStatusHistoryService, VerificationStatusHistoryService>();
     }
 }

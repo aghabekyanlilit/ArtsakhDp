@@ -17,6 +17,7 @@ using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.VerificationStatusHistories;
 
 namespace ArtsakhApp.Application.MovableProperties;
 public class MovablePropertyService(
@@ -25,7 +26,8 @@ public class MovablePropertyService(
     IAssetCoOwnershipService assetCoOwnershipService,
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
-    IPermissionCheckerService permissionCheckerService) : IMovablePropertyService
+    IPermissionCheckerService permissionCheckerService,
+    IVerificationStatusHistoryService verificationStatusHistoryService) : IMovablePropertyService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -501,7 +503,7 @@ public class MovablePropertyService(
 
     public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var requiredActionType = request.VerificationStatus.ToRequiredActionType();
+        var requiredActionType = request.NewStatus.ToRequiredActionType();
 
         await permissionCheckerService.EnsureHasPermissionAsync(
             currentUserService.Id,
@@ -510,10 +512,23 @@ public class MovablePropertyService(
             cancellationToken);
 
         var movableProperty = await context.MovableProperties
-            .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken)
-            ?? throw new NotFoundException(nameof(MovableProperty), request.Id);
+            .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
+            ?? throw new NotFoundException(nameof(MovableProperty), request.EntityId);
 
-        movableProperty.VerificationStatus = request.VerificationStatus;
+        var oldStatus = movableProperty.VerificationStatus;
+
+        if (oldStatus == request.NewStatus)
+            return;
+
+        await verificationStatusHistoryService.LogStatusChangeAsync(
+            movableProperty.Id,
+            VerificationEntityType.MovableProperty,
+            oldStatus,
+            request.NewStatus,
+            request.Comment,
+            cancellationToken);
+
+        movableProperty.VerificationStatus = request.NewStatus;
 
         await context.SaveChangesAsync(cancellationToken);
     }
