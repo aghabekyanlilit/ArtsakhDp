@@ -1,1 +1,14 @@
-<p>notification-details works!</p>
+<div *ngIf="!!notification()">
+  <div>
+    <div class="note-title">{{notification().title}}</div>
+    <div class="note-date">{{notification().created | date: 'dd/MM/yyyy HH:mm'}}</div>
+  </div>
+  <div [innerHTML]="safeNotificationDescription"></div>
+  <div>
+
+  </div>
+</div>
+
+<div *ngIf="isLoading()" class="mat-spinner-container">
+  <mat-spinner></mat-spinner>
+</div>

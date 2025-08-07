@@ -1,6 +1,7 @@
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Notifications.Interfaces;
 using ArtsakhApp.Application.Notifications.Models.Requests;
+using ArtsakhApp.Application.Notifications.Models.Responses;
 using ArtsakhApp.Application.Republics.Models.Responses;
 using Microsoft.AspNetCore.Mvc;
 
@@ -40,14 +41,14 @@ public class NotificationsController(INotificationService notificationService)
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<RepublicResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<NotificationResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var result = await notificationService.GetByIdAsync(id, cancellationToken);
         return Ok(result);
     }
 
     [HttpGet("paginated")]
-    public async Task<ActionResult<PaginatedList<RepublicResponse>>> GetPaginated(
+    public async Task<ActionResult<PaginatedList<NotificationResponse>>> GetPaginated(
         [FromQuery] GetPaginatedNotificationRequest query,
         CancellationToken cancellationToken)
     {

@@ -71,13 +71,15 @@ export const routes: Routes = [
     path: 'group-notifications',
     loadComponent: () => import('./group-notifications/group-notifications.component')
       .then(x => x.GroupNotificationsComponent),
-    resolve: { data: groupNotificationsResolver }
+    resolve: { paginatedList: groupNotificationsResolver },
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange'
   },
   {
     path: 'group-notifications/create',
     loadComponent: () => import('./group-notifications/create-notification/create-notification.component')
       .then(x => x.CreateNotificationComponent),
-    resolve: { data: groupNotificationPeopleResolver }
+    resolve: { paginatedList: groupNotificationPeopleResolver },
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange'
   },
   {
     path: 'group-notifications/:id',

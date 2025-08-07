@@ -2311,8 +2311,8 @@ export interface INotificationsClient {
     notifications_CreateByUsers(request: CreateNotificationByUsersRequest): Observable<string>;
     notifications_Delete(id: string): Observable<FileResponse>;
     notifications_Update(id: string, request: UpdateNotificationRequest): Observable<FileResponse>;
-    notifications_GetById(id: string): Observable<RepublicResponse>;
-    notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, sendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
+    notifications_GetById(id: string): Observable<NotificationResponse>;
+    notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, sendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNotificationResponse>;
 }
 
 @Injectable({
@@ -2548,7 +2548,7 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetById(id: string): Observable<RepublicResponse> {
+    notifications_GetById(id: string): Observable<NotificationResponse> {
         let url_ = this.baseUrl + "/api/Notifications/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -2570,14 +2570,14 @@ export class NotificationsClient implements INotificationsClient {
                 try {
                     return this.processNotifications_GetById(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<RepublicResponse>;
+                    return _observableThrow(e) as any as Observable<NotificationResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<RepublicResponse>;
+                return _observableThrow(response_) as any as Observable<NotificationResponse>;
         }));
     }
 
-    protected processNotifications_GetById(response: HttpResponseBase): Observable<RepublicResponse> {
+    protected processNotifications_GetById(response: HttpResponseBase): Observable<NotificationResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -2588,7 +2588,7 @@ export class NotificationsClient implements INotificationsClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = RepublicResponse.fromJS(resultData200);
+            result200 = NotificationResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -2599,7 +2599,7 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, sendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse> {
+    notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, sendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNotificationResponse> {
         let url_ = this.baseUrl + "/api/Notifications/paginated?";
         if (title !== undefined && title !== null)
             url_ += "Title=" + encodeURIComponent("" + title) + "&";
@@ -2636,14 +2636,14 @@ export class NotificationsClient implements INotificationsClient {
                 try {
                     return this.processNotifications_GetPaginated(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<PaginatedListOfRepublicResponse>;
+                    return _observableThrow(e) as any as Observable<PaginatedListOfNotificationResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<PaginatedListOfRepublicResponse>;
+                return _observableThrow(response_) as any as Observable<PaginatedListOfNotificationResponse>;
         }));
     }
 
-    protected processNotifications_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfRepublicResponse> {
+    protected processNotifications_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfNotificationResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -2654,7 +2654,7 @@ export class NotificationsClient implements INotificationsClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PaginatedListOfRepublicResponse.fromJS(resultData200);
+            result200 = PaginatedListOfNotificationResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -8011,13 +8011,16 @@ export interface IUpdateNotificationRequest {
     body?: string;
 }
 
-export class RepublicResponse implements IRepublicResponse {
+export class NotificationResponse implements INotificationResponse {
     id?: string;
-    name?: string | undefined;
-    republicType?: RepublicType;
-    disableTime?: Date | undefined;
+    title?: string;
+    body?: string | undefined;
+    createdBy?: string | undefined;
+    created?: Date;
+    sendingTypes?: NotificationSendingType[];
+    userFilter?: NotificationUserFilterResponse | undefined;
 
-    constructor(data?: IRepublicResponse) {
+    constructor(data?: INotificationResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -8029,15 +8032,22 @@ export class RepublicResponse implements IRepublicResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
-            this.name = _data["name"];
-            this.republicType = _data["republicType"];
-            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+            this.title = _data["title"];
+            this.body = _data["body"];
+            this.createdBy = _data["createdBy"];
+            this.created = _data["created"] ? new Date(_data["created"].toString()) : <any>undefined;
+            if (Array.isArray(_data["sendingTypes"])) {
+                this.sendingTypes = [] as any;
+                for (let item of _data["sendingTypes"])
+                    this.sendingTypes!.push(item);
+            }
+            this.userFilter = _data["userFilter"] ? NotificationUserFilterResponse.fromJS(_data["userFilter"]) : <any>undefined;
         }
     }
 
-    static fromJS(data: any): RepublicResponse {
+    static fromJS(data: any): NotificationResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new RepublicResponse();
+        let result = new NotificationResponse();
         result.init(data);
         return result;
     }
@@ -8045,36 +8055,127 @@ export class RepublicResponse implements IRepublicResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["name"] = this.name;
-        data["republicType"] = this.republicType;
-        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        data["title"] = this.title;
+        data["body"] = this.body;
+        data["createdBy"] = this.createdBy;
+        data["created"] = this.created ? this.created.toISOString() : <any>undefined;
+        if (Array.isArray(this.sendingTypes)) {
+            data["sendingTypes"] = [];
+            for (let item of this.sendingTypes)
+                data["sendingTypes"].push(item);
+        }
+        data["userFilter"] = this.userFilter ? this.userFilter.toJSON() : <any>undefined;
         return data;
     }
 }
 
-export interface IRepublicResponse {
+export interface INotificationResponse {
     id?: string;
-    name?: string | undefined;
-    republicType?: RepublicType;
-    disableTime?: Date | undefined;
+    title?: string;
+    body?: string | undefined;
+    createdBy?: string | undefined;
+    created?: Date;
+    sendingTypes?: NotificationSendingType[];
+    userFilter?: NotificationUserFilterResponse | undefined;
 }
 
-export enum RepublicType {
-    None = 0,
-    Artsakh = 1,
-    Armenia = 2,
-    Another = 3,
+export class NotificationUserFilterResponse implements INotificationUserFilterResponse {
+    id?: string;
+    birthdateStart?: string | undefined;
+    birthdateEnd?: string | undefined;
+    gender?: Gender | undefined;
+    status?: UserProgressStatus | undefined;
+    registrationAddressRepublicId?: string | undefined;
+    registrationAddressProvinceId?: string | undefined;
+    registrationAddressCommunityId?: string | undefined;
+    residentialAddressRepublicId?: string | undefined;
+    residentialAddressProvinceId?: string | undefined;
+    residentialAddressCommunityId?: string | undefined;
+    birthplaceRepublicId?: string | undefined;
+    birthplaceProvinceId?: string | undefined;
+    birthplaceCommunityId?: string | undefined;
+
+    constructor(data?: INotificationUserFilterResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.birthdateStart = _data["birthdateStart"];
+            this.birthdateEnd = _data["birthdateEnd"];
+            this.gender = _data["gender"];
+            this.status = _data["status"];
+            this.registrationAddressRepublicId = _data["registrationAddressRepublicId"];
+            this.registrationAddressProvinceId = _data["registrationAddressProvinceId"];
+            this.registrationAddressCommunityId = _data["registrationAddressCommunityId"];
+            this.residentialAddressRepublicId = _data["residentialAddressRepublicId"];
+            this.residentialAddressProvinceId = _data["residentialAddressProvinceId"];
+            this.residentialAddressCommunityId = _data["residentialAddressCommunityId"];
+            this.birthplaceRepublicId = _data["birthplaceRepublicId"];
+            this.birthplaceProvinceId = _data["birthplaceProvinceId"];
+            this.birthplaceCommunityId = _data["birthplaceCommunityId"];
+        }
+    }
+
+    static fromJS(data: any): NotificationUserFilterResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new NotificationUserFilterResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["birthdateStart"] = this.birthdateStart;
+        data["birthdateEnd"] = this.birthdateEnd;
+        data["gender"] = this.gender;
+        data["status"] = this.status;
+        data["registrationAddressRepublicId"] = this.registrationAddressRepublicId;
+        data["registrationAddressProvinceId"] = this.registrationAddressProvinceId;
+        data["registrationAddressCommunityId"] = this.registrationAddressCommunityId;
+        data["residentialAddressRepublicId"] = this.residentialAddressRepublicId;
+        data["residentialAddressProvinceId"] = this.residentialAddressProvinceId;
+        data["residentialAddressCommunityId"] = this.residentialAddressCommunityId;
+        data["birthplaceRepublicId"] = this.birthplaceRepublicId;
+        data["birthplaceProvinceId"] = this.birthplaceProvinceId;
+        data["birthplaceCommunityId"] = this.birthplaceCommunityId;
+        return data;
+    }
 }
 
-export class PaginatedListOfRepublicResponse implements IPaginatedListOfRepublicResponse {
-    items?: RepublicResponse[];
+export interface INotificationUserFilterResponse {
+    id?: string;
+    birthdateStart?: string | undefined;
+    birthdateEnd?: string | undefined;
+    gender?: Gender | undefined;
+    status?: UserProgressStatus | undefined;
+    registrationAddressRepublicId?: string | undefined;
+    registrationAddressProvinceId?: string | undefined;
+    registrationAddressCommunityId?: string | undefined;
+    residentialAddressRepublicId?: string | undefined;
+    residentialAddressProvinceId?: string | undefined;
+    residentialAddressCommunityId?: string | undefined;
+    birthplaceRepublicId?: string | undefined;
+    birthplaceProvinceId?: string | undefined;
+    birthplaceCommunityId?: string | undefined;
+}
+
+export class PaginatedListOfNotificationResponse implements IPaginatedListOfNotificationResponse {
+    items?: NotificationResponse[];
     pageNumber?: number;
     totalPages?: number;
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
 
-    constructor(data?: IPaginatedListOfRepublicResponse) {
+    constructor(data?: IPaginatedListOfNotificationResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -8088,7 +8189,7 @@ export class PaginatedListOfRepublicResponse implements IPaginatedListOfRepublic
             if (Array.isArray(_data["items"])) {
                 this.items = [] as any;
                 for (let item of _data["items"])
-                    this.items!.push(RepublicResponse.fromJS(item));
+                    this.items!.push(NotificationResponse.fromJS(item));
             }
             this.pageNumber = _data["pageNumber"];
             this.totalPages = _data["totalPages"];
@@ -8098,9 +8199,9 @@ export class PaginatedListOfRepublicResponse implements IPaginatedListOfRepublic
         }
     }
 
-    static fromJS(data: any): PaginatedListOfRepublicResponse {
+    static fromJS(data: any): PaginatedListOfNotificationResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new PaginatedListOfRepublicResponse();
+        let result = new PaginatedListOfNotificationResponse();
         result.init(data);
         return result;
     }
@@ -8121,8 +8222,8 @@ export class PaginatedListOfRepublicResponse implements IPaginatedListOfRepublic
     }
 }
 
-export interface IPaginatedListOfRepublicResponse {
-    items?: RepublicResponse[];
+export interface IPaginatedListOfNotificationResponse {
+    items?: NotificationResponse[];
     pageNumber?: number;
     totalPages?: number;
     totalCount?: number;
@@ -9703,6 +9804,13 @@ export interface ICreateRepublicCommand {
     republicContents?: ContentRequest[];
 }
 
+export enum RepublicType {
+    None = 0,
+    Artsakh = 1,
+    Armenia = 2,
+    Another = 3,
+}
+
 export class UpdateRepublicCommand implements IUpdateRepublicCommand {
     id?: string;
     name?: string;
@@ -9749,6 +9857,118 @@ export interface IUpdateRepublicCommand {
     name?: string;
     republicType?: RepublicType;
     language?: Language;
+}
+
+export class RepublicResponse implements IRepublicResponse {
+    id?: string;
+    name?: string | undefined;
+    republicType?: RepublicType;
+    disableTime?: Date | undefined;
+
+    constructor(data?: IRepublicResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.republicType = _data["republicType"];
+            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): RepublicResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new RepublicResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["republicType"] = this.republicType;
+        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IRepublicResponse {
+    id?: string;
+    name?: string | undefined;
+    republicType?: RepublicType;
+    disableTime?: Date | undefined;
+}
+
+export class PaginatedListOfRepublicResponse implements IPaginatedListOfRepublicResponse {
+    items?: RepublicResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfRepublicResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(RepublicResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfRepublicResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfRepublicResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfRepublicResponse {
+    items?: RepublicResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
 }
 
 export class CreateTechnicalNotificationRequest implements ICreateTechnicalNotificationRequest {

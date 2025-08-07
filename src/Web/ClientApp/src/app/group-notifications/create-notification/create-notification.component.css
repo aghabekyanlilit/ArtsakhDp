@@ -4,3 +4,66 @@
   gap: 20px;
   align-items: center;
 }
+
+.n-people-table{
+  width: 100%;
+}
+
+.filter-results{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.filter-query{
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.25px;
+}
+
+.filter-value{
+  background-color: rgba(242, 243, 252, 1);
+  border-right: 5px;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.next-button{
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 10px;
+  align-items: center;
+}
+
+.progress-status{
+  background-color: rgba(242, 243, 252, 1);
+  border: 1px solid rgba(199, 217, 255, 1);
+  border-radius: 5px;
+  padding: 0 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: rgba(0, 69, 143, 1);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.progress-status mat-icon{
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: rgba(216, 217, 226, 1);
+}

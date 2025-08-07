@@ -1,4 +1,4 @@
-import {Component, inject, Input, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, Input, OnInit, output, Output} from '@angular/core';
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatSelectModule} from "@angular/material/select";
 import {MatInput} from "@angular/material/input";
@@ -7,9 +7,15 @@ import {NgClass, NgFor, NgIf} from "@angular/common";
 import {TranslateModule} from "@ngx-translate/core";
 import {AddressService} from "./address.service";
 import {tap} from "rxjs/operators";
-import {Language} from "../../web-api-client";
+import {CommunityResponse, Language, ProvinceResponse, RepublicResponse} from "../../web-api-client";
 import { LanguageSupportService } from '../../core/services/language-support.service';
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
+export class AddressName{
+  republic: string;
+  province: string;
+  community: string;
+}
 
 @Component({
   selector: 'app-address-form',
@@ -23,6 +29,9 @@ export class AddressFormComponent implements OnInit {
   @Input() excludeArtsakh?: boolean;
   @Input() showStreetAndNumberField?: boolean = true;
   @Input() columnStyle?: boolean;
+  addressChanges = output<AddressName>();
+  addressName = new AddressName();
+  readonly destroyRef = inject(DestroyRef);
 
   republics: any[] = [];
   provinces: any[] = [];
@@ -37,25 +46,46 @@ export class AddressFormComponent implements OnInit {
     this.loadRepublics();
     this.loadFormAddress();
 
-    this.formGroup.get('republicId')!.valueChanges.subscribe(republicId => {
-      this.formGroup.get('provinceId')!.reset();
-      this.formGroup.get('communityId')!.reset();
-      this.provinces = [];
-      this.communities = [];
+    this.formGroup.get('republicId')!.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(republicId => {
+        this.formGroup.get('provinceId')!.reset();
+        this.formGroup.get('communityId')!.reset();
+        this.provinces = [];
+        this.communities = [];
 
-      if (republicId) {
-        this.loadProvinces(republicId);
-      }
-    });
+        if (republicId) {
+          this.addressName.republic = this.republics.find((r: RepublicResponse) => r.id == republicId)?.name;
+          this.addressChanges.emit(this.addressName);
+          this.loadProvinces(republicId);
+        }
+      })
+    ).subscribe();
 
-    this.formGroup.get('provinceId')!.valueChanges.subscribe(provinceId => {
-      this.formGroup.get('communityId')!.reset();
-      this.communities = [];
+    this.formGroup.get('provinceId')!.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(provinceId => {
+        this.formGroup.get('communityId')!.reset();
+        this.communities = [];
 
-      if (provinceId) {
-        this.loadCommunities(provinceId);
-      }
-    });
+        if (provinceId) {
+          this.addressName.province = this.provinces.find((p: ProvinceResponse) => p.id == provinceId)?.name;
+          this.addressChanges.emit(this.addressName);
+          this.loadCommunities(provinceId);
+        }
+      })
+    ).subscribe();
+
+    this.formGroup.get('communityId')!.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(communityId => {
+        if (communityId) {
+          this.addressName.community = this.communities
+            .find((p: CommunityResponse) => p.id == communityId)?.name;
+          this.addressChanges.emit(this.addressName);
+        }
+      })
+    ).subscribe();
   }
   loadFormAddress(){
     this.formGroup.value.republicId ? this.loadProvinces(this.formGroup.value.republicId) : '';

@@ -1,7 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {
-  CommunitiesClient, CreateTechnicalNotificationRequest, Gender,
-  Language,
+  CommunitiesClient, CreateNotificationByFilterRequest, CreateTechnicalNotificationRequest, Gender,
+  Language, NotificationsClient,
   PeopleClient,
   ProvincesClient,
   RepublicsClient, TechnicalNotificationsClient,
@@ -41,7 +41,7 @@ export class GroupNotificationsService {
   #communities = inject(CommunitiesClient);
   #provinces = inject(ProvincesClient);
   #snackbar = inject(SnackbarService);
-  #notifications = inject(TechnicalNotificationsClient);
+  #notifications = inject(NotificationsClient);
   #translate = inject(TranslateService);
 
   getReceivers(query: GetReceiversQuery){
@@ -66,12 +66,16 @@ export class GroupNotificationsService {
       1, 1000);
   }
 
-  getNotifications(pageNumber: number, pageSize: number){
-    return this.#notifications.technicalNotifications_GetPaginated(pageNumber, pageSize)
+  getNotifications(title, createdStart, createdEnd, sendingType = [], pageNumber: number, pageSize: number){
+    return this.#notifications.notifications_GetPaginated(title, createdStart, createdEnd, sendingType, pageNumber, pageSize)
   }
 
-  createNotification(command: CreateTechnicalNotificationRequest){
-    return this.#notifications.technicalNotifications_Create(command).pipe(
+  getNotificationById(id){
+    return this.#notifications.notifications_GetById(id);
+  }
+
+  createNotification(command: CreateNotificationByFilterRequest){
+    return this.#notifications.notifications_CreateByFilter(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.disableSucceeded'))),
       catchError(res => {
         if(!res.errors)
