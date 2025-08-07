@@ -76,10 +76,10 @@ export class GroupNotificationsService {
 
   createNotification(command: CreateNotificationByFilterRequest){
     return this.#notifications.notifications_CreateByFilter(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.disableSucceeded'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.notificationCreateSucceeded'))),
       catchError(res => {
         if(!res.errors)
-          this.#snackbar.error(res.message || this.#translate.instant('messages.disableFailed'));
+          this.#snackbar.error(res.message || this.#translate.instant('messages.notificationCreateFailed'));
         return throwError(() => res.errors)
       })
     )

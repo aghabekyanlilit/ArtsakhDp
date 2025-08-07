@@ -268,20 +268,27 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
     const filters: string[] = [];
 
     if (this.addresses.registration) {
-      filters.push(`Registration address: ${this.addresses.registration.republic}, ${this.addresses.registration.province}, ${this.addresses.registration.community}`);
+      filters.push(`${this.translate.instant('lostProperties.registrationAddress')}:
+      ${this.addresses.registration.republic}, ${this.addresses.registration.province},
+      ${this.addresses.registration.community}`);
     }
 
     if (this.addresses.residential) {
-      filters.push(`Residential address: ${this.addresses.residential.republic}, ${this.addresses.residential.province}, ${this.addresses.residential.community}`);
+      filters.push(`${this.translate.instant('lostProperties.residentialAddress')}:
+      ${this.addresses.residential.republic}, ${this.addresses.residential.province},
+      ${this.addresses.residential.community}`);
     }
 
     if (this.addresses.birthPlace) {
-      filters.push(`Birth address: ${this.addresses.birthPlace.republic}, ${this.addresses.birthPlace.province}, ${this.addresses.birthPlace.community}`);
+      filters.push(`${this.translate.instant('person.birthplace')}:
+      ${this.addresses.birthPlace.republic}, ${this.addresses.birthPlace.province},
+       ${this.addresses.birthPlace.community}`);
     }
 
     const gender = this.receiversQueryParams().gender;
     if (gender) {
-      filters.push(`${this.translate.instant('person.gender')}: ${this.translate.instant(gender == 1 ? 'person.male' : 'person.female')}`);
+      filters.push(`${this.translate.instant('person.gender')}:
+      ${this.translate.instant(gender == 1 ? 'person.male' : 'person.female')}`);
     }
 
     const status = this.receiversQueryParams().status;
@@ -295,7 +302,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
     if (birthStart || birthEnd) {
       const startStr = birthStart ? this.datePipe.transform(birthStart, 'dd/MM-yyyy') : '';
       const endStr = birthEnd ? this.datePipe.transform(birthEnd, 'dd/MM-yyyy') : '';
-      filters.push(`Birthdate range ${startStr} - ${endStr}`);
+      filters.push(`${this.translate.instant('notifications.birthRange')} ${startStr} - ${endStr}`);
     }
 
     return filters;

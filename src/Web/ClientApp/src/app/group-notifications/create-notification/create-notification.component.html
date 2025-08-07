@@ -1,14 +1,14 @@
 <div class="p-20">
   <mat-stepper linear #stepper>
     <mat-step>
-      <ng-template matStepLabel>{{ 'groupNotifications.selectReceivers' | translate }}</ng-template>
+      <ng-template matStepLabel>{{ 'notifications.selectReceivers' | translate }}</ng-template>
       <div class="find-receiver-container">
         <form [formGroup]="firstForm" class="flex-row flex-row-wrap gap-20 filters">
           <div class="flex-column gap-10">
-            <p>{{ 'groupNotifications.filterOtherCriteria' | translate }} </p>
+            <p>{{ 'notifications.filterOtherCriteria' | translate }} </p>
             <div class="flex-column">
               <mat-form-field appearance="outline">
-                <mat-label>{{ "groupNotifications.birthdateFilter" | translate }}</mat-label>
+                <mat-label>{{ "notifications.birthdateFilter" | translate }}</mat-label>
                 <mat-date-range-input formGroupName="birthDateRange" [rangePicker]="picker">
                   <input matStartDate formControlName="start" placeholder="Start date">
                   <input matEndDate formControlName="end" placeholder="End date">
@@ -174,14 +174,14 @@
       </div>
     </mat-step>
     <mat-step>
-      <ng-template matStepLabel>Notification description</ng-template>
+      <ng-template matStepLabel>{{'notifications.description' | translate}}</ng-template>
       <div class="flex-column gap-20">
         <div class="filter-results">
-          <div class="filter-query">Receivers count</div>
-          <div class="filter-value">{{receiversCount()}} users</div>
+          <div class="filter-query">{{'notifications.receiversCount' | translate}}</div>
+          <div class="filter-value">{{receiversCount()}} {{ 'notifications.users' | translate }}</div>
         </div>
         <div class="filter-results">
-          <div class="filter-query">Receivers criteria</div>
+          <div class="filter-query">{{ 'notifications.receiversCriteria' | translate }}</div>
           <div class="flex-row-center gap-10">
             <ng-container *ngFor="let item of visibleFilters(); let last = last">
               <div class="filter-value">{{ item }}</div>
@@ -191,7 +191,7 @@
         </div>
         <form [formGroup]="secondForm" class="flex-column gap-20">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label>Title</mat-label>
+            <mat-label>{{ 'notifications.title' | translate }}</mat-label>
             <input matInput formControlName="title">
           </mat-form-field>
           <div class="editor">
@@ -201,14 +201,14 @@
           </div>
           <div>
             <ng-container formGroupName="sendingTypes">
-              <mat-checkbox formControlName="email">Email</mat-checkbox>
-              <mat-checkbox formControlName="sms">SMS</mat-checkbox>
+              <mat-checkbox formControlName="email">{{ 'notifications.Email' | translate}}</mat-checkbox>
+              <mat-checkbox formControlName="sms">{{ 'notifications.SMS' | translate }}</mat-checkbox>
             </ng-container>
           </div>
           <div class="flex-row-between w-100">
             <button type="button" mat-button matStepperPrevious>
               <mat-icon>arrow_back_ios</mat-icon>
-              Back
+              {{ 'notifications.back' }}
             </button>
             <button mat-flat-button class="bg-gradient" (click)="submit()">Send</button>
           </div>

@@ -345,6 +345,25 @@
       "Rejected": "Отклонено"
     }
   },
+  "notifications": {
+    "create": "Создать уведомление",
+    "selectReceivers": "Выбрать получателей",
+    "filterOtherCriteria": "Другие критерии",
+    "birthdateFilter": "Введите диапазон дат",
+    "findReceivers": "Найти получателей",
+    "title": "Заголовок",
+    "date": "Дата",
+    "sendingType": "Способ отправки",
+    "Email": "Электронная почта",
+    "Sms": "SMS",
+    "description": "Описание уведомления",
+    "receiversCount": "Количество получателей",
+    "users": "пользователи",
+    "user": "пользователь",
+    "receiversCriteria": "Критерии получателей",
+    "back": "Назад",
+    "birthRange": "Диапазон дат рождения"
+  },
   "messages": {
     "registrationSucceeded": "Регистрация прошла успешно",
     "registrationFailed": "Ошибка при регистрации",
@@ -373,7 +392,9 @@
     "familyMemberCreateFailed": "Не удалось добавить члена семьи",
     "userNotFoundWithAddOption": "Пользователь с указанными данными не найден в системе. Вы можете заполнить форму, чтобы добавить его.",
     "familyMemberRelationshipTypeUpdateSucceeded": "Тип родства члена семьи успешно обновлён.",
-    "familyMemberRelationshipTypeUpdateFailed": "Не удалось обновить тип родства члена семьи."
+    "familyMemberRelationshipTypeUpdateFailed": "Не удалось обновить тип родства члена семьи.",
+    "notificationCreateSucceeded": "Уведомление успешно создано",
+    "notificationCreateFailed": "Не удалось создать уведомление."
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",

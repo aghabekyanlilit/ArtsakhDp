@@ -344,6 +344,25 @@
       "Rejected": "Մերժված է"
     }
   },
+  "notifications": {
+    "create": "Ստեղծել ծանուցում",
+    "selectReceivers": "Ընտրել ստացողներին",
+    "filterOtherCriteria": "Այլ չափանիշներ",
+    "birthdateFilter": "Մուտքագրեք ամսաթվի միջակայք",
+    "findReceivers": "Գտնել ստացողներին",
+    "title": "Վերնագիր",
+    "date": "Ամսաթիվ",
+    "sendingType": "Ուղարկման եղանակ",
+    "Email": "Էլ. փոստ",
+    "Sms": "SMS",
+    "description": "Ծանուցման նկարագրություն",
+    "receiversCount": "Ստացողների քանակը",
+    "users": "օգտատերեր",
+    "user": "օգտատեր",
+    "receiversCriteria": "Ստացողների չափանիշներ",
+    "back": "Հետ",
+    "birthRange": "Ծննդյան միջակայք"
+  },
   "messages": {
     "registrationSucceeded": "Գրանցումն իրականացվել է հաջողությամբ",
     "registrationFailed": "Գրանցման սխալ",
@@ -372,7 +391,9 @@
     "familyMemberCreateFailed": "Չհաջողվեց ավելացնել ընտանիքի անդամին",
     "userNotFoundWithAddOption": "Ձեր հարցմանը համապատասխան անձ համակարգում չի գտնվել։ Կարող եք լրացնել ներքոնշյալ ձևը տվյալ անձին որպես ձեր ընտանիքի անդամ ավելացնելու համար։",
     "familyMemberRelationshipTypeUpdateSucceeded": "Ընտանեկան կապը հաջողությամբ փոփոխվեց",
-    "familyMemberRelationshipTypeUpdateFailed": "Չհաջողվեց փոփոխել ընտանեկան կապը"
+    "familyMemberRelationshipTypeUpdateFailed": "Չհաջողվեց փոփոխել ընտանեկան կապը",
+    "notificationCreateSucceeded": "Ծանուցումը հաջողությամբ ստեղծվել է",
+    "notificationCreateFailed": "Չհաջողվեց ստեղծել ծանուցում"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",

@@ -344,11 +344,24 @@
       "Rejected": "Rejected"
     }
   },
-  "groupNotifications": {
+  "notifications": {
+    "create": "Create notification",
     "selectReceivers": "Select receivers",
     "filterOtherCriteria": "Other criteria",
     "birthdateFilter": "Enter a date range",
-    "findReceivers": "Find receivers"
+    "findReceivers": "Find receivers",
+    "title": "Title",
+    "date": "Date",
+    "sendingType": "Sending type",
+    "Email": "Email",
+    "Sms": "SMS",
+    "description": "Notification description",
+    "receiversCount": "Receivers count",
+    "users": "users",
+    "user": "user",
+    "receiversCriteria": "Receivers criteria",
+    "back": "Back",
+    "birthRange": "Birth range"
   },
   "messages": {
     "registrationSucceeded": "Registration was successful",
@@ -378,7 +391,9 @@
     "familyMemberCreateFailed": "Failed to add family member",
     "userNotFoundWithAddOption": "The user with the specified data was not found in the system. You can fill out the form to add it.",
     "familyMemberRelationshipTypeUpdateSucceeded": "Relationship type updated successfully.",
-    "familyMemberRelationshipTypeUpdateFailed": "Failed to update relationship type."
+    "familyMemberRelationshipTypeUpdateFailed": "Failed to update relationship type.",
+    "notificationCreateSucceeded": "Notification created successfully",
+    "notificationCreateFailed": "Failed to create notification"
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",
