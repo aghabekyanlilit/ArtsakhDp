@@ -58,6 +58,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<Message> Messages => Set<Message>();
     public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
     public DbSet<UserMessage> UserMessages => Set<UserMessage>();
+    public DbSet<VerificationStatusHistory> VerificationStatusHistories => Set<VerificationStatusHistory>();
     
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

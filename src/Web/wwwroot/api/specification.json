@@ -4409,6 +4409,63 @@
           }
         }
       }
+    },
+    "/api/VerificationStatusHistories": {
+      "get": {
+        "tags": [
+          "VerificationStatusHistories"
+        ],
+        "operationId": "VerificationStatusHistories_GetHistoryByEntityId",
+        "parameters": [
+          {
+            "name": "EntityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 3
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedListOfVerificationStatusHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4768,12 +4825,16 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "id": {
+          "entityId": {
             "type": "string",
             "format": "guid"
           },
-          "verificationStatus": {
+          "newStatus": {
             "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -6881,6 +6942,62 @@
           4,
           5
         ]
+      },
+      "PaginatedListOfVerificationStatusHistoryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VerificationStatusHistoryResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VerificationStatusHistoryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "oldStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "newStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "changedByUser": {
+            "type": "string"
+          },
+          "changedByUserEmail": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     },
     "securitySchemes": {

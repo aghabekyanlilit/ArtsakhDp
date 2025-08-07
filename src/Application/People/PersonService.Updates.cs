@@ -322,7 +322,7 @@ public partial class PersonService
 
     public async Task ChangeVerificationStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var requiredActionType = request.VerificationStatus.ToRequiredActionType();
+        var requiredActionType = request.NewStatus.ToRequiredActionType();
 
         await permissionCheckerService.EnsureHasPermissionAsync(
             currentUserService.Id,
@@ -331,10 +331,23 @@ public partial class PersonService
             cancellationToken);
 
         var person = await context.People
-            .FirstOrDefaultAsync(u => u.Id == request.Id, cancellationToken)
-             ?? throw new NotFoundException(nameof(Person), request.Id);
+            .FirstOrDefaultAsync(u => u.Id == request.EntityId, cancellationToken)
+             ?? throw new NotFoundException(nameof(Person), request.EntityId);
 
-        person.VerificationStatus = request.VerificationStatus;
+        var oldStatus = person.VerificationStatus;
+
+        if (oldStatus == request.NewStatus)
+            return;
+
+        await verificationStatusHistoryService.LogStatusChangeAsync(
+            person.Id,
+            VerificationEntityType.Person,
+            oldStatus,
+            request.NewStatus,
+            request.Comment,
+            cancellationToken);
+
+        person.VerificationStatus = request.NewStatus;
         await context.SaveChangesAsync(cancellationToken);
     }
 

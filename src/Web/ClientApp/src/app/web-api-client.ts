@@ -5638,6 +5638,88 @@ export class VerificationCodesClient implements IVerificationCodesClient {
     }
 }
 
+export interface IVerificationStatusHistoriesClient {
+    verificationStatusHistories_GetHistoryByEntityId(entityId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfVerificationStatusHistoryResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class VerificationStatusHistoriesClient implements IVerificationStatusHistoriesClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    verificationStatusHistories_GetHistoryByEntityId(entityId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfVerificationStatusHistoryResponse> {
+        let url_ = this.baseUrl + "/api/VerificationStatusHistories?";
+        if (entityId === null)
+            throw new Error("The parameter 'entityId' cannot be null.");
+        else if (entityId !== undefined)
+            url_ += "EntityId=" + encodeURIComponent("" + entityId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processVerificationStatusHistories_GetHistoryByEntityId(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processVerificationStatusHistories_GetHistoryByEntityId(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfVerificationStatusHistoryResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfVerificationStatusHistoryResponse>;
+        }));
+    }
+
+    protected processVerificationStatusHistories_GetHistoryByEntityId(response: HttpResponseBase): Observable<PaginatedListOfVerificationStatusHistoryResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfVerificationStatusHistoryResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
 export class UpsertAssetCoOwnershipWithPercentageCommand implements IUpsertAssetCoOwnershipWithPercentageCommand {
     assetId?: string;
     assetType?: AssetType;
@@ -6253,8 +6335,9 @@ export enum VerificationStatus {
 }
 
 export class ChangeVerificationStatusCommand implements IChangeVerificationStatusCommand {
-    id?: string;
-    verificationStatus?: VerificationStatus;
+    entityId?: string;
+    newStatus?: VerificationStatus;
+    comment?: string | undefined;
 
     constructor(data?: IChangeVerificationStatusCommand) {
         if (data) {
@@ -6267,8 +6350,9 @@ export class ChangeVerificationStatusCommand implements IChangeVerificationStatu
 
     init(_data?: any) {
         if (_data) {
-            this.id = _data["id"];
-            this.verificationStatus = _data["verificationStatus"];
+            this.entityId = _data["entityId"];
+            this.newStatus = _data["newStatus"];
+            this.comment = _data["comment"];
         }
     }
 
@@ -6281,15 +6365,17 @@ export class ChangeVerificationStatusCommand implements IChangeVerificationStatu
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["verificationStatus"] = this.verificationStatus;
+        data["entityId"] = this.entityId;
+        data["newStatus"] = this.newStatus;
+        data["comment"] = this.comment;
         return data;
     }
 }
 
 export interface IChangeVerificationStatusCommand {
-    id?: string;
-    verificationStatus?: VerificationStatus;
+    entityId?: string;
+    newStatus?: VerificationStatus;
+    comment?: string | undefined;
 }
 
 export class CreateCommunityCommand implements ICreateCommunityCommand {
@@ -9991,6 +10077,126 @@ export enum VerificationCodeType {
     PhoneNumberVerify = 3,
     ChangePhoneNumber = 4,
     ChangeEmail = 5,
+}
+
+export class PaginatedListOfVerificationStatusHistoryResponse implements IPaginatedListOfVerificationStatusHistoryResponse {
+    items?: VerificationStatusHistoryResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfVerificationStatusHistoryResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(VerificationStatusHistoryResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfVerificationStatusHistoryResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfVerificationStatusHistoryResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfVerificationStatusHistoryResponse {
+    items?: VerificationStatusHistoryResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class VerificationStatusHistoryResponse implements IVerificationStatusHistoryResponse {
+    oldStatus?: VerificationStatus;
+    newStatus?: VerificationStatus;
+    comment?: string | undefined;
+    changedByUser?: string;
+    changedByUserEmail?: string;
+    createdAt?: Date;
+
+    constructor(data?: IVerificationStatusHistoryResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.oldStatus = _data["oldStatus"];
+            this.newStatus = _data["newStatus"];
+            this.comment = _data["comment"];
+            this.changedByUser = _data["changedByUser"];
+            this.changedByUserEmail = _data["changedByUserEmail"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): VerificationStatusHistoryResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new VerificationStatusHistoryResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["oldStatus"] = this.oldStatus;
+        data["newStatus"] = this.newStatus;
+        data["comment"] = this.comment;
+        data["changedByUser"] = this.changedByUser;
+        data["changedByUserEmail"] = this.changedByUserEmail;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IVerificationStatusHistoryResponse {
+    oldStatus?: VerificationStatus;
+    newStatus?: VerificationStatus;
+    comment?: string | undefined;
+    changedByUser?: string;
+    changedByUserEmail?: string;
+    createdAt?: Date;
 }
 
 export interface FileParameter {

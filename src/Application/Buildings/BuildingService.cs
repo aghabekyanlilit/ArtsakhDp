@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using System;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
@@ -15,11 +16,10 @@ using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.PermissionChecker;
+using ArtsakhApp.Application.VerificationStatusHistories;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using Azure.Core;
 
 namespace ArtsakhApp.Application.Buildings;
 public class BuildingService(
@@ -29,7 +29,8 @@ public class BuildingService(
     IAssetCoOwnershipService assetCoOwnershipService,
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
-    IPermissionCheckerService permissionCheckerService) : IBuildingService
+    IPermissionCheckerService permissionCheckerService,
+    IVerificationStatusHistoryService verificationStatusHistoryService) : IBuildingService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -488,7 +489,7 @@ public class BuildingService(
 
     public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var requiredActionType = request.VerificationStatus.ToRequiredActionType();
+        var requiredActionType = request.NewStatus.ToRequiredActionType();
 
         await permissionCheckerService.EnsureHasPermissionAsync(
             currentUserService.Id,
@@ -497,10 +498,23 @@ public class BuildingService(
             cancellationToken);
 
         var building = await context.Buildings
-            .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken)
-            ?? throw new NotFoundException(nameof(Building), request.Id);
+            .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
+            ?? throw new NotFoundException(nameof(Building), request.EntityId);
 
-        building.VerificationStatus = request.VerificationStatus;
+        var oldStatus = building.VerificationStatus;
+
+        if (oldStatus == request.NewStatus)
+            return;
+
+        await verificationStatusHistoryService.LogStatusChangeAsync(
+            building.Id,
+            VerificationEntityType.Building,
+            oldStatus,
+            request.NewStatus,
+            request.Comment,
+            cancellationToken);
+
+        building.VerificationStatus = request.NewStatus;
 
         await context.SaveChangesAsync(cancellationToken);
     }

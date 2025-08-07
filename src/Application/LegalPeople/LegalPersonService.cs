@@ -19,6 +19,7 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.VerificationStatusHistories;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public class LegalPersonService(
@@ -28,7 +29,8 @@ public class LegalPersonService(
     IAssetCoOwnershipService assetCoOwnershipService,
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
-    IPermissionCheckerService permissionCheckerService) : ILegalPersonService
+    IPermissionCheckerService permissionCheckerService,
+    IVerificationStatusHistoryService verificationStatusHistoryService) : ILegalPersonService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -578,7 +580,7 @@ public class LegalPersonService(
 
     public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var requiredActionType = request.VerificationStatus.ToRequiredActionType();
+        var requiredActionType = request.NewStatus.ToRequiredActionType();
 
         await permissionCheckerService.EnsureHasPermissionAsync(
             currentUserService.Id,
@@ -587,10 +589,23 @@ public class LegalPersonService(
             cancellationToken);
 
         var legalPerson = await context.LegalPeople
-            .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken)
-            ?? throw new NotFoundException(nameof(LegalPerson), request.Id);
+            .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
+            ?? throw new NotFoundException(nameof(LegalPerson), request.EntityId);
 
-        legalPerson.VerificationStatus = request.VerificationStatus;
+        var oldStatus = legalPerson.VerificationStatus;
+
+        if (oldStatus == request.NewStatus)
+            return;
+
+        await verificationStatusHistoryService.LogStatusChangeAsync(
+            legalPerson.Id,
+            VerificationEntityType.LegalPerson,
+            oldStatus,
+            request.NewStatus,
+            request.Comment,
+            cancellationToken);
+
+        legalPerson.VerificationStatus = request.NewStatus;
 
         await context.SaveChangesAsync(cancellationToken);
     }

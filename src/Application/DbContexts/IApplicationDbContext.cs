@@ -38,6 +38,7 @@ public interface IApplicationDbContext
     DbSet<Message> Messages { get; }
     DbSet<UserNotification> UserNotifications { get; }
     DbSet<UserMessage> UserMessages { get; }
+    DbSet<VerificationStatusHistory> VerificationStatusHistories { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();
