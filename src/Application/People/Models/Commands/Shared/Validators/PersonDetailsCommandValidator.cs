@@ -11,11 +11,24 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
     private readonly IApplicationDbContext _context;
     private const int MaxLengthValue = 50;
     private readonly ICurrentUserService _currentUserService;
+    private readonly Guid? _excludePersonId;
+    private readonly bool _excludeCurrentUserIfNull;
     public PersonDetailsCommandValidator(IApplicationDbContext context, 
-        ICurrentUserService currentUserService)
+        ICurrentUserService currentUserService,
+        Guid? excludePersonId = null,
+        bool excludeCurrentUserIfNull = true)
     {
         _context = context;
         _currentUserService = currentUserService;
+        _excludePersonId = excludePersonId;
+        _excludeCurrentUserIfNull = excludeCurrentUserIfNull;
+
+        var exclusionId = _excludePersonId;
+
+        if (exclusionId == null && _excludeCurrentUserIfNull)
+        {
+            exclusionId = _currentUserService.PersonId;
+        }
 
         RuleFor(x => x.Firstname)
           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
@@ -42,8 +55,8 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
             RuleFor(x => x.SocialCard)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
-                .Matches(ValidationPattern.SocialCard).WithMessage(ValidationMessage.InvalidSocialCard)
-                .MustAsync(BeUniqueSocialCard).WithMessage(ValidationMessage.SocialCardExists);
+                .MustAsync((person, socialCard, cancellationToken) => BeUniqueSocialCard(socialCard, exclusionId, cancellationToken))
+                .WithMessage(ValidationMessage.SocialCardExists);
         });
 
         When(x => !x.IsLocalCitizen, () =>
@@ -164,14 +177,14 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
         return DateTime.TryParse(date, out _);
     }
 
-    private async Task<bool> BeUniqueSocialCard(string socialCard, CancellationToken cancellationToken)
+    private async Task<bool> BeUniqueSocialCard(string socialCard, Guid? excludePersonId, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(socialCard))
+            return true;
+
         return !await _context.People
             .AsNoTracking()
-            .AnyAsync(p =>
-                p.SocialCard == socialCard &&
-                p.Id != _currentUserService.PersonId!.Value,
-                cancellationToken);
+            .AnyAsync(p => p.SocialCard == socialCard && (excludePersonId == null || p.Id != excludePersonId), cancellationToken);
     }
 
     private async Task<bool> BeEmptyOrSameSocialCard(PersonDetailsCommand command, string socialCard, CancellationToken cancellationToken)
