@@ -1,7 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {Language, PeopleClient, PersonRelationshipsClient, PersonTranslationDto} from "../../web-api-client";
 import {CustomersResponse} from "../../resolvers/people/people.resolver";
-import { LanguageSupportService } from '../../core/services/language-support.service';
+import {LanguageSupportService} from '../../core/services/language-support.service';
 import {catchError, tap} from "rxjs/operators";
 import {throwError} from "rxjs";
 import {SnackbarService} from "../../core/services/snackbar.service";
@@ -13,6 +13,7 @@ import {TranslateService} from "@ngx-translate/core";
 export class PeopleService {
 
   #people = inject(PeopleClient);
+  #personRelationships = inject(PersonRelationshipsClient);
   #language = inject(LanguageSupportService);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
@@ -64,10 +65,14 @@ export class PeopleService {
     return this.#people.people_UpsertPersonTranslations(personId, translations).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.translationsSucceeded'))),
       catchError(res => {
-        if(!res.errors)
+        if (!res.errors)
           this.#snackbar.error(res.message || this.#translate.instant('messages.translationsFailed'));
         return throwError(() => res.errors)
       })
     );
+  }
+
+  getFamilyMemberDetailById(personId: string) {
+    return this.#personRelationships.personRelationships_GetFamilyMemberDetailById(personId, this.#language.currentLanguageEnum);
   }
 }

@@ -126,6 +126,8 @@
     "noFamilyMembersYet": "You haven't added any family members yet.",
     "relateToFamily": "Mark as a family member",
     "memberAttachDialogSubtitle": "To establish a family connection with '{{fullName}}', choose the relationship type and confirm your selection.",
+    "memberIsNotEditable": "This member has an existing account; therefore, their information cannot be edited through this form.",
+    "updateFamilyMemberRelationshipType": "Update relationship type",
     "memberDataForm": {
       "createTitle": "Add family member",
       "editTitle": "Update family member data",
@@ -133,30 +135,14 @@
       "ssn": "Social Service Number (SSN)",
       "checkAvailability": "Check Data Availability"
     },
-    "relations": {
-      "father": "Отец",
-      "mother": "Мать",
-      "son": "Сын",
-      "daughter": "Дочь",
-      "brother": "Брат",
-      "sister": "Сестра",
-      "grandfather": "Дедушка",
-      "grandmother": "Бабушка",
-      "grandson": "Внук",
-      "granddaughter": "Внучка",
-      "uncle": "Дядя",
-      "aunt": "Тётя",
-      "nephew": "Племянник",
-      "niece": "Племянница",
-      "cousin_male": "Двоюродный брат",
-      "cousin_female": "Двоюродная сестра",
-      "husband": "Муж",
-      "wife": "Жена",
-      "father_in_law": "Тесть / Свёкор",
-      "mother_in_law": "Тёща / Свекровь",
-      "son_in_law": "Зять",
-      "daughter_in_law": "Невестка",
-      "brother_in_law": "Шурин / Деверь / Зять"
+    "relationshipTypes": {
+      "Parent": "Parent",
+      "Child": "Child",
+      "Sibling": "Sibling",
+      "Spouse": "Spouse",
+      "Relative": "Relative",
+      "Guardian": "Guardian",
+      "Other": "Other"
     }
   },
   "lostProperties": {
@@ -387,7 +373,12 @@
     "phoneNumberChangeSucceeded": "Phone number changed successfully",
     "phoneNumberChangeFailed": "Failed to change phone number",
     "translationsSucceeded": "Translations saved successfully.",
-    "translationsFailed": "Failed to save translations."
+    "translationsFailed": "Failed to save translations.",
+    "familyMemberCreateSucceeded": "Family member added successfully",
+    "familyMemberCreateFailed": "Failed to add family member",
+    "userNotFoundWithAddOption": "The user with the specified data was not found in the system. You can fill out the form to add it.",
+    "familyMemberRelationshipTypeUpdateSucceeded": "Relationship type updated successfully.",
+    "familyMemberRelationshipTypeUpdateFailed": "Failed to update relationship type."
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",

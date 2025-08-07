@@ -127,6 +127,8 @@
     "noFamilyMembersYet": "Вы пока не добавили ни одного члена семьи.",
     "relateToFamily": "Отметить как члена семьи",
     "memberAttachDialogSubtitle": "Чтобы установить семейную связь с '{{fullName}}', выберите степень родства и подтвердите свой выбор.",
+    "memberIsNotEditable": "Поскольку у данного пользователя уже имеется аккаунт, изменение его данных здесь невозможно.",
+    "updateFamilyMemberRelationshipType": "Обновление типа родства члена семьи",
     "memberDataForm": {
       "createTitle": "Добавление члена семьи",
       "editTitle": "Обновление данных члена семьи",
@@ -369,7 +371,9 @@
     "translationsFailed": "Не удалось сохранить переводы.",
     "familyMemberCreateSucceeded": "Член семьи успешно добавлен",
     "familyMemberCreateFailed": "Не удалось добавить члена семьи",
-    "userNotFoundWithAddOption": "Пользователь с указанными данными не найден в системе. Вы можете заполнить форму, чтобы добавить его."
+    "userNotFoundWithAddOption": "Пользователь с указанными данными не найден в системе. Вы можете заполнить форму, чтобы добавить его.",
+    "familyMemberRelationshipTypeUpdateSucceeded": "Тип родства члена семьи успешно обновлён.",
+    "familyMemberRelationshipTypeUpdateFailed": "Не удалось обновить тип родства члена семьи."
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",
