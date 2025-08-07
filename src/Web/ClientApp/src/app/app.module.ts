@@ -19,6 +19,10 @@ import {MatPaginatorIntl} from "@angular/material/paginator";
 import {IDENTITY_API_BASE_URL} from "./auth-api-client";
 import {FileSelectorComponent} from "./shared/file-selector/file-selector.component";
 import {routes} from "./app.routes";
+import { registerLocaleData } from '@angular/common';
+import localeHy from '@angular/common/locales/hy';
+
+registerLocaleData(localeHy, 'hy-AM');
 
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {

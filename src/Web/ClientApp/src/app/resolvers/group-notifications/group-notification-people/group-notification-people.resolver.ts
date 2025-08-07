@@ -17,6 +17,7 @@ export const groupNotificationPeopleResolver: ResolveFn<PaginatedListOfPersonFor
   query.birthplaceRepublicId = route.queryParams['birthplaceRepublicId'];
   query.birthplaceCommunityId = route.queryParams['birthplaceCommunityId'];
   query.status = route.queryParams['status'];
+  query.gender = route.queryParams['gender'];
   query.pageNumber = !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
   query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;
 

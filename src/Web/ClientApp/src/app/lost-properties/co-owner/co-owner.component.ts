@@ -29,7 +29,7 @@ export class CoOwnerComponent{
   readonly coOwner = model<CoOwnerResponse | null>(null);
   readonly isLegal = input<boolean>(false);
   readonly isEditable = input<boolean>(true);
-  readonly deleted = output<string>();
+  deleted = output<string>();
 
   emitDelete(){
     this.deleted.emit(this.coOwner().id);

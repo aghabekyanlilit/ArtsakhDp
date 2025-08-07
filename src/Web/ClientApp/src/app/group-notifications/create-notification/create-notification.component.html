@@ -53,16 +53,22 @@
           </div>
           <div class="flex-column gap-10">
             <p>{{'person.residentialAddress' | translate}}</p>
-            <app-address-form [formGroup]="residentialAddress" [excludeArtsakh]="true" [columnStyle]="true">
+            <app-address-form [formGroup]="residentialAddress" [showStreetAndNumberField]="false"
+                              [excludeArtsakh]="true" [columnStyle]="true"
+                              (addressChanges)="residentialAddressChanges($event)">
             </app-address-form>
           </div>
           <div class="flex-column gap-10">
             <p>{{'person.birthplace' | translate}} </p>
-            <app-address-form [formGroup]="birthAddress" [columnStyle]="true"></app-address-form>
+            <app-address-form [formGroup]="birthAddress" [showStreetAndNumberField]="false" [columnStyle]="true"
+                              (addressChanges)="birthAddressChanges($event)">
+            </app-address-form>
           </div>
           <div class="flex-column gap-10">
             <p>{{'person.registrationAddress' | translate}} </p>
-            <app-address-form [formGroup]="registrationAddress" [columnStyle]="true"></app-address-form>
+            <app-address-form [formGroup]="registrationAddress" [showStreetAndNumberField]="false" [columnStyle]="true"
+                              (addressChanges)="registrationAddressChanges($event)">
+            </app-address-form>
           </div>
         </form>
 
@@ -71,7 +77,7 @@
           {{ 'groupNotifications.findReceivers' | translate }}
         </button>
 
-        <div class="mat-elevation-z2">
+        <div class="n-people-table mat-elevation-z2">
           <table mat-table [dataSource]="dataSource">
             <!-- Fullname Column -->
             <ng-container matColumnDef="fullname">
@@ -85,20 +91,11 @@
               <td mat-cell *matCellDef="let element">{{ element.socialCard }}</td>
             </ng-container>
 
-            <!-- Identity Document Number Column -->
-            <ng-container matColumnDef="identityDocumentNumber">
-              <th mat-header-cell *matHeaderCellDef>{{ 'person.passport' | translate }}
-                | {{ 'person.birthCertificate' | translate }}
-              </th>
-              <td mat-cell *matCellDef="let element">{{ element.identityDocumentNumber }}</td>
-            </ng-container>
-
             <!-- Birthdate Column -->
             <ng-container matColumnDef="birthdate">
               <th mat-header-cell *matHeaderCellDef>{{ 'person.birthdate' | translate }}</th>
               <td mat-cell *matCellDef="let element">{{ element.birthdate | date:'dd.MM.yyyy' }}</td>
             </ng-container>
-
 
             <!-- Registration Address Column -->
             <ng-container matColumnDef="registrationAddress">
@@ -125,11 +122,36 @@
 
             <!-- Is Pre-Verified Column -->
             <ng-container matColumnDef="isPreverified">
-              <th mat-header-cell *matHeaderCellDef>{{ 'person.isPreverified' | translate }}</th>
+              <th mat-header-cell *matHeaderCellDef>{{ 'person.status' | translate }}</th>
               <td mat-cell *matCellDef="let element">
-                @if (element.isPreverified) {
-                  <mat-icon class="material-icons-outlined pre-verified">beenhere</mat-icon>
-                }
+                <div class="progress-status">
+                  @switch (element.status){
+                    @case(progressStatusEnum.Rejected){
+                      <mat-icon class="material-symbols-outlined">cancel</mat-icon>
+                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Rejected] | translate }}</span>
+                    }
+                    @case(progressStatusEnum.Approved){
+                      <mat-icon class="material-symbols-outlined">check_circle</mat-icon>
+                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Approved] | translate }}</span>
+                    }
+                    @case(progressStatusEnum.UnderReview){
+                      <mat-icon class="material-symbols-outlined">rule</mat-icon>
+                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.UnderReview] | translate }}</span>
+                    }
+                    @case(progressStatusEnum.InProgress){
+                      <mat-icon class="material-symbols-outlined">autorenew</mat-icon>
+                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.InProgress] | translate }}</span>
+                    }
+                    @case(progressStatusEnum.None){
+                      <mat-icon class="material-symbols-outlined">inbox</mat-icon>
+                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.None] | translate }}</span>
+                    }
+                    @case(progressStatusEnum.InitialProfileCompleted){
+                      <mat-icon class="material-symbols-outlined">hourglass</mat-icon>
+                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.InitialProfileCompleted] | translate }}</span>
+                    }
+                  }
+                </div>
               </td>
             </ng-container>
 
@@ -144,21 +166,55 @@
                          [pageSizeOptions]="[5, 10, 25, 100]"></mat-paginator>
         </div>
       </div>
+      <div class="flex-row-end w-100 p-20">
+        <button mat-button matStepperNext class="next-button">
+          Continue
+          <mat-icon>arrow_forward_ios</mat-icon>
+        </button>
+      </div>
     </mat-step>
     <mat-step>
       <ng-template matStepLabel>Notification description</ng-template>
-      <div>
-        <form [formGroup]="secondForm">
+      <div class="flex-column gap-20">
+        <div class="filter-results">
+          <div class="filter-query">Receivers count</div>
+          <div class="filter-value">{{receiversCount()}} users</div>
+        </div>
+        <div class="filter-results">
+          <div class="filter-query">Receivers criteria</div>
+          <div class="flex-row-center gap-10">
+            <ng-container *ngFor="let item of visibleFilters(); let last = last">
+              <div class="filter-value">{{ item }}</div>
+              <div *ngIf="!last" class="dot"></div>
+            </ng-container>
+          </div>
+        </div>
+        <form [formGroup]="secondForm" class="flex-column gap-20">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Title</mat-label>
             <input matInput formControlName="title">
           </mat-form-field>
-          <ngx-editor-menu [editor]="editor">
-          </ngx-editor-menu>
-          <ngx-editor [editor]="editor" formControlName="description"></ngx-editor>
-          <button mat-button color="primary" (click)="submit()">Send</button>
+          <div class="editor">
+            <ngx-editor-menu [editor]="editor">
+            </ngx-editor-menu>
+            <ngx-editor [editor]="editor" formControlName="body"></ngx-editor>
+          </div>
+          <div>
+            <ng-container formGroupName="sendingTypes">
+              <mat-checkbox formControlName="email">Email</mat-checkbox>
+              <mat-checkbox formControlName="sms">SMS</mat-checkbox>
+            </ng-container>
+          </div>
+          <div class="flex-row-between w-100">
+            <button type="button" mat-button matStepperPrevious>
+              <mat-icon>arrow_back_ios</mat-icon>
+              Back
+            </button>
+            <button mat-flat-button class="bg-gradient" (click)="submit()">Send</button>
+          </div>
         </form>
       </div>
     </mat-step>
   </mat-stepper>
 </div>
+

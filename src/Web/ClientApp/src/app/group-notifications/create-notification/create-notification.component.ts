@@ -9,16 +9,16 @@ import {
   ViewChild
 } from '@angular/core';
 import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
-import {MatStep, MatStepLabel, MatStepper} from "@angular/material/stepper";
+import {MatStep, MatStepLabel, MatStepper, MatStepperNext, MatStepperPrevious} from "@angular/material/stepper";
 import {MatFormFieldModule, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
-import {TranslatePipe} from "@ngx-translate/core";
+import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatDatepickerModule} from "@angular/material/datepicker";
-import {provideNativeDateAdapter} from "@angular/material/core";
+import {MAT_DATE_LOCALE, provideNativeDateAdapter} from "@angular/material/core";
 import {MatSelectModule} from "@angular/material/select";
-import {DatePipe} from "@angular/common";
+import {DatePipe, formatDate, NgForOf, NgIf} from "@angular/common";
 import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {MatIcon} from "@angular/material/icon";
 import {MatButton, MatIconButton} from "@angular/material/button";
@@ -28,12 +28,26 @@ import {finalize, from} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {
-  CreateTechnicalNotificationRequest, Gender, PaginatedListOfPersonForNotificationResponse,
-  PersonForNotificationResponse, UserProgressStatus
+  CreateNotificationByFilterRequest,
+  CreateTechnicalNotificationRequest,
+  Gender,
+  GetPeopleForNotificationQuery,
+  NotificationSendingType,
+  PaginatedListOfPersonForNotificationResponse,
+  PersonForNotificationResponse,
+  UserProgressStatus
 } from "../../web-api-client";
-import {AddressFormComponent} from "../../shared/address-form/address-form.component";
+import {AddressFormComponent, AddressName} from "../../shared/address-form/address-form.component";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {ActivatedRoute, Router} from "@angular/router";
+import {MatCheckbox} from "@angular/material/checkbox";
+import {LanguageSupportService} from "../../core/services/language-support.service";
+
+export class Addresses{
+  residential: AddressName;
+  birthPlace: AddressName;
+  registration: AddressName;
+}
 
 @Component({
   selector: 'app-create-notification',
@@ -50,24 +64,26 @@ import {ActivatedRoute, Router} from "@angular/router";
     ReactiveFormsModule,
     TranslatePipe,
     MatFormFieldModule, MatDatepickerModule, MatSelectModule, DatePipe, MatTableModule, MatIcon, MatIconButton, MatButton,
-    NgxEditorModule, AddressFormComponent, MatPaginator
+    NgxEditorModule, AddressFormComponent, MatPaginator, MatCheckbox, NgIf, MatStepperNext, MatStepperPrevious, NgForOf
   ],
   templateUrl: './create-notification.component.html',
   styleUrl: './create-notification.component.css',
-  providers: [provideNativeDateAdapter()],
+  providers: [DatePipe, provideNativeDateAdapter(),  { provide: MAT_DATE_LOCALE, useValue: 'hy-am' }],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateNotificationComponent implements OnInit, OnDestroy{
   readonly groupNotificationsService = inject(GroupNotificationsService);
+  readonly languageService = inject(LanguageSupportService);
   readonly destroyRef = inject(DestroyRef);
   readonly activatedRoute = inject(ActivatedRoute);
   readonly router = inject(Router);
+  readonly translate = inject(TranslateService);
+  readonly datePipe = inject(DatePipe);
   public firstForm: FormGroup;
   public secondForm: FormGroup;
   dataSource = new MatTableDataSource<PersonForNotificationResponse>([]);
   filterDrawerOpened = signal<boolean>(false);
-  displayedColumns: string[] = ['fullname', 'ssn', 'identityDocumentNumber', 'birthdate', 'registrationAddress',
-    'phone', 'email', 'isPreverified'];
+  displayedColumns: string[] = ['fullname', 'ssn', 'birthdate', 'registrationAddress', 'phone', 'email', 'isPreverified'];
   editor: Editor;
   progressStatusEnum = UserProgressStatus;
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -75,6 +91,9 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
   length = 100; // total number of items
   pageSize = 5; // items per page
   pageIndex = 0;
+  receiversQueryParams = signal<GetPeopleForNotificationQuery>(null);
+  receiversCount = signal<number>(0);
+  addresses = new Addresses();
 
   ngOnInit() {
     this.buildFirstForm();
@@ -91,7 +110,8 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
         }
 
         const queryParams = this.activatedRoute.snapshot.queryParams;
-
+        this.patchQueryParams(queryParams);
+        this.receiversCount.set(data.totalCount);
 
         this.pageSize = queryParams['pageSize'] || 5;
         this.pageIndex = data.pageNumber - 1;
@@ -147,23 +167,52 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
   buildSecondForm(){
     this.editor = new Editor();
     this.secondForm = new FormGroup({
-      title: new FormControl(),
-      description: new FormControl(),
+      title: new FormControl('', Validators.required),
+      body: new FormControl(),
+      sendingTypes: new FormGroup({
+        email: new FormControl(false),
+        sms: new FormControl(false)
+      })
     })
   }
 
   submit(){
-    let command = Object.assign(this.secondForm.value, new CreateTechnicalNotificationRequest());
-    command.description = toHTML(this.secondForm.get('description').value)
+    if(this.secondForm.invalid)
+      return;
+
+    let command = new CreateNotificationByFilterRequest();
+    command.sendingTypes = [];
+    command.query = new GetPeopleForNotificationQuery();
+    command.title = this.secondForm.get('title').value;
+    command.body = !!this.secondForm.get('body').value ? toHTML(this.secondForm.get('body').value) : '';
+
+    if(!!this.secondForm.get('sendingTypes.email').value)
+      command.sendingTypes.push(NotificationSendingType.Email);
+
+    if(!!this.secondForm.get('sendingTypes.sms').value)
+      command.sendingTypes.push(NotificationSendingType.Sms);
+
+    command.query = new GetPeopleForNotificationQuery(this.receiversQueryParams());
+    command.query.language = this.languageService.currentLanguageEnum;
+
     this.groupNotificationsService.createNotification(command).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe()
   }
 
   findReceivers(){
-    let query: GetReceiversQuery = Object.assign(this.firstForm.value, new GetReceiversQuery());
-    query.birthdateStart = this.birthDateRange.get('start')?.value;
-    query.birthdateEnd = this.birthDateRange.get('end')?.value;
+    let query: GetReceiversQuery = new GetReceiversQuery();
+    query.gender = this.firstForm.get('gender').value;
+    query.status = this.firstForm.get('status').value;
+
+    if(!!this.birthDateRange.get('start')?.value){
+      query.birthdateStart = formatDate(this.birthDateRange.get('start')?.value, 'yyyy-MM-dd HH:mm', 'hy-AM');
+    }
+
+    if(!!this.birthDateRange.get('end')?.value){
+      query.birthdateEnd = formatDate(this.birthDateRange.get('end')?.value, 'yyyy-MM-dd HH:mm', 'hy-AM');
+    }
+
     query.registrationAddressRepublicId = this.registrationAddress.get('republicId')?.value;
     query.registrationAddressProvinceId = this.registrationAddress.get('provinceId')?.value;
     query.registrationAddressCommunityId = this.registrationAddress.get('communityId')?.value;
@@ -173,6 +222,8 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
     query.birthplaceRepublicId = this.birthAddress.get('republicId')?.value;
     query.birthplaceProvinceId = this.birthAddress.get('provinceId')?.value;
     query.birthplaceCommunityId = this.birthAddress.get('communityId')?.value;
+
+    console.log('aaaaaaaaaaaaaaa', query)
 
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
@@ -197,9 +248,83 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
     this.isLoading = false;
   }
 
+  residentialAddressChanges(address: AddressName){
+    this.addresses.residential = address;
+  }
+
+  birthAddressChanges(address: AddressName){
+    this.addresses.birthPlace = address;
+  }
+
+  registrationAddressChanges(address: AddressName){
+    this.addresses.registration = address;
+  }
+
   ngOnDestroy(): void {
     this.editor.destroy();
   }
 
+  visibleFilters(): string[] {
+    const filters: string[] = [];
+
+    if (this.addresses.registration) {
+      filters.push(`Registration address: ${this.addresses.registration.republic}, ${this.addresses.registration.province}, ${this.addresses.registration.community}`);
+    }
+
+    if (this.addresses.residential) {
+      filters.push(`Residential address: ${this.addresses.residential.republic}, ${this.addresses.residential.province}, ${this.addresses.residential.community}`);
+    }
+
+    if (this.addresses.birthPlace) {
+      filters.push(`Birth address: ${this.addresses.birthPlace.republic}, ${this.addresses.birthPlace.province}, ${this.addresses.birthPlace.community}`);
+    }
+
+    const gender = this.receiversQueryParams().gender;
+    if (gender) {
+      filters.push(`${this.translate.instant('person.gender')}: ${this.translate.instant(gender == 1 ? 'person.male' : 'person.female')}`);
+    }
+
+    const status = this.receiversQueryParams().status;
+    if (status) {
+      const statusKey = 'people.stages.' + this.progressStatusEnum[status];
+      filters.push(`${this.translate.instant('person.status')}: ${this.translate.instant(statusKey)}`);
+    }
+
+    const birthStart = this.receiversQueryParams().birthdateStart;
+    const birthEnd = this.receiversQueryParams().birthdateEnd;
+    if (birthStart || birthEnd) {
+      const startStr = birthStart ? this.datePipe.transform(birthStart, 'dd/MM-yyyy') : '';
+      const endStr = birthEnd ? this.datePipe.transform(birthEnd, 'dd/MM-yyyy') : '';
+      filters.push(`Birthdate range ${startStr} - ${endStr}`);
+    }
+
+    return filters;
+  }
+
+  patchQueryParams(queryParams){
+    const query = Object.assign(new GetReceiversQuery(), queryParams);
+
+    if (query.gender != null) {
+      query.gender = Gender[Gender[query.gender]];
+    }
+
+    if (query.status != null) {
+      query.status = UserProgressStatus[UserProgressStatus[query.status]];
+    }
+
+    this.receiversQueryParams.set(query);
+    this.firstForm.patchValue(query, { emitEvent: false });
+
+    this.firstForm.get('birthAddress')?.patchValue(queryParams.birthplaceResponse, { emitEvent: false });
+    this.firstForm.get('residentialAddress')?.patchValue(queryParams.residentialAddressResponse, { emitEvent: false });
+    this.firstForm.get('registrationAddress')?.patchValue(queryParams.registrationAddressResponse, { emitEvent: false });
+
+    const startDate = query.birthdateStart ? new Date(query.birthdateStart) : null;
+    const endDate = query.birthdateEnd ? new Date(query.birthdateEnd) : null;
+
+    this.birthDateRange.patchValue({ start: startDate, end: endDate }, { emitEvent: false });
+  }
+
   protected readonly Gender = Gender;
+  protected readonly NotificationSendingType = NotificationSendingType;
 }
