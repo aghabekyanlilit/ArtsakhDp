@@ -1865,7 +1865,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RepublicResponse"
+                  "$ref": "#/components/schemas/NotificationResponse"
                 }
               }
             }
@@ -1945,7 +1945,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedListOfRepublicResponse"
+                  "$ref": "#/components/schemas/PaginatedListOfNotificationResponse"
                 }
               }
             }
@@ -5828,7 +5828,7 @@
           }
         }
       },
-      "RepublicResponse": {
+      "NotificationResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -5836,44 +5836,124 @@
             "type": "string",
             "format": "guid"
           },
-          "name": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
             "type": "string",
             "nullable": true
           },
-          "republicType": {
-            "$ref": "#/components/schemas/RepublicType"
-          },
-          "disableTime": {
+          "createdBy": {
             "type": "string",
-            "format": "date-time",
+            "nullable": true
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sendingTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationSendingType"
+            }
+          },
+          "userFilter": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotificationUserFilterResponse"
+              }
+            ]
+          }
+        }
+      },
+      "NotificationUserFilterResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "birthdateStart": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthdateEnd": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "status": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserProgressStatus"
+              }
+            ]
+          },
+          "registrationAddressRepublicId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "registrationAddressProvinceId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "registrationAddressCommunityId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "residentialAddressRepublicId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "residentialAddressProvinceId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "residentialAddressCommunityId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "birthplaceRepublicId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "birthplaceProvinceId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "birthplaceCommunityId": {
+            "type": "string",
+            "format": "guid",
             "nullable": true
           }
         }
       },
-      "RepublicType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "None",
-          "Artsakh",
-          "Armenia",
-          "Another"
-        ],
-        "enum": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "PaginatedListOfRepublicResponse": {
+      "PaginatedListOfNotificationResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RepublicResponse"
+              "$ref": "#/components/schemas/NotificationResponse"
             }
           },
           "pageNumber": {
@@ -6813,6 +6893,22 @@
           }
         }
       },
+      "RepublicType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "Artsakh",
+          "Armenia",
+          "Another"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
       "UpdateRepublicCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -6829,6 +6925,58 @@
           },
           "language": {
             "$ref": "#/components/schemas/Language"
+          }
+        }
+      },
+      "RepublicResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "republicType": {
+            "$ref": "#/components/schemas/RepublicType"
+          },
+          "disableTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "PaginatedListOfRepublicResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepublicResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
           }
         }
       },
