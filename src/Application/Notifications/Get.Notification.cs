@@ -74,7 +74,7 @@ public partial class NotificationService
             .Include(n => n.NotificationUserFilter)
             .FirstOrDefaultAsync(n =>
                 n.Id == id &&
-                IsInWriterRole || n.UserNotifications.Any(un => un.UserId == currentUserService.Id), cancellationToken);
+                (IsInWriterRole || n.UserNotifications.Any(un => un.UserId == currentUserService.Id)), cancellationToken);
 
         if (notification == null)
         {
