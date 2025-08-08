@@ -2,7 +2,7 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Notifications.Interfaces;
 using ArtsakhApp.Application.Notifications.Models.Requests;
 using ArtsakhApp.Application.Notifications.Models.Responses;
-using ArtsakhApp.Application.Republics.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -53,6 +53,17 @@ public class NotificationsController(INotificationService notificationService)
         CancellationToken cancellationToken)
     {
         var result = await notificationService.GetPaginatedAsync(query, cancellationToken);
+        return Ok(result);
+    }
+    
+    [HttpGet("{id:guid}/people/paginated")]
+    public async Task<ActionResult<PaginatedList<PersonForNotificationResponse>>> GetPeoplePaginated(
+        Guid id,
+        [FromQuery] GetNotificationPeopleRequest query,
+        CancellationToken cancellationToken)
+    {
+        query.NotificationId = id;
+        var result = await notificationService.GetPeoplePaginatedAsync(query, cancellationToken);
         return Ok(result);
     }
 }

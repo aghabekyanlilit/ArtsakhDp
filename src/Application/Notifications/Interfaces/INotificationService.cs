@@ -1,6 +1,7 @@
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Notifications.Models.Requests;
 using ArtsakhApp.Application.Notifications.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses;
 
 namespace ArtsakhApp.Application.Notifications.Interfaces;
 
@@ -13,6 +14,9 @@ public interface INotificationService
     Task DeleteAsync(Guid id, CancellationToken cancellationToken);
 
     Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationRequest request,
+        CancellationToken cancellationToken);
+    
+    Task<PaginatedList<PersonForNotificationResponse>> GetPeoplePaginatedAsync(GetNotificationPeopleRequest request,
         CancellationToken cancellationToken);
 
     Task<NotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken);

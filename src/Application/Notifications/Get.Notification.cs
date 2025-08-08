@@ -1,11 +1,16 @@
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.Notifications.Models.Requests;
 using ArtsakhApp.Application.Notifications.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities.Chatting;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Notifications;
 
@@ -13,6 +18,173 @@ public partial class NotificationService
 {
     private readonly string[] _notificationWriterRoles = [Roles.Admin, Roles.SuperAdmin];
     private bool IsInWriterRole => _notificationWriterRoles.Any(currentUserService.IsInRole);
+
+    public async Task<PaginatedList<PersonForNotificationResponse>> GetPeoplePaginatedAsync(
+        GetNotificationPeopleRequest request, CancellationToken cancellationToken)
+    {
+        var langCode = request.Language.ToCode();
+        var notification = await GetEntityByIdAsync(request.NotificationId, cancellationToken);
+
+        var usersQueryable = context.UserNotifications
+            .Where(u => u.NotificationId == notification.Id)
+            .Include(u => u.User)
+            .ThenInclude(up => up.Person)
+            .ThenInclude(p => p.PersonTranslations)
+            //
+            .Include(u => u.User)
+            .ThenInclude(up => up.Person)
+            .ThenInclude(p => p.RegistrationAddress)
+            //
+            .Include(u => u.User)
+            .ThenInclude(up => up.Person)
+            .ThenInclude(p => p.ResidentialAddress)
+            //
+            .Include(u => u.User)
+            .ThenInclude(up => up.Person)
+            .ThenInclude(p => p.Birthplace)
+            .ThenInclude(b=>b.Republic)
+            .Select(u => u.User);
+
+        var projectedQuery = usersQueryable
+            .Select(u => new
+            {
+                u.PersonId,
+                u.UserName,
+                u.Email,
+                u.Person.SocialCard,
+                u.Person.Birthdate,
+                u.RegistrationStatus,
+                u.Person.VerificationStatus,
+                PersonTranslations = u.Person.PersonTranslations.ToList(),
+                RegistrationAddress = new
+                {
+                    RepublicName = u.Person.RegistrationAddress!.Republic != null
+                        ? u.Person.RegistrationAddress.Republic.RepublicContents
+                            .Where(rc => rc.Language == request.Language)
+                            .Select(rc => rc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    ProvinceName = u.Person.RegistrationAddress.Province != null
+                        ? u.Person.RegistrationAddress.Province.ProvinceContents
+                            .Where(pc => pc.Language == request.Language)
+                            .Select(pc => pc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    CommunityName = u.Person.RegistrationAddress.Community != null
+                        ? u.Person.RegistrationAddress.Community.CommunityContents
+                            .Where(cc => cc.Language == request.Language)
+                            .Select(cc => cc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    StreetAndNumber =
+                        u.Person.RegistrationAddress != null ? u.Person.RegistrationAddress.StreetAndNumber : null
+                },
+                ResidentialAddress = new
+                {
+                    RepublicName = u.Person.ResidentialAddress!.Republic != null
+                        ? u.Person.ResidentialAddress.Republic.RepublicContents
+                            .Where(rc => rc.Language == request.Language)
+                            .Select(rc => rc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    ProvinceName = u.Person.ResidentialAddress.Province != null
+                        ? u.Person.ResidentialAddress.Province.ProvinceContents
+                            .Where(pc => pc.Language == request.Language)
+                            .Select(pc => pc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    CommunityName = u.Person.ResidentialAddress.Community != null
+                        ? u.Person.ResidentialAddress.Community.CommunityContents
+                            .Where(cc => cc.Language == request.Language)
+                            .Select(cc => cc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    StreetAndNumber =
+                        u.Person.ResidentialAddress != null ? u.Person.ResidentialAddress.StreetAndNumber : null
+                },
+                Birthplace = new
+                {
+                    RepublicName = u.Person.Birthplace!.Republic != null
+                        ? u.Person.Birthplace.Republic.RepublicContents
+                            .Where(rc => rc.Language == request.Language)
+                            .Select(rc => rc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    ProvinceName = u.Person.Birthplace.Province != null
+                        ? u.Person.Birthplace.Province.ProvinceContents
+                            .Where(pc => pc.Language == request.Language)
+                            .Select(pc => pc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    CommunityName = u.Person.Birthplace.Community != null
+                        ? u.Person.Birthplace.Community.CommunityContents
+                            .Where(cc => cc.Language == request.Language)
+                            .Select(cc => cc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    StreetAndNumber = u.Person.Birthplace != null ? u.Person.Birthplace.StreetAndNumber : null
+                },
+                u.CreatedAt
+            });
+
+        var users = await projectedQuery
+            .OrderByDescending(u => u.CreatedAt)
+            .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
+
+        var customers = users.Items.Select(user =>
+        {
+            var firstName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Firstname);
+            var lastName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Lastname);
+            var middleName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Middlename);
+            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+
+            UserProgressStatus status = user.RegistrationStatus == RegistrationStatus.InitialProfileCompleted
+                ? UserProgressStatus.InitialProfileCompleted
+                : UserProgressStatusMapper.VerificationMap
+                    .FirstOrDefault(kv => kv.Value == user.VerificationStatus)
+                    .Key;
+
+            return new PersonForNotificationResponse
+            {
+                PersonId = user.PersonId ?? Guid.Empty,
+                FullName = fullName,
+                PhoneNumber = user.UserName,
+                Email = user.Email,
+                SocialCard = user.SocialCard,
+                Birthdate = user.Birthdate,
+                RegistrationAddressResponse =
+                    new AddressResponse
+                    {
+                        RepublicName = user.RegistrationAddress.RepublicName ?? "",
+                        ProvinceName = user.RegistrationAddress.ProvinceName ?? "",
+                        CommunityName = user.RegistrationAddress.CommunityName ?? "",
+                        StreetAndNumber = user.RegistrationAddress.StreetAndNumber
+                    },
+                ResidentialAddressResponse = new AddressResponse
+                {
+                    RepublicName = user.ResidentialAddress.RepublicName ?? "",
+                    ProvinceName = user.ResidentialAddress.ProvinceName ?? "",
+                    CommunityName = user.ResidentialAddress.CommunityName ?? "",
+                    StreetAndNumber = user.ResidentialAddress.StreetAndNumber
+                },
+                BirthplaceResponse = new AddressResponse
+                {
+                    RepublicName = user.Birthplace.RepublicName ?? "",
+                    ProvinceName = user.Birthplace.ProvinceName ?? "",
+                    CommunityName = user.Birthplace.CommunityName ?? "",
+                    StreetAndNumber = user.Birthplace.StreetAndNumber
+                },
+                Status = status,
+            };
+        }).ToList();
+
+        return new PaginatedList<PersonForNotificationResponse>(
+            customers,
+            users.TotalCount,
+            request.PageNumber,
+            request.PageSize
+        );
+    }
 
     public async Task<NotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {

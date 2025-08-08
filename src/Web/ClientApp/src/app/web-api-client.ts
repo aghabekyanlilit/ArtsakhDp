@@ -2313,6 +2313,7 @@ export interface INotificationsClient {
     notifications_Update(id: string, request: UpdateNotificationRequest): Observable<FileResponse>;
     notifications_GetById(id: string): Observable<NotificationResponse>;
     notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, sendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNotificationResponse>;
+    notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
 }
 
 @Injectable({
@@ -2655,6 +2656,73 @@ export class NotificationsClient implements INotificationsClient {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PaginatedListOfNotificationResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/{id}/people/paginated?";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (notificationId === null)
+            throw new Error("The parameter 'notificationId' cannot be null.");
+        else if (notificationId !== undefined)
+            url_ += "NotificationId=" + encodeURIComponent("" + notificationId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_GetPeoplePaginated(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_GetPeoplePaginated(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfPersonForNotificationResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfPersonForNotificationResponse>;
+        }));
+    }
+
+    protected processNotifications_GetPeoplePaginated(response: HttpResponseBase): Observable<PaginatedListOfPersonForNotificationResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfPersonForNotificationResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -8317,6 +8385,142 @@ export interface IPaginatedListOfNotificationResponse {
     hasNextPage?: boolean;
 }
 
+export class PaginatedListOfPersonForNotificationResponse implements IPaginatedListOfPersonForNotificationResponse {
+    items?: PersonForNotificationResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfPersonForNotificationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(PersonForNotificationResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfPersonForNotificationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfPersonForNotificationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfPersonForNotificationResponse {
+    items?: PersonForNotificationResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class PersonForNotificationResponse implements IPersonForNotificationResponse {
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    birthdate?: Date | undefined;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
+    residentialAddressResponse?: AddressResponse | undefined;
+    birthplaceResponse?: AddressResponse | undefined;
+    status?: UserProgressStatus;
+
+    constructor(data?: IPersonForNotificationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.personId = _data["personId"];
+            this.fullName = _data["fullName"];
+            this.socialCard = _data["socialCard"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.email = _data["email"];
+            this.phoneNumber = _data["phoneNumber"];
+            this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
+            this.residentialAddressResponse = _data["residentialAddressResponse"] ? AddressResponse.fromJS(_data["residentialAddressResponse"]) : <any>undefined;
+            this.birthplaceResponse = _data["birthplaceResponse"] ? AddressResponse.fromJS(_data["birthplaceResponse"]) : <any>undefined;
+            this.status = _data["status"];
+        }
+    }
+
+    static fromJS(data: any): PersonForNotificationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonForNotificationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["personId"] = this.personId;
+        data["fullName"] = this.fullName;
+        data["socialCard"] = this.socialCard;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["email"] = this.email;
+        data["phoneNumber"] = this.phoneNumber;
+        data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
+        data["residentialAddressResponse"] = this.residentialAddressResponse ? this.residentialAddressResponse.toJSON() : <any>undefined;
+        data["birthplaceResponse"] = this.birthplaceResponse ? this.birthplaceResponse.toJSON() : <any>undefined;
+        data["status"] = this.status;
+        return data;
+    }
+}
+
+export interface IPersonForNotificationResponse {
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    birthdate?: Date | undefined;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
+    residentialAddressResponse?: AddressResponse | undefined;
+    birthplaceResponse?: AddressResponse | undefined;
+    status?: UserProgressStatus;
+}
+
 export class UpdatePersonNameRequest implements IUpdatePersonNameRequest {
     personId?: string;
     firstname?: string;
@@ -9209,142 +9413,6 @@ export interface IPersonResponse {
     status?: UserProgressStatus;
     disableDate?: Date | undefined;
     disableReason?: string | undefined;
-}
-
-export class PaginatedListOfPersonForNotificationResponse implements IPaginatedListOfPersonForNotificationResponse {
-    items?: PersonForNotificationResponse[];
-    pageNumber?: number;
-    totalPages?: number;
-    totalCount?: number;
-    hasPreviousPage?: boolean;
-    hasNextPage?: boolean;
-
-    constructor(data?: IPaginatedListOfPersonForNotificationResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            if (Array.isArray(_data["items"])) {
-                this.items = [] as any;
-                for (let item of _data["items"])
-                    this.items!.push(PersonForNotificationResponse.fromJS(item));
-            }
-            this.pageNumber = _data["pageNumber"];
-            this.totalPages = _data["totalPages"];
-            this.totalCount = _data["totalCount"];
-            this.hasPreviousPage = _data["hasPreviousPage"];
-            this.hasNextPage = _data["hasNextPage"];
-        }
-    }
-
-    static fromJS(data: any): PaginatedListOfPersonForNotificationResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new PaginatedListOfPersonForNotificationResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.items)) {
-            data["items"] = [];
-            for (let item of this.items)
-                data["items"].push(item.toJSON());
-        }
-        data["pageNumber"] = this.pageNumber;
-        data["totalPages"] = this.totalPages;
-        data["totalCount"] = this.totalCount;
-        data["hasPreviousPage"] = this.hasPreviousPage;
-        data["hasNextPage"] = this.hasNextPage;
-        return data;
-    }
-}
-
-export interface IPaginatedListOfPersonForNotificationResponse {
-    items?: PersonForNotificationResponse[];
-    pageNumber?: number;
-    totalPages?: number;
-    totalCount?: number;
-    hasPreviousPage?: boolean;
-    hasNextPage?: boolean;
-}
-
-export class PersonForNotificationResponse implements IPersonForNotificationResponse {
-    personId?: string;
-    fullName?: string;
-    socialCard?: string | undefined;
-    birthdate?: Date | undefined;
-    email?: string | undefined;
-    phoneNumber?: string | undefined;
-    registrationAddressResponse?: AddressResponse | undefined;
-    residentialAddressResponse?: AddressResponse | undefined;
-    birthplaceResponse?: AddressResponse | undefined;
-    status?: UserProgressStatus;
-
-    constructor(data?: IPersonForNotificationResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.personId = _data["personId"];
-            this.fullName = _data["fullName"];
-            this.socialCard = _data["socialCard"];
-            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
-            this.email = _data["email"];
-            this.phoneNumber = _data["phoneNumber"];
-            this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
-            this.residentialAddressResponse = _data["residentialAddressResponse"] ? AddressResponse.fromJS(_data["residentialAddressResponse"]) : <any>undefined;
-            this.birthplaceResponse = _data["birthplaceResponse"] ? AddressResponse.fromJS(_data["birthplaceResponse"]) : <any>undefined;
-            this.status = _data["status"];
-        }
-    }
-
-    static fromJS(data: any): PersonForNotificationResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new PersonForNotificationResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["personId"] = this.personId;
-        data["fullName"] = this.fullName;
-        data["socialCard"] = this.socialCard;
-        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
-        data["email"] = this.email;
-        data["phoneNumber"] = this.phoneNumber;
-        data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
-        data["residentialAddressResponse"] = this.residentialAddressResponse ? this.residentialAddressResponse.toJSON() : <any>undefined;
-        data["birthplaceResponse"] = this.birthplaceResponse ? this.birthplaceResponse.toJSON() : <any>undefined;
-        data["status"] = this.status;
-        return data;
-    }
-}
-
-export interface IPersonForNotificationResponse {
-    personId?: string;
-    fullName?: string;
-    socialCard?: string | undefined;
-    birthdate?: Date | undefined;
-    email?: string | undefined;
-    phoneNumber?: string | undefined;
-    registrationAddressResponse?: AddressResponse | undefined;
-    residentialAddressResponse?: AddressResponse | undefined;
-    birthplaceResponse?: AddressResponse | undefined;
-    status?: UserProgressStatus;
 }
 
 export class Result implements IResult {
