@@ -336,8 +336,8 @@
     "inactiveUsers": "Ապաակտիվացված օգտատերեր",
     "translateData": "Թարգմանել տվյալները",
     "stages": {
-      "InitialProfileCompleted": "Անավարտ տվյալներ",
-      "Completed": "Նոր",
+      "None": "Անավարտ տվյալներ",
+      "Pending": "Նոր",
       "InProgress": "Ընթացքի մեջ է",
       "UnderReview": "Ստուգման փուլում",
       "Approved": "Հաստատված է",

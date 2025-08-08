@@ -598,7 +598,6 @@ export class EmployeesClient implements IEmployeesClient {
 }
 
 export interface IUsersClient {
-    users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     users_GetUserInfo(language: Language | undefined): Observable<UserInfoResponse>;
     users_ChangePhoneNumber(request: ChangePhoneNumberCommand): Observable<void>;
     users_ChangeEmail(request: ChangeEmailCommand): Observable<void>;
@@ -617,146 +616,6 @@ export class UsersClient implements IUsersClient {
     constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(IDENTITY_API_BASE_URL) baseUrl?: string) {
         this.http = http;
         this.baseUrl = baseUrl ?? "";
-    }
-
-    users_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
-        let url_ = this.baseUrl + "/api/Users/complete-profile";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = new FormData();
-        if (identityDocumentType !== null && identityDocumentType !== undefined)
-            content_.append("IdentityDocumentType", identityDocumentType.toString());
-        if (identityDocumentNumber === null || identityDocumentNumber === undefined)
-            throw new Error("The parameter 'identityDocumentNumber' cannot be null.");
-        else
-            content_.append("IdentityDocumentNumber", identityDocumentNumber.toString());
-        if (documentIssueDate === null || documentIssueDate === undefined)
-            throw new Error("The parameter 'documentIssueDate' cannot be null.");
-        else
-            content_.append("DocumentIssueDate", documentIssueDate.toString());
-        if (documentExpiryDate === null || documentExpiryDate === undefined)
-            throw new Error("The parameter 'documentExpiryDate' cannot be null.");
-        else
-            content_.append("DocumentExpiryDate", documentExpiryDate.toString());
-        if (documentIssuer === null || documentIssuer === undefined)
-            throw new Error("The parameter 'documentIssuer' cannot be null.");
-        else
-            content_.append("DocumentIssuer", documentIssuer.toString());
-        if (gender !== null && gender !== undefined)
-            content_.append("Gender", gender.toString());
-        if (addressMatches === null || addressMatches === undefined)
-            throw new Error("The parameter 'addressMatches' cannot be null.");
-        else
-            content_.append("AddressMatches", addressMatches.toString());
-        if (registrationAddress_Id !== null && registrationAddress_Id !== undefined)
-            content_.append("RegistrationAddress.Id", registrationAddress_Id.toString());
-        if (registrationAddress_RepublicId !== null && registrationAddress_RepublicId !== undefined)
-            content_.append("RegistrationAddress.RepublicId", registrationAddress_RepublicId.toString());
-        if (registrationAddress_ProvinceId !== null && registrationAddress_ProvinceId !== undefined)
-            content_.append("RegistrationAddress.ProvinceId", registrationAddress_ProvinceId.toString());
-        if (registrationAddress_CommunityId !== null && registrationAddress_CommunityId !== undefined)
-            content_.append("RegistrationAddress.CommunityId", registrationAddress_CommunityId.toString());
-        if (registrationAddress_StreetAndNumber !== null && registrationAddress_StreetAndNumber !== undefined)
-            content_.append("RegistrationAddress.StreetAndNumber", registrationAddress_StreetAndNumber.toString());
-        if (residentialAddress_Id !== null && residentialAddress_Id !== undefined)
-            content_.append("ResidentialAddress.Id", residentialAddress_Id.toString());
-        if (residentialAddress_RepublicId !== null && residentialAddress_RepublicId !== undefined)
-            content_.append("ResidentialAddress.RepublicId", residentialAddress_RepublicId.toString());
-        if (residentialAddress_ProvinceId !== null && residentialAddress_ProvinceId !== undefined)
-            content_.append("ResidentialAddress.ProvinceId", residentialAddress_ProvinceId.toString());
-        if (residentialAddress_CommunityId !== null && residentialAddress_CommunityId !== undefined)
-            content_.append("ResidentialAddress.CommunityId", residentialAddress_CommunityId.toString());
-        if (residentialAddress_StreetAndNumber !== null && residentialAddress_StreetAndNumber !== undefined)
-            content_.append("ResidentialAddress.StreetAndNumber", residentialAddress_StreetAndNumber.toString());
-        if (birthplace_Id !== null && birthplace_Id !== undefined)
-            content_.append("Birthplace.Id", birthplace_Id.toString());
-        if (birthplace_RepublicId !== null && birthplace_RepublicId !== undefined)
-            content_.append("Birthplace.RepublicId", birthplace_RepublicId.toString());
-        if (birthplace_ProvinceId !== null && birthplace_ProvinceId !== undefined)
-            content_.append("Birthplace.ProvinceId", birthplace_ProvinceId.toString());
-        if (birthplace_CommunityId !== null && birthplace_CommunityId !== undefined)
-            content_.append("Birthplace.CommunityId", birthplace_CommunityId.toString());
-        if (birthplace_StreetAndNumber !== null && birthplace_StreetAndNumber !== undefined)
-            content_.append("Birthplace.StreetAndNumber", birthplace_StreetAndNumber.toString());
-        if (education !== null && education !== undefined)
-            content_.append("Education", education.toString());
-        if (degree !== null && degree !== undefined)
-            content_.append("Degree", degree.toString());
-        if (profession !== null && profession !== undefined)
-            content_.append("Profession", profession.toString());
-        if (occupation !== null && occupation !== undefined)
-            content_.append("Occupation", occupation.toString());
-        if (studyInstitution !== null && studyInstitution !== undefined)
-            content_.append("StudyInstitution", studyInstitution.toString());
-        if (healthCondition !== null && healthCondition !== undefined)
-            content_.append("HealthCondition", healthCondition.toString());
-        if (dependentsCount !== null && dependentsCount !== undefined)
-            content_.append("DependentsCount", dependentsCount.toString());
-        if (isWillingToReturnToHomeland !== null && isWillingToReturnToHomeland !== undefined)
-            content_.append("IsWillingToReturnToHomeland", isWillingToReturnToHomeland.toString());
-        if (returnToHomelandComment !== null && returnToHomelandComment !== undefined)
-            content_.append("ReturnToHomelandComment", returnToHomelandComment.toString());
-        if (needsFinancialAssistance !== null && needsFinancialAssistance !== undefined)
-            content_.append("NeedsFinancialAssistance", needsFinancialAssistance.toString());
-        if (financialAssistanceNeedComment !== null && financialAssistanceNeedComment !== undefined)
-            content_.append("FinancialAssistanceNeedComment", financialAssistanceNeedComment.toString());
-        if (isWillingToProvideFinancialAssistance !== null && isWillingToProvideFinancialAssistance !== undefined)
-            content_.append("IsWillingToProvideFinancialAssistance", isWillingToProvideFinancialAssistance.toString());
-        if (financialAssistanceOfferComment !== null && financialAssistanceOfferComment !== undefined)
-            content_.append("FinancialAssistanceOfferComment", financialAssistanceOfferComment.toString());
-        if (hasPropertyInArtsakh !== null && hasPropertyInArtsakh !== undefined)
-            content_.append("HasPropertyInArtsakh", hasPropertyInArtsakh.toString());
-        if (tribeName !== null && tribeName !== undefined)
-            content_.append("TribeName", tribeName.toString());
-        if (files !== null && files !== undefined)
-            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
-
-        let options_ : any = {
-            body: content_,
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-            })
-        };
-
-        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processUsers_CompleteProfile(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processUsers_CompleteProfile(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<void>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<void>;
-        }));
-    }
-
-    protected processUsers_CompleteProfile(response: HttpResponseBase): Observable<void> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return _observableOf(null as any);
-            }));
-        } else if (status === 400) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = ProblemDetails.fromJS(resultData400);
-            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
     }
 
     users_GetUserInfo(language: Language | undefined): Observable<UserInfoResponse> {
@@ -2084,11 +1943,6 @@ export class DisableUserCommand implements IDisableUserCommand {
 export interface IDisableUserCommand {
     userId?: string;
     reason?: string | undefined;
-}
-
-export interface FileParameter {
-    data: any;
-    fileName: string;
 }
 
 export interface FileResponse {

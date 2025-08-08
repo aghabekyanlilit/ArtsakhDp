@@ -17,6 +17,20 @@ public class PeopleController(
     IPersonService personService,
     IFileMetadataService fileMetadataService) : ApiControllerBase
 {
+    [HttpPost("complete-profile")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CompleteProfile(
+        [FromForm] PersonExtendedCommand request,
+        List<IFormFile> files,
+        CancellationToken cancellationToken)
+    {
+        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+
+        await personService.CompletePersonProfileAsync(request, fileMetadataRequests, cancellationToken);
+        return Ok();
+    }
+
     [HttpPut]
     public async Task<IActionResult> UpdatePerson(
         Guid? id,

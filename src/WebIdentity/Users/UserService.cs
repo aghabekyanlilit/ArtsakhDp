@@ -42,24 +42,6 @@ public class UserService : IUserService
         _tokenManager = tokenManager;
     }
 
-    public async Task CompleteUserProfileAsync(
-       PersonExtendedCommand request,
-       List<CreateFileMetadataCommand> createFileRequests,
-       CancellationToken cancellationToken)
-    {
-        var user = await _userManager.Users
-            .FirstOrDefaultAsync(u => u.Id == _currentUserService.Id, cancellationToken) ?? throw new NotFoundException(nameof(User));
-
-        if (user.PersonId == null)
-            throw new RestApiResponseException("User does not have a person profile associated.");
-
-        await _personService.CompletePersonProfileAsync(
-            user.PersonId.Value, request, createFileRequests, cancellationToken);
-
-        user.RegistrationStatus = RegistrationStatus.Completed;
-            await _userManager.UpdateAsync(user);        
-    }
-
     public async Task ChangePhoneNumberAsync(ChangePhoneNumberCommand request, CancellationToken cancellationToken)
     {
         var user = await _userManager.Users

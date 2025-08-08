@@ -35,7 +35,7 @@ import {
   NotificationSendingType,
   PaginatedListOfPersonForNotificationResponse,
   PersonForNotificationResponse,
-  UserProgressStatus
+  VerificationStatus
 } from "../../web-api-client";
 import {AddressFormComponent, AddressName} from "../../shared/address-form/address-form.component";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
@@ -85,7 +85,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
   filterDrawerOpened = signal<boolean>(false);
   displayedColumns: string[] = ['fullname', 'ssn', 'birthdate', 'registrationAddress', 'phone', 'email', 'isPreverified'];
   editor: Editor;
-  progressStatusEnum = UserProgressStatus;
+  progressStatusEnum = VerificationStatus;
   @ViewChild(MatPaginator) paginator: MatPaginator;
   isLoading = false;
   length = 100; // total number of items
@@ -316,7 +316,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
     }
 
     if (query.status != null) {
-      query.status = UserProgressStatus[UserProgressStatus[query.status]];
+      query.status = VerificationStatus[VerificationStatus[query.status]];
     }
 
     this.receiversQueryParams.set(query);

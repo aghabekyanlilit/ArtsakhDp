@@ -336,8 +336,8 @@
     "inactiveUsers": "Deactivated users",
     "translateData": "Translate data",
     "stages": {
-      "InitialProfileCompleted": "Incomplete data",
-      "Completed": "New",
+      "None": "Incomplete data",
+      "Pending": "New",
       "InProgress": "In progress",
       "UnderReview": "Under review",
       "Approved": "Approved",

@@ -9,7 +9,7 @@ public class NotificationUserFilterResponse
     public string? BirthdateStart { get; set; }
     public string? BirthdateEnd { get; set; }
     public Gender? Gender { get; set; }
-    public UserProgressStatus? Status { get; set; }
+    public VerificationStatus? Status { get; set; }
 
     public AddressMiniResponse? RegistrationAddress { get; set; }
     public AddressMiniResponse? ResidentialAddress { get; set; }

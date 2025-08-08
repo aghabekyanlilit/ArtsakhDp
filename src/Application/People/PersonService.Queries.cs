@@ -469,15 +469,6 @@ public partial class PersonService
     {
         var langCode = query.Language.ToCode();
 
-        RegistrationStatus? regStatus = null;
-        VerificationStatus? verStatus = null;
-
-        if (query.Status.HasValue)
-        {
-            regStatus = UserProgressStatusMapper.RegistrationMap.TryGetValue(query.Status.Value, out var r) ? r : null;
-            verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status.Value, out var v) ? v : null;
-        }
-
         var usersQueryable = from user in context.Users
                              join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId
                              join role in context.AspNetRoles on userRole.RoleId equals role.Id
@@ -486,16 +477,13 @@ public partial class PersonService
                              (
                                  context.AspNetUserRoles.Count(r => r.UserId == user.Id) == 1
                                   || (context.AspNetUserRoles.Count(r => r.UserId == user.Id) > 1 &&
-                                      user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted))
+                                      user.Person.VerificationStatus != VerificationStatus.None))
                              select user;
 
         usersQueryable = usersQueryable.AsNoTracking();
 
-        if (regStatus.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.RegistrationStatus == regStatus.Value);
-
-        if (verStatus.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.VerificationStatus == verStatus.Value);
+        if (query.Status.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.VerificationStatus == query.Status.Value);
 
         if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
             usersQueryable = usersQueryable.Where(u => u.UserName!.Contains(query.PhoneNumber));
@@ -563,7 +551,6 @@ public partial class PersonService
              u.Person.IdentityDocumentType,
              u.Person.IdentityDocumentNumber,
              u.Person.Birthdate,
-             u.RegistrationStatus,
              u.Person.VerificationStatus,
              PersonTranslations = u.Person.PersonTranslations.ToList(),
              RegistrationAddress = new
@@ -604,12 +591,6 @@ public partial class PersonService
             var middleName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Middlename);
             var fullName = $"{lastName} {firstName} {middleName}".Trim();
 
-            UserProgressStatus status = user.RegistrationStatus == RegistrationStatus.InitialProfileCompleted
-                ? UserProgressStatus.InitialProfileCompleted
-                : UserProgressStatusMapper.VerificationMap
-                    .FirstOrDefault(kv => kv.Value == user.VerificationStatus)
-                    .Key;
-
             return new PersonResponse
             {
                 UserId = user.Id,
@@ -629,7 +610,7 @@ public partial class PersonService
                     CommunityName = user.RegistrationAddress.CommunityName ?? "",
                     StreetAndNumber = user.RegistrationAddress.StreetAndNumber
                 },
-                Status = status,
+                Status = user.VerificationStatus,
                 DisableDate = user.DisableDate,
                 DisableReason = user.DisableReason
             };
@@ -658,7 +639,6 @@ public partial class PersonService
              u.Email,
              u.Person.SocialCard,
              u.Person.Birthdate,
-             u.RegistrationStatus,
              u.Person.VerificationStatus,
              PersonTranslations = u.Person.PersonTranslations.ToList(),
              RegistrationAddress = new
@@ -741,12 +721,6 @@ public partial class PersonService
             var middleName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Middlename);
             var fullName = $"{lastName} {firstName} {middleName}".Trim();
 
-            UserProgressStatus status = user.RegistrationStatus == RegistrationStatus.InitialProfileCompleted
-                ? UserProgressStatus.InitialProfileCompleted
-                : UserProgressStatusMapper.VerificationMap
-                    .FirstOrDefault(kv => kv.Value == user.VerificationStatus)
-                    .Key;
-
             return new PersonForNotificationResponse
             {
                 PersonId = user.PersonId ?? Guid.Empty,
@@ -776,7 +750,7 @@ public partial class PersonService
                     CommunityName = user.Birthplace.CommunityName ?? "",
                     StreetAndNumber = user.Birthplace.StreetAndNumber
                 },
-                Status = status,
+                Status = user.VerificationStatus,
             };
         }).ToList();
 
@@ -809,16 +783,7 @@ public partial class PersonService
     }
     
      public IQueryable<User> GetUsersForNotification(GetPeopleForNotificationQuery query)
-    {
-         RegistrationStatus? regStatus = null;
-         VerificationStatus? verStatus = null;
-
-        if (query.Status.HasValue)
-        {
-            regStatus = UserProgressStatusMapper.RegistrationMap.TryGetValue(query.Status.Value, out var r) ? r : null;
-            verStatus = UserProgressStatusMapper.VerificationMap.TryGetValue(query.Status.Value, out var v) ? v : null;
-        }
-
+     {
         var usersQueryable =
             from user in context.Users
             join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId
@@ -828,17 +793,14 @@ public partial class PersonService
                   (
                       context.AspNetUserRoles.Count(r => r.UserId == user.Id) == 1
                       || (context.AspNetUserRoles.Count(r => r.UserId == user.Id) > 1 &&
-                          user.RegistrationStatus != RegistrationStatus.InitialProfileCompleted)
+                          user.Person.VerificationStatus != VerificationStatus.None)
                   )
             select user;
 
         usersQueryable = usersQueryable.AsNoTracking();
 
-        if (regStatus.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.RegistrationStatus == regStatus.Value);
-
-        if (verStatus.HasValue)
-            usersQueryable = usersQueryable.Where(u => u.Person.VerificationStatus == verStatus.Value);
+        if (query.Status.HasValue)
+            usersQueryable = usersQueryable.Where(u => u.Person.VerificationStatus == query.Status.Value);
 
         if (DateTime.TryParse(query.BirthdateStart, out var startDate))
             usersQueryable = usersQueryable.Where(u => u.Person.Birthdate >= startDate.Date);

@@ -24,7 +24,7 @@ import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {IdentityDocumentType, PersonResponse, UserProgressStatus, VerificationStatus} from "../../../web-api-client";
+import {IdentityDocumentType, PersonResponse, VerificationStatus} from "../../../web-api-client";
 
 @Component({
   selector: 'app-disabled-people',
@@ -44,10 +44,9 @@ export class DisabledPeopleComponent implements OnInit {
   filterForm: FormGroup;
   filterDrawerOpened = signal<boolean>(false);
 
-  statuses = Object.keys(UserProgressStatus)
+  statuses = Object.keys(VerificationStatus)
     .filter(key => !isNaN(Number(key)))         // Get numeric keys
-    .map(key => Number(key))
-    .filter(value => value !== UserProgressStatus.None);// Exclude `None`
+    .map(key => Number(key));
 
   private _onDestroy = new Subject<void>();
 
@@ -153,7 +152,7 @@ export class DisabledPeopleComponent implements OnInit {
     return !!query.firstname || !!query.lastname || !!query.middlename || !!query.email || !!query.phoneNumber
       || !!query.socialCard || !!query.identityDocumentType || !!query.identityDocumentNumber
       || !!query.birthdateStart || !!query.birthdateEnd || !!query.republicId || !!query.provinceId
-      || !!query.communityId || !!query.streetAndNumber || !!query.userProgressStatus;
+      || !!query.communityId || !!query.streetAndNumber || !!query.status;
   }
 
   checkFilterForm(): boolean {
@@ -188,7 +187,7 @@ export class DisabledPeopleComponent implements OnInit {
 
   buildFilterForm() {
     this.filterForm = new FormGroup({
-      userProgressStatus: new FormControl(),
+      status: new FormControl(),
       firstname: new FormControl(),
       lastname: new FormControl(),
       middlename: new FormControl(),
@@ -233,7 +232,6 @@ export class DisabledPeopleComponent implements OnInit {
     ).subscribe();
   }
 
-  protected readonly UserProgressStatus = UserProgressStatus;
   protected readonly IdentityDocumentType = IdentityDocumentType;
   protected readonly VerificationStatus = VerificationStatus;
 }

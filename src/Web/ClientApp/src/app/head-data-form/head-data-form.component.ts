@@ -24,13 +24,13 @@ import {catchError, map, tap} from "rxjs/operators";
 import {EMPTY, Subject, take, takeUntil} from "rxjs";
 import {SnackbarService} from "../core/services/snackbar.service";
 import {ActivatedRoute, Router} from "@angular/router";
-import {UsersClient} from "../auth-api-client";
 import {OidcSecurityService} from "angular-auth-oidc-client";
 import {
   FileMetadataResponse,
   FileParameter,
   Gender,
   IdentityDocumentType,
+  PeopleClient,
   PersonProfileResponse
 } from "../web-api-client";
 import {FileSelectorComponent} from "../shared/file-selector/file-selector.component";
@@ -54,7 +54,7 @@ import {FileViewComponent} from "../shared/file-view/file-view.component";
 export class HeadDataFormComponent implements OnInit {
 
   formGroup: FormGroup;
-  #user = inject(UsersClient);
+  #person = inject(PeopleClient);
   #fb = inject(FormBuilder);
   #translate = inject(TranslateService);
   #snackbar = inject(SnackbarService);
@@ -176,7 +176,7 @@ export class HeadDataFormComponent implements OnInit {
         this.filesAreRequiredError = true;
       return;
     }
-    this.#user.users_CompleteProfile(
+    this.#person.people_CompleteProfile(
       this.formGroup.get('identityDocumentType').value,
       this.formGroup.get('identityDocumentNumber').value,
       this.formGroup.get('documentIssueDate').value?.toISOString(),

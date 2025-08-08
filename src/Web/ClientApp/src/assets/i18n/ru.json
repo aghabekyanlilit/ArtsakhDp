@@ -337,8 +337,8 @@
     "inactiveUsers": "Деактивированные пользователи",
     "translateData": "Перевести данные",
     "stages": {
-      "InitialProfileCompleted": "Неполные данные",
-      "Completed": "Новые",
+      "None": "Неполные данные",
+      "Pending": "Новые",
       "InProgress": "В обработке",
       "UnderReview": "На проверке",
       "Approved": "Утверждено",

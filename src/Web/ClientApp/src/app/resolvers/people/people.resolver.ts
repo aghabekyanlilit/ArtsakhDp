@@ -3,11 +3,11 @@ import {inject} from "@angular/core";
 import {Observable} from "rxjs";
 import {Language} from "../../auth-api-client";
 import {PeopleService} from "../../admin/people/people.service";
-import {IdentityDocumentType, PaginatedListOfPersonResponse, UserProgressStatus} from "../../web-api-client";
+import {IdentityDocumentType, PaginatedListOfPersonResponse, VerificationStatus,} from "../../web-api-client";
 import { LanguageSupportService } from '../../core/services/language-support.service';
 export interface CustomersResponse {
 
-  userProgressStatus: UserProgressStatus | undefined,
+  status: VerificationStatus | undefined,
   language: Language | undefined,
   firstname: string,
   lastname: string,
@@ -31,7 +31,7 @@ export const peopleResolver: ResolveFn<Observable<PaginatedListOfPersonResponse>
   const languageService = inject(LanguageSupportService);
 
   let query: CustomersResponse = {
-    userProgressStatus: route.queryParams['userProgressStatus'] ? route.queryParams['userProgressStatus'] : route.data['userProgressStatus'],
+    status: route.queryParams['status'] ? route.queryParams['status'] : route.data['status'],
     language: languageService.currentLanguageEnum,
     firstname: route.queryParams['firstname'],
     lastname: route.queryParams['lastname'],

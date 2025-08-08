@@ -4,7 +4,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.People.Models.Queries;
 public class GetPeopleByFilterQuery : PaginatedQuery
 {
-    public UserProgressStatus? Status { get; set; }
+    public VerificationStatus? Status { get; set; }
     public Language Language { get; set; }
     public string? Firstname { get; set; }
     public string? Lastname { get; set; }

@@ -1264,9 +1264,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("PreferredLanguage")
                         .HasColumnType("integer");
 
-                    b.Property<int>("RegistrationStatus")
-                        .HasColumnType("integer");
-
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
 

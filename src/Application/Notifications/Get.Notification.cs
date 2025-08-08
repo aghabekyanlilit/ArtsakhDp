@@ -53,7 +53,6 @@ public partial class NotificationService
                 u.Email,
                 u.Person.SocialCard,
                 u.Person.Birthdate,
-                u.RegistrationStatus,
                 u.Person.VerificationStatus,
                 PersonTranslations = u.Person.PersonTranslations.ToList(),
                 RegistrationAddress = new
@@ -138,12 +137,6 @@ public partial class NotificationService
             var middleName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Middlename);
             var fullName = $"{lastName} {firstName} {middleName}".Trim();
 
-            UserProgressStatus status = user.RegistrationStatus == RegistrationStatus.InitialProfileCompleted
-                ? UserProgressStatus.InitialProfileCompleted
-                : UserProgressStatusMapper.VerificationMap
-                    .FirstOrDefault(kv => kv.Value == user.VerificationStatus)
-                    .Key;
-
             return new PersonForNotificationResponse
             {
                 PersonId = user.PersonId ?? Guid.Empty,
@@ -174,7 +167,7 @@ public partial class NotificationService
                     CommunityName = user.Birthplace.CommunityName ?? "",
                     StreetAndNumber = user.Birthplace.StreetAndNumber
                 },
-                Status = status,
+                Status = user.VerificationStatus,
             };
         }).ToList();
 

@@ -29,11 +29,8 @@
                   <mat-option [value]="progressStatusEnum.None">
                     {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.None] | translate }}
                   </mat-option>
-                  <mat-option [value]="progressStatusEnum.InitialProfileCompleted">
-                    {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.InitialProfileCompleted] | translate }}
-                  </mat-option>
-                  <mat-option [value]="progressStatusEnum.Completed">
-                    {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Completed] | translate }}
+                  <mat-option [value]="progressStatusEnum.Pending">
+                    {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Pending] | translate }}
                   </mat-option>
                   <mat-option [value]="progressStatusEnum.InProgress">
                     {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.InProgress] | translate }}
@@ -142,13 +139,13 @@
                       <mat-icon class="material-symbols-outlined">autorenew</mat-icon>
                       <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.InProgress] | translate }}</span>
                     }
-                    @case(progressStatusEnum.None){
+                    @case(progressStatusEnum.Pending){
                       <mat-icon class="material-symbols-outlined">inbox</mat-icon>
-                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.None] | translate }}</span>
+                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Pending] | translate }}</span>
                     }
-                    @case(progressStatusEnum.InitialProfileCompleted){
+                    @case(progressStatusEnum.None){
                       <mat-icon class="material-symbols-outlined">hourglass</mat-icon>
-                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.InitialProfileCompleted] | translate }}</span>
+                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.None] | translate }}</span>
                     }
                   }
                 </div>

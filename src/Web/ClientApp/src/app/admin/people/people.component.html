@@ -105,7 +105,7 @@
           <ng-template mat-tab-label>
             <div class="flex-row-center gap-10">
               <mat-icon class="material-icons-outlined">{{ tab.icon }}</mat-icon>
-              {{ 'people.stages.' + UserProgressStatus[tab.status] | translate }}
+              {{ 'people.stages.' + VerificationStatus[tab.status] | translate }}
             </div>
           </ng-template>
           <ng-container
@@ -204,13 +204,13 @@
                   (click)="viewDetails(element.personId)">
             <mat-icon class="material-icons-outlined">info</mat-icon>
           </button>
-<!--
-          @if (status === UserProgressStatus.InProgress || status === UserProgressStatus.UnderReview) {
--->
-            <button mat-icon-button class="flat-icon-button" [matTooltip]="'people.translateData' | translate"
-                    (click)="translateData(element.personId)">
-              <mat-icon class="material-icons-outlined">language</mat-icon>
-            </button>
+          <!--
+            @if (status === VerificationStatus.InProgress || status === VerificationStatus.UnderReview) {
+  -->
+          <button mat-icon-button class="flat-icon-button" [matTooltip]="'people.translateData' | translate"
+                  (click)="translateData(element.personId)">
+            <mat-icon class="material-icons-outlined">language</mat-icon>
+          </button>
           <!--}-->
           <button mat-icon-button class="flat-icon-button" [matTooltip]="'disable' | translate"
                   (click)="disablePerson(element)">

@@ -20,7 +20,7 @@ export class PeopleService {
 
   getPeople(query: CustomersResponse) {
     return this.#people.people_GetPeopleByFilter(
-      query.userProgressStatus,
+      query.status,
       query.language,
       query.firstname,
       query.lastname,

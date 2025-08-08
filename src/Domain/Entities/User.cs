@@ -8,7 +8,6 @@ public class User : IdentityUser
     public Guid? PersonId { get; set; }
     public Person Person { get; set; }
     public string? CountryCode { get; set; }
-    public RegistrationStatus RegistrationStatus { get; set; }
     public DateTime CreatedAt { set; get; } = DateTime.UtcNow;
     public int EmailVerificationAttempts { set; get; }
     public int SmsVerificationAttempts { set; get; }
@@ -31,7 +30,7 @@ public class User : IdentityUser
     public bool HasVerificationProgress =>
          PhoneNumberConfirmed &&
          EmailConfirmed &&
-         RegistrationStatus == RegistrationStatus.Completed;
+         Person.VerificationStatus == VerificationStatus.Pending;
 
     public bool IsTempUser => !HasVerificationProgress;
 

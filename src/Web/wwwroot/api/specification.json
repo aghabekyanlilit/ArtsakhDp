@@ -2028,6 +2028,204 @@
         }
       }
     },
+    "/api/People/complete-profile": {
+      "post": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "People_CompleteProfile",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "IdentityDocumentType": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "IdentityDocumentNumber": {
+                    "type": "string"
+                  },
+                  "DocumentIssueDate": {
+                    "type": "string"
+                  },
+                  "DocumentExpiryDate": {
+                    "type": "string"
+                  },
+                  "DocumentIssuer": {
+                    "type": "string"
+                  },
+                  "Gender": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "AddressMatches": {
+                    "type": "boolean"
+                  },
+                  "RegistrationAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.RepublicId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "RegistrationAddress.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.RepublicId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "ResidentialAddress.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Birthplace.Id": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "Birthplace.RepublicId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "Birthplace.ProvinceId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "Birthplace.CommunityId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
+                  "Birthplace.StreetAndNumber": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Education": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Degree": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Profession": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Occupation": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "StudyInstitution": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "HealthCondition": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "DependentsCount": {
+                    "type": "integer",
+                    "format": "int32",
+                    "nullable": true
+                  },
+                  "IsWillingToReturnToHomeland": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "ReturnToHomelandComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "NeedsFinancialAssistance": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "FinancialAssistanceNeedComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "IsWillingToProvideFinancialAssistance": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "FinancialAssistanceOfferComment": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "HasPropertyInArtsakh": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "TribeName": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "files": {
+                    "type": "array",
+                    "nullable": true,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/People": {
       "put": {
         "tags": [
@@ -2589,7 +2787,7 @@
               "nullable": true,
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/UserProgressStatus"
+                  "$ref": "#/components/schemas/VerificationStatus"
                 }
               ]
             },
@@ -2830,7 +3028,7 @@
               "nullable": true,
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/UserProgressStatus"
+                  "$ref": "#/components/schemas/VerificationStatus"
                 }
               ]
             },
@@ -5765,7 +5963,7 @@
                 "nullable": true,
                 "oneOf": [
                   {
-                    "$ref": "#/components/schemas/UserProgressStatus"
+                    "$ref": "#/components/schemas/VerificationStatus"
                   }
                 ]
               },
@@ -5828,28 +6026,6 @@
         "enum": [
           1,
           2
-        ]
-      },
-      "UserProgressStatus": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "None",
-          "InitialProfileCompleted",
-          "Completed",
-          "InProgress",
-          "UnderReview",
-          "Approved",
-          "Rejected"
-        ],
-        "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
         ]
       },
       "PaginatedQuery": {
@@ -5970,7 +6146,7 @@
             "nullable": true,
             "oneOf": [
               {
-                "$ref": "#/components/schemas/UserProgressStatus"
+                "$ref": "#/components/schemas/VerificationStatus"
               }
             ]
           },
@@ -6146,7 +6322,36 @@
             ]
           },
           "status": {
-            "$ref": "#/components/schemas/UserProgressStatus"
+            "$ref": "#/components/schemas/VerificationStatus"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "additionalProperties": {
+          "nullable": true
+        },
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -6728,7 +6933,7 @@
             ]
           },
           "status": {
-            "$ref": "#/components/schemas/UserProgressStatus"
+            "$ref": "#/components/schemas/VerificationStatus"
           },
           "disableDate": {
             "type": "string",

@@ -5,8 +5,7 @@ import {
   NotificationResponse, NotificationSendingType,
   PaginatedListOfNotificationResponse,
   PaginatedListOfPersonForNotificationResponse, PaginatedListOfRepublicResponse,
-  PersonForNotificationResponse,
-  UserProgressStatus
+  PersonForNotificationResponse
 } from "../web-api-client";
 import {DatePipe, formatDate, NgForOf} from "@angular/common";
 import {

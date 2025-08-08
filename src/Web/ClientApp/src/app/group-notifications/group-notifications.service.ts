@@ -4,8 +4,7 @@ import {
   Language, NotificationsClient,
   PeopleClient,
   ProvincesClient,
-  RepublicsClient, TechnicalNotificationsClient,
-  UserProgressStatus
+  RepublicsClient, TechnicalNotificationsClient, VerificationStatus
 } from "../web-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {SnackbarService} from "../core/services/snackbar.service";
@@ -16,7 +15,7 @@ import {TranslateService} from "@ngx-translate/core";
 export class GetReceiversQuery{
   birthdateStart: string | null;
   birthdateEnd: string | null;
-  status: UserProgressStatus | null;
+  status: VerificationStatus | null;
   gender: Gender | null;
   registrationAddressRepublicId: string | null;
   registrationAddressProvinceId: string | null;

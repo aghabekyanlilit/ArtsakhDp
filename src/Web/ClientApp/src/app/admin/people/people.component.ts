@@ -17,7 +17,7 @@ import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {concatMap, debounceTime, filter, finalize, Subject, takeUntil} from "rxjs";
-import {IdentityDocumentType, PersonResponse, UserProgressStatus} from "../../web-api-client";
+import {IdentityDocumentType, PersonResponse, VerificationStatus} from "../../web-api-client";
 import {Role} from "../../core/enums/role.enum";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {map, tap} from "rxjs/operators";
@@ -32,7 +32,7 @@ import {DisableUserDialogComponent} from "../user/disable-user-dialog/disable-us
 
 export interface StatusTab {
   tab: number,
-  status: UserProgressStatus,
+  status: VerificationStatus,
   icon: string,
 }
 
@@ -102,32 +102,32 @@ export class PeopleComponent implements OnInit {
   statusTabs: StatusTab[] = [
     {
       tab: 0,
-      status: UserProgressStatus.InitialProfileCompleted,
+      status: VerificationStatus.None,
       icon: 'hourglass_empty'
     },
     {
       tab: 1,
-      status: UserProgressStatus.Completed,
+      status: VerificationStatus.Pending,
       icon: 'inbox'
     },
     {
       tab: 2,
-      status: UserProgressStatus.InProgress,
+      status: VerificationStatus.InProgress,
       icon: 'autorenew'
     },
     {
       tab: 3,
-      status: UserProgressStatus.UnderReview,
+      status: VerificationStatus.UnderReview,
       icon: 'rule'
     },
     {
       tab: 4,
-      status: UserProgressStatus.Approved,
+      status: VerificationStatus.Approved,
       icon: 'task_alt'
     },
     {
       tab: 5,
-      status: UserProgressStatus.Rejected,
+      status: VerificationStatus.Rejected,
       icon: 'highlight_off'
     }
   ]
@@ -168,20 +168,20 @@ export class PeopleComponent implements OnInit {
     const queryParams = {
         ...this.#activatedRoute.snapshot.queryParams
     };
-    delete queryParams.userProgressStatus;
+    delete queryParams.status;
 
     this.#router.navigate(['admin/people'], {
       queryParams: {
-        userProgressStatus: status, ...queryParams
+        status: status, ...queryParams
       }
     });
   }
 
 
   ngOnInit() {
-    const currenStage = this.#activatedRoute.snapshot.queryParams['userProgressStatus'] ?
-      this.#activatedRoute.snapshot.queryParams['userProgressStatus'] :
-      this.#activatedRoute.snapshot.data['userProgressStatus']
+    const currenStage = this.#activatedRoute.snapshot.queryParams['status'] ?
+      this.#activatedRoute.snapshot.queryParams['status'] :
+      this.#activatedRoute.snapshot.data['status']
     this.selectedIndex.set(this.statusTabs.find(x => x.status == currenStage).tab);
 
     this.buildFilterForm();
@@ -349,6 +349,6 @@ export class PeopleComponent implements OnInit {
     ).subscribe();
   }
 
-  protected readonly UserProgressStatus = UserProgressStatus;
+  protected readonly VerificationStatus = VerificationStatus;
   protected readonly IdentityDocumentType = IdentityDocumentType;
 }
