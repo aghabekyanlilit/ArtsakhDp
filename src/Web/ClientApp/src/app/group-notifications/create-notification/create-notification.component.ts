@@ -42,6 +42,7 @@ import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatCheckbox} from "@angular/material/checkbox";
 import {LanguageSupportService} from "../../core/services/language-support.service";
+import {VerificationStatusComponent} from "../../shared/verification-status/verification-status.component";
 
 export class Addresses{
   residential: AddressName;
@@ -64,7 +65,7 @@ export class Addresses{
     ReactiveFormsModule,
     TranslatePipe,
     MatFormFieldModule, MatDatepickerModule, MatSelectModule, DatePipe, MatTableModule, MatIcon, MatIconButton, MatButton,
-    NgxEditorModule, AddressFormComponent, MatPaginator, MatCheckbox, NgIf, MatStepperNext, MatStepperPrevious, NgForOf
+    NgxEditorModule, AddressFormComponent, MatPaginator, MatCheckbox, NgIf, MatStepperNext, MatStepperPrevious, NgForOf, VerificationStatusComponent
   ],
   templateUrl: './create-notification.component.html',
   styleUrl: './create-notification.component.css',

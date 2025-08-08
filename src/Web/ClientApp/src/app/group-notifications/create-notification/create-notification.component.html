@@ -24,7 +24,7 @@
                 </mat-select>
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>{{'person.status' | translate}}</mat-label>
+                <mat-label>{{ 'person.status' | translate }}</mat-label>
                 <mat-select formControlName="status">
                   <mat-option [value]="progressStatusEnum.None">
                     {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.None] | translate }}
@@ -49,20 +49,20 @@
             </div>
           </div>
           <div class="flex-column gap-10">
-            <p>{{'person.residentialAddress' | translate}}</p>
+            <p>{{ 'person.residentialAddress' | translate }}</p>
             <app-address-form [formGroup]="residentialAddress" [showStreetAndNumberField]="false"
                               [excludeArtsakh]="true" [columnStyle]="true"
                               (addressChanges)="residentialAddressChanges($event)">
             </app-address-form>
           </div>
           <div class="flex-column gap-10">
-            <p>{{'person.birthplace' | translate}} </p>
+            <p>{{ 'person.birthplace' | translate }} </p>
             <app-address-form [formGroup]="birthAddress" [showStreetAndNumberField]="false" [columnStyle]="true"
                               (addressChanges)="birthAddressChanges($event)">
             </app-address-form>
           </div>
           <div class="flex-column gap-10">
-            <p>{{'person.registrationAddress' | translate}} </p>
+            <p>{{ 'person.registrationAddress' | translate }} </p>
             <app-address-form [formGroup]="registrationAddress" [showStreetAndNumberField]="false" [columnStyle]="true"
                               (addressChanges)="registrationAddressChanges($event)">
             </app-address-form>
@@ -121,34 +121,7 @@
             <ng-container matColumnDef="isPreverified">
               <th mat-header-cell *matHeaderCellDef>{{ 'person.status' | translate }}</th>
               <td mat-cell *matCellDef="let element">
-                <div class="progress-status">
-                  @switch (element.status){
-                    @case(progressStatusEnum.Rejected){
-                      <mat-icon class="material-symbols-outlined">cancel</mat-icon>
-                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Rejected] | translate }}</span>
-                    }
-                    @case(progressStatusEnum.Approved){
-                      <mat-icon class="material-symbols-outlined">check_circle</mat-icon>
-                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Approved] | translate }}</span>
-                    }
-                    @case(progressStatusEnum.UnderReview){
-                      <mat-icon class="material-symbols-outlined">rule</mat-icon>
-                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.UnderReview] | translate }}</span>
-                    }
-                    @case(progressStatusEnum.InProgress){
-                      <mat-icon class="material-symbols-outlined">autorenew</mat-icon>
-                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.InProgress] | translate }}</span>
-                    }
-                    @case(progressStatusEnum.Pending){
-                      <mat-icon class="material-symbols-outlined">inbox</mat-icon>
-                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Pending] | translate }}</span>
-                    }
-                    @case(progressStatusEnum.None){
-                      <mat-icon class="material-symbols-outlined">hourglass</mat-icon>
-                      <span>{{ 'people.stages.' + progressStatusEnum[progressStatusEnum.None] | translate }}</span>
-                    }
-                  }
-                </div>
+                <app-verification-status [status]="element.status"></app-verification-status>
               </td>
             </ng-container>
 
@@ -171,11 +144,11 @@
       </div>
     </mat-step>
     <mat-step>
-      <ng-template matStepLabel>{{'notifications.description' | translate}}</ng-template>
+      <ng-template matStepLabel>{{ 'notifications.description' | translate }}</ng-template>
       <div class="flex-column gap-20">
         <div class="filter-results">
-          <div class="filter-query">{{'notifications.receiversCount' | translate}}</div>
-          <div class="filter-value">{{receiversCount()}} {{ 'notifications.users' | translate }}</div>
+          <div class="filter-query">{{ 'notifications.receiversCount' | translate }}</div>
+          <div class="filter-value">{{ receiversCount() }} {{ 'notifications.users' | translate }}</div>
         </div>
         <div class="filter-results">
           <div class="filter-query">{{ 'notifications.receiversCriteria' | translate }}</div>
@@ -198,7 +171,7 @@
           </div>
           <div>
             <ng-container formGroupName="sendingTypes">
-              <mat-checkbox formControlName="email">{{ 'notifications.Email' | translate}}</mat-checkbox>
+              <mat-checkbox formControlName="email">{{ 'notifications.Email' | translate }}</mat-checkbox>
               <mat-checkbox formControlName="sms">{{ 'notifications.SMS' | translate }}</mat-checkbox>
             </ng-container>
           </div>
