@@ -71,7 +71,7 @@ export class GroupNotificationsService {
   }
 
   getNotificationById(id){
-    return this.#notifications.notifications_GetById(id);
+    return this.#notifications.notifications_GetById(id, this.#languageService.currentLanguageEnum);
   }
 
   createNotification(command: CreateNotificationByFilterRequest){

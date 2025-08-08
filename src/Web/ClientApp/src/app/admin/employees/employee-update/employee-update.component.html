@@ -107,7 +107,7 @@
                   <mat-select formControlName="actionTypes" multiple>
                     <!-- In case it's necessary to disable ActionType until InformationType is selected. -->
                     <!--[disabled]="!group.get('informationType').value"-->
-                    <mat-option *ngFor="let type of getAvailableActionTypes(group)"
+                    <mat-option *ngFor="let type of getAvailableActionTypes()"
                                 [value]="type">
                       {{ 'actionType.' + actionType[type] | translate }}
                     </mat-option>

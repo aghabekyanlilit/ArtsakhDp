@@ -2311,7 +2311,7 @@ export interface INotificationsClient {
     notifications_CreateByUsers(request: CreateNotificationByUsersRequest): Observable<string>;
     notifications_Delete(id: string): Observable<FileResponse>;
     notifications_Update(id: string, request: UpdateNotificationRequest): Observable<FileResponse>;
-    notifications_GetById(id: string): Observable<NotificationResponse>;
+    notifications_GetById(id: string, language: Language | undefined): Observable<NotificationResponse>;
     notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, sendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNotificationResponse>;
     notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
 }
@@ -2549,11 +2549,15 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetById(id: string): Observable<NotificationResponse> {
-        let url_ = this.baseUrl + "/api/Notifications/{id}";
+    notifications_GetById(id: string, language: Language | undefined): Observable<NotificationResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/{id}?";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -8239,15 +8243,9 @@ export class NotificationUserFilterResponse implements INotificationUserFilterRe
     birthdateEnd?: string | undefined;
     gender?: Gender | undefined;
     status?: UserProgressStatus | undefined;
-    registrationAddressRepublicId?: string | undefined;
-    registrationAddressProvinceId?: string | undefined;
-    registrationAddressCommunityId?: string | undefined;
-    residentialAddressRepublicId?: string | undefined;
-    residentialAddressProvinceId?: string | undefined;
-    residentialAddressCommunityId?: string | undefined;
-    birthplaceRepublicId?: string | undefined;
-    birthplaceProvinceId?: string | undefined;
-    birthplaceCommunityId?: string | undefined;
+    registrationAddress?: AddressMiniResponse | undefined;
+    residentialAddress?: AddressMiniResponse | undefined;
+    birthplaceAddress?: AddressMiniResponse | undefined;
 
     constructor(data?: INotificationUserFilterResponse) {
         if (data) {
@@ -8265,15 +8263,9 @@ export class NotificationUserFilterResponse implements INotificationUserFilterRe
             this.birthdateEnd = _data["birthdateEnd"];
             this.gender = _data["gender"];
             this.status = _data["status"];
-            this.registrationAddressRepublicId = _data["registrationAddressRepublicId"];
-            this.registrationAddressProvinceId = _data["registrationAddressProvinceId"];
-            this.registrationAddressCommunityId = _data["registrationAddressCommunityId"];
-            this.residentialAddressRepublicId = _data["residentialAddressRepublicId"];
-            this.residentialAddressProvinceId = _data["residentialAddressProvinceId"];
-            this.residentialAddressCommunityId = _data["residentialAddressCommunityId"];
-            this.birthplaceRepublicId = _data["birthplaceRepublicId"];
-            this.birthplaceProvinceId = _data["birthplaceProvinceId"];
-            this.birthplaceCommunityId = _data["birthplaceCommunityId"];
+            this.registrationAddress = _data["registrationAddress"] ? AddressMiniResponse.fromJS(_data["registrationAddress"]) : <any>undefined;
+            this.residentialAddress = _data["residentialAddress"] ? AddressMiniResponse.fromJS(_data["residentialAddress"]) : <any>undefined;
+            this.birthplaceAddress = _data["birthplaceAddress"] ? AddressMiniResponse.fromJS(_data["birthplaceAddress"]) : <any>undefined;
         }
     }
 
@@ -8291,15 +8283,9 @@ export class NotificationUserFilterResponse implements INotificationUserFilterRe
         data["birthdateEnd"] = this.birthdateEnd;
         data["gender"] = this.gender;
         data["status"] = this.status;
-        data["registrationAddressRepublicId"] = this.registrationAddressRepublicId;
-        data["registrationAddressProvinceId"] = this.registrationAddressProvinceId;
-        data["registrationAddressCommunityId"] = this.registrationAddressCommunityId;
-        data["residentialAddressRepublicId"] = this.residentialAddressRepublicId;
-        data["residentialAddressProvinceId"] = this.residentialAddressProvinceId;
-        data["residentialAddressCommunityId"] = this.residentialAddressCommunityId;
-        data["birthplaceRepublicId"] = this.birthplaceRepublicId;
-        data["birthplaceProvinceId"] = this.birthplaceProvinceId;
-        data["birthplaceCommunityId"] = this.birthplaceCommunityId;
+        data["registrationAddress"] = this.registrationAddress ? this.registrationAddress.toJSON() : <any>undefined;
+        data["residentialAddress"] = this.residentialAddress ? this.residentialAddress.toJSON() : <any>undefined;
+        data["birthplaceAddress"] = this.birthplaceAddress ? this.birthplaceAddress.toJSON() : <any>undefined;
         return data;
     }
 }
@@ -8310,15 +8296,65 @@ export interface INotificationUserFilterResponse {
     birthdateEnd?: string | undefined;
     gender?: Gender | undefined;
     status?: UserProgressStatus | undefined;
-    registrationAddressRepublicId?: string | undefined;
-    registrationAddressProvinceId?: string | undefined;
-    registrationAddressCommunityId?: string | undefined;
-    residentialAddressRepublicId?: string | undefined;
-    residentialAddressProvinceId?: string | undefined;
-    residentialAddressCommunityId?: string | undefined;
-    birthplaceRepublicId?: string | undefined;
-    birthplaceProvinceId?: string | undefined;
-    birthplaceCommunityId?: string | undefined;
+    registrationAddress?: AddressMiniResponse | undefined;
+    residentialAddress?: AddressMiniResponse | undefined;
+    birthplaceAddress?: AddressMiniResponse | undefined;
+}
+
+export class AddressMiniResponse implements IAddressMiniResponse {
+    republicId?: string | undefined;
+    republicName?: string | undefined;
+    provinceId?: string | undefined;
+    provinceName?: string | undefined;
+    communityId?: string | undefined;
+    communityName?: string | undefined;
+
+    constructor(data?: IAddressMiniResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.republicId = _data["republicId"];
+            this.republicName = _data["republicName"];
+            this.provinceId = _data["provinceId"];
+            this.provinceName = _data["provinceName"];
+            this.communityId = _data["communityId"];
+            this.communityName = _data["communityName"];
+        }
+    }
+
+    static fromJS(data: any): AddressMiniResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new AddressMiniResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["republicId"] = this.republicId;
+        data["republicName"] = this.republicName;
+        data["provinceId"] = this.provinceId;
+        data["provinceName"] = this.provinceName;
+        data["communityId"] = this.communityId;
+        data["communityName"] = this.communityName;
+        return data;
+    }
+}
+
+export interface IAddressMiniResponse {
+    republicId?: string | undefined;
+    republicName?: string | undefined;
+    provinceId?: string | undefined;
+    provinceName?: string | undefined;
+    communityId?: string | undefined;
+    communityName?: string | undefined;
 }
 
 export class PaginatedListOfNotificationResponse implements IPaginatedListOfNotificationResponse {

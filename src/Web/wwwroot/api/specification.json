@@ -1857,6 +1857,14 @@
               "format": "guid"
             },
             "x-position": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -5966,49 +5974,61 @@
               }
             ]
           },
-          "registrationAddressRepublicId": {
+          "registrationAddress": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressMiniResponse"
+              }
+            ]
+          },
+          "residentialAddress": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressMiniResponse"
+              }
+            ]
+          },
+          "birthplaceAddress": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressMiniResponse"
+              }
+            ]
+          }
+        }
+      },
+      "AddressMiniResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "republicId": {
             "type": "string",
             "format": "guid",
             "nullable": true
           },
-          "registrationAddressProvinceId": {
+          "republicName": {
+            "type": "string",
+            "nullable": true
+          },
+          "provinceId": {
             "type": "string",
             "format": "guid",
             "nullable": true
           },
-          "registrationAddressCommunityId": {
+          "provinceName": {
+            "type": "string",
+            "nullable": true
+          },
+          "communityId": {
             "type": "string",
             "format": "guid",
             "nullable": true
           },
-          "residentialAddressRepublicId": {
+          "communityName": {
             "type": "string",
-            "format": "guid",
-            "nullable": true
-          },
-          "residentialAddressProvinceId": {
-            "type": "string",
-            "format": "guid",
-            "nullable": true
-          },
-          "residentialAddressCommunityId": {
-            "type": "string",
-            "format": "guid",
-            "nullable": true
-          },
-          "birthplaceRepublicId": {
-            "type": "string",
-            "format": "guid",
-            "nullable": true
-          },
-          "birthplaceProvinceId": {
-            "type": "string",
-            "format": "guid",
-            "nullable": true
-          },
-          "birthplaceCommunityId": {
-            "type": "string",
-            "format": "guid",
             "nullable": true
           }
         }
