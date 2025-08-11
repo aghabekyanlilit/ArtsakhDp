@@ -1,12 +1,12 @@
-﻿using ArtsakhApp.Application.PersonRelationships;
-using Microsoft.AspNetCore.Mvc;
-using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.People.Models.Responses;
-using ArtsakhApp.Application.PersonRelationships.Models.Commands;
+﻿using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.PersonRelationships;
+using ArtsakhApp.Application.PersonRelationships.Models.Commands;
+using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -51,7 +51,7 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
     }
 
     [HttpGet("family-members")]
-    public async Task<ActionResult<List<MiniPersonInfoResponse>>> GetFamilyMembers(CancellationToken cancellationToken)
+    public async Task<ActionResult<List<FamilyMemberResponse>>> GetFamilyMembers(CancellationToken cancellationToken)
     {
         var result = await personRelationshipService.GetFamilyMembersAsync(cancellationToken);
         return Ok(result);
@@ -74,5 +74,21 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
     {
         await personRelationshipService.UpdateRelationshipTypeAsync(request, cancellationToken);
         return NoContent();
+    }
+
+    [HttpGet("family-heads")]
+    public async Task<ActionResult<PaginatedList<FamilyHeadResponse>>> GetFamilyHeads(
+        [FromQuery] GetFamilyHeadsByFilterQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await personRelationshipService.GetFamilyHeadsAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("{id?}")]
+    public async Task<IActionResult> GetFamilyPage(Guid? id, CancellationToken cancellationToken)
+    {
+        var familyPage = await personRelationshipService.GetFamilyPageAsync(id, cancellationToken);
+        return Ok(familyPage);
     }
 }

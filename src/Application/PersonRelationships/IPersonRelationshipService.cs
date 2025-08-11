@@ -2,6 +2,7 @@
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
+using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses;
 using ArtsakhApp.Domain.Enums;
 
@@ -15,7 +16,7 @@ public interface IPersonRelationshipService
         List<Guid> deletedFileRequets,
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken);
-    Task<List<MiniPersonInfoResponse>> GetFamilyMembersAsync(CancellationToken cancellationToken);
+    Task<List<FamilyMemberResponse>> GetFamilyMembersAsync(CancellationToken cancellationToken);
 
     Task<FamilyMemberDetailResponse> GetFamilyMemberDetailByIdAsync(
         Guid toPersonId,
@@ -23,4 +24,11 @@ public interface IPersonRelationshipService
         CancellationToken cancellationToken);
 
     Task<Result> UpdateRelationshipTypeAsync(UpdateRelationshipTypeCommand request, CancellationToken cancellationToken);
+    Task<PaginatedList<FamilyHeadResponse>> GetFamilyHeadsAsync(
+        GetFamilyHeadsByFilterQuery query,
+        CancellationToken cancellationToken);
+
+    Task<FamilyPageResponse> GetFamilyPageAsync(
+        Guid? id, 
+        CancellationToken cancellationToken);
 }
