@@ -93,7 +93,7 @@ export class EmployeeRegistrationComponent implements OnInit {
   informationTypes = Object.keys(InformationType)
     .filter(key => !isNaN(Number(key)))          // Get numeric keys
     .map(key => Number(key))
-    .filter(value => value !== InformationType.None); // Exclude `None`
+    .filter(value => value !== InformationType.None && value !== InformationType.FamilyMember); // Exclude `None` and `FamilyMember`
   actionTypes = Object.keys(ActionType)
     .filter(key => !isNaN(Number(key)))         // Get numeric keys
     .map(key => Number(key))
