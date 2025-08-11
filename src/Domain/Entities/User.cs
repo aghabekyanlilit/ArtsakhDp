@@ -28,9 +28,10 @@ public class User : IdentityUser
     public Language PreferredLanguage { get; set; }
     public ICollection<EmployeePermission> Permissions { get; set; }
     public bool HasVerificationProgress =>
-         PhoneNumberConfirmed &&
-         EmailConfirmed &&
-         Person.VerificationStatus == VerificationStatus.Pending;
+        PhoneNumberConfirmed &&
+        EmailConfirmed &&
+        Person != null &&
+        Person.VerificationStatus == VerificationStatus.Pending;
 
     public bool IsTempUser => !HasVerificationProgress;
 
