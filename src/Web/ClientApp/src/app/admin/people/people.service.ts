@@ -1,5 +1,11 @@
 import {inject, Injectable} from '@angular/core';
-import {Language, PeopleClient, PersonRelationshipsClient, PersonTranslationDto} from "../../web-api-client";
+import {
+  ChangeVerificationStatusCommand,
+  Language,
+  PeopleClient,
+  PersonRelationshipsClient,
+  PersonTranslationDto
+} from "../../web-api-client";
 import {CustomersResponse} from "../../resolvers/people/people.resolver";
 import {LanguageSupportService} from '../../core/services/language-support.service';
 import {catchError, tap} from "rxjs/operators";
@@ -74,5 +80,16 @@ export class PeopleService {
 
   getFamilyMemberDetailById(personId: string) {
     return this.#personRelationships.personRelationships_GetFamilyMemberDetailById(personId, this.#language.currentLanguageEnum);
+  }
+
+  changeVerificationStatus(cmd: ChangeVerificationStatusCommand) {
+    return this.#people.people_ChangeVerificationStatus(cmd).pipe(
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.statusChangeSucceeded'))),
+      catchError(res => {
+        if(!res.errors)
+          this.#snackbar.error(this.#translate.instant('messages.statusChangeFailed'));
+        return throwError(() => res.errors)
+      })
+    );
   }
 }
