@@ -2943,13 +2943,22 @@
             "x-position": 17
           },
           {
+            "name": "IsUser",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "x-position": 18
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 18
+            "x-position": 19
           },
           {
             "name": "PageSize",
@@ -2958,7 +2967,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 19
+            "x-position": 20
           }
         ],
         "responses": {
@@ -6943,6 +6952,9 @@
           "disableReason": {
             "type": "string",
             "nullable": true
+          },
+          "isUser": {
+            "type": "boolean"
           }
         }
       },

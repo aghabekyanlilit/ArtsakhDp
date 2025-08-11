@@ -43,6 +43,7 @@ export class PeopleService {
       query.communityId,
       query.streetAndNumber,
       query.isDisabled,
+      query.isUser,
       query.pageNumber,
       query.pageSize);
   }

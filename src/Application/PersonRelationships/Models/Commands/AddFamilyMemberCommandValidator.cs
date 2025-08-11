@@ -12,7 +12,7 @@ public class AddFamilyMemberCommandValidator : AbstractValidator<AddFamilyMember
     {
         RuleFor(x => x.Person)
             .NotNull().WithMessage(ValidationMessage.NotEmpty)
-            .SetValidator(new PersonDetailsCommandValidator(context, currentUserService, excludePersonId: null, excludeCurrentUserIfNull: false));
+            .SetValidator(new PersonDetailsCommandValidator(context, excludePersonId: null));
 
         RuleFor(x => x.RelationshipType)
             .IsInEnum().WithMessage(ValidationMessage.InvalidRelationshipType);

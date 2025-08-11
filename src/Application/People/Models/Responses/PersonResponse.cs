@@ -18,4 +18,5 @@ public class PersonResponse
     public VerificationStatus Status { get; set; }
     public DateTime? DisableDate { get; set; }
     public string? DisableReason { get; set; }
+    public bool IsUser { get; set; }
 }

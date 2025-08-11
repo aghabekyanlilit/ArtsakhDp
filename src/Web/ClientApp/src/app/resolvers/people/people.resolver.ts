@@ -24,6 +24,7 @@ export interface CustomersResponse {
   communityId: string,
   streetAndNumber: string,
   isDisabled: boolean,
+  isUser?: boolean,
   pageNumber: number | undefined,
   pageSize: number | undefined
 }
@@ -48,6 +49,7 @@ export const peopleResolver: ResolveFn<Observable<PaginatedListOfPersonResponse>
     communityId: route.queryParams['communityId'],
     streetAndNumber: route.queryParams['streetAndNumber'],
     isDisabled: route.data['isDisabled'] ? route.data['isDisabled'] : false,
+    isUser: route.data['isUser'],
     pageNumber: !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1,
     pageSize: !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5
   }

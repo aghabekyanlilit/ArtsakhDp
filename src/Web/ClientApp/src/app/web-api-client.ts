@@ -2750,7 +2750,7 @@ export interface IPeopleClient {
     people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse>;
     people_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
     people_GetPersonBaseAccountInfo(socialCard: string | undefined): Observable<PersonBaseAccountInfoResponse>;
-    people_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
+    people_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
     people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
 }
 
@@ -3564,7 +3564,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse> {
+    people_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse> {
         let url_ = this.baseUrl + "/api/People/by-filter?";
         if (status !== undefined && status !== null)
             url_ += "Status=" + encodeURIComponent("" + status) + "&";
@@ -3604,6 +3604,8 @@ export class PeopleClient implements IPeopleClient {
             throw new Error("The parameter 'isDisabled' cannot be null.");
         else if (isDisabled !== undefined)
             url_ += "IsDisabled=" + encodeURIComponent("" + isDisabled) + "&";
+        if (isUser !== undefined && isUser !== null)
+            url_ += "IsUser=" + encodeURIComponent("" + isUser) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -9573,6 +9575,7 @@ export class PersonResponse implements IPersonResponse {
     status?: VerificationStatus;
     disableDate?: Date | undefined;
     disableReason?: string | undefined;
+    isUser?: boolean;
 
     constructor(data?: IPersonResponse) {
         if (data) {
@@ -9599,6 +9602,7 @@ export class PersonResponse implements IPersonResponse {
             this.status = _data["status"];
             this.disableDate = _data["disableDate"] ? new Date(_data["disableDate"].toString()) : <any>undefined;
             this.disableReason = _data["disableReason"];
+            this.isUser = _data["isUser"];
         }
     }
 
@@ -9625,6 +9629,7 @@ export class PersonResponse implements IPersonResponse {
         data["status"] = this.status;
         data["disableDate"] = this.disableDate ? this.disableDate.toISOString() : <any>undefined;
         data["disableReason"] = this.disableReason;
+        data["isUser"] = this.isUser;
         return data;
     }
 }
@@ -9644,6 +9649,7 @@ export interface IPersonResponse {
     status?: VerificationStatus;
     disableDate?: Date | undefined;
     disableReason?: string | undefined;
+    isUser?: boolean;
 }
 
 export class Result implements IResult {
