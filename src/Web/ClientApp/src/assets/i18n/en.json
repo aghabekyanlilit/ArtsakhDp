@@ -111,7 +111,14 @@
     "actions": "Actions",
     "translateDataTitle": "Translate Data",
     "status": "Status",
-    "reason": "The reason of deactivation"
+    "reason": "The reason of deactivation",
+    "statusHistory": {
+      "datetime": "Date",
+      "previousStatus": "Previous Status",
+      "newStatus": "New Status",
+      "comment": "Comment",
+      "changedBy": "Changed By"
+    }
   },
   "address": {
     "republic": "Country",
@@ -335,6 +342,7 @@
     "restoreWarningMessage": "Are you sure you want to activate user {{name}}?",
     "inactiveUsers": "Deactivated users",
     "translateData": "Translate data",
+    "statusHistory": "Status change history",
     "stages": {
       "None": "Incomplete data",
       "Pending": "New",
@@ -393,7 +401,9 @@
     "familyMemberRelationshipTypeUpdateSucceeded": "Relationship type updated successfully.",
     "familyMemberRelationshipTypeUpdateFailed": "Failed to update relationship type.",
     "notificationCreateSucceeded": "Notification created successfully",
-    "notificationCreateFailed": "Failed to create notification"
+    "notificationCreateFailed": "Failed to create notification",
+    "statusChangeSucceeded": "Status updated successfully.",
+    "statusChangeFailed": "Failed to change status."
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",
