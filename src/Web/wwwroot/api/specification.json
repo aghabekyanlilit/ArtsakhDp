@@ -2943,13 +2943,22 @@
             "x-position": 17
           },
           {
+            "name": "IsUser",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "x-position": 18
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 18
+            "x-position": 19
           },
           {
             "name": "PageSize",
@@ -2958,7 +2967,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 19
+            "x-position": 20
           }
         ],
         "responses": {
@@ -3651,7 +3660,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/MiniPersonInfoResponse"
+                    "$ref": "#/components/schemas/FamilyMemberResponse"
                   }
                 }
               }
@@ -3723,6 +3732,220 @@
           "required": true,
           "x-position": 1
         },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/PersonRelationships/family-heads": {
+      "get": {
+        "tags": [
+          "PersonRelationships"
+        ],
+        "operationId": "PersonRelationships_GetFamilyHeads",
+        "parameters": [
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Firstname",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "Lastname",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "Middlename",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "PhoneNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "Email",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "SocialCard",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "IdentityDocumentType",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/IdentityDocumentType"
+                }
+              ]
+            },
+            "x-position": 8
+          },
+          {
+            "name": "IdentityDocumentNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 9
+          },
+          {
+            "name": "BirthdateStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 10
+          },
+          {
+            "name": "BirthdateEnd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 11
+          },
+          {
+            "name": "RepublicId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 12
+          },
+          {
+            "name": "ProvinceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 13
+          },
+          {
+            "name": "CommunityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 14
+          },
+          {
+            "name": "StreetAndNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 15
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 16
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 17
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedListOfFamilyHeadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/PersonRelationships": {
+      "get": {
+        "tags": [
+          "PersonRelationships"
+        ],
+        "operationId": "PersonRelationships_GetFamilyPage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -6943,6 +7166,9 @@
           "disableReason": {
             "type": "string",
             "nullable": true
+          },
+          "isUser": {
+            "type": "boolean"
           }
         }
       },
@@ -7022,7 +7248,26 @@
           7
         ]
       },
-      "MiniPersonInfoResponse": {
+      "FamilyMemberResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FamilyMemberBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "relationshipType": {
+                "$ref": "#/components/schemas/RelationshipType"
+              },
+              "isEditable": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "FamilyMemberBaseResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -7039,12 +7284,6 @@
           "birthdate": {
             "type": "string",
             "format": "date-time"
-          },
-          "relationshipType": {
-            "$ref": "#/components/schemas/RelationshipType"
-          },
-          "isEditable": {
-            "type": "boolean"
           }
         }
       },
@@ -7074,6 +7313,86 @@
           },
           "relationshipType": {
             "$ref": "#/components/schemas/RelationshipType"
+          }
+        }
+      },
+      "PaginatedListOfFamilyHeadResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyHeadResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FamilyHeadResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "socialCard": {
+            "type": "string",
+            "nullable": true
+          },
+          "identityDocumentType": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IdentityDocumentType"
+              }
+            ]
+          },
+          "identityDocumentNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthdate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrationAddressResponse": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              }
+            ]
           }
         }
       },

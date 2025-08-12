@@ -1326,11 +1326,10 @@ export interface IInformationActionPermissionDto {
 export enum InformationType {
     None = 0,
     Person = 1,
-    FamilyMember = 2,
-    Building = 3,
-    Land = 4,
-    MovableProperty = 5,
-    LegalPerson = 6,
+    Building = 2,
+    Land = 3,
+    MovableProperty = 4,
+    LegalPerson = 5,
 }
 
 export enum ActionType {

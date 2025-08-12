@@ -197,8 +197,12 @@
       <td mat-cell *matCellDef="let element">
         <div class="flex-row-center gap-10">
           <button mat-icon-button class="flat-icon-button" [matTooltip]="'people.sendToNextStage' | translate"
-                  (click)="moveToNextStage(element.id)">
+                  (click)="moveToNextStage(element, status)">
             <mat-icon class="material-icons-outlined">tab_move</mat-icon>
+          </button>
+          <button mat-icon-button class="flat-icon-button" [matTooltip]="'people.statusHistory' | translate"
+                  (click)="openStatusHistory(element.personId)">
+            <mat-icon class="material-icons-outlined">history</mat-icon>
           </button>
           <button mat-icon-button class="flat-icon-button" [matTooltip]="'details' | translate"
                   (click)="viewDetails(element.personId)">

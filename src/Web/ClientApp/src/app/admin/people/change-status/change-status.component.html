@@ -1,0 +1,27 @@
+<h1 class="mat-headline-medium m-0" matDialogTitle>
+  {{ 'person.statusHistory.changeStatusTitle' | translate : {fullName: data.fullName} }}
+</h1>
+<form [formGroup]="formGroup" (ngSubmit)="submit()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>{{ 'person.statusHistory.newStatus' | translate }}</mat-label>
+      <mat-select formControlName="newStatus">
+        <mat-option *ngFor="let status of verificationStatuses"
+                    [value]="status">
+          {{ 'people.verificationStatus.' + VerificationStatus[status] | translate }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="formGroup.get('newStatus').hasError('required')">
+        {{ 'validationMessages.required' | translate }}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>{{ 'person.statusHistory.comment' | translate }}</mat-label>
+      <textarea matInput formControlName="comment"></textarea>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button mat-button mat-dialog-close type="button">{{ 'cancel' | translate }}</button>
+    <button mat-flat-button type="submit" class="bg-gradient">{{ 'save' | translate }}</button>
+  </mat-dialog-actions>
+</form>

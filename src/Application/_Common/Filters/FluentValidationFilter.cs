@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ArtsakhApp.Application._Common.Attributes;
+using ArtsakhApp.Application._Common.Helpers;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace ArtsakhApp.Application._Common.Filters;
@@ -6,6 +8,16 @@ public class FluentValidationFilter(IServiceProvider serviceProvider) : IAsyncAc
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
+        var skipValidation = context.ActionDescriptor.EndpointMetadata
+           .OfType<SkipValidationAttribute>()
+           .Any();
+
+        if (skipValidation)
+        {
+            await next();
+            return;
+        }
+
         foreach (var argument in context.ActionArguments.Values)
         {
             if (argument == null) continue;
@@ -20,19 +32,9 @@ public class FluentValidationFilter(IServiceProvider serviceProvider) : IAsyncAc
 
             if (!validationResult.IsValid)
             {
-                var errors = validationResult.Errors
-                    .GroupBy(e => Char.ToLowerInvariant(e.PropertyName[0]) + e.PropertyName.Substring(1))
-                    .ToDictionary(
-                        g => g.Key,
-                        g => g.Select(e => e.ErrorMessage).ToList()
-                    );
+                var formattedErrors = ValidationErrorFormatter.Format(validationResult);
 
-                context.Result = new BadRequestObjectResult(new
-                {
-                    code = "VALIDATION_ERROR",
-                    message = (string?)null,
-                    errors
-                });
+                context.Result = new BadRequestObjectResult(formattedErrors);
 
                 return;
             }
@@ -41,3 +43,4 @@ public class FluentValidationFilter(IServiceProvider serviceProvider) : IAsyncAc
         await next();
     }
 }
+

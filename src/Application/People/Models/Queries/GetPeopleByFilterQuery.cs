@@ -21,4 +21,5 @@ public class GetPeopleByFilterQuery : PaginatedQuery
     public Guid? CommunityId { get; set; }
     public string? StreetAndNumber { get; set; }
     public bool IsDisabled { get; set; }
+    public bool? IsUser { get; set; }
 }

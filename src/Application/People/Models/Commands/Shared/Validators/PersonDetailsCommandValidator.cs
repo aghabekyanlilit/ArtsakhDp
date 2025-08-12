@@ -1,7 +1,5 @@
-﻿using System.Text.RegularExpressions;
-using ArtsakhApp.Application._Common.Constants;
+﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.Addresses.Models.Commands;
-using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Enums;
 
@@ -10,25 +8,13 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
 {
     private readonly IApplicationDbContext _context;
     private const int MaxLengthValue = 50;
-    private readonly ICurrentUserService _currentUserService;
     private readonly Guid? _excludePersonId;
-    private readonly bool _excludeCurrentUserIfNull;
-    public PersonDetailsCommandValidator(IApplicationDbContext context, 
-        ICurrentUserService currentUserService,
-        Guid? excludePersonId = null,
-        bool excludeCurrentUserIfNull = true)
+    public PersonDetailsCommandValidator(
+        IApplicationDbContext context, 
+        Guid? excludePersonId = null)
     {
         _context = context;
-        _currentUserService = currentUserService;
         _excludePersonId = excludePersonId;
-        _excludeCurrentUserIfNull = excludeCurrentUserIfNull;
-
-        var exclusionId = _excludePersonId;
-
-        if (exclusionId == null && _excludeCurrentUserIfNull)
-        {
-            exclusionId = _currentUserService.PersonId;
-        }
 
         RuleFor(x => x.Firstname)
           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
@@ -55,7 +41,7 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
             RuleFor(x => x.SocialCard)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
-                .MustAsync((person, socialCard, cancellationToken) => BeUniqueSocialCard(socialCard, exclusionId, cancellationToken))
+                .MustAsync((person, socialCard, cancellationToken) => BeUniqueSocialCard(socialCard, _excludePersonId, cancellationToken))
                 .WithMessage(ValidationMessage.SocialCardExists);
         });
 
@@ -191,7 +177,7 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
     {
         var existingSocialCard = await _context.People
             .AsNoTracking()
-            .Where(p => p.Id == _currentUserService.PersonId!.Value)
+            .Where(p => p.Id == _excludePersonId)
             .Select(p => p.SocialCard)
             .FirstOrDefaultAsync(cancellationToken);
 
