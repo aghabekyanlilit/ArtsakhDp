@@ -84,9 +84,9 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
   styleUrl: './group-notifications.component.css'
 })
 export class GroupNotificationsComponent implements OnInit {
-  readonly destroyRef = inject(DestroyRef);
-  readonly activatedRoute = inject(ActivatedRoute);
-  readonly router = inject(Router);
+  private destroyRef = inject(DestroyRef);
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
   filterDrawerOpened = signal<boolean>(false);
   protected readonly sendingType = NotificationSendingType;
   dataSource = new MatTableDataSource<NotificationResponse>([]);

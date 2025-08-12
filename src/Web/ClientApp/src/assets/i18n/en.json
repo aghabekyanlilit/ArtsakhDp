@@ -361,7 +361,8 @@
     "user": "user",
     "receiversCriteria": "Receivers criteria",
     "back": "Back",
-    "birthRange": "Birth range"
+    "birthRange": "Birth range",
+    "receivers": "Receivers"
   },
   "messages": {
     "registrationSucceeded": "Registration was successful",

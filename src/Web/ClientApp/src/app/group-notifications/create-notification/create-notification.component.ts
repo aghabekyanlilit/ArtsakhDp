@@ -83,7 +83,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
   public secondForm: FormGroup;
   dataSource = new MatTableDataSource<PersonForNotificationResponse>([]);
   filterDrawerOpened = signal<boolean>(false);
-  displayedColumns: string[] = ['fullname', 'ssn', 'birthdate', 'registrationAddress', 'phone', 'email', 'isPreverified'];
+  displayedColumns = ['fullname', 'ssn', 'birthdate', 'registrationAddress', 'phone', 'email', 'isPreverified'];
   editor: Editor;
   progressStatusEnum = VerificationStatus;
   @ViewChild(MatPaginator) paginator: MatPaginator;

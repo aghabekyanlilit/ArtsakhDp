@@ -361,7 +361,8 @@
     "user": "օգտատեր",
     "receiversCriteria": "Ստացողների չափանիշներ",
     "back": "Հետ",
-    "birthRange": "Ծննդյան միջակայք"
+    "birthRange": "Ծննդյան միջակայք",
+    "receivers": "Ստացողներ"
   },
   "messages": {
     "registrationSucceeded": "Գրանցումն իրականացվել է հաջողությամբ",

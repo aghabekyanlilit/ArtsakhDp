@@ -9,11 +9,12 @@
       </div>
       <form class="flex-column-center filters" [formGroup]="filterForm">
         <mat-form-field appearance="outline" class="w-100">
-          <mat-label>{{ 'search' | translate }}</mat-label>
+          <mat-label>{{ 'filters.search' | translate }}</mat-label>
           <input matInput formControlName="search"/>
+          <mat-icon matSuffix>search</mat-icon>
         </mat-form-field>
         <mat-form-field appearance="outline" class="w-100">
-          <mat-label>{{ "groupNotifications.birthdateFilter" | translate }}</mat-label>
+          <mat-label>{{ "notifications.birthdateFilter" | translate }}</mat-label>
           <mat-date-range-input [rangePicker]="picker">
             <input matStartDate formControlName="createdStart" placeholder="Start date">
             <input matEndDate formControlName="createdEnd" placeholder="End date">
@@ -22,12 +23,12 @@
           <mat-date-range-picker #picker></mat-date-range-picker>
         </mat-form-field>
         <mat-form-field appearance="outline" class="w-100">
-          <mat-label>{{ 'notification.sendingType' | translate }}</mat-label>
+          <mat-label>{{ 'notifications.sendingType' | translate }}</mat-label>
           <mat-select formControlName="sendingType">
             <mat-option>--</mat-option>
-            <mat-option [value]="NotificationSendingType.Email">{{ 'notification.email' | translate }}</mat-option>
+            <mat-option [value]="NotificationSendingType.Email">{{ 'notifications.Email' | translate }}</mat-option>
             <mat-option [value]="NotificationSendingType.Sms">
-              {{ 'notification.sms' | translate }}
+              {{ 'notifications.Sms' | translate }}
             </mat-option>
           </mat-select>
         </mat-form-field>
@@ -67,7 +68,7 @@
                 @switch (sType){
                   @case(sendingType.Sms){
                     <mat-icon class="material-symbols-outlined">perm_phone_msg</mat-icon>
-                    <span>{{ 'notification.' + sendingType[sendingType.Sms] | translate }}</span>
+                    <span>{{ 'notifications.' + sendingType[sendingType.Sms] | translate }}</span>
                   }
                   @case(sendingType.Email){
                     <mat-icon class="material-symbols-outlined">check_circle</mat-icon>

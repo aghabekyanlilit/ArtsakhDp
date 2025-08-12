@@ -1,11 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {
-  CommunitiesClient, CreateNotificationByFilterRequest, CreateTechnicalNotificationRequest, Gender,
-  Language, NotificationsClient,
-  PeopleClient,
-  ProvincesClient,
-  RepublicsClient, TechnicalNotificationsClient, VerificationStatus
-} from "../web-api-client";
+  CreateNotificationByFilterRequest, Gender, NotificationsClient,
+  PeopleClient, VerificationStatus} from "../web-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {SnackbarService} from "../core/services/snackbar.service";
 import {catchError, tap} from "rxjs/operators";
@@ -36,9 +32,6 @@ export class GetReceiversQuery{
 export class GroupNotificationsService {
   #languageService = inject(LanguageSupportService);
   #people = inject(PeopleClient);
-  #republics = inject(RepublicsClient);
-  #communities = inject(CommunitiesClient);
-  #provinces = inject(ProvincesClient);
   #snackbar = inject(SnackbarService);
   #notifications = inject(NotificationsClient);
   #translate = inject(TranslateService);
@@ -51,26 +44,17 @@ export class GroupNotificationsService {
       query.birthplaceProvinceId, query.birthplaceCommunityId, query.pageNumber, query.pageSize);
   }
 
-  getRepublics(){
-    return this.#republics.republics_GetPaginatedActive(this.#languageService.currentLanguageEnum, false,
-      1, 1000);
-  }
-
-  getProvinces(){
-    return this.#provinces.provinces_GetActivePaginated(this.#languageService.currentLanguageEnum, 1, 1000);
-  }
-
-  getCommunities(){
-    return this.#communities.communities_GetActivePaginated(this.#languageService.currentLanguageEnum,
-      1, 1000);
-  }
-
   getNotifications(title, createdStart, createdEnd, sendingType = [], pageNumber: number, pageSize: number){
     return this.#notifications.notifications_GetPaginated(title, createdStart, createdEnd, sendingType, pageNumber, pageSize)
   }
 
   getNotificationById(id){
     return this.#notifications.notifications_GetById(id, this.#languageService.currentLanguageEnum);
+  }
+
+  getNotificationPeople(notificationId: string, pageNumber: number, pageSize: number){
+    return this.#notifications.notifications_GetPeoplePaginated(notificationId, undefined,
+      this.#languageService.currentLanguageEnum, pageNumber, pageSize);
   }
 
   createNotification(command: CreateNotificationByFilterRequest){

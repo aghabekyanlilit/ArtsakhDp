@@ -362,7 +362,8 @@
     "user": "пользователь",
     "receiversCriteria": "Критерии получателей",
     "back": "Назад",
-    "birthRange": "Диапазон дат рождения"
+    "birthRange": "Диапазон дат рождения",
+    "receivers": "Получатели"
   },
   "messages": {
     "registrationSucceeded": "Регистрация прошла успешно",
