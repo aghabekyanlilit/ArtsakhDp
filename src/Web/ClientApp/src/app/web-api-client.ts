@@ -3755,7 +3755,7 @@ export interface IPersonRelationshipsClient {
     personRelationships_GetFamilyMemberDetailById(toPersonId: string, lang: Language | null | undefined): Observable<FamilyMemberDetailResponse>;
     personRelationships_UpdateRelationshipType(request: UpdateRelationshipTypeCommand): Observable<FileResponse>;
     personRelationships_GetFamilyHeads(language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse>;
-    personRelationships_GetFamilyPage(id: string | null): Observable<FileResponse>;
+    personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -4411,11 +4411,10 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
         return _observableOf(null as any);
     }
 
-    personRelationships_GetFamilyPage(id: string | null): Observable<FileResponse> {
-        let url_ = this.baseUrl + "/api/PersonRelationships/{id}";
-        if (id === undefined || id === null)
-            throw new Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+    personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/PersonRelationships?";
+        if (id !== undefined && id !== null)
+            url_ += "id=" + encodeURIComponent("" + id) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {

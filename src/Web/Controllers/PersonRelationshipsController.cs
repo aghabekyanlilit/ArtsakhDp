@@ -85,8 +85,8 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
         return Ok(result);
     }
 
-    [HttpGet("{id?}")]
-    public async Task<IActionResult> GetFamilyPage(Guid? id, CancellationToken cancellationToken)
+    [HttpGet]
+    public async Task<IActionResult> GetFamilyPage([FromQuery] Guid? id, CancellationToken cancellationToken)
     {
         var familyPage = await personRelationshipService.GetFamilyPageAsync(id, cancellationToken);
         return Ok(familyPage);
