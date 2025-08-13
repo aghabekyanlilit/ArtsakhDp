@@ -180,6 +180,8 @@ public class PersonRelationshipService(
         UpdateRelationshipTypeCommand request,
         CancellationToken cancellationToken)
     {
+        await EnsureCurrentPersonIsApprovedAsync(cancellationToken);
+
         var relationship = await context.PersonRelationships
             .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken)
             ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
