@@ -10,4 +10,5 @@ public class BuildingBaseResponse
     public AddressResponse? Address { get; set; }
     public string CertificateNumber { get; set; }
     public bool HasCertificateFiles { get; set; }
+    public VerificationStatus VerificationStatus { get; set; }
 }

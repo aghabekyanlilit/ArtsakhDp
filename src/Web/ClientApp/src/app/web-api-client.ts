@@ -6375,6 +6375,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
     address?: AddressResponse | undefined;
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: IBuildingBaseResponse) {
         if (data) {
@@ -6393,6 +6394,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
             this.certificateNumber = _data["certificateNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -6411,6 +6413,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
         data["certificateNumber"] = this.certificateNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -6422,6 +6425,7 @@ export interface IBuildingBaseResponse {
     address?: AddressResponse | undefined;
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 }
 
 export class BuildingResponse extends BuildingBaseResponse implements IBuildingResponse {
@@ -6577,6 +6581,15 @@ export interface IAddressResponse {
     streetAndNumber?: string | undefined;
 }
 
+export enum VerificationStatus {
+    None = 0,
+    Pending = 1,
+    InProgress = 2,
+    UnderReview = 3,
+    Approved = 4,
+    Rejected = 5,
+}
+
 export enum Language {
     Hy = 1,
     Ru = 2,
@@ -6682,15 +6695,6 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
 export interface IBuildingInfoResponse extends IBuildingBaseResponse {
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
-}
-
-export enum VerificationStatus {
-    None = 0,
-    Pending = 1,
-    InProgress = 2,
-    UnderReview = 3,
-    Approved = 4,
-    Rejected = 5,
 }
 
 export class ChangeVerificationStatusCommand implements IChangeVerificationStatusCommand {
@@ -7164,6 +7168,7 @@ export class LandBaseResponse implements ILandBaseResponse {
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: ILandBaseResponse) {
         if (data) {
@@ -7182,6 +7187,7 @@ export class LandBaseResponse implements ILandBaseResponse {
             this.certificateNumber = _data["certificateNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -7200,6 +7206,7 @@ export class LandBaseResponse implements ILandBaseResponse {
         data["certificateNumber"] = this.certificateNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -7211,6 +7218,7 @@ export interface ILandBaseResponse {
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
+    verificationStatus?: VerificationStatus;
 }
 
 export class LandResponse extends LandBaseResponse implements ILandResponse {
@@ -7565,6 +7573,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
     businessEstimatedValue?: number | undefined;
     hasCertificateFiles?: boolean;
     hasRegistryExtractFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: ILegalPersonBaseResponse) {
         if (data) {
@@ -7590,6 +7599,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
             this.businessEstimatedValue = _data["businessEstimatedValue"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.hasRegistryExtractFiles = _data["hasRegistryExtractFiles"];
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -7615,6 +7625,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
         data["businessEstimatedValue"] = this.businessEstimatedValue;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["hasRegistryExtractFiles"] = this.hasRegistryExtractFiles;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -7633,6 +7644,7 @@ export interface ILegalPersonBaseResponse {
     businessEstimatedValue?: number | undefined;
     hasCertificateFiles?: boolean;
     hasRegistryExtractFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 }
 
 export class LegalPersonResponse extends LegalPersonBaseResponse implements ILegalPersonResponse {
@@ -7951,6 +7963,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: IMovablePropertyBaseResponse) {
         if (data) {
@@ -7972,6 +7985,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
             this.registrationNumber = _data["registrationNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.hasTechnicalPassportFiles = _data["hasTechnicalPassportFiles"];
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -7993,6 +8007,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
         data["registrationNumber"] = this.registrationNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["hasTechnicalPassportFiles"] = this.hasTechnicalPassportFiles;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -8007,6 +8022,7 @@ export interface IMovablePropertyBaseResponse {
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 }
 
 export class MovablePropertyResponse extends MovablePropertyBaseResponse implements IMovablePropertyResponse {

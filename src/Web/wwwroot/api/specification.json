@@ -5189,6 +5189,9 @@
           },
           "hasCertificateFiles": {
             "type": "boolean"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           }
         }
       },
@@ -5231,6 +5234,26 @@
             "nullable": true
           }
         }
+      },
+      "VerificationStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "Pending",
+          "InProgress",
+          "UnderReview",
+          "Approved",
+          "Rejected"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "Language": {
         "type": "integer",
@@ -5295,26 +5318,6 @@
               }
             }
           }
-        ]
-      },
-      "VerificationStatus": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "None",
-          "Pending",
-          "InProgress",
-          "UnderReview",
-          "Approved",
-          "Rejected"
-        ],
-        "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5
         ]
       },
       "ChangeVerificationStatusCommand": {
@@ -5601,6 +5604,9 @@
                 "$ref": "#/components/schemas/AddressResponse"
               }
             ]
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           }
         }
       },
@@ -5862,6 +5868,9 @@
           },
           "hasRegistryExtractFiles": {
             "type": "boolean"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           }
         }
       },
@@ -6066,6 +6075,9 @@
           },
           "hasTechnicalPassportFiles": {
             "type": "boolean"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           }
         }
       },
