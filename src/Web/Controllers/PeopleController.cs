@@ -1,23 +1,45 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+﻿using ArtsakhApp.Application._Common.Attributes;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
+using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Enums;
+using Azure.Core;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
 public class PeopleController(
     IPersonService personService,
-    IFileMetadataService fileMetadataService) : ApiControllerBase
+    IFileMetadataService fileMetadataService,
+    IApplicationDbContext context,
+    ICurrentUserService currentUserService) : ApiControllerBase
 {
+    [HttpPost("complete-profile")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CompleteProfile(
+        [FromForm] PersonExtendedCommand request,
+        List<IFormFile> files,
+        CancellationToken cancellationToken)
+    {
+        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+
+        await personService.CompletePersonProfileAsync(request, fileMetadataRequests, cancellationToken);
+        return Ok();
+    }
+
     [HttpPut]
+    [SkipValidation]
     public async Task<IActionResult> UpdatePerson(
         Guid? id,
         [FromForm] PersonDetailsCommand personDetailsRequest,
@@ -25,12 +47,22 @@ public class PeopleController(
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
+        var personId = id ?? currentUserService.PersonId;
+
+        var validator = new PersonDetailsCommandValidator(context, excludePersonId: personId);
+        var validationResult = await validator.ValidateAsync(personDetailsRequest, cancellationToken);
+
+        if (!validationResult.IsValid)
+        {
+            return BadRequest(ValidationErrorFormatter.Format(validationResult));
+        }
+
         var deletedFileIds = GuidParserHelper.ParseGuids(deletedFileRequests);
         var createFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
 
         var personUpdateRequest = new UpdatePersonCommand
         {
-            Id = id,
+            Id = personId,
             PersonDetailsRequest = personDetailsRequest,
             DeletedFileMetadataIds = deletedFileIds,
             CreateFileMetadataRequests = createFileRequests,

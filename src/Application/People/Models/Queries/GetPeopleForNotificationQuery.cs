@@ -8,7 +8,7 @@ public class GetPeopleForNotificationQuery : PaginatedQuery
     public string? BirthdateStart { get; set; }
     public string? BirthdateEnd { get; set; }
     public Gender? Gender { get; set; }
-    public UserProgressStatus? Status { get; set; }
+    public VerificationStatus? Status { get; set; }
     public Guid? RegistrationAddressRepublicId { get; set; }
     public Guid? RegistrationAddressProvinceId { get; set; }
     public Guid? RegistrationAddressCommunityId { get; set; }

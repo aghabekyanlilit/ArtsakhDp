@@ -3,6 +3,7 @@ using ArtsakhApp.Application.Notifications.Interfaces;
 using ArtsakhApp.Application.Notifications.Models.Requests;
 using ArtsakhApp.Application.Notifications.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -41,9 +42,9 @@ public class NotificationsController(INotificationService notificationService)
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<NotificationResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<NotificationResponse>> GetById(Guid id, [FromQuery] Language language, CancellationToken cancellationToken)
     {
-        var result = await notificationService.GetByIdAsync(id, cancellationToken);
+        var result = await notificationService.GetByIdAsync(id, language, cancellationToken);
         return Ok(result);
     }
 

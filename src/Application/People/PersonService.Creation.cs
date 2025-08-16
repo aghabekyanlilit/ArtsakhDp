@@ -5,6 +5,7 @@ using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.Application.People;
 public partial class PersonService
@@ -63,10 +64,18 @@ public partial class PersonService
         return person.Id;
     }
 
-    public async Task CompletePersonProfileAsync(Guid personId, PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken)
+    public async Task CompletePersonProfileAsync(PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken)
     {
+        var user = await context.Users
+            .FirstOrDefaultAsync(u => u.Id == currentUserService.Id, cancellationToken) 
+            ?? throw new NotFoundException(nameof(User));
+
+        if (user.PersonId == null)
+            throw new RestApiResponseException("User does not have a person profile associated.");
+
         var uploadedFileIds = new List<Guid>();
         bool hasFiles = createFileMetadataRequests?.Count > 0;
+        var personId = user.PersonId;
 
         try
         {

@@ -54,18 +54,19 @@ public class LegalPersonService(
 
             await context.BeginTransactionAsync();
 
-            var personId = await context.People
-                .AsNoTracking()
-                .Where(x => x.Id == CurrentPersonId)
-                .Select(x => x.Id)
-                .FirstOrDefaultAsync(cancellationToken);
+            var personExists = await context.People
+                 .AsNoTracking()
+                 .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+
+            if (!personExists)
+                throw new RestApiResponseException("Person is not approved.");
 
             var addressId = await addressService.UpsertAddressAsync(request.Address, cancellationToken);
             var registrationDate = DateTime.TryParse(request.RegistrationDate, out var dt) ? dt : (DateTime?)null;
 
             var legalPerson = new LegalPerson
             {
-                PersonId = personId,
+                PersonId = CurrentPersonId,
                 Name = request.Name,
                 TaxNumber = request.TaxNumber,
                 OrganizationType = request.OrganizationType,
@@ -135,6 +136,31 @@ public class LegalPersonService(
             var legalPerson = await context.LegalPeople
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(LegalPerson));
+
+            bool isOwner = legalPerson.PersonId == CurrentPersonId;
+
+            if (isOwner)
+            {
+                if (legalPerson.VerificationStatus != VerificationStatus.None && legalPerson.VerificationStatus != VerificationStatus.Pending)
+                    throw new RestApiResponseException("You cannot update the legalPerson in its current state.");
+            }
+            else
+            {
+                await permissionCheckerService.EnsureHasPermissionAsync(
+                    currentUserService.Id,
+                    InformationType.LegalPerson,
+                    ActionType.Edit,
+                    cancellationToken);
+            }
+
+            var person = await context.People
+              .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
+              ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
+
+            if (person.VerificationStatus != VerificationStatus.Approved)
+            {
+                throw new RestApiResponseException("You cannot update the building because your account is not approved.");
+            }
 
             await UpdateLegalPersonDetailsAsync(request, legalPerson, cancellationToken);
 
@@ -254,6 +280,7 @@ public class LegalPersonService(
                 lp.BusinessEstimatedValue,
                 lp.HasCertificateFiles,
                 lp.HasRegistryExtractFiles,
+                lp.VerificationStatus,
                 Address = lp.Address == null ? null : new AddressResponse
                 {
                     Id = lp.AddressId,
@@ -340,6 +367,7 @@ public class LegalPersonService(
             Address = legalPerson.Address,
             HasCertificateFiles = legalPerson.HasCertificateFiles,
             HasRegistryExtractFiles = legalPerson.HasRegistryExtractFiles,
+            VerificationStatus = legalPerson.VerificationStatus,
             CoOwners = coOwners,
             //RegistrationCertificatesFiles = registrationCertificateFiles,
             //RegistryExtractsFiles = registryExtractFiles
@@ -479,6 +507,7 @@ public class LegalPersonService(
                 b.BusinessEstimatedValue,
                 b.HasCertificateFiles,
                 b.HasRegistryExtractFiles,
+                b.VerificationStatus,
                 Address = new
                 {
                     b.Address.Id,
@@ -535,6 +564,7 @@ public class LegalPersonService(
             BusinessEstimatedValue = b.BusinessEstimatedValue,
             HasCertificateFiles = b.HasCertificateFiles,
             HasRegistryExtractFiles = b.HasRegistryExtractFiles,
+            VerificationStatus = b.VerificationStatus,
             Address = new AddressResponse
             {
                 Id = b.Address.Id,

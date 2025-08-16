@@ -111,7 +111,14 @@
     "actions": "Գործողություններ",
     "translateDataTitle": "Թարգմանել տվյալները",
     "status": "Կարգավիճակ",
-    "reason": "Ապաակտիվացման պատճառը"
+    "reason": "Ապաակտիվացման պատճառը",
+    "statusHistory": {
+      "datetime": "Ամսաթիվ",
+      "previousStatus": "Նախորդ կարգավիճակ",
+      "newStatus": "Նոր կարգավիճակ",
+      "comment": "Մեկնաբանություն",
+      "changedBy": "Փոփոխել է"
+    }
   },
   "address": {
     "republic": "Երկիր",
@@ -335,9 +342,10 @@
     "restoreWarningMessage": "Վստա՞հ եք, որ ցանկանում եք ակտիվացնել {{name}} օգտատիրոջը։",
     "inactiveUsers": "Ապաակտիվացված օգտատերեր",
     "translateData": "Թարգմանել տվյալները",
+    "statusHistory": "Կարգավիճակի փոփոխման պատմություն",
     "stages": {
-      "InitialProfileCompleted": "Անավարտ տվյալներ",
-      "Completed": "Նոր",
+      "None": "Անավարտ տվյալներ",
+      "Pending": "Նոր",
       "InProgress": "Ընթացքի մեջ է",
       "UnderReview": "Ստուգման փուլում",
       "Approved": "Հաստատված է",
@@ -361,7 +369,8 @@
     "user": "օգտատեր",
     "receiversCriteria": "Ստացողների չափանիշներ",
     "back": "Հետ",
-    "birthRange": "Ծննդյան միջակայք"
+    "birthRange": "Ծննդյան միջակայք",
+    "receivers": "Ստացողներ"
   },
   "messages": {
     "registrationSucceeded": "Գրանցումն իրականացվել է հաջողությամբ",
@@ -393,7 +402,9 @@
     "familyMemberRelationshipTypeUpdateSucceeded": "Ընտանեկան կապը հաջողությամբ փոփոխվեց",
     "familyMemberRelationshipTypeUpdateFailed": "Չհաջողվեց փոփոխել ընտանեկան կապը",
     "notificationCreateSucceeded": "Ծանուցումը հաջողությամբ ստեղծվել է",
-    "notificationCreateFailed": "Չհաջողվեց ստեղծել ծանուցում"
+    "notificationCreateFailed": "Չհաջողվեց ստեղծել ծանուցում",
+    "statusChangeSucceeded": "Օգտատիրոջ կարգավիճակը հաջողությամբ թարմացվել է։",
+    "statusChangeFailed": "Չհաջողվեց փոխել կարգավիճակը։"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",

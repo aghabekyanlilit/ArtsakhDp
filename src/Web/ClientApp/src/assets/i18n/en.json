@@ -111,7 +111,14 @@
     "actions": "Actions",
     "translateDataTitle": "Translate Data",
     "status": "Status",
-    "reason": "The reason of deactivation"
+    "reason": "The reason of deactivation",
+    "statusHistory": {
+      "datetime": "Date",
+      "previousStatus": "Previous Status",
+      "newStatus": "New Status",
+      "comment": "Comment",
+      "changedBy": "Changed By"
+    }
   },
   "address": {
     "republic": "Country",
@@ -335,9 +342,10 @@
     "restoreWarningMessage": "Are you sure you want to activate user {{name}}?",
     "inactiveUsers": "Deactivated users",
     "translateData": "Translate data",
+    "statusHistory": "Status change history",
     "stages": {
-      "InitialProfileCompleted": "Incomplete data",
-      "Completed": "New",
+      "None": "Incomplete data",
+      "Pending": "New",
       "InProgress": "In progress",
       "UnderReview": "Under review",
       "Approved": "Approved",
@@ -361,7 +369,8 @@
     "user": "user",
     "receiversCriteria": "Receivers criteria",
     "back": "Back",
-    "birthRange": "Birth range"
+    "birthRange": "Birth range",
+    "receivers": "Receivers"
   },
   "messages": {
     "registrationSucceeded": "Registration was successful",
@@ -393,7 +402,9 @@
     "familyMemberRelationshipTypeUpdateSucceeded": "Relationship type updated successfully.",
     "familyMemberRelationshipTypeUpdateFailed": "Failed to update relationship type.",
     "notificationCreateSucceeded": "Notification created successfully",
-    "notificationCreateFailed": "Failed to create notification"
+    "notificationCreateFailed": "Failed to create notification",
+    "statusChangeSucceeded": "Status updated successfully.",
+    "statusChangeFailed": "Failed to change status."
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",

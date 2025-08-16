@@ -2311,7 +2311,7 @@ export interface INotificationsClient {
     notifications_CreateByUsers(request: CreateNotificationByUsersRequest): Observable<string>;
     notifications_Delete(id: string): Observable<FileResponse>;
     notifications_Update(id: string, request: UpdateNotificationRequest): Observable<FileResponse>;
-    notifications_GetById(id: string): Observable<NotificationResponse>;
+    notifications_GetById(id: string, language: Language | undefined): Observable<NotificationResponse>;
     notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, sendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNotificationResponse>;
     notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
 }
@@ -2549,11 +2549,15 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetById(id: string): Observable<NotificationResponse> {
-        let url_ = this.baseUrl + "/api/Notifications/{id}";
+    notifications_GetById(id: string, language: Language | undefined): Observable<NotificationResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/{id}?";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -2733,6 +2737,7 @@ export class NotificationsClient implements INotificationsClient {
 }
 
 export interface IPeopleClient {
+    people_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     people_UpdatePerson(id: string | null | undefined, language: string | null | undefined, firstname: string | undefined, lastname: string | undefined, middlename: string | undefined, birthdate: string | undefined, isLocalCitizen: boolean | undefined, socialCard: string | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, deletedFileRequests: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     people_UpdateLanguageNames(request: UpdatePersonNameRequest): Observable<FileResponse>;
@@ -2743,8 +2748,8 @@ export interface IPeopleClient {
     people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse>;
     people_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
     people_GetPersonBaseAccountInfo(socialCard: string | undefined): Observable<PersonBaseAccountInfoResponse>;
-    people_GetPeopleByFilter(status: UserProgressStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
-    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: UserProgressStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
+    people_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
+    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
 }
 
 @Injectable({
@@ -2758,6 +2763,146 @@ export class PeopleClient implements IPeopleClient {
     constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
         this.http = http;
         this.baseUrl = baseUrl ?? "";
+    }
+
+    people_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/People/complete-profile";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (identityDocumentType !== null && identityDocumentType !== undefined)
+            content_.append("IdentityDocumentType", identityDocumentType.toString());
+        if (identityDocumentNumber === null || identityDocumentNumber === undefined)
+            throw new Error("The parameter 'identityDocumentNumber' cannot be null.");
+        else
+            content_.append("IdentityDocumentNumber", identityDocumentNumber.toString());
+        if (documentIssueDate === null || documentIssueDate === undefined)
+            throw new Error("The parameter 'documentIssueDate' cannot be null.");
+        else
+            content_.append("DocumentIssueDate", documentIssueDate.toString());
+        if (documentExpiryDate === null || documentExpiryDate === undefined)
+            throw new Error("The parameter 'documentExpiryDate' cannot be null.");
+        else
+            content_.append("DocumentExpiryDate", documentExpiryDate.toString());
+        if (documentIssuer === null || documentIssuer === undefined)
+            throw new Error("The parameter 'documentIssuer' cannot be null.");
+        else
+            content_.append("DocumentIssuer", documentIssuer.toString());
+        if (gender !== null && gender !== undefined)
+            content_.append("Gender", gender.toString());
+        if (addressMatches === null || addressMatches === undefined)
+            throw new Error("The parameter 'addressMatches' cannot be null.");
+        else
+            content_.append("AddressMatches", addressMatches.toString());
+        if (registrationAddress_Id !== null && registrationAddress_Id !== undefined)
+            content_.append("RegistrationAddress.Id", registrationAddress_Id.toString());
+        if (registrationAddress_RepublicId !== null && registrationAddress_RepublicId !== undefined)
+            content_.append("RegistrationAddress.RepublicId", registrationAddress_RepublicId.toString());
+        if (registrationAddress_ProvinceId !== null && registrationAddress_ProvinceId !== undefined)
+            content_.append("RegistrationAddress.ProvinceId", registrationAddress_ProvinceId.toString());
+        if (registrationAddress_CommunityId !== null && registrationAddress_CommunityId !== undefined)
+            content_.append("RegistrationAddress.CommunityId", registrationAddress_CommunityId.toString());
+        if (registrationAddress_StreetAndNumber !== null && registrationAddress_StreetAndNumber !== undefined)
+            content_.append("RegistrationAddress.StreetAndNumber", registrationAddress_StreetAndNumber.toString());
+        if (residentialAddress_Id !== null && residentialAddress_Id !== undefined)
+            content_.append("ResidentialAddress.Id", residentialAddress_Id.toString());
+        if (residentialAddress_RepublicId !== null && residentialAddress_RepublicId !== undefined)
+            content_.append("ResidentialAddress.RepublicId", residentialAddress_RepublicId.toString());
+        if (residentialAddress_ProvinceId !== null && residentialAddress_ProvinceId !== undefined)
+            content_.append("ResidentialAddress.ProvinceId", residentialAddress_ProvinceId.toString());
+        if (residentialAddress_CommunityId !== null && residentialAddress_CommunityId !== undefined)
+            content_.append("ResidentialAddress.CommunityId", residentialAddress_CommunityId.toString());
+        if (residentialAddress_StreetAndNumber !== null && residentialAddress_StreetAndNumber !== undefined)
+            content_.append("ResidentialAddress.StreetAndNumber", residentialAddress_StreetAndNumber.toString());
+        if (birthplace_Id !== null && birthplace_Id !== undefined)
+            content_.append("Birthplace.Id", birthplace_Id.toString());
+        if (birthplace_RepublicId !== null && birthplace_RepublicId !== undefined)
+            content_.append("Birthplace.RepublicId", birthplace_RepublicId.toString());
+        if (birthplace_ProvinceId !== null && birthplace_ProvinceId !== undefined)
+            content_.append("Birthplace.ProvinceId", birthplace_ProvinceId.toString());
+        if (birthplace_CommunityId !== null && birthplace_CommunityId !== undefined)
+            content_.append("Birthplace.CommunityId", birthplace_CommunityId.toString());
+        if (birthplace_StreetAndNumber !== null && birthplace_StreetAndNumber !== undefined)
+            content_.append("Birthplace.StreetAndNumber", birthplace_StreetAndNumber.toString());
+        if (education !== null && education !== undefined)
+            content_.append("Education", education.toString());
+        if (degree !== null && degree !== undefined)
+            content_.append("Degree", degree.toString());
+        if (profession !== null && profession !== undefined)
+            content_.append("Profession", profession.toString());
+        if (occupation !== null && occupation !== undefined)
+            content_.append("Occupation", occupation.toString());
+        if (studyInstitution !== null && studyInstitution !== undefined)
+            content_.append("StudyInstitution", studyInstitution.toString());
+        if (healthCondition !== null && healthCondition !== undefined)
+            content_.append("HealthCondition", healthCondition.toString());
+        if (dependentsCount !== null && dependentsCount !== undefined)
+            content_.append("DependentsCount", dependentsCount.toString());
+        if (isWillingToReturnToHomeland !== null && isWillingToReturnToHomeland !== undefined)
+            content_.append("IsWillingToReturnToHomeland", isWillingToReturnToHomeland.toString());
+        if (returnToHomelandComment !== null && returnToHomelandComment !== undefined)
+            content_.append("ReturnToHomelandComment", returnToHomelandComment.toString());
+        if (needsFinancialAssistance !== null && needsFinancialAssistance !== undefined)
+            content_.append("NeedsFinancialAssistance", needsFinancialAssistance.toString());
+        if (financialAssistanceNeedComment !== null && financialAssistanceNeedComment !== undefined)
+            content_.append("FinancialAssistanceNeedComment", financialAssistanceNeedComment.toString());
+        if (isWillingToProvideFinancialAssistance !== null && isWillingToProvideFinancialAssistance !== undefined)
+            content_.append("IsWillingToProvideFinancialAssistance", isWillingToProvideFinancialAssistance.toString());
+        if (financialAssistanceOfferComment !== null && financialAssistanceOfferComment !== undefined)
+            content_.append("FinancialAssistanceOfferComment", financialAssistanceOfferComment.toString());
+        if (hasPropertyInArtsakh !== null && hasPropertyInArtsakh !== undefined)
+            content_.append("HasPropertyInArtsakh", hasPropertyInArtsakh.toString());
+        if (tribeName !== null && tribeName !== undefined)
+            content_.append("TribeName", tribeName.toString());
+        if (files !== null && files !== undefined)
+            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeople_CompleteProfile(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeople_CompleteProfile(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processPeople_CompleteProfile(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetails.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
     }
 
     people_UpdatePerson(id: string | null | undefined, language: string | null | undefined, firstname: string | undefined, lastname: string | undefined, middlename: string | undefined, birthdate: string | undefined, isLocalCitizen: boolean | undefined, socialCard: string | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, deletedFileRequests: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse> {
@@ -3417,7 +3562,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetPeopleByFilter(status: UserProgressStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse> {
+    people_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse> {
         let url_ = this.baseUrl + "/api/People/by-filter?";
         if (status !== undefined && status !== null)
             url_ += "Status=" + encodeURIComponent("" + status) + "&";
@@ -3457,6 +3602,8 @@ export class PeopleClient implements IPeopleClient {
             throw new Error("The parameter 'isDisabled' cannot be null.");
         else if (isDisabled !== undefined)
             url_ += "IsDisabled=" + encodeURIComponent("" + isDisabled) + "&";
+        if (isUser !== undefined && isUser !== null)
+            url_ += "IsUser=" + encodeURIComponent("" + isUser) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -3511,7 +3658,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: UserProgressStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
+    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
         let url_ = this.baseUrl + "/api/People/for-notifications?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -3602,9 +3749,11 @@ export interface IPersonRelationshipsClient {
     personRelationships_AttachFamilyMember(request: AttachFamilyMemberRequest): Observable<Result>;
     personRelationships_AddFamilyMember(person_Language: string | null | undefined, person_Firstname: string | undefined, person_Lastname: string | undefined, person_Middlename: string | undefined, person_Birthdate: string | undefined, person_IsLocalCitizen: boolean | undefined, person_SocialCard: string | undefined, person_IdentityDocumentType: string | null | undefined, person_IdentityDocumentNumber: string | undefined, person_DocumentIssueDate: string | undefined, person_DocumentExpiryDate: string | undefined, person_DocumentIssuer: string | undefined, person_Gender: string | null | undefined, person_AddressMatches: boolean | undefined, person_RegistrationAddress_Id: string | null | undefined, person_RegistrationAddress_RepublicId: string | null | undefined, person_RegistrationAddress_ProvinceId: string | null | undefined, person_RegistrationAddress_CommunityId: string | null | undefined, person_RegistrationAddress_StreetAndNumber: string | null | undefined, person_ResidentialAddress_Id: string | null | undefined, person_ResidentialAddress_RepublicId: string | null | undefined, person_ResidentialAddress_ProvinceId: string | null | undefined, person_ResidentialAddress_CommunityId: string | null | undefined, person_ResidentialAddress_StreetAndNumber: string | null | undefined, person_Birthplace_Id: string | null | undefined, person_Birthplace_RepublicId: string | null | undefined, person_Birthplace_ProvinceId: string | null | undefined, person_Birthplace_CommunityId: string | null | undefined, person_Birthplace_StreetAndNumber: string | null | undefined, person_Education: string | null | undefined, person_Degree: string | null | undefined, person_Profession: string | null | undefined, person_Occupation: string | null | undefined, person_StudyInstitution: string | null | undefined, person_HealthCondition: string | null | undefined, person_DependentsCount: number | null | undefined, person_IsWillingToReturnToHomeland: boolean | null | undefined, person_ReturnToHomelandComment: string | null | undefined, person_NeedsFinancialAssistance: boolean | null | undefined, person_FinancialAssistanceNeedComment: string | null | undefined, person_IsWillingToProvideFinancialAssistance: boolean | null | undefined, person_FinancialAssistanceOfferComment: string | null | undefined, person_HasPropertyInArtsakh: boolean | null | undefined, person_TribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
     personRelationships_UpdateFamilyMember(toPersonId: string | undefined, personRequest_Language: string | null | undefined, personRequest_Firstname: string | undefined, personRequest_Lastname: string | undefined, personRequest_Middlename: string | undefined, personRequest_Birthdate: string | undefined, personRequest_IsLocalCitizen: boolean | undefined, personRequest_SocialCard: string | undefined, personRequest_IdentityDocumentType: string | null | undefined, personRequest_IdentityDocumentNumber: string | undefined, personRequest_DocumentIssueDate: string | undefined, personRequest_DocumentExpiryDate: string | undefined, personRequest_DocumentIssuer: string | undefined, personRequest_Gender: string | null | undefined, personRequest_AddressMatches: boolean | undefined, personRequest_RegistrationAddress_Id: string | null | undefined, personRequest_RegistrationAddress_RepublicId: string | null | undefined, personRequest_RegistrationAddress_ProvinceId: string | null | undefined, personRequest_RegistrationAddress_CommunityId: string | null | undefined, personRequest_RegistrationAddress_StreetAndNumber: string | null | undefined, personRequest_ResidentialAddress_Id: string | null | undefined, personRequest_ResidentialAddress_RepublicId: string | null | undefined, personRequest_ResidentialAddress_ProvinceId: string | null | undefined, personRequest_ResidentialAddress_CommunityId: string | null | undefined, personRequest_ResidentialAddress_StreetAndNumber: string | null | undefined, personRequest_Birthplace_Id: string | null | undefined, personRequest_Birthplace_RepublicId: string | null | undefined, personRequest_Birthplace_ProvinceId: string | null | undefined, personRequest_Birthplace_CommunityId: string | null | undefined, personRequest_Birthplace_StreetAndNumber: string | null | undefined, personRequest_Education: string | null | undefined, personRequest_Degree: string | null | undefined, personRequest_Profession: string | null | undefined, personRequest_Occupation: string | null | undefined, personRequest_StudyInstitution: string | null | undefined, personRequest_HealthCondition: string | null | undefined, personRequest_DependentsCount: number | null | undefined, personRequest_IsWillingToReturnToHomeland: boolean | null | undefined, personRequest_ReturnToHomelandComment: string | null | undefined, personRequest_NeedsFinancialAssistance: boolean | null | undefined, personRequest_FinancialAssistanceNeedComment: string | null | undefined, personRequest_IsWillingToProvideFinancialAssistance: boolean | null | undefined, personRequest_FinancialAssistanceOfferComment: string | null | undefined, personRequest_HasPropertyInArtsakh: boolean | null | undefined, personRequest_TribeName: string | null | undefined, relationshipType: string | null | undefined, deletedFileRequests: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
-    personRelationships_GetFamilyMembers(): Observable<MiniPersonInfoResponse[]>;
+    personRelationships_GetFamilyMembers(): Observable<FamilyMemberResponse[]>;
     personRelationships_GetFamilyMemberDetailById(toPersonId: string, lang: Language | null | undefined): Observable<FamilyMemberDetailResponse>;
     personRelationships_UpdateRelationshipType(request: UpdateRelationshipTypeCommand): Observable<FileResponse>;
+    personRelationships_GetFamilyHeads(language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse>;
+    personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -4008,7 +4157,7 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
         return _observableOf(null as any);
     }
 
-    personRelationships_GetFamilyMembers(): Observable<MiniPersonInfoResponse[]> {
+    personRelationships_GetFamilyMembers(): Observable<FamilyMemberResponse[]> {
         let url_ = this.baseUrl + "/api/PersonRelationships/family-members";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -4027,14 +4176,14 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
                 try {
                     return this.processPersonRelationships_GetFamilyMembers(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<MiniPersonInfoResponse[]>;
+                    return _observableThrow(e) as any as Observable<FamilyMemberResponse[]>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<MiniPersonInfoResponse[]>;
+                return _observableThrow(response_) as any as Observable<FamilyMemberResponse[]>;
         }));
     }
 
-    protected processPersonRelationships_GetFamilyMembers(response: HttpResponseBase): Observable<MiniPersonInfoResponse[]> {
+    protected processPersonRelationships_GetFamilyMembers(response: HttpResponseBase): Observable<FamilyMemberResponse[]> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -4048,7 +4197,7 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             if (Array.isArray(resultData200)) {
                 result200 = [] as any;
                 for (let item of resultData200)
-                    result200!.push(MiniPersonInfoResponse.fromJS(item));
+                    result200!.push(FamilyMemberResponse.fromJS(item));
             }
             else {
                 result200 = <any>null;
@@ -4147,6 +4296,148 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
     }
 
     protected processPersonRelationships_UpdateRelationshipType(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    personRelationships_GetFamilyHeads(language: Language | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse> {
+        let url_ = this.baseUrl + "/api/PersonRelationships/family-heads?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (firstname !== undefined && firstname !== null)
+            url_ += "Firstname=" + encodeURIComponent("" + firstname) + "&";
+        if (lastname !== undefined && lastname !== null)
+            url_ += "Lastname=" + encodeURIComponent("" + lastname) + "&";
+        if (middlename !== undefined && middlename !== null)
+            url_ += "Middlename=" + encodeURIComponent("" + middlename) + "&";
+        if (phoneNumber !== undefined && phoneNumber !== null)
+            url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
+        if (email !== undefined && email !== null)
+            url_ += "Email=" + encodeURIComponent("" + email) + "&";
+        if (socialCard !== undefined && socialCard !== null)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (identityDocumentType !== undefined && identityDocumentType !== null)
+            url_ += "IdentityDocumentType=" + encodeURIComponent("" + identityDocumentType) + "&";
+        if (identityDocumentNumber !== undefined && identityDocumentNumber !== null)
+            url_ += "IdentityDocumentNumber=" + encodeURIComponent("" + identityDocumentNumber) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPersonRelationships_GetFamilyHeads(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPersonRelationships_GetFamilyHeads(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfFamilyHeadResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfFamilyHeadResponse>;
+        }));
+    }
+
+    protected processPersonRelationships_GetFamilyHeads(response: HttpResponseBase): Observable<PaginatedListOfFamilyHeadResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfFamilyHeadResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/PersonRelationships?";
+        if (id !== undefined && id !== null)
+            url_ += "id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPersonRelationships_GetFamilyPage(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPersonRelationships_GetFamilyPage(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processPersonRelationships_GetFamilyPage(response: HttpResponseBase): Observable<FileResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -6082,6 +6373,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
     address?: AddressResponse | undefined;
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: IBuildingBaseResponse) {
         if (data) {
@@ -6100,6 +6392,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
             this.certificateNumber = _data["certificateNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -6118,6 +6411,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
         data["certificateNumber"] = this.certificateNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -6129,6 +6423,7 @@ export interface IBuildingBaseResponse {
     address?: AddressResponse | undefined;
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 }
 
 export class BuildingResponse extends BuildingBaseResponse implements IBuildingResponse {
@@ -6284,6 +6579,15 @@ export interface IAddressResponse {
     streetAndNumber?: string | undefined;
 }
 
+export enum VerificationStatus {
+    None = 0,
+    Pending = 1,
+    InProgress = 2,
+    UnderReview = 3,
+    Approved = 4,
+    Rejected = 5,
+}
+
 export enum Language {
     Hy = 1,
     Ru = 2,
@@ -6389,15 +6693,6 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
 export interface IBuildingInfoResponse extends IBuildingBaseResponse {
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
-}
-
-export enum VerificationStatus {
-    None = 0,
-    Pending = 1,
-    InProgress = 2,
-    UnderReview = 3,
-    Approved = 4,
-    Rejected = 5,
 }
 
 export class ChangeVerificationStatusCommand implements IChangeVerificationStatusCommand {
@@ -6871,6 +7166,7 @@ export class LandBaseResponse implements ILandBaseResponse {
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: ILandBaseResponse) {
         if (data) {
@@ -6889,6 +7185,7 @@ export class LandBaseResponse implements ILandBaseResponse {
             this.certificateNumber = _data["certificateNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -6907,6 +7204,7 @@ export class LandBaseResponse implements ILandBaseResponse {
         data["certificateNumber"] = this.certificateNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -6918,6 +7216,7 @@ export interface ILandBaseResponse {
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
+    verificationStatus?: VerificationStatus;
 }
 
 export class LandResponse extends LandBaseResponse implements ILandResponse {
@@ -7272,6 +7571,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
     businessEstimatedValue?: number | undefined;
     hasCertificateFiles?: boolean;
     hasRegistryExtractFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: ILegalPersonBaseResponse) {
         if (data) {
@@ -7297,6 +7597,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
             this.businessEstimatedValue = _data["businessEstimatedValue"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.hasRegistryExtractFiles = _data["hasRegistryExtractFiles"];
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -7322,6 +7623,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
         data["businessEstimatedValue"] = this.businessEstimatedValue;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["hasRegistryExtractFiles"] = this.hasRegistryExtractFiles;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -7340,6 +7642,7 @@ export interface ILegalPersonBaseResponse {
     businessEstimatedValue?: number | undefined;
     hasCertificateFiles?: boolean;
     hasRegistryExtractFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 }
 
 export class LegalPersonResponse extends LegalPersonBaseResponse implements ILegalPersonResponse {
@@ -7658,6 +7961,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: IMovablePropertyBaseResponse) {
         if (data) {
@@ -7679,6 +7983,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
             this.registrationNumber = _data["registrationNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.hasTechnicalPassportFiles = _data["hasTechnicalPassportFiles"];
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -7700,6 +8005,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
         data["registrationNumber"] = this.registrationNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["hasTechnicalPassportFiles"] = this.hasTechnicalPassportFiles;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -7714,6 +8020,7 @@ export interface IMovablePropertyBaseResponse {
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 }
 
 export class MovablePropertyResponse extends MovablePropertyBaseResponse implements IMovablePropertyResponse {
@@ -7964,7 +8271,7 @@ export class GetPeopleForNotificationQuery extends PaginatedQuery implements IGe
     birthdateStart?: string | undefined;
     birthdateEnd?: string | undefined;
     gender?: Gender | undefined;
-    status?: UserProgressStatus | undefined;
+    status?: VerificationStatus | undefined;
     registrationAddressRepublicId?: string | undefined;
     registrationAddressProvinceId?: string | undefined;
     registrationAddressCommunityId?: string | undefined;
@@ -8032,7 +8339,7 @@ export interface IGetPeopleForNotificationQuery extends IPaginatedQuery {
     birthdateStart?: string | undefined;
     birthdateEnd?: string | undefined;
     gender?: Gender | undefined;
-    status?: UserProgressStatus | undefined;
+    status?: VerificationStatus | undefined;
     registrationAddressRepublicId?: string | undefined;
     registrationAddressProvinceId?: string | undefined;
     registrationAddressCommunityId?: string | undefined;
@@ -8047,16 +8354,6 @@ export interface IGetPeopleForNotificationQuery extends IPaginatedQuery {
 export enum Gender {
     Male = 1,
     Female = 2,
-}
-
-export enum UserProgressStatus {
-    None = 0,
-    InitialProfileCompleted = 1,
-    Completed = 2,
-    InProgress = 3,
-    UnderReview = 4,
-    Approved = 5,
-    Rejected = 6,
 }
 
 export class CreateNotificationByUsersRequest implements ICreateNotificationByUsersRequest {
@@ -8236,16 +8533,10 @@ export class NotificationUserFilterResponse implements INotificationUserFilterRe
     birthdateStart?: string | undefined;
     birthdateEnd?: string | undefined;
     gender?: Gender | undefined;
-    status?: UserProgressStatus | undefined;
-    registrationAddressRepublicId?: string | undefined;
-    registrationAddressProvinceId?: string | undefined;
-    registrationAddressCommunityId?: string | undefined;
-    residentialAddressRepublicId?: string | undefined;
-    residentialAddressProvinceId?: string | undefined;
-    residentialAddressCommunityId?: string | undefined;
-    birthplaceRepublicId?: string | undefined;
-    birthplaceProvinceId?: string | undefined;
-    birthplaceCommunityId?: string | undefined;
+    status?: VerificationStatus | undefined;
+    registrationAddress?: AddressMiniResponse | undefined;
+    residentialAddress?: AddressMiniResponse | undefined;
+    birthplaceAddress?: AddressMiniResponse | undefined;
 
     constructor(data?: INotificationUserFilterResponse) {
         if (data) {
@@ -8263,15 +8554,9 @@ export class NotificationUserFilterResponse implements INotificationUserFilterRe
             this.birthdateEnd = _data["birthdateEnd"];
             this.gender = _data["gender"];
             this.status = _data["status"];
-            this.registrationAddressRepublicId = _data["registrationAddressRepublicId"];
-            this.registrationAddressProvinceId = _data["registrationAddressProvinceId"];
-            this.registrationAddressCommunityId = _data["registrationAddressCommunityId"];
-            this.residentialAddressRepublicId = _data["residentialAddressRepublicId"];
-            this.residentialAddressProvinceId = _data["residentialAddressProvinceId"];
-            this.residentialAddressCommunityId = _data["residentialAddressCommunityId"];
-            this.birthplaceRepublicId = _data["birthplaceRepublicId"];
-            this.birthplaceProvinceId = _data["birthplaceProvinceId"];
-            this.birthplaceCommunityId = _data["birthplaceCommunityId"];
+            this.registrationAddress = _data["registrationAddress"] ? AddressMiniResponse.fromJS(_data["registrationAddress"]) : <any>undefined;
+            this.residentialAddress = _data["residentialAddress"] ? AddressMiniResponse.fromJS(_data["residentialAddress"]) : <any>undefined;
+            this.birthplaceAddress = _data["birthplaceAddress"] ? AddressMiniResponse.fromJS(_data["birthplaceAddress"]) : <any>undefined;
         }
     }
 
@@ -8289,15 +8574,9 @@ export class NotificationUserFilterResponse implements INotificationUserFilterRe
         data["birthdateEnd"] = this.birthdateEnd;
         data["gender"] = this.gender;
         data["status"] = this.status;
-        data["registrationAddressRepublicId"] = this.registrationAddressRepublicId;
-        data["registrationAddressProvinceId"] = this.registrationAddressProvinceId;
-        data["registrationAddressCommunityId"] = this.registrationAddressCommunityId;
-        data["residentialAddressRepublicId"] = this.residentialAddressRepublicId;
-        data["residentialAddressProvinceId"] = this.residentialAddressProvinceId;
-        data["residentialAddressCommunityId"] = this.residentialAddressCommunityId;
-        data["birthplaceRepublicId"] = this.birthplaceRepublicId;
-        data["birthplaceProvinceId"] = this.birthplaceProvinceId;
-        data["birthplaceCommunityId"] = this.birthplaceCommunityId;
+        data["registrationAddress"] = this.registrationAddress ? this.registrationAddress.toJSON() : <any>undefined;
+        data["residentialAddress"] = this.residentialAddress ? this.residentialAddress.toJSON() : <any>undefined;
+        data["birthplaceAddress"] = this.birthplaceAddress ? this.birthplaceAddress.toJSON() : <any>undefined;
         return data;
     }
 }
@@ -8307,16 +8586,66 @@ export interface INotificationUserFilterResponse {
     birthdateStart?: string | undefined;
     birthdateEnd?: string | undefined;
     gender?: Gender | undefined;
-    status?: UserProgressStatus | undefined;
-    registrationAddressRepublicId?: string | undefined;
-    registrationAddressProvinceId?: string | undefined;
-    registrationAddressCommunityId?: string | undefined;
-    residentialAddressRepublicId?: string | undefined;
-    residentialAddressProvinceId?: string | undefined;
-    residentialAddressCommunityId?: string | undefined;
-    birthplaceRepublicId?: string | undefined;
-    birthplaceProvinceId?: string | undefined;
-    birthplaceCommunityId?: string | undefined;
+    status?: VerificationStatus | undefined;
+    registrationAddress?: AddressMiniResponse | undefined;
+    residentialAddress?: AddressMiniResponse | undefined;
+    birthplaceAddress?: AddressMiniResponse | undefined;
+}
+
+export class AddressMiniResponse implements IAddressMiniResponse {
+    republicId?: string | undefined;
+    republicName?: string | undefined;
+    provinceId?: string | undefined;
+    provinceName?: string | undefined;
+    communityId?: string | undefined;
+    communityName?: string | undefined;
+
+    constructor(data?: IAddressMiniResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.republicId = _data["republicId"];
+            this.republicName = _data["republicName"];
+            this.provinceId = _data["provinceId"];
+            this.provinceName = _data["provinceName"];
+            this.communityId = _data["communityId"];
+            this.communityName = _data["communityName"];
+        }
+    }
+
+    static fromJS(data: any): AddressMiniResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new AddressMiniResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["republicId"] = this.republicId;
+        data["republicName"] = this.republicName;
+        data["provinceId"] = this.provinceId;
+        data["provinceName"] = this.provinceName;
+        data["communityId"] = this.communityId;
+        data["communityName"] = this.communityName;
+        return data;
+    }
+}
+
+export interface IAddressMiniResponse {
+    republicId?: string | undefined;
+    republicName?: string | undefined;
+    provinceId?: string | undefined;
+    provinceName?: string | undefined;
+    communityId?: string | undefined;
+    communityName?: string | undefined;
 }
 
 export class PaginatedListOfNotificationResponse implements IPaginatedListOfNotificationResponse {
@@ -8457,7 +8786,7 @@ export class PersonForNotificationResponse implements IPersonForNotificationResp
     registrationAddressResponse?: AddressResponse | undefined;
     residentialAddressResponse?: AddressResponse | undefined;
     birthplaceResponse?: AddressResponse | undefined;
-    status?: UserProgressStatus;
+    status?: VerificationStatus;
 
     constructor(data?: IPersonForNotificationResponse) {
         if (data) {
@@ -8516,7 +8845,71 @@ export interface IPersonForNotificationResponse {
     registrationAddressResponse?: AddressResponse | undefined;
     residentialAddressResponse?: AddressResponse | undefined;
     birthplaceResponse?: AddressResponse | undefined;
-    status?: UserProgressStatus;
+    status?: VerificationStatus;
+}
+
+export class ProblemDetails implements IProblemDetails {
+    type?: string | undefined;
+    title?: string | undefined;
+    status?: number | undefined;
+    detail?: string | undefined;
+    instance?: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IProblemDetails) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+        }
+    }
+
+    static fromJS(data: any): ProblemDetails {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProblemDetails();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        return data;
+    }
+}
+
+export interface IProblemDetails {
+    type?: string | undefined;
+    title?: string | undefined;
+    status?: number | undefined;
+    detail?: string | undefined;
+    instance?: string | undefined;
+
+    [key: string]: any;
 }
 
 export class UpdatePersonNameRequest implements IUpdatePersonNameRequest {
@@ -9337,9 +9730,10 @@ export class PersonResponse implements IPersonResponse {
     email?: string | undefined;
     phoneNumber?: string | undefined;
     registrationAddressResponse?: AddressResponse | undefined;
-    status?: UserProgressStatus;
+    status?: VerificationStatus;
     disableDate?: Date | undefined;
     disableReason?: string | undefined;
+    isUser?: boolean;
 
     constructor(data?: IPersonResponse) {
         if (data) {
@@ -9366,6 +9760,7 @@ export class PersonResponse implements IPersonResponse {
             this.status = _data["status"];
             this.disableDate = _data["disableDate"] ? new Date(_data["disableDate"].toString()) : <any>undefined;
             this.disableReason = _data["disableReason"];
+            this.isUser = _data["isUser"];
         }
     }
 
@@ -9392,6 +9787,7 @@ export class PersonResponse implements IPersonResponse {
         data["status"] = this.status;
         data["disableDate"] = this.disableDate ? this.disableDate.toISOString() : <any>undefined;
         data["disableReason"] = this.disableReason;
+        data["isUser"] = this.isUser;
         return data;
     }
 }
@@ -9408,9 +9804,10 @@ export interface IPersonResponse {
     email?: string | undefined;
     phoneNumber?: string | undefined;
     registrationAddressResponse?: AddressResponse | undefined;
-    status?: UserProgressStatus;
+    status?: VerificationStatus;
     disableDate?: Date | undefined;
     disableReason?: string | undefined;
+    isUser?: boolean;
 }
 
 export class Result implements IResult {
@@ -9567,15 +9964,13 @@ export enum RelationshipType {
     Other = 7,
 }
 
-export class MiniPersonInfoResponse implements IMiniPersonInfoResponse {
+export class FamilyMemberBaseResponse implements IFamilyMemberBaseResponse {
     id?: string;
     firstname?: string;
     lastname?: string;
     birthdate?: Date;
-    relationshipType?: RelationshipType;
-    isEditable?: boolean;
 
-    constructor(data?: IMiniPersonInfoResponse) {
+    constructor(data?: IFamilyMemberBaseResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -9590,14 +9985,12 @@ export class MiniPersonInfoResponse implements IMiniPersonInfoResponse {
             this.firstname = _data["firstname"];
             this.lastname = _data["lastname"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
-            this.relationshipType = _data["relationshipType"];
-            this.isEditable = _data["isEditable"];
         }
     }
 
-    static fromJS(data: any): MiniPersonInfoResponse {
+    static fromJS(data: any): FamilyMemberBaseResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new MiniPersonInfoResponse();
+        let result = new FamilyMemberBaseResponse();
         result.init(data);
         return result;
     }
@@ -9608,17 +10001,50 @@ export class MiniPersonInfoResponse implements IMiniPersonInfoResponse {
         data["firstname"] = this.firstname;
         data["lastname"] = this.lastname;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
-        data["relationshipType"] = this.relationshipType;
-        data["isEditable"] = this.isEditable;
         return data;
     }
 }
 
-export interface IMiniPersonInfoResponse {
+export interface IFamilyMemberBaseResponse {
     id?: string;
     firstname?: string;
     lastname?: string;
     birthdate?: Date;
+}
+
+export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IFamilyMemberResponse {
+    relationshipType?: RelationshipType;
+    isEditable?: boolean;
+
+    constructor(data?: IFamilyMemberResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.relationshipType = _data["relationshipType"];
+            this.isEditable = _data["isEditable"];
+        }
+    }
+
+    static override fromJS(data: any): FamilyMemberResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new FamilyMemberResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["relationshipType"] = this.relationshipType;
+        data["isEditable"] = this.isEditable;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IFamilyMemberResponse extends IFamilyMemberBaseResponse {
     relationshipType?: RelationshipType;
     isEditable?: boolean;
 }
@@ -9694,6 +10120,138 @@ export class UpdateRelationshipTypeCommand implements IUpdateRelationshipTypeCom
 export interface IUpdateRelationshipTypeCommand {
     toPersonId?: string;
     relationshipType?: RelationshipType;
+}
+
+export class PaginatedListOfFamilyHeadResponse implements IPaginatedListOfFamilyHeadResponse {
+    items?: FamilyHeadResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfFamilyHeadResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(FamilyHeadResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfFamilyHeadResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfFamilyHeadResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfFamilyHeadResponse {
+    items?: FamilyHeadResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class FamilyHeadResponse implements IFamilyHeadResponse {
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    identityDocumentType?: IdentityDocumentType | undefined;
+    identityDocumentNumber?: string | undefined;
+    birthdate?: Date | undefined;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
+
+    constructor(data?: IFamilyHeadResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.personId = _data["personId"];
+            this.fullName = _data["fullName"];
+            this.socialCard = _data["socialCard"];
+            this.identityDocumentType = _data["identityDocumentType"];
+            this.identityDocumentNumber = _data["identityDocumentNumber"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.email = _data["email"];
+            this.phoneNumber = _data["phoneNumber"];
+            this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): FamilyHeadResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new FamilyHeadResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["personId"] = this.personId;
+        data["fullName"] = this.fullName;
+        data["socialCard"] = this.socialCard;
+        data["identityDocumentType"] = this.identityDocumentType;
+        data["identityDocumentNumber"] = this.identityDocumentNumber;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["email"] = this.email;
+        data["phoneNumber"] = this.phoneNumber;
+        data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IFamilyHeadResponse {
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    identityDocumentType?: IdentityDocumentType | undefined;
+    identityDocumentNumber?: string | undefined;
+    birthdate?: Date | undefined;
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
 }
 
 export class CreateProvinceCommand implements ICreateProvinceCommand {

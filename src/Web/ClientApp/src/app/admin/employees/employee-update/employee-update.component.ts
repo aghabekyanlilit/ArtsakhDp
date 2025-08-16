@@ -158,6 +158,7 @@ export class EmployeeUpdateComponent implements OnInit {
     .filter(key => !isNaN(Number(key)))          // Get numeric keys
     .map(key => Number(key))
     .filter(value => value !== InformationType.None); // Exclude `None`
+
   actionType = ActionType;
   actionTypes = Object.keys(ActionType)
     .filter(key => !isNaN(Number(key)))         // Get numeric keys
@@ -226,11 +227,11 @@ export class EmployeeUpdateComponent implements OnInit {
       .filter(type => !selected.includes(type));
   }
 
-  getAvailableActionTypes(group: any): number[] {
-    const selectedInfoType = group.get('informationType')?.value;
-    if (selectedInfoType === this.informationType.FamilyMember) {
-      return [this.actionType.Edit];
-    }
+  getAvailableActionTypes(): number[] {
+    //const selectedInfoType = group.get('informationType')?.value;
+    //if (selectedInfoType === this.informationType.FamilyMember) {
+    //  return [this.actionType.Edit];
+    //}
     return this.actionTypes.map(Number); // return all action types
   }
 

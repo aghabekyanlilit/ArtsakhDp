@@ -104,7 +104,6 @@ public class RegistrationService(
             CountryCode = countryCode,
             PhoneNumber = phoneNumber,
             PersonId = personId,
-            RegistrationStatus = RegistrationStatus.InitialProfileCompleted,
             PreferredLanguage = language
         };
 

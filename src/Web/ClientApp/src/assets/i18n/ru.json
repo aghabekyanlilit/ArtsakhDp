@@ -112,7 +112,15 @@
     "actions": "Действия",
     "translateDataTitle": "Перевести данные",
     "status": "Статус",
-    "disableReason": "Причина деактивации"
+    "disableReason": "Причина деактивации",
+    "statusHistory": {
+      "datetime": "Дата",
+      "previousStatus": "Предыдущий статус",
+      "newStatus": "Новый статус",
+      "comment": "Комментарий",
+      "changedBy": "Кем изменено",
+      "changeStatusTitle": "Изменение статуса пользователя «{{fullName}}»"
+    }
   },
   "address": {
     "republic": "Государство",
@@ -336,9 +344,18 @@
     "restoreWarningMessage": "Вы уверены, что хотите активировать пользователя {{name}}?",
     "inactiveUsers": "Деактивированные пользователи",
     "translateData": "Перевести данные",
+    "statusHistory": "Хронология переходов по статусам",
     "stages": {
-      "InitialProfileCompleted": "Неполные данные",
-      "Completed": "Новые",
+      "None": "Неполные данные",
+      "Pending": "Новые",
+      "InProgress": "В обработке",
+      "UnderReview": "На проверке",
+      "Approved": "Утверждено",
+      "Rejected": "Отклонено"
+    },
+    "verificationStatus": {
+      "None": "Неполные данные",
+      "Pending": "Новые",
       "InProgress": "В обработке",
       "UnderReview": "На проверке",
       "Approved": "Утверждено",
@@ -362,7 +379,8 @@
     "user": "пользователь",
     "receiversCriteria": "Критерии получателей",
     "back": "Назад",
-    "birthRange": "Диапазон дат рождения"
+    "birthRange": "Диапазон дат рождения",
+    "receivers": "Получатели"
   },
   "messages": {
     "registrationSucceeded": "Регистрация прошла успешно",
@@ -394,7 +412,9 @@
     "familyMemberRelationshipTypeUpdateSucceeded": "Тип родства члена семьи успешно обновлён.",
     "familyMemberRelationshipTypeUpdateFailed": "Не удалось обновить тип родства члена семьи.",
     "notificationCreateSucceeded": "Уведомление успешно создано",
-    "notificationCreateFailed": "Не удалось создать уведомление."
+    "notificationCreateFailed": "Не удалось создать уведомление.",
+    "statusChangeSucceeded": "Статус пользователя обновлён.",
+    "statusChangeFailed": "Ошибка при обновлении статуса."
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",

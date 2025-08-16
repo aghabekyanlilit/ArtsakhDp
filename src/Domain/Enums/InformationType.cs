@@ -3,7 +3,6 @@ public enum InformationType
 {
     None,
     Person, 
-    FamilyMember,
     Building,
     Land,
     MovableProperty,

@@ -13,5 +13,5 @@ public class PersonForNotificationResponse
     public AddressResponse? RegistrationAddressResponse { get; set; }
     public AddressResponse? ResidentialAddressResponse { get; set; }
     public AddressResponse? BirthplaceResponse { get; set; }
-    public UserProgressStatus Status { get; set; }
+    public VerificationStatus Status { get; set; }
 }

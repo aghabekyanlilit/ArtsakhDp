@@ -1,5 +1,4 @@
-﻿using System;
-using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
@@ -48,17 +47,18 @@ public class BuildingService(
 
             await context.BeginTransactionAsync();
 
-            var personId = await context.People
-                .AsNoTracking()
-                .Where(x => x.Id == CurrentPersonId)
-                .Select(x => x.Id)
-                .FirstOrDefaultAsync(cancellationToken);
+            var personExists = await context.People
+                 .AsNoTracking()
+                 .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+
+            if (!personExists)
+                throw new RestApiResponseException("Person is not approved.");
 
             var addressId = await addressService.UpsertAddressAsync(request.RegistrationAddress, cancellationToken);
 
             var building = new Building
             {
-                PersonId = personId,
+                PersonId = CurrentPersonId,
                 BuildingType = request.BuildingType,
                 Area = request.Area,
                 CertificateNumber = request.CertificateNumber,
@@ -115,6 +115,31 @@ public class BuildingService(
             var building = await context.Buildings
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(Building), request.Id);
+
+            bool isOwner = building.PersonId == CurrentPersonId;
+
+            if (isOwner)
+            {
+                if (building.VerificationStatus != VerificationStatus.None && building.VerificationStatus != VerificationStatus.Pending)
+                    throw new RestApiResponseException("You cannot update the building in its current state.");
+            }
+            else
+            {
+                await permissionCheckerService.EnsureHasPermissionAsync(
+                    currentUserService.Id,
+                    InformationType.Building,
+                    ActionType.Edit,
+                    cancellationToken);
+            }
+
+            var person = await context.People
+                .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
+                ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
+
+            if (person.VerificationStatus != VerificationStatus.Approved)
+            {
+                throw new RestApiResponseException("You cannot update the building because your account is not approved.");
+            }
 
             await UpdateBuildingDetailsAsync(request, building, cancellationToken);
 
@@ -274,6 +299,7 @@ public class BuildingService(
                 Area = b.Area,
                 CertificateNumber = b.CertificateNumber,
                 HasCertificateFiles = b.HasCertificateFiles,
+                VerificationStatus = b.VerificationStatus,
                 Address = new AddressResponse
                 {
                     Id = b.RegistrationAddress.Id,
@@ -407,7 +433,8 @@ public class BuildingService(
                 b.Area,
                 b.CertificateNumber,
                 b.HasCertificateFiles,
-                b.RegistrationAddressId
+                b.RegistrationAddressId,
+                b.VerificationStatus
             })
             .ToListAsync(cancellationToken);
 
@@ -472,6 +499,7 @@ public class BuildingService(
                 Area = b.Area,
                 CertificateNumber = b.CertificateNumber,
                 HasCertificateFiles = b.HasCertificateFiles,
+                VerificationStatus = b.VerificationStatus,
                 Address = address == null ? null : new AddressResponse
                 {
                     Id = address.Id,

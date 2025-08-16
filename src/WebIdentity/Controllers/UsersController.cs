@@ -1,7 +1,5 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.CurrentUsers;
-using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
@@ -23,23 +21,8 @@ namespace ArtsakhApp.WebIdentity.Controllers;
 [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class UsersController(UserManager<User> userManager,
     ICurrentUserService currentUserService,
-    IFileMetadataService fileMetadataService,
     IUserService userService) : ApiControllerBase
 {
-    [HttpPost("complete-profile")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CompleteProfile(
-        [FromForm] PersonExtendedCommand request,
-        List<IFormFile> files,
-        CancellationToken cancellationToken)
-    {
-        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
-
-        await userService.CompleteUserProfileAsync(request, fileMetadataRequests, cancellationToken);
-        return Ok();
-    }
-
     [HttpGet]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(UserInfoResponse), StatusCodes.Status200OK)]

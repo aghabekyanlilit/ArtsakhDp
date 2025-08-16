@@ -51,7 +51,6 @@ public partial class NotificationService
                 u.Email,
                 u.Person.SocialCard,
                 u.Person.Birthdate,
-                u.RegistrationStatus,
                 u.Person.VerificationStatus,
                 PersonTranslations = u.Person.PersonTranslations.ToList(),
                 RegistrationAddress = new
@@ -136,12 +135,6 @@ public partial class NotificationService
             var middleName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Middlename);
             var fullName = $"{lastName} {firstName} {middleName}".Trim();
 
-            UserProgressStatus status = user.RegistrationStatus == RegistrationStatus.InitialProfileCompleted
-                ? UserProgressStatus.InitialProfileCompleted
-                : UserProgressStatusMapper.VerificationMap
-                    .FirstOrDefault(kv => kv.Value == user.VerificationStatus)
-                    .Key;
-
             return new PersonForNotificationResponse
             {
                 PersonId = user.PersonId ?? Guid.Empty,
@@ -172,7 +165,7 @@ public partial class NotificationService
                     CommunityName = user.Birthplace.CommunityName ?? "",
                     StreetAndNumber = user.Birthplace.StreetAndNumber
                 },
-                Status = status,
+                Status = user.VerificationStatus,
             };
         }).ToList();
 
@@ -184,10 +177,91 @@ public partial class NotificationService
         );
     }
 
-    public async Task<NotificationResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<NotificationResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         var notification = await GetEntityByIdAsync(id, cancellationToken);
-        var notificationUserFilter = notification.NotificationUserFilter;
+        var filter = notification.NotificationUserFilter;
+
+        if (filter == null)
+        {
+            return new NotificationResponse(
+                notification.Id,
+                notification.Title,
+                notification.Body,
+                notification.CreatedBy,
+                notification.Created,
+                notification.SendingTypes.ToNotificationSendingTypeEnum(),
+                null
+            );
+        }
+
+        var republicIds = new HashSet<Guid>(
+            new[] { filter.RegistrationAddressRepublicId, filter.ResidentialAddressRepublicId, filter.BirthplaceRepublicId }
+            .Where(id => id.HasValue)
+            .Select(id => id!.Value));
+
+        var provinceIds = new HashSet<Guid>(
+            new[] { filter.RegistrationAddressProvinceId, filter.ResidentialAddressProvinceId, filter.BirthplaceProvinceId }
+            .Where(id => id.HasValue)
+            .Select(id => id!.Value));
+
+        var communityIds = new HashSet<Guid>(
+            new[] { filter.RegistrationAddressCommunityId, filter.ResidentialAddressCommunityId, filter.BirthplaceCommunityId }
+            .Where(id => id.HasValue)
+            .Select(id => id!.Value));
+
+        var republicsDict = await context.RepublicContents
+            .Where(rc => republicIds.Contains(rc.RepublicId) && rc.Language == language)
+            .ToDictionaryAsync(rc => rc.RepublicId, rc => rc.Name, cancellationToken);
+
+        var provincesDict = await context.ProvinceContents
+            .Where(pc => provinceIds.Contains(pc.ProvinceId) && pc.Language == language)
+            .ToDictionaryAsync(pc => pc.ProvinceId, pc => pc.Name, cancellationToken);
+
+        var communitiesDict = await context.CommunityContents
+            .Where(cc => communityIds.Contains(cc.CommunityId) && cc.Language == language)
+            .ToDictionaryAsync(cc => cc.CommunityId, cc => cc.Name, cancellationToken);
+
+        AddressMiniResponse CreateAddressResponse(Guid? republicId, Guid? provinceId, Guid? communityId)
+        {
+            republicsDict.TryGetValue(republicId ?? Guid.Empty, out var republicName);
+            provincesDict.TryGetValue(provinceId ?? Guid.Empty, out var provinceName);
+            communitiesDict.TryGetValue(communityId ?? Guid.Empty, out var communityName);
+
+            return new AddressMiniResponse
+            {
+                RepublicId = republicId,
+                RepublicName = republicName,
+                ProvinceId = provinceId,
+                ProvinceName = provinceName,
+                CommunityId = communityId,
+                CommunityName = communityName
+            };
+        }
+
+        var userFilterResponse = new NotificationUserFilterResponse
+        {
+            Id = filter.Id,
+            BirthdateStart = filter.BirthdateStart,
+            BirthdateEnd = filter.BirthdateEnd,
+            Gender = filter.Gender,
+            Status = filter.Status,
+
+            RegistrationAddress = CreateAddressResponse(
+                filter.RegistrationAddressRepublicId,
+                filter.RegistrationAddressProvinceId,
+                filter.RegistrationAddressCommunityId),
+
+            ResidentialAddress = CreateAddressResponse(
+                filter.ResidentialAddressRepublicId,
+                filter.ResidentialAddressProvinceId,
+                filter.ResidentialAddressCommunityId),
+
+            BirthplaceAddress = CreateAddressResponse(
+                filter.BirthplaceRepublicId,
+                filter.BirthplaceProvinceId,
+                filter.BirthplaceCommunityId)
+        };
 
         return new NotificationResponse(
             notification.Id,
@@ -196,25 +270,7 @@ public partial class NotificationService
             notification.CreatedBy,
             notification.Created,
             notification.SendingTypes.ToNotificationSendingTypeEnum(),
-            notificationUserFilter == null
-                ? null
-                : new NotificationUserFilterResponse()
-                {
-                    Id = notificationUserFilter.Id,
-                    BirthdateStart = notificationUserFilter.BirthdateStart,
-                    BirthdateEnd = notificationUserFilter.BirthdateEnd,
-                    Gender = notificationUserFilter.Gender,
-                    Status = notificationUserFilter.Status,
-                    RegistrationAddressRepublicId = notificationUserFilter.RegistrationAddressRepublicId,
-                    RegistrationAddressProvinceId = notificationUserFilter.RegistrationAddressProvinceId,
-                    RegistrationAddressCommunityId = notificationUserFilter.RegistrationAddressCommunityId,
-                    ResidentialAddressRepublicId = notificationUserFilter.ResidentialAddressRepublicId,
-                    ResidentialAddressProvinceId = notificationUserFilter.ResidentialAddressProvinceId,
-                    ResidentialAddressCommunityId = notificationUserFilter.ResidentialAddressCommunityId,
-                    BirthplaceRepublicId = notificationUserFilter.BirthplaceRepublicId,
-                    BirthplaceProvinceId = notificationUserFilter.BirthplaceProvinceId,
-                    BirthplaceCommunityId = notificationUserFilter.BirthplaceCommunityId
-                }
+            userFilterResponse
         );
     }
 

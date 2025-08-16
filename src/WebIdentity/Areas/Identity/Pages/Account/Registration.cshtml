@@ -189,15 +189,15 @@
 </div>
 
 <script>
-    @*document.addEventListener("DOMContentLoaded", function () {
-        const elem = document.getElementById('birthdate');
-        const datepicker = new Datepicker(elem, {
-            format: 'dd/mm/yyyy',
-            autohide: true,
-            clearBtn: true,
-            todayHighlight: true
-        });
-    });*@
+    document.addEventListener("DOMContentLoaded", function () {
+       const countryCode = '@Html.Raw(Model.RegistrationModel?.CountryCode ?? "")';
+       const phone = '@Model.RegistrationModel?.Phone ?? ""'; 
+
+        if (countryCode && phone) {
+            iti.setNumber(countryCode + phone); 
+        }
+    });
+
     const input = document.querySelector("#phone");
     const iti = window.intlTelInput(input, {
         initialCountry: "am",
@@ -225,12 +225,14 @@
 
     const ssn = document.getElementById('ssn');
     const checkbox = document.getElementById('IsLocalCitizen');
-    checkbox.checked = false;
 
-    // Listen to checkbox change event
-    checkbox.addEventListener('change', function () {
+    function updateSSNVisibility() {
         ssn.style.display = checkbox.checked ? "block" : "none";
-    });
+    }
+
+    updateSSNVisibility();
+
+    checkbox.addEventListener('change', updateSSNVisibility);
 
     @*form.addEventListener("submit", function (e) {
         if (!form.checkValidity()) {

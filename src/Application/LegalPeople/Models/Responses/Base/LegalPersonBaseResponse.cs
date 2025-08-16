@@ -17,4 +17,5 @@ public class LegalPersonBaseResponse
     public decimal? BusinessEstimatedValue { get; set; }
     public bool HasCertificateFiles { get; set; }
     public bool HasRegistryExtractFiles { get; set; }
+    public VerificationStatus VerificationStatus { get; set; }
 }

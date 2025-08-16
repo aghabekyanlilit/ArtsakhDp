@@ -31,6 +31,9 @@ import {
 import {NotFoundComponent} from "./error-pages/not-found/not-found.component";
 import {legalEntitiesResolver} from "./resolvers/lost-properties/legal-entites/legal-entities.resolver";
 import {familyMemberResolver} from "./resolvers/family-member/family-member.resolver";
+import {
+  notificationReceiversResolver
+} from "./resolvers/group-notifications/notification-receivers/notification-receivers.resolver";
 
 export const routes: Routes = [
   {
@@ -85,7 +88,9 @@ export const routes: Routes = [
   {
     path: 'group-notifications/:id',
     loadComponent: () => import('./group-notifications/notification-details/notification-details.component')
-      .then(x => x.NotificationDetailsComponent)
+      .then(x => x.NotificationDetailsComponent),
+    resolve: {paginatedList: notificationReceiversResolver },
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange'
   },
   {path: 'not-found', component: NotFoundComponent},
   {path: '**', component: NotFoundComponent}
