@@ -2313,7 +2313,7 @@ export interface INotificationsClient {
     notifications_Update(id: string, request: UpdateNotificationRequest): Observable<FileResponse>;
     notifications_GetById(id: string): Observable<NotificationResponse>;
     notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, sendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNotificationResponse>;
-    notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
+    notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
 }
 
 @Injectable({
@@ -2666,7 +2666,7 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
+    notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
         let url_ = this.baseUrl + "/api/Notifications/{id}/people/paginated?";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -2675,9 +2675,7 @@ export class NotificationsClient implements INotificationsClient {
             throw new Error("The parameter 'notificationId' cannot be null.");
         else if (notificationId !== undefined)
             url_ += "NotificationId=" + encodeURIComponent("" + notificationId) + "&";
-        if (language === null)
-            throw new Error("The parameter 'language' cannot be null.");
-        else if (language !== undefined)
+        if (language !== undefined && language !== null)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
