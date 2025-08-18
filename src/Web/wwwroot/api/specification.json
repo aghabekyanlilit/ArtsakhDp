@@ -2141,7 +2141,12 @@
             "name": "Language",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/Language"
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                }
+              ]
             },
             "x-position": 3
           },
