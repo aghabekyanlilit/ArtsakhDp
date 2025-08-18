@@ -164,12 +164,8 @@ public class PersonRelationshipService(
                 r.RelationshipType,
                 r.Language
             })
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (relationship == null)
-        {
-            throw new NotFoundException(nameof(PersonRelationship), toPersonId);
-        }
+            .FirstOrDefaultAsync(cancellationToken) 
+            ?? throw new NotFoundException(nameof(PersonRelationship), toPersonId);
 
         var baseDetails = await personService.GetPersonDetailBaseByIdAsync(toPersonId, lang ?? relationship.Language, cancellationToken);
 

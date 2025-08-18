@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using System.Reflection;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Entities.Chatting;
 using Microsoft.AspNetCore.Identity;
@@ -25,6 +26,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
     }
 
+    public DbSet<Audit> Audits => Set<Audit>();
     public DbSet<Person> People => Set<Person>();
     public DbSet<Republic> Republics => Set<Republic>();
     public DbSet<RepublicContent> RepublicContents => Set<RepublicContent>();
@@ -59,10 +61,17 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
     public DbSet<UserMessage> UserMessages => Set<UserMessage>();
     public DbSet<VerificationStatusHistory> VerificationStatusHistories => Set<VerificationStatusHistory>();
-    
-    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        SaveChangesAsync(true, cancellationToken);
+
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,
+       CancellationToken cancellationToken = default)
     {
-        return await base.SaveChangesAsync(cancellationToken);
+        var auditEntries = OnBeforeSaveChanges();
+        var result = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        await OnAfterSaveChanges(auditEntries);
+        return result;
     }
 
     public async Task BeginTransactionAsync()
@@ -113,5 +122,93 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
                 _currentTransaction = null;
             }
         }
+    }
+
+    private List<AuditEntry> OnBeforeSaveChanges()
+    {
+        ChangeTracker.DetectChanges();
+        var auditEntries = new List<AuditEntry>();
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.Entity is Audit ||
+                entry.Entity.GetType().Name.StartsWith("OpenIddict") ||
+                entry.State == EntityState.Detached ||
+                entry.State == EntityState.Unchanged ||
+                Attribute.IsDefined(entry.Entity.GetType(), typeof(IgnoreAuditAttribute)))
+                continue;
+
+            var auditEntry = new AuditEntry(entry);
+            auditEntry.TableName = entry.Metadata.GetTableName() ?? string.Empty;
+            auditEntries.Add(auditEntry);
+
+            foreach (var property in entry.Properties)
+            {
+                if (property.IsTemporary)
+                {
+                    auditEntry.TemporaryProperties.Add(property);
+                    continue;
+                }
+
+                string propertyName = property.Metadata.Name;
+
+                if (property.Metadata.IsPrimaryKey())
+                {
+                    auditEntry.KeyValues[propertyName] = property.CurrentValue ?? DBNull.Value;
+                    continue;
+                }
+
+                switch (entry.State)
+                {
+                    case EntityState.Added:
+                        auditEntry.NewValues[propertyName] = property.CurrentValue ?? DBNull.Value;
+                        break;
+
+                    case EntityState.Deleted:
+                        auditEntry.OldValues[propertyName] = property.OriginalValue ?? DBNull.Value;
+                        break;
+
+                    case EntityState.Modified:
+                        if (property.IsModified)
+                        {
+                            auditEntry.OldValues[propertyName] = property.OriginalValue ?? DBNull.Value;
+                            auditEntry.NewValues[propertyName] = property.CurrentValue ?? DBNull.Value;
+                        }
+
+                        break;
+                }
+            }
+        }
+
+        foreach (var auditEntry in auditEntries.Where(_ => !_.HasTemporaryProperties))
+        {
+            Audits.Add(auditEntry.ToAudit());
+        }
+
+        return auditEntries.Where(_ => _.HasTemporaryProperties).ToList();
+    }
+
+    private Task OnAfterSaveChanges(List<AuditEntry> auditEntries)
+    {
+        if (auditEntries == null || auditEntries.Count == 0)
+            return Task.CompletedTask;
+
+        foreach (var auditEntry in auditEntries)
+        {
+            foreach (var prop in auditEntry.TemporaryProperties)
+            {
+                if (prop.Metadata.IsPrimaryKey())
+                {
+                    auditEntry.KeyValues[prop.Metadata.Name] = prop.CurrentValue ?? DBNull.Value;
+                }
+                else
+                {
+                    auditEntry.NewValues[prop.Metadata.Name] = prop.CurrentValue ?? DBNull.Value;
+                }
+            }
+
+            Audits.Add(auditEntry.ToAudit());
+        }
+
+        return SaveChangesAsync();
     }
 }
