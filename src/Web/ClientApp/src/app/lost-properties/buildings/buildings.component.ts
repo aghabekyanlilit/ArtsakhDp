@@ -5,31 +5,28 @@ import {MatIcon} from "@angular/material/icon";
 import {MatCardModule} from "@angular/material/card";
 import {
   BuildingResponse,
-  BuildingType,
-  PaginatedListOfPersonForNotificationResponse,
-  PersonForNotificationResponse
+  BuildingType
 } from "../../web-api-client";
 import {FileViewComponent} from "../../shared/file-view/file-view.component";
 import {CoOwnerComponent} from "../co-owner/co-owner.component";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
-import {MatTableDataSource} from "@angular/material/table";
-import {finalize} from "rxjs";
+import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-buildings',
   standalone: true,
-  imports: [
-    TranslatePipe,
-    MatButton,
-    MatIcon,
-    MatCardModule,
-    MatMiniFabButton,
-    FileViewComponent,
-    CoOwnerComponent,
-    RouterLink
-  ],
+    imports: [
+        TranslatePipe,
+        MatButton,
+        MatIcon,
+        MatCardModule,
+        MatMiniFabButton,
+        CoOwnerComponent,
+        RouterLink,
+        EmptyViewComponent
+    ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css'
 })

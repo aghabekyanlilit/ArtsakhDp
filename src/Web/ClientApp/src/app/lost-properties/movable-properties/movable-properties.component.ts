@@ -5,11 +5,12 @@ import {MatButtonModule} from "@angular/material/button";
 import {CoOwnerComponent} from "../co-owner/co-owner.component";
 import {FileViewComponent} from "../../shared/file-view/file-view.component";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
-import {LandResponse, MovablePropertyResponse, MovablePropertyType} from "../../web-api-client";
+import {MovablePropertyResponse, MovablePropertyType} from "../../web-api-client";
 import {FileSizePipe} from "../../shared/file-view/file-size.pipe";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
+import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-movable-properties',
@@ -19,12 +20,11 @@ import {map, tap} from "rxjs/operators";
     MatIcon,
     MatButtonModule,
     CoOwnerComponent,
-    FileViewComponent,
     MatCard,
     MatCardContent,
     MatCardTitle,
-    FileSizePipe,
-    RouterLink
+    RouterLink,
+    EmptyViewComponent
   ],
   templateUrl: './movable-properties.component.html',
   styleUrl: './movable-properties.component.css'

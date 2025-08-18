@@ -1,64 +1,76 @@
 <div class="main-container">
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'lostProperties.movableProperty' | translate }}</div>
-    <button mat-stroked-button (click)="addMovableProperty()">
-      {{ 'lostProperties.addMovableProperty' | translate }}
-      <mat-icon class="material-icons-outlined">add</mat-icon>
-    </button>
+    @if (movableProperties.length > 0) {
+      <button mat-stroked-button (click)="addMovableProperty()">
+        {{ 'lostProperties.addMovableProperty' | translate }}
+        <mat-icon class="material-icons-outlined">add</mat-icon>
+      </button>
+    }
   </div>
   <div class="flex-row-wrap flex-row-center gap-30">
-    @for (movableProperty of movableProperties; track movableProperty.id) {
-      <mat-card class="w-100">
-        <mat-card-content>
-          <mat-card-title>
-            <div class="flex-row-between">
-              <div class="mat-headline-medium">
-                {{ 'movablePropertyType.' + MovablePropertyType[movableProperty.type] | translate }}
-              </div>
-              <button mat-mini-fab [routerLink]="['/lost-properties/movable-properties', movableProperty.id, 'edit']">
-                <mat-icon class="material-icons-outlined">edit</mat-icon>
-              </button>
-            </div>
-          </mat-card-title>
-          <div class="flex-column gap-10">
-            <div class="flex-row gap-10">
-              <mat-icon color="primary">tag</mat-icon>
-              <div class="mat-body-large">{{ movableProperty.registrationNumber }}</div>
-            </div>
-            <div class="flex-row gap-10">
-              <mat-icon color="primary">code</mat-icon>
-              <div class="mat-body-large">{{ movableProperty.vinCode }}</div>
-            </div>
-            <div class="flex-row gap-10">
-              <mat-icon color="primary" class="material-icons-outlined">category</mat-icon>
-              <div class="flex-row-start gap-5">
-                <div class="mat-body-large">{{ movableProperty.brand }}</div>
-                <div class="dot"></div>
-                <div class="mat-body-large">{{ movableProperty.bodyType }}</div>
-              </div>
-            </div>
-            <div class="flex-row gap-10">
-              <mat-icon color="primary" class="material-icons-outlined">event_note</mat-icon>
-              <div class="mat-body-large">
-                {{ movableProperty.releaseDate }}
-              </div>
-            </div>
-            <div class="flex-row-wrap gap-20">
-              <div class="flex-column gap-10 flex-auto">
-                <div class="flex-row gap-10">
-                  <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
-                  <div class="mat-body-large">{{ 'lostProperties.coOwners' | translate }}
-                    ({{ movableProperty.coOwners.length }})
-                  </div>
+    @if (movableProperties.length > 0) {
+      @for (movableProperty of movableProperties; track movableProperty.id) {
+        <mat-card class="w-100">
+          <mat-card-content>
+            <mat-card-title>
+              <div class="flex-row-between">
+                <div class="mat-headline-medium">
+                  {{ 'movablePropertyType.' + MovablePropertyType[movableProperty.type] | translate }}
                 </div>
-                @for (coOwner of movableProperty.coOwners; track coOwner.id) {
-                  <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
-                }
+                <button mat-mini-fab [routerLink]="['/lost-properties/movable-properties', movableProperty.id, 'edit']">
+                  <mat-icon class="material-icons-outlined">edit</mat-icon>
+                </button>
+              </div>
+            </mat-card-title>
+            <div class="flex-column gap-10">
+              <div class="flex-row gap-10">
+                <mat-icon color="primary">tag</mat-icon>
+                <div class="mat-body-large">{{ movableProperty.registrationNumber }}</div>
+              </div>
+              <div class="flex-row gap-10">
+                <mat-icon color="primary">code</mat-icon>
+                <div class="mat-body-large">{{ movableProperty.vinCode }}</div>
+              </div>
+              <div class="flex-row gap-10">
+                <mat-icon color="primary" class="material-icons-outlined">category</mat-icon>
+                <div class="flex-row-start gap-5">
+                  <div class="mat-body-large">{{ movableProperty.brand }}</div>
+                  <div class="dot"></div>
+                  <div class="mat-body-large">{{ movableProperty.bodyType }}</div>
+                </div>
+              </div>
+              <div class="flex-row gap-10">
+                <mat-icon color="primary" class="material-icons-outlined">event_note</mat-icon>
+                <div class="mat-body-large">
+                  {{ movableProperty.releaseDate }}
+                </div>
+              </div>
+              <div class="flex-row-wrap gap-20">
+                <div class="flex-column gap-10 flex-auto">
+                  <div class="flex-row gap-10">
+                    <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
+                    <div class="mat-body-large">{{ 'lostProperties.coOwners' | translate }}
+                      ({{ movableProperty.coOwners.length }})
+                    </div>
+                  </div>
+                  @for (coOwner of movableProperty.coOwners; track coOwner.id) {
+                    <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
+                  }
+                </div>
               </div>
             </div>
-          </div>
-        </mat-card-content>
-      </mat-card>
+          </mat-card-content>
+        </mat-card>
+      }
+    } @else {
+      <app-empty-view
+        [imageUrl]="'assets/images/movable-property.svg'"
+        [text]="'lostProperties.noMovablePropertiesYet'"
+        [buttonText]="'lostProperties.addMovableProperty'"
+        [buttonIcon]="'add'"
+        (buttonClick)="addMovableProperty()">
+      </app-empty-view>
     }
   </div>
 </div>
