@@ -22,27 +22,25 @@ public partial class NotificationService
     public async Task<PaginatedList<PersonForNotificationResponse>> GetPeoplePaginatedAsync(
         GetNotificationPeopleRequest request, CancellationToken cancellationToken)
     {
-        var langCode = request.Language.ToCode();
+        var language = request.Language ?? Language.Hy;
+        var langCode = language.ToCode();
         var notification = await GetEntityByIdAsync(request.NotificationId, cancellationToken);
 
         var usersQueryable = context.UserNotifications
             .Where(u => u.NotificationId == notification.Id)
-            .Include(u => u.User)
-            .ThenInclude(up => up.Person)
-            .ThenInclude(p => p.PersonTranslations)
-            //
-            .Include(u => u.User)
-            .ThenInclude(up => up.Person)
-            .ThenInclude(p => p.RegistrationAddress)
-            //
-            .Include(u => u.User)
-            .ThenInclude(up => up.Person)
-            .ThenInclude(p => p.ResidentialAddress)
-            //
-            .Include(u => u.User)
-            .ThenInclude(up => up.Person)
-            .ThenInclude(p => p.Birthplace)
-            .ThenInclude(b=>b.Republic)
+            .Include(u => u.User.Person.PersonTranslations)
+            //RegistrationAddress
+            .Include(u => u.User.Person.RegistrationAddress.Republic.RepublicContents)
+            .Include(u => u.User.Person.RegistrationAddress.Community.CommunityContents)
+            .Include(u => u.User.Person.RegistrationAddress.Province.ProvinceContents)
+            //ResidentialAddress
+            .Include(u => u.User.Person.ResidentialAddress.Republic.RepublicContents)
+            .Include(u => u.User.Person.ResidentialAddress.Community.CommunityContents)
+            .Include(u => u.User.Person.ResidentialAddress.Province.ProvinceContents)
+            //Birthplace
+            .Include(u => u.User.Person.Birthplace.Republic.RepublicContents)
+            .Include(u => u.User.Person.Birthplace.Community.CommunityContents)
+            .Include(u => u.User.Person.Birthplace.Province.ProvinceContents)
             .Select(u => u.User);
 
         var projectedQuery = usersQueryable
@@ -59,19 +57,19 @@ public partial class NotificationService
                 {
                     RepublicName = u.Person.RegistrationAddress!.Republic != null
                         ? u.Person.RegistrationAddress.Republic.RepublicContents
-                            .Where(rc => rc.Language == request.Language)
+                            .Where(rc => rc.Language == language)
                             .Select(rc => rc.Name)
                             .FirstOrDefault()
                         : null,
                     ProvinceName = u.Person.RegistrationAddress.Province != null
                         ? u.Person.RegistrationAddress.Province.ProvinceContents
-                            .Where(pc => pc.Language == request.Language)
+                            .Where(pc => pc.Language == language)
                             .Select(pc => pc.Name)
                             .FirstOrDefault()
                         : null,
                     CommunityName = u.Person.RegistrationAddress.Community != null
                         ? u.Person.RegistrationAddress.Community.CommunityContents
-                            .Where(cc => cc.Language == request.Language)
+                            .Where(cc => cc.Language == language)
                             .Select(cc => cc.Name)
                             .FirstOrDefault()
                         : null,
@@ -82,19 +80,19 @@ public partial class NotificationService
                 {
                     RepublicName = u.Person.ResidentialAddress!.Republic != null
                         ? u.Person.ResidentialAddress.Republic.RepublicContents
-                            .Where(rc => rc.Language == request.Language)
+                            .Where(rc => rc.Language == language)
                             .Select(rc => rc.Name)
                             .FirstOrDefault()
                         : null,
                     ProvinceName = u.Person.ResidentialAddress.Province != null
                         ? u.Person.ResidentialAddress.Province.ProvinceContents
-                            .Where(pc => pc.Language == request.Language)
+                            .Where(pc => pc.Language == language)
                             .Select(pc => pc.Name)
                             .FirstOrDefault()
                         : null,
                     CommunityName = u.Person.ResidentialAddress.Community != null
                         ? u.Person.ResidentialAddress.Community.CommunityContents
-                            .Where(cc => cc.Language == request.Language)
+                            .Where(cc => cc.Language == language)
                             .Select(cc => cc.Name)
                             .FirstOrDefault()
                         : null,
@@ -105,19 +103,19 @@ public partial class NotificationService
                 {
                     RepublicName = u.Person.Birthplace!.Republic != null
                         ? u.Person.Birthplace.Republic.RepublicContents
-                            .Where(rc => rc.Language == request.Language)
+                            .Where(rc => rc.Language == language)
                             .Select(rc => rc.Name)
                             .FirstOrDefault()
                         : null,
                     ProvinceName = u.Person.Birthplace.Province != null
                         ? u.Person.Birthplace.Province.ProvinceContents
-                            .Where(pc => pc.Language == request.Language)
+                            .Where(pc => pc.Language == language)
                             .Select(pc => pc.Name)
                             .FirstOrDefault()
                         : null,
                     CommunityName = u.Person.Birthplace.Community != null
                         ? u.Person.Birthplace.Community.CommunityContents
-                            .Where(cc => cc.Language == request.Language)
+                            .Where(cc => cc.Language == language)
                             .Select(cc => cc.Name)
                             .FirstOrDefault()
                         : null,
@@ -301,8 +299,9 @@ public partial class NotificationService
         var notification = await context.Notifications
             .Include(n => n.NotificationUserFilter)
             .FirstOrDefaultAsync(n =>
-                n.Id == id &&
-                (IsInWriterRole || n.UserNotifications.Any(un => un.UserId == currentUserService.Id)), cancellationToken);
+                    n.Id == id &&
+                    (IsInWriterRole || n.UserNotifications.Any(un => un.UserId == currentUserService.Id)),
+                cancellationToken);
 
         if (notification == null)
         {

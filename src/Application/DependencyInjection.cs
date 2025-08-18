@@ -4,6 +4,7 @@ using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.AssetCoOwnerships;
+using ArtsakhApp.Application.Audits;
 using ArtsakhApp.Application.BuildingFiles;
 using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Communities;
@@ -78,5 +79,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<IVerificationCodeService, VerificationCodeService>();
         builder.Services.AddScoped<IContactVerificationRequestService, ContactVerificationRequestService>();
         builder.Services.AddScoped<IVerificationStatusHistoryService, VerificationStatusHistoryService>();
+        builder.Services.AddScoped<IAuditService, AuditService>();
     }
 }

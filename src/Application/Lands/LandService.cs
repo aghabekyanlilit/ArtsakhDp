@@ -44,17 +44,18 @@ public class LandService(
 
             await context.BeginTransactionAsync();
 
-            var personId = await context.People
-                .AsNoTracking()
-                .Where(x => x.Id == CurrentPersonId)
-                .Select(x => x.Id)
-                .FirstOrDefaultAsync(cancellationToken);
+            var personExists = await context.People
+                 .AsNoTracking()
+                 .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+
+            if (!personExists)
+                throw new RestApiResponseException("Person is not approved.");
 
             var addressId = await addressService.UpsertAddressAsync(request.Address, cancellationToken);
 
             var land = new Land
             {
-                PersonId = personId,
+                PersonId = CurrentPersonId,
                 LandType = request.LandType,
                 Area = request.Area,
                 CertificateNumber = request.CertificateNumber,
@@ -111,6 +112,31 @@ public class LandService(
             var land = await context.Lands
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(Land));
+
+            bool isOwner = land.PersonId == CurrentPersonId;
+
+            if (isOwner)
+            {
+                if (land.VerificationStatus != VerificationStatus.None && land.VerificationStatus != VerificationStatus.Pending)
+                    throw new RestApiResponseException("You cannot update the land in its current state.");
+            }
+            else
+            {
+                await permissionCheckerService.EnsureHasPermissionAsync(
+                    currentUserService.Id,
+                    InformationType.Land,
+                    ActionType.Edit,
+                    cancellationToken);
+            }
+
+            var person = await context.People
+               .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
+               ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
+
+            if (person.VerificationStatus != VerificationStatus.Approved)
+            {
+                throw new RestApiResponseException("You cannot update the building because your account is not approved.");
+            }
 
             await UpdateLandDetailsAsync(request, land, cancellationToken);
 
@@ -270,6 +296,7 @@ public class LandService(
                 Area = l.Area,
                 CertificateNumber = l.CertificateNumber,
                 HasCertificateFiles = l.HasCertificateFiles,
+                VerificationStatus = l.VerificationStatus,
                 Address = new AddressResponse
                 {
                     Id = l.Address.Id,
@@ -403,6 +430,7 @@ public class LandService(
                 l.Area,
                 l.CertificateNumber,
                 l.HasCertificateFiles,
+                l.VerificationStatus,
                 Address = new
                 {
                     l.Address.Id,
@@ -431,6 +459,7 @@ public class LandService(
             Area = l.Area,
             CertificateNumber = l.CertificateNumber,
             HasCertificateFiles = l.HasCertificateFiles,
+            VerificationStatus = l.VerificationStatus,
             Address = new AddressResponse
             {
                 Id = l.Address.Id,

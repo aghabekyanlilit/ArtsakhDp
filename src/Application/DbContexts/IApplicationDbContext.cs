@@ -6,6 +6,7 @@ namespace ArtsakhApp.Application.DbContexts;
 
 public interface IApplicationDbContext
 {
+    DbSet<Audit> Audits { get; }
     DbSet<Person> People { get; }
     DbSet<Republic> Republics { get; }
     DbSet<RepublicContent> RepublicContents { get; }

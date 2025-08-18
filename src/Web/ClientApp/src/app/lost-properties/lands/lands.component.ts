@@ -5,10 +5,11 @@ import {TranslatePipe} from "@ngx-translate/core";
 import {CoOwnerComponent} from "../co-owner/co-owner.component";
 import {FileViewComponent} from "../../shared/file-view/file-view.component";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
-import {BuildingResponse, BuildingType, LandResponse, LandType} from "../../web-api-client";
+import {BuildingType, LandResponse, LandType} from "../../web-api-client";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
+import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-lands',
@@ -18,12 +19,12 @@ import {map, tap} from "rxjs/operators";
     MatIcon,
     TranslatePipe,
     CoOwnerComponent,
-    FileViewComponent,
     MatCard,
     MatCardContent,
     MatCardTitle,
     MatMiniFabButton,
-    RouterLink
+    RouterLink,
+    EmptyViewComponent
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'

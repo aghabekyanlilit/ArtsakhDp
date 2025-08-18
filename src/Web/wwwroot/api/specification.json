@@ -72,6 +72,156 @@
         }
       }
     },
+    "/api/Audits/log": {
+      "get": {
+        "tags": [
+          "Audits"
+        ],
+        "operationId": "Audits_GetAuditLog",
+        "parameters": [
+          {
+            "name": "Id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "DateFrom",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "DateTo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "TableName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 5
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 6
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedListOfAuditResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Audits/table-names": {
+      "get": {
+        "tags": [
+          "Audits"
+        ],
+        "operationId": "Audits_GetAuditTableNames",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Audits/download": {
+      "get": {
+        "tags": [
+          "Audits"
+        ],
+        "operationId": "Audits_DownloadAuditLog",
+        "parameters": [
+          {
+            "name": "DateFrom",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "DateTo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "TableName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Buildings": {
       "post": {
         "tags": [
@@ -1991,7 +2141,12 @@
             "name": "Language",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/Language"
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                }
+              ]
             },
             "x-position": 3
           },
@@ -5015,6 +5170,65 @@
           }
         }
       },
+      "PaginatedListOfAuditResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AuditResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "tableName": {
+            "type": "string",
+            "nullable": true
+          },
+          "loggedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "keyValues": {
+            "type": "string"
+          },
+          "oldValues": {
+            "type": "string",
+            "nullable": true
+          },
+          "newValues": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "CreateBuildingCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -5189,6 +5403,9 @@
           },
           "hasCertificateFiles": {
             "type": "boolean"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           }
         }
       },
@@ -5231,6 +5448,26 @@
             "nullable": true
           }
         }
+      },
+      "VerificationStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "Pending",
+          "InProgress",
+          "UnderReview",
+          "Approved",
+          "Rejected"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "Language": {
         "type": "integer",
@@ -5295,26 +5532,6 @@
               }
             }
           }
-        ]
-      },
-      "VerificationStatus": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "None",
-          "Pending",
-          "InProgress",
-          "UnderReview",
-          "Approved",
-          "Rejected"
-        ],
-        "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5
         ]
       },
       "ChangeVerificationStatusCommand": {
@@ -5601,6 +5818,9 @@
                 "$ref": "#/components/schemas/AddressResponse"
               }
             ]
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           }
         }
       },
@@ -5862,6 +6082,9 @@
           },
           "hasRegistryExtractFiles": {
             "type": "boolean"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           }
         }
       },
@@ -6066,6 +6289,9 @@
           },
           "hasTechnicalPassportFiles": {
             "type": "boolean"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           }
         }
       },

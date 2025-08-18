@@ -26,6 +26,8 @@ public class PersonRelationshipService(
 
     public async Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {
+        await EnsureCurrentPersonIsApprovedAsync(cancellationToken);
+
         var personExists = await context.People
             .AnyAsync(p => p.Id == request.PersonId, cancellationToken);
 
@@ -55,6 +57,8 @@ public class PersonRelationshipService(
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
+        await EnsureCurrentPersonIsApprovedAsync(cancellationToken);
+
         var personRequest = request.Person;
 
         var familyMemberId = await personService.CreatePersonAsync(personRequest, createFileRequests, cancellationToken);
@@ -73,6 +77,8 @@ public class PersonRelationshipService(
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
+        await EnsureCurrentPersonIsApprovedAsync(cancellationToken);
+
         var relationship = await context.PersonRelationships
             .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken) 
             ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
@@ -158,12 +164,8 @@ public class PersonRelationshipService(
                 r.RelationshipType,
                 r.Language
             })
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (relationship == null)
-        {
-            throw new NotFoundException(nameof(PersonRelationship), toPersonId);
-        }
+            .FirstOrDefaultAsync(cancellationToken) 
+            ?? throw new NotFoundException(nameof(PersonRelationship), toPersonId);
 
         var baseDetails = await personService.GetPersonDetailBaseByIdAsync(toPersonId, lang ?? relationship.Language, cancellationToken);
 
@@ -174,6 +176,8 @@ public class PersonRelationshipService(
         UpdateRelationshipTypeCommand request,
         CancellationToken cancellationToken)
     {
+        await EnsureCurrentPersonIsApprovedAsync(cancellationToken);
+
         var relationship = await context.PersonRelationships
             .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken)
             ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
@@ -404,6 +408,19 @@ public class PersonRelationshipService(
             },
             Members = familyMembers
         };
+    }
+
+    private async Task EnsureCurrentPersonIsApprovedAsync(CancellationToken cancellationToken)
+    {
+        var status = await context.People
+            .Where(p => p.Id == CurrentPersonId)
+            .Select(p => p.VerificationStatus)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (status != VerificationStatus.Approved)
+        {
+            throw new RestApiResponseException("Your profile must be approved before managing family members.");
+        }
     }
 }
 

@@ -12,6 +12,7 @@
   "restore": "Restore",
   "disableReasonDescription": "Provide explanation for deactivation:",
   "reason": "The reason of deactivation",
+  "lostProperty": "Lost property",
   "navbar": {
     "family": "Family",
     "lostProperty": "Lost property",

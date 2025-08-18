@@ -145,6 +145,203 @@ export class AssetCoOwnershipsClient implements IAssetCoOwnershipsClient {
     }
 }
 
+export interface IAuditsClient {
+    audits_GetAuditLog(id: string | null | undefined, dateFrom: string | null | undefined, dateTo: string | null | undefined, tableName: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfAuditResponse>;
+    audits_GetAuditTableNames(): Observable<string[]>;
+    audits_DownloadAuditLog(dateFrom: string | null | undefined, dateTo: string | null | undefined, tableName: string | null | undefined): Observable<FileResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AuditsClient implements IAuditsClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    audits_GetAuditLog(id: string | null | undefined, dateFrom: string | null | undefined, dateTo: string | null | undefined, tableName: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfAuditResponse> {
+        let url_ = this.baseUrl + "/api/Audits/log?";
+        if (id !== undefined && id !== null)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        if (dateFrom !== undefined && dateFrom !== null)
+            url_ += "DateFrom=" + encodeURIComponent("" + dateFrom) + "&";
+        if (dateTo !== undefined && dateTo !== null)
+            url_ += "DateTo=" + encodeURIComponent("" + dateTo) + "&";
+        if (tableName !== undefined && tableName !== null)
+            url_ += "TableName=" + encodeURIComponent("" + tableName) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAudits_GetAuditLog(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAudits_GetAuditLog(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfAuditResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfAuditResponse>;
+        }));
+    }
+
+    protected processAudits_GetAuditLog(response: HttpResponseBase): Observable<PaginatedListOfAuditResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfAuditResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    audits_GetAuditTableNames(): Observable<string[]> {
+        let url_ = this.baseUrl + "/api/Audits/table-names";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAudits_GetAuditTableNames(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAudits_GetAuditTableNames(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string[]>;
+        }));
+    }
+
+    protected processAudits_GetAuditTableNames(response: HttpResponseBase): Observable<string[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(item);
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    audits_DownloadAuditLog(dateFrom: string | null | undefined, dateTo: string | null | undefined, tableName: string | null | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Audits/download?";
+        if (dateFrom !== undefined && dateFrom !== null)
+            url_ += "DateFrom=" + encodeURIComponent("" + dateFrom) + "&";
+        if (dateTo !== undefined && dateTo !== null)
+            url_ += "DateTo=" + encodeURIComponent("" + dateTo) + "&";
+        if (tableName !== undefined && tableName !== null)
+            url_ += "TableName=" + encodeURIComponent("" + tableName) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAudits_DownloadAuditLog(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAudits_DownloadAuditLog(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processAudits_DownloadAuditLog(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
 export interface IBuildingsClient {
     buildings_Create(request: CreateBuildingCommand): Observable<string>;
     buildings_Update(request: UpdateBuildingCommand): Observable<FileResponse>;
@@ -2313,7 +2510,7 @@ export interface INotificationsClient {
     notifications_Update(id: string, request: UpdateNotificationRequest): Observable<FileResponse>;
     notifications_GetById(id: string, language: Language | undefined): Observable<NotificationResponse>;
     notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, sendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNotificationResponse>;
-    notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
+    notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
 }
 
 @Injectable({
@@ -2670,7 +2867,7 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
+    notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
         let url_ = this.baseUrl + "/api/Notifications/{id}/people/paginated?";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -2679,9 +2876,7 @@ export class NotificationsClient implements INotificationsClient {
             throw new Error("The parameter 'notificationId' cannot be null.");
         else if (notificationId !== undefined)
             url_ += "NotificationId=" + encodeURIComponent("" + notificationId) + "&";
-        if (language === null)
-            throw new Error("The parameter 'language' cannot be null.");
-        else if (language !== undefined)
+        if (language !== undefined && language !== null)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
@@ -6178,6 +6373,126 @@ export interface ICoOwnerWithPercentage {
     ownershipPercentage?: number;
 }
 
+export class PaginatedListOfAuditResponse implements IPaginatedListOfAuditResponse {
+    items?: AuditResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfAuditResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(AuditResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfAuditResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfAuditResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfAuditResponse {
+    items?: AuditResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class AuditResponse implements IAuditResponse {
+    id?: string;
+    tableName?: string | undefined;
+    loggedAt?: Date;
+    keyValues?: string;
+    oldValues?: string | undefined;
+    newValues?: string | undefined;
+
+    constructor(data?: IAuditResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.tableName = _data["tableName"];
+            this.loggedAt = _data["loggedAt"] ? new Date(_data["loggedAt"].toString()) : <any>undefined;
+            this.keyValues = _data["keyValues"];
+            this.oldValues = _data["oldValues"];
+            this.newValues = _data["newValues"];
+        }
+    }
+
+    static fromJS(data: any): AuditResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new AuditResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["tableName"] = this.tableName;
+        data["loggedAt"] = this.loggedAt ? this.loggedAt.toISOString() : <any>undefined;
+        data["keyValues"] = this.keyValues;
+        data["oldValues"] = this.oldValues;
+        data["newValues"] = this.newValues;
+        return data;
+    }
+}
+
+export interface IAuditResponse {
+    id?: string;
+    tableName?: string | undefined;
+    loggedAt?: Date;
+    keyValues?: string;
+    oldValues?: string | undefined;
+    newValues?: string | undefined;
+}
+
 export class CreateBuildingCommand implements ICreateBuildingCommand {
     buildingType?: BuildingType;
     area?: number;
@@ -6375,6 +6690,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
     address?: AddressResponse | undefined;
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: IBuildingBaseResponse) {
         if (data) {
@@ -6393,6 +6709,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
             this.certificateNumber = _data["certificateNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -6411,6 +6728,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
         data["certificateNumber"] = this.certificateNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -6422,6 +6740,7 @@ export interface IBuildingBaseResponse {
     address?: AddressResponse | undefined;
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 }
 
 export class BuildingResponse extends BuildingBaseResponse implements IBuildingResponse {
@@ -6577,6 +6896,15 @@ export interface IAddressResponse {
     streetAndNumber?: string | undefined;
 }
 
+export enum VerificationStatus {
+    None = 0,
+    Pending = 1,
+    InProgress = 2,
+    UnderReview = 3,
+    Approved = 4,
+    Rejected = 5,
+}
+
 export enum Language {
     Hy = 1,
     Ru = 2,
@@ -6682,15 +7010,6 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
 export interface IBuildingInfoResponse extends IBuildingBaseResponse {
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
-}
-
-export enum VerificationStatus {
-    None = 0,
-    Pending = 1,
-    InProgress = 2,
-    UnderReview = 3,
-    Approved = 4,
-    Rejected = 5,
 }
 
 export class ChangeVerificationStatusCommand implements IChangeVerificationStatusCommand {
@@ -7164,6 +7483,7 @@ export class LandBaseResponse implements ILandBaseResponse {
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: ILandBaseResponse) {
         if (data) {
@@ -7182,6 +7502,7 @@ export class LandBaseResponse implements ILandBaseResponse {
             this.certificateNumber = _data["certificateNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -7200,6 +7521,7 @@ export class LandBaseResponse implements ILandBaseResponse {
         data["certificateNumber"] = this.certificateNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -7211,6 +7533,7 @@ export interface ILandBaseResponse {
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
+    verificationStatus?: VerificationStatus;
 }
 
 export class LandResponse extends LandBaseResponse implements ILandResponse {
@@ -7565,6 +7888,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
     businessEstimatedValue?: number | undefined;
     hasCertificateFiles?: boolean;
     hasRegistryExtractFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: ILegalPersonBaseResponse) {
         if (data) {
@@ -7590,6 +7914,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
             this.businessEstimatedValue = _data["businessEstimatedValue"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.hasRegistryExtractFiles = _data["hasRegistryExtractFiles"];
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -7615,6 +7940,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
         data["businessEstimatedValue"] = this.businessEstimatedValue;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["hasRegistryExtractFiles"] = this.hasRegistryExtractFiles;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -7633,6 +7959,7 @@ export interface ILegalPersonBaseResponse {
     businessEstimatedValue?: number | undefined;
     hasCertificateFiles?: boolean;
     hasRegistryExtractFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 }
 
 export class LegalPersonResponse extends LegalPersonBaseResponse implements ILegalPersonResponse {
@@ -7951,6 +8278,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: IMovablePropertyBaseResponse) {
         if (data) {
@@ -7972,6 +8300,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
             this.registrationNumber = _data["registrationNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.hasTechnicalPassportFiles = _data["hasTechnicalPassportFiles"];
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -7993,6 +8322,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
         data["registrationNumber"] = this.registrationNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["hasTechnicalPassportFiles"] = this.hasTechnicalPassportFiles;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -8007,6 +8337,7 @@ export interface IMovablePropertyBaseResponse {
     registrationNumber?: string;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
+    verificationStatus?: VerificationStatus;
 }
 
 export class MovablePropertyResponse extends MovablePropertyBaseResponse implements IMovablePropertyResponse {

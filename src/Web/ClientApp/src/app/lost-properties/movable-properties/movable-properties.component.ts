@@ -5,29 +5,27 @@ import {MatButtonModule} from "@angular/material/button";
 import {CoOwnerComponent} from "../co-owner/co-owner.component";
 import {FileViewComponent} from "../../shared/file-view/file-view.component";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
-import {LandResponse, MovablePropertyResponse, MovablePropertyType} from "../../web-api-client";
+import {MovablePropertyResponse, MovablePropertyType} from "../../web-api-client";
 import {FileSizePipe} from "../../shared/file-view/file-size.pipe";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
-import {DatePipe} from "@angular/common";
+import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-movable-properties',
   standalone: true,
-    imports: [
-        TranslatePipe,
-        MatIcon,
-        MatButtonModule,
-        CoOwnerComponent,
-        FileViewComponent,
-        MatCard,
-        MatCardContent,
-        MatCardTitle,
-        FileSizePipe,
-        RouterLink,
-        DatePipe
-    ],
+  imports: [
+    TranslatePipe,
+    MatIcon,
+    MatButtonModule,
+    CoOwnerComponent,
+    MatCard,
+    MatCardContent,
+    MatCardTitle,
+    RouterLink,
+    EmptyViewComponent
+  ],
   templateUrl: './movable-properties.component.html',
   styleUrl: './movable-properties.component.css'
 })

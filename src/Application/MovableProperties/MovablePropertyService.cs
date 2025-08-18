@@ -51,17 +51,19 @@ public class MovablePropertyService(
 
             await context.BeginTransactionAsync();
 
-            var personId = await context.People
-                .AsNoTracking()
-                .Where(x => x.Id == CurrentPersonId)
-                .Select(x => x.Id)
-                .FirstOrDefaultAsync(cancellationToken);
+            var personExists = await context.People
+                 .AsNoTracking()
+                 .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+
+            if (!personExists)
+                throw new RestApiResponseException("Person is not approved.");
+
 
             var releaseDate = DateTime.TryParse(request.ReleaseDate, out var dt) ? dt : (DateTime?)null;
 
             var movableProperty = new MovableProperty
             {
-                PersonId = personId,
+                PersonId = CurrentPersonId,
                 Type = request.Type,
                 Brand = request.Brand,
                 BodyType = request.BodyType,
@@ -127,6 +129,31 @@ public class MovablePropertyService(
             var movableProperty = await context.MovableProperties
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(MovableProperty));
+
+            bool isOwner = movableProperty.PersonId == CurrentPersonId;
+
+            if (isOwner)
+            {
+                if (movableProperty.VerificationStatus != VerificationStatus.None && movableProperty.VerificationStatus != VerificationStatus.Pending)
+                    throw new RestApiResponseException("You cannot update the movableProperty in its current state.");
+            }
+            else
+            {
+                await permissionCheckerService.EnsureHasPermissionAsync(
+                    currentUserService.Id,
+                    InformationType.MovableProperty,
+                    ActionType.Edit,
+                    cancellationToken);
+            }
+
+            var person = await context.People
+              .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
+              ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
+
+            if (person.VerificationStatus != VerificationStatus.Approved)
+            {
+                throw new RestApiResponseException("You cannot update the building because your account is not approved.");
+            }
 
             await UpdateMovablePropertyDetailsAsync(request, movableProperty, cancellationToken);
 
@@ -266,7 +293,8 @@ public class MovablePropertyService(
                 mp.VinCode,
                 mp.RegistrationNumber,
                 mp.HasCertificateFiles,
-                mp.HasTechnicalPassportFiles
+                mp.HasTechnicalPassportFiles,
+                mp.VerificationStatus
                 //Files = mp.MovablePropertyFiles.Select(f => new
                 //{
                 //    f.Id,
@@ -331,6 +359,7 @@ public class MovablePropertyService(
             RegistrationNumber = movableProperty.RegistrationNumber,
             HasCertificateFiles = movableProperty.HasCertificateFiles,
             HasTechnicalPassportFiles = movableProperty.HasTechnicalPassportFiles,
+            VerificationStatus = movableProperty.VerificationStatus,
             CoOwners = coOwners
         };
     }
@@ -430,6 +459,7 @@ public class MovablePropertyService(
                 b.RegistrationNumber,
                 b.HasCertificateFiles,
                 b.HasTechnicalPassportFiles,
+                b.VerificationStatus,
                 MovablePropertyFiles = b.MovablePropertyFiles.Select(f => new
                 {
                     f.FileType,
@@ -450,7 +480,7 @@ public class MovablePropertyService(
                         a.PersonId,
                         a.OwnershipPercentage,
                         a.Person.SocialCard,
-                        PersonTranslations = a.Person.PersonTranslations
+                        a.Person.PersonTranslations
                     }).ToList()
             })
             .ToListAsync(cancellationToken);
@@ -466,6 +496,7 @@ public class MovablePropertyService(
             RegistrationNumber = b.RegistrationNumber,
             HasCertificateFiles = b.HasCertificateFiles,
             HasTechnicalPassportFiles = b.HasTechnicalPassportFiles,
+            VerificationStatus = b.VerificationStatus,
             // Map files if you want
             //TechnicalPassportFiles = MapToFileMetadataResponse(
             //    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport).Select(x => x.FileMetadata),
