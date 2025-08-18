@@ -1,0 +1,12 @@
+<nav mat-tab-nav-bar [tabPanel]="tabPanel" class="l-p-tabs">
+  @for (link of links; track link) {
+    <a mat-tab-link [routerLink]="link.name" routerLinkActive #propertyTypes="routerLinkActive"
+       [active]="propertyTypes.isActive">
+      <mat-icon class="material-icons-outlined">{{link.icon}}</mat-icon>
+      {{link.name}}
+    </a>
+  }
+</nav>
+<mat-tab-nav-panel #tabPanel>
+  <router-outlet></router-outlet>
+</mat-tab-nav-panel>

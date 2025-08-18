@@ -1,0 +1,259 @@
+import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {ActivatedRoute, Router} from "@angular/router";
+import {MatDialog} from "@angular/material/dialog";
+import {GetMovablePropertiesQuery, LostPropertiesService} from "../lost-properties.service";
+import {
+  LandInfoResponse, MovablePropertyInfoResponse,
+  MovablePropertyType, PaginatedListOfMovablePropertyInfoResponse,
+  VerificationStatus
+} from "../../../web-api-client";
+import {
+  MatTableDataSource, MatTableModule
+} from "@angular/material/table";
+import {MatPaginator, PageEvent} from "@angular/material/paginator";
+import {StatusTab} from "../../people/people.component";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {map, switchMap, tap} from "rxjs/operators";
+import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {
+  PropertyDetails,
+  PropertyDetailsDialogComponent,
+  PropertyType
+} from "../property-details-dialog/property-details-dialog.component";
+import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
+import {MatButton, MatIconButton} from "@angular/material/button";
+import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
+import {MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
+import {MatIcon} from "@angular/material/icon";
+import {MatInput} from "@angular/material/input";
+import {MatOption} from "@angular/material/autocomplete";
+import {MatSelect} from "@angular/material/select";
+import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
+import {DatePipe, formatDate, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
+import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
+import {TranslatePipe} from "@ngx-translate/core";
+import {MatTooltip} from "@angular/material/tooltip";
+import {
+  MatDatepickerToggle,
+  MatDateRangeInput,
+  MatDateRangePicker,
+  MatEndDate,
+  MatStartDate
+} from "@angular/material/datepicker";
+
+@Component({
+  selector: 'app-movable-properties',
+  standalone: true,
+  imports: [
+    AddressFormComponent,
+    FormsModule,
+    MatButton,
+    MatDrawer,
+    MatDrawerContainer,
+    MatFormField,
+    MatIcon,
+    MatIconButton,
+    MatInput,
+    MatLabel,
+    MatOption,
+    MatPaginator,
+    MatSelect,
+    MatSuffix,
+    MatTab,
+    MatTabGroup,
+    MatTabLabel,
+    MatTableModule,
+    NgForOf,
+    NgIf,
+    NgTemplateOutlet,
+    NgxIntlTelInputModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatTooltip,
+    DatePipe,
+    MatDateRangeInput,
+    MatDateRangePicker,
+    MatDatepickerToggle,
+    MatEndDate,
+    MatStartDate
+  ],
+  templateUrl: './movable-properties.component.html',
+  styleUrl: './movable-properties.component.css'
+})
+export class MovablePropertiesComponent implements OnInit{
+  private destroyRef = inject(DestroyRef);
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
+  private lostProperties = inject(LostPropertiesService);
+  protected readonly movablePropertyType = MovablePropertyType;
+  filterDrawerOpened = signal<boolean>(false);
+  selectedIndex = signal<number>(0);
+  displayedColumns = ['type', 'registrationNumber', 'brand', 'bodyType', 'releaseDate', 'vinCode',
+    'coOwners', 'actions'];
+  dataSource = new MatTableDataSource<MovablePropertyInfoResponse>([]);
+  movablePropertyTypes = Object.keys(MovablePropertyType).filter(key => !isNaN(Number(key)));
+  @ViewChild(MatPaginator) paginator: MatPaginator;
+  protected readonly VerificationStatus = VerificationStatus;
+  filterForm: FormGroup;
+  isLoading = false;
+  length = 100;
+  pageSize = 5;
+  pageIndex = 0;
+  statusTabs: StatusTab[] = [
+    { tab: 0, status: VerificationStatus.None, icon: 'hourglass_empty' },
+    { tab: 1, status: VerificationStatus.Pending, icon: 'inbox' },
+    { tab: 2, status: VerificationStatus.InProgress, icon: 'autorenew' },
+    { tab: 3, status: VerificationStatus.UnderReview, icon: 'rule' },
+    { tab: 4, status: VerificationStatus.Approved, icon: 'task_alt' },
+    { tab: 5, status: VerificationStatus.Rejected, icon: 'highlight_off' }
+  ]
+
+  ngOnInit() {
+    this.buildFilterForm();
+    this.subscribeToFilter();
+    this.activatedRoute.data.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map((data: any) => data.paginatedList as PaginatedListOfMovablePropertyInfoResponse),
+      tap(data=>{
+        if (!this.dataSource) {
+          this.dataSource = new MatTableDataSource<MovablePropertyInfoResponse>(data.items);
+        } else {
+          this.dataSource.data = data.items;
+        }
+
+        const queryParams = Object.assign(new GetMovablePropertiesQuery(), this.activatedRoute.snapshot.queryParams);
+
+        if(!!this.checkQueryParams(queryParams)){
+          this.filterForm.patchValue(queryParams, {emitEvent: false});
+          this.filterDrawerOpened.set(true);
+
+          if(queryParams.releaseDateStart) {
+            this.filterForm.get('releaseDateStart').patchValue(new Date(queryParams.releaseDateStart), {emitEvent: false})
+          }
+
+          if(queryParams.releaseDateEnd) {
+            this.filterForm.get('releaseDateEnd').patchValue(new Date(queryParams.releaseDateEnd), {emitEvent: false})
+          }
+        }
+
+        if(!!queryParams.verificationStatus)
+          this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
+
+        this.pageSize = queryParams['pageSize'] || 5;
+        this.pageIndex = data.pageNumber - 1;
+        this.length = data.totalCount;
+        this.isLoading = false;
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe();
+  }
+
+  buildFilterForm(){
+    this.filterForm = new FormGroup({
+      brand: new FormControl(),
+      bodyType: new FormControl(),
+      type: new FormControl(),
+      vinCode: new FormControl(),
+      registrationNumber: new FormControl(),
+      releaseDateStart: new FormControl(),
+      releaseDateEnd: new FormControl()
+    })
+  }
+
+  onTabChange(event: any) {
+    const status = this.statusTabs.find(x => x.tab === event).status;
+
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        verificationStatus: status
+      }
+    })
+  }
+
+  onPageChange(event: PageEvent) {
+    this.isLoading = true;
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+
+    // Update query params
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        pageNumber: this.pageIndex + 1,
+        pageSize: this.pageSize
+      },
+      queryParamsHandling: 'merge'
+    });
+    this.isLoading = false;
+  }
+
+  subscribeToFilter(){
+    this.filterForm.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      debounceTime(800),
+      distinctUntilChanged(),
+      tap(value=>{
+        if(!!this.filterForm.get('releaseDateStart')?.value){
+          value.releaseDateStart = formatDate(this.filterForm.get('releaseDateStart')?.value,
+            'yyyy-MM-dd HH:mm', 'hy-AM');
+        }
+
+        if(!!this.filterForm.get('releaseDateEnd')?.value){
+          value.releaseDateEnd = formatDate(this.filterForm.get('releaseDateEnd')?.value,
+            'yyyy-MM-dd HH:mm', 'hy-AM');
+        }
+
+        this.router.navigate([], {
+          relativeTo: this.activatedRoute,
+          queryParams: value
+        })
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe()
+  }
+
+  clearFilters() {
+    this.filterForm.reset();
+  }
+
+  focusField(event: Event) {
+    event.stopPropagation();
+  }
+
+  get address(){
+    return this.filterForm.get('address') as FormGroup;
+  }
+
+  showDetails(movableProperty: LandInfoResponse){
+    this.isLoading = true;
+
+    this.lostProperties.getMovablePropertyById(movableProperty.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map(res => {
+        let movablePropertyData = new PropertyDetails();
+        movablePropertyData.propertyType = PropertyType.MovableProperties;
+        movablePropertyData.propertyData = res;
+        return movablePropertyData;
+      }),
+      tap(() => this.isLoading = false),
+      switchMap(movablePropertyData => this.dialog.open(PropertyDetailsDialogComponent, {
+        data: movablePropertyData,
+        width: '30%',
+        height: '100vh',
+        minHeight: '100vh',
+        position: {
+          right: '0'
+        },
+        panelClass: 'property-details-dialog'
+      }).afterClosed())
+    ).subscribe()
+  }
+
+  checkQueryParams(query: GetMovablePropertiesQuery){
+    return !!query.brand || !!query.bodyType || !!query.type || !!query.registrationNumber || !!query.releaseDateEnd
+      || !!query.releaseDateStart || !!query.vinCode;
+  }
+}

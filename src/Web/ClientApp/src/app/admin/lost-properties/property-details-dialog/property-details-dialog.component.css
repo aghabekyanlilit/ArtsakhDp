@@ -1,0 +1,50 @@
+.property-details-container{
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.property-type{
+  border: 1px solid rgba(215, 226, 254, 1);
+  background-color: rgba(249, 249, 255, 1);
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: rgba(72, 83, 105, 1);
+  width: fit-content;
+}
+
+.property-data-type{
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.property-data-numbers{
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  color: rgba(25, 28, 34, 1);
+}
+
+.property-details-container mat-icon{
+  color: rgba(0, 92, 187, 1);
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.building-address{
+  display: flex;
+  align-items: flex-start;
+}
+
+.m-p-description{
+  color: rgba(75, 95, 132, 1);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}

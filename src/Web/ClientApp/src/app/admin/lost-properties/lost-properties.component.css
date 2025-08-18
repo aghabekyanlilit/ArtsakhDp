@@ -1,0 +1,20 @@
+::ng-deep .l-p-tabs .mdc-tab__text-label{
+  gap: 12px;
+  color: rgba(66, 73, 64, 1);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+::ng-deep .l-p-tabs .mdc-tab-indicator__content--underline{
+  width: 0 !important;
+}
+
+.l-p-tabs .mdc-tab--active {
+  background-color: rgba(236, 240, 255, 1);
+  border-bottom: 1px solid rgba(178, 199, 242, 1);
+}
+
+::ng-deep .property-details-dialog .mat-mdc-dialog-surface{
+  border-radius: 0;
+}

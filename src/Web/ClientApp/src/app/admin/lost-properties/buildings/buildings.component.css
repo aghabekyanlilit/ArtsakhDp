@@ -1,0 +1,41 @@
+.mat-drawer-content {
+  overflow: hidden !important;
+}
+
+.mat-drawer.mat-drawer-side {
+  max-width: 250px;
+}
+
+.buildings-drawer{
+  height: calc(100% - 50px);
+}
+
+.buildings-container{
+  width: 100%;
+  padding: 15px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.buildings-container .mat-mdc-tab-group{
+  width: 100%;
+}
+
+.separator {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.filters mat-form-field{
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+.additional-co-owner{
+  color: rgba(0, 69, 143, 1)
+}
+
+::ng-deep form.filters .mat-mdc-form-field {
+  width: 100%!important;
+}

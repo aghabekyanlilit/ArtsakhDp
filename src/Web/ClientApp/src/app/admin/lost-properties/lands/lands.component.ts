@@ -1,0 +1,248 @@
+import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {ActivatedRoute, Router} from "@angular/router";
+import {MatDialog} from "@angular/material/dialog";
+import {GetBuildingsQuery, GetLandsQuery, LostPropertiesService} from "../lost-properties.service";
+import {
+  MatCell,
+  MatCellDef,
+  MatColumnDef,
+  MatHeaderCell,
+  MatHeaderRow, MatHeaderRowDef, MatRow, MatRowDef, MatTable,
+  MatTableDataSource, MatTableModule
+} from "@angular/material/table";
+import {
+  BuildingInfoResponse,
+  LandInfoResponse,
+  LandType,
+  PaginatedListOfBuildingInfoResponse, PaginatedListOfLandInfoResponse,
+  VerificationStatus
+} from "../../../web-api-client";
+import {MatPaginator, PageEvent} from "@angular/material/paginator";
+import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {StatusTab} from "../../people/people.component";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {map, switchMap, tap} from "rxjs/operators";
+import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {
+  PropertyDetails,
+  PropertyDetailsDialogComponent,
+  PropertyType
+} from "../property-details-dialog/property-details-dialog.component";
+import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
+import {MatButton, MatIconButton} from "@angular/material/button";
+import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
+import {MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
+import {MatIcon} from "@angular/material/icon";
+import {MatInput} from "@angular/material/input";
+import {MatOption} from "@angular/material/autocomplete";
+import {MatSelect} from "@angular/material/select";
+import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
+import {NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
+import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
+import {TranslatePipe} from "@ngx-translate/core";
+import {MatTooltip} from "@angular/material/tooltip";
+
+@Component({
+  selector: 'app-lands',
+  standalone: true,
+  imports: [
+    AddressFormComponent,
+    FormsModule,
+    MatButton,
+    MatDrawer,
+    MatDrawerContainer,
+    MatFormField,
+    MatIcon,
+    MatIconButton,
+    MatInput,
+    MatLabel,
+    MatOption,
+    MatPaginator,
+    MatSelect,
+    MatSuffix,
+    MatTab,
+    MatTabGroup,
+    MatTabLabel,
+    MatTableModule,
+    NgIf,
+    NgTemplateOutlet,
+    NgxIntlTelInputModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+    NgForOf,
+    MatTooltip
+  ],
+  templateUrl: './lands.component.html',
+  styleUrl: './lands.component.css'
+})
+export class LandsComponent implements OnInit{
+  private destroyRef = inject(DestroyRef);
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
+  private lostProperties = inject(LostPropertiesService);
+  protected readonly landType = LandType;
+  filterDrawerOpened = signal<boolean>(false);
+  selectedIndex = signal<number>(0);
+  displayedColumns = ['buildingType', 'registrationNumber', 'square', 'registrationAddress', 'coOwners', 'actions'];
+  dataSource = new MatTableDataSource<LandInfoResponse>([]);
+  landTypes = Object.keys(LandType).filter(key => !isNaN(Number(key)));
+  @ViewChild(MatPaginator) paginator: MatPaginator;
+  protected readonly VerificationStatus = VerificationStatus;
+  filterForm: FormGroup;
+  isLoading = false;
+  length = 100;
+  pageSize = 5;
+  pageIndex = 0;
+  statusTabs: StatusTab[] = [
+    { tab: 0, status: VerificationStatus.None, icon: 'hourglass_empty' },
+    { tab: 1, status: VerificationStatus.Pending, icon: 'inbox' },
+    { tab: 2, status: VerificationStatus.InProgress, icon: 'autorenew' },
+    { tab: 3, status: VerificationStatus.UnderReview, icon: 'rule' },
+    { tab: 4, status: VerificationStatus.Approved, icon: 'task_alt' },
+    { tab: 5, status: VerificationStatus.Rejected, icon: 'highlight_off' }
+  ]
+
+  ngOnInit() {
+    this.buildFilterForm();
+    this.subscribeToFilter();
+    this.activatedRoute.data.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map((data: any) => data.paginatedList as PaginatedListOfLandInfoResponse),
+      tap(data=>{
+        if (!this.dataSource) {
+          this.dataSource = new MatTableDataSource<LandInfoResponse>(data.items);
+        } else {
+          this.dataSource.data = data.items;
+        }
+
+        const queryParams = Object.assign(new GetLandsQuery(), this.activatedRoute.snapshot.queryParams);
+
+        if(!!this.checkQueryParams(queryParams)){
+          const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
+          this.filterForm.patchValue({
+            ...rest,
+            address: { republicId, provinceId, communityId, streetAndNumber }
+          }, {emitEvent: false});
+          this.filterDrawerOpened.set(true);
+        }
+
+        if(!!queryParams.verificationStatus)
+          this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
+
+        this.pageSize = queryParams['pageSize'] || 5;
+        this.pageIndex = data.pageNumber - 1;
+        this.length = data.totalCount;
+        this.isLoading = false;
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe();
+  }
+
+  onTabChange(event: any) {
+    const status = this.statusTabs.find(x => x.tab === event).status;
+
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        verificationStatus: status
+      }
+    })
+  }
+
+  onPageChange(event: PageEvent) {
+    this.isLoading = true;
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+
+    // Update query params
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        pageNumber: this.pageIndex + 1,
+        pageSize: this.pageSize
+      },
+      queryParamsHandling: 'merge'
+    });
+    this.isLoading = false;
+  }
+
+  buildFilterForm(){
+    this.filterForm = new FormGroup({
+      certificateNumber: new FormControl(),
+      minArea: new FormControl(),
+      maxArea: new FormControl(),
+      landType: new FormControl(),
+      address: new FormGroup({
+        republicId: new FormControl(),
+        provinceId: new FormControl(),
+        communityId: new FormControl(),
+        streetAndNumber: new FormControl()
+      }),
+    })
+  }
+
+  subscribeToFilter(){
+    this.filterForm.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      debounceTime(800),
+      distinctUntilChanged(),
+      tap(value=>{
+        const { address, ...rest } = value;
+
+        const queryParams = {
+          ...rest,
+          ...address // flatten address fields
+        };
+
+        this.router.navigate([], {
+          relativeTo: this.activatedRoute,
+          queryParams: queryParams
+        })
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe()
+  }
+
+  clearFilters() {
+    this.filterForm.reset();
+  }
+
+  focusField(event: Event) {
+    event.stopPropagation();
+  }
+
+  get address(){
+    return this.filterForm.get('address') as FormGroup;
+  }
+
+  showDetails(land: LandInfoResponse){
+    this.isLoading = true;
+
+    this.lostProperties.getLandById(land.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map(res => {
+        let landData = new PropertyDetails();
+        landData.propertyType = PropertyType.Lands;
+        landData.propertyData = res;
+        return landData;
+      }),
+      tap(() => this.isLoading = false),
+      switchMap(landData => this.dialog.open(PropertyDetailsDialogComponent, {
+        data: landData,
+        width: '30%',
+        height: '100vh',
+        minHeight: '100vh',
+        position: {
+          right: '0'
+        },
+        panelClass: 'property-details-dialog'
+      }).afterClosed())
+    ).subscribe()
+  }
+
+  checkQueryParams(query: GetLandsQuery){
+    return !!query.certificateNumber || !!query.minArea || !!query.maxArea || !!query.landType
+      || !!query.republicId || !!query.provinceId || !!query.communityId || !!query.streetAndNumber;
+  }
+}

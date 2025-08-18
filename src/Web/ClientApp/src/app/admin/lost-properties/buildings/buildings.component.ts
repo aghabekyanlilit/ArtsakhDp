@@ -1,0 +1,240 @@
+import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {MatButton, MatIconButton} from "@angular/material/button";
+import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
+import {MatError, MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
+import {MatIcon} from "@angular/material/icon";
+import {MatInput} from "@angular/material/input";
+import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
+import {TranslatePipe} from "@ngx-translate/core";
+import {MatPaginator, PageEvent} from "@angular/material/paginator";
+import {
+  BuildingInfoResponse,
+  BuildingType,
+  PaginatedListOfBuildingInfoResponse,
+  VerificationStatus
+} from "../../../web-api-client";
+import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
+import {DatePipe, NgIf, NgTemplateOutlet} from "@angular/common";
+import {StatusTab} from "../../people/people.component";
+import {MatTableDataSource, MatTableModule} from "@angular/material/table";
+import {MatTooltip} from "@angular/material/tooltip";
+import {ActivatedRoute, Router} from "@angular/router";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {map, switchMap, tap} from "rxjs/operators";
+import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
+import {MatOption} from "@angular/material/autocomplete";
+import {MatSelect} from "@angular/material/select";
+import {MatDialog} from "@angular/material/dialog";
+import {
+  PropertyDetails,
+  PropertyDetailsDialogComponent,
+  PropertyType
+} from "../property-details-dialog/property-details-dialog.component";
+import {GetBuildingsQuery, LostPropertiesService} from "../lost-properties.service";
+
+@Component({
+  selector: 'app-buildings',
+  standalone: true,
+  imports: [
+    FormsModule,
+    MatButton,
+    MatDrawer,
+    MatDrawerContainer,
+    MatFormField,
+    MatIcon,
+    MatIconButton,
+    MatInput,
+    MatLabel,
+    MatSuffix,
+    NgxIntlTelInputModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatPaginator,
+    MatTab,
+    MatTabGroup,
+    MatTabLabel,
+    NgTemplateOutlet,
+    DatePipe,
+    MatTableModule,
+    MatTooltip,
+    AddressFormComponent,
+    MatError,
+    MatOption,
+    MatSelect,
+    NgIf
+  ],
+  templateUrl: './buildings.component.html',
+  styleUrl: './buildings.component.css'
+})
+export class BuildingsComponent implements OnInit {
+  private destroyRef = inject(DestroyRef);
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
+  private lostProperties = inject(LostPropertiesService);
+  protected readonly BuildingType = BuildingType;
+  filterDrawerOpened = signal<boolean>(false);
+  selectedIndex = signal<number>(0);
+  displayedColumns = ['buildingType', 'registrationNumber', 'square', 'registrationAddress', 'coOwners', 'actions'];
+  dataSource = new MatTableDataSource<BuildingInfoResponse>([]);
+  @ViewChild(MatPaginator) paginator: MatPaginator;
+  protected readonly VerificationStatus = VerificationStatus;
+  filterForm: FormGroup;
+  isLoading = false;
+  length = 100;
+  pageSize = 5;
+  pageIndex = 0;
+  statusTabs: StatusTab[] = [
+    { tab: 0, status: VerificationStatus.None, icon: 'hourglass_empty' },
+    { tab: 1, status: VerificationStatus.Pending, icon: 'inbox' },
+    { tab: 2, status: VerificationStatus.InProgress, icon: 'autorenew' },
+    { tab: 3, status: VerificationStatus.UnderReview, icon: 'rule' },
+    { tab: 4, status: VerificationStatus.Approved, icon: 'task_alt' },
+    { tab: 5, status: VerificationStatus.Rejected, icon: 'highlight_off' }
+  ]
+
+  ngOnInit() {
+    this.buildFilterForm();
+    this.subscribeToFilter();
+    this.activatedRoute.data.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map((data: any) => data.paginatedList as PaginatedListOfBuildingInfoResponse),
+      tap(data=>{
+        if (!this.dataSource) {
+          this.dataSource = new MatTableDataSource<BuildingInfoResponse>(data.items);
+        } else {
+          this.dataSource.data = data.items;
+        }
+
+        const queryParams = Object.assign(new GetBuildingsQuery(), this.activatedRoute.snapshot.queryParams);
+
+        if(!!this.checkQueryParams(queryParams)){
+          const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
+          this.filterForm.patchValue({
+            ...rest,
+            address: { republicId, provinceId, communityId, streetAndNumber }
+          }, {emitEvent: false});
+          this.filterDrawerOpened.set(true);
+        }
+
+        if(!!queryParams.verificationStatus)
+          this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
+
+        this.pageSize = queryParams['pageSize'] || 5;
+        this.pageIndex = data.pageNumber - 1;
+        this.length = data.totalCount;
+        this.isLoading = false;
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe();
+  }
+
+  onTabChange(event: any) {
+    const status = this.statusTabs.find(x => x.tab === event).status;
+
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        verificationStatus: status
+      }
+    })
+  }
+
+  onPageChange(event: PageEvent) {
+    this.isLoading = true;
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+
+    // Update query params
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        pageNumber: this.pageIndex + 1,
+        pageSize: this.pageSize
+      },
+      queryParamsHandling: 'merge'
+    });
+    this.isLoading = false;
+  }
+
+  buildFilterForm(){
+    this.filterForm = new FormGroup({
+      certificateNumber: new FormControl(),
+      minArea: new FormControl(),
+      maxArea: new FormControl(),
+      buildingType: new FormControl(),
+      address: new FormGroup({
+        republicId: new FormControl(),
+        provinceId: new FormControl(),
+        communityId: new FormControl(),
+        streetAndNumber: new FormControl()
+      }),
+    })
+  }
+
+  subscribeToFilter(){
+    this.filterForm.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      debounceTime(800),
+      distinctUntilChanged(),
+      tap(value=>{
+        const { address, ...rest } = value;
+
+        const queryParams = {
+          ...rest,
+          ...address // flatten address fields
+        };
+
+        this.router.navigate([], {
+          relativeTo: this.activatedRoute,
+          queryParams: queryParams
+        })
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe()
+  }
+
+  clearFilters() {
+    this.filterForm.reset();
+  }
+
+  focusField(event: Event) {
+    event.stopPropagation();
+  }
+
+  get address(){
+    return this.filterForm.get('address') as FormGroup;
+  }
+
+  showDetails(building: BuildingInfoResponse){
+    this.isLoading = true;
+
+    this.lostProperties.getBuildingById(building.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map(res => {
+        let buildingData = new PropertyDetails();
+        buildingData.propertyType = PropertyType.Buildings;
+        buildingData.propertyData = res;
+        return buildingData;
+      }),
+      tap(() => this.isLoading = false),
+      switchMap(buildingData => this.dialog.open(PropertyDetailsDialogComponent, {
+        data: buildingData,
+        width: '30%',
+        height: '100vh',
+        minHeight: '100vh',
+        position: {
+          right: '0'
+        },
+        panelClass: 'property-details-dialog'
+      }).afterClosed())
+    ).subscribe()
+  }
+
+  checkQueryParams(query: GetBuildingsQuery){
+    return !!query.certificateNumber || !!query.minArea || !!query.maxArea || !!query.buildingType
+      || !!query.republicId || !!query.provinceId || !!query.communityId || !!query.streetAndNumber;
+  }
+}

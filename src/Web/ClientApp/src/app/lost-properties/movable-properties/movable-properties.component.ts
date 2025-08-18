@@ -10,22 +10,24 @@ import {FileSizePipe} from "../../shared/file-view/file-size.pipe";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
+import {DatePipe} from "@angular/common";
 
 @Component({
   selector: 'app-movable-properties',
   standalone: true,
-  imports: [
-    TranslatePipe,
-    MatIcon,
-    MatButtonModule,
-    CoOwnerComponent,
-    FileViewComponent,
-    MatCard,
-    MatCardContent,
-    MatCardTitle,
-    FileSizePipe,
-    RouterLink
-  ],
+    imports: [
+        TranslatePipe,
+        MatIcon,
+        MatButtonModule,
+        CoOwnerComponent,
+        FileViewComponent,
+        MatCard,
+        MatCardContent,
+        MatCardTitle,
+        FileSizePipe,
+        RouterLink,
+        DatePipe
+    ],
   templateUrl: './movable-properties.component.html',
   styleUrl: './movable-properties.component.css'
 })
