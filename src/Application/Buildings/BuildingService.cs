@@ -522,11 +522,11 @@ public class BuildingService(
     {
         var requiredActionType = request.NewStatus.ToRequiredActionType();
 
-        //await permissionCheckerService.EnsureHasPermissionAsync(
-        //    currentUserService.Id,
-        //    InformationType.Building,
-        //    requiredActionType,
-        //    cancellationToken);
+        await permissionCheckerService.EnsureHasPermissionAsync(
+            currentUserService.Id,
+            InformationType.Building,
+            requiredActionType,
+            cancellationToken);
 
         var building = await context.Buildings
             .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
