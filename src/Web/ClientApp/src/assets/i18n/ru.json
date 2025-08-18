@@ -209,7 +209,8 @@
     "organizationRegistrationNumber": "Номер регистрации",
     "ownershipPercentage": "Доля владения в процентах",
     "coOwnerDialogTitle": "Поиск и добавление совладельца",
-    "socialCard": "Номерной знак общественных услуг (НЗОУ)"
+    "socialCard": "Номерной знак общественных услуг (НЗОУ)",
+    "changeStatus": "Изменение статуса"
   },
   "buildingType": {
     "Apartment": "Квартира",

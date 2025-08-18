@@ -46,25 +46,25 @@ const routes: Routes = [
         path: 'buildings',
         component: BuildingsComponent,
         resolve: { paginatedList: buildingsResolver },
-        runGuardsAndResolvers: 'paramsOrQueryParamsChange'
+        runGuardsAndResolvers: 'always'
       },
       {
         path: 'lands',
         component: LandsComponent,
         resolve: { paginatedList: landsResolver },
-        runGuardsAndResolvers: 'paramsOrQueryParamsChange'
+        runGuardsAndResolvers: 'always'
       },
       {
         path: 'legal-entities',
         component: LegalEntitiesComponent,
         resolve: { paginatedList: legalEntitiesResolver },
-        runGuardsAndResolvers: 'paramsOrQueryParamsChange'
+        runGuardsAndResolvers: 'always'
       },
       {
         path: 'movable-properties',
         component: MovablePropertiesComponent,
         resolve: { paginatedList: movablePropertiesResolver },
-        runGuardsAndResolvers: 'paramsOrQueryParamsChange'
+        runGuardsAndResolvers: 'always'
       }
     ]
   }

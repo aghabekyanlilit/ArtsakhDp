@@ -4,7 +4,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {GetMovablePropertiesQuery, LostPropertiesService} from "../lost-properties.service";
 import {
-  LandInfoResponse, MovablePropertyInfoResponse,
+  LandInfoResponse, LegalPersonInfoResponse, MovablePropertyInfoResponse,
   MovablePropertyType, PaginatedListOfMovablePropertyInfoResponse,
   VerificationStatus
 } from "../../../web-api-client";
@@ -14,8 +14,8 @@ import {
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {StatusTab} from "../../people/people.component";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {map, switchMap, tap} from "rxjs/operators";
-import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {filter, map, switchMap, tap} from "rxjs/operators";
+import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
 import {
   PropertyDetails,
   PropertyDetailsDialogComponent,
@@ -41,6 +41,7 @@ import {
   MatEndDate,
   MatStartDate
 } from "@angular/material/datepicker";
+import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 
 @Component({
   selector: 'app-movable-properties',
@@ -250,6 +251,26 @@ export class MovablePropertiesComponent implements OnInit{
         panelClass: 'property-details-dialog'
       }).afterClosed())
     ).subscribe()
+  }
+
+  changeStatus(movableProperty: LandInfoResponse){
+    const dialogRef = this.dialog.open(ChangeStatusComponent, {
+      data: {
+        type: 'movableProperty',
+        currentStatus: movableProperty.verificationStatus,
+        entityId: movableProperty.id,
+        name: ''
+      } as ChangeStatusData
+    });
+
+    dialogRef.afterClosed().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+      })
+    ).subscribe();
   }
 
   checkQueryParams(query: GetMovablePropertiesQuery){

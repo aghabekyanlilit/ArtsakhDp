@@ -21,8 +21,8 @@ import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {StatusTab} from "../../people/people.component";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {map, switchMap, tap} from "rxjs/operators";
-import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {filter, map, switchMap, tap} from "rxjs/operators";
+import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
 import {
   PropertyDetails,
   PropertyDetailsDialogComponent,
@@ -41,6 +41,7 @@ import {NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatTooltip} from "@angular/material/tooltip";
+import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 
 @Component({
   selector: 'app-lands',
@@ -244,5 +245,25 @@ export class LandsComponent implements OnInit{
   checkQueryParams(query: GetLandsQuery){
     return !!query.certificateNumber || !!query.minArea || !!query.maxArea || !!query.landType
       || !!query.republicId || !!query.provinceId || !!query.communityId || !!query.streetAndNumber;
+  }
+
+  changeStatus(land: LandInfoResponse){
+    const dialogRef = this.dialog.open(ChangeStatusComponent, {
+      data: {
+        type: 'land',
+        currentStatus: land.verificationStatus,
+        entityId: land.id,
+        name: ''
+      } as ChangeStatusData
+    });
+
+    dialogRef.afterClosed().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+      })
+    ).subscribe();
   }
 }

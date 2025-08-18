@@ -21,8 +21,8 @@ import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {MatTooltip} from "@angular/material/tooltip";
 import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {map, switchMap, tap} from "rxjs/operators";
-import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {filter, map, switchMap, tap} from "rxjs/operators";
+import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
 import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
@@ -33,6 +33,7 @@ import {
   PropertyType
 } from "../property-details-dialog/property-details-dialog.component";
 import {GetBuildingsQuery, LostPropertiesService} from "../lost-properties.service";
+import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 
 @Component({
   selector: 'app-buildings',
@@ -236,5 +237,25 @@ export class BuildingsComponent implements OnInit {
   checkQueryParams(query: GetBuildingsQuery){
     return !!query.certificateNumber || !!query.minArea || !!query.maxArea || !!query.buildingType
       || !!query.republicId || !!query.provinceId || !!query.communityId || !!query.streetAndNumber;
+  }
+
+  changeStatus(building: BuildingInfoResponse){
+    const dialogRef = this.dialog.open(ChangeStatusComponent, {
+      data: {
+        type: 'building',
+        currentStatus: building.verificationStatus,
+        entityId: building.id,
+        name: building.certificateNumber
+      } as ChangeStatusData
+    });
+
+    dialogRef.afterClosed().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+      })
+    ).subscribe();
   }
 }

@@ -206,7 +206,8 @@
     "organizationRegistrationNumber": "Registration Number",
     "ownershipPercentage": "Ownership Percentage",
     "coOwnerDialogTitle": "Search and Add Co-owner",
-    "socialCard": "Social Services Number (SSN)"
+    "socialCard": "Social Services Number (SSN)",
+    "changeStatus": "Change status"
   },
   "buildingType": {
     "Apartment": "Apartment",

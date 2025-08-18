@@ -207,7 +207,8 @@
     "organizationRegistrationNumber": "Գրանցման համար",
     "ownershipPercentage": "Սեփականության բաժինը տոկոսներով",
     "coOwnerDialogTitle": "Համավերցուցչի որոնում և ավելացում",
-    "socialCard": "Սոցիալական ծառայության համարը (ՆՍՆ)"
+    "socialCard": "Սոցիալական ծառայության համարը (ՆՍՆ)",
+    "changeStatus": "Կարգավիճակի փոփոխում"
   },
   "buildingType": {
     "Apartment": "Բնակարան",

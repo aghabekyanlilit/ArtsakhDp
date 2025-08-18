@@ -1,11 +1,15 @@
 import {inject, Injectable} from '@angular/core';
 import {
-  BuildingsClient, BuildingType,
+  BuildingsClient, BuildingType, ChangeVerificationStatusCommand,
   LandsClient, LandType,
   LegalPeopleClient,
   MovablePropertiesClient, MovablePropertyType, OrganizationType, VerificationStatus
 } from "../../web-api-client";
 import {LanguageSupportService} from "../../core/services/language-support.service";
+import {catchError, tap} from "rxjs/operators";
+import {Observable, throwError} from "rxjs";
+import {SnackbarService} from "../../core/services/snackbar.service";
+import {TranslateService} from "@ngx-translate/core";
 
 export class LostPropertiesQuery{
   verificationStatus: VerificationStatus;
@@ -69,6 +73,47 @@ export class LostPropertiesService {
   #movableProperties = inject(MovablePropertiesClient);
   #legalEntities = inject(LegalPeopleClient);
   #languageService = inject(LanguageSupportService);
+  #snackbar = inject(SnackbarService);
+  #translate = inject(TranslateService);
+
+  changeStatus(
+    type: 'building' | 'land' | 'movableProperty' | 'legalEntity',
+    command: ChangeVerificationStatusCommand
+  ) {
+    let action: (c: ChangeVerificationStatusCommand) => Observable<any>;
+
+    switch (type) {
+      case 'building':
+        action = this.#buildings.buildings_ChangeStatus.bind(this.#buildings);
+        break;
+
+      case 'land':
+        action = this.#lands.lands_ChangeStatus.bind(this.#lands);
+        break;
+
+      case 'movableProperty':
+        action = this.#movableProperties.movableProperties_ChangeStatus.bind(this.#movableProperties);
+        break;
+
+      case 'legalEntity':
+        action = this.#legalEntities.legalPeople_ChangeStatus.bind(this.#legalEntities);
+        break;
+    }
+
+    return action(command).pipe(
+      tap(() =>
+        this.#snackbar.success(this.#translate.instant('messages.statusChangeSucceeded'))
+      ),
+      catchError(res => {
+        if (!res.errors) {
+          this.#snackbar.error(
+            res.message || this.#translate.instant('messages.statusChangeFailed')
+          );
+        }
+        return throwError(() => res.errors);
+      })
+    );
+  }
 
   getBuildings(query: GetBuildingsQuery){
     return this.#buildings.buildings_GetPaginated(this.#languageService.currentLanguageEnum, query.certificateNumber,

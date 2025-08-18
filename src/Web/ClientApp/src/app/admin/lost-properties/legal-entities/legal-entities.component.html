@@ -149,6 +149,11 @@
       <td mat-cell *matCellDef="let element">
         <div class="flex-row-center gap-10">
           <button mat-icon-button class="flat-icon-button"
+                  [matTooltip]="'status' | translate"
+                  (click)="changeStatus(element)">
+            <mat-icon class="material-symbols-outlined">tab_move</mat-icon>
+          </button>
+          <button mat-icon-button class="flat-icon-button"
                   [matTooltip]="'details' | translate"
                   (click)="showDetails(element)">
             <mat-icon class="material-icons-outlined">info</mat-icon>

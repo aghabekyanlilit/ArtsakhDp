@@ -19,8 +19,8 @@ import {
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {StatusTab} from "../../people/people.component";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
-import {map, switchMap, tap} from "rxjs/operators";
+import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {filter, map, switchMap, tap} from "rxjs/operators";
 import {
   PropertyDetails,
   PropertyDetailsDialogComponent,
@@ -46,6 +46,7 @@ import {
   MatStartDate
 } from "@angular/material/datepicker";
 import {MatTooltip} from "@angular/material/tooltip";
+import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 
 @Component({
   selector: 'app-legal-entities',
@@ -252,7 +253,7 @@ export class LegalEntitiesComponent implements OnInit{
     return this.filterForm.get('address') as FormGroup;
   }
 
-  showDetails(legalEntity: LandInfoResponse){
+  showDetails(legalEntity: LegalPersonInfoResponse){
     this.isLoading = true;
 
     this.lostProperties.getLegalEntityById(legalEntity.id).pipe(
@@ -275,6 +276,26 @@ export class LegalEntitiesComponent implements OnInit{
         panelClass: 'property-details-dialog'
       }).afterClosed())
     ).subscribe()
+  }
+
+  changeStatus(legalEntity: LegalPersonInfoResponse){
+    const dialogRef = this.dialog.open(ChangeStatusComponent, {
+      data: {
+        type: 'legalEntity',
+        currentStatus: legalEntity.verificationStatus,
+        entityId: legalEntity.id,
+        name: ''
+      } as ChangeStatusData
+    });
+
+    dialogRef.afterClosed().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+      })
+    ).subscribe();
   }
 
   checkQueryParams(query: GetLegalEntitiesQuery){
