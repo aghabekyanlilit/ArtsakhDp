@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.LegalPeople;
 using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
-using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.MovableProperties;
+using ArtsakhApp.Application.MovableProperties.Models.Queries;
+using ArtsakhApp.Application.MovableProperties.Models.Responses;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -119,5 +122,18 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
     {
         await legalPersonService.ChangeStatusAsync(command, cancellationToken);
         return NoContent();
+    }
+
+    [HttpGet("co-owned")]
+    public async Task<ActionResult<List<CoOwnedLegalPersonResponse>>> GetCoOwnedLegalPeople(
+        [FromQuery] GetUserLegalPeopleQuery query,
+        CancellationToken cancellationToken)
+    {
+        var legalPeople = await legalPersonService.GetCoOwnedLegalPeopleAsync(query, cancellationToken);
+
+        if (legalPeople == null || legalPeople.Count == 0)
+            return NotFound();
+
+        return Ok(legalPeople);
     }
 }

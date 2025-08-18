@@ -95,4 +95,17 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         await buildingService.ChangeStatusAsync(command, cancellationToken);
         return NoContent();
     }
+
+    [HttpGet("co-owned")]
+    public async Task<ActionResult<List<CoOwnedBuildingResponse>>> GetCoOwnedBuildings(
+       [FromQuery] GetUserBuildingsQuery query,
+       CancellationToken cancellationToken)
+    {
+        var buildings = await buildingService.GetCoOwnedBuildingsAsync(query, cancellationToken);
+
+        if (buildings == null || buildings.Count == 0)
+            return NotFound();
+
+        return Ok(buildings);
+    }
 }

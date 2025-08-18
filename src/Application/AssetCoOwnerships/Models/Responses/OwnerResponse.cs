@@ -1,0 +1,7 @@
+﻿namespace ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+public class OwnerResponse
+{
+    public Guid Id { get; set; }
+    public string FullName { get; set; }
+    public string SocialCard { get; set; }
+}

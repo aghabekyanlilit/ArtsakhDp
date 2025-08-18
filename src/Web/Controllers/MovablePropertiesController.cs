@@ -1,10 +1,13 @@
-﻿using ArtsakhApp.Application.MovableProperties;
-using Microsoft.AspNetCore.Mvc;
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Lands;
+using ArtsakhApp.Application.Lands.Models.Queries;
+using ArtsakhApp.Application.Lands.Models.Responses;
+using ArtsakhApp.Application.MovableProperties;
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
-using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -99,5 +102,18 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
     {
         await movablePropertyService.ChangeStatusAsync(command, cancellationToken);
         return NoContent();
+    }
+
+    [HttpGet("co-owned")]
+    public async Task<ActionResult<List<CoOwnedMovablePropertyResponse>>> GetCoOwnedMovableProperties(
+         [FromQuery] GetUserMovablePropertiesQuery query,
+         CancellationToken cancellationToken)
+    {
+        var movableProperties = await movablePropertyService.GetCoOwnedMovablePropertiesAsync(query, cancellationToken);
+
+        if (movableProperties == null || movableProperties.Count == 0)
+            return NotFound();
+
+        return Ok(movableProperties);
     }
 }

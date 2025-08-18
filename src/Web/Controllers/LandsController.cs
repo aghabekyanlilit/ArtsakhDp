@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Lands;
 using ArtsakhApp.Application.Lands.Models.Commands;
 using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.Lands.Models.Responses;
-using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -57,11 +57,11 @@ public class LandsController(ILandService landService) : ApiControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<LandResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
     {
-        var building = await landService.GetByIdAsync(id, language, cancellationToken);
-        if (building == null)
+        var land = await landService.GetByIdAsync(id, language, cancellationToken);
+        if (land == null)
             return NotFound();
 
-        return Ok(building);
+        return Ok(land);
     }
 
     [HttpGet]
@@ -89,5 +89,18 @@ public class LandsController(ILandService landService) : ApiControllerBase
     {
         await landService.ChangeStatusAsync(command, cancellationToken);
         return NoContent();
+    }
+
+    [HttpGet("co-owned")]
+    public async Task<ActionResult<List<CoOwnedLandResponse>>> GetCoOwnedLands(
+       [FromQuery] GetUserLandsQuery query,
+       CancellationToken cancellationToken)
+    {
+        var lands = await landService.GetCoOwnedLandsAsync(query, cancellationToken);
+
+        if (lands == null || lands.Count == 0)
+            return NotFound();
+
+        return Ok(lands);
     }
 }

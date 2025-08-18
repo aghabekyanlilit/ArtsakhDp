@@ -563,5 +563,125 @@ public class MovablePropertyService(
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<List<CoOwnedMovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(
+        GetUserMovablePropertiesQuery query,
+        CancellationToken cancellationToken)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
+        var personId = query.PersonId ?? CurrentPersonId;
+
+        var coOwnedMovableIds = await context.AssetCoOwnerships
+            .AsNoTracking()
+            .Where(a => a.PersonId == personId && a.AssetType == AssetType.MovableProperty)
+            .Select(a => a.AssetId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        if (coOwnedMovableIds.Count == 0)
+            return new List<CoOwnedMovablePropertyResponse>();
+
+        var movables = await context.MovableProperties
+            .AsNoTracking()
+            .Where(b => coOwnedMovableIds.Contains(b.Id))
+            .OrderByDescending(b => b.Created)
+            .Select(b => new
+            {
+                b.Id,
+                b.Type,
+                b.Brand,
+                b.BodyType,
+                b.ReleaseDate,
+                b.VinCode,
+                b.RegistrationNumber,
+                b.HasCertificateFiles,
+                b.HasTechnicalPassportFiles,
+                b.VerificationStatus,
+                OwnerId = b.PersonId,
+                OwnerTranslations = b.Person.PersonTranslations,
+                OwnerSocialCard = b.Person.SocialCard,
+                MovablePropertyFiles = b.MovablePropertyFiles.Select(f => new
+                {
+                    f.FileType,
+                    FileMetadata = new
+                    {
+                        f.FileMetadata.Id,
+                        f.FileMetadata.Filename,
+                        f.FileMetadata.Path,
+                        f.FileMetadata.FileSize,
+                        f.FileMetadata.Extenstion
+                    }
+                }).ToList()
+            })
+            .ToListAsync(cancellationToken);
+
+        var coOwnersRaw = await context.AssetCoOwnerships
+            .AsNoTracking()
+            .Where(a => coOwnedMovableIds.Contains(a.AssetId) && a.AssetType == AssetType.MovableProperty)
+            .Select(a => new
+            {
+                a.PersonId,
+                a.AssetId,
+                a.OwnershipPercentage,
+                a.Person.SocialCard,
+                a.Person.PersonTranslations
+            })
+            .ToListAsync(cancellationToken);
+
+        var coOwnersGrouped = coOwnersRaw
+            .GroupBy(c => c.AssetId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.Select(a => new CoOwnerResponse
+                {
+                    Id = a.PersonId,
+                    FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Firstname) + " " +
+                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Lastname)),
+                    SocialCard = a.SocialCard,
+                    OwnershipPercentage = a.OwnershipPercentage
+                }).ToList()
+            );
+
+        return movables.Select(b =>
+        {
+            var coOwners = coOwnersGrouped.TryGetValue(b.Id, out var value)
+                ? value.ToList()
+                : new List<CoOwnerResponse>();
+
+            return new CoOwnedMovablePropertyResponse
+            {
+                Id = b.Id,
+                Type = b.Type,
+                Brand = b.Brand,
+                BodyType = b.BodyType,
+                ReleaseDate = b.ReleaseDate,
+                VinCode = b.VinCode,
+                RegistrationNumber = b.RegistrationNumber,
+                HasCertificateFiles = b.HasCertificateFiles,
+                HasTechnicalPassportFiles = b.HasTechnicalPassportFiles,
+                VerificationStatus = b.VerificationStatus,
+                Owner = new OwnerResponse
+                {
+                    Id = b.OwnerId,
+                    FullName = TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.Firstname) + " " +
+                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.Lastname)),
+                    SocialCard = b.OwnerSocialCard
+                },
+                CoOwners = coOwners,
+                // Example mapping if you want:
+                // TechnicalPassportFiles = MapToFileMetadataResponse(
+                //     b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport).Select(x => x.FileMetadata),
+                //     copyPath
+                // ),
+                // OwnershipDocumentFiles = MapToFileMetadataResponse(
+                //     b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.OwnershipDocument).Select(x => x.FileMetadata),
+                //     copyPath
+                // )
+            };
+        }).ToList();
+    }
+
 }
 

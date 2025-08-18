@@ -468,12 +468,22 @@
         "operationId": "Buildings_GetUserBuildings",
         "parameters": [
           {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
             "name": "Language",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/Language"
             },
-            "x-position": 1
+            "x-position": 2
           }
         ],
         "responses": {
@@ -519,6 +529,49 @@
                 "schema": {
                   "type": "string",
                   "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Buildings/co-owned": {
+      "get": {
+        "tags": [
+          "Buildings"
+        ],
+        "operationId": "Buildings_GetCoOwnedBuildings",
+        "parameters": [
+          {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CoOwnedBuildingResponse"
+                  }
                 }
               }
             }
@@ -1169,12 +1222,22 @@
         "operationId": "Lands_GetUserLands",
         "parameters": [
           {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
             "name": "Language",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/Language"
             },
-            "x-position": 1
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1220,6 +1283,49 @@
                 "schema": {
                   "type": "string",
                   "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Lands/co-owned": {
+      "get": {
+        "tags": [
+          "Lands"
+        ],
+        "operationId": "Lands_GetCoOwnedLands",
+        "parameters": [
+          {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CoOwnedLandResponse"
+                  }
                 }
               }
             }
@@ -1510,12 +1616,22 @@
         "operationId": "LegalPeople_GetUserLegalPeople",
         "parameters": [
           {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
             "name": "Language",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/Language"
             },
-            "x-position": 1
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1561,6 +1677,49 @@
                 "schema": {
                   "type": "string",
                   "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LegalPeople/co-owned": {
+      "get": {
+        "tags": [
+          "LegalPeople"
+        ],
+        "operationId": "LegalPeople_GetCoOwnedLegalPeople",
+        "parameters": [
+          {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CoOwnedLegalPersonResponse"
+                  }
                 }
               }
             }
@@ -1793,12 +1952,22 @@
         "operationId": "MovableProperties_GetUserMovableProperties",
         "parameters": [
           {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
             "name": "Language",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/Language"
             },
-            "x-position": 1
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1844,6 +2013,49 @@
                 "schema": {
                   "type": "string",
                   "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/MovableProperties/co-owned": {
+      "get": {
+        "tags": [
+          "MovableProperties"
+        ],
+        "operationId": "MovableProperties_GetCoOwnedMovableProperties",
+        "parameters": [
+          {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CoOwnedMovablePropertyResponse"
+                  }
                 }
               }
             }
@@ -5551,6 +5763,38 @@
           }
         }
       },
+      "CoOwnedBuildingResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BuildingResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              }
+            }
+          }
+        ]
+      },
+      "OwnerResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "socialCard": {
+            "type": "string"
+          }
+        }
+      },
       "CreateCommunityCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -5875,6 +6119,22 @@
           }
         ]
       },
+      "CoOwnedLandResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LandResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              }
+            }
+          }
+        ]
+      },
       "CreateLegalPersonCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -6139,6 +6399,22 @@
           }
         ]
       },
+      "CoOwnedLegalPersonResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LegalPersonResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              }
+            }
+          }
+        ]
+      },
       "CreateMovablePropertyCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -6341,6 +6617,22 @@
               "additionalCoOwnerCount": {
                 "type": "integer",
                 "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "CoOwnedMovablePropertyResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MovablePropertyResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
               }
             }
           }
