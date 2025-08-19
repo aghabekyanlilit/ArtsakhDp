@@ -59,7 +59,6 @@ public partial class PersonService
             else
             {
                 await permissionCheckerService.EnsureHasPermissionAsync(
-                    currentUserService.Id,
                     InformationType.Person,
                     ActionType.Edit,
                     cancellationToken);
@@ -340,7 +339,6 @@ public partial class PersonService
         var requiredActionType = request.NewStatus.ToRequiredActionType();
 
         await permissionCheckerService.EnsureHasPermissionAsync(
-            currentUserService.Id,
             InformationType.Person,
             requiredActionType,
             cancellationToken);
@@ -371,7 +369,6 @@ public partial class PersonService
         CancellationToken cancellationToken)
     {
         await permissionCheckerService.EnsureHasAnyPermissionAsync(
-             currentUserService.Id,
              InformationType.Person,
              [ActionType.Edit, ActionType.Process, ActionType.Review],
              cancellationToken);

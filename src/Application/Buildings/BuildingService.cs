@@ -17,6 +17,7 @@ using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.VerificationStatusHistories;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -116,29 +117,31 @@ public class BuildingService(
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(Building), request.Id);
 
-            bool isOwner = building.PersonId == CurrentPersonId;
+            bool hasEditPermission = false;
 
-            if (isOwner)
+            if (!currentUserService.IsInRole(Roles.SuperAdmin) && building.PersonId == CurrentPersonId)
             {
-                if (building.VerificationStatus != VerificationStatus.None && building.VerificationStatus != VerificationStatus.Pending)
-                    throw new RestApiResponseException("You cannot update the building in its current state.");
+                if (building.VerificationStatus == VerificationStatus.None || building.VerificationStatus == VerificationStatus.Pending)
+                {
+                    hasEditPermission = true;
+                }
+
+                //var person = await context.People
+                //    .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
+                //    ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
+
+                //if (person.VerificationStatus != VerificationStatus.Approved)
+                //{
+                //    throw new RestApiResponseException("You cannot update the building because your account is not approved.");
+                //}
             }
-            else
+
+            if (!hasEditPermission)
             {
                 await permissionCheckerService.EnsureHasPermissionAsync(
-                    currentUserService.Id,
                     InformationType.Building,
                     ActionType.Edit,
                     cancellationToken);
-            }
-
-            var person = await context.People
-                .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
-                ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
-
-            if (person.VerificationStatus != VerificationStatus.Approved)
-            {
-                throw new RestApiResponseException("You cannot update the building because your account is not approved.");
             }
 
             await UpdateBuildingDetailsAsync(request, building, cancellationToken);
@@ -523,7 +526,6 @@ public class BuildingService(
         var requiredActionType = request.NewStatus.ToRequiredActionType();
 
         await permissionCheckerService.EnsureHasPermissionAsync(
-            currentUserService.Id,
             InformationType.Building,
             requiredActionType,
             cancellationToken);

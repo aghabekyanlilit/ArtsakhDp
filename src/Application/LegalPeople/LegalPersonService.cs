@@ -1,25 +1,26 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application.AssetCoOwnerships;
-using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.Application._Common.Mappings;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses;
-using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.LegalPersonFiles;
+using ArtsakhApp.Application.Addresses.Models.Responses;
+using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
+using ArtsakhApp.Application.LegalPersonFiles;
 using ArtsakhApp.Application.LegalPersonFiles.Models.Commands;
-using ArtsakhApp.Application.Addresses.Models.Responses;
-using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.PermissionChecker;
-using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application._Common.Extensions;
-using ArtsakhApp.Application._Common.Mappings;
-using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.VerificationStatusHistories;
+using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.LegalPeople;
 public class LegalPersonService(
@@ -137,29 +138,31 @@ public class LegalPersonService(
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(LegalPerson));
 
-            bool isOwner = legalPerson.PersonId == CurrentPersonId;
+            bool hasEditPermission = false;
 
-            if (isOwner)
+            if (!currentUserService.IsInRole(Roles.SuperAdmin) && legalPerson.PersonId == CurrentPersonId)
             {
-                if (legalPerson.VerificationStatus != VerificationStatus.None && legalPerson.VerificationStatus != VerificationStatus.Pending)
-                    throw new RestApiResponseException("You cannot update the legalPerson in its current state.");
+                if (legalPerson.VerificationStatus == VerificationStatus.None || legalPerson.VerificationStatus == VerificationStatus.Pending)
+                {
+                    hasEditPermission = true;
+                }
+
+                //var person = await context.People
+                //    .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
+                //    ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
+
+                //if (person.VerificationStatus != VerificationStatus.Approved)
+                //{
+                //    throw new RestApiResponseException("You cannot update the legalPerson because your account is not approved.");
+                //}
             }
-            else
+
+            if (!hasEditPermission)
             {
                 await permissionCheckerService.EnsureHasPermissionAsync(
-                    currentUserService.Id,
                     InformationType.LegalPerson,
                     ActionType.Edit,
                     cancellationToken);
-            }
-
-            var person = await context.People
-              .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
-              ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
-
-            if (person.VerificationStatus != VerificationStatus.Approved)
-            {
-                throw new RestApiResponseException("You cannot update the building because your account is not approved.");
             }
 
             await UpdateLegalPersonDetailsAsync(request, legalPerson, cancellationToken);
@@ -443,6 +446,7 @@ public class LegalPersonService(
                 LastYearTurnover = b.LastYearTurnover,
                 AssetsValue = b.AssetsValue,
                 BusinessEstimatedValue = b.BusinessEstimatedValue,
+                VerificationStatus = b.VerificationStatus,
                 HasCertificateFiles = b.HasCertificateFiles,
                 HasRegistryExtractFiles = b.HasRegistryExtractFiles,
                 Address = new AddressResponse
@@ -613,7 +617,6 @@ public class LegalPersonService(
         var requiredActionType = request.NewStatus.ToRequiredActionType();
 
         await permissionCheckerService.EnsureHasPermissionAsync(
-            currentUserService.Id,
             InformationType.LegalPerson,
             requiredActionType,
             cancellationToken);
