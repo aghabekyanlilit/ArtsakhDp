@@ -227,13 +227,21 @@ export class EmployeeRegistrationComponent implements OnInit {
     command.countryCode = phoneData.dialCode;
     command.phoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
     this.existingUser ? command.userId = this.existingUser.userId : '';
-    command.permissions = [];
-    this.permissions.controls.forEach(control => {
-      let newPermission = new InformationActionPermissionDto();
-      newPermission.informationType = control.get('informationType').value;
-      newPermission.actionTypes = control.get('actionTypes').value;
-      command.permissions.push(newPermission)
-    });
+
+    command.permissions = this.permissions.controls
+      .map(control => {
+        const informationType = control.get('informationType')?.value;
+        const actionTypes = control.get('actionTypes')?.value;
+
+        if (!informationType || !actionTypes?.length) return null;
+
+        const permission = new InformationActionPermissionDto();
+        permission.informationType = informationType;
+        permission.actionTypes = actionTypes;
+        return permission;
+      })
+      .filter(p => p !== null);
+
     const request$: any = this.existingUser
       ? this.#employees.update(command)
       : this.#employees.create(command);
