@@ -211,7 +211,15 @@
     "ownershipPercentage": "Доля владения в процентах",
     "coOwnerDialogTitle": "Поиск и добавление совладельца",
     "socialCard": "Номерной знак общественных услуг (НЗОУ)",
-    "changeStatus": "Изменение статуса"
+    "changeStatus": "Изменение статуса",
+    "stages": {
+      "None": "Все данные",
+      "Pending": "Новые",
+      "InProgress": "В обработке",
+      "UnderReview": "На проверке",
+      "Approved": "Утверждено",
+      "Rejected": "Отклонено"
+    }
   },
   "buildingType": {
     "Apartment": "Квартира",

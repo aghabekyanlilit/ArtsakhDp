@@ -208,7 +208,15 @@
     "ownershipPercentage": "Ownership Percentage",
     "coOwnerDialogTitle": "Search and Add Co-owner",
     "socialCard": "Social Services Number (SSN)",
-    "changeStatus": "Change status"
+    "changeStatus": "Change status",
+    "stages": {
+      "None": "All",
+      "Pending": "New",
+      "InProgress": "In progress",
+      "UnderReview": "Under review",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    }
   },
   "buildingType": {
     "Apartment": "Apartment",

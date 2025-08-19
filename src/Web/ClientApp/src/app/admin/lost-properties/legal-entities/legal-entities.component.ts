@@ -1,6 +1,6 @@
 import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {GetLegalEntitiesQuery, LostPropertiesService} from "../lost-properties.service";
 import {
@@ -82,7 +82,8 @@ import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-s
     MatEndDate,
     MatStartDate,
     MatTooltip,
-    DatePipe
+    DatePipe,
+    RouterLink
   ],
   templateUrl: './legal-entities.component.html',
   styleUrl: './legal-entities.component.css'
@@ -108,7 +109,7 @@ export class LegalEntitiesComponent implements OnInit{
   pageSize = 5;
   pageIndex = 0;
   statusTabs: StatusTab[] = [
-    { tab: 0, status: VerificationStatus.None, icon: 'hourglass_empty' },
+    { tab: 0, status: VerificationStatus.None, icon: 'all_inbox' },
     { tab: 1, status: VerificationStatus.Pending, icon: 'inbox' },
     { tab: 2, status: VerificationStatus.InProgress, icon: 'autorenew' },
     { tab: 3, status: VerificationStatus.UnderReview, icon: 'rule' },

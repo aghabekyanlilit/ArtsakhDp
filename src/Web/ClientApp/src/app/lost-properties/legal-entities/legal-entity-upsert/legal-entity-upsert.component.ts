@@ -12,15 +12,15 @@ import {NgForOf, NgIf} from "@angular/common";
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {
-  CoOwnerResponse, CoOwnerWithPercentage, CreateLegalPersonCommand,
-  OrganizationType,
-  UpdateLegalPersonCommand
+  CoOwnerResponse, CoOwnerWithPercentage, CreateBuildingCommand, CreateLegalPersonCommand,
+  OrganizationType, UpdateBuildingCommand,
+  UpdateLegalPersonCommand, UpsertAddressCommand
 } from "../../../web-api-client";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {catchError, map, switchMap, tap} from "rxjs/operators";
-import {filter, throwError} from "rxjs";
+import {filter, finalize, Observable, throwError} from "rxjs";
 import {MatDialog} from "@angular/material/dialog";
-import {ActivatedRoute} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 import {LostPropertiesService} from "../../lost-properties.service";
 import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.component";
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
@@ -60,6 +60,7 @@ export class LegalEntityUpsertComponent implements OnInit {
   readonly destroyRef = inject(DestroyRef);
   readonly route = inject(ActivatedRoute);
   readonly lostPropertiesService = inject(LostPropertiesService);
+  private router = inject(Router);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   organizationTypeEnum = OrganizationType;
@@ -113,50 +114,36 @@ export class LegalEntityUpsertComponent implements OnInit {
   }
 
   onSubmit() {
-    this.formGroup.markAllAsTouched()
+    this.formGroup.markAllAsTouched();
+    if (this.formGroup.invalid) return;
 
-    if(this.formGroup.invalid)
-      return;
+    this.isLoading.set(true);
 
-    this.isLoading.set(true)
+    const command = this.id
+      ? Object.assign(new UpdateLegalPersonCommand(), this.formGroup.value, {
+        id: this.id,
+        address: Object.assign(new UpsertAddressCommand(), this.formGroup.get('address').value)
+      }) : Object.assign(new CreateLegalPersonCommand(), this.formGroup.value);
 
-    if(!!this.id){
-      let command: UpdateLegalPersonCommand = Object.assign(this.formGroup.value, new UpdateLegalPersonCommand());
-      command.id = this.id;
-      command.coOwners = this.coOwners().map(x => {
-        let coOwner = new CoOwnerWithPercentage();
-        coOwner.coOwnerId = x.id;
-        coOwner.ownershipPercentage = x.ownershipPercentage;
-        return coOwner;
-      });
+    command.coOwners = this.coOwners().map(x => {
+      let coOwner = new CoOwnerWithPercentage();
+      coOwner.coOwnerId = x.id;
+      coOwner.ownershipPercentage = x.ownershipPercentage;
+      return coOwner;
+    });
 
-      this.lostPropertiesService.updateLegalEntity(command).pipe(
-        takeUntilDestroyed(this.destroyRef),
-        tap(() => this.isLoading.set(false)),
-        catchError(res => {
-          this.isLoading.set(false)
-          return throwError(() => res.errors)
-        })
-      ).subscribe()
-    }
-    else{
-      let command: CreateLegalPersonCommand = Object.assign(this.formGroup.value, new CreateLegalPersonCommand());
-      command.coOwners = this.coOwners().map(x => {
-        let coOwner = new CoOwnerWithPercentage();
-        coOwner.coOwnerId = x.id;
-        coOwner.ownershipPercentage = x.ownershipPercentage;
-        return coOwner;
-      });
+    const request$ = this.id
+      ? this.lostPropertiesService.updateLegalEntity(command) as Observable<any>
+      : this.lostPropertiesService.createLegalEntity(command) as Observable<any>;
 
-      this.lostPropertiesService.createLegalEntity(command).pipe(
-        takeUntilDestroyed(this.destroyRef),
-        tap(() => this.isLoading.set(false)),
-        catchError(res => {
-          this.isLoading.set(false)
-          return throwError(() => res.errors)
-        })
-      ).subscribe()
-    }
+    request$.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      }),
+      finalize(() => this.isLoading.set(false)),
+      catchError(res => throwError(() => res.errors))
+    ).subscribe();
   }
 
   get address(): FormGroup {

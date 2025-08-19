@@ -7,17 +7,6 @@ import {HomeComponent} from "../home/home.component";
 import {DisabledPeopleComponent} from "./people/disabled-people/disabled-people.component";
 import {peopleResolver} from "../resolvers/people/people.resolver";
 import {LostPropertiesComponent} from "./lost-properties/lost-properties.component";
-import {BuildingsComponent} from "./lost-properties/buildings/buildings.component";
-import {LandsComponent} from "./lost-properties/lands/lands.component";
-import {LegalEntitiesComponent} from "./lost-properties/legal-entities/legal-entities.component";
-import {MovablePropertiesComponent} from "./lost-properties/movable-properties/movable-properties.component";
-import {buildingsResolver} from "../resolvers/admin/lost-properties/buildings/buildings.resolver";
-import {landsResolver} from "../resolvers/admin/lost-properties/lands/lands.resolver";
-import {legalEntitiesResolver} from "../resolvers/admin/lost-properties/legal-entities/legal-entities.resolver";
-import {
-  movablePropertiesResolver
-} from "../resolvers/admin/lost-properties/movable-properties/movable-properties.resolver";
-
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -41,32 +30,7 @@ const routes: Routes = [
   {
     path: 'lost-properties',
     component: LostPropertiesComponent,
-    children: [
-      {
-        path: 'buildings',
-        component: BuildingsComponent,
-        resolve: { paginatedList: buildingsResolver },
-        runGuardsAndResolvers: 'always'
-      },
-      {
-        path: 'lands',
-        component: LandsComponent,
-        resolve: { paginatedList: landsResolver },
-        runGuardsAndResolvers: 'always'
-      },
-      {
-        path: 'legal-entities',
-        component: LegalEntitiesComponent,
-        resolve: { paginatedList: legalEntitiesResolver },
-        runGuardsAndResolvers: 'always'
-      },
-      {
-        path: 'movable-properties',
-        component: MovablePropertiesComponent,
-        resolve: { paginatedList: movablePropertiesResolver },
-        runGuardsAndResolvers: 'always'
-      }
-    ]
+    loadChildren: () => import('./lost-properties/lost-properties.routes').then(l => l.lostPropertiesRoutes)
   }
 ];
 

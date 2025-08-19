@@ -10,8 +10,8 @@ import {MatSelect, MatSelectModule} from "@angular/material/select";
 import {
   BuildingType,
   CoOwnerResponse,
-  CreateBuildingCommand,
-  UpdateBuildingCommand
+  CreateBuildingCommand, CreateLandCommand,
+  UpdateBuildingCommand, UpdateLandCommand, UpsertAddressCommand
 } from "../../../web-api-client";
 import {MatButtonModule} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
@@ -22,9 +22,10 @@ import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.comp
 import {LostPropertiesService} from "../../lost-properties.service";
 import {catchError, map, switchMap, tap} from "rxjs/operators";
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
-import {filter, finalize, throwError} from "rxjs";
-import {ActivatedRoute} from "@angular/router";
+import {filter, finalize, Observable, throwError} from "rxjs";
+import {ActivatedRoute, Router} from "@angular/router";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {OidcSecurityService} from "angular-auth-oidc-client";
 
 @Component({
   selector: 'app-building-upsert',
@@ -52,6 +53,7 @@ export class BuildingUpsertComponent implements OnInit {
   readonly destroyRef = inject(DestroyRef);
   readonly route = inject(ActivatedRoute);
   readonly lostPropertiesService = inject(LostPropertiesService);
+  private router = inject(Router);
   formGroup: FormGroup;
   protected readonly BuildingType = BuildingType;
   coOwners = signal<CoOwnerResponse[]>([]);
@@ -98,39 +100,32 @@ export class BuildingUpsertComponent implements OnInit {
 
   onSubmit() {
     this.formGroup.markAllAsTouched();
+    if (this.formGroup.invalid) return;
 
-    if(this.formGroup.invalid)
-      return;
+    this.isLoading.set(true);
 
-    this.isLoading.set(true)
+    const command = this.id
+      ? Object.assign(new UpdateBuildingCommand(), this.formGroup.value, {
+        id: this.id,
+        coOwnerIds: this.coOwners().map(x => x.id),
+        registrationAddress: Object.assign(new UpsertAddressCommand(), this.formGroup.get('registrationAddress').value)
+      })
+      : Object.assign(new CreateBuildingCommand(), this.formGroup.value, {
+        coOwnerIds: this.coOwners().map(x => x.id),
+      });
 
-    if(!!this.id){
-      let command: UpdateBuildingCommand = Object.assign(this.formGroup.value, new UpdateBuildingCommand());
-      command.coOwnerIds = this.coOwners().map(x => x.id);
-      command.id = this.id;
+    const request$ = this.id
+      ? this.lostPropertiesService.updateBuilding(command) as Observable<any>
+      : this.lostPropertiesService.createBuilding(command) as Observable<any>;
 
-      this.lostPropertiesService.updateBuilding(command).pipe(
-        takeUntilDestroyed(this.destroyRef),
-        tap(() => this.isLoading.set(false)),
-        catchError(res => {
-          this.isLoading.set(false)
-          return throwError(() => res.errors)
-        })
-      ).subscribe()
-    }
-    else{
-      let command: CreateBuildingCommand = Object.assign(this.formGroup.value, new CreateBuildingCommand());
-      command.coOwnerIds = this.coOwners().map(x => x.id);
-
-      this.lostPropertiesService.createBuilding(command).pipe(
-        takeUntilDestroyed(this.destroyRef),
-        tap(() => this.isLoading.set(false)),
-        catchError(res => {
-          this.isLoading.set(false)
-          return throwError(() => res.errors)
-        })
-      ).subscribe()
-    }
+    request$.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      }),
+      finalize(() => this.isLoading.set(false)),
+      catchError(res => throwError(() => res.errors))
+    ).subscribe();
   }
 
   addCoOwner(){
