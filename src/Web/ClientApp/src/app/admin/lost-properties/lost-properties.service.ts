@@ -156,4 +156,17 @@ export class LostPropertiesService {
   getMovablePropertyById(id: string){
     return this.#movableProperties.movableProperties_GetById(id, this.#languageService.currentLanguageEnum);
   }
+
+  getCoOwnedBuildings(personId: string){
+    return this.#buildings.buildings_GetCoOwnedBuildings(personId, this.#languageService.currentLanguageEnum);
+  }
+  getCoOwnedLands(personId: string){
+    return this.#lands.lands_GetCoOwnedLands(personId, this.#languageService.currentLanguageEnum);
+  }
+  getCoOwnedMovableProperties(personId: string){
+    return this.#movableProperties.movableProperties_GetCoOwnedMovableProperties(personId, this.#languageService.currentLanguageEnum);
+  }
+  getCoOwnedLegalPeople(personId: string){
+    return this.#legalEntities.legalPeople_GetCoOwnedLegalPeople(personId, this.#languageService.currentLanguageEnum);
+  }
 }
