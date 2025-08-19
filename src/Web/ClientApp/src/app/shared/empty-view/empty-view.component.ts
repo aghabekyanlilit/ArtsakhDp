@@ -17,6 +17,7 @@ export class EmptyViewComponent {
   @Input() imageHeight: number = 150;
 
   @Input() text!: string;
+  @Input() withButton: boolean = true;
   @Input() buttonText!: string;
   @Input() buttonIcon: string = 'person_add';
 

@@ -4,6 +4,7 @@
   padding: 8px;
   border-radius: 10px;
   border: 1px solid var(--mdc-outlined-card-outline-color);
+  text-align: start;
 }
 
 img {
