@@ -13,6 +13,7 @@
   "disableReasonDescription": "Նշել ապաակտիվացման պատճառը",
   "reason": "Ապաակտիվացման պատճառը",
   "lostProperty": "Կորցրած ունեցվածք",
+  "noDataYet": "Դեռևս տվյալներ չկան",
   "navbar": {
     "family": "Ընտանիք",
     "lostProperty": "Կորցրած ունեցվածք",
@@ -207,7 +208,7 @@
     "organizationRegistrationNumber": "Գրանցման համար",
     "ownershipPercentage": "Սեփականության բաժինը տոկոսներով",
     "coOwnerDialogTitle": "Համավերցուցչի որոնում և ավելացում",
-    "socialCard": "Սոցիալական ծառայության համարը (ՆՍՆ)",
+    "socialCard": "Հանրային ծառայության համարանիշ (ՀԾՀ)",
     "changeStatus": "Կարգավիճակի փոփոխում"
   },
   "buildingType": {
@@ -257,7 +258,7 @@
     "middlename": "Հայրանուն",
     "role": "Դեր",
     "isLocalCitizen": "ՀՀ կամ Արցախի Հանրապետության քաղաքացի է",
-    "socialCard": "Սոցիալական ծառայության համարը (ՆՍՆ)",
+    "socialCard": "Հանրային ծառայության համարանիշ (ՀԾՀ)",
     "birthdate": "Ծննդյան ամսաթիվ",
     "language": "Լրացման լեզու",
     "phoneNumber": "Հեռախոսահամար",
