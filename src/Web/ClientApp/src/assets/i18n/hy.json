@@ -208,7 +208,15 @@
     "ownershipPercentage": "Սեփականության բաժինը տոկոսներով",
     "coOwnerDialogTitle": "Համավերցուցչի որոնում և ավելացում",
     "socialCard": "Սոցիալական ծառայության համարը (ՆՍՆ)",
-    "changeStatus": "Կարգավիճակի փոփոխում"
+    "changeStatus": "Կարգավիճակի փոփոխում",
+    "stages": {
+      "None": "Բոլորը",
+      "Pending": "Նոր",
+      "InProgress": "Ընթացքի մեջ է",
+      "UnderReview": "Ստուգման փուլում",
+      "Approved": "Հաստատված է",
+      "Rejected": "Մերժված է"
+    }
   },
   "buildingType": {
     "Apartment": "Բնակարան",

@@ -97,7 +97,7 @@ export class LandsComponent implements OnInit{
   pageSize = 5;
   pageIndex = 0;
   statusTabs: StatusTab[] = [
-    { tab: 0, status: VerificationStatus.None, icon: 'hourglass_empty' },
+    { tab: 0, status: VerificationStatus.None, icon: 'all_inbox' },
     { tab: 1, status: VerificationStatus.Pending, icon: 'inbox' },
     { tab: 2, status: VerificationStatus.InProgress, icon: 'autorenew' },
     { tab: 3, status: VerificationStatus.UnderReview, icon: 'rule' },
@@ -266,9 +266,5 @@ export class LandsComponent implements OnInit{
         return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
       })
     ).subscribe();
-  }
-
-  edit(id: string){
-    this.router.navigate(['lost-properties/lands', id, 'edit'])
   }
 }

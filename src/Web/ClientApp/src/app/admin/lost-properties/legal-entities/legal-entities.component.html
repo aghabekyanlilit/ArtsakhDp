@@ -63,7 +63,7 @@
           <ng-template mat-tab-label>
             <div class="flex-row-center gap-10">
               <mat-icon class="material-icons-outlined">{{ tab.icon }}</mat-icon>
-              {{ 'people.stages.' + VerificationStatus[tab.status] | translate }}
+              {{ 'lostProperties.stages.' + VerificationStatus[tab.status] | translate }}
             </div>
           </ng-template>
           <ng-container
@@ -150,7 +150,7 @@
         <div class="flex-row-center gap-10">
           <button mat-icon-button class="flat-icon-button"
                   [matTooltip]="'edit' | translate"
-                  (click)="edit(element.id)">
+                  [routerLink]="[element.id, 'edit']">
             <mat-icon class="material-icons-outlined">edit</mat-icon>
           </button>
           <button mat-icon-button class="flat-icon-button"

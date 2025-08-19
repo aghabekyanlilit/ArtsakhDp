@@ -11,19 +11,19 @@ import {NgForOf, NgIf} from "@angular/common";
 import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {
-  CoOwnerResponse,
+  CoOwnerResponse, CreateBuildingCommand,
   CreateLandCommand, CreateMovablePropertyCommand,
   LandType,
-  MovablePropertyType,
-  UpdateLandCommand, UpdateMovablePropertyCommand
+  MovablePropertyType, UpdateBuildingCommand,
+  UpdateLandCommand, UpdateMovablePropertyCommand, UpsertAddressCommand
 } from "../../../web-api-client";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 import {MatDialog} from "@angular/material/dialog";
-import {ActivatedRoute} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 import {LostPropertiesService} from "../../lost-properties.service";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {catchError, map, switchMap, tap} from "rxjs/operators";
-import {filter, throwError} from "rxjs";
+import {filter, finalize, Observable, throwError} from "rxjs";
 import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.component";
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
@@ -61,6 +61,7 @@ export class MovablePropertyUpsertComponent implements OnInit {
   readonly destroyRef = inject(DestroyRef);
   readonly route = inject(ActivatedRoute);
   readonly lostPropertiesService = inject(LostPropertiesService);
+  private router = inject(Router);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   movablePropertyTypes = Object.keys(MovablePropertyType).filter(key => !isNaN(Number(key)));
@@ -103,40 +104,32 @@ export class MovablePropertyUpsertComponent implements OnInit {
   }
 
   onSubmit() {
-    this.formGroup.markAllAsTouched()
+    this.formGroup.markAllAsTouched();
+    if (this.formGroup.invalid) return;
 
-    if(this.formGroup.invalid)
-      return;
+    this.isLoading.set(true);
 
-    this.isLoading.set(true)
+    const command = this.id
+      ? Object.assign(new UpdateMovablePropertyCommand(), this.formGroup.value, {
+        id: this.id,
+        coOwnerIds: this.coOwners().map(x => x.id),
+      })
+      : Object.assign(new CreateMovablePropertyCommand(), this.formGroup.value, {
+        coOwnerIds: this.coOwners().map(x => x.id),
+      });
 
-    if(!!this.id){
-      let command: UpdateMovablePropertyCommand = Object.assign(this.formGroup.value, new UpdateMovablePropertyCommand());
-      command.coOwnerIds = this.coOwners().map(x => x.id);
-      command.id = this.id;
+    const request$ = this.id
+      ? this.lostPropertiesService.updateMovableProperty(command) as Observable<any>
+      : this.lostPropertiesService.createMovableProperty(command) as Observable<any>;
 
-      this.lostPropertiesService.updateMovableProperty(command).pipe(
-        takeUntilDestroyed(this.destroyRef),
-        tap(() => this.isLoading.set(false)),
-        catchError(res => {
-          this.isLoading.set(false)
-          return throwError(() => res.errors)
-        })
-      ).subscribe()
-    }
-    else{
-      let command: CreateMovablePropertyCommand = Object.assign(this.formGroup.value, new CreateMovablePropertyCommand());
-      command.coOwnerIds = this.coOwners().map(x => x.id);
-
-      this.lostPropertiesService.createMovableProperty(command).pipe(
-        takeUntilDestroyed(this.destroyRef),
-        tap(() => this.isLoading.set(false)),
-        catchError(res => {
-          this.isLoading.set(false)
-          return throwError(() => res.errors)
-        })
-      ).subscribe()
-    }
+    request$.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      }),
+      finalize(() => this.isLoading.set(false)),
+      catchError(res => throwError(() => res.errors))
+    ).subscribe();
   }
 
   addCoOwner(){

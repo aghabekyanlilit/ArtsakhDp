@@ -109,7 +109,7 @@ export class LegalEntitiesComponent implements OnInit{
   pageSize = 5;
   pageIndex = 0;
   statusTabs: StatusTab[] = [
-    { tab: 0, status: VerificationStatus.None, icon: 'hourglass_empty' },
+    { tab: 0, status: VerificationStatus.None, icon: 'all_inbox' },
     { tab: 1, status: VerificationStatus.Pending, icon: 'inbox' },
     { tab: 2, status: VerificationStatus.InProgress, icon: 'autorenew' },
     { tab: 3, status: VerificationStatus.UnderReview, icon: 'rule' },
@@ -304,9 +304,5 @@ export class LegalEntitiesComponent implements OnInit{
       || !!query.registrationDateStart || !!query.registrationDateEnd || !!query.minOwnershipPercentage
       || !!query.maxOwnershipPercentage || !!query.republicId || !!query.provinceId || !!query.communityId
       || !!query.streetAndNumber;
-  }
-
-  edit(id: string){
-    this.router.navigate(['lost-properties/legal-entities', id, 'edit'])
   }
 }
