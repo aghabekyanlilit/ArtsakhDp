@@ -34,6 +34,7 @@ import {
 } from "../property-details-dialog/property-details-dialog.component";
 import {GetBuildingsQuery, LostPropertiesService} from "../lost-properties.service";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
 
 @Component({
   selector: 'app-buildings',
@@ -65,7 +66,8 @@ import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-s
     MatOption,
     MatSelect,
     NgIf,
-    RouterLink
+    RouterLink,
+    MatProgressSpinner
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css'
@@ -104,27 +106,16 @@ export class BuildingsComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfBuildingInfoResponse),
       tap(data=>{
+        this.isLoading = true;
+        const queryParams = Object.assign(new GetBuildingsQuery(), this.activatedRoute.snapshot.queryParams);
+        this.patchQueryParams(queryParams)
+
         if (!this.dataSource) {
           this.dataSource = new MatTableDataSource<BuildingInfoResponse>(data.items);
         } else {
           this.dataSource.data = data.items;
         }
 
-        const queryParams = Object.assign(new GetBuildingsQuery(), this.activatedRoute.snapshot.queryParams);
-
-        if(!!this.checkQueryParams(queryParams)){
-          const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
-          this.filterForm.patchValue({
-            ...rest,
-            address: { republicId, provinceId, communityId, streetAndNumber }
-          }, {emitEvent: false});
-          this.filterDrawerOpened.set(true);
-        }
-
-        if(!!queryParams.verificationStatus)
-          this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
-
-        this.pageSize = queryParams['pageSize'] || 5;
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
         this.isLoading = false;
@@ -134,6 +125,7 @@ export class BuildingsComponent implements OnInit {
   }
 
   onTabChange(event: any) {
+    this.isLoading = true;
     const status = this.statusTabs.find(x => x.tab === event).status;
 
     this.router.navigate([], {
@@ -258,5 +250,29 @@ export class BuildingsComponent implements OnInit {
         return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
       })
     ).subscribe();
+  }
+
+  patchQueryParams(queryParams){
+    if(!!queryParams.verificationStatus){
+      this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
+    }
+
+    if(this.selectedIndex() == 0){
+      this.displayedColumns.splice(this.displayedColumns.length - 1, 0, 'verificationStatus');
+    }
+    else{
+      this.displayedColumns = this.displayedColumns.filter(name => name != 'verificationStatus')
+    }
+
+    if(!!this.checkQueryParams(queryParams)){
+      const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
+      this.filterForm.patchValue({
+        ...rest,
+        address: { republicId, provinceId, communityId, streetAndNumber }
+      }, {emitEvent: false});
+      this.filterDrawerOpened.set(true);
+    }
+
+    this.pageSize = queryParams['pageSize'] || 5;
   }
 }

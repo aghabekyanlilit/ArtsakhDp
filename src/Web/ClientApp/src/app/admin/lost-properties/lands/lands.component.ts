@@ -1,20 +1,13 @@
 import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
-import {GetBuildingsQuery, GetLandsQuery, LostPropertiesService} from "../lost-properties.service";
+import {GetLandsQuery, LostPropertiesService} from "../lost-properties.service";
 import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderRow, MatHeaderRowDef, MatRow, MatRowDef, MatTable,
   MatTableDataSource, MatTableModule
 } from "@angular/material/table";
 import {
-  BuildingInfoResponse,
   LandInfoResponse,
-  LandType,
-  PaginatedListOfBuildingInfoResponse, PaginatedListOfLandInfoResponse,
+  LandType, PaginatedListOfLandInfoResponse,
   VerificationStatus
 } from "../../../web-api-client";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
@@ -42,6 +35,7 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatTooltip} from "@angular/material/tooltip";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
 
 @Component({
   selector: 'app-lands',
@@ -72,7 +66,8 @@ import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-s
     TranslatePipe,
     NgForOf,
     MatTooltip,
-    RouterLink
+    RouterLink,
+    MatProgressSpinner
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'
@@ -112,27 +107,16 @@ export class LandsComponent implements OnInit{
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfLandInfoResponse),
       tap(data=>{
+        this.isLoading = true;
+        const queryParams = Object.assign(new GetLandsQuery(), this.activatedRoute.snapshot.queryParams);
+        this.patchQueryParams(queryParams);
+
         if (!this.dataSource) {
           this.dataSource = new MatTableDataSource<LandInfoResponse>(data.items);
         } else {
           this.dataSource.data = data.items;
         }
 
-        const queryParams = Object.assign(new GetLandsQuery(), this.activatedRoute.snapshot.queryParams);
-
-        if(!!this.checkQueryParams(queryParams)){
-          const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
-          this.filterForm.patchValue({
-            ...rest,
-            address: { republicId, provinceId, communityId, streetAndNumber }
-          }, {emitEvent: false});
-          this.filterDrawerOpened.set(true);
-        }
-
-        if(!!queryParams.verificationStatus)
-          this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
-
-        this.pageSize = queryParams['pageSize'] || 5;
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
         this.isLoading = false;
@@ -142,6 +126,7 @@ export class LandsComponent implements OnInit{
   }
 
   onTabChange(event: any) {
+    this.isLoading = true;
     const status = this.statusTabs.find(x => x.tab === event).status;
 
     this.router.navigate([], {
@@ -266,5 +251,28 @@ export class LandsComponent implements OnInit{
         return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
       })
     ).subscribe();
+  }
+
+  patchQueryParams(queryParams){
+    if(!!queryParams.verificationStatus)
+      this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
+
+    if(this.selectedIndex() == 0){
+      this.displayedColumns.splice(this.displayedColumns.length - 1, 0, 'verificationStatus');
+    }
+    else{
+      this.displayedColumns = this.displayedColumns.filter(name => name != 'verificationStatus')
+    }
+
+    if(!!this.checkQueryParams(queryParams)){
+      const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
+      this.filterForm.patchValue({
+        ...rest,
+        address: { republicId, provinceId, communityId, streetAndNumber }
+      }, {emitEvent: false});
+      this.filterDrawerOpened.set(true);
+    }
+
+    this.pageSize = queryParams['pageSize'] || 5;
   }
 }

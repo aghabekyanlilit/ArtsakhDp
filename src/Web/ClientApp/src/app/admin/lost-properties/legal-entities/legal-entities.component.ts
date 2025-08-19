@@ -47,6 +47,7 @@ import {
 } from "@angular/material/datepicker";
 import {MatTooltip} from "@angular/material/tooltip";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
 
 @Component({
   selector: 'app-legal-entities',
@@ -83,7 +84,8 @@ import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-s
     MatStartDate,
     MatTooltip,
     DatePipe,
-    RouterLink
+    RouterLink,
+    MatProgressSpinner
   ],
   templateUrl: './legal-entities.component.html',
   styleUrl: './legal-entities.component.css'
@@ -124,37 +126,19 @@ export class LegalEntitiesComponent implements OnInit{
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfLegalPersonInfoResponse),
       tap(data=>{
+        this.isLoading = true;
+        const queryParams = Object.assign(
+          new GetLegalEntitiesQuery(),
+          this.activatedRoute.snapshot.queryParams
+        );
+        this.patchQueryParams(queryParams);
+
         if (!this.dataSource) {
           this.dataSource = new MatTableDataSource<LegalPersonInfoResponse>(data.items);
         } else {
           this.dataSource.data = data.items;
         }
 
-        const queryParams = Object.assign(new GetLegalEntitiesQuery(), this.activatedRoute.snapshot.queryParams);
-
-        if(!!this.checkQueryParams(queryParams)){
-          const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
-          this.filterForm.patchValue({
-            ...rest,
-            address: { republicId, provinceId, communityId, streetAndNumber }
-          }, {emitEvent: false});
-          this.filterDrawerOpened.set(true);
-
-          if(queryParams.registrationDateStart) {
-            this.filterForm.get('registrationDateStart')
-              .patchValue(new Date(queryParams.registrationDateStart), {emitEvent: false})
-          }
-
-          if(queryParams.registrationDateEnd) {
-            this.filterForm.get('registrationDateEnd')
-              .patchValue(new Date(queryParams.registrationDateEnd), {emitEvent: false})
-          }
-        }
-
-        if(!!queryParams.verificationStatus)
-          this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
-
-        this.pageSize = queryParams['pageSize'] || 5;
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
         this.isLoading = false;
@@ -183,6 +167,7 @@ export class LegalEntitiesComponent implements OnInit{
   }
 
   onTabChange(event: any) {
+    this.isLoading = true;
     const status = this.statusTabs.find(x => x.tab === event).status;
 
     this.router.navigate([], {
@@ -304,5 +289,38 @@ export class LegalEntitiesComponent implements OnInit{
       || !!query.registrationDateStart || !!query.registrationDateEnd || !!query.minOwnershipPercentage
       || !!query.maxOwnershipPercentage || !!query.republicId || !!query.provinceId || !!query.communityId
       || !!query.streetAndNumber;
+  }
+
+  patchQueryParams(queryParams){
+    if(!!queryParams.verificationStatus)
+      this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
+
+    if(this.selectedIndex() == 0){
+      this.displayedColumns.splice(this.displayedColumns.length - 1, 0, 'verificationStatus');
+    }
+    else{
+      this.displayedColumns = this.displayedColumns.filter(name => name != 'verificationStatus')
+    }
+
+    if(!!this.checkQueryParams(queryParams)){
+      const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
+      this.filterForm.patchValue({
+        ...rest,
+        address: { republicId, provinceId, communityId, streetAndNumber }
+      }, {emitEvent: false});
+      this.filterDrawerOpened.set(true);
+
+      if(queryParams.registrationDateStart) {
+        this.filterForm.get('registrationDateStart')
+          .patchValue(new Date(queryParams.registrationDateStart), {emitEvent: false})
+      }
+
+      if(queryParams.registrationDateEnd) {
+        this.filterForm.get('registrationDateEnd')
+          .patchValue(new Date(queryParams.registrationDateEnd), {emitEvent: false})
+      }
+    }
+
+    this.pageSize = queryParams['pageSize'] || 5;
   }
 }

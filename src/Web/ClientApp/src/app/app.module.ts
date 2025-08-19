@@ -21,6 +21,7 @@ import {FileSelectorComponent} from "./shared/file-selector/file-selector.compon
 import {routes} from "./app.routes";
 import { registerLocaleData } from '@angular/common';
 import localeHy from '@angular/common/locales/hy';
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
 
 registerLocaleData(localeHy, 'hy-AM');
 
@@ -44,33 +45,34 @@ export function initializeLanguageService(languageService: LanguageSupportServic
     HomeComponent
   ],
   bootstrap: [AppComponent],
-  imports: [
-    BrowserModule,
-    RouterModule.forRoot(routes),
-    AuthModule.forRoot({
-      config: {
-        authority: "https://localhost:6001",
-        redirectUrl: window.location.origin,
-        postLogoutRedirectUri: window.location.origin,
-        clientId: 'client_web',
-        scope: 'openid client offline_access',
-        responseType: 'code',
-        silentRenew: true,
-        renewTimeBeforeTokenExpiresInSeconds: 10,
-        ignoreNonceAfterRefresh: true,
-        useRefreshToken: true,
-        autoUserInfo: false,
-        historyCleanupOff: false,
-        logLevel: LogLevel.Debug,
-        renewUserInfoAfterTokenRenew: true
-      },
-    }),
-    BrowserAnimationsModule,
-    ModalModule.forRoot(),
-    NavMenuComponent,
-    TranslateModule,
-    FileSelectorComponent,
-  ],
+    imports: [
+        BrowserModule,
+        RouterModule.forRoot(routes),
+        AuthModule.forRoot({
+            config: {
+                authority: "https://localhost:6001",
+                redirectUrl: window.location.origin,
+                postLogoutRedirectUri: window.location.origin,
+                clientId: 'client_web',
+                scope: 'openid client offline_access',
+                responseType: 'code',
+                silentRenew: true,
+                renewTimeBeforeTokenExpiresInSeconds: 10,
+                ignoreNonceAfterRefresh: true,
+                useRefreshToken: true,
+                autoUserInfo: false,
+                historyCleanupOff: false,
+                logLevel: LogLevel.Debug,
+                renewUserInfoAfterTokenRenew: true
+            },
+        }),
+        BrowserAnimationsModule,
+        ModalModule.forRoot(),
+        NavMenuComponent,
+        TranslateModule,
+        FileSelectorComponent,
+        MatProgressSpinner,
+    ],
   providers: [
     AppInitializeService,
     {provide: APP_INITIALIZER, useFactory: appInitialize, deps: [AppInitializeService], multi: true},

@@ -2,3 +2,6 @@
   <main class="">
     <router-outlet></router-outlet>
   </main>
+  <div *ngIf="loading()" class="mat-spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>

@@ -92,12 +92,12 @@
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
       </table>
-      <mat-paginator [length]="length"
-                     [pageIndex]="pageIndex"
-                     [pageSize]="pageSize"
-                     [showFirstLastButtons]="true"
-                     (page)="onPageChange($event)"
-                     [pageSizeOptions]="[5, 10, 25, 100]"></mat-paginator>
     </div>
+    <mat-paginator [length]="length"
+                   [pageIndex]="pageIndex"
+                   [pageSize]="pageSize"
+                   [showFirstLastButtons]="true"
+                   (page)="onPageChange($event)"
+                   [pageSizeOptions]="[5, 10, 25, 100]"></mat-paginator>
   </div>
 </mat-drawer-container>
