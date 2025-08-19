@@ -294,8 +294,8 @@ export class PeopleComponent implements OnInit {
     this.#router.navigate([id], {relativeTo: this.#activatedRoute});
   }
 
-  viewLostProperty(id: string) {
-    this.#router.navigate([id], {relativeTo: this.#activatedRoute});
+  viewLostProperty(personId: string) {
+    this.#router.navigate([`${personId}/lost-properties`], {relativeTo: this.#activatedRoute});
   }
 
   translateData(personId: string) {
