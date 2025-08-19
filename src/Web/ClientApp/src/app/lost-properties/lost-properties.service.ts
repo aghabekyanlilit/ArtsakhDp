@@ -53,7 +53,7 @@ export class LostPropertiesService {
   }
 
   getUserBuildings(){
-    return this.#buildings.buildings_GetUserBuildings(this.#languageService.currentLanguageEnum)
+    return this.#buildings.buildings_GetUserBuildings(null, this.#languageService.currentLanguageEnum)
   }
 
   getBuildingById(id: string){
@@ -89,7 +89,7 @@ export class LostPropertiesService {
   }
 
   getUserLands(){
-    return this.#lands.lands_GetUserLands(this.#languageService.currentLanguageEnum)
+    return this.#lands.lands_GetUserLands(null, this.#languageService.currentLanguageEnum)
   }
   //#endregion
 
@@ -121,7 +121,7 @@ export class LostPropertiesService {
   }
 
   getUserMovableProperties(){
-    return this.#movableProperties.movableProperties_GetUserMovableProperties(this.#languageService.currentLanguageEnum)
+    return this.#movableProperties.movableProperties_GetUserMovableProperties(null, this.#languageService.currentLanguageEnum)
   }
   //#endregion
 
@@ -153,7 +153,7 @@ export class LostPropertiesService {
   }
 
   getUserLegalEntities(){
-    return this.#legalEntities.legalPeople_GetUserLegalPeople(this.#languageService.currentLanguageEnum)
+    return this.#legalEntities.legalPeople_GetUserLegalPeople(null, this.#languageService.currentLanguageEnum)
   }
   //#endregion
 }

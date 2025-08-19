@@ -347,8 +347,9 @@ export interface IBuildingsClient {
     buildings_Update(request: UpdateBuildingCommand): Observable<FileResponse>;
     buildings_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse>;
     buildings_GetById(id: string, language: Language | undefined): Observable<BuildingResponse>;
-    buildings_GetUserBuildings(language: Language | undefined): Observable<BuildingResponse[]>;
+    buildings_GetUserBuildings(personId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
+    buildings_GetCoOwnedBuildings(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedBuildingResponse[]>;
 }
 
 @Injectable({
@@ -610,8 +611,10 @@ export class BuildingsClient implements IBuildingsClient {
         return _observableOf(null as any);
     }
 
-    buildings_GetUserBuildings(language: Language | undefined): Observable<BuildingResponse[]> {
+    buildings_GetUserBuildings(personId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]> {
         let url_ = this.baseUrl + "/api/Buildings/user-buildings?";
+        if (personId !== undefined && personId !== null)
+            url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
@@ -717,6 +720,67 @@ export class BuildingsClient implements IBuildingsClient {
                 fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
             }
             return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    buildings_GetCoOwnedBuildings(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedBuildingResponse[]> {
+        let url_ = this.baseUrl + "/api/Buildings/co-owned?";
+        if (personId !== undefined && personId !== null)
+            url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processBuildings_GetCoOwnedBuildings(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processBuildings_GetCoOwnedBuildings(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CoOwnedBuildingResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CoOwnedBuildingResponse[]>;
+        }));
+    }
+
+    protected processBuildings_GetCoOwnedBuildings(response: HttpResponseBase): Observable<CoOwnedBuildingResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CoOwnedBuildingResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1358,8 +1422,9 @@ export interface ILandsClient {
     lands_Update(request: UpdateLandCommand): Observable<FileResponse>;
     lands_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse>;
     lands_GetById(id: string, language: Language | undefined): Observable<LandResponse>;
-    lands_GetUserLands(language: Language | undefined): Observable<LandResponse[]>;
+    lands_GetUserLands(personId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]>;
     lands_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
+    lands_GetCoOwnedLands(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLandResponse[]>;
 }
 
 @Injectable({
@@ -1621,8 +1686,10 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_GetUserLands(language: Language | undefined): Observable<LandResponse[]> {
+    lands_GetUserLands(personId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]> {
         let url_ = this.baseUrl + "/api/Lands/user-lands?";
+        if (personId !== undefined && personId !== null)
+            url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
@@ -1735,6 +1802,67 @@ export class LandsClient implements ILandsClient {
         }
         return _observableOf(null as any);
     }
+
+    lands_GetCoOwnedLands(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLandResponse[]> {
+        let url_ = this.baseUrl + "/api/Lands/co-owned?";
+        if (personId !== undefined && personId !== null)
+            url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLands_GetCoOwnedLands(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLands_GetCoOwnedLands(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CoOwnedLandResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CoOwnedLandResponse[]>;
+        }));
+    }
+
+    protected processLands_GetCoOwnedLands(response: HttpResponseBase): Observable<CoOwnedLandResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CoOwnedLandResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export interface ILegalPeopleClient {
@@ -1742,8 +1870,9 @@ export interface ILegalPeopleClient {
     legalPeople_Update(request: UpdateLegalPersonCommand): Observable<FileResponse>;
     legalPeople_GetPaginated(language: Language | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse>;
     legalPeople_GetById(id: string, language: Language | undefined): Observable<LegalPersonResponse>;
-    legalPeople_GetUserLegalPeople(language: Language | undefined): Observable<LegalPersonResponse[]>;
+    legalPeople_GetUserLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
     legalPeople_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
+    legalPeople_GetCoOwnedLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLegalPersonResponse[]>;
 }
 
 @Injectable({
@@ -2011,8 +2140,10 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         return _observableOf(null as any);
     }
 
-    legalPeople_GetUserLegalPeople(language: Language | undefined): Observable<LegalPersonResponse[]> {
+    legalPeople_GetUserLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<LegalPersonResponse[]> {
         let url_ = this.baseUrl + "/api/LegalPeople/user-legal-people?";
+        if (personId !== undefined && personId !== null)
+            url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
@@ -2125,6 +2256,67 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         }
         return _observableOf(null as any);
     }
+
+    legalPeople_GetCoOwnedLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLegalPersonResponse[]> {
+        let url_ = this.baseUrl + "/api/LegalPeople/co-owned?";
+        if (personId !== undefined && personId !== null)
+            url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLegalPeople_GetCoOwnedLegalPeople(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLegalPeople_GetCoOwnedLegalPeople(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CoOwnedLegalPersonResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CoOwnedLegalPersonResponse[]>;
+        }));
+    }
+
+    protected processLegalPeople_GetCoOwnedLegalPeople(response: HttpResponseBase): Observable<CoOwnedLegalPersonResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CoOwnedLegalPersonResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export interface IMovablePropertiesClient {
@@ -2132,8 +2324,9 @@ export interface IMovablePropertiesClient {
     movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<FileResponse>;
     movableProperties_GetPaginated(brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse>;
     movableProperties_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse>;
-    movableProperties_GetUserMovableProperties(language: Language | undefined): Observable<MovablePropertyResponse[]>;
+    movableProperties_GetUserMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
+    movableProperties_GetCoOwnedMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedMovablePropertyResponse[]>;
 }
 
 @Injectable({
@@ -2387,8 +2580,10 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         return _observableOf(null as any);
     }
 
-    movableProperties_GetUserMovableProperties(language: Language | undefined): Observable<MovablePropertyResponse[]> {
+    movableProperties_GetUserMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]> {
         let url_ = this.baseUrl + "/api/MovableProperties/user-movable-properties?";
+        if (personId !== undefined && personId !== null)
+            url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
@@ -2494,6 +2689,67 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
                 fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
             }
             return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    movableProperties_GetCoOwnedMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedMovablePropertyResponse[]> {
+        let url_ = this.baseUrl + "/api/MovableProperties/co-owned?";
+        if (personId !== undefined && personId !== null)
+            url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMovableProperties_GetCoOwnedMovableProperties(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMovableProperties_GetCoOwnedMovableProperties(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CoOwnedMovablePropertyResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CoOwnedMovablePropertyResponse[]>;
+        }));
+    }
+
+    protected processMovableProperties_GetCoOwnedMovableProperties(response: HttpResponseBase): Observable<CoOwnedMovablePropertyResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CoOwnedMovablePropertyResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -7056,6 +7312,83 @@ export interface IChangeVerificationStatusCommand {
     comment?: string | undefined;
 }
 
+export class CoOwnedBuildingResponse extends BuildingResponse implements ICoOwnedBuildingResponse {
+    owner?: OwnerResponse;
+
+    constructor(data?: ICoOwnedBuildingResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.owner = _data["owner"] ? OwnerResponse.fromJS(_data["owner"]) : <any>undefined;
+        }
+    }
+
+    static override fromJS(data: any): CoOwnedBuildingResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CoOwnedBuildingResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["owner"] = this.owner ? this.owner.toJSON() : <any>undefined;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface ICoOwnedBuildingResponse extends IBuildingResponse {
+    owner?: OwnerResponse;
+}
+
+export class OwnerResponse implements IOwnerResponse {
+    id?: string;
+    fullName?: string;
+    socialCard?: string;
+
+    constructor(data?: IOwnerResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.fullName = _data["fullName"];
+            this.socialCard = _data["socialCard"];
+        }
+    }
+
+    static fromJS(data: any): OwnerResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new OwnerResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["fullName"] = this.fullName;
+        data["socialCard"] = this.socialCard;
+        return data;
+    }
+}
+
+export interface IOwnerResponse {
+    id?: string;
+    fullName?: string;
+    socialCard?: string;
+}
+
 export class CreateCommunityCommand implements ICreateCommunityCommand {
     provinceId?: string;
     communityType?: CommunityType;
@@ -7678,6 +8011,39 @@ export interface ILandInfoResponse extends ILandBaseResponse {
     additionalCoOwnerCount?: number;
 }
 
+export class CoOwnedLandResponse extends LandResponse implements ICoOwnedLandResponse {
+    owner?: OwnerResponse;
+
+    constructor(data?: ICoOwnedLandResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.owner = _data["owner"] ? OwnerResponse.fromJS(_data["owner"]) : <any>undefined;
+        }
+    }
+
+    static override fromJS(data: any): CoOwnedLandResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CoOwnedLandResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["owner"] = this.owner ? this.owner.toJSON() : <any>undefined;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface ICoOwnedLandResponse extends ILandResponse {
+    owner?: OwnerResponse;
+}
+
 export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
     name?: string;
     taxNumber?: string;
@@ -8104,6 +8470,39 @@ export interface ILegalPersonInfoResponse extends ILegalPersonBaseResponse {
     additionalCoOwnerCount?: number;
 }
 
+export class CoOwnedLegalPersonResponse extends LegalPersonResponse implements ICoOwnedLegalPersonResponse {
+    owner?: OwnerResponse;
+
+    constructor(data?: ICoOwnedLegalPersonResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.owner = _data["owner"] ? OwnerResponse.fromJS(_data["owner"]) : <any>undefined;
+        }
+    }
+
+    static override fromJS(data: any): CoOwnedLegalPersonResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CoOwnedLegalPersonResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["owner"] = this.owner ? this.owner.toJSON() : <any>undefined;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface ICoOwnedLegalPersonResponse extends ILegalPersonResponse {
+    owner?: OwnerResponse;
+}
+
 export class CreateMovablePropertyCommand implements ICreateMovablePropertyCommand {
     type?: MovablePropertyType;
     brand?: string;
@@ -8480,6 +8879,39 @@ export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse imp
 export interface IMovablePropertyInfoResponse extends IMovablePropertyBaseResponse {
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
+}
+
+export class CoOwnedMovablePropertyResponse extends MovablePropertyResponse implements ICoOwnedMovablePropertyResponse {
+    owner?: OwnerResponse;
+
+    constructor(data?: ICoOwnedMovablePropertyResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.owner = _data["owner"] ? OwnerResponse.fromJS(_data["owner"]) : <any>undefined;
+        }
+    }
+
+    static override fromJS(data: any): CoOwnedMovablePropertyResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CoOwnedMovablePropertyResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["owner"] = this.owner ? this.owner.toJSON() : <any>undefined;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface ICoOwnedMovablePropertyResponse extends IMovablePropertyResponse {
+    owner?: OwnerResponse;
 }
 
 export class CreateNotificationByFilterRequest implements ICreateNotificationByFilterRequest {

@@ -17,5 +17,9 @@ public interface ILandService
         GetUserLandsQuery query,
         CancellationToken cancellationToken);
     Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
+
+    Task<List<CoOwnedLandResponse>> GetCoOwnedLandsAsync(
+      GetUserLandsQuery query,
+      CancellationToken cancellationToken);
 }
 
