@@ -1,16 +1,14 @@
 import {Component, DestroyRef, inject} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
-import {MatButtonModule} from "@angular/material/button";
-import {CoOwnerComponent} from "../co-owner/co-owner.component";
-import {FileViewComponent} from "../../shared/file-view/file-view.component";
-import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
-import {MovablePropertyResponse, MovablePropertyType} from "../../web-api-client";
-import {FileSizePipe} from "../../shared/file-view/file-size.pipe";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {MatButtonModule} from "@angular/material/button";import {MovablePropertyResponse, MovablePropertyType} from "../../web-api-client";
+import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
+import {
+  MovablePropertyCardComponent
+} from "../../shared/lost-property-cards/movable-property-card/movable-property-card.component";
 
 @Component({
   selector: 'app-movable-properties',
@@ -19,12 +17,8 @@ import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
     TranslatePipe,
     MatIcon,
     MatButtonModule,
-    CoOwnerComponent,
-    MatCard,
-    MatCardContent,
-    MatCardTitle,
-    RouterLink,
-    EmptyViewComponent
+    EmptyViewComponent,
+    MovablePropertyCardComponent
   ],
   templateUrl: './movable-properties.component.html',
   styleUrl: './movable-properties.component.css'

@@ -13,6 +13,7 @@
   "disableReasonDescription": "Provide explanation for deactivation:",
   "reason": "The reason of deactivation",
   "lostProperty": "Lost property",
+  "noDataYet": "No data yet",
   "navbar": {
     "family": "Family",
     "lostProperty": "Lost property",

@@ -103,7 +103,7 @@ export class EmployeeRegistrationComponent implements OnInit {
 
   ngOnInit(): void {
     this.buildForm();
-  /*  this.formGroup.get('role')!.valueChanges.subscribe(value => {
+    this.formGroup.get('role')!.valueChanges.subscribe(value => {
       if (value === Role.Secretary) {
         // Keep old permissions
         this.oldPermissions = this.permissions.controls.map(ctrl => this.buildPermissionGroup(ctrl.value));
@@ -142,15 +142,15 @@ export class EmployeeRegistrationComponent implements OnInit {
       } else {
         this.formGroup.get('socialCard')?.clearValidators();
       }
-    })*/
+    })
   }
 
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
       language: [Language.Ru, Validators.required],
-      firstname: new FormControl('', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]),
-      lastname: new FormControl('', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]),
-      middlename: new FormControl('', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]),
+      firstname: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+      lastname: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+      middlename: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
       role: ['', Validators.required],
       isLocalCitizen: [true],
       socialCard: [''],

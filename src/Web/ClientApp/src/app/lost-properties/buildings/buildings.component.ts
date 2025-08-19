@@ -1,32 +1,29 @@
 import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
-import {MatButton, MatMiniFabButton} from "@angular/material/button";
+import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {MatCardModule} from "@angular/material/card";
 import {
   BuildingResponse,
   BuildingType
 } from "../../web-api-client";
-import {FileViewComponent} from "../../shared/file-view/file-view.component";
-import {CoOwnerComponent} from "../co-owner/co-owner.component";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
+import {BuildingCardComponent} from "../../shared/lost-property-cards/building-card/building-card.component";
 
 @Component({
   selector: 'app-buildings',
   standalone: true,
-    imports: [
-        TranslatePipe,
-        MatButton,
-        MatIcon,
-        MatCardModule,
-        MatMiniFabButton,
-        CoOwnerComponent,
-        RouterLink,
-        EmptyViewComponent
-    ],
+  imports: [
+    TranslatePipe,
+    MatButton,
+    MatIcon,
+    MatCardModule,
+    EmptyViewComponent,
+    BuildingCardComponent
+  ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css'
 })

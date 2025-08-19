@@ -1,7 +1,4 @@
 ﻿using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.Lands;
-using ArtsakhApp.Application.Lands.Models.Queries;
-using ArtsakhApp.Application.Lands.Models.Responses;
 using ArtsakhApp.Application.MovableProperties;
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;

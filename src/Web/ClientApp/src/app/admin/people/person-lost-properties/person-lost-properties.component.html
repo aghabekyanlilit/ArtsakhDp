@@ -1,0 +1,124 @@
+<div class="main-container">
+  <div class="mat-headline-large m-0">
+    {{ 'lostProperty' | translate }}
+  </div>
+  <mat-tab-group class="mat-elevation-z0" mat-stretch-tabs="false" mat-align-tabs="start">
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <div class="flex-row-center gap-10">
+          <mat-icon class="material-icons-outlined">domain</mat-icon>
+          {{ 'lostProperties.buildings' | translate }}
+        </div>
+      </ng-template>
+      <div class="flex-column gap-20 p-20 border">
+        @if (buildings.length > 0) {
+          @for (building of buildings; track building.id) {
+            <app-building-card [building]="building"></app-building-card>
+          }
+        } @else {
+          <app-empty-view [withButton]="false"
+                          [imageUrl]="'assets/images/buildings.svg'"
+                          [text]="'noDataYet'"></app-empty-view>
+        }
+      </div>
+    </mat-tab>
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <div class="flex-row-center gap-10">
+          <mat-icon class="material-icons-outlined">terrain</mat-icon>
+          {{ 'lostProperties.landPlots' | translate }}
+        </div>
+      </ng-template>
+      <div class="flex-column gap-20 p-20 border">
+        @if (lands.length > 0) {
+          @for (land of lands; track land.id) {
+            <app-land-card [land]="land"></app-land-card>
+          }
+        } @else {
+          <app-empty-view [withButton]="false"
+                          [imageUrl]="'assets/images/lands.svg'"
+                          [text]="'noDataYet'"></app-empty-view>
+        }
+      </div>
+    </mat-tab>
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <div class="flex-row-center gap-10">
+          <mat-icon class="material-icons-outlined">local_shipping</mat-icon>
+          {{ 'lostProperties.movableProperty' | translate }}
+        </div>
+      </ng-template>
+      <div class="flex-column gap-20 p-20 border">
+        @if (movableProperties.length > 0) {
+          @for (movableProperty of movableProperties; track movableProperty.id) {
+            <app-movable-property-card [movableProperty]="movableProperty"></app-movable-property-card>
+          }
+        } @else {
+          <app-empty-view [withButton]="false"
+                          [imageUrl]="'assets/images/movable-property.svg'"
+                          [text]="'noDataYet'"></app-empty-view>
+        }
+      </div>
+    </mat-tab>
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <div class="flex-row-center gap-10">
+          <mat-icon class="material-icons-outlined">badge</mat-icon>
+          {{ 'lostProperties.legalEntities' | translate }}
+        </div>
+      </ng-template>
+      <div class="flex-column gap-20 p-20 border">
+        @if (legalEntities.length > 0) {
+          @for (legalEntity of legalEntities; track legalEntity.id) {
+            <app-legal-entity-card [legalEntity]="legalEntity"></app-legal-entity-card>
+          }
+          <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+            <mat-tab>
+              <ng-template mat-tab-label>
+                <div class="flex-row-center gap-10">
+                  <mat-icon class="example-tab-icon">domain</mat-icon>
+                  {{ 'lostProperties.buildings' | translate }}
+                </div>
+              </ng-template>
+              <app-empty-view
+                [imageUrl]="'assets/images/buildings.svg'"
+                [text]="'lostProperties.noBuildingsYet'"
+                [withButton]="false">
+              </app-empty-view>
+            </mat-tab>
+            <mat-tab>
+              <ng-template mat-tab-label>
+                <div class="flex-row-center gap-10">
+                  <mat-icon class="example-tab-icon">terrain</mat-icon>
+                  {{ 'lostProperties.landPlots' | translate }}
+                </div>
+              </ng-template>
+              <app-empty-view
+                [imageUrl]="'assets/images/lands.svg'"
+                [text]="'lostProperties.noLandPlotsYet'"
+                [withButton]="false">
+              </app-empty-view>
+            </mat-tab>
+            <mat-tab>
+              <ng-template mat-tab-label>
+                <div class="flex-row-center gap-10">
+                  <mat-icon class="example-tab-icon">local_shipping</mat-icon>
+                  {{ 'lostProperties.movableProperty' | translate }}
+                </div>
+              </ng-template>
+              <app-empty-view
+                [imageUrl]="'assets/images/movable-property.svg'"
+                [text]="'lostProperties.noMovablePropertiesYet'"
+                [withButton]="false">
+              </app-empty-view>
+            </mat-tab>
+          </mat-tab-group>
+        } @else {
+          <app-empty-view [withButton]="false"
+                          [imageUrl]="'assets/images/legal-entities.svg'"
+                          [text]="'noDataYet'"></app-empty-view>
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

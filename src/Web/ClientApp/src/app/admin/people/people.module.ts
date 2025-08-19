@@ -7,6 +7,7 @@ import {PersonDetailsComponent} from "../../shared/person-details/person-details
 import {VerificationStatus} from '../../web-api-client';
 import {StatusHistoryComponent} from "./status-history/status-history.component";
 import {statusHistoryResolver} from "../../resolvers/people/status-history/status-history.resolver";
+import {PersonLostPropertiesComponent} from "./person-lost-properties/person-lost-properties.component";
 
 
 @NgModule({
@@ -34,6 +35,11 @@ export const PEOPLE_ROUTES: Routes = [
     path: 'status-history/:personId',
     component: StatusHistoryComponent,
     resolve: { paginatedList: statusHistoryResolver },
+    runGuardsAndResolvers: 'always'
+  },
+  {
+    path: ':personId/lost-properties',
+    component: PersonLostPropertiesComponent,
     runGuardsAndResolvers: 'always'
   },
 ]

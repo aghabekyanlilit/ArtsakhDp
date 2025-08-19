@@ -1,15 +1,12 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
-import {TranslatePipe} from "@ngx-translate/core";
-import {CoOwnerComponent} from "../co-owner/co-owner.component";
-import {FileViewComponent} from "../../shared/file-view/file-view.component";
-import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
-import {BuildingType, LandResponse, LandType} from "../../web-api-client";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {TranslatePipe} from "@ngx-translate/core";import {BuildingType, LandResponse, LandType} from "../../web-api-client";
+import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
+import {LandCardComponent} from "../../shared/lost-property-cards/land-card/land-card.component";
 
 @Component({
   selector: 'app-lands',
@@ -18,13 +15,8 @@ import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
     MatButton,
     MatIcon,
     TranslatePipe,
-    CoOwnerComponent,
-    MatCard,
-    MatCardContent,
-    MatCardTitle,
-    MatMiniFabButton,
-    RouterLink,
-    EmptyViewComponent
+    EmptyViewComponent,
+    LandCardComponent
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'
