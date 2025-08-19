@@ -19,7 +19,7 @@ import {DatePipe, NgIf, NgTemplateOutlet} from "@angular/common";
 import {StatusTab} from "../../people/people.component";
 import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {MatTooltip} from "@angular/material/tooltip";
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {filter, map, switchMap, tap} from "rxjs/operators";
 import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
@@ -64,7 +64,8 @@ import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-s
     MatError,
     MatOption,
     MatSelect,
-    NgIf
+    NgIf,
+    RouterLink
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css'
@@ -257,5 +258,9 @@ export class BuildingsComponent implements OnInit {
         return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
       })
     ).subscribe();
+  }
+
+  edit(id: string){
+    this.router.navigate(['lost-properties/buildings', id, 'edit'])
   }
 }

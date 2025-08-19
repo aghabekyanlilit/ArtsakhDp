@@ -1,5 +1,5 @@
 import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {GetBuildingsQuery, GetLandsQuery, LostPropertiesService} from "../lost-properties.service";
 import {
@@ -71,7 +71,8 @@ import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-s
     ReactiveFormsModule,
     TranslatePipe,
     NgForOf,
-    MatTooltip
+    MatTooltip,
+    RouterLink
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'
@@ -265,5 +266,9 @@ export class LandsComponent implements OnInit{
         return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
       })
     ).subscribe();
+  }
+
+  edit(id: string){
+    this.router.navigate(['lost-properties/lands', id, 'edit'])
   }
 }

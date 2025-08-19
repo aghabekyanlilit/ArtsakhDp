@@ -1,6 +1,6 @@
 import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {GetLegalEntitiesQuery, LostPropertiesService} from "../lost-properties.service";
 import {
@@ -82,7 +82,8 @@ import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-s
     MatEndDate,
     MatStartDate,
     MatTooltip,
-    DatePipe
+    DatePipe,
+    RouterLink
   ],
   templateUrl: './legal-entities.component.html',
   styleUrl: './legal-entities.component.css'
@@ -303,5 +304,9 @@ export class LegalEntitiesComponent implements OnInit{
       || !!query.registrationDateStart || !!query.registrationDateEnd || !!query.minOwnershipPercentage
       || !!query.maxOwnershipPercentage || !!query.republicId || !!query.provinceId || !!query.communityId
       || !!query.streetAndNumber;
+  }
+
+  edit(id: string){
+    this.router.navigate(['lost-properties/legal-entities', id, 'edit'])
   }
 }
