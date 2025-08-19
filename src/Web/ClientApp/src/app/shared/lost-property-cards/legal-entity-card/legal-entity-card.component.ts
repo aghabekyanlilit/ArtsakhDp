@@ -1,12 +1,10 @@
 import {Component, Input} from '@angular/core';
 import {CoOwnerComponent} from "../../../lost-properties/co-owner/co-owner.component";
-import {EmptyViewComponent} from "../../empty-view/empty-view.component";
-import {MatButton, MatMiniFabButton} from "@angular/material/button";
+import {MatMiniFabButton} from "@angular/material/button";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
 import {MatIcon} from "@angular/material/icon";
-import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
 import {TranslatePipe} from "@ngx-translate/core";
-import {LandResponse, LegalPersonResponse, OrganizationType} from "../../../web-api-client";
+import {LegalPersonResponse, OrganizationType} from "../../../web-api-client";
 import {RouterLink} from "@angular/router";
 
 @Component({
@@ -14,16 +12,11 @@ import {RouterLink} from "@angular/router";
   standalone: true,
   imports: [
     CoOwnerComponent,
-    EmptyViewComponent,
-    MatButton,
     MatCard,
     MatCardContent,
     MatCardTitle,
     MatIcon,
     MatMiniFabButton,
-    MatTab,
-    MatTabGroup,
-    MatTabLabel,
     TranslatePipe,
     RouterLink
   ],
