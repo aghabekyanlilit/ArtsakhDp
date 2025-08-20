@@ -1,11 +1,11 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, inject} from '@angular/core';
 import {CoOwnerComponent} from "../../../lost-properties/co-owner/co-owner.component";
 import {MatMiniFabButton} from "@angular/material/button";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
 import {LegalPersonResponse, OrganizationType} from "../../../web-api-client";
-import {RouterLink} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 
 @Component({
   selector: 'app-legal-entity-card',
@@ -25,6 +25,16 @@ import {RouterLink} from "@angular/router";
 })
 export class LegalEntityCardComponent {
   @Input() legalEntity!: LegalPersonResponse;
+  @Input() isAdmin: boolean = false;
 
   protected readonly OrganizationType = OrganizationType;
+
+  #router = inject(Router);
+  #activatedRoute = inject(ActivatedRoute);
+
+  navigateToEdit(id: string) {
+    this.isAdmin ?
+      this.#router.navigate([`/admin/lost-properties/legal-entities/${id}/edit`], {relativeTo: this.#activatedRoute}) :
+      this.#router.navigate([`/lost-properties/legal-entities/${id}/edit`], {relativeTo: this.#activatedRoute});
+  }
 }

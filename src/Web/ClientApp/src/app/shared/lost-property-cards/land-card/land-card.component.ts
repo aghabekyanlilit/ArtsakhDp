@@ -1,6 +1,6 @@
-import {Component, Input} from '@angular/core';
-import {BuildingResponse, LandResponse, LandType} from "../../../web-api-client";
-import {RouterLink} from "@angular/router";
+import {Component, inject, Input} from '@angular/core';
+import {LandResponse, LandType} from "../../../web-api-client";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatCardModule} from "@angular/material/card";
 import {TranslateModule} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
@@ -11,7 +11,6 @@ import {MatMiniFabButton} from "@angular/material/button";
   selector: 'app-land-card',
   standalone: true,
   imports: [
-    RouterLink,
     MatCardModule,
     TranslateModule,
     MatIcon,
@@ -24,6 +23,17 @@ import {MatMiniFabButton} from "@angular/material/button";
 export class LandCardComponent {
 
   @Input() land!: LandResponse;
+  @Input() isAdmin: boolean = false;
+
 
   protected readonly LandType = LandType;
+
+  #router = inject(Router);
+  #activatedRoute = inject(ActivatedRoute);
+
+  navigateToEdit(id: string) {
+    this.isAdmin ?
+      this.#router.navigate([`/admin/lost-properties/lands/${id}/edit`], {relativeTo: this.#activatedRoute}) :
+      this.#router.navigate([`/lost-properties/lands/${id}/edit`], {relativeTo: this.#activatedRoute});
+  }
 }
