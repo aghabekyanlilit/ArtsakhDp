@@ -1,7 +1,6 @@
-
 mat-card {
   background: #fff;
-  text-align: center;
+  text-align: start;
   cursor: pointer;
 }
 

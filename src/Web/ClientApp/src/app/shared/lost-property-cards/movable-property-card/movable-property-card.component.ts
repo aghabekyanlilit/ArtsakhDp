@@ -1,11 +1,11 @@
-import {Component, Input} from '@angular/core';
+import {Component, inject, Input} from '@angular/core';
 import {MovablePropertyResponse, MovablePropertyType} from "../../../web-api-client";
 import {CoOwnerComponent} from "../../../lost-properties/co-owner/co-owner.component";
 import {MatIcon} from "@angular/material/icon";
 import {MatCardModule} from "@angular/material/card";
 import {MatMiniFabButton} from "@angular/material/button";
 import {TranslatePipe} from "@ngx-translate/core";
-import {RouterLink} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 
 @Component({
   selector: 'app-movable-property-card',
@@ -15,8 +15,7 @@ import {RouterLink} from "@angular/router";
     MatIcon,
     MatCardModule,
     MatMiniFabButton,
-    TranslatePipe,
-    RouterLink
+    TranslatePipe
   ],
   templateUrl: './movable-property-card.component.html',
   styleUrl: './movable-property-card.component.css'
@@ -24,6 +23,16 @@ import {RouterLink} from "@angular/router";
 export class MovablePropertyCardComponent {
 
   @Input() movableProperty!: MovablePropertyResponse;
+  @Input() isAdmin: boolean = false;
 
   protected readonly MovablePropertyType = MovablePropertyType;
+
+  #router = inject(Router);
+  #activatedRoute = inject(ActivatedRoute);
+
+  navigateToEdit(id: string) {
+    this.isAdmin ?
+      this.#router.navigate([`/admin/lost-properties/movable-properties/${id}/edit`], {relativeTo: this.#activatedRoute}) :
+      this.#router.navigate([`/lost-properties/movable-properties/${id}/edit`], {relativeTo: this.#activatedRoute});
+  }
 }
