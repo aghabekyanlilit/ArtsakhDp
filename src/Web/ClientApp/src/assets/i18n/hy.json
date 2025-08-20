@@ -23,7 +23,8 @@
     "employees": "Աշխատակիցներ",
     "people": "Մարդիկ",
     "accountSettings": "Հաշվի կարգավորումներ",
-    "language": "Լեզու"
+    "language": "Լեզու",
+    "notifications": "Ծանուցումներ"
   },
   "breadcrumb": {
     "test": "Test"

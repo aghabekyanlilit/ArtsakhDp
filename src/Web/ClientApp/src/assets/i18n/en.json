@@ -23,7 +23,8 @@
     "employees": "Employees",
     "people": "People",
     "accountSettings": "Account setttings",
-    "language": "Language"
+    "language": "Language",
+    "notifications": "Notifications"
   },
   "breadcrumb": {
     "test": "Test"

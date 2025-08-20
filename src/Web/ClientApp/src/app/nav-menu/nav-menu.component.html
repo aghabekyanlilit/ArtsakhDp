@@ -34,6 +34,11 @@
               <a class="nav-link text-dark" [routerLink]="['family']">{{ 'navbar.family' | translate }}</a>
             </li>
           }
+          <li class="nav-item"
+              [routerLinkActive]="['link-active']"
+              [routerLinkActiveOptions]="{ exact: false }">
+            <a class="nav-link text-dark" [routerLink]="['group-notifications']">{{ 'navbar.notifications' | translate }}</a>
+          </li>
           <li class="nav-item" [routerLinkActive]="['link-active']">
             <a class="nav-link text-dark"
                [routerLink]="['lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>

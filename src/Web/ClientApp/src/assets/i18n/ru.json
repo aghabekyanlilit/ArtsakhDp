@@ -23,7 +23,8 @@
     "employees": "Сотрудники",
     "people": "Люди",
     "accountSettings": "Настройки учетной записи",
-    "language": "Язык"
+    "language": "Язык",
+    "notifications": "Уведомления"
   },
   "breadcrumb": {
     "test": "Test"
