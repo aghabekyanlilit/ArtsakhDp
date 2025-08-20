@@ -7,7 +7,6 @@ import {FamilyComponent} from "./family/family.component";
 import {FamilyMemberFormComponent} from "./family/family-member-form/family-member-form.component";
 import {PersonDetailsComponent} from "./shared/person-details/person-details.component";
 import {FamilyMemberUpdateComponent} from "./family/family-member-update/family-member-update.component";
-import {personResolver} from "./resolvers/people/person/person.resolver";
 import {LostPropertiesComponent} from "./lost-properties/lost-properties.component";
 import {BuildingsComponent} from "./lost-properties/buildings/buildings.component";
 import {buildingsResolver} from "./resolvers/lost-properties/buildings/buildings.resolver";
@@ -34,13 +33,30 @@ import {familyMemberResolver} from "./resolvers/family-member/family-member.reso
 import {
   notificationReceiversResolver
 } from "./resolvers/group-notifications/notification-receivers/notification-receivers.resolver";
+import {VerifiedGuard} from "./core/guard/verified.guard";
 
 export const routes: Routes = [
-  {
+/*  {
     path: '',
-    /*canActivate: [RedirectGuard],*/
+    canActivate: [VerifiedGuard],
     component: HomeComponent,
     pathMatch: 'full'
+  },
+  {
+    path: 'home',
+    redirectTo:'',
+    pathMatch: 'full'
+
+  },*/
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'home'
+  },
+  {
+    path: 'home',
+    canActivate: [VerifiedGuard],
+    component: HomeComponent,
   },
   {path: 'account', component: AccountComponent},
   {
