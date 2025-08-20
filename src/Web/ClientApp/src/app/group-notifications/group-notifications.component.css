@@ -21,6 +21,7 @@
 
 .notifications-table{
   width: 100%;
+  overflow: auto;
 }
 
 .sending-types{

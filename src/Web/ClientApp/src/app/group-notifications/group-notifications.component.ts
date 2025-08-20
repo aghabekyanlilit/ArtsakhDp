@@ -1,28 +1,16 @@
 import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
 import {
-  IdentityDocumentType,
   NotificationResponse, NotificationSendingType,
   PaginatedListOfNotificationResponse,
-  PaginatedListOfPersonForNotificationResponse, PaginatedListOfRepublicResponse,
-  PersonForNotificationResponse
 } from "../web-api-client";
 import {DatePipe, formatDate, NgForOf} from "@angular/common";
-import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderRow,
-  MatHeaderRowDef,
-  MatRow, MatRowDef, MatTable, MatTableDataSource, MatTableModule
-} from "@angular/material/table";
+import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {MatIcon} from "@angular/material/icon";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {TranslatePipe} from "@ngx-translate/core";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
-import {GetReceiversQuery} from "./group-notifications.service";
 import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatButton, MatIconButton} from "@angular/material/button";
@@ -40,6 +28,7 @@ import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
+import {GetLegalEntitiesQuery} from "../admin/lost-properties/lost-properties.service";
 
 @Component({
   selector: 'app-group-notifications',
@@ -48,12 +37,6 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
     MatDrawer,
     MatDrawerContainer,
     DatePipe,
-    MatCell,
-    MatCellDef,
-    MatColumnDef,
-    MatHeaderCell,
-    MatHeaderRow,
-    MatHeaderRowDef,
     MatIcon,
     MatPaginator,
     MatTableModule,
@@ -89,6 +72,7 @@ export class GroupNotificationsComponent implements OnInit {
   private router = inject(Router);
   filterDrawerOpened = signal<boolean>(false);
   protected readonly sendingType = NotificationSendingType;
+  protected readonly NotificationSendingType = NotificationSendingType;
   dataSource = new MatTableDataSource<NotificationResponse>([]);
   displayedColumns: string[] = ['title', 'date', 'sendingTypes', 'details'];
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -111,10 +95,7 @@ export class GroupNotificationsComponent implements OnInit {
           this.dataSource.data = data.items;
         }
 
-        const queryParams = this.activatedRoute.snapshot.queryParams;
-
-
-        this.pageSize = queryParams['pageSize'] || 5;
+        this.patchQueryParams(this.activatedRoute.snapshot.queryParams);
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
         this.isLoading = false;
@@ -125,7 +106,7 @@ export class GroupNotificationsComponent implements OnInit {
 
   buildFilterForm(){
     this.filterForm = new FormGroup({
-      search: new FormControl(),
+      title: new FormControl(),
       createdStart: new FormControl(),
       createdEnd: new FormControl(),
       sendingType: new FormControl()
@@ -177,5 +158,26 @@ export class GroupNotificationsComponent implements OnInit {
     this.filterForm.reset();
   }
 
-  protected readonly NotificationSendingType = NotificationSendingType;
+  patchQueryParams(queryParams){
+    if(!!this.checkQueryParams(queryParams)){
+      this.filterForm.patchValue(queryParams, {emitEvent: false});
+      this.filterDrawerOpened.set(true);
+
+      if(queryParams.createdStart) {
+        this.filterForm.get('createdStart')
+          .patchValue(new Date(queryParams.createdStart), {emitEvent: false})
+      }
+
+      if(queryParams.createdEnd) {
+        this.filterForm.get('createdEnd')
+          .patchValue(new Date(queryParams.createdEnd), {emitEvent: false})
+      }
+    }
+
+    this.pageSize = queryParams['pageSize'] || 5;
+  }
+
+  checkQueryParams(query){
+    return !!query.title || !!query.createdStart || !!query.createdEnd || !!query.sendingType;
+  }
 }
