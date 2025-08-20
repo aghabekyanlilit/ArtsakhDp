@@ -22,6 +22,7 @@ import {routes} from "./app.routes";
 import { registerLocaleData } from '@angular/common';
 import localeHy from '@angular/common/locales/hy';
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {LoaderComponent} from "./shared/loader/loader.component";
 
 registerLocaleData(localeHy, 'hy-AM');
 
@@ -72,6 +73,7 @@ export function initializeLanguageService(languageService: LanguageSupportServic
         TranslateModule,
         FileSelectorComponent,
         MatProgressSpinner,
+        LoaderComponent,
     ],
   providers: [
     AppInitializeService,
