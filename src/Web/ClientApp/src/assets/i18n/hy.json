@@ -409,7 +409,11 @@
     "notificationCreateSucceeded": "Ծանուցումը հաջողությամբ ստեղծվել է",
     "notificationCreateFailed": "Չհաջողվեց ստեղծել ծանուցում",
     "statusChangeSucceeded": "Օգտատիրոջ կարգավիճակը հաջողությամբ թարմացվել է։",
-    "statusChangeFailed": "Չհաջողվեց փոխել կարգավիճակը։"
+    "statusChangeFailed": "Չհաջողվեց փոխել կարգավիճակը։",
+    "employeeRegistrationSucceeded": "Աշխատակիցը հաջողությամբ գրանցվեց",
+    "employeeRegistrationFailed": "Չհաջողվեց գրանցել աշխատակցին",
+    "employeeUpdateSucceeded": "Աշխատակցի տվյալները հաջողությամբ թարմացվեցին",
+    "employeeUpdateFailed": "Չհաջողվեց թարմացնել աշխատակցի տվյալները"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",

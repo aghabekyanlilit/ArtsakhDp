@@ -427,7 +427,11 @@
     "notificationCreateSucceeded": "Уведомление успешно создано",
     "notificationCreateFailed": "Не удалось создать уведомление.",
     "statusChangeSucceeded": "Статус пользователя обновлён.",
-    "statusChangeFailed": "Ошибка при обновлении статуса."
+    "statusChangeFailed": "Ошибка при обновлении статуса.",
+    "employeeRegistrationSucceeded": "Сотрудник успешно зарегистрирован",
+    "employeeRegistrationFailed": "Не удалось зарегистрировать сотрудника",
+    "employeeUpdateSucceeded": "Данные сотрудника успешно обновлены",
+    "employeeUpdateFailed": "Не удалось обновить данные сотрудника"
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",

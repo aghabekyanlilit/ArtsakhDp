@@ -1,5 +1,5 @@
 import {Component, inject, OnInit, signal, ViewEncapsulation} from '@angular/core';
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {
   FormArray,
   FormBuilder,
@@ -80,6 +80,7 @@ export class EmployeeRegistrationComponent implements OnInit {
   #people = inject(PeopleService);
   #router = inject(Router);
   #snackbar = inject(SnackbarService);
+  #translate = inject(TranslateService);
   #languageValidator = inject(LanguageValidatorService);
   #languageService = inject(LanguageSupportService);
   selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1);
@@ -100,6 +101,7 @@ export class EmployeeRegistrationComponent implements OnInit {
     .filter(value => value !== ActionType.None);// Exclude `None`
 
   hide = signal(true);
+  isSubmitted = signal(false);
 
   ngOnInit(): void {
     this.buildForm();
@@ -220,6 +222,7 @@ export class EmployeeRegistrationComponent implements OnInit {
       this.formGroup.markAllAsTouched();
       return;
     }
+    this.isSubmitted.set(true);
     const phoneData = this.formGroup.get('phoneNumber').value;
 
     let command =
@@ -248,10 +251,12 @@ export class EmployeeRegistrationComponent implements OnInit {
     request$.pipe(
       takeUntil(this._onDestroy),
       tap(() => {
+        this.#snackbar.success(this.#translate.instant('messages.employeeRegistrationSucceeded'));
         this.#router.navigate(['../'], {relativeTo: this.#activatedRoute})
       }),
       catchError(x => {
-        this.#snackbar.error(x)
+        this.isSubmitted.set(false);
+        this.#snackbar.error(this.#translate.instant('messages.employeeRegistrationFailed'));
         return EMPTY;
       })
     ).subscribe();
@@ -312,5 +317,4 @@ export class EmployeeRegistrationComponent implements OnInit {
   protected readonly Language = Language;
   protected readonly InformationType = InformationType;
   protected readonly ActionType = ActionType;
-
 }
