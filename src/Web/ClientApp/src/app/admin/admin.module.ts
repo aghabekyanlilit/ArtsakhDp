@@ -7,6 +7,7 @@ import {HomeComponent} from "../home/home.component";
 import {DisabledPeopleComponent} from "./people/disabled-people/disabled-people.component";
 import {peopleResolver} from "../resolvers/people/people.resolver";
 import {LostPropertiesComponent} from "./lost-properties/lost-properties.component";
+import {auditsResolver} from "../resolvers/admin/audits/audits.resolver";
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -31,6 +32,12 @@ const routes: Routes = [
     path: 'lost-properties',
     component: LostPropertiesComponent,
     loadChildren: () => import('./lost-properties/lost-properties.routes').then(l => l.lostPropertiesRoutes)
+  },
+  {
+    path: 'audit',
+    loadComponent: () => import('./audit/audit.component').then(a => a.AuditComponent),
+    resolve: { paginatedList: auditsResolver },
+    runGuardsAndResolvers: 'always'
   }
 ];
 

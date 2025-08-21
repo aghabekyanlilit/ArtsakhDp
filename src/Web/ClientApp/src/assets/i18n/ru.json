@@ -395,6 +395,13 @@
     "birthRange": "Диапазон дат рождения",
     "receivers": "Получатели"
   },
+  "audit": {
+    "id": "Идентификатор",
+    "tableName": "Название таблицы",
+    "dateFrom": "Дата с",
+    "dateTo": "Дата по",
+    "loggedAt": "Зарегистрировано"
+  },
   "messages": {
     "registrationSucceeded": "Регистрация прошла успешно",
     "registrationFailed": "Ошибка при регистрации",
