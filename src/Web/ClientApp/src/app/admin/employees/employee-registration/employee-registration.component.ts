@@ -149,7 +149,7 @@ export class EmployeeRegistrationComponent implements OnInit {
 
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
-      language: [Language.Ru, Validators.required],
+      language: [Language[this.selectedLanguage], Validators.required],
       firstname: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
       lastname: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
       middlename: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
