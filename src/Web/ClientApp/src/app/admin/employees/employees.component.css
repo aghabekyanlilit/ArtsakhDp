@@ -3,9 +3,11 @@
   height: 100%;
 }
 
+/*
 .mat-drawer-content {
   overflow: hidden !important;
 }
+*/
 
 .mat-drawer.mat-drawer-side {
   max-width: 250px;
