@@ -19,7 +19,7 @@ import {MatIcon} from "@angular/material/icon";
 import {MatSelectModule} from "@angular/material/select";
 import {NgForOf, NgIf} from "@angular/common";
 import {PhoneInputComponent} from "../../../shared/phone-input/phone-input.component";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {EmployeesService} from "../employees.service";
 import {Language} from "../../../web-api-client";
 import {Role} from "../../../core/enums/role.enum";
@@ -35,6 +35,7 @@ import {animate, style, transition, trigger} from "@angular/animations";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {MatInput} from "@angular/material/input";
 import {LanguageValidatorService} from "../../../core/services/language-validator.service";
+import {SnackbarService} from "../../../core/services/snackbar.service";
 
 @Component({
   selector: 'app-employee-update',
@@ -82,6 +83,8 @@ export class EmployeeUpdateComponent implements OnInit {
   #employees = inject(EmployeesService);
   #router = inject(Router);
   #languageValidator = inject(LanguageValidatorService);
+  #snackbar = inject(SnackbarService);
+  #translate = inject(TranslateService);
 
   language = Language;
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
@@ -93,6 +96,8 @@ export class EmployeeUpdateComponent implements OnInit {
   PhoneNumberFormat = PhoneNumberFormat;
   preferredCountries: CountryISO[] = [CountryISO.Armenia, CountryISO.Russia];
   oldPermissions: FormGroup[] = [];
+
+  isSubmitted = signal(false);
 
   ngOnInit() {
     this.isLoading.set(true);
@@ -181,6 +186,7 @@ export class EmployeeUpdateComponent implements OnInit {
       this.formGroup.markAllAsTouched();
       return;
     }
+    this.isSubmitted.set(true);
     const phoneData = this.formGroup.get('phoneNumber').value;
 
     let command = new UpdateEmployeeCommand();
@@ -209,9 +215,12 @@ export class EmployeeUpdateComponent implements OnInit {
     this.#employees.update(command).pipe(
       takeUntil(this._onDestroy),
       tap(x => {
+        this.#snackbar.success(this.#translate.instant('messages.employeeUpdateSucceeded'));
         this.#router.navigate(['../../'], {relativeTo: this.#activatedRoute})
       }),
       catchError(x => {
+        this.isSubmitted.set(false);
+        this.#snackbar.error(this.#translate.instant('messages.employeeUpdateFailed'));
         return EMPTY;
       })
     ).subscribe();

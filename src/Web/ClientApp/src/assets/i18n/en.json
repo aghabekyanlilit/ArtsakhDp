@@ -423,7 +423,12 @@
     "notificationCreateSucceeded": "Notification created successfully",
     "notificationCreateFailed": "Failed to create notification",
     "statusChangeSucceeded": "Status updated successfully.",
-    "statusChangeFailed": "Failed to change status."
+    "statusChangeFailed": "Failed to change status.",
+    "employeeRegistrationSucceeded": "Employee successfully registered",
+    "employeeRegistrationFailed": "Failed to register employee",
+    "employeeUpdateSucceeded": "Employee details successfully updated",
+    "employeeUpdateFailed": "Failed to update employee details",
+    "nothingFound": "No data found"
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",
