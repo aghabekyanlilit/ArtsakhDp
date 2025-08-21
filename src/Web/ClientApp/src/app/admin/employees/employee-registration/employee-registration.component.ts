@@ -302,11 +302,11 @@ export class EmployeeRegistrationComponent implements OnInit {
               language: existingUser.preferredLanguage
             });
           } else {
-            this.#snackbar.error('nothingFound');
+            this.#snackbar.error(this.#translate.instant('messages.nothingFound'));
           }
         }),
         catchError(err => {
-          this.#snackbar.error('nothingFound');
+          this.#snackbar.error(this.#translate.instant('messages.nothingFound'));
           return throwError(() => err);
         })
       ).subscribe();

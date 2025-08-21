@@ -438,7 +438,8 @@
     "employeeRegistrationSucceeded": "Сотрудник успешно зарегистрирован",
     "employeeRegistrationFailed": "Не удалось зарегистрировать сотрудника",
     "employeeUpdateSucceeded": "Данные сотрудника успешно обновлены",
-    "employeeUpdateFailed": "Не удалось обновить данные сотрудника"
+    "employeeUpdateFailed": "Не удалось обновить данные сотрудника",
+    "nothingFound": "Данные не найдены"
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",

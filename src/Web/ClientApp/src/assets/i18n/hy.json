@@ -420,7 +420,8 @@
     "employeeRegistrationSucceeded": "Աշխատակիցը հաջողությամբ գրանցվեց",
     "employeeRegistrationFailed": "Չհաջողվեց գրանցել աշխատակցին",
     "employeeUpdateSucceeded": "Աշխատակցի տվյալները հաջողությամբ թարմացվեցին",
-    "employeeUpdateFailed": "Չհաջողվեց թարմացնել աշխատակցի տվյալները"
+    "employeeUpdateFailed": "Չհաջողվեց թարմացնել աշխատակցի տվյալները",
+    "nothingFound": "Տվյալներ չեն գտնվել"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",
