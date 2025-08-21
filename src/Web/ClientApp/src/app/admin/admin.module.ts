@@ -8,6 +8,7 @@ import {DisabledPeopleComponent} from "./people/disabled-people/disabled-people.
 import {peopleResolver} from "../resolvers/people/people.resolver";
 import {LostPropertiesComponent} from "./lost-properties/lost-properties.component";
 import {auditsResolver} from "../resolvers/admin/audits/audits.resolver";
+import {superAdminGuard} from "../core/guard/superadmin.guard";
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -37,7 +38,8 @@ const routes: Routes = [
     path: 'audit',
     loadComponent: () => import('./audit/audit.component').then(a => a.AuditComponent),
     resolve: { paginatedList: auditsResolver },
-    runGuardsAndResolvers: 'always'
+    runGuardsAndResolvers: 'always',
+    canActivate: [superAdminGuard]
   }
 ];
 
