@@ -384,6 +384,13 @@
     "birthRange": "Birth range",
     "receivers": "Receivers"
   },
+  "audit": {
+    "id": "ID",
+    "tableName": "Table name",
+    "dateFrom": "Date from",
+    "dateTo": "Date to",
+    "loggedAt": "Logged at"
+  },
   "messages": {
     "registrationSucceeded": "Registration was successful",
     "registrationFailed": "Registration error",

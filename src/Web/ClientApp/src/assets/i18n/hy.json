@@ -377,6 +377,13 @@
     "birthRange": "Ծննդյան միջակայք",
     "receivers": "Ստացողներ"
   },
+  "audit": {
+    "id": "Նույնականացման համար",
+    "tableName": "Աղյուսակի անուն",
+    "dateFrom": "Ամսաթիվը սկսած",
+    "dateTo": "Ամսաթիվը մինչև",
+    "loggedAt": "Մուտքագրված է"
+  },
   "messages": {
     "registrationSucceeded": "Գրանցումն իրականացվել է հաջողությամբ",
     "registrationFailed": "Գրանցման սխալ",
