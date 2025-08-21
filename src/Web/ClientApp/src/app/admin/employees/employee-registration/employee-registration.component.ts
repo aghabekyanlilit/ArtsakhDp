@@ -102,6 +102,7 @@ export class EmployeeRegistrationComponent implements OnInit {
 
   hide = signal(true);
   isSubmitted = signal(false);
+  maxLength = signal(50);
 
   ngOnInit(): void {
     this.buildForm();
@@ -122,24 +123,18 @@ export class EmployeeRegistrationComponent implements OnInit {
     });
 
     this.formGroup.get('language')?.valueChanges.subscribe(() => {
-      this.formGroup.get('firstname')?.setValidators([
-        this.#languageValidator.getPattern(this.formGroup.get('language').value)
-      ]);
+      this.formGroup.get('firstname')?.setValidators(this.basicValidations);
       this.formGroup.get('firstname')?.updateValueAndValidity();
 
-      this.formGroup.get('lastname')?.setValidators([
-        this.#languageValidator.getPattern(this.formGroup.get('language').value)
-      ]);
+      this.formGroup.get('lastname')?.setValidators(this.basicValidations);
       this.formGroup.get('lastname')?.updateValueAndValidity();
 
-      this.formGroup.get('middlename')?.setValidators([
-        this.#languageValidator.getPattern(this.formGroup.get('language').value)
-      ]);
+      this.formGroup.get('middlename')?.setValidators(this.basicValidations);
       this.formGroup.get('middlename')?.updateValueAndValidity();
     });
 
     this.formGroup.get('isLocalCitizen').valueChanges.subscribe(value => {
-      if(value) {
+      if (value) {
         this.formGroup.get('socialCard')?.setValidators([Validators.required]);
       } else {
         this.formGroup.get('socialCard')?.clearValidators();
@@ -150,9 +145,12 @@ export class EmployeeRegistrationComponent implements OnInit {
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
       language: [Language[this.selectedLanguage], Validators.required],
-      firstname: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-      lastname: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-      middlename: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+      firstname: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+      lastname: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+      middlename: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
       role: ['', Validators.required],
       isLocalCitizen: [true],
       socialCard: [''],
@@ -173,9 +171,17 @@ export class EmployeeRegistrationComponent implements OnInit {
     })
   }
 
+  get basicValidations() {
+    return [
+      Validators.required,
+      this.#languageValidator.getPattern(this.formGroup.get('language').value),
+      Validators.maxLength(this.maxLength())
+    ]
+  }
   get languageControl(): any {
     return this.formGroup.get('language');
   }
+
   get permissions(): FormArray {
     return this.formGroup.get('permissions') as FormArray;
   }
