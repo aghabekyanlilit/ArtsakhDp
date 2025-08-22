@@ -98,6 +98,7 @@ export class EmployeeUpdateComponent implements OnInit {
   oldPermissions: FormGroup[] = [];
 
   isSubmitted = signal(false);
+  maxLength = signal(50);
 
   ngOnInit() {
     this.isLoading.set(true);
@@ -128,6 +129,16 @@ export class EmployeeUpdateComponent implements OnInit {
       this.permissions!.updateValueAndValidity();
     });
 
+    this.formGroup.get('language')?.valueChanges.subscribe(() => {
+      this.formGroup.get('firstname')?.setValidators(this.basicValidations);
+      this.formGroup.get('firstname')?.updateValueAndValidity();
+
+      this.formGroup.get('lastname')?.setValidators(this.basicValidations);
+      this.formGroup.get('lastname')?.updateValueAndValidity();
+
+      this.formGroup.get('middlename')?.setValidators(this.basicValidations);
+      this.formGroup.get('middlename')?.updateValueAndValidity();
+    });
 
     this.formGroup.get('isLocalCitizen').valueChanges.subscribe(value => {
       if(value) {
@@ -142,9 +153,12 @@ export class EmployeeUpdateComponent implements OnInit {
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
       language: [data.language, Validators.required],
-      firstname: [data.firstname, [Validators.required, this.#languageValidator.getPattern(data.language)]],
-      lastname: [data.lastname, [Validators.required, this.#languageValidator.getPattern(data.language)]],
-      middlename: [data.middlename, [Validators.required, this.#languageValidator.getPattern(data.language)]],
+      firstname: [data.firstname, [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#languageValidator.getPattern(data.language)]],
+      lastname: [data.lastname, [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#languageValidator.getPattern(data.language)]],
+      middlename: [data.middlename, [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#languageValidator.getPattern(data.language)]],
       role: [data.role, Validators.required],
       isLocalCitizen: [data.isLocalCitizen],
       socialCard: [{value: data.socialCard, disabled: true}],
@@ -169,6 +183,14 @@ export class EmployeeUpdateComponent implements OnInit {
     .filter(key => !isNaN(Number(key)))         // Get numeric keys
     .map(key => Number(key))
     .filter(value => value !== ActionType.None);// Exclude `None`
+
+  get basicValidations() {
+    return [
+      Validators.required,
+      this.#languageValidator.getPattern(this.formGroup.get('language').value),
+      Validators.maxLength(this.maxLength())
+    ]
+  }
 
   get permissions(): FormArray {
     return this.formGroup.get('permissions') as FormArray;

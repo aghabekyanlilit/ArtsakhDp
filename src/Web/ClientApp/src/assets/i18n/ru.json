@@ -453,6 +453,7 @@
     "passwordStrengthStrong":	"Надёжность пароля: высокая",
     "passwordMismatch": "Пароли не совпадают",
     "issueDateAfterExpiry": "Дата выдачи не может быть позже срока действия.",
-    "expiryDateBeforeIssue": "Срок действия не может быть раньше даты выдачи."
+    "expiryDateBeforeIssue": "Срок действия не может быть раньше даты выдачи.",
+    "maxLength": "Поле не может содержать более {{maxLength}} символов."
   }
 }

@@ -442,6 +442,7 @@
     "passwordStrengthStrong": "Password strength: strong",
     "passwordMismatch": "Passwords do not match",
     "issueDateAfterExpiry": "Issue date cannot be after expiry date.",
-    "expiryDateBeforeIssue": "Expiry date cannot be before issue date."
+    "expiryDateBeforeIssue": "Expiry date cannot be before issue date.",
+    "maxLength": "Field cannot exceed {{maxLength}} characters."
   }
 }
