@@ -1,4 +1,6 @@
-﻿namespace ArtsakhApp.WebIdentity.Employees.Models.Responses;
+﻿using ArtsakhApp.Domain.Enums;
+
+namespace ArtsakhApp.WebIdentity.Employees.Models.Responses;
 
 public class UserResponse
 {
@@ -9,4 +11,5 @@ public class UserResponse
     public string Role { get; set; }
     public DateTime? DisableDate { get; set; }
     public string? DisableReason { get; set; }
+    public Language PreferredLanguage { get; set; }
 }

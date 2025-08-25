@@ -148,9 +148,9 @@ export class EmployeesComponent implements OnInit {
 
   buildFilterForm() {
     this.filterForm = new FormGroup({
-      firstname: new FormControl(),
-      lastname: new FormControl(),
-      middlename: new FormControl(),
+      firstName: new FormControl(),
+      lastName: new FormControl(),
+      middleName: new FormControl(),
       email: new FormControl(),
       phoneNumber: new FormControl(),
       roles: new FormControl(),
@@ -158,7 +158,7 @@ export class EmployeesComponent implements OnInit {
   }
 
   checkQueryParams(query: any) {
-    return !!query.firstname || !!query.lastname || !!query.middlename
+    return !!query.firstName || !!query.lastName || !!query.middleName
       || !!query.email || !!query.phoneNumber || !!query.roles;
   }
 

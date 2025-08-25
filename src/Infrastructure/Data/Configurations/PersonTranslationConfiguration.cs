@@ -7,12 +7,12 @@ public class PersonTranslationConfiguration : IEntityTypeConfiguration<PersonTra
 {
     public void Configure(EntityTypeBuilder<PersonTranslation> builder)
     {
-        builder.Property(t => t.Firstname)
-            .HasMaxLength(40);
-        builder.Property(t => t.Lastname)
-            .HasMaxLength(40);
-        builder.Property(t => t.Middlename)
-           .HasMaxLength(40);
+        builder.Property(t => t.FirstName)
+            .HasMaxLength(50);
+        builder.Property(t => t.LastName)
+            .HasMaxLength(50);
+        builder.Property(t => t.LastName)
+           .HasMaxLength(50);
 
         builder.HasIndex(t => new { t.PersonId, t.Language })
           .IsUnique();

@@ -31,7 +31,7 @@ export class AvatarService {
           this.#snackbar.success(this.#translate.instant('messages.avatarUploadSucceeded'));
         }),
         catchError(err => {
-          this.#snackbar.success(this.#translate.instant('messages.avatarUploadFailed'));
+          this.#snackbar.error(this.#translate.instant('messages.avatarUploadFailed'));
           return EMPTY
         })
       ).subscribe();
@@ -51,7 +51,7 @@ export class AvatarService {
           this.#snackbar.success(this.#translate.instant('messages.avatarUploadSucceeded'));
         }),
         catchError(err => {
-          this.#snackbar.success(this.#translate.instant('messages.avatarUploadFailed'));
+          this.#snackbar.error(this.#translate.instant('messages.avatarUploadFailed'));
           return EMPTY
         })
       ).subscribe();

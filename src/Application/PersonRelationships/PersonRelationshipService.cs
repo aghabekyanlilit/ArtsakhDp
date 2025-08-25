@@ -117,18 +117,18 @@ public class PersonRelationshipService(
             .Select(x => new FamilyMemberResponse
             {
                 Id = x.Person.Id,
-                Firstname = x.Person.PersonTranslations
+                FirstName = x.Person.PersonTranslations
                     .Where(t => t.Language == x.Language)
-                    .Select(t => t.Firstname)
+                    .Select(t => t.FirstName)
                     .FirstOrDefault()
-                    ?? x.Person.PersonTranslations.Select(t => t.Firstname).FirstOrDefault()
+                    ?? x.Person.PersonTranslations.Select(t => t.FirstName).FirstOrDefault()
                     ?? string.Empty,
 
-                Lastname = x.Person.PersonTranslations
+                LastName = x.Person.PersonTranslations
                     .Where(t => t.Language == x.Language)
-                    .Select(t => t.Lastname)
+                    .Select(t => t.LastName)
                     .FirstOrDefault()
-                    ?? x.Person.PersonTranslations.Select(t => t.Lastname).FirstOrDefault()
+                    ?? x.Person.PersonTranslations.Select(t => t.LastName).FirstOrDefault()
                     ?? string.Empty,
 
                 Birthdate = x.Person.Birthdate,
@@ -248,28 +248,28 @@ public class PersonRelationshipService(
             peopleQueryable = peopleQueryable
                 .Where(p => p.person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
 
-        if (!string.IsNullOrWhiteSpace(query.Firstname))
+        if (!string.IsNullOrWhiteSpace(query.FirstName))
         {
-            var lower = query.Firstname.Trim().ToLower();
+            var lower = query.FirstName.Trim().ToLower();
             peopleQueryable = peopleQueryable
                 .Where(p => p.person.PersonTranslations
-                    .Any(t => t.Firstname.Trim().ToLower().Contains(lower)));
+                    .Any(t => t.FirstName.Trim().ToLower().Contains(lower)));
         }
 
-        if (!string.IsNullOrWhiteSpace(query.Lastname))
+        if (!string.IsNullOrWhiteSpace(query.LastName))
         {
-            var lower = query.Lastname.Trim().ToLower();
+            var lower = query.LastName.Trim().ToLower();
             peopleQueryable = peopleQueryable
                 .Where(p => p.person.PersonTranslations
-                    .Any(t => t.Lastname.Trim().ToLower().Contains(lower)));
+                    .Any(t => t.LastName.Trim().ToLower().Contains(lower)));
         }
 
-        if (!string.IsNullOrWhiteSpace(query.Middlename))
+        if (!string.IsNullOrWhiteSpace(query.MiddleName))
         {
-            var lower = query.Middlename.Trim().ToLower();
+            var lower = query.MiddleName.Trim().ToLower();
             peopleQueryable = peopleQueryable
                 .Where(p => p.person.PersonTranslations
-                    .Any(t => t.Middlename.Trim().ToLower().Contains(lower)));
+                    .Any(t => t.MiddleName.Trim().ToLower().Contains(lower)));
         }
 
         var projectedQuery = peopleQueryable
@@ -314,9 +314,9 @@ public class PersonRelationshipService(
 
         var familyHeads = people.Items.Select(p =>
         {
-            var firstName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.Firstname);
-            var lastName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.Lastname);
-            var middleName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.Middlename);
+            var firstName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName);
+            var lastName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName);
+            var middleName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName);
             var fullName = $"{lastName} {firstName} {middleName}".Trim();
 
             return new FamilyHeadResponse
@@ -377,18 +377,18 @@ public class PersonRelationshipService(
              .Select(x => new FamilyMemberResponse
              {
                  Id = x.Person.Id,
-                 Firstname = x.Person.PersonTranslations
+                 FirstName = x.Person.PersonTranslations
                      .Where(t => t.Language == x.Language)
-                     .Select(t => t.Firstname)
+                     .Select(t => t.FirstName)
                      .FirstOrDefault()
-                     ?? x.Person.PersonTranslations.Select(t => t.Firstname).FirstOrDefault()
+                     ?? x.Person.PersonTranslations.Select(t => t.FirstName).FirstOrDefault()
                      ?? string.Empty,
 
-                 Lastname = x.Person.PersonTranslations
+                 LastName = x.Person.PersonTranslations
                      .Where(t => t.Language == x.Language)
-                     .Select(t => t.Lastname)
+                     .Select(t => t.LastName)
                      .FirstOrDefault()
-                     ?? x.Person.PersonTranslations.Select(t => t.Lastname).FirstOrDefault()
+                     ?? x.Person.PersonTranslations.Select(t => t.LastName).FirstOrDefault()
                      ?? string.Empty,
 
                  Birthdate = x.Person.Birthdate,
@@ -402,8 +402,8 @@ public class PersonRelationshipService(
             Head = new FamilyMemberBaseResponse
             {
                 Id = head.Id,
-                Firstname = head.Translations.FirstOrDefault()?.Firstname ?? string.Empty,
-                Lastname = head.Translations.FirstOrDefault()?.Lastname ?? string.Empty,
+                FirstName = head.Translations.FirstOrDefault()?.FirstName ?? string.Empty,
+                LastName = head.Translations.FirstOrDefault()?.LastName ?? string.Empty,
                 Birthdate = head.Birthdate
             },
             Members = familyMembers

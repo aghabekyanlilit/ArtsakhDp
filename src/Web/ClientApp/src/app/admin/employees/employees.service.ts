@@ -54,9 +54,9 @@ export class EmployeesService {
   getEmployees(queryParams: EmployeesResponse) {
     return this.#employee.employees_GetUsers(
       queryParams.isDisabled,
-      queryParams.firstname,
-      queryParams.lastname,
-      queryParams.middlename,
+      queryParams.firstName,
+      queryParams.lastName,
+      queryParams.middleName,
       queryParams.phoneNumber,
       queryParams.email,
       queryParams.roles,

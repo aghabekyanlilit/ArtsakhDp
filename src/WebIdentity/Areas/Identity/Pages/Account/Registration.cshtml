@@ -43,31 +43,29 @@
                     </span>
                 </div>
             </div>
-            <div
-                class="form-field @(ViewData.ModelState["Command.Firstname"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.Firstname" placeholder=""
+            <div class="form-field @(ViewData.ModelState["Command.FirstName"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="RegistrationModel.FirstName" placeholder=""
                        readonly="@(ViewData["IsFullReadonly"] != null && ViewData["IsDataVerified"] != null ? "readonly" : null)" />
-                <label asp-for="RegistrationModel.Firstname">@Localizer.Get("FirstName") *</label>
-                <span asp-validation-for="RegistrationModel.Firstname" class="error-message">
-                    @Html.Raw(ViewData.ModelState["Command.Firstname"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                <label asp-for="RegistrationModel.FirstName">@Localizer.Get("FirstName") *</label>
+                <span asp-validation-for="RegistrationModel.FirstName" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.FirstName"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
 
-            <div class="form-field @(ViewData.ModelState["Command.Lastname"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.Lastname" type="text" placeholder=""
+            <div class="form-field @(ViewData.ModelState["Command.LastName"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="RegistrationModel.LastName" type="text" placeholder=""
                        readonly="@(ViewData["IsFullReadonly"] != null && ViewData["IsDataVerified"] != null ? "readonly" : null)" />
-                <label asp-for="RegistrationModel.Lastname">@Localizer.Get("LastName") *</label>
-                <span asp-validation-for="RegistrationModel.Lastname" class="error-message">
-                    @Html.Raw(ViewData.ModelState["Command.Lastname"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                <label asp-for="RegistrationModel.LastName">@Localizer.Get("LastName") *</label>
+                <span asp-validation-for="RegistrationModel.LastName" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.LastName"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
-            <div
-                class="form-field @(ViewData.ModelState["Command.Patronymic"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.Patronymic" type="text" placeholder=""
+            <div class="form-field @(ViewData.ModelState["Command.MiddleName"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input asp-for="RegistrationModel.MiddleName" type="text" placeholder=""
                        readonly="@(ViewData["IsFullReadonly"] != null && ViewData["IsDataVerified"] != null ? "readonly" : null)" />
-                <label asp-for="RegistrationModel.Patronymic">@Localizer.Get("MiddleName") *</label>
-                <span asp-validation-for="RegistrationModel.Patronymic" class="error-message">
-                    @Html.Raw(ViewData.ModelState["Command.Patronymic"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                <label asp-for="RegistrationModel.MiddleName">@Localizer.Get("MiddleName") *</label>
+                <span asp-validation-for="RegistrationModel.MiddleName" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.MiddleName"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div

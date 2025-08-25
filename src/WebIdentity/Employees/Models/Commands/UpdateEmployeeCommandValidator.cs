@@ -9,13 +9,27 @@ namespace ArtsakhApp.WebIdentity.Employees.Models.Commands;
 public class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmployeeCommand>
 {
     private readonly IApplicationDbContext _context;
+    private const int MaxLengthValue = 50;
 
     public UpdateEmployeeCommandValidator(IApplicationDbContext context)
     {
         _context = context;
 
-        RuleFor(x => x)
-           .SetValidator(x => new PersonBasicCommandValidator(_context));
+        RuleFor(x => x.PreferredLanguage)
+              .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+              .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
+
+        RuleFor(x => x.FirstName)
+            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
+
+        RuleFor(x => x.LastName)
+            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
+
+        RuleFor(x => x.MiddleName)
+           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+           .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
 
         RuleFor(x => x.UserId)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty);
@@ -34,23 +48,6 @@ public class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmployeeCo
 
         RuleFor(x => x.Role)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty);
-
-        When(x => x.IsLocalCitizen, () =>
-        {
-            RuleFor(x => x.SocialCard)
-                .NotEmpty()
-                .WithMessage(ValidationMessage.SocialCardRequiredForLocal)
-                .Matches(ValidationPattern.SocialCard)
-                .WithMessage(ValidationMessage.InvalidSocialCard)
-                .MustAsync(BeUniqueSocialCard).WithMessage(ValidationMessage.SocialCardExists);
-        });
-
-        When(x => !x.IsLocalCitizen, () =>
-        {
-            RuleFor(x => x.SocialCard)
-                .MustAsync(BeEmptyOrSameSocialCard)
-                .WithMessage(ValidationMessage.SocialCardMustBeUnchangedOrEmptyForNonLocal);
-        });
     }
 
     private async Task<bool> BeUniqueEmail(UpdateEmployeeCommand command, string email, CancellationToken cancellationToken)
@@ -67,44 +64,5 @@ public class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmployeeCo
                 u.CountryCode == command.CountryCode &&
                 u.Id != command.UserId,
                 cancellationToken);
-    }
-
-    private async Task<bool> BeUniqueSocialCard(UpdateEmployeeCommand command, string socialCard, CancellationToken cancellationToken)
-    {
-        var personId = await _context.Users
-            .AsNoTracking()
-            .Where(x => x.Id == command.UserId)
-            .Select(x => x.PersonId)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        return !await _context.People
-            .AsNoTracking()
-            .AnyAsync(p =>
-                p.SocialCard == socialCard &&
-                p.Id != personId,
-                cancellationToken);
-    }
-
-    private async Task<bool> BeEmptyOrSameSocialCard(UpdateEmployeeCommand command, string socialCard, CancellationToken cancellationToken)
-    {
-        var personId = await _context.Users
-            .AsNoTracking()
-            .Where(u => u.Id == command.UserId)
-            .Select(u => u.PersonId)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        var existingSocialCard = await _context.People
-            .AsNoTracking()
-            .Where(p => p.Id == personId)
-            .Select(p => p.SocialCard)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (string.IsNullOrWhiteSpace(socialCard))
-            return true;
-
-        if (socialCard == existingSocialCard)
-            return true;
-
-        return false;
     }
 }

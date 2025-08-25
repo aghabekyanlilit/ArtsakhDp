@@ -119,9 +119,9 @@ export class FamilyMemberUpdateComponent implements OnInit {
     this.formGroup = this.#fb.group({
         language: [data.language, Validators.required],
         relationshipType: [data.relationshipType, Validators.required],
-        firstname: [data?.firstname, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-        lastname: [data?.lastname, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-        middlename: [data?.middlename, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        firstName: [data?.firstName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        lastName: [data?.lastName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        middleName: [data?.middleName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         tribeName: [data?.tribeName, Validators.required],
         birthdate: [data?.birthdate, Validators.required],
         isLocalCitizen: [data?.isLocalCitizen],
@@ -200,20 +200,20 @@ export class FamilyMemberUpdateComponent implements OnInit {
     });
 
     this.formGroup?.get('language')?.valueChanges.subscribe(() => {
-      this.formGroup.get('firstname')?.setValidators([
+      this.formGroup.get('firstName')?.setValidators([
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
-      this.formGroup.get('firstname')?.updateValueAndValidity();
+      this.formGroup.get('firstName')?.updateValueAndValidity();
 
-      this.formGroup.get('lastname')?.setValidators([
+      this.formGroup.get('lastName')?.setValidators([
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
-      this.formGroup.get('lastname')?.updateValueAndValidity();
+      this.formGroup.get('lastName')?.updateValueAndValidity();
 
-      this.formGroup.get('middlename')?.setValidators([
+      this.formGroup.get('middleName')?.setValidators([
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
-      this.formGroup.get('middlename')?.updateValueAndValidity();
+      this.formGroup.get('middleName')?.updateValueAndValidity();
     });
 
     //social card validation
@@ -281,9 +281,9 @@ export class FamilyMemberUpdateComponent implements OnInit {
     this.#personRelationships.personRelationships_UpdateFamilyMember(
       this.toPersonId,
       this.formGroup.get('language').value,
-      this.formGroup.get('firstname').value,
-      this.formGroup.get('lastname').value,
-      this.formGroup.get('middlename').value,
+      this.formGroup.get('firstName').value,
+      this.formGroup.get('lastName').value,
+      this.formGroup.get('middleName').value,
       this.formGroup.get('birthdate').value?.toISOString(),
       this.formGroup.get('isLocalCitizen').value,
       this.formGroup.get('socialCard').value,

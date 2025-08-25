@@ -286,8 +286,8 @@ public class BuildingService(
         var coOwners = coOwnersData.Select(a => new CoOwnerResponse
         {
             Id = a.PersonId,
-            FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
-                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
+            FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.FirstName) + " " +
+                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.LastName)),
             SocialCard = a.Person.SocialCard,
             OwnershipPercentage = a.OwnershipPercentage
         }).ToList();
@@ -488,8 +488,8 @@ public class BuildingService(
             .ToDictionary(g => g.Key, g => g.Select(a => new CoOwnerResponse
             {
                 Id = a.PersonId,
-                FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Firstname) + " " +
-                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Lastname)),
+                FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
+                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.LastName)),
                 SocialCard = a.SocialCard,
                 OwnershipPercentage = a.OwnershipPercentage
             }).ToList());
@@ -631,8 +631,8 @@ public class BuildingService(
                 g => g.Select(a => new CoOwnerResponse
                 {
                     Id = a.PersonId,
-                    FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Firstname) + " " +
-                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Lastname)),
+                    FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
+                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.LastName)),
                     SocialCard = a.SocialCard,
                     OwnershipPercentage = a.OwnershipPercentage
                 }).ToList()
@@ -660,8 +660,8 @@ public class BuildingService(
                 Owner = new OwnerResponse
                 {
                     Id = b.OwnerId,
-                    FullName = TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.Firstname) + " " +
-                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.Lastname)),
+                    FullName = TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.FirstName) + " " +
+                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.LastName)),
                     SocialCard = b.OwnerSocialCard
                 },
                 CoOwners = coOwnersGrouped.TryGetValue(b.Id, out var value) ? value : []

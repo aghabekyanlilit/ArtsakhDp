@@ -28,9 +28,9 @@ export class PeopleService {
     return this.#people.people_GetPeopleByFilter(
       query.status,
       query.language,
-      query.firstname,
-      query.lastname,
-      query.middlename,
+      query.firstName,
+      query.lastName,
+      query.middleName,
       query.phoneNumber,
       query.email,
       query.socialCard,
@@ -58,10 +58,6 @@ export class PeopleService {
 
   getPersonTranslations(personId: string) {
     return this.#people.people_GetPersonTranslations(personId);
-  }
-
-  getPersonBaseAccountInfo(socialCard: string) {
-    return this.#people.people_GetPersonBaseAccountInfo(socialCard);
   }
 
   getBySocialCard(socialCard: string, language: Language) {

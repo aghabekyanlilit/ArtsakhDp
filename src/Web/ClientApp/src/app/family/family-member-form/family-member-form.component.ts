@@ -120,20 +120,20 @@ export class FamilyMemberFormComponent implements OnInit {
     });
 
     this.formGroup.get('language')?.valueChanges.subscribe(() => {
-      this.formGroup.get('firstname')?.setValidators([
+      this.formGroup.get('firstName')?.setValidators([
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
-      this.formGroup.get('firstname')?.updateValueAndValidity();
+      this.formGroup.get('firstName')?.updateValueAndValidity();
 
-      this.formGroup.get('lastname')?.setValidators([
+      this.formGroup.get('lastName')?.setValidators([
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
-      this.formGroup.get('lastname')?.updateValueAndValidity();
+      this.formGroup.get('lastName')?.updateValueAndValidity();
 
-      this.formGroup.get('middlename')?.setValidators([
+      this.formGroup.get('middleName')?.setValidators([
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
-      this.formGroup.get('middlename')?.updateValueAndValidity();
+      this.formGroup.get('middleName')?.updateValueAndValidity();
     });
 
     //social card validation
@@ -152,9 +152,9 @@ export class FamilyMemberFormComponent implements OnInit {
     this.formGroup = this.#fb.group({
         language: [Language[this.selectedLanguage], Validators.required],
         relationshipType: ['', Validators.required],
-        firstname: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-        lastname: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-        middlename: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        firstName: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        lastName: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        middleName: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         tribeName: ['', Validators.required],
         birthdate: ['', Validators.required],
         isLocalCitizen: [false],
@@ -214,9 +214,9 @@ export class FamilyMemberFormComponent implements OnInit {
 
     this.#personRelationships.personRelationships_AddFamilyMember(
       this.formGroup.get('language').value,
-      this.formGroup.get('firstname').value,
-      this.formGroup.get('lastname').value,
-      this.formGroup.get('middlename').value,
+      this.formGroup.get('firstName').value,
+      this.formGroup.get('lastName').value,
+      this.formGroup.get('middleName').value,
       this.formGroup.get('birthdate').value?.toISOString(),
       this.formGroup.get('isLocalCitizen').value,
       this.formGroup.get('socialCard').value,

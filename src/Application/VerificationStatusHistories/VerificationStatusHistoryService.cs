@@ -63,8 +63,8 @@ public class VerificationStatusHistoryService(
 
         var mappedItems = historiesPaged.Items.Select(history =>
         {
-            var changedByUserFullName = TranslationHelper.GetLocalizedValue(history.UserTranslations, langCode, t => t.Firstname) + " " +
-                                        TranslationHelper.GetLocalizedValue(history.UserTranslations, langCode, t => t.Lastname);
+            var changedByUserFullName = TranslationHelper.GetLocalizedValue(history.UserTranslations, langCode, t => t.FirstName) + " " +
+                                        TranslationHelper.GetLocalizedValue(history.UserTranslations, langCode, t => t.LastName);
 
             return new VerificationStatusHistoryResponse
             {

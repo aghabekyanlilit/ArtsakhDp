@@ -129,40 +129,28 @@ export class EmployeeUpdateComponent implements OnInit {
       this.permissions!.updateValueAndValidity();
     });
 
-    this.formGroup.get('language')?.valueChanges.subscribe(() => {
-      this.formGroup.get('firstname')?.setValidators(this.basicValidations);
-      this.formGroup.get('firstname')?.updateValueAndValidity();
+    this.formGroup.get('preferredLanguage')?.valueChanges.subscribe(() => {
+      this.formGroup.get('firstName')?.setValidators(this.basicValidations);
+      this.formGroup.get('firstName')?.updateValueAndValidity();
 
-      this.formGroup.get('lastname')?.setValidators(this.basicValidations);
-      this.formGroup.get('lastname')?.updateValueAndValidity();
+      this.formGroup.get('lastName')?.setValidators(this.basicValidations);
+      this.formGroup.get('lastName')?.updateValueAndValidity();
 
-      this.formGroup.get('middlename')?.setValidators(this.basicValidations);
-      this.formGroup.get('middlename')?.updateValueAndValidity();
+      this.formGroup.get('middleName')?.setValidators(this.basicValidations);
+      this.formGroup.get('middleName')?.updateValueAndValidity();
     });
-
-    this.formGroup.get('isLocalCitizen').valueChanges.subscribe(value => {
-      if(value) {
-        this.formGroup.get('socialCard').enable();
-        this.formGroup.get('socialCard')?.setValidators([Validators.required]);
-      } else {
-        this.formGroup.get('socialCard').disable();
-      }
-    })
   }
 
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
-      language: [data.language, Validators.required],
-      firstname: [data.firstname, [Validators.required, Validators.maxLength(this.maxLength()),
-        this.#languageValidator.getPattern(data.language)]],
-      lastname: [data.lastname, [Validators.required, Validators.maxLength(this.maxLength()),
-        this.#languageValidator.getPattern(data.language)]],
-      middlename: [data.middlename, [Validators.required, Validators.maxLength(this.maxLength()),
-        this.#languageValidator.getPattern(data.language)]],
+      preferredLanguage: [data.preferredLanguage, Validators.required],
+      firstName: [data.firstName, [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#languageValidator.getPattern(data.preferredLanguage)]],
+      lastName: [data.lastName, [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#languageValidator.getPattern(data.preferredLanguage)]],
+      middleName: [data.middleName, [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#languageValidator.getPattern(data.preferredLanguage)]],
       role: [data.role, Validators.required],
-      isLocalCitizen: [data.isLocalCitizen],
-      socialCard: [{value: data.socialCard, disabled: true}],
-      birthdate: [data.birthdate, Validators.required],
       phoneNumber: [data.phoneNumber, Validators.required],
       email: [data.email, [Validators.required, Validators.email]],
       permissions:
@@ -187,7 +175,7 @@ export class EmployeeUpdateComponent implements OnInit {
   get basicValidations() {
     return [
       Validators.required,
-      this.#languageValidator.getPattern(this.formGroup.get('language').value),
+      this.#languageValidator.getPattern(this.formGroup.get('preferredLanguage').value),
       Validators.maxLength(this.maxLength())
     ]
   }
@@ -213,18 +201,15 @@ export class EmployeeUpdateComponent implements OnInit {
 
     let command = new UpdateEmployeeCommand();
     command.userId = this.userId();
-    command.firstname = this.formGroup.get('firstname').value;
-    command.lastname = this.formGroup.get('lastname').value;
-    command.middlename = this.formGroup.get('middlename').value;
+    command.firstName = this.formGroup.get('firstName').value;
+    command.lastName = this.formGroup.get('lastName').value;
+    command.middleName = this.formGroup.get('middleName').value;
     command.email = this.formGroup.get('email').value;
 
     command.countryCode = phoneData.dialCode;
     command.phoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
 
-    command.language = +this.formGroup.get('language').value;
-    command.birthdate = this.formGroup.get('birthdate').value;
-    command.isLocalCitizen = this.formGroup.get('isLocalCitizen').value;
-    command.socialCard = this.formGroup.get('socialCard').value;
+    command.preferredLanguage = +this.formGroup.get('preferredLanguage').value;
     command.role = this.formGroup.get('role').value;
     command.permissions = [];
     this.permissions.controls.forEach(control => {

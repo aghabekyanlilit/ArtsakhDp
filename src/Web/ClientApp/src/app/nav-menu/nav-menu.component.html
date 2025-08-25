@@ -27,12 +27,12 @@
             <a class="nav-link text-dark" [routerLink]="['admin/people']">{{ 'navbar.people' | translate }}</a>
           </li>
           }
-          @if (!isSuperAdmin) {
-            <li class="nav-item"
-                [routerLinkActive]="['link-active']"
-                [routerLinkActiveOptions]="{ exact: true }">
-              <a class="nav-link text-dark" [routerLink]="['family']">{{ 'navbar.family' | translate }}</a>
-            </li>
+          @if (isCustomer) {
+          <li class="nav-item"
+              [routerLinkActive]="['link-active']"
+              [routerLinkActiveOptions]="{ exact: true }">
+            <a class="nav-link text-dark" [routerLink]="['family']">{{ 'navbar.family' | translate }}</a>
+          </li>
           }
           <li class="nav-item"
               [routerLinkActive]="['link-active']"
@@ -55,9 +55,9 @@
               <div class="flex-column-center gap-10">
                 <img class="avatar" [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'"
                      height="50" width="50" />
-                <div class="mat-title-medium">{{ user()?.firstname }} {{ user()?.lastname }}</div>
+                <div class="mat-title-medium">{{ user()?.firstName }} {{ user()?.lastName }}</div>
               </div>
-              @if (!isSuperAdmin) {
+              @if (isCustomer) {
               <button mat-menu-item
                       [routerLink]="[user().hasVerificationProgress ? 'basic-info' : 'head-data-form']">
                 <mat-icon class="material-icons-outlined">account_circle</mat-icon>

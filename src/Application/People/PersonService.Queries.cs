@@ -34,9 +34,9 @@ public partial class PersonService
         if (personData == null)
             return null;
 
-        var firstName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.Firstname);
-        var lastName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.Lastname);
-        var middleName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.Middlename);
+        var firstName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.FirstName);
+        var lastName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.LastName);
+        var middleName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.MiddleName);
 
         return new PersonSearchMinimalResponse
         {
@@ -64,12 +64,7 @@ public partial class PersonService
                 Person = p,
                 p.PersonTranslations,
                 PersonFileIds = p.PersonFiles
-                    .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
                     .Select(f => f.FileMetadataId).ToList(),
-                ProfilePhotoId = p.PersonFiles
-                    .Where(pf => pf.FileType == PersonFileType.ProfilePhoto)
-                    .Select(f => f.FileMetadataId)
-                    .FirstOrDefault(),
                 p.RegistrationAddressId,
                 p.ResidentialAddressId,
                 BirthplaceAddressId = p.BirthplaceId,
@@ -95,23 +90,28 @@ public partial class PersonService
             .ToListAsync(cancellationToken);
 
         FileMetadataResponse? profilePhoto = null;
-        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var user = await context.Users
+           .AsNoTracking()
+           .Where(u => u.PersonId == personId)
+           .Select(u => new
+           {
+               u.ProfilePhotoId,
+               u.ProfilePhoto
+           })
+           .FirstOrDefaultAsync(cancellationToken);
 
-        if (personData.ProfilePhotoId != Guid.Empty)
+        if (user?.ProfilePhoto != null)
         {
-            profilePhoto = await context.FileMetadataEntries
-                .AsNoTracking()
-                .Where(f => f.Id == personData.ProfilePhotoId)
-                .Select(f => new FileMetadataResponse
-                {
-                    Id = f.Id,
-                    Filename = f.Filename,
-                    Path = f.Path,
-                    FileSize = f.FileSize,
-                    Extenstion = f.Extenstion,
-                    CopyPath = $"{copyPath}/{f.Path}"
-                })
-                .FirstOrDefaultAsync(cancellationToken);
+            var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+            profilePhoto = new FileMetadataResponse
+            {
+                Id = user.ProfilePhoto.Id,
+                Filename = user.ProfilePhoto.Filename,
+                Path = user.ProfilePhoto.Path,
+                FileSize = user.ProfilePhoto.FileSize,
+                Extenstion = user.ProfilePhoto.Extenstion,
+                CopyPath = $"{copyPath}/{user.ProfilePhoto.Path}"
+            };
         }
 
         async Task<AddressProjection?> LoadAddress(Guid? addressId)
@@ -189,7 +189,6 @@ public partial class PersonService
                 Person = p,
                 p.PersonTranslations,
                 PersonFileIds = p.PersonFiles
-                    .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
                     .Select(f => f.FileMetadataId).ToList(),
                 p.RegistrationAddressId,
                 p.RegistrationAddress,
@@ -245,8 +244,8 @@ public partial class PersonService
         if (person == null) return null;
 
         var langCode = LanguageHelper.ToCode(request.Language);
-        var fullName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Firstname) + " " +
-                          NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.Lastname));
+        var fullName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName) + " " +
+                          NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName));
 
         return new CoOwnerResponse
         {
@@ -268,9 +267,9 @@ public partial class PersonService
         return new PersonDetailResponse
         {
             Language = language,
-            Firstname = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.Firstname),
-            Lastname = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.Lastname),
-            Middlename = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.Middlename),
+            FirstName = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.FirstName),
+            LastName = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.LastName),
+            MiddleName = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.MiddleName),
             IsLocalCitizen = person.IsLocalCitizen,
             SocialCard = person.SocialCard,
             Birthdate = person.Birthdate,
@@ -310,9 +309,9 @@ public partial class PersonService
             PersonTranslations = translations.Select(t => new PersonTranslationResponse
             {
                 Language = LanguageHelper.FromCode(t.Language),
-                Firstname = t.Firstname,
-                Lastname = t.Lastname,
-                Middlename = t.Middlename
+                FirstName = t.FirstName,
+                LastName = t.LastName,
+                MiddleName = t.MiddleName
             }).ToList(),
         };
     }
@@ -328,7 +327,6 @@ public partial class PersonService
                Person = p,
                Translations = p.PersonTranslations,
                Files = p.PersonFiles
-               .Where(pf => pf.FileType != PersonFileType.ProfilePhoto)
                .Select(f => new FileMetadataResponse
                {
                    Id = f.FileMetadata.Id,
@@ -398,9 +396,9 @@ public partial class PersonService
              .Select(t => new PersonTranslationResponse
              {
                  Language = LanguageHelper.FromCode(t.Language),
-                 Firstname = t.Firstname,
-                 Middlename = t.Middlename,
-                 Lastname = t.Lastname
+                 FirstName = t.FirstName,
+                 MiddleName = t.MiddleName,
+                 LastName = t.LastName
              })
              .OrderBy(t => t.Language)
              .ToList();
@@ -412,85 +410,27 @@ public partial class PersonService
         };
     }
 
-    public async Task<PersonBaseAccountInfoResponse?> GetPersonBaseAccountInfoAsync(string socialCard, CancellationToken cancellationToken)
-    {
-        var person = await context.People
-            .AsNoTracking()
-            .Include(p => p.PersonTranslations)
-            .FirstOrDefaultAsync(p => p.SocialCard == socialCard, cancellationToken);
-
-        if (person == null)
-            return null;
-
-        var userWithRoles = await context.Users
-            .Where(u => u.PersonId == person.Id)
-            .Select(u => new
-            {
-                User = u,
-                Roles = (
-                    from ur in context.AspNetUserRoles
-                    join r in context.AspNetRoles on ur.RoleId equals r.Id
-                    where ur.UserId == u.Id
-                    select r.Name
-                ).ToList()
-            })
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (userWithRoles != null && userWithRoles.Roles.Count > 1)
-            throw new RestApiResponseException("USER_ALREADY_EMPLOYEE");
-
-        var user = userWithRoles?.User;
-        var preferredLang = user?.PreferredLanguage;
-
-        var preferredLangCode = LanguageHelper.ToCode(preferredLang ?? Language.Hy);
-
-        var firstTranslation = person.PersonTranslations.FirstOrDefault(t => t.Language == preferredLangCode);
-
-        return new PersonBaseAccountInfoResponse
-        {
-            Firstname = firstTranslation?.Firstname,
-            Lastname = firstTranslation?.Lastname,
-            Middlename = firstTranslation?.Middlename,
-            Birthdate = person.Birthdate,
-            PreferredLanguage = preferredLang,
-            IsLocalCitizen = person.IsLocalCitizen,
-            SocialCard = person.SocialCard,
-            CountryCode = user?.CountryCode,
-            PhoneNumber = user?.PhoneNumber,
-            Email = user?.Email,
-            HasAccount = user != null,
-            UserId = user?.Id
-        };
-    }
-
     public async Task<PaginatedList<PersonResponse>> GetPeopleByFilterAsync(
        GetPeopleByFilterQuery query,
        CancellationToken cancellationToken)
     {
         var langCode = query.Language.ToCode();
 
-        var peopleQueryable =
-            from person in context.People
-            join user in context.Users on person.Id equals user.PersonId into personUsers
-            from user in personUsers.DefaultIfEmpty()
-            join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId into userRoles
-            from userRole in userRoles.DefaultIfEmpty()
-            join role in context.AspNetRoles on userRole.RoleId equals role.Id into roles
-            from role in roles.DefaultIfEmpty()
-            where
-                (query.IsDisabled
-                    ? (user != null && user.DisableDate != null)
-                    : (user == null || user.DisableDate == null))
-                &&
-                (role == null || role.Name != Roles.SuperAdmin)
-                &&
-                (
-                    user == null ||
-                    context.AspNetUserRoles.Count(r => r.UserId == user.Id) == 1
-                    || (context.AspNetUserRoles.Count(r => r.UserId == user.Id) > 1 &&
-                        person.VerificationStatus != VerificationStatus.None)
-                )
-            select new { person, user };
+        var peopleQueryable = from person in context.People
+                              join user in context.Users on person.Id equals user.PersonId into personUsers
+                              from user in personUsers.DefaultIfEmpty()
+                              join ep in context.EmployeeProfiles on user.Id equals ep.UserId into epGroup
+                              from employeeProfile in epGroup.DefaultIfEmpty()
+                              join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId into userRoles
+                              from userRole in userRoles.DefaultIfEmpty()
+                              join role in context.AspNetRoles on userRole.RoleId equals role.Id into roles
+                              from role in roles.DefaultIfEmpty()
+                              where employeeProfile == null
+                                    && (role == null || role.Name != Roles.SuperAdmin)
+                                    && (query.IsDisabled
+                                        ? (user != null && user.DisableDate != null)
+                                        : (user == null || user.DisableDate == null))
+                              select new { person, user };
 
         peopleQueryable = peopleQueryable.AsNoTracking();
 
@@ -542,28 +482,28 @@ public partial class PersonService
             peopleQueryable = peopleQueryable
                 .Where(p => p.person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
 
-        if (!string.IsNullOrWhiteSpace(query.Firstname))
+        if (!string.IsNullOrWhiteSpace(query.FirstName))
         {
-            var lower = query.Firstname.Trim().ToLower();
+            var lower = query.FirstName.Trim().ToLower();
             peopleQueryable = peopleQueryable
                 .Where(p => p.person.PersonTranslations
-                    .Any(t => t.Firstname.Trim().ToLower().Contains(lower)));
+                    .Any(t => t.FirstName.Trim().ToLower().Contains(lower)));
         }
 
-        if (!string.IsNullOrWhiteSpace(query.Lastname))
+        if (!string.IsNullOrWhiteSpace(query.LastName))
         {
-            var lower = query.Lastname.Trim().ToLower();
+            var lower = query.LastName.Trim().ToLower();
             peopleQueryable = peopleQueryable
                 .Where(p => p.person.PersonTranslations
-                    .Any(t => t.Lastname.Trim().ToLower().Contains(lower)));
+                    .Any(t => t.LastName.Trim().ToLower().Contains(lower)));
         }
 
-        if (!string.IsNullOrWhiteSpace(query.Middlename))
+        if (!string.IsNullOrWhiteSpace(query.MiddleName))
         {
-            var lower = query.Middlename.Trim().ToLower();
+            var lower = query.MiddleName.Trim().ToLower();
             peopleQueryable = peopleQueryable
                 .Where(p => p.person.PersonTranslations
-                    .Any(t => t.Middlename.Trim().ToLower().Contains(lower)));
+                    .Any(t => t.MiddleName.Trim().ToLower().Contains(lower)));
         }
 
         if (query.IsUser.HasValue)
@@ -619,9 +559,9 @@ public partial class PersonService
 
         var customers = people.Items.Select(p =>
         {
-            var firstName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.Firstname);
-            var lastName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.Lastname);
-            var middleName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.Middlename);
+            var firstName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName);
+            var lastName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName);
+            var middleName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName);
             var fullName = $"{lastName} {firstName} {middleName}".Trim();
 
             return new PersonResponse
@@ -750,9 +690,9 @@ public partial class PersonService
 
         var customers = users.Items.Select(user =>
         {
-            var firstName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Firstname);
-            var lastName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Lastname);
-            var middleName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.Middlename);
+            var firstName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.FirstName);
+            var lastName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.LastName);
+            var middleName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.MiddleName);
             var fullName = $"{lastName} {firstName} {middleName}".Trim();
 
             return new PersonForNotificationResponse
@@ -820,15 +760,15 @@ public partial class PersonService
      {
         var usersQueryable =
             from user in context.Users
-            join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId
-            join role in context.AspNetRoles on userRole.RoleId equals role.Id
-            where user.DisableDate == null &&
-                  role.Name != Roles.SuperAdmin &&
-                  (
-                      context.AspNetUserRoles.Count(r => r.UserId == user.Id) == 1
-                      || (context.AspNetUserRoles.Count(r => r.UserId == user.Id) > 1 &&
-                          user.Person.VerificationStatus != VerificationStatus.None)
-                  )
+            where user.DisableDate == null
+                  && user.EmployeeProfile == null
+                  && !context.AspNetUserRoles
+                             .Where(r => r.UserId == user.Id)
+                             .Join(context.AspNetRoles,
+                                   ur => ur.RoleId,
+                                   role => role.Id,
+                                   (ur, role) => role.Name)
+                             .Any(roleName => roleName == Roles.SuperAdmin)
             select user;
 
         usersQueryable = usersQueryable.AsNoTracking();

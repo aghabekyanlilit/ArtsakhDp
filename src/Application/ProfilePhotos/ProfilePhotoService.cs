@@ -1,30 +1,25 @@
 ﻿using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
-using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.PersonFiles;
-using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.ProfilePhotos;
 public class ProfilePhotoService(
     IApplicationDbContext context,
     IFileMetadataService fileMetadataService,
-    IPersonFileService personFileService,
     ICurrentUserService currentUserService) : IProfilePhotoService
 {
     public async Task<FileMetadataResponse?> GetProfilePhotoAsync(CancellationToken cancellationToken)
     {
-        var personFile = await context.PersonFiles
-            .Include(pf => pf.FileMetadata)
-            .Where(pf => pf.PersonId == currentUserService.PersonId && pf.FileType == PersonFileType.ProfilePhoto)
-            .OrderByDescending(pf => pf.Created)
-            .FirstOrDefaultAsync(cancellationToken);
+        var user = await context.Users
+         .Include(u => u.ProfilePhoto)
+         .FirstOrDefaultAsync(u => u.Id == currentUserService.Id, cancellationToken);
 
-        if (personFile?.FileMetadata == null)
+        if (user?.ProfilePhoto == null)
             return null;
 
-        var file = personFile.FileMetadata;
+        var file = user.ProfilePhoto;
 
         return new FileMetadataResponse
         {
@@ -38,17 +33,17 @@ public class ProfilePhotoService(
 
     public async Task<FileMetadataResponse> UploadProfilePhotoAsync(CreateFileMetadataCommand request, CancellationToken cancellationToken)
     {
-        if (currentUserService.PersonId == null)
-            throw new InvalidOperationException("PersonId is missing.");
-
-        var personId = currentUserService.PersonId.Value;
-
+        var userId = currentUserService.Id ?? throw new InvalidOperationException("UserId is missing.");
         var fileId = await fileMetadataService.CreateFileMetadataEntryAsync(request, cancellationToken);
 
-        await personFileService.CreatePersonFileAsync(personId, fileId, PersonFileType.ProfilePhoto, cancellationToken);
-
-        var file = await context.FileMetadataEntries.FindAsync(fileId, cancellationToken) 
+        var file = await context.FileMetadataEntries.FindAsync(new object[] { fileId }, cancellationToken)
             ?? throw new InvalidOperationException("File metadata entry not found.");
+
+        var user = await context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)
+            ?? throw new InvalidOperationException("User not found.");
+
+        user.ProfilePhotoId = fileId;
+        await context.SaveChangesAsync(cancellationToken);
 
         return new FileMetadataResponse
         {
@@ -62,24 +57,24 @@ public class ProfilePhotoService(
 
     public async Task<FileMetadataResponse> ChangeProfilePhotoAsync(CreateFileMetadataCommand request, CancellationToken cancellationToken)
     {
-        if (currentUserService.PersonId == null)
-            throw new InvalidOperationException("PersonId is missing.");
+        var userId = currentUserService.Id ?? throw new InvalidOperationException("UserId is missing.");
+        var user = await context.Users
+            .Include(u => u.ProfilePhoto)
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)
+            ?? throw new InvalidOperationException("User not found.");
 
-        var personId = currentUserService.PersonId.Value;
-
-        var existing = await context.PersonFiles
-            .Where(pf => pf.PersonId == personId && pf.FileType == PersonFileType.ProfilePhoto)
-            .ToListAsync(cancellationToken);
-
-        foreach (var file in existing)
+        if (user.ProfilePhotoId != null)
         {
-            await personFileService.DeletePersonFileAsync(personId, file.FileMetadataId, cancellationToken);
+            await fileMetadataService.DeleteFileMetadataAsync(user.ProfilePhotoId.Value, cancellationToken);
+            user.ProfilePhotoId = null;
         }
 
         var fileId = await fileMetadataService.CreateFileMetadataEntryAsync(request, cancellationToken);
-        await personFileService.CreatePersonFileAsync(personId, fileId, PersonFileType.ProfilePhoto, cancellationToken);
+        user.ProfilePhotoId = fileId;
 
-        var fileEntity = await context.FileMetadataEntries.FindAsync(fileId, cancellationToken)
+        await context.SaveChangesAsync(cancellationToken);
+
+        var fileEntity = await context.FileMetadataEntries.FindAsync(new object[] { fileId }, cancellationToken)
             ?? throw new InvalidOperationException("File metadata entry not found.");
 
         return new FileMetadataResponse
@@ -94,18 +89,18 @@ public class ProfilePhotoService(
 
     public async Task DeleteProfilePhotoAsync(CancellationToken cancellationToken)
     {
-        if (currentUserService.PersonId == null)
-        {
-            throw new InvalidOperationException("PersonId is missing.");
-        }
+        var userId = currentUserService.Id ?? throw new InvalidOperationException("UserId is missing.");
+        var user = await context.Users
+            .Include(u => u.ProfilePhoto)
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)
+            ?? throw new InvalidOperationException("User not found.");
 
-        var files = await context.PersonFiles
-                .Where(pf => pf.PersonId == currentUserService.PersonId && pf.FileType == PersonFileType.ProfilePhoto)
-                .ToListAsync(cancellationToken);
-
-        foreach (var file in files)
+        if (user.ProfilePhotoId != null)
         {
-            await personFileService.DeletePersonFileAsync((Guid)currentUserService.PersonId, file.FileMetadataId, cancellationToken);
+            await fileMetadataService.DeleteFileMetadataAsync(user.ProfilePhotoId.Value, cancellationToken);
+            user.ProfilePhotoId = null;
+
+            await context.SaveChangesAsync(cancellationToken);
         }
     }
 }

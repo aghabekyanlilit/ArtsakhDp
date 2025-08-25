@@ -4,7 +4,7 @@
       <img [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'" height="150" width="150"/>
     </div>
     <div class="flex-row-between">
-      <h1 class="mat-headline-large">{{ person().firstname }} {{ person().lastname }} {{ person().middlename }}</h1>
+      <h1 class="mat-headline-large">{{ person().firstName }} {{ person().lastName }} {{ person().middleName }}</h1>
       @if (!personId()) {
         <button mat-stroked-button [routerLink]="'/head-data-form'">
           {{ 'edit' | translate }}
@@ -18,7 +18,7 @@
         <mat-card-content class="flex-column gap-16">
           <div class="flex-column">
             <div class="mat-body-large">{{ 'person.fullname' | translate }}</div>
-            <div class="mat-title-medium">{{ person().firstname }} {{ person().lastname }} {{ person().middlename }}
+            <div class="mat-title-medium">{{ person().firstName }} {{ person().lastName }} {{ person().middleName }}
             </div>
           </div>
           <div class="flex-column">

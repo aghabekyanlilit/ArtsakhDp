@@ -489,6 +489,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
+                    b.Property<Guid>("EmployeeProfileId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("InformationType")
                         .HasColumnType("integer");
 
@@ -498,15 +501,44 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeProfileId");
+
+                    b.ToTable("EmployeePermissions");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.EmployeeProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("MiddleName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
-                    b.ToTable("EmployeePermissions");
+                    b.ToTable("EmployeeProfiles");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.FileMetadata", b =>
@@ -1048,10 +1080,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
-                    b.Property<string>("Firstname")
+                    b.Property<string>("FirstName")
                         .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<string>("Language")
                         .IsRequired()
@@ -1063,15 +1095,14 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<string>("Lastname")
+                    b.Property<string>("LastName")
                         .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
-                    b.Property<string>("Middlename")
+                    b.Property<string>("MiddleName")
                         .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)");
+                        .HasColumnType("text");
 
                     b.Property<Guid>("PersonId")
                         .HasColumnType("uuid");
@@ -1292,6 +1323,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("PreferredLanguage")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("ProfilePhotoId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
 
@@ -1315,6 +1349,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.HasIndex("PersonId");
+
+                    b.HasIndex("ProfilePhotoId");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -1907,9 +1943,20 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.EmployeePermission", b =>
                 {
-                    b.HasOne("ArtsakhApp.Domain.Entities.User", "User")
+                    b.HasOne("ArtsakhApp.Domain.Entities.EmployeeProfile", "EmployeeProfile")
                         .WithMany("Permissions")
-                        .HasForeignKey("UserId")
+                        .HasForeignKey("EmployeeProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeProfile");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.EmployeeProfile", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.User", "User")
+                        .WithOne("EmployeeProfile")
+                        .HasForeignKey("ArtsakhApp.Domain.Entities.EmployeeProfile", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -2131,7 +2178,13 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("PersonId");
 
+                    b.HasOne("ArtsakhApp.Domain.Entities.FileMetadata", "ProfilePhoto")
+                        .WithMany()
+                        .HasForeignKey("ProfilePhotoId");
+
                     b.Navigation("Person");
+
+                    b.Navigation("ProfilePhoto");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -2235,6 +2288,11 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("CommunityContents");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.EmployeeProfile", b =>
+                {
+                    b.Navigation("Permissions");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Land", b =>
                 {
                     b.Navigation("LandFiles");
@@ -2275,7 +2333,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.User", b =>
                 {
-                    b.Navigation("Permissions");
+                    b.Navigation("EmployeeProfile");
 
                     b.Navigation("UserMessages");
 

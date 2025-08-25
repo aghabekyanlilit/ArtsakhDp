@@ -87,7 +87,7 @@ export class EmployeeRegistrationComponent implements OnInit {
 
   existingUser: any;
   oldPermissions: FormGroup[] = [];
-  ssnSearchValue: string = '';
+  //ssnSearchValue: string = '';
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
   roles = Object.values(Role);
@@ -122,39 +122,28 @@ export class EmployeeRegistrationComponent implements OnInit {
       this.permissions!.updateValueAndValidity();
     });
 
-    this.formGroup.get('language')?.valueChanges.subscribe(() => {
-      this.formGroup.get('firstname')?.setValidators(this.basicValidations);
-      this.formGroup.get('firstname')?.updateValueAndValidity();
+    this.formGroup.get('preferredLanguage')?.valueChanges.subscribe(() => {
+      this.formGroup.get('firstName')?.setValidators(this.basicValidations);
+      this.formGroup.get('firstName')?.updateValueAndValidity();
 
-      this.formGroup.get('lastname')?.setValidators(this.basicValidations);
-      this.formGroup.get('lastname')?.updateValueAndValidity();
+      this.formGroup.get('lastName')?.setValidators(this.basicValidations);
+      this.formGroup.get('lastName')?.updateValueAndValidity();
 
-      this.formGroup.get('middlename')?.setValidators(this.basicValidations);
-      this.formGroup.get('middlename')?.updateValueAndValidity();
+      this.formGroup.get('middleName')?.setValidators(this.basicValidations);
+      this.formGroup.get('middleName')?.updateValueAndValidity();
     });
-
-    this.formGroup.get('isLocalCitizen').valueChanges.subscribe(value => {
-      if (value) {
-        this.formGroup.get('socialCard')?.setValidators([Validators.required]);
-      } else {
-        this.formGroup.get('socialCard')?.clearValidators();
-      }
-    })
   }
 
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
-      language: [Language[this.selectedLanguage], Validators.required],
-      firstname: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+      preferredLanguage: [Language[this.selectedLanguage], Validators.required],
+      firstName: ['', [Validators.required, Validators.maxLength(this.maxLength()),
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-      lastname: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+      lastName: ['', [Validators.required, Validators.maxLength(this.maxLength()),
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-      middlename: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+      middleName: ['', [Validators.required, Validators.maxLength(this.maxLength()),
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
       role: ['', Validators.required],
-      isLocalCitizen: [true],
-      socialCard: [''],
-      birthdate: ['', Validators.required],
       phoneNumber: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required],
@@ -174,12 +163,12 @@ export class EmployeeRegistrationComponent implements OnInit {
   get basicValidations() {
     return [
       Validators.required,
-      this.#languageValidator.getPattern(this.formGroup.get('language').value),
+      this.#languageValidator.getPattern(this.formGroup.get('preferredLanguage').value),
       Validators.maxLength(this.maxLength())
     ]
   }
   get languageControl(): any {
-    return this.formGroup.get('language');
+    return this.formGroup.get('preferredLanguage');
   }
 
   get permissions(): FormArray {
@@ -288,36 +277,36 @@ export class EmployeeRegistrationComponent implements OnInit {
     return selectedTypes.length < this.informationTypes.length;
   }
 
-  checkExistingUser() {
-    if (this.ssnSearchValue) {
-      this.#people.getPersonBaseAccountInfo(this.ssnSearchValue).pipe(
-        takeUntil(this._onDestroy),
-        tap(existingUser => {
-          if (existingUser) {
-            this.existingUser = existingUser;
-            this.formGroup.patchValue({
-              firstname: existingUser.firstname,
-              lastname: existingUser.lastname,
-              middlename: existingUser.middlename,
-              email: existingUser.email,
-              countryCode: existingUser.countryCode,
-              phoneNumber: existingUser.phoneNumber,
-              isLocalCitizen: existingUser.isLocalCitizen,
-              socialCard: existingUser.socialCard,
-              birthdate: existingUser.birthdate,
-              language: existingUser.preferredLanguage
-            });
-          } else {
-            this.#snackbar.error(this.#translate.instant('messages.nothingFound'));
-          }
-        }),
-        catchError(err => {
-          this.#snackbar.error(this.#translate.instant('messages.nothingFound'));
-          return throwError(() => err);
-        })
-      ).subscribe();
-    }
-  }
+  //checkExistingUser() {
+  //  if (this.ssnSearchValue) {
+  //    this.#people.getPersonBaseAccountInfo(this.ssnSearchValue).pipe(
+  //      takeUntil(this._onDestroy),
+  //      tap(existingUser => {
+  //        if (existingUser) {
+  //          this.existingUser = existingUser;
+  //          this.formGroup.patchValue({
+  //            firstName: existingUser.first,
+  //            lastname: existingUser.lastname,
+  //            middlename: existingUser.middlename,
+  //            email: existingUser.email,
+  //            countryCode: existingUser.countryCode,
+  //            phoneNumber: existingUser.phoneNumber,
+  //            isLocalCitizen: existingUser.isLocalCitizen,
+  //            socialCard: existingUser.socialCard,
+  //            birthdate: existingUser.birthdate,
+  //            language: existingUser.preferredLanguage
+  //          });
+  //        } else {
+  //          this.#snackbar.error(this.#translate.instant('messages.nothingFound'));
+  //        }
+  //      }),
+  //      catchError(err => {
+  //        this.#snackbar.error(this.#translate.instant('messages.nothingFound'));
+  //        return throwError(() => err);
+  //      })
+  //    ).subscribe();
+  //  }
+  //}
 
   protected readonly Role = Role;
   protected readonly Language = Language;

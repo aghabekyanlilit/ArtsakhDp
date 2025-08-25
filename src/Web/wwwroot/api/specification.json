@@ -2621,13 +2621,13 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "Firstname": {
+                  "FirstName": {
                     "type": "string"
                   },
-                  "Lastname": {
+                  "LastName": {
                     "type": "string"
                   },
-                  "Middlename": {
+                  "MiddleName": {
                     "type": "string"
                   },
                   "Birthdate": {
@@ -3110,36 +3110,6 @@
         }
       }
     },
-    "/api/People/base-account-info": {
-      "get": {
-        "tags": [
-          "People"
-        ],
-        "operationId": "People_GetPersonBaseAccountInfo",
-        "parameters": [
-          {
-            "name": "socialCard",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonBaseAccountInfoResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/People/by-filter": {
       "get": {
         "tags": [
@@ -3169,7 +3139,7 @@
             "x-position": 2
           },
           {
-            "name": "Firstname",
+            "name": "FirstName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -3178,7 +3148,7 @@
             "x-position": 3
           },
           {
-            "name": "Lastname",
+            "name": "LastName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -3187,7 +3157,7 @@
             "x-position": 4
           },
           {
-            "name": "Middlename",
+            "name": "MiddleName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -3581,13 +3551,13 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "Person.Firstname": {
+                  "Person.FirstName": {
                     "type": "string"
                   },
-                  "Person.Lastname": {
+                  "Person.LastName": {
                     "type": "string"
                   },
-                  "Person.Middlename": {
+                  "Person.MiddleName": {
                     "type": "string"
                   },
                   "Person.Birthdate": {
@@ -3804,13 +3774,13 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "PersonRequest.Firstname": {
+                  "PersonRequest.FirstName": {
                     "type": "string"
                   },
-                  "PersonRequest.Lastname": {
+                  "PersonRequest.LastName": {
                     "type": "string"
                   },
-                  "PersonRequest.Middlename": {
+                  "PersonRequest.MiddleName": {
                     "type": "string"
                   },
                   "PersonRequest.Birthdate": {
@@ -4130,7 +4100,7 @@
             "x-position": 1
           },
           {
-            "name": "Firstname",
+            "name": "FirstName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -4139,7 +4109,7 @@
             "x-position": 2
           },
           {
-            "name": "Lastname",
+            "name": "LastName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -4148,7 +4118,7 @@
             "x-position": 3
           },
           {
-            "name": "Middlename",
+            "name": "MiddleName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -4317,10 +4287,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/FamilyPageResponse"
                 }
               }
             }
@@ -7104,13 +7073,13 @@
             "type": "string",
             "format": "guid"
           },
-          "firstname": {
+          "firstName": {
             "type": "string"
           },
-          "lastname": {
+          "lastName": {
             "type": "string"
           },
-          "middlename": {
+          "middleName": {
             "type": "string"
           },
           "language": {
@@ -7189,13 +7158,13 @@
           "language": {
             "$ref": "#/components/schemas/Language"
           },
-          "firstname": {
+          "firstName": {
             "type": "string"
           },
-          "lastname": {
+          "lastName": {
             "type": "string"
           },
-          "middlename": {
+          "middleName": {
             "type": "string"
           },
           "isLocalCitizen": {
@@ -7362,13 +7331,13 @@
           "language": {
             "$ref": "#/components/schemas/Language"
           },
-          "firstname": {
+          "firstName": {
             "type": "string"
           },
-          "lastname": {
+          "lastName": {
             "type": "string"
           },
-          "middlename": {
+          "middleName": {
             "type": "string"
           }
         }
@@ -7506,13 +7475,13 @@
           "language": {
             "$ref": "#/components/schemas/Language"
           },
-          "firstname": {
+          "firstName": {
             "type": "string"
           },
-          "lastname": {
+          "lastName": {
             "type": "string"
           },
-          "middlename": {
+          "middleName": {
             "type": "string"
           }
         }
@@ -7529,63 +7498,6 @@
             "items": {
               "$ref": "#/components/schemas/PersonTranslationResponse"
             }
-          }
-        }
-      },
-      "PersonBaseAccountInfoResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "firstname": {
-            "type": "string",
-            "nullable": true
-          },
-          "lastname": {
-            "type": "string",
-            "nullable": true
-          },
-          "middlename": {
-            "type": "string",
-            "nullable": true
-          },
-          "birthdate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "preferredLanguage": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Language"
-              }
-            ]
-          },
-          "isLocalCitizen": {
-            "type": "boolean"
-          },
-          "socialCard": {
-            "type": "string",
-            "nullable": true
-          },
-          "countryCode": {
-            "type": "string",
-            "nullable": true
-          },
-          "phoneNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "hasAccount": {
-            "type": "boolean"
-          },
-          "userId": {
-            "type": "string",
-            "nullable": true
           }
         }
       },
@@ -7793,10 +7705,10 @@
             "type": "string",
             "format": "guid"
           },
-          "firstname": {
+          "firstName": {
             "type": "string"
           },
-          "lastname": {
+          "lastName": {
             "type": "string"
           },
           "birthdate": {
@@ -7911,6 +7823,21 @@
                 "$ref": "#/components/schemas/AddressResponse"
               }
             ]
+          }
+        }
+      },
+      "FamilyPageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "head": {
+            "$ref": "#/components/schemas/FamilyMemberBaseResponse"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyMemberResponse"
+            }
           }
         }
       },

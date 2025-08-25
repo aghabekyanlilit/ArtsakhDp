@@ -9,7 +9,7 @@
         <mat-card-header>
           <mat-card-subtitle>{{ 'family.head' | translate }}</mat-card-subtitle>
           <mat-card-title>
-            <span>{{ user().firstname }} {{ user().lastname }}</span>
+            <span>{{ user().firstName }} {{ user().lastName }}</span>
             <mat-divider vertical></mat-divider>
             <span>{{ user().birthdate | date: 'dd/MM/yyyy' }}</span>
           </mat-card-title>
@@ -55,7 +55,7 @@
                 </div>
               </mat-card-subtitle>
               <mat-card-title class="flex-row">
-                <span class="mat-title-large">{{ member.firstname }} {{ member.lastname }}</span>
+                <span class="mat-title-large">{{ member.firstName }} {{ member.lastName }}</span>
                 <mat-divider vertical></mat-divider>
                 <span class="mat-title-medium">{{ member.birthdate | date: 'dd/MM/yyyy' }}</span>
               </mat-card-title>

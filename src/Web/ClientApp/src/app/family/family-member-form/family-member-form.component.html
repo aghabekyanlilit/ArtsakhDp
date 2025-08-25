@@ -60,32 +60,32 @@
     </div>
     <div class="flex-row-wrap gap-20">
       <mat-form-field appearance="outline">
-        <mat-label>{{ 'person.firstname' | translate }}</mat-label>
-        <input matInput placeholder="" formControlName="firstname">
-        <mat-error *ngIf="formGroup.get('firstname').hasError('required')">
+        <mat-label>{{ 'person.firstName' | translate }}</mat-label>
+        <input matInput placeholder="" formControlName="firstName">
+        <mat-error *ngIf="formGroup.get('firstName').hasError('required')">
           {{ 'validationMessages.required' | translate }}
         </mat-error>
-        <mat-error *ngIf="formGroup.get('firstname')?.hasError('pattern')">
+        <mat-error *ngIf="formGroup.get('firstName')?.hasError('pattern')">
           {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
         </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>{{ 'person.lastname' | translate }}</mat-label>
-        <input matInput placeholder="" formControlName="lastname">
-        <mat-error *ngIf="formGroup.get('lastname').hasError('required')">
+        <mat-label>{{ 'person.lastName' | translate }}</mat-label>
+        <input matInput placeholder="" formControlName="lastName">
+        <mat-error *ngIf="formGroup.get('lastName').hasError('required')">
           {{ 'validationMessages.required' | translate }}
         </mat-error>
-        <mat-error *ngIf="formGroup.get('lastname')?.hasError('pattern')">
+        <mat-error *ngIf="formGroup.get('lastName')?.hasError('pattern')">
           {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
         </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>{{ 'person.middlename' | translate }}</mat-label>
-        <input matInput placeholder="" formControlName="middlename">
-        <mat-error *ngIf="formGroup.get('middlename').hasError('required')">
+        <mat-label>{{ 'person.middleName' | translate }}</mat-label>
+        <input matInput placeholder="" formControlName="middleName">
+        <mat-error *ngIf="formGroup.get('middleName').hasError('required')">
           {{ 'validationMessages.required' | translate }}
         </mat-error>
-        <mat-error *ngIf="formGroup.get('middlename')?.hasError('pattern')">
+        <mat-error *ngIf="formGroup.get('middleName')?.hasError('pattern')">
           {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
         </mat-error>
       </mat-form-field>

@@ -235,7 +235,7 @@ export class PeopleComponent implements OnInit {
   }
 
   checkQueryParams(query: any) {
-    return !!query.firstname || !!query.lastname || !!query.middlename || !!query.email || !!query.phoneNumber
+    return !!query.firstName || !!query.lastName || !!query.middleName || !!query.email || !!query.phoneNumber
       || !!query.socialCard || !!query.identityDocumentType || !!query.identityDocumentNumber
       || !!query.birthdateStart || !!query.birthdateEnd || !!query.republicId || !!query.provinceId
       || !!query.communityId || !!query.streetAndNumber;
@@ -318,9 +318,9 @@ export class PeopleComponent implements OnInit {
 
   buildFilterForm() {
     this.filterForm = new FormGroup({
-      firstname: new FormControl(),
-      lastname: new FormControl(),
-      middlename: new FormControl(),
+      firstName: new FormControl(),
+      lastName: new FormControl(),
+      middleName: new FormControl(),
       email: new FormControl(),
       phoneNumber: new FormControl(),
       socialCard: new FormControl(),

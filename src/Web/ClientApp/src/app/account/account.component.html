@@ -9,7 +9,7 @@
             <div class="flex-row-start gap-16">
               <img [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'" height="120" width="120"/>
               <div class="flex-column gap-16">
-                <div class="mat-body-large m-l-10">{{ user()?.firstname }} {{ user()?.lastname }}</div>
+                <div class="mat-body-large m-l-10">{{ user()?.firstName }} {{ user()?.lastName }}</div>
                 <button mat-button (click)="fileInput.click()">
                   <mat-icon class="material-icons-outlined">add_a_photo</mat-icon>
                   {{ imageUrl() ? ('account.changeAvatar' | translate) : ('account.addAvatar' | translate) }}

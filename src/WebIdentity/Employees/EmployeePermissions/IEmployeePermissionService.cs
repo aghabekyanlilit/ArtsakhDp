@@ -6,5 +6,5 @@ namespace ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 public interface IEmployeePermissionService
 {
     void ValidatePermissions(List<InformationActionPermissionDto> permissions);
-    List<EmployeePermission> CreatePermissions(IEnumerable<InformationActionPermissionDto> permissionsDto, string userId);
+    List<EmployeePermission> CreatePermissions(IEnumerable<InformationActionPermissionDto> permissionsDto, Guid employeeProfileId);
 }

@@ -7,9 +7,9 @@ import { LanguageSupportService } from '../../core/services/language-support.ser
 
 export interface EmployeesResponse {
   isDisabled: boolean | undefined,
-  firstname: string | null | undefined,
-  lastname: string | null | undefined,
-  middlename: string | null | undefined,
+  firstName: string | null | undefined,
+  lastName: string | null | undefined,
+  middleName: string | null | undefined,
   phoneNumber: string | null | undefined,
   email: string | null | undefined,
   roles: string[] | null | undefined,
@@ -24,9 +24,9 @@ export const employeesResolver: ResolveFn<Observable<PaginatedListOfUserResponse
 
   let query: EmployeesResponse = {
     isDisabled: route.queryParams['isDisabled'] ? route.queryParams['isDisabled'] : route.data['isDisabled'],
-    firstname: route.queryParams['firstname'],
-    lastname: route.queryParams['lastname'],
-    middlename: route.queryParams['middlename'],
+    firstName: route.queryParams['firstName'],
+    lastName: route.queryParams['lastName'],
+    middleName: route.queryParams['middleName'],
     phoneNumber: route.queryParams['phoneNumber'],
     email: route.queryParams['email'],
     roles: route.queryParams['roles'],

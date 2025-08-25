@@ -9,9 +9,9 @@ public class FamilyMemberDetailResponse : PersonDetailBaseResponse
     public FamilyMemberDetailResponse(PersonDetailBaseResponse baseResponse, RelationshipType relationshipType)
     {
         Language = baseResponse.Language;
-        Firstname = baseResponse.Firstname;
-        Lastname = baseResponse.Lastname;
-        Middlename = baseResponse.Middlename;
+        FirstName = baseResponse.FirstName;
+        LastName = baseResponse.LastName;
+        MiddleName = baseResponse.MiddleName;
         IsLocalCitizen = baseResponse.IsLocalCitizen;
         SocialCard = baseResponse.SocialCard;
         Birthdate = baseResponse.Birthdate;
