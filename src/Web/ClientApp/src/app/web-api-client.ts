@@ -350,6 +350,7 @@ export interface IBuildingsClient {
     buildings_GetUserBuildings(personId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     buildings_GetCoOwnedBuildings(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedBuildingResponse[]>;
+    buildings_GetFamilyBuildings(headPersonId: string | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
 }
 
 @Injectable({
@@ -775,6 +776,69 @@ export class BuildingsClient implements IBuildingsClient {
                 result200 = [] as any;
                 for (let item of resultData200)
                     result200!.push(CoOwnedBuildingResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    buildings_GetFamilyBuildings(headPersonId: string | undefined, language: Language | undefined): Observable<BuildingResponse[]> {
+        let url_ = this.baseUrl + "/api/Buildings/family-buildings?";
+        if (headPersonId === null)
+            throw new Error("The parameter 'headPersonId' cannot be null.");
+        else if (headPersonId !== undefined)
+            url_ += "HeadPersonId=" + encodeURIComponent("" + headPersonId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processBuildings_GetFamilyBuildings(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processBuildings_GetFamilyBuildings(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<BuildingResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<BuildingResponse[]>;
+        }));
+    }
+
+    protected processBuildings_GetFamilyBuildings(response: HttpResponseBase): Observable<BuildingResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(BuildingResponse.fromJS(item));
             }
             else {
                 result200 = <any>null;
@@ -1425,6 +1489,7 @@ export interface ILandsClient {
     lands_GetUserLands(personId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]>;
     lands_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     lands_GetCoOwnedLands(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLandResponse[]>;
+    lands_GetFamilyLands(headPersonId: string | undefined, language: Language | undefined): Observable<LandResponse[]>;
 }
 
 @Injectable({
@@ -1863,6 +1928,69 @@ export class LandsClient implements ILandsClient {
         }
         return _observableOf(null as any);
     }
+
+    lands_GetFamilyLands(headPersonId: string | undefined, language: Language | undefined): Observable<LandResponse[]> {
+        let url_ = this.baseUrl + "/api/Lands/family-lands?";
+        if (headPersonId === null)
+            throw new Error("The parameter 'headPersonId' cannot be null.");
+        else if (headPersonId !== undefined)
+            url_ += "HeadPersonId=" + encodeURIComponent("" + headPersonId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLands_GetFamilyLands(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLands_GetFamilyLands(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<LandResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<LandResponse[]>;
+        }));
+    }
+
+    protected processLands_GetFamilyLands(response: HttpResponseBase): Observable<LandResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(LandResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export interface ILegalPeopleClient {
@@ -1873,6 +2001,7 @@ export interface ILegalPeopleClient {
     legalPeople_GetUserLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
     legalPeople_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     legalPeople_GetCoOwnedLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLegalPersonResponse[]>;
+    legalPeople_GetFamilyLegalPeople(headPersonId: string | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
 }
 
 @Injectable({
@@ -2317,6 +2446,69 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         }
         return _observableOf(null as any);
     }
+
+    legalPeople_GetFamilyLegalPeople(headPersonId: string | undefined, language: Language | undefined): Observable<LegalPersonResponse[]> {
+        let url_ = this.baseUrl + "/api/LegalPeople/family-legal-people?";
+        if (headPersonId === null)
+            throw new Error("The parameter 'headPersonId' cannot be null.");
+        else if (headPersonId !== undefined)
+            url_ += "HeadPersonId=" + encodeURIComponent("" + headPersonId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLegalPeople_GetFamilyLegalPeople(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLegalPeople_GetFamilyLegalPeople(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<LegalPersonResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<LegalPersonResponse[]>;
+        }));
+    }
+
+    protected processLegalPeople_GetFamilyLegalPeople(response: HttpResponseBase): Observable<LegalPersonResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(LegalPersonResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export interface IMovablePropertiesClient {
@@ -2327,6 +2519,7 @@ export interface IMovablePropertiesClient {
     movableProperties_GetUserMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     movableProperties_GetCoOwnedMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedMovablePropertyResponse[]>;
+    movableProperties_GetFamilyMovableProperties(headPersonId: string | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
 }
 
 @Injectable({
@@ -2744,6 +2937,69 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
                 result200 = [] as any;
                 for (let item of resultData200)
                     result200!.push(CoOwnedMovablePropertyResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    movableProperties_GetFamilyMovableProperties(headPersonId: string | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]> {
+        let url_ = this.baseUrl + "/api/MovableProperties/family-movable-properties?";
+        if (headPersonId === null)
+            throw new Error("The parameter 'headPersonId' cannot be null.");
+        else if (headPersonId !== undefined)
+            url_ += "HeadPersonId=" + encodeURIComponent("" + headPersonId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMovableProperties_GetFamilyMovableProperties(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMovableProperties_GetFamilyMovableProperties(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<MovablePropertyResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<MovablePropertyResponse[]>;
+        }));
+    }
+
+    protected processMovableProperties_GetFamilyMovableProperties(response: HttpResponseBase): Observable<MovablePropertyResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(MovablePropertyResponse.fromJS(item));
             }
             else {
                 result200 = <any>null;
@@ -6890,6 +7146,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
     verificationStatus?: VerificationStatus;
+    ownerFullName?: string | undefined;
 
     constructor(data?: IBuildingBaseResponse) {
         if (data) {
@@ -6909,6 +7166,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
             this.certificateNumber = _data["certificateNumber"];
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.verificationStatus = _data["verificationStatus"];
+            this.ownerFullName = _data["ownerFullName"];
         }
     }
 
@@ -6928,6 +7186,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
         data["certificateNumber"] = this.certificateNumber;
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["verificationStatus"] = this.verificationStatus;
+        data["ownerFullName"] = this.ownerFullName;
         return data;
     }
 }
@@ -6940,6 +7199,7 @@ export interface IBuildingBaseResponse {
     certificateNumber?: string;
     hasCertificateFiles?: boolean;
     verificationStatus?: VerificationStatus;
+    ownerFullName?: string | undefined;
 }
 
 export class BuildingResponse extends BuildingBaseResponse implements IBuildingResponse {
@@ -7760,6 +8020,7 @@ export class LandBaseResponse implements ILandBaseResponse {
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
     verificationStatus?: VerificationStatus;
+    ownerFullName?: string | undefined;
 
     constructor(data?: ILandBaseResponse) {
         if (data) {
@@ -7779,6 +8040,7 @@ export class LandBaseResponse implements ILandBaseResponse {
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
             this.verificationStatus = _data["verificationStatus"];
+            this.ownerFullName = _data["ownerFullName"];
         }
     }
 
@@ -7798,6 +8060,7 @@ export class LandBaseResponse implements ILandBaseResponse {
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
         data["verificationStatus"] = this.verificationStatus;
+        data["ownerFullName"] = this.ownerFullName;
         return data;
     }
 }
@@ -7810,6 +8073,7 @@ export interface ILandBaseResponse {
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
     verificationStatus?: VerificationStatus;
+    ownerFullName?: string | undefined;
 }
 
 export class LandResponse extends LandBaseResponse implements ILandResponse {
@@ -8198,6 +8462,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
     hasCertificateFiles?: boolean;
     hasRegistryExtractFiles?: boolean;
     verificationStatus?: VerificationStatus;
+    ownerFullName?: string | undefined;
 
     constructor(data?: ILegalPersonBaseResponse) {
         if (data) {
@@ -8224,6 +8489,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.hasRegistryExtractFiles = _data["hasRegistryExtractFiles"];
             this.verificationStatus = _data["verificationStatus"];
+            this.ownerFullName = _data["ownerFullName"];
         }
     }
 
@@ -8250,6 +8516,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["hasRegistryExtractFiles"] = this.hasRegistryExtractFiles;
         data["verificationStatus"] = this.verificationStatus;
+        data["ownerFullName"] = this.ownerFullName;
         return data;
     }
 }
@@ -8269,6 +8536,7 @@ export interface ILegalPersonBaseResponse {
     hasCertificateFiles?: boolean;
     hasRegistryExtractFiles?: boolean;
     verificationStatus?: VerificationStatus;
+    ownerFullName?: string | undefined;
 }
 
 export class LegalPersonResponse extends LegalPersonBaseResponse implements ILegalPersonResponse {
@@ -8621,6 +8889,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
     verificationStatus?: VerificationStatus;
+    ownerFullName?: string | undefined;
 
     constructor(data?: IMovablePropertyBaseResponse) {
         if (data) {
@@ -8643,6 +8912,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.hasTechnicalPassportFiles = _data["hasTechnicalPassportFiles"];
             this.verificationStatus = _data["verificationStatus"];
+            this.ownerFullName = _data["ownerFullName"];
         }
     }
 
@@ -8665,6 +8935,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["hasTechnicalPassportFiles"] = this.hasTechnicalPassportFiles;
         data["verificationStatus"] = this.verificationStatus;
+        data["ownerFullName"] = this.ownerFullName;
         return data;
     }
 }
@@ -8680,6 +8951,7 @@ export interface IMovablePropertyBaseResponse {
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
     verificationStatus?: VerificationStatus;
+    ownerFullName?: string | undefined;
 }
 
 export class MovablePropertyResponse extends MovablePropertyBaseResponse implements IMovablePropertyResponse {
