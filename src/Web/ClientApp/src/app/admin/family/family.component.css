@@ -1,0 +1,34 @@
+.mat-drawer-content {
+  overflow: hidden !important;
+}
+
+.mat-drawer.mat-drawer-side {
+  max-width: 250px;
+}
+
+.families-drawer{
+  height: calc(100% - 50px);
+}
+
+.families-container{
+  width: 100%;
+  padding: 15px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.filters mat-form-field{
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+::ng-deep form.filters .mat-mdc-form-field {
+  width: 100%!important;
+}
+
+.table-container{
+  width: 100%;
+  overflow: auto;
+}
