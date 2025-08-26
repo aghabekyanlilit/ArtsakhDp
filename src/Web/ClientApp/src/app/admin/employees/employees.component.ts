@@ -29,11 +29,12 @@ import {Role} from "../../core/enums/role.enum";
 import {DisableUserCommand, EmployeeResponse} from "../../auth-api-client";
 import {UserService} from "../user/user.service";
 import {DisableUserDialogComponent} from "../user/disable-user-dialog/disable-user-dialog.component";
+import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-employees',
   standalone: true,
-  imports: [MatTableModule, MatSidenavModule, MatButtonModule, TranslatePipe, MatIconModule, MatDivider, MatTabsModule, NgTemplateOutlet, MatTooltip, FormsModule, MatFormField, MatInput, MatLabel, ReactiveFormsModule, MatOption, MatSelect, MatPaginator, MatMenuModule, MatCheckboxModule, NgFor, NgxIntlTelInputModule],
+  imports: [MatTableModule, MatSidenavModule, MatButtonModule, TranslatePipe, MatIconModule, MatDivider, MatTabsModule, NgTemplateOutlet, MatTooltip, FormsModule, MatFormField, MatInput, MatLabel, ReactiveFormsModule, MatOption, MatSelect, MatPaginator, MatMenuModule, MatCheckboxModule, NgFor, NgxIntlTelInputModule, EmptyViewComponent],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
   encapsulation: ViewEncapsulation.None
