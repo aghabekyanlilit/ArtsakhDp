@@ -27,6 +27,9 @@
           <mat-error *ngIf="formGroup.get('firstName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('firstName')?.errors?.whitespace">
+            {{ 'validationMessages.whitespace' | translate }}
+          </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.lastName' | translate }}</mat-label>
@@ -40,6 +43,9 @@
           <mat-error *ngIf="formGroup.get('lastName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('lastName')?.errors?.whitespace">
+            {{ 'validationMessages.whitespace' | translate }}
+          </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.middleName' | translate }}</mat-label>
@@ -52,6 +58,9 @@
           </mat-error>
           <mat-error *ngIf="formGroup.get('middleName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
+          </mat-error>
+          <mat-error *ngIf="formGroup.get('middleName')?.errors?.whitespace">
+            {{ 'validationMessages.whitespace' | translate }}
           </mat-error>
         </mat-form-field>
       </div>

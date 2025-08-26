@@ -36,6 +36,7 @@ import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {MatInput} from "@angular/material/input";
 import {LanguageValidatorService} from "../../../core/services/language-validator.service";
 import {SnackbarService} from "../../../core/services/snackbar.service";
+import {WhiteSpaceValidatorService} from "../../../core/services/white-space-validator.service";
 
 @Component({
   selector: 'app-employee-update',
@@ -82,6 +83,7 @@ export class EmployeeUpdateComponent implements OnInit {
 
   #employees = inject(EmployeesService);
   #router = inject(Router);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
   #languageValidator = inject(LanguageValidatorService);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
@@ -145,10 +147,13 @@ export class EmployeeUpdateComponent implements OnInit {
     this.formGroup = this.#fb.group({
       preferredLanguage: [data.preferredLanguage, Validators.required],
       firstName: [data.firstName, [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(data.preferredLanguage)]],
       lastName: [data.lastName, [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(data.preferredLanguage)]],
       middleName: [data.middleName, [Validators.required, Validators.maxLength(this.maxLength()),
+        this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(data.preferredLanguage)]],
       role: [data.role, Validators.required],
       phoneNumber: [data.phoneNumber, Validators.required],
@@ -176,7 +181,8 @@ export class EmployeeUpdateComponent implements OnInit {
     return [
       Validators.required,
       this.#languageValidator.getPattern(this.formGroup.get('preferredLanguage').value),
-      Validators.maxLength(this.maxLength())
+      Validators.maxLength(this.maxLength()),
+      this.#whiteSpace.noWhitespaceValidator
     ]
   }
 

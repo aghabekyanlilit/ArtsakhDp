@@ -36,6 +36,7 @@ import {MatCardModule} from "@angular/material/card";
 import {SnackbarService} from "../../../core/services/snackbar.service";
 import {LanguageValidatorService} from "../../../core/services/language-validator.service";
 import {LanguageSupportService} from "../../../core/services/language-support.service";
+import {WhiteSpaceValidatorService} from "../../../core/services/white-space-validator.service";
 
 @Component({
   selector: 'app-employee-registration',
@@ -77,6 +78,7 @@ export class EmployeeRegistrationComponent implements OnInit {
   #router = inject(Router);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
   #languageValidator = inject(LanguageValidatorService);
   #languageService = inject(LanguageSupportService);
   selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1);
@@ -132,11 +134,11 @@ export class EmployeeRegistrationComponent implements OnInit {
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
       preferredLanguage: [Language[this.selectedLanguage], Validators.required],
-      firstName: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+      firstName: ['', [Validators.required, Validators.maxLength(this.maxLength()), this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-      lastName: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+      lastName: ['', [Validators.required, Validators.maxLength(this.maxLength()), this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-      middleName: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+      middleName: ['', [Validators.required, Validators.maxLength(this.maxLength()), this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
       role: ['', Validators.required],
       phoneNumber: ['', Validators.required],
@@ -159,7 +161,8 @@ export class EmployeeRegistrationComponent implements OnInit {
     return [
       Validators.required,
       this.#languageValidator.getPattern(this.formGroup.get('preferredLanguage').value),
-      Validators.maxLength(this.maxLength())
+      Validators.maxLength(this.maxLength()),
+      this.#whiteSpace.noWhitespaceValidator
     ]
   }
 
