@@ -3,7 +3,6 @@ using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.WebIdentity._Common.Helpers;
@@ -20,7 +19,6 @@ namespace ArtsakhApp.WebIdentity.Employees;
 public class EmployeeService(
     UserManager<User> userManager,
     IApplicationDbContext context,
-    IPersonService personService,
     IEmployeePermissionService employeePermissionService) : IEmployeeService
 {
     public async Task UpdateEmployeeAsync(UpdateEmployeeCommand request, CancellationToken cancellationToken)
@@ -28,10 +26,18 @@ public class EmployeeService(
         await context.BeginTransactionAsync();
 
         var user = await userManager.Users
-            .FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken);
+            .Include(u => u.EmployeeProfile)
+            .FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken) 
+            ?? throw new NotFoundException(nameof(User));
 
-        if (user == null)
-            throw new RestApiResponseException("User not found.");
+        if (user.EmployeeProfile is null)
+            throw new RestApiResponseException("Employee profile not found.");
+
+        user.PreferredLanguage = request.PreferredLanguage;
+
+        user.EmployeeProfile.FirstName = request.FirstName;
+        user.EmployeeProfile.LastName = request.LastName;
+        user.EmployeeProfile.MiddleName = request.MiddleName;
 
         var newUserName = $"{request.CountryCode}{request.PhoneNumber}";
 
@@ -51,11 +57,8 @@ public class EmployeeService(
             user.EmailVerificationAttempts = 0;
         }
 
-        if (user.PersonId != null)
-            await personService.UpdateBasicInfoAsync((Guid)user.PersonId, null, request, cancellationToken);
-
         var currentRoles = await userManager.GetRolesAsync(user);
-        var currentRole = currentRoles.FirstOrDefault(r => !string.Equals(r, Roles.User, StringComparison.OrdinalIgnoreCase));
+        var currentRole = currentRoles.FirstOrDefault();
 
         if (!string.Equals(currentRole, request.Role, StringComparison.OrdinalIgnoreCase))
         {
@@ -78,7 +81,7 @@ public class EmployeeService(
         }
 
         var existingPermissions = await context.EmployeePermissions
-            .Where(p => p.UserId == user.Id)
+            .Where(p => p.EmployeeProfileId == user.EmployeeProfile.Id)
             .ToListAsync(cancellationToken);
 
         context.EmployeePermissions.RemoveRange(existingPermissions);
@@ -86,7 +89,7 @@ public class EmployeeService(
         if (request.Permissions?.Count > 0)
         {
             employeePermissionService.ValidatePermissions(request.Permissions);
-            var newPermissions = employeePermissionService.CreatePermissions(request.Permissions, user.Id);
+            var newPermissions = employeePermissionService.CreatePermissions(request.Permissions, user.EmployeeProfile.Id);
             context.EmployeePermissions.AddRange(newPermissions);
         }
 
@@ -95,8 +98,9 @@ public class EmployeeService(
 
     public async Task<List<EmployeePermissionResponse>> GetPermissionsByEmployeeIdAsync(string userId, CancellationToken cancellationToken)
     {
-        return await context.EmployeePermissions
-            .Where(p => p.UserId == userId)
+       return await context.EmployeeProfiles
+            .Where(ep => ep.UserId == userId)
+            .SelectMany(ep => ep.Permissions) 
             .GroupBy(p => p.InformationType)
             .Select(g => new EmployeePermissionResponse
             {
@@ -109,27 +113,23 @@ public class EmployeeService(
     public async Task<EmployeeResponse> GetEmployeeByIdAsync(string userId, CancellationToken cancellationToken)
     {
         var user = await userManager.Users
-            .Include(u => u.Person)
-                .ThenInclude(p => p.PersonTranslations)
+            .Include(u => u.EmployeeProfile)
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)
             ?? throw new NotFoundException(nameof(User), userId);
 
         var role = (await userManager.GetRolesAsync(user))
-            .FirstOrDefault(r => !string.Equals(r, Roles.User, StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault();
 
-        var permissions = await context.EmployeePermissions
-         .Where(p => p.UserId == userId)
-         .GroupBy(p => p.InformationType)
-         .Select(g => new EmployeePermissionResponse
-         {
-             InformationType = g.Key,
-             ActionTypes = g.Select(p => p.ActionType).Distinct().ToList()
-         })
-         .ToListAsync(cancellationToken);
-
-        var (langEnum, lastFirstname) = TranslationHelper.GetTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Firstname, true);
-        var (_, lastLastname) = TranslationHelper.GetTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Lastname, true);
-        var (_, lastMiddlename) = TranslationHelper.GetTranslationWithLanguage(user.Person?.PersonTranslations, t => t.Middlename, true);
+        var permissions = await context.EmployeeProfiles
+            .Where(ep => ep.UserId == userId)
+            .SelectMany(ep => ep.Permissions)
+            .GroupBy(p => p.InformationType)
+            .Select(g => new EmployeePermissionResponse
+            {
+                InformationType = g.Key,
+                ActionTypes = g.Select(p => p.ActionType).Distinct().ToList()
+            })
+            .ToListAsync(cancellationToken);
 
         return new EmployeeResponse
         {
@@ -138,13 +138,10 @@ public class EmployeeService(
             CountryCode = user.CountryCode,
             PhoneNumber = user.PhoneNumber,
             Role = role,
-            Language = langEnum,
-            Firstname = lastFirstname,
-            Lastname = lastLastname,
-            Middlename = lastMiddlename,
-            IsLocalCitizen = user.Person?.IsLocalCitizen,
-            SocialCard = user.Person?.SocialCard,
-            Birthdate = user.Person?.Birthdate,
+            PreferredLanguage = user.PreferredLanguage,
+            FirstName = user.EmployeeProfile?.FirstName,
+            LastName = user.EmployeeProfile?.LastName,
+            MiddleName = user.EmployeeProfile?.MiddleName,
             Permissions = permissions
         };
     }
@@ -154,38 +151,34 @@ public class EmployeeService(
         var langCode = query.Language.ToCode();
 
         var usersQuery = from user in userManager.Users
-                         join userRole in context.AspNetUserRoles on user.Id equals userRole.UserId into rolesGroup
+                         join ep in context.EmployeeProfiles on user.Id equals ep.UserId into epGroup
+                         from employeeProfile in epGroup.DefaultIfEmpty()
                          where query.IsDisabled ? user.DisableDate != null : user.DisableDate == null
-                         where rolesGroup.Count() > 1
+                         where employeeProfile != null
                          select user;
 
         usersQuery = usersQuery
             .AsNoTracking()
-            .Include(u => u.Person)
-                .ThenInclude(p => p.PersonTranslations);
+            .Include(u => u.EmployeeProfile);
 
-        if (!string.IsNullOrWhiteSpace(query.Firstname))
+        if (!string.IsNullOrWhiteSpace(query.FirstName))
         {
             usersQuery = usersQuery.Where(u =>
-                u.Person != null &&
-                u.Person.PersonTranslations.Any(t =>
-                    t.Firstname.Trim().ToLower().Contains(query.Firstname.Trim().ToLower())));
+                u.EmployeeProfile != null && u.EmployeeProfile.FirstName.Trim().ToLower().Contains(query.FirstName.Trim().ToLower()));
         }
 
-        if (!string.IsNullOrWhiteSpace(query.Lastname))
+        if (!string.IsNullOrWhiteSpace(query.LastName))
         {
             usersQuery = usersQuery.Where(u =>
-                u.Person != null &&
-                u.Person.PersonTranslations.Any(t =>
-                   t.Lastname.Trim().ToLower().Contains(query.Lastname.Trim().ToLower())));
+               u.EmployeeProfile != null && u.EmployeeProfile.LastName.Trim().ToLower().Contains(query.LastName.Trim().ToLower()));
         }
 
-        if (!string.IsNullOrWhiteSpace(query.Middlename))
+        if (!string.IsNullOrWhiteSpace(query.MiddleName))
         {
             usersQuery = usersQuery.Where(u =>
                 u.Person != null &&
                 u.Person.PersonTranslations.Any(t =>
-                    t.Middlename.Trim().ToLower().Contains(query.Middlename.Trim().ToLower())));
+                    t.MiddleName.Trim().ToLower().Contains(query.MiddleName.Trim().ToLower())));
         }
 
         if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
@@ -221,24 +214,23 @@ public class EmployeeService(
         foreach (var user in pagedUsers.Items)
         {
             var roles = await userManager.GetRolesAsync(user);
-            var role = roles.FirstOrDefault(r => !string.Equals(r, Roles.User, StringComparison.OrdinalIgnoreCase))
-                       ?? Roles.User;
-
-            var firstName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
-            var middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Lastname);
-            var lastName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Middlename);
-
-            var fullName = string.Join(" ", new[] { firstName, middleName, lastName }.Where(s => !string.IsNullOrEmpty(s)));
+            var role = roles.FirstOrDefault();
 
             userResponses.Add(new UserResponse
             {
                 Id = user.Id,
-                FullName = fullName,
+                FullName = string.Join(" ", new[]
+                {
+                    user.EmployeeProfile?.FirstName,
+                    user.EmployeeProfile?.MiddleName,
+                    user.EmployeeProfile?.LastName
+                }.Where(s => !string.IsNullOrWhiteSpace(s))),
                 Email = user.Email,
                 PhoneNumber = user.UserName,
-                Role = role,
+                Role = role ?? string.Empty,
                 DisableDate = user.DisableDate,
                 DisableReason = user.DisableReason,
+                PreferredLanguage = user.PreferredLanguage
             });
         }
 

@@ -21,11 +21,12 @@ public class PermissionCheckerService(
        if (currentUserService.IsInRole(Roles.SuperAdmin))  
             return;
 
-        var hasPermission = await context.EmployeePermissions.AnyAsync(p =>
-            p.UserId == userId &&
-            p.InformationType == informationType &&
-            p.ActionType == requiredActionType,
-            cancellationToken);
+        var hasPermission = await context.EmployeePermissions
+            .AnyAsync(p =>
+                p.EmployeeProfile.UserId == userId &&
+                p.InformationType == informationType &&
+                p.ActionType == requiredActionType,
+                cancellationToken);
 
         if (!hasPermission)
         {
@@ -46,11 +47,12 @@ public class PermissionCheckerService(
         if (currentUserService.IsInRole(Roles.SuperAdmin))
             return;
 
-        var hasPermission = await context.EmployeePermissions.AnyAsync(p =>
-            p.UserId == userId &&
-            p.InformationType == informationType &&
-            allowedActionTypes.Contains(p.ActionType),
-            cancellationToken);
+        var hasPermission = await context.EmployeePermissions
+            .AnyAsync(p =>
+                p.EmployeeProfile.UserId == userId &&
+                p.InformationType == informationType &&
+                allowedActionTypes.Contains(p.ActionType),
+                cancellationToken);
 
         if (!hasPermission)
         {

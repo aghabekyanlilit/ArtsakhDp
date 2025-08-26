@@ -16,15 +16,15 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
         _context = context;
         _excludePersonId = excludePersonId;
 
-        RuleFor(x => x.Firstname)
+        RuleFor(x => x.FirstName)
           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
 
-        RuleFor(x => x.Lastname)
+        RuleFor(x => x.LastName)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
 
-        RuleFor(x => x.Middlename)
+        RuleFor(x => x.MiddleName)
            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
 

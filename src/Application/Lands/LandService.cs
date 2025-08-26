@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using System.Net;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
@@ -8,6 +9,8 @@ using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+using ArtsakhApp.Application.Buildings.Models.Queries;
+using ArtsakhApp.Application.Buildings.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.Lands.Models.Commands;
@@ -98,8 +101,8 @@ public class LandService(
     public async Task UpdateAsync(UpdateLandCommand request, CancellationToken cancellationToken)
     {
         //var uploadedFileIds = new List<Guid>();
-       // bool hasNewFiles = request.FileMetadataRequests?.Count > 0;
-       // bool hasDeleted = request.DeletedFileMetadataIds?.Count > 0;
+        // bool hasNewFiles = request.FileMetadataRequests?.Count > 0;
+        // bool hasDeleted = request.DeletedFileMetadataIds?.Count > 0;
 
         try
         {
@@ -220,7 +223,7 @@ public class LandService(
 
         if (toRemove.Count != 0)
         {
-            var deleteRequest = new DeleteAssetCoOwnershipCommand   
+            var deleteRequest = new DeleteAssetCoOwnershipCommand
             {
                 AssetId = landId,
                 AssetType = AssetType.Land,
@@ -283,8 +286,8 @@ public class LandService(
         var coOwners = coOwnersData.Select(a => new CoOwnerResponse
         {
             Id = a.PersonId,
-            FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Firstname) + " " +
-                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.Lastname)),
+            FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.FirstName) + " " +
+                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.LastName)),
             SocialCard = a.Person.SocialCard,
             OwnershipPercentage = a.OwnershipPercentage
         }).ToList();
@@ -475,8 +478,8 @@ public class LandService(
             CoOwners = l.CoOwners.Select(co => new CoOwnerResponse
             {
                 Id = co.PersonId,
-                FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.Firstname) + " " +
-                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.Lastname)),
+                FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +
+                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName)),
                 SocialCard = co.SocialCard,
                 OwnershipPercentage = co.OwnershipPercentage
             }).ToList()
@@ -495,7 +498,7 @@ public class LandService(
             cancellationToken);
 
         var land = await context.Lands
-            .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken) 
+            .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
             ?? throw new NotFoundException(nameof(Land), request.EntityId);
 
         var oldStatus = land.VerificationStatus;
@@ -578,8 +581,8 @@ public class LandService(
                 g => g.Select(a => new CoOwnerResponse
                 {
                     Id = a.PersonId,
-                    FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Firstname) + " " +
-                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.Lastname)),
+                    FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
+                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.LastName)),
                     SocialCard = a.SocialCard,
                     OwnershipPercentage = a.OwnershipPercentage
                 }).ToList()
@@ -610,12 +613,90 @@ public class LandService(
                 Owner = new OwnerResponse
                 {
                     Id = l.OwnerId,
-                    FullName = TranslationHelper.GetLocalizedValue(l.OwnerTranslations, langCode, t => t.Firstname) + " " +
-                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(l.OwnerTranslations, langCode, t => t.Lastname)),
+                    FullName = TranslationHelper.GetLocalizedValue(l.OwnerTranslations, langCode, t => t.FirstName) + " " +
+                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(l.OwnerTranslations, langCode, t => t.LastName)),
                     SocialCard = l.OwnerSocialCard
                 },
                 CoOwners = coOwners
             };
         }).ToList();
+    }
+
+    public async Task<List<LandResponse>> GetFamilyLandsAsync(GetFamilyLandsQuery query, CancellationToken cancellationToken)
+    {
+        var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
+
+        var familyIds = await context.PersonRelationships
+               .AsNoTracking()
+               .Where(r => r.FromPersonId == query.HeadPersonId)
+               .Select(r => r.ToPersonId)
+               .ToListAsync(cancellationToken);
+
+        familyIds.Add(query.HeadPersonId);
+
+        var lands = await context.Lands
+            .AsNoTracking()
+            .Where(b => familyIds.Contains(b.PersonId))
+            .OrderByDescending(l => l.Created)
+            .Select(l => new
+            {
+                l.Id,
+                l.LandType,
+                l.Area,
+                l.CertificateNumber,
+                l.HasCertificateFiles,
+                l.VerificationStatus,
+                l.Person.PersonTranslations,
+                Address = new
+                {
+                    l.Address.Id,
+                    l.Address.Republic.RepublicContents,
+                    l.Address.Province.ProvinceContents,
+                    l.Address.Community.CommunityContents,
+                    l.Address.StreetAndNumber
+                },
+                CoOwners = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == l.Id && a.AssetType == AssetType.Land)
+                    .Select(a => new
+                    {
+                        a.Id,
+                        a.PersonId,
+                        a.OwnershipPercentage,
+                        a.Person.SocialCard,
+                        a.Person.PersonTranslations
+                    }).ToList()
+            })
+            .ToListAsync(cancellationToken);
+
+        var result = lands.Select(l => new LandResponse
+        {
+            Id = l.Id,
+            LandType = l.LandType,
+            Area = l.Area,
+            CertificateNumber = l.CertificateNumber,
+            HasCertificateFiles = l.HasCertificateFiles,
+            VerificationStatus = l.VerificationStatus,
+            Address = new AddressResponse
+            {
+                Id = l.Address.Id,
+                RepublicName = l.Address.RepublicContents.FirstOrDefault(r => r.Language == language)?.Name ?? "",
+                ProvinceName = l.Address.ProvinceContents.FirstOrDefault(p => p.Language == language)?.Name ?? "",
+                CommunityName = l.Address.CommunityContents.FirstOrDefault(c => c.Language == language)?.Name ?? "",
+                StreetAndNumber = l.Address.StreetAndNumber
+            },
+            OwnerFullName = TranslationHelper.GetLocalizedValue(l.PersonTranslations, langCode, t => t.FirstName) + " " +
+                            TranslationHelper.GetLocalizedValue(l.PersonTranslations, langCode, t => t.LastName),
+            CoOwners = l.CoOwners.Select(co => new CoOwnerResponse
+            {
+                Id = co.PersonId,
+                FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +
+                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName)),
+                SocialCard = co.SocialCard,
+                OwnershipPercentage = co.OwnershipPercentage
+            }).ToList()
+        }).ToList();
+
+        return result;
     }
 }

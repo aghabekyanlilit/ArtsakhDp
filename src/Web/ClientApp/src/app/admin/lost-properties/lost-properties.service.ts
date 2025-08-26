@@ -157,6 +157,7 @@ export class LostPropertiesService {
     return this.#movableProperties.movableProperties_GetById(id, this.#languageService.currentLanguageEnum);
   }
 
+  //#region data-for-user
   getCoOwnedBuildings(personId: string){
     return this.#buildings.buildings_GetCoOwnedBuildings(personId, this.#languageService.currentLanguageEnum);
   }
@@ -169,4 +170,21 @@ export class LostPropertiesService {
   getCoOwnedLegalPeople(personId: string){
     return this.#legalEntities.legalPeople_GetCoOwnedLegalPeople(personId, this.#languageService.currentLanguageEnum);
   }
+  //#endregion
+
+  //#region data-for-admin
+  getCoOwnedBuildingsAdmin(personId: string){
+    return this.#buildings.buildings_GetFamilyBuildings(personId, this.#languageService.currentLanguageEnum);
+  }
+  getCoOwnedLandsAdmin(personId: string){
+    return this.#lands.lands_GetFamilyLands(personId, this.#languageService.currentLanguageEnum);
+  }
+  getCoOwnedMovablePropertiesAdmin(personId: string){
+    return this.#movableProperties
+      .movableProperties_GetFamilyMovableProperties(personId, this.#languageService.currentLanguageEnum);
+  }
+  getCoOwnedLegalPeopleAdmin(personId: string){
+    return this.#legalEntities.legalPeople_GetFamilyLegalPeople(personId, this.#languageService.currentLanguageEnum);
+  }
+  //#endregion
 }

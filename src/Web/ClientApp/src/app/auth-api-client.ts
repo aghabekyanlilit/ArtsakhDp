@@ -262,7 +262,7 @@ export interface IEmployeesClient {
     employees_UpdateEmployee(updateRequest: UpdateEmployeeCommand): Observable<void>;
     employees_GetCurrentUserPermissions(): Observable<EmployeePermissionResponse[]>;
     employees_GetEmployeeById(userId: string): Observable<EmployeeResponse>;
-    employees_GetUsers(isDisabled: boolean | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse>;
+    employees_GetUsers(isDisabled: boolean | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse>;
 }
 
 @Injectable({
@@ -513,18 +513,18 @@ export class EmployeesClient implements IEmployeesClient {
         return _observableOf(null as any);
     }
 
-    employees_GetUsers(isDisabled: boolean | undefined, firstname: string | null | undefined, lastname: string | null | undefined, middlename: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse> {
+    employees_GetUsers(isDisabled: boolean | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, roles: string[] | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserResponse> {
         let url_ = this.baseUrl + "/api/Employees/paginated-list?";
         if (isDisabled === null)
             throw new Error("The parameter 'isDisabled' cannot be null.");
         else if (isDisabled !== undefined)
             url_ += "IsDisabled=" + encodeURIComponent("" + isDisabled) + "&";
-        if (firstname !== undefined && firstname !== null)
-            url_ += "Firstname=" + encodeURIComponent("" + firstname) + "&";
-        if (lastname !== undefined && lastname !== null)
-            url_ += "Lastname=" + encodeURIComponent("" + lastname) + "&";
-        if (middlename !== undefined && middlename !== null)
-            url_ += "Middlename=" + encodeURIComponent("" + middlename) + "&";
+        if (firstName !== undefined && firstName !== null)
+            url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
+        if (lastName !== undefined && lastName !== null)
+            url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
+        if (middleName !== undefined && middleName !== null)
+            url_ += "MiddleName=" + encodeURIComponent("" + middleName) + "&";
         if (phoneNumber !== undefined && phoneNumber !== null)
             url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
         if (email !== undefined && email !== null)
@@ -1125,16 +1125,19 @@ export interface IVerifyCodeCommand {
     code?: string;
 }
 
-export class PersonBasicCommand implements IPersonBasicCommand {
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
-    isLocalCitizen?: boolean;
-    socialCard?: string;
-    birthdate?: string;
-    language?: Language;
+export class RegisterEmployeeCommand implements IRegisterEmployeeCommand {
+    preferredLanguage?: Language;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
+    email?: string;
+    password?: string;
+    countryCode?: string;
+    phoneNumber?: string;
+    role?: string;
+    permissions?: InformationActionPermissionDto[];
 
-    constructor(data?: IPersonBasicCommand) {
+    constructor(data?: IRegisterEmployeeCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -1145,102 +1148,14 @@ export class PersonBasicCommand implements IPersonBasicCommand {
 
     init(_data?: any) {
         if (_data) {
-            this.firstname = _data["firstname"];
-            this.lastname = _data["lastname"];
-            this.middlename = _data["middlename"];
-            this.isLocalCitizen = _data["isLocalCitizen"];
-            this.socialCard = _data["socialCard"];
-            this.birthdate = _data["birthdate"];
-            this.language = _data["language"];
-        }
-    }
-
-    static fromJS(data: any): PersonBasicCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new PersonBasicCommand();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["firstname"] = this.firstname;
-        data["lastname"] = this.lastname;
-        data["middlename"] = this.middlename;
-        data["isLocalCitizen"] = this.isLocalCitizen;
-        data["socialCard"] = this.socialCard;
-        data["birthdate"] = this.birthdate;
-        data["language"] = this.language;
-        return data;
-    }
-}
-
-export interface IPersonBasicCommand {
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
-    isLocalCitizen?: boolean;
-    socialCard?: string;
-    birthdate?: string;
-    language?: Language;
-}
-
-export class RegistrationCommand extends PersonBasicCommand implements IRegistrationCommand {
-    email?: string;
-    password?: string;
-    countryCode?: string;
-    phoneNumber?: string;
-
-    constructor(data?: IRegistrationCommand) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
+            this.preferredLanguage = _data["preferredLanguage"];
+            this.firstName = _data["firstName"];
+            this.lastName = _data["lastName"];
+            this.middleName = _data["middleName"];
             this.email = _data["email"];
             this.password = _data["password"];
             this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
-        }
-    }
-
-    static override fromJS(data: any): RegistrationCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new RegistrationCommand();
-        result.init(data);
-        return result;
-    }
-
-    override toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["email"] = this.email;
-        data["password"] = this.password;
-        data["countryCode"] = this.countryCode;
-        data["phoneNumber"] = this.phoneNumber;
-        super.toJSON(data);
-        return data;
-    }
-}
-
-export interface IRegistrationCommand extends IPersonBasicCommand {
-    email?: string;
-    password?: string;
-    countryCode?: string;
-    phoneNumber?: string;
-}
-
-export class RegisterEmployeeCommand extends RegistrationCommand implements IRegisterEmployeeCommand {
-    role?: string;
-    permissions?: InformationActionPermissionDto[];
-
-    constructor(data?: IRegisterEmployeeCommand) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
             this.role = _data["role"];
             if (Array.isArray(_data["permissions"])) {
                 this.permissions = [] as any;
@@ -1250,29 +1165,50 @@ export class RegisterEmployeeCommand extends RegistrationCommand implements IReg
         }
     }
 
-    static override fromJS(data: any): RegisterEmployeeCommand {
+    static fromJS(data: any): RegisterEmployeeCommand {
         data = typeof data === 'object' ? data : {};
         let result = new RegisterEmployeeCommand();
         result.init(data);
         return result;
     }
 
-    override toJSON(data?: any) {
+    toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["preferredLanguage"] = this.preferredLanguage;
+        data["firstName"] = this.firstName;
+        data["lastName"] = this.lastName;
+        data["middleName"] = this.middleName;
+        data["email"] = this.email;
+        data["password"] = this.password;
+        data["countryCode"] = this.countryCode;
+        data["phoneNumber"] = this.phoneNumber;
         data["role"] = this.role;
         if (Array.isArray(this.permissions)) {
             data["permissions"] = [];
             for (let item of this.permissions)
                 data["permissions"].push(item.toJSON());
         }
-        super.toJSON(data);
         return data;
     }
 }
 
-export interface IRegisterEmployeeCommand extends IRegistrationCommand {
+export interface IRegisterEmployeeCommand {
+    preferredLanguage?: Language;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
+    email?: string;
+    password?: string;
+    countryCode?: string;
+    phoneNumber?: string;
     role?: string;
     permissions?: InformationActionPermissionDto[];
+}
+
+export enum Language {
+    Hy = 1,
+    Ru = 2,
+    En = 3,
 }
 
 export class InformationActionPermissionDto implements IInformationActionPermissionDto {
@@ -1341,14 +1277,12 @@ export enum ActionType {
     Reject = 5,
 }
 
-export enum Language {
-    Hy = 1,
-    Ru = 2,
-    En = 3,
-}
-
-export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdateEmployeeCommand {
+export class UpdateEmployeeCommand implements IUpdateEmployeeCommand {
     userId?: string;
+    preferredLanguage?: Language;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
     email?: string;
     countryCode?: string;
     phoneNumber?: string;
@@ -1356,13 +1290,21 @@ export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdate
     permissions?: InformationActionPermissionDto[];
 
     constructor(data?: IUpdateEmployeeCommand) {
-        super(data);
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
     }
 
-    override init(_data?: any) {
-        super.init(_data);
+    init(_data?: any) {
         if (_data) {
             this.userId = _data["userId"];
+            this.preferredLanguage = _data["preferredLanguage"];
+            this.firstName = _data["firstName"];
+            this.lastName = _data["lastName"];
+            this.middleName = _data["middleName"];
             this.email = _data["email"];
             this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
@@ -1375,16 +1317,20 @@ export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdate
         }
     }
 
-    static override fromJS(data: any): UpdateEmployeeCommand {
+    static fromJS(data: any): UpdateEmployeeCommand {
         data = typeof data === 'object' ? data : {};
         let result = new UpdateEmployeeCommand();
         result.init(data);
         return result;
     }
 
-    override toJSON(data?: any) {
+    toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["userId"] = this.userId;
+        data["preferredLanguage"] = this.preferredLanguage;
+        data["firstName"] = this.firstName;
+        data["lastName"] = this.lastName;
+        data["middleName"] = this.middleName;
         data["email"] = this.email;
         data["countryCode"] = this.countryCode;
         data["phoneNumber"] = this.phoneNumber;
@@ -1394,13 +1340,16 @@ export class UpdateEmployeeCommand extends PersonBasicCommand implements IUpdate
             for (let item of this.permissions)
                 data["permissions"].push(item.toJSON());
         }
-        super.toJSON(data);
         return data;
     }
 }
 
-export interface IUpdateEmployeeCommand extends IPersonBasicCommand {
+export interface IUpdateEmployeeCommand {
     userId?: string;
+    preferredLanguage?: Language;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
     email?: string;
     countryCode?: string;
     phoneNumber?: string;
@@ -1458,13 +1407,10 @@ export interface IEmployeePermissionResponse {
 
 export class EmployeeResponse implements IEmployeeResponse {
     id?: string;
-    language?: Language | undefined;
-    firstname?: string | undefined;
-    lastname?: string | undefined;
-    middlename?: string | undefined;
-    isLocalCitizen?: boolean | undefined;
-    socialCard?: string | undefined;
-    birthdate?: Date | undefined;
+    preferredLanguage?: Language | undefined;
+    firstName?: string | undefined;
+    lastName?: string | undefined;
+    middleName?: string | undefined;
     email?: string | undefined;
     countryCode?: string | undefined;
     phoneNumber?: string | undefined;
@@ -1483,13 +1429,10 @@ export class EmployeeResponse implements IEmployeeResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
-            this.language = _data["language"];
-            this.firstname = _data["firstname"];
-            this.lastname = _data["lastname"];
-            this.middlename = _data["middlename"];
-            this.isLocalCitizen = _data["isLocalCitizen"];
-            this.socialCard = _data["socialCard"];
-            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.preferredLanguage = _data["preferredLanguage"];
+            this.firstName = _data["firstName"];
+            this.lastName = _data["lastName"];
+            this.middleName = _data["middleName"];
             this.email = _data["email"];
             this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
@@ -1512,13 +1455,10 @@ export class EmployeeResponse implements IEmployeeResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["language"] = this.language;
-        data["firstname"] = this.firstname;
-        data["lastname"] = this.lastname;
-        data["middlename"] = this.middlename;
-        data["isLocalCitizen"] = this.isLocalCitizen;
-        data["socialCard"] = this.socialCard;
-        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["preferredLanguage"] = this.preferredLanguage;
+        data["firstName"] = this.firstName;
+        data["lastName"] = this.lastName;
+        data["middleName"] = this.middleName;
         data["email"] = this.email;
         data["countryCode"] = this.countryCode;
         data["phoneNumber"] = this.phoneNumber;
@@ -1534,13 +1474,10 @@ export class EmployeeResponse implements IEmployeeResponse {
 
 export interface IEmployeeResponse {
     id?: string;
-    language?: Language | undefined;
-    firstname?: string | undefined;
-    lastname?: string | undefined;
-    middlename?: string | undefined;
-    isLocalCitizen?: boolean | undefined;
-    socialCard?: string | undefined;
-    birthdate?: Date | undefined;
+    preferredLanguage?: Language | undefined;
+    firstName?: string | undefined;
+    lastName?: string | undefined;
+    middleName?: string | undefined;
     email?: string | undefined;
     countryCode?: string | undefined;
     phoneNumber?: string | undefined;
@@ -1684,6 +1621,7 @@ export class UserResponse implements IUserResponse {
     role?: string;
     disableDate?: Date | undefined;
     disableReason?: string | undefined;
+    preferredLanguage?: Language;
 
     constructor(data?: IUserResponse) {
         if (data) {
@@ -1703,6 +1641,7 @@ export class UserResponse implements IUserResponse {
             this.role = _data["role"];
             this.disableDate = _data["disableDate"] ? new Date(_data["disableDate"].toString()) : <any>undefined;
             this.disableReason = _data["disableReason"];
+            this.preferredLanguage = _data["preferredLanguage"];
         }
     }
 
@@ -1722,6 +1661,7 @@ export class UserResponse implements IUserResponse {
         data["role"] = this.role;
         data["disableDate"] = this.disableDate ? this.disableDate.toISOString() : <any>undefined;
         data["disableReason"] = this.disableReason;
+        data["preferredLanguage"] = this.preferredLanguage;
         return data;
     }
 }
@@ -1734,15 +1674,16 @@ export interface IUserResponse {
     role?: string;
     disableDate?: Date | undefined;
     disableReason?: string | undefined;
+    preferredLanguage?: Language;
 }
 
 export class UserInfoResponse implements IUserInfoResponse {
     id?: string;
     personId?: string | undefined;
     phoneNumber?: string;
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
     birthdate?: Date | undefined;
     email?: string;
     roles?: string[];
@@ -1765,9 +1706,9 @@ export class UserInfoResponse implements IUserInfoResponse {
             this.id = _data["id"];
             this.personId = _data["personId"];
             this.phoneNumber = _data["phoneNumber"];
-            this.firstname = _data["firstname"];
-            this.lastname = _data["lastname"];
-            this.middlename = _data["middlename"];
+            this.firstName = _data["firstName"];
+            this.lastName = _data["lastName"];
+            this.middleName = _data["middleName"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
             this.email = _data["email"];
             if (Array.isArray(_data["roles"])) {
@@ -1794,9 +1735,9 @@ export class UserInfoResponse implements IUserInfoResponse {
         data["id"] = this.id;
         data["personId"] = this.personId;
         data["phoneNumber"] = this.phoneNumber;
-        data["firstname"] = this.firstname;
-        data["lastname"] = this.lastname;
-        data["middlename"] = this.middlename;
+        data["firstName"] = this.firstName;
+        data["lastName"] = this.lastName;
+        data["middleName"] = this.middleName;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         data["email"] = this.email;
         if (Array.isArray(this.roles)) {
@@ -1816,9 +1757,9 @@ export interface IUserInfoResponse {
     id?: string;
     personId?: string | undefined;
     phoneNumber?: string;
-    firstname?: string;
-    lastname?: string;
-    middlename?: string;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
     birthdate?: Date | undefined;
     email?: string;
     roles?: string[];

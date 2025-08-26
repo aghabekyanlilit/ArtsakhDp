@@ -344,7 +344,7 @@
             "x-position": 1
           },
           {
-            "name": "Firstname",
+            "name": "FirstName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -353,7 +353,7 @@
             "x-position": 2
           },
           {
-            "name": "Lastname",
+            "name": "LastName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -362,7 +362,7 @@
             "x-position": 3
           },
           {
-            "name": "Middlename",
+            "name": "MiddleName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -748,25 +748,56 @@
         }
       },
       "RegisterEmployeeCommand": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/RegistrationCommand"
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "preferredLanguage": {
+            "$ref": "#/components/schemas/Language"
           },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "role": {
-                "type": "string"
-              },
-              "permissions": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/InformationActionPermissionDto"
-                }
-              }
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InformationActionPermissionDto"
             }
           }
+        }
+      },
+      "Language": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Hy",
+          "Ru",
+          "En"
+        ],
+        "enum": [
+          1,
+          2,
+          3
         ]
       },
       "InformationActionPermissionDto": {
@@ -824,105 +855,44 @@
           5
         ]
       },
-      "RegistrationCommand": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/PersonBasicCommand"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "email": {
-                "type": "string"
-              },
-              "password": {
-                "type": "string"
-              },
-              "countryCode": {
-                "type": "string"
-              },
-              "phoneNumber": {
-                "type": "string"
-              }
-            }
-          }
-        ]
-      },
-      "PersonBasicCommand": {
+      "UpdateEmployeeCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "firstname": {
+          "userId": {
             "type": "string"
           },
-          "lastname": {
-            "type": "string"
-          },
-          "middlename": {
-            "type": "string"
-          },
-          "isLocalCitizen": {
-            "type": "boolean"
-          },
-          "socialCard": {
-            "type": "string"
-          },
-          "birthdate": {
-            "type": "string"
-          },
-          "language": {
+          "preferredLanguage": {
             "$ref": "#/components/schemas/Language"
-          }
-        }
-      },
-      "Language": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Hy",
-          "Ru",
-          "En"
-        ],
-        "enum": [
-          1,
-          2,
-          3
-        ]
-      },
-      "UpdateEmployeeCommand": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/PersonBasicCommand"
           },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "userId": {
-                "type": "string"
-              },
-              "email": {
-                "type": "string"
-              },
-              "countryCode": {
-                "type": "string"
-              },
-              "phoneNumber": {
-                "type": "string"
-              },
-              "role": {
-                "type": "string"
-              },
-              "permissions": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/InformationActionPermissionDto"
-                }
-              }
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InformationActionPermissionDto"
             }
           }
-        ]
+        }
       },
       "EmployeePermissionResponse": {
         "type": "object",
@@ -946,7 +916,7 @@
           "id": {
             "type": "string"
           },
-          "language": {
+          "preferredLanguage": {
             "nullable": true,
             "oneOf": [
               {
@@ -954,29 +924,16 @@
               }
             ]
           },
-          "firstname": {
+          "firstName": {
             "type": "string",
             "nullable": true
           },
-          "lastname": {
+          "lastName": {
             "type": "string",
             "nullable": true
           },
-          "middlename": {
+          "middleName": {
             "type": "string",
-            "nullable": true
-          },
-          "isLocalCitizen": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "socialCard": {
-            "type": "string",
-            "nullable": true
-          },
-          "birthdate": {
-            "type": "string",
-            "format": "date-time",
             "nullable": true
           },
           "email": {
@@ -1091,6 +1048,9 @@
           "disableReason": {
             "type": "string",
             "nullable": true
+          },
+          "preferredLanguage": {
+            "$ref": "#/components/schemas/Language"
           }
         }
       },
@@ -1109,13 +1069,13 @@
           "phoneNumber": {
             "type": "string"
           },
-          "firstname": {
+          "firstName": {
             "type": "string"
           },
-          "lastname": {
+          "lastName": {
             "type": "string"
           },
-          "middlename": {
+          "middleName": {
             "type": "string"
           },
           "birthdate": {

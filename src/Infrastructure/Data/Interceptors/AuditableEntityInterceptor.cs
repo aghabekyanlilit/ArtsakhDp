@@ -57,9 +57,9 @@ public class AuditableEntityInterceptor : SaveChangesInterceptor
         {
             if (personEntry.State == EntityState.Added || personEntry.State == EntityState.Modified)
             {
-                personEntry.Entity.Firstname = personEntry.Entity.Firstname is not null ? personEntry.Entity.Firstname.ToUpperInvariant() : string.Empty;
-                personEntry.Entity.Lastname = personEntry.Entity.Lastname is not null ? personEntry.Entity.Lastname.ToUpperInvariant() : string.Empty;
-                personEntry.Entity.Middlename = personEntry.Entity.Middlename is not null ? personEntry.Entity.Middlename.ToUpperInvariant() : string.Empty;
+                personEntry.Entity.FirstName = personEntry.Entity.FirstName is not null ? personEntry.Entity.FirstName.ToUpperInvariant() : string.Empty;
+                personEntry.Entity.LastName = personEntry.Entity.LastName is not null ? personEntry.Entity.LastName.ToUpperInvariant() : string.Empty;
+                personEntry.Entity.MiddleName = personEntry.Entity.MiddleName is not null ? personEntry.Entity.MiddleName.ToUpperInvariant() : string.Empty;
             }
         }
     }

@@ -83,9 +83,9 @@ export class TranslateDataComponent implements OnInit {
       this.translations.push(
         this.#fb.group({
           language: [+lang],
-          firstname: new FormControl(existing ? existing.firstname : '', [this.#languageValidator.getPattern(+lang)]),
-          lastname: new FormControl(existing ? existing.lastname : '', [this.#languageValidator.getPattern(+lang)]),
-          middlename: new FormControl(existing ? existing.middlename : '', [this.#languageValidator.getPattern(+lang)])
+          firstName: new FormControl(existing ? existing.firstName : '', [this.#languageValidator.getPattern(+lang)]),
+          lastName: new FormControl(existing ? existing.lastName : '', [this.#languageValidator.getPattern(+lang)]),
+          middleName: new FormControl(existing ? existing.middleName : '', [this.#languageValidator.getPattern(+lang)])
         })
       );
     });
@@ -95,16 +95,16 @@ export class TranslateDataComponent implements OnInit {
     return this.formGroup.get('translations') as FormArray;
   }
 
-  get firstname() {
-    return this.formGroup.get('firstname');
+  get firstName() {
+    return this.formGroup.get('firstName');
   }
 
-  get lastname() {
-    return this.formGroup.get('lastname');
+  get lastName() {
+    return this.formGroup.get('lastName');
   }
 
-  get middlename() {
-    return this.formGroup.get('middlename');
+  get middleName() {
+    return this.formGroup.get('middleName');
   }
 
   submit() {
@@ -115,9 +115,9 @@ export class TranslateDataComponent implements OnInit {
     this.formGroup.value.translations.map(x => {
       const tr = new PersonTranslationDto();
       tr.language = x.language;
-      tr.firstname = x.firstname;
-      tr.lastname = x.lastname;
-      tr.middlename = x.middlename;
+      tr.firstName = x.firstName;
+      tr.lastName = x.lastName;
+      tr.middleName = x.middleName;
       translations.push(tr);
     });
 

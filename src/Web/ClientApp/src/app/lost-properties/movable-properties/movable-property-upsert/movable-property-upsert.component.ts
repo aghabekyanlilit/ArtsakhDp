@@ -125,7 +125,7 @@ export class MovablePropertyUpsertComponent implements OnInit {
     request$.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
-        this.router.navigate(['../../'], { relativeTo: this.route });
+        this.router.navigate([this.id ? '../../' : '../'], { relativeTo: this.route });
       }),
       finalize(() => this.isLoading.set(false)),
       catchError(res => throwError(() => res.errors))

@@ -27,12 +27,12 @@ public class EmployeePermissionService : IEmployeePermissionService
         }
     }
 
-    public List<EmployeePermission> CreatePermissions(IEnumerable<InformationActionPermissionDto> permissionsDto, string userId)
+    public List<EmployeePermission> CreatePermissions(IEnumerable<InformationActionPermissionDto> permissionsDto, Guid employeeProfileId)
     {
         return [.. permissionsDto
             .SelectMany(p => p.ActionTypes.Select(action => new EmployeePermission
             {
-                UserId = userId,
+                EmployeeProfileId = employeeProfileId,
                 InformationType = p.InformationType,
                 ActionType = action
             }))];

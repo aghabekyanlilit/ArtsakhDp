@@ -11,4 +11,5 @@ public class LandBaseResponse
     public bool HasCertificateFiles { get; set; }
     public AddressResponse? Address { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
+    public string? OwnerFullName { get; set; }
 }

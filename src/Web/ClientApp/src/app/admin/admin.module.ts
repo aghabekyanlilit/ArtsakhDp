@@ -9,6 +9,7 @@ import {peopleResolver} from "../resolvers/people/people.resolver";
 import {LostPropertiesComponent} from "./lost-properties/lost-properties.component";
 import {auditsResolver} from "../resolvers/admin/audits/audits.resolver";
 import {superAdminGuard} from "../core/guard/superadmin.guard";
+import {familyResolver} from "../resolvers/admin/family/family.resolver";
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -40,6 +41,17 @@ const routes: Routes = [
     resolve: { paginatedList: auditsResolver },
     runGuardsAndResolvers: 'always',
     canActivate: [superAdminGuard]
+  },
+  {
+    path: 'family',
+    loadComponent: () => import('./family/family.component').then(f => f.FamilyComponent),
+    resolve: { paginatedList: familyResolver },
+    runGuardsAndResolvers: 'always'
+  },
+  {
+    path: 'family/:id',
+    loadComponent: () => import('./family/family-details/family-details.component')
+      .then(f => f.FamilyDetailsComponent)
   }
 ];
 

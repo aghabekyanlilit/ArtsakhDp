@@ -3,9 +3,6 @@ using ArtsakhApp.Application.LegalPeople;
 using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
-using ArtsakhApp.Application.MovableProperties;
-using ArtsakhApp.Application.MovableProperties.Models.Queries;
-using ArtsakhApp.Application.MovableProperties.Models.Responses;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
@@ -135,5 +132,15 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
             return NotFound();
 
         return Ok(legalPeople);
+    }
+
+    [HttpGet("family-legal-people")]
+    public async Task<ActionResult<List<LegalPersonResponse>>> GetFamilyLegalPeople(
+        [FromQuery] GetFamilyLegalPeopleQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await legalPersonService.GetFamilyLegalPeopleAsync(query, cancellationToken);
+
+        return Ok(result);
     }
 }

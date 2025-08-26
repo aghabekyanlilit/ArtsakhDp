@@ -96,17 +96,17 @@ public partial class PersonService
                 {
                     Language = lang,
                     PersonId = person.Id,
-                    Firstname = personRequest.Firstname,
-                    Middlename = personRequest.Middlename,
-                    Lastname = personRequest.Lastname
+                    FirstName = personRequest.FirstName,
+                    MiddleName = personRequest.MiddleName,
+                    LastName = personRequest.LastName
                 };
                 person.PersonTranslations.Add(translation);
             }
             else
             {
-                translation.Firstname = personRequest.Firstname;
-                translation.Middlename = personRequest.Middlename;
-                translation.Lastname = personRequest.Lastname;
+                translation.FirstName = personRequest.FirstName;
+                translation.MiddleName = personRequest.MiddleName;
+                translation.LastName = personRequest.LastName;
             }
 
             person.Birthdate = Convert.ToDateTime(personRequest.Birthdate);
@@ -211,22 +211,22 @@ public partial class PersonService
             {
                 PersonId = person.Id,
                 Language = lang,
-                Firstname = request.Firstname,
-                Lastname = request.Lastname,
-                Middlename = request.Middlename
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                MiddleName = request.MiddleName
             };
             person.PersonTranslations.Add(translation);
         }
         else
         {
-            if (!string.IsNullOrWhiteSpace(request.Firstname))
-                translation.Firstname = request.Firstname;
+            if (!string.IsNullOrWhiteSpace(request.FirstName))
+                translation.FirstName = request.FirstName;
 
-            if (!string.IsNullOrWhiteSpace(request.Lastname))
-                translation.Lastname = request.Lastname;
+            if (!string.IsNullOrWhiteSpace(request.LastName))
+                translation.LastName = request.LastName;
 
-            if (!string.IsNullOrWhiteSpace(request.Middlename))
-                translation.Middlename = request.Middlename;
+            if (!string.IsNullOrWhiteSpace(request.MiddleName))
+                translation.MiddleName = request.MiddleName;
         }
 
         await context.SaveChangesAsync(cancellationToken);
@@ -313,16 +313,16 @@ public partial class PersonService
             {
                 Language = lang,
                 PersonId = person.Id,
-                Firstname = request.Firstname,
-                Middlename = request.Middlename,
-                Lastname = request.Lastname
+                FirstName = request.FirstName,
+                MiddleName = request.MiddleName,
+                LastName = request.LastName
             });
         }
         else if (person.VerificationStatus != VerificationStatus.Approved)
         {
-            translation.Firstname = request.Firstname;
-            translation.Middlename = request.Middlename;
-            translation.Lastname = request.Lastname;
+            translation.FirstName = request.FirstName;
+            translation.MiddleName = request.MiddleName;
+            translation.LastName = request.LastName;
         }
     }
 
@@ -397,16 +397,16 @@ public partial class PersonService
                 {
                     PersonId = person.Id,
                     Language = langCode,
-                    Firstname = dto.Firstname,
-                    Middlename = dto.Middlename,
-                    Lastname = dto.Lastname
+                    FirstName = dto.FirstName,
+                    MiddleName = dto.MiddleName,
+                    LastName = dto.LastName
                 });
             }
             else
             {
-                translation.Firstname = dto.Firstname;
-                translation.Middlename = dto.Middlename;
-                translation.Lastname = dto.Lastname;
+                translation.FirstName = dto.FirstName;
+                translation.MiddleName = dto.MiddleName;
+                translation.LastName = dto.LastName;
             }
         }
 

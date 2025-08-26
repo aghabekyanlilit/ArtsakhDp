@@ -152,22 +152,6 @@ public class PeopleController(
         return Ok(translations);
     }
 
-    [HttpGet("base-account-info")]
-    public async Task<ActionResult<PersonBaseAccountInfoResponse?>> GetPersonBaseAccountInfo(
-        [FromQuery] string socialCard,
-        CancellationToken cancellationToken)
-    {
-        if (string.IsNullOrWhiteSpace(socialCard))
-            return BadRequest("Social card must be provided.");
-
-        var result = await personService.GetPersonBaseAccountInfoAsync(socialCard, cancellationToken);
-
-        if (result == null)
-            return NoContent();
-
-        return Ok(result);
-    }
-
     [HttpGet("by-filter")]
     public async Task<ActionResult<PaginatedList<PersonResponse>>> GetPeopleByFilter(
        [FromQuery] GetPeopleByFilterQuery query,

@@ -6,13 +6,10 @@ namespace ArtsakhApp.WebIdentity.Employees.Models.Responses;
 public class EmployeeResponse
 {
     public string Id { get; set; }
-    public Language? Language { get; set; }
-    public string? Firstname { get; set; }
-    public string? Lastname { get; set; }
-    public string? Middlename { get; set; }
-    public bool? IsLocalCitizen { get; set; }
-    public string? SocialCard { get; set; }
-    public DateTime? Birthdate { get; set; }
+    public Language? PreferredLanguage { get; set; }
+    public string? FirstName { get; set; }
+    public string? LastName { get; set; }
+    public string? MiddleName { get; set; }
     public string? Email { get; set; }
     public string? CountryCode { get; set; }
     public string? PhoneNumber { get; set; }

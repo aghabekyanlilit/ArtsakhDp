@@ -113,4 +113,14 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
 
         return Ok(movableProperties);
     }
+
+    [HttpGet("family-movable-properties")]
+    public async Task<ActionResult<List<MovablePropertyResponse>>> GetFamilyMovableProperties(
+         [FromQuery] GetFamilyMovablePropertiesQuery query,
+         CancellationToken cancellationToken)
+    {
+        var result = await movablePropertyService.GetFamilyMovablePropertiesAsync(query, cancellationToken);
+
+        return Ok(result);
+    }
 }

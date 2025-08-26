@@ -108,4 +108,14 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
 
         return Ok(buildings);
     }
+
+    [HttpGet("family-buildings")]
+    public async Task<ActionResult<List<BuildingResponse>>> GetFamilyBuildings(
+        [FromQuery] GetFamilyBuildingsQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await buildingService.GetFamilyBuildingsAsync(query, cancellationToken);
+
+        return Ok(result);
+    }
 }

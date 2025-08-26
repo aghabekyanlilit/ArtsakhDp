@@ -24,17 +24,17 @@ public class RegistrationModel
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
-    public string Firstname { set; get; }
+    public string FirstName { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
-    public string Lastname { set; get; }
+    public string LastName { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
-    public string Patronymic { set; get; }
+    public string MiddleName { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
@@ -143,14 +143,14 @@ public class Registration : PageModel
         
         // Custom server-side validation based on language
        var language = Enum.Parse<Language>(RegistrationModel.Language, ignoreCase: true);
-       ValidateLanguageField(RegistrationModel.Firstname, "Firstname", _sharedLocalizer.Get("FirstName"), language);
-       ValidateLanguageField(RegistrationModel.Lastname, "Lastname",  _sharedLocalizer.Get("LastName"), language);
-       ValidateLanguageField(RegistrationModel.Patronymic, "Patronymic",  _sharedLocalizer.Get("MiddleName"), language);
+       ValidateLanguageField(RegistrationModel.FirstName, "FirstName", _sharedLocalizer.Get("FirstName"), language);
+       ValidateLanguageField(RegistrationModel.LastName, "LastName",  _sharedLocalizer.Get("LastName"), language);
+       ValidateLanguageField(RegistrationModel.MiddleName, "MiddleName",  _sharedLocalizer.Get("MiddleName"), language);
 
         // If any model error exists, return early
-        if (ModelState.GetValidationState("RegistrationModel.Firstname") != ModelValidationState.Valid 
-            || ModelState.GetValidationState("RegistrationModel.Lastname") != ModelValidationState.Valid 
-            || ModelState.GetValidationState("RegistrationModel.Patronymic") != ModelValidationState.Valid)
+        if (ModelState.GetValidationState("RegistrationModel.FirstName") != ModelValidationState.Valid 
+            || ModelState.GetValidationState("RegistrationModel.LastName") != ModelValidationState.Valid 
+            || ModelState.GetValidationState("RegistrationModel.MiddleName") != ModelValidationState.Valid)
         {
             return Page();
         }
@@ -176,16 +176,16 @@ public class Registration : PageModel
             }
             else
             {
-                bool isModified = !string.Equals(personTranslation.Firstname, RegistrationModel.Firstname?.Trim(), StringComparison.OrdinalIgnoreCase)
-                    || !string.Equals(personTranslation.Lastname, RegistrationModel.Lastname?.Trim(), StringComparison.OrdinalIgnoreCase)
-                    || !string.Equals(personTranslation.Middlename, RegistrationModel.Patronymic?.Trim(), StringComparison.OrdinalIgnoreCase)
+                bool isModified = !string.Equals(personTranslation.FirstName, RegistrationModel.FirstName?.Trim(), StringComparison.OrdinalIgnoreCase)
+                    || !string.Equals(personTranslation.LastName, RegistrationModel.LastName?.Trim(), StringComparison.OrdinalIgnoreCase)
+                    || !string.Equals(personTranslation.MiddleName, RegistrationModel.MiddleName?.Trim(), StringComparison.OrdinalIgnoreCase)
                     || verifiedPerson.Birthdate.ToString("yyyy-MM-dd") != RegistrationModel.Birthdate;
 
                 if (isModified)
                 {
-                    RegistrationModel.Firstname = personTranslation.Firstname;
-                    RegistrationModel.Lastname = personTranslation.Lastname;
-                    RegistrationModel.Patronymic = personTranslation.Middlename;
+                    RegistrationModel.FirstName = personTranslation.FirstName;
+                    RegistrationModel.LastName = personTranslation.LastName;
+                    RegistrationModel.MiddleName = personTranslation.MiddleName;
                     RegistrationModel.Birthdate = verifiedPerson.Birthdate.ToString("yyyy-MM-dd");
 
                     ViewData["IsFullReadonly"] = true;
@@ -202,9 +202,9 @@ public class Registration : PageModel
 
         var registrationRequest = new RegistrationCommand
         {
-            Firstname = RegistrationModel.Firstname!,
-            Lastname = RegistrationModel.Lastname!,
-            Middlename = RegistrationModel.Patronymic!,
+            FirstName = RegistrationModel.FirstName!,
+            LastName = RegistrationModel.LastName!,
+            MiddleName = RegistrationModel.MiddleName!,
             IsLocalCitizen = RegistrationModel.IsLocalCitizen,
             SocialCard = RegistrationModel.SocialCard,
             Birthdate = RegistrationModel.Birthdate,

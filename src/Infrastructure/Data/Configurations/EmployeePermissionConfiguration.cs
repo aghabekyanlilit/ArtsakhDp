@@ -9,9 +9,9 @@ public class EmployeePermissionConfiguration : IEntityTypeConfiguration<Employee
     {
         builder.HasKey(x => x.Id);
 
-        builder.HasOne(x => x.User)
+        builder.HasOne(x => x.EmployeeProfile)
                .WithMany(u => u.Permissions)
-               .HasForeignKey(x => x.UserId)
+               .HasForeignKey(x => x.EmployeeProfileId)
                .OnDelete(DeleteBehavior.Cascade);
 
         builder.Property(x => x.InformationType).IsRequired();

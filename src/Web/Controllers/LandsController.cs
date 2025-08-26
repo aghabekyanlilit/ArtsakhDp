@@ -103,4 +103,14 @@ public class LandsController(ILandService landService) : ApiControllerBase
 
         return Ok(lands);
     }
+
+    [HttpGet("family-lands")]
+    public async Task<ActionResult<List<LandResponse>>> GetFamilyLands(
+          [FromQuery] GetFamilyLandsQuery query,
+          CancellationToken cancellationToken)
+    {
+        var result = await landService.GetFamilyLandsAsync(query, cancellationToken);
+
+        return Ok(result);
+    }
 }

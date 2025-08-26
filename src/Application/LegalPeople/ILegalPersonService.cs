@@ -20,6 +20,10 @@ public interface ILegalPersonService
     Task<List<CoOwnedLegalPersonResponse>> GetCoOwnedLegalPeopleAsync(
         GetUserLegalPeopleQuery query,
         CancellationToken cancellationToken);
+
+    Task<List<LegalPersonResponse>> GetFamilyLegalPeopleAsync(
+        GetFamilyLegalPeopleQuery query,
+        CancellationToken cancellationToken);
 }
 
 

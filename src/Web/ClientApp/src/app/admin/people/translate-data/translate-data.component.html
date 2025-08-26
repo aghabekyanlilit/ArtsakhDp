@@ -13,23 +13,23 @@
         </div>
         <div class="flex-row gap-16 input-container">
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.firstname' | translate }}</mat-label>
-            <input matInput formControlName="firstname">
-            <mat-error *ngIf="group.get('firstname')?.hasError('pattern')">
+            <mat-label>{{ 'person.firstName' | translate }}</mat-label>
+            <input matInput formControlName="firstName">
+            <mat-error *ngIf="group.get('firstName')?.hasError('pattern')">
               {{ 'validationMessages.languagePattern' + Language[group.value.language] | translate }}
             </mat-error>
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.lastname' | translate }}</mat-label>
-            <input matInput formControlName="lastname">
-            <mat-error *ngIf="group.get('lastname')?.hasError('pattern')">
+            <mat-label>{{ 'person.lastName' | translate }}</mat-label>
+            <input matInput formControlName="lastName">
+            <mat-error *ngIf="group.get('lastName')?.hasError('pattern')">
               {{ 'validationMessages.languagePattern' + Language[group.value.language] | translate }}
             </mat-error>
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.middlename' | translate }}</mat-label>
-            <input matInput formControlName="middlename">
-            <mat-error *ngIf="group.get('middlename')?.hasError('pattern')">
+            <mat-label>{{ 'person.middleName' | translate }}</mat-label>
+            <input matInput formControlName="middleName">
+            <mat-error *ngIf="group.get('middleName')?.hasError('pattern')">
               {{ 'validationMessages.languagePattern' + Language[group.value.language] | translate }}
             </mat-error>
           </mat-form-field>

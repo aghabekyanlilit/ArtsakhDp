@@ -26,7 +26,6 @@ public class User : IdentityUser
     public DateTime? DisableDate { get; set; }
     public string? DisableReason { get; set; }
     public Language PreferredLanguage { get; set; }
-    public ICollection<EmployeePermission> Permissions { get; set; }
     public bool HasVerificationProgress =>
         PhoneNumberConfirmed &&
         EmailConfirmed &&
@@ -37,4 +36,7 @@ public class User : IdentityUser
 
     public ICollection<UserNotification> UserNotifications { get; set; }
     public ICollection<UserMessage> UserMessages { get; set; }
+    public EmployeeProfile? EmployeeProfile { get; set; }
+    public Guid? ProfilePhotoId { get; set; }
+    public FileMetadata? ProfilePhoto { get; set; }
 }

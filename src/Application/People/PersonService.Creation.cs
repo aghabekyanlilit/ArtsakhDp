@@ -52,9 +52,9 @@ public partial class PersonService
                 new PersonTranslation
                 {
                     Language = lang,
-                    Firstname = request.Firstname,
-                    Middlename = request.Middlename,
-                    Lastname = request.Lastname,
+                    FirstName = request.FirstName,
+                    MiddleName = request.MiddleName,
+                    LastName = request.LastName,
                 }
             }
         };
@@ -224,9 +224,9 @@ public partial class PersonService
                     new PersonTranslation
                     {
                         Language = lang,
-                        Firstname = request.Firstname,
-                        Middlename = request.Middlename,
-                        Lastname = request.Lastname
+                        FirstName = request.FirstName,
+                        MiddleName = request.MiddleName,
+                        LastName = request.LastName
                     }
                 }
             };

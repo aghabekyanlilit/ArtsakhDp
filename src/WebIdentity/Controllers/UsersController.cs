@@ -32,6 +32,7 @@ public class UsersController(UserManager<User> userManager,
             return BadRequest("User ID is missing.");
 
         var user = await userManager.Users
+            .Include(u => u.EmployeeProfile)
             .Include(u => u.Person)
                 .ThenInclude(p => p.PersonTranslations)
             .FirstOrDefaultAsync(u => u.Id == currentUserService.Id);
@@ -51,9 +52,22 @@ public class UsersController(UserManager<User> userManager,
         var langCode = LanguageHelper.ToCode(language);
         var roles = await userManager.GetRolesAsync(user);
 
-        var firstName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Firstname);
-        var lastName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Lastname);
-        var middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.Middlename);
+        string? firstName;
+        string? lastName;
+        string? middleName;
+
+        if (user.EmployeeProfile != null)
+        {
+            firstName = user.EmployeeProfile.FirstName;
+            lastName = user.EmployeeProfile.LastName;
+            middleName = user.EmployeeProfile.MiddleName;
+        }
+        else
+        {
+            firstName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.FirstName);
+            lastName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.LastName);
+            middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.MiddleName);
+        }
 
         var userInfo = new UserInfoResponse(
             user.Id,
