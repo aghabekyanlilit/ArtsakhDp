@@ -1,34 +1,19 @@
-import {Injectable} from '@angular/core';
-import {CanActivate, Route, Router} from '@angular/router';
-import {OidcSecurityService} from 'angular-auth-oidc-client';
-import {Observable, take} from 'rxjs';
+import { CanActivateFn } from '@angular/router';
+import {inject} from "@angular/core";
+import {map} from "rxjs/operators";
+import {UsersClient} from "../../auth-api-client";
+import {LanguageSupportService} from "../services/language-support.service";
 
-@Injectable({
-  providedIn: 'root'
-})
-export class PermissionGuard implements CanActivate {
+export const permissionGuard: CanActivateFn = (route, state) => {
+  const users = inject(UsersClient);
+  const languageService = inject(LanguageSupportService);
+  const requiredPermission = route.data['permissionAction'];
+  const requiredInfo = route.data['permissionInfo'];
 
-  constructor(
-    private router: Router,
-    private oidcSecurityService: OidcSecurityService
-  ) {
-  }
-
-
-  canActivate(route: Route): Observable<boolean> | Promise<boolean> | boolean {
-    return this._handlePermission(`${route.data?.urlSegment}`);
-  }
-
-  private _handlePermission = async (url?: string) => {
-
-    const user = await this.oidcSecurityService.userData$.pipe(take(1)).toPromise();
-    const role = user?.userData.role;
-
-    if (role !== 'User' && url === '/admin') {
-      return true;
-    }
-
-    await this.router.navigateByUrl('/not-found');
-    return true;
-  }
-}
+  return users.users_GetUserInfo(languageService.currentLanguageEnum).pipe(
+    map(res => {
+      return res.permissions.find(p=>
+          p.actionTypes.includes(requiredPermission) && p.informationType == requiredInfo) != null;
+    })
+  );
+};

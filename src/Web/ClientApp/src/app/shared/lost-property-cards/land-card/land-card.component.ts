@@ -6,6 +6,7 @@ import {TranslateModule} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
 import {CoOwnerComponent} from "../../../lost-properties/co-owner/co-owner.component";
 import {MatMiniFabButton} from "@angular/material/button";
+import {NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-land-card',
@@ -15,7 +16,8 @@ import {MatMiniFabButton} from "@angular/material/button";
     TranslateModule,
     MatIcon,
     CoOwnerComponent,
-    MatMiniFabButton
+    MatMiniFabButton,
+    NgIf
   ],
   templateUrl: './land-card.component.html',
   styleUrl: './land-card.component.css'
@@ -24,7 +26,7 @@ export class LandCardComponent {
 
   @Input() land!: LandResponse;
   @Input() isAdmin: boolean = false;
-
+  @Input() edit: boolean = false;
 
   protected readonly LandType = LandType;
 

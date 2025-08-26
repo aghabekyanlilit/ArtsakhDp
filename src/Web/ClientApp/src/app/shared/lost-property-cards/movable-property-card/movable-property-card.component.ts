@@ -6,6 +6,7 @@ import {MatCardModule} from "@angular/material/card";
 import {MatMiniFabButton} from "@angular/material/button";
 import {TranslatePipe} from "@ngx-translate/core";
 import {ActivatedRoute, Router} from "@angular/router";
+import {NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-movable-property-card',
@@ -15,7 +16,8 @@ import {ActivatedRoute, Router} from "@angular/router";
     MatIcon,
     MatCardModule,
     MatMiniFabButton,
-    TranslatePipe
+    TranslatePipe,
+    NgIf
   ],
   templateUrl: './movable-property-card.component.html',
   styleUrl: './movable-property-card.component.css'
@@ -24,6 +26,7 @@ export class MovablePropertyCardComponent {
 
   @Input() movableProperty!: MovablePropertyResponse;
   @Input() isAdmin: boolean = false;
+  @Input() edit: boolean = false;
 
   protected readonly MovablePropertyType = MovablePropertyType;
 

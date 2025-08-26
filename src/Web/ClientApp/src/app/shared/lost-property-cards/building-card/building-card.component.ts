@@ -6,11 +6,12 @@ import {MatIcon} from "@angular/material/icon";
 import {CoOwnerComponent} from "../../../lost-properties/co-owner/co-owner.component";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {TranslatePipe} from "@ngx-translate/core";
+import {NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-building-card',
   standalone: true,
-  imports: [MatCardModule, MatMiniFabButton, MatIcon, CoOwnerComponent, RouterLink, TranslatePipe],
+  imports: [MatCardModule, MatMiniFabButton, MatIcon, CoOwnerComponent, RouterLink, TranslatePipe, NgIf],
   templateUrl: './building-card.component.html',
   styleUrl: './building-card.component.css'
 })
@@ -18,6 +19,7 @@ export class BuildingCardComponent {
 
   @Input() building!: BuildingResponse;
   @Input() isAdmin: boolean = false;
+  @Input() edit: boolean = false;
 
   protected readonly BuildingType = BuildingType;
 

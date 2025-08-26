@@ -115,6 +115,7 @@ export class LandUpsertComponent implements OnInit {
       })
       : Object.assign(new CreateLandCommand(), this.formGroup.value, {
         coOwnerIds: this.coOwners().map(x => x.id),
+        address: Object.assign(new UpsertAddressCommand(), this.formGroup.get('address').value)
       });
 
     console.log(command)
