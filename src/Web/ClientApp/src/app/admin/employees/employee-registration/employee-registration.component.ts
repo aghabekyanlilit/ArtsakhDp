@@ -36,6 +36,7 @@ import {MatCardModule} from "@angular/material/card";
 import {SnackbarService} from "../../../core/services/snackbar.service";
 import {LanguageValidatorService} from "../../../core/services/language-validator.service";
 import {LanguageSupportService} from "../../../core/services/language-support.service";
+import {WhiteSpaceValidatorService} from "../../../core/services/white-space-validator.service";
 
 @Component({
   selector: 'app-employee-registration',
@@ -77,11 +78,11 @@ export class EmployeeRegistrationComponent implements OnInit {
   #router = inject(Router);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
   #languageValidator = inject(LanguageValidatorService);
   #languageService = inject(LanguageSupportService);
   selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1);
 
-  existingUser: any;
   oldPermissions: FormGroup[] = [];
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
@@ -132,16 +133,16 @@ export class EmployeeRegistrationComponent implements OnInit {
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
       preferredLanguage: [Language[this.selectedLanguage], Validators.required],
-      firstName: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+      firstName: ['', [Validators.required, Validators.maxLength(this.maxLength()), this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-      lastName: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+      lastName: ['', [Validators.required, Validators.maxLength(this.maxLength()), this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-      middleName: ['', [Validators.required, Validators.maxLength(this.maxLength()),
+      middleName: ['', [Validators.required, Validators.maxLength(this.maxLength()), this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
       role: ['', Validators.required],
       phoneNumber: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', Validators.required],
+      password: ['', [Validators.required, Validators.pattern(/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/)]],
       permissions: new FormArray([
         new FormGroup(
           {
@@ -159,7 +160,8 @@ export class EmployeeRegistrationComponent implements OnInit {
     return [
       Validators.required,
       this.#languageValidator.getPattern(this.formGroup.get('preferredLanguage').value),
-      Validators.maxLength(this.maxLength())
+      Validators.maxLength(this.maxLength()),
+      this.#whiteSpace.noWhitespaceValidator
     ]
   }
 
@@ -216,11 +218,9 @@ export class EmployeeRegistrationComponent implements OnInit {
     this.isSubmitted.set(true);
     const phoneData = this.formGroup.get('phoneNumber').value;
 
-    let command =
-      this.existingUser ? Object.assign(this.formGroup.value, new UpdateEmployeeCommand()) : Object.assign(this.formGroup.value, new RegisterEmployeeCommand());
+    let command = Object.assign(this.formGroup.value, new RegisterEmployeeCommand());
     command.countryCode = phoneData.dialCode;
     command.phoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
-    this.existingUser ? command.userId = this.existingUser.userId : '';
 
     command.permissions = this.permissions.controls
       .map(control => {
@@ -236,9 +236,7 @@ export class EmployeeRegistrationComponent implements OnInit {
       })
       .filter(p => p !== null);
 
-    const request$: any = this.existingUser
-      ? this.#employees.update(command)
-      : this.#employees.create(command);
+    const request$: any = this.#employees.create(command);
     request$.pipe(
       takeUntil(this._onDestroy),
       tap(() => {

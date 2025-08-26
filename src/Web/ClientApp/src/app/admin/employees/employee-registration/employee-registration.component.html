@@ -27,6 +27,9 @@
           <mat-error *ngIf="formGroup.get('firstName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('firstName')?.errors?.whitespace">
+            {{ 'validationMessages.whitespace' | translate }}
+          </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.lastName' | translate }}</mat-label>
@@ -39,6 +42,9 @@
           </mat-error>
           <mat-error *ngIf="formGroup.get('lastName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
+          </mat-error>
+          <mat-error *ngIf="formGroup.get('lastName')?.errors?.whitespace">
+            {{ 'validationMessages.whitespace' | translate }}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
@@ -53,20 +59,23 @@
           <mat-error *ngIf="formGroup.get('middleName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('middleName')?.errors?.whitespace">
+            {{ 'validationMessages.whitespace' | translate }}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'employees.role' | translate }}</mat-label>
+          <mat-select formControlName="role">
+            <mat-option *ngFor="let role of roles"
+                        [value]="role">
+              {{ 'roles.' + role | translate }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="formGroup.get('role').hasError('required')">
+            {{ 'validationMessages.required' | translate }}
+          </mat-error>
         </mat-form-field>
       </div>
-      <mat-form-field appearance="outline">
-        <mat-label>{{ 'employees.role' | translate }}</mat-label>
-        <mat-select formControlName="role">
-          <mat-option *ngFor="let role of roles"
-                      [value]="role">
-            {{ 'roles.' + role | translate }}
-          </mat-option>
-        </mat-select>
-        <mat-error *ngIf="formGroup.get('role').hasError('required')">
-          {{ 'validationMessages.required' | translate }}
-        </mat-error>
-      </mat-form-field>
       <div *ngIf="formGroup.get('role')?.value !== Role.Secretary">
         <div formArrayName="permissions">
           <fieldset *ngFor="let group of permissions.controls; let i = index" [formGroupName]="i">
@@ -128,24 +137,25 @@
             {{ 'validationMessages.emailFormat' | translate }}
           </mat-error>
         </mat-form-field>
-        @if (!existingUser || (existingUser && !existingUser.hasAccount)) {
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'employees.password' | translate }}</mat-label>
-            <input matInput placeholder="" formControlName="password" [type]="hide() ? 'password' : 'text'">
-            <button
-              mat-icon-button
-              matSuffix
-              type="button"
-              (click)="clickEvent($event)"
-              [attr.aria-label]="'Hide password'"
-              [attr.aria-pressed]="hide()">
-              <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
-            </button>
-            <mat-error *ngIf="formGroup.get('password').hasError('required')">
-              {{ 'validationMessages.required' | translate }}
-            </mat-error>
-          </mat-form-field>
-        }
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'employees.password' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="password" [type]="hide() ? 'password' : 'text'">
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="clickEvent($event)"
+            [attr.aria-label]="'Hide password'"
+            [attr.aria-pressed]="hide()">
+            <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="formGroup.get('password').hasError('required')">
+            {{ 'validationMessages.required' | translate }}
+          </mat-error>
+          <mat-error *ngIf="formGroup.get('password')?.hasError('pattern') && formGroup.get('password')?.touched">
+            {{'validationMessages.passwordPattern' | translate}}
+          </mat-error>
+        </mat-form-field>
       </div>
     </div>
     <div class="flex-row-center">
