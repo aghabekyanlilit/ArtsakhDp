@@ -1103,6 +1103,12 @@
           },
           "preferredLanguage": {
             "$ref": "#/components/schemas/Language"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePermissionResponse"
+            }
           }
         }
       },
@@ -1135,8 +1141,7 @@
             "type": "string"
           },
           "reason": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       }

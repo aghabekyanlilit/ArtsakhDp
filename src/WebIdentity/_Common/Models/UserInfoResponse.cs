@@ -1,4 +1,5 @@
 using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Responses;
 
 namespace ArtsakhApp.WebIdentity._Common.Models;
 
@@ -15,5 +16,6 @@ public record UserInfoResponse(
     bool EmailConfirmed,
     bool PhoneConfirmed,
     bool HasVerificationProgress,
-    Language PreferredLanguage
+    Language PreferredLanguage,
+    List<EmployeePermissionResponse> Permissions
 );

@@ -1,9 +1,11 @@
+using System.Threading;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
+using ArtsakhApp.WebIdentity.Employees;
 using ArtsakhApp.WebIdentity.Users;
 using ArtsakhApp.WebIdentity.Users.Models.Commands;
 using Microsoft.AspNetCore.Authentication;
@@ -21,7 +23,8 @@ namespace ArtsakhApp.WebIdentity.Controllers;
 [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class UsersController(UserManager<User> userManager,
     ICurrentUserService currentUserService,
-    IUserService userService) : ApiControllerBase
+    IUserService userService,
+    IEmployeeService employeeService) : ApiControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -69,6 +72,8 @@ public class UsersController(UserManager<User> userManager,
             middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.MiddleName);
         }
 
+        var permissions = await employeeService.GetPermissionsByEmployeeIdAsync(user.Id, CancellationToken.None);
+
         var userInfo = new UserInfoResponse(
             user.Id,
             user.PersonId,
@@ -82,7 +87,8 @@ public class UsersController(UserManager<User> userManager,
             user.EmailConfirmed,
             user.PhoneNumberConfirmed,
             user.HasVerificationProgress,
-            user.PreferredLanguage
+            user.PreferredLanguage,
+            permissions
         );
 
         return Ok(userInfo);
