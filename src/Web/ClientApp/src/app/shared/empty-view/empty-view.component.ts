@@ -13,10 +13,10 @@ import {MatButtonModule} from "@angular/material/button";
   styleUrl: './empty-view.component.css'
 })
 export class EmptyViewComponent {
-  @Input() imageUrl!: string;
+  @Input() imageUrl: string = 'assets/images/no-data.svg';
   @Input() imageHeight: number = 150;
 
-  @Input() text!: string;
+  @Input() text: string = 'noDataYet';
   @Input() withButton: boolean = true;
   @Input() buttonText!: string;
   @Input() buttonIcon: string = 'person_add';
