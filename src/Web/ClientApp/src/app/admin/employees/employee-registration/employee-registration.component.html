@@ -1,20 +1,5 @@
 <div class="flex-column p-20 gap-20">
   <h1 class="mat-headline-large">{{ 'employees.employeeRegistration' | translate }}</h1>
-  <!--<mat-card appearance="outlined">
-    <mat-card-content class="flex-column gap-20">
-      <div class="mat-title-large">* {{ 'family.memberDataForm.ssnHint' | translate }}</div>
-      <mat-form-field appearance="outline" class="w-100">
-        <mat-label>{{ 'family.memberDataForm.ssn' | translate }}</mat-label>
-        <input matInput placeholder="" [(ngModel)]="ssnSearchValue">
-      </mat-form-field>
-      <mat-card-actions class="flex-row-center">
-        <button mat-stroked-button class="" (click)="checkExistingUser()">
-          {{ 'family.memberDataForm.checkAvailability' | translate }}
-          <mat-icon>search</mat-icon>
-        </button>
-      </mat-card-actions>
-    </mat-card-content>
-  </mat-card>-->
   <form class="flex-column gap-20" [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
     <div class="flex-column gap-20">
       <div class="flex-row-wrap gap-20">
@@ -96,6 +81,9 @@
                     {{ 'informationType.' + InformationType[type] | translate }}
                   </mat-option>
                 </mat-select>
+                <mat-error *ngIf="group.get('informationType').hasError('required')">
+                  {{ 'validationMessages.required' | translate }}
+                </mat-error>
               </mat-form-field>
               <mat-form-field appearance="outline" class="">
                 <mat-label>{{ 'employees.actionType' | translate }}</mat-label>
@@ -107,6 +95,9 @@
                     {{ 'actionType.' + ActionType[type] | translate }}
                   </mat-option>
                 </mat-select>
+                <mat-error *ngIf="group.get('actionTypes').hasError('required')">
+                  {{ 'validationMessages.required' | translate }}
+                </mat-error>
               </mat-form-field>
               <div class="remove-container"
                    [matTooltip]="permissions.controls.length > 1 ? ('employees.removeAction' | translate) : ('employees.actionRequired' | translate)">
