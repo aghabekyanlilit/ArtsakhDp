@@ -50,6 +50,9 @@ public static class ValidationMessage
     public const string OwnershipPercentageRange = "OwnershipPercentageRange";
     public const string CoOwnersPercentageExceeded = "CoOwnersPercentageExceeded";
     public const string CoOwnersShouldBeEmptyIfFullOwnership = "CoOwnersShouldBeEmptyIfFullOwnership";
+    public const string SecretaryCannotHavePermissions = "SecretaryCannotHavePermissions";
+    public const string RoleMustHavePermissions = "RoleMustHavePermissions";
+    public const string InvalidMinimumAge = "InvalidMinimumAge";
     /*public const string EmailAlreadyExists = "Введённый адрес эл. почты уже используется";
     public const string EmailInvalidLength = "Недопустимая длина адреса эл. почты";
     public const string InvalidSmsCode = "Недопустимый SMS-код";

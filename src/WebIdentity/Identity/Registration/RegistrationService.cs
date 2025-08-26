@@ -49,11 +49,6 @@ public class RegistrationService(
         var user = await CreateUserAsync(request.Email, request.CountryCode, request.PhoneNumber, request.Password, null, request.PreferredLanguage, cancellationToken);
         await AssignRoleAsync(user, request.Role);
 
-        if (request.Role == Roles.Secretary && request.Permissions?.Count > 0)
-        {
-            throw new RestApiResponseException("Secretary role is not allowed to have any permissions.");
-        }
-
         var employeeProfile = new EmployeeProfile
         {
             Id = Guid.NewGuid(),
