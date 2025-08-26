@@ -5,6 +5,8 @@ import {legalEntitiesResolver} from "../../resolvers/admin/lost-properties/legal
 import {
   movablePropertiesResolver
 } from "../../resolvers/admin/lost-properties/movable-properties/movable-properties.resolver";
+import {permissionGuard} from "../../core/guard/permission.guard";
+import {ActionType, InformationType} from "../../auth-api-client";
 
 export const lostPropertiesRoutes: Routes = [
   {
@@ -16,7 +18,9 @@ export const lostPropertiesRoutes: Routes = [
   {
     path: 'buildings/:id/edit',
     loadComponent: () => import('../../lost-properties/buildings/building-upsert/building-upsert.component')
-      .then(b => b.BuildingUpsertComponent)
+      .then(b => b.BuildingUpsertComponent),
+    data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.Building },
+    canActivate: [permissionGuard]
   },
   {
     path: 'lands',
@@ -27,7 +31,9 @@ export const lostPropertiesRoutes: Routes = [
   {
     path: 'lands/:id/edit',
     loadComponent: () => import('../../lost-properties/lands/land-upsert/land-upsert.component')
-      .then(b => b.LandUpsertComponent)
+      .then(b => b.LandUpsertComponent),
+    data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.Land },
+    canActivate: [permissionGuard]
   },
   {
     path: 'legal-entities',
@@ -38,7 +44,9 @@ export const lostPropertiesRoutes: Routes = [
   {
     path: 'legal-entities/:id/edit',
     loadComponent: () => import('../../lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component')
-      .then(b => b.LegalEntityUpsertComponent)
+      .then(b => b.LegalEntityUpsertComponent),
+    data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.LegalPerson },
+    canActivate: [permissionGuard]
   },
   {
     path: 'movable-properties',
@@ -49,6 +57,8 @@ export const lostPropertiesRoutes: Routes = [
   {
     path: 'movable-properties/:id/edit',
     loadComponent: () => import('../../lost-properties/movable-properties/movable-property-upsert/movable-property-upsert.component')
-      .then(b => b.MovablePropertyUpsertComponent)
+      .then(b => b.MovablePropertyUpsertComponent),
+    data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.MovableProperty },
+    canActivate: [permissionGuard]
   },
 ];

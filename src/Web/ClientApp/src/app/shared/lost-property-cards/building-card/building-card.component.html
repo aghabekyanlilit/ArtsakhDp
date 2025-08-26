@@ -5,7 +5,7 @@
         <div class="mat-headline-medium">
           {{ 'buildingType.' + BuildingType[building.buildingType] | translate }}
         </div>
-        <button mat-mini-fab (click)="navigateToEdit(building.id)">
+        <button mat-mini-fab *ngIf="edit" (click)="navigateToEdit(building.id)">
           <mat-icon class="material-icons-outlined">edit</mat-icon>
         </button>
       </div>

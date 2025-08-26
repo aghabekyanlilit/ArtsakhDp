@@ -34,6 +34,7 @@ import {
   notificationReceiversResolver
 } from "./resolvers/group-notifications/notification-receivers/notification-receivers.resolver";
 import {VerifiedGuard} from "./core/guard/verified.guard";
+import {AdminGuard} from "./core/guard/admin.guard";
 
 export const routes: Routes = [
 /*  {
@@ -85,7 +86,8 @@ export const routes: Routes = [
   {
     path: 'admin',
     loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
-    data: {urlSegment: '/admin'}
+    data: {urlSegment: '/admin'},
+    canActivate: [AdminGuard]
   },
   {
     path: 'group-notifications',

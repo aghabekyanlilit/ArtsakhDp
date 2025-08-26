@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, input, OnInit, signal} from '@angular/core';
+import {Component, computed, DestroyRef, inject, input, OnInit, signal} from '@angular/core';
 import {MatIcon} from "@angular/material/icon";
 import {TranslateModule} from "@ngx-translate/core";
 import {MatTab, MatTabChangeEvent, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
@@ -10,7 +10,7 @@ import {
   MovablePropertyResponse
 } from "../../../web-api-client";
 import {BuildingCardComponent} from "../../../shared/lost-property-cards/building-card/building-card.component";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
 import {catchError, tap} from "rxjs/operators";
 import {ActivatedRoute} from "@angular/router";
 import {
@@ -24,6 +24,8 @@ import {throwError} from "rxjs";
 import {
   LegalEntityCardComponent
 } from "../../../shared/lost-property-cards/legal-entity-card/legal-entity-card.component";
+import {ActionType, InformationType, UsersClient} from "../../../auth-api-client";
+import {LanguageSupportService} from "../../../core/services/language-support.service";
 
 @Component({
   selector: 'app-person-lost-properties',
@@ -46,17 +48,30 @@ import {
 })
 export class PersonLostPropertiesComponent implements OnInit {
   readonly destroyRef = inject(DestroyRef);
-
+  #users = inject(UsersClient);
   #lp = inject(LostPropertiesService);
   #route = inject(ActivatedRoute);
-
+  #languageService = inject(LanguageSupportService);
   selectedIndex = 0; // start on first tab
   personId = signal(this.#route.snapshot.params['personId']); // You could change this based on routing or UI interaction
   isLoading = signal(true);
   personIdFromAdmin = input<string>();
+  private user$ = computed(() =>
+    this.#users.users_GetUserInfo(this.#languageService.currentLanguageEnum)
+  );
+  user = toSignal(this.user$(), {initialValue: null});
+  informationType = InformationType;
 
   ngOnInit() {
     this.loadBuildings();
+  }
+
+  hasEditPermission(type: InformationType): boolean {
+    const user = this.user();
+    if (!user) return false;
+    return user.permissions.some(
+      p => p.actionTypes.includes(ActionType.Edit) && p.informationType === type
+    );
   }
 
   onTabChange(event: MatTabChangeEvent) {

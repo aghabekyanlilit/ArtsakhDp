@@ -6,7 +6,7 @@
             "{{ legalEntity.name }}"
             {{ 'organizationType.' + OrganizationType[legalEntity.organizationType] | translate }}
           </div>
-          <button mat-mini-fab (click)="navigateToEdit(legalEntity.id)">
+          <button mat-mini-fab *ngIf="edit" (click)="navigateToEdit(legalEntity.id)">
             <mat-icon class="material-icons-outlined">edit</mat-icon>
           </button>
         </div>

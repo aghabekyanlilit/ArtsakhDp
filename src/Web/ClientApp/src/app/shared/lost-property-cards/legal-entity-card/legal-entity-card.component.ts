@@ -6,6 +6,7 @@ import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
 import {LegalPersonResponse, OrganizationType} from "../../../web-api-client";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-legal-entity-card',
@@ -18,7 +19,8 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
     MatIcon,
     MatMiniFabButton,
     TranslatePipe,
-    RouterLink
+    RouterLink,
+    NgIf
   ],
   templateUrl: './legal-entity-card.component.html',
   styleUrl: './legal-entity-card.component.css'
@@ -26,6 +28,7 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 export class LegalEntityCardComponent {
   @Input() legalEntity!: LegalPersonResponse;
   @Input() isAdmin: boolean = false;
+  @Input() edit: boolean = false;
 
   protected readonly OrganizationType = OrganizationType;
 
