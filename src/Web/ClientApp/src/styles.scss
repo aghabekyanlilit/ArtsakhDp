@@ -351,3 +351,11 @@ table {
     }
   }
 }
+
+/* Hide password reveal icon in Chrome, Edge, and Firefox */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-contacts-auto-fill-button {
+  display: none !important;
+}
