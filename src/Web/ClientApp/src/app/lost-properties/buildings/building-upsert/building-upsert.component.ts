@@ -112,6 +112,7 @@ export class BuildingUpsertComponent implements OnInit {
       })
       : Object.assign(new CreateBuildingCommand(), this.formGroup.value, {
         coOwnerIds: this.coOwners().map(x => x.id),
+        registrationAddress: Object.assign(new UpsertAddressCommand(), this.formGroup.get('registrationAddress').value)
       });
 
     const request$ = this.id
@@ -121,7 +122,7 @@ export class BuildingUpsertComponent implements OnInit {
     request$.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
-        this.router.navigate(['../../'], { relativeTo: this.route });
+        this.router.navigate([this.id ? '../../' : '../'], { relativeTo: this.route });
       }),
       finalize(() => this.isLoading.set(false)),
       catchError(res => throwError(() => res.errors))

@@ -44,9 +44,14 @@ const routes: Routes = [
   },
   {
     path: 'family',
-    loadComponent: () => import('./family/family.component').then(a => a.FamilyComponent),
+    loadComponent: () => import('./family/family.component').then(f => f.FamilyComponent),
     resolve: { paginatedList: familyResolver },
     runGuardsAndResolvers: 'always'
+  },
+  {
+    path: 'family/:id',
+    loadComponent: () => import('./family/family-details/family-details.component')
+      .then(f => f.FamilyDetailsComponent)
   }
 ];
 

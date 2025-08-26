@@ -1,88 +1,81 @@
-<div class="main-container">
-  @if (isLoadingHead()) {
-    <div class="spinner">
-      <app-loader></app-loader>
-    </div>
-  } @else {
-    <mat-card appearance="outlined">
-      <mat-card-content>
-        <mat-card-header>
-          <mat-card-subtitle>{{ 'family.head' | translate }}</mat-card-subtitle>
-          <mat-card-title>
-            <span>{{ user().firstName }} {{ user().lastName }}</span>
-            <mat-divider vertical></mat-divider>
-            <span>{{ user().birthdate | date: 'dd/MM/yyyy' }}</span>
-          </mat-card-title>
-        </mat-card-header>
-        <mat-card-actions align="end">
-          <button mat-button (click)="navigateToHeadDataForm()">{{ 'edit' | translate }}
-            <mat-icon class="material-icons-outlined">edit</mat-icon>
-          </button>
-          <button mat-button (click)="navigateToHeadBasicInfo()">{{ 'details' | translate }}
-            <mat-icon class="material-icons-outlined">info</mat-icon>
-          </button>
-        </mat-card-actions>
-      </mat-card-content>
-    </mat-card>
-  }
-  @if (isLoadingFamily()) {
-    <div class="spinner">
-      <app-loader></app-loader>
-    </div>
-  } @else {
-    <div class="flex-row-between">
-      <div class="mat-headline-large m-0">{{ 'family.family' | translate }}</div>
-      @if (familyMembers().length > 0) {
-        <button mat-stroked-button (click)="addFamilyMember()">
-          {{ 'family.addFamilyMember' | translate }}
-          <mat-icon class="material-icons-outlined">person_add</mat-icon>
+<div class="main-container" *ngIf="!isLoading()">
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <mat-card-header>
+        <mat-card-subtitle>{{ 'family.head' | translate }}</mat-card-subtitle>
+        <mat-card-title>
+          <span>{{ family().head.firstName }} {{ family().head.lastName }}</span>
+          <mat-divider vertical></mat-divider>
+          <span>{{ family().head.birthdate | date: 'dd/MM/yyyy' }}</span>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-actions align="end">
+        <button mat-button (click)="navigateToHeadDataForm()">{{ 'edit' | translate }}
+          <mat-icon class="material-icons-outlined">edit</mat-icon>
         </button>
-      }
-    </div>
-    @if (familyMembers().length > 0) {
-      @for (member of familyMembers(); track member) {
-        <mat-card appearance="outlined" class="member">
-          <mat-card-content>
-            <mat-card-header>
-              <mat-card-subtitle>
-                <div class="flex-row gap-5">
-                  {{ 'family.relationshipTypes.' + RelationshipType[member.relationshipType] | translate }}
-                  <button mat-icon-button class="small-icon-button"
-                          color="primary"
-                          (click)="updateRelationshipType(member)">
-                    <span class="material-symbols-outlined">person_edit</span>
-                  </button>
-                </div>
-              </mat-card-subtitle>
-              <mat-card-title class="flex-row">
-                <span class="mat-title-large">{{ member.firstName }} {{ member.lastName }}</span>
-                <mat-divider vertical></mat-divider>
-                <span class="mat-title-medium">{{ member.birthdate | date: 'dd/MM/yyyy' }}</span>
-              </mat-card-title>
-            </mat-card-header>
-            <mat-card-actions align="end">
-              <div [matTooltip]="'family.memberIsNotEditable' | translate" [matTooltipDisabled]="member.isEditable">
-                <button mat-button (click)="updateFamilyMember(member.id)"
-                        [disabled]="!member.isEditable">{{ 'edit' | translate }}
-                  <mat-icon class="material-icons-outlined">edit</mat-icon>
+        <button mat-button (click)="navigateToHeadBasicInfo()">{{ 'details' | translate }}
+          <mat-icon class="material-icons-outlined">info</mat-icon>
+        </button>
+      </mat-card-actions>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="flex-row-between">
+    <div class="mat-headline-large m-0">{{ 'family.family' | translate }}</div>
+    @if (family().members.length > 0) {
+      <button mat-stroked-button (click)="addFamilyMember()">
+        {{ 'family.addFamilyMember' | translate }}
+        <mat-icon class="material-icons-outlined">person_add</mat-icon>
+      </button>
+    }
+  </div>
+  @if (family().members.length > 0) {
+    @for (member of family().members; track member) {
+      <mat-card appearance="outlined" class="member">
+        <mat-card-content>
+          <mat-card-header>
+            <mat-card-subtitle>
+              <div class="flex-row gap-5">
+                {{ 'family.relationshipTypes.' + RelationshipType[member.relationshipType] | translate }}
+                <button mat-icon-button class="small-icon-button"
+                        color="primary"
+                        (click)="updateRelationshipType(member)">
+                  <span class="material-symbols-outlined">person_edit</span>
                 </button>
               </div>
-              <button mat-button (click)="viewDetails(member.id)">{{ 'details' | translate }}
-                <mat-icon class="material-icons-outlined">info</mat-icon>
+            </mat-card-subtitle>
+            <mat-card-title class="flex-row">
+              <span class="mat-title-large">{{ member.firstName }} {{ member.lastName }}</span>
+              <mat-divider vertical></mat-divider>
+              <span class="mat-title-medium">{{ member.birthdate | date: 'dd/MM/yyyy' }}</span>
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-actions align="end">
+            <div [matTooltip]="'family.memberIsNotEditable' | translate" [matTooltipDisabled]="member.isEditable">
+              <button mat-button (click)="updateFamilyMember(member.id)"
+                      [disabled]="!member.isEditable">{{ 'edit' | translate }}
+                <mat-icon class="material-icons-outlined">edit</mat-icon>
               </button>
-            </mat-card-actions>
-          </mat-card-content>
-        </mat-card>
-      }
-    } @else {
-      <div class="flex-column-center gap-20">
-        <img src="assets/images/fam.svg" height="250"/>
-        <div class="mat-body-large">{{ 'family.noFamilyMembersYet' | translate }}</div>
-        <button mat-stroked-button (click)="addFamilyMember()">
-          {{ 'family.addFamilyMember' | translate }}
-          <mat-icon class="material-icons-outlined">person_add</mat-icon>
-        </button>
-      </div>
+            </div>
+            <button mat-button (click)="viewDetails(member.id)">{{ 'details' | translate }}
+              <mat-icon class="material-icons-outlined">info</mat-icon>
+            </button>
+          </mat-card-actions>
+        </mat-card-content>
+      </mat-card>
     }
+  } @else {
+    <div class="flex-column-center gap-20">
+      <img src="assets/images/fam.svg" height="250"/>
+      <div class="mat-body-large">{{ 'family.noFamilyMembersYet' | translate }}</div>
+      <button mat-stroked-button (click)="addFamilyMember()">
+        {{ 'family.addFamilyMember' | translate }}
+        <mat-icon class="material-icons-outlined">person_add</mat-icon>
+      </button>
+    </div>
   }
+</div>
+
+<div class="spinner" *ngIf="isLoading()">
+  <app-loader></app-loader>
 </div>

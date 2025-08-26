@@ -48,7 +48,9 @@ export function initializeLanguageService(languageService: LanguageSupportServic
   bootstrap: [AppComponent],
     imports: [
         BrowserModule,
-        RouterModule.forRoot(routes),
+        RouterModule.forRoot(routes, {
+          bindToComponentInputs: true
+        }),
         AuthModule.forRoot({
             config: {
                 authority: "https://localhost:6001",

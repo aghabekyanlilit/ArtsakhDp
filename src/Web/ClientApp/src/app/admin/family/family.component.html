@@ -124,6 +124,7 @@
             <td mat-cell *matCellDef="let element">
               <div class="flex-row-center gap-10">
                 <button mat-icon-button class="flat-icon-button"
+                        [routerLink]="[element.personId]"
                         [matTooltip]="'details' | translate">
                   <mat-icon class="material-icons-outlined">info</mat-icon>
                 </button>

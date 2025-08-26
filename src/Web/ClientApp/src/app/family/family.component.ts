@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, signal} from '@angular/core';
+import {Component, DestroyRef, inject, input, OnInit, signal} from '@angular/core';
 import {MatCardModule} from "@angular/material/card";
 import {MatButtonModule} from "@angular/material/button";
 import {TranslateModule} from "@ngx-translate/core";
@@ -32,45 +32,33 @@ import {SnackbarService} from "../core/services/snackbar.service";
   templateUrl: './family.component.html',
   styleUrl: './family.component.css'
 })
-export class FamilyComponent {
-
+export class FamilyComponent implements OnInit{
   #personRelationships = inject(PersonRelationshipsClient);
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
   #destroy = inject(DestroyRef);
   #snackbar = inject(SnackbarService);
-
-  #user = inject(UsersClient);
-  #languageService = inject(LanguageSupportService);
   #dialog = inject(MatDialog);
-  isLoadingFamily = signal(true);
-  isLoadingHead = signal(true);
+  isLoading = signal(true);
   readonly refreshFamilyMembers$ = new Subject<void>();
+  id = input<string>();
 
-  user = toSignal(
-    this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum)
-      .pipe(finalize(() => this.isLoadingHead.set(false))),
-    {initialValue: null});
-
-  constructor() {
-    this.refreshFamilyMembers$.next()
+  ngOnInit(){
+    this.refreshFamilyMembers$.next();
   }
 
-  protected readonly familyMembers = toSignal(
+  protected readonly family = toSignal(
     this.refreshFamilyMembers$.pipe(
-      tap(_ => this.isLoadingFamily.set(true)),
+      tap(_ => this.isLoading.set(true)),
       switchMap(() =>
-        this.#personRelationships
-          .personRelationships_GetFamilyMembers().pipe(
-          catchError(error => {
-            this.#snackbar.error(error.code);
-            return of(null);
-          }),
-          finalize(() => this.isLoadingFamily.set(false)),
-        )
-      ),
-    ),
-    {initialValue: null}
+        this.#personRelationships.personRelationships_GetFamilyPage(this.id() ?? null).pipe(
+        catchError(error => {
+          this.#snackbar.error(error.code);
+          return of(null);
+        }),
+        finalize(() => this.isLoading.set(false)),
+      )),
+    ), {initialValue: null}
   );
 
   addFamilyMember() {
@@ -92,7 +80,7 @@ export class FamilyComponent {
   updateFamilyMember(id: string) {
     this.#router.navigate([id, 'update'], {
       relativeTo: this.#activatedRoute,
-      queryParams: {toPersonId: this.user().personId}
+      queryParams: {toPersonId: this.family().head.id}
     });
   }
 
@@ -107,7 +95,7 @@ export class FamilyComponent {
       takeUntilDestroyed(this.#destroy),
       filter(res => !!res),
       tap(_ => this.refreshFamilyMembers$.next()),
-      finalize(() => this.isLoadingFamily.set(false))
+      finalize(() => this.isLoading.set(false))
     ).subscribe();
   }
 

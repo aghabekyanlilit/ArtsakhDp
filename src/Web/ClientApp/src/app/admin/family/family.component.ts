@@ -1,5 +1,5 @@
 import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {
   FamilyHeadResponse, IdentityDocumentType, OrganizationType,
@@ -37,7 +37,7 @@ import {
   standalone: true,
   imports: [MatTableModule, AddressFormComponent, FormsModule, MatButton, MatDrawer, MatDrawerContainer, MatFormField,
     MatIcon, MatIconButton, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, MatTab, MatTabGroup, MatTabLabel, NgIf,
-    NgTemplateOutlet, NgxIntlTelInputModule, ReactiveFormsModule, TranslatePipe, MatPaginator, MatTooltip, MatDateRangeInput, MatDateRangePicker, MatDatepickerToggle, MatEndDate, MatStartDate, NgForOf],
+    NgTemplateOutlet, NgxIntlTelInputModule, ReactiveFormsModule, TranslatePipe, MatPaginator, MatTooltip, MatDateRangeInput, MatDateRangePicker, MatDatepickerToggle, MatEndDate, MatStartDate, NgForOf, RouterLink],
   templateUrl: './family.component.html',
   styleUrl: './family.component.css'
 })

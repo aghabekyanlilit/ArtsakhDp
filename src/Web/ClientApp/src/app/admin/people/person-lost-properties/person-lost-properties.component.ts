@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import {Component, DestroyRef, inject, input, OnInit, signal} from '@angular/core';
 import {MatIcon} from "@angular/material/icon";
 import {TranslateModule} from "@ngx-translate/core";
 import {MatTab, MatTabChangeEvent, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
@@ -53,11 +53,11 @@ export class PersonLostPropertiesComponent implements OnInit {
   selectedIndex = 0; // start on first tab
   personId = signal(this.#route.snapshot.params['personId']); // You could change this based on routing or UI interaction
   isLoading = signal(true);
+  personIdFromAdmin = input<string>();
 
   ngOnInit() {
     this.loadBuildings();
   }
-
 
   onTabChange(event: MatTabChangeEvent) {
     this.selectedIndex = event.index;
@@ -86,7 +86,12 @@ export class PersonLostPropertiesComponent implements OnInit {
 
   loadBuildings() {
     this.isLoading.set(true);
-    this.#lp.getCoOwnedBuildings(this.personId()).pipe(
+
+    const request = this.personIdFromAdmin
+      ? this.#lp.getCoOwnedBuildingsAdmin(this.personIdFromAdmin())
+      :  this.#lp.getCoOwnedBuildings(this.personId());
+
+    request.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(buildings => {
         this.buildings = buildings;
@@ -101,7 +106,12 @@ export class PersonLostPropertiesComponent implements OnInit {
 
   loadLands() {
     this.isLoading.set(true);
-    this.#lp.getCoOwnedLands(this.personId()).pipe(
+
+    const request = this.personIdFromAdmin
+      ? this.#lp.getCoOwnedLandsAdmin(this.personIdFromAdmin())
+      :  this.#lp.getCoOwnedLands(this.personId());
+
+    request.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(lands => {
         this.lands = lands;
@@ -116,7 +126,12 @@ export class PersonLostPropertiesComponent implements OnInit {
 
   loadMovableProperties() {
     this.isLoading.set(true);
-    this.#lp.getCoOwnedMovableProperties(this.personId()).pipe(
+
+    const request = this.personIdFromAdmin
+      ? this.#lp.getCoOwnedMovablePropertiesAdmin(this.personIdFromAdmin())
+      :  this.#lp.getCoOwnedMovableProperties(this.personId());
+
+    request.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(movableProperties => {
         this.movableProperties = movableProperties;
@@ -131,7 +146,12 @@ export class PersonLostPropertiesComponent implements OnInit {
 
   loadLegalEntities() {
     this.isLoading.set(true);
-    this.#lp.getCoOwnedLegalPeople(this.personId()).pipe(
+
+    const request = this.personIdFromAdmin
+      ? this.#lp.getCoOwnedLegalPeopleAdmin(this.personIdFromAdmin())
+      :  this.#lp.getCoOwnedLegalPeople(this.personId());
+
+    request.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(legalEntities => {
         this.legalEntities = legalEntities;
