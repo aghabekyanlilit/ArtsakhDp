@@ -1691,6 +1691,7 @@ export class UserInfoResponse implements IUserInfoResponse {
     phoneConfirmed?: boolean;
     hasVerificationProgress?: boolean;
     preferredLanguage?: Language;
+    permissions?: EmployeePermissionResponse[];
 
     constructor(data?: IUserInfoResponse) {
         if (data) {
@@ -1720,6 +1721,11 @@ export class UserInfoResponse implements IUserInfoResponse {
             this.phoneConfirmed = _data["phoneConfirmed"];
             this.hasVerificationProgress = _data["hasVerificationProgress"];
             this.preferredLanguage = _data["preferredLanguage"];
+            if (Array.isArray(_data["permissions"])) {
+                this.permissions = [] as any;
+                for (let item of _data["permissions"])
+                    this.permissions!.push(EmployeePermissionResponse.fromJS(item));
+            }
         }
     }
 
@@ -1749,6 +1755,11 @@ export class UserInfoResponse implements IUserInfoResponse {
         data["phoneConfirmed"] = this.phoneConfirmed;
         data["hasVerificationProgress"] = this.hasVerificationProgress;
         data["preferredLanguage"] = this.preferredLanguage;
+        if (Array.isArray(this.permissions)) {
+            data["permissions"] = [];
+            for (let item of this.permissions)
+                data["permissions"].push(item.toJSON());
+        }
         return data;
     }
 }
@@ -1767,6 +1778,7 @@ export interface IUserInfoResponse {
     phoneConfirmed?: boolean;
     hasVerificationProgress?: boolean;
     preferredLanguage?: Language;
+    permissions?: EmployeePermissionResponse[];
 }
 
 export class ChangePhoneNumberCommand implements IChangePhoneNumberCommand {
@@ -1847,7 +1859,7 @@ export interface IChangeEmailCommand {
 
 export class DisableUserCommand implements IDisableUserCommand {
     userId?: string;
-    reason?: string | undefined;
+    reason?: string;
 
     constructor(data?: IDisableUserCommand) {
         if (data) {
@@ -1882,7 +1894,7 @@ export class DisableUserCommand implements IDisableUserCommand {
 
 export interface IDisableUserCommand {
     userId?: string;
-    reason?: string | undefined;
+    reason?: string;
 }
 
 export interface FileResponse {

@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Domain.Constants;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,14 @@ public class RegisterEmployeeCommandValidator : AbstractValidator<RegisterEmploy
 {
     private readonly IApplicationDbContext _context;
     private const int MaxLengthValue = 50;
+    private static readonly string[] AllowedRoles =
+    {
+        Roles.Admin,
+        Roles.Coordinator,
+        Roles.Operator,
+        Roles.Secretary
+    };
+
     public RegisterEmployeeCommandValidator(IApplicationDbContext context)
     {
         _context = context;
@@ -37,7 +46,9 @@ public class RegisterEmployeeCommandValidator : AbstractValidator<RegisterEmploy
           .NotEmpty().WithMessage(ValidationMessage.NotEmpty);
 
         RuleFor(x => x.Role)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty);
+            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .Must(role => AllowedRoles.Contains(role))
+            .WithMessage(ValidationMessage.InvalidRole);
 
         RuleFor(x => x.Email)
             .MustAsync(BeUniqueEmail).WithMessage(ValidationMessage.EmailAlreadyExists);
