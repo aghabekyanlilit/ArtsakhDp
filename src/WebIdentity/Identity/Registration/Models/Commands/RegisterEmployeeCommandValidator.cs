@@ -51,11 +51,31 @@ public class RegisterEmployeeCommandValidator : AbstractValidator<RegisterEmploy
             .WithMessage(ValidationMessage.InvalidRole);
 
         RuleFor(x => x.Email)
+            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .EmailAddress().WithMessage(ValidationMessage.InvalidEmailFormat)
             .MustAsync(BeUniqueEmail).WithMessage(ValidationMessage.EmailAlreadyExists);
 
         RuleFor(x => x.PhoneNumber)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .MustAsync(BeUniquePhone).WithMessage(ValidationMessage.PhoneAlreadyExists);
+
+        RuleFor(x => x.Permissions)
+            .Must((command, permissions) => ValidatePermissionsByRole(command, permissions))
+            .WithMessage(command =>
+                command.Role == Roles.Secretary
+                ? ValidationMessage.SecretaryCannotHavePermissions
+                : ValidationMessage.RoleMustHavePermissions
+        );
+
+        RuleForEach(x => x.Permissions).ChildRules(permission =>
+        {
+            permission.RuleFor(p => p.InformationType)
+                .IsInEnum().WithMessage("Invalid InformationType");
+
+            permission.RuleFor(p => p.ActionTypes)
+                .Must(actionTypes => actionTypes != null && actionTypes.All(Enum.IsDefined))
+                .WithMessage("ActionTypes cannot be empty and must contain valid values");
+        });
     }
     private async Task<bool> BeUniqueEmail(string email, CancellationToken cancellationToken)
     {
@@ -67,6 +87,18 @@ public class RegisterEmployeeCommandValidator : AbstractValidator<RegisterEmploy
         return !await _context.Users.AnyAsync(
             u => u.PhoneNumber == phone && u.CountryCode == command.CountryCode,
             cancellationToken);
+    }
+
+    private static bool ValidatePermissionsByRole(RegisterEmployeeCommand command, List<InformationActionPermissionDto> permissions)
+    {
+        if (command.Role == Roles.Secretary)
+        {
+            return permissions == null || permissions.Count == 0;
+        }
+        else
+        {
+            return permissions != null && permissions.Count > 0;
+        }
     }
 }
 
