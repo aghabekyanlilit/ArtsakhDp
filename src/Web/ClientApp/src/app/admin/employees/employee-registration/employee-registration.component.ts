@@ -83,7 +83,6 @@ export class EmployeeRegistrationComponent implements OnInit {
   #languageService = inject(LanguageSupportService);
   selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1);
 
-  existingUser: any;
   oldPermissions: FormGroup[] = [];
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
@@ -143,7 +142,7 @@ export class EmployeeRegistrationComponent implements OnInit {
       role: ['', Validators.required],
       phoneNumber: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', Validators.required],
+      password: ['', [Validators.required, Validators.pattern(/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/)]],
       permissions: new FormArray([
         new FormGroup(
           {
@@ -219,11 +218,9 @@ export class EmployeeRegistrationComponent implements OnInit {
     this.isSubmitted.set(true);
     const phoneData = this.formGroup.get('phoneNumber').value;
 
-    let command =
-      this.existingUser ? Object.assign(this.formGroup.value, new UpdateEmployeeCommand()) : Object.assign(this.formGroup.value, new RegisterEmployeeCommand());
+    let command = Object.assign(this.formGroup.value, new RegisterEmployeeCommand());
     command.countryCode = phoneData.dialCode;
     command.phoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
-    this.existingUser ? command.userId = this.existingUser.userId : '';
 
     command.permissions = this.permissions.controls
       .map(control => {
@@ -239,9 +236,7 @@ export class EmployeeRegistrationComponent implements OnInit {
       })
       .filter(p => p !== null);
 
-    const request$: any = this.existingUser
-      ? this.#employees.update(command)
-      : this.#employees.create(command);
+    const request$: any = this.#employees.create(command);
     request$.pipe(
       takeUntil(this._onDestroy),
       tap(() => {
