@@ -89,6 +89,9 @@
                       {{ 'informationType.' + informationType[type] | translate }}
                     </mat-option>
                   </mat-select>
+                  <mat-error *ngIf="group.get('informationType').hasError('required')">
+                    {{ 'validationMessages.required' | translate }}
+                  </mat-error>
                 </mat-form-field>
                 <mat-form-field appearance="outline" class="">
                   <mat-label>{{ 'employees.actionType' | translate }}</mat-label>
@@ -100,6 +103,9 @@
                       {{ 'actionType.' + actionType[type] | translate }}
                     </mat-option>
                   </mat-select>
+                  <mat-error *ngIf="group.get('actionTypes').hasError('required')">
+                    {{ 'validationMessages.required' | translate }}
+                  </mat-error>
                 </mat-form-field>
                 <div class="remove-container"
                      [matTooltip]="permissions.controls.length > 1 ? ('employees.removeAction' | translate) : ('employees.actionRequired' | translate)">

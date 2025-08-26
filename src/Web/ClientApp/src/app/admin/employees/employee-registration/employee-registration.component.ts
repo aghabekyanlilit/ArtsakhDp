@@ -25,15 +25,13 @@ import {
   RegisterEmployeeCommand, UpdateEmployeeCommand
 } from "../../../auth-api-client";
 import {MatDatepickerModule} from "@angular/material/datepicker";
-import {MatCheckbox} from "@angular/material/checkbox";
 import {animate, style, transition, trigger} from "@angular/animations";
 import {EmployeesService} from "../employees.service";
-import {EMPTY, Subject, takeUntil, throwError} from "rxjs";
+import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {Language} from "../../../web-api-client";
 import {Role} from "../../../core/enums/role.enum";
 import {ActivatedRoute, Router} from "@angular/router";
-import {PeopleService} from "../../people/people.service";
 import {MatCardModule} from "@angular/material/card";
 import {SnackbarService} from "../../../core/services/snackbar.service";
 import {LanguageValidatorService} from "../../../core/services/language-validator.service";
@@ -58,7 +56,6 @@ import {LanguageSupportService} from "../../../core/services/language-support.se
     NgFor,
     PhoneInputComponent,
     MatDatepickerModule,
-    MatCheckbox,
     MatCardModule
   ],
   templateUrl: './employee-registration.component.html',
@@ -77,7 +74,6 @@ export class EmployeeRegistrationComponent implements OnInit {
   #activatedRoute = inject(ActivatedRoute);
   #fb = inject(FormBuilder);
   #employees = inject(EmployeesService);
-  #people = inject(PeopleService);
   #router = inject(Router);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
@@ -87,7 +83,6 @@ export class EmployeeRegistrationComponent implements OnInit {
 
   existingUser: any;
   oldPermissions: FormGroup[] = [];
-  //ssnSearchValue: string = '';
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
   roles = Object.values(Role);
@@ -150,8 +145,8 @@ export class EmployeeRegistrationComponent implements OnInit {
       permissions: new FormArray([
         new FormGroup(
           {
-            informationType: new FormControl(null),
-            actionTypes: new FormControl(null)
+            informationType: new FormControl(null, Validators.required),
+            actionTypes: new FormControl(null, Validators.required)
             //In case it's necessary to disable ActionType until InformationType is selected.
             //actionType: new FormControl({ value: null, disabled: true }, Validators.required)
           }
@@ -167,6 +162,7 @@ export class EmployeeRegistrationComponent implements OnInit {
       Validators.maxLength(this.maxLength())
     ]
   }
+
   get languageControl(): any {
     return this.formGroup.get('preferredLanguage');
   }
@@ -276,37 +272,6 @@ export class EmployeeRegistrationComponent implements OnInit {
       .filter(value => value !== null && value !== undefined);
     return selectedTypes.length < this.informationTypes.length;
   }
-
-  //checkExistingUser() {
-  //  if (this.ssnSearchValue) {
-  //    this.#people.getPersonBaseAccountInfo(this.ssnSearchValue).pipe(
-  //      takeUntil(this._onDestroy),
-  //      tap(existingUser => {
-  //        if (existingUser) {
-  //          this.existingUser = existingUser;
-  //          this.formGroup.patchValue({
-  //            firstName: existingUser.first,
-  //            lastname: existingUser.lastname,
-  //            middlename: existingUser.middlename,
-  //            email: existingUser.email,
-  //            countryCode: existingUser.countryCode,
-  //            phoneNumber: existingUser.phoneNumber,
-  //            isLocalCitizen: existingUser.isLocalCitizen,
-  //            socialCard: existingUser.socialCard,
-  //            birthdate: existingUser.birthdate,
-  //            language: existingUser.preferredLanguage
-  //          });
-  //        } else {
-  //          this.#snackbar.error(this.#translate.instant('messages.nothingFound'));
-  //        }
-  //      }),
-  //      catchError(err => {
-  //        this.#snackbar.error(this.#translate.instant('messages.nothingFound'));
-  //        return throwError(() => err);
-  //      })
-  //    ).subscribe();
-  //  }
-  //}
 
   protected readonly Role = Role;
   protected readonly Language = Language;

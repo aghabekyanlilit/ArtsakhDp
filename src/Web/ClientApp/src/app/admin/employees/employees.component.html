@@ -33,7 +33,8 @@
           <mat-select formControlName="roles" multiple>
             <mat-option *ngFor="let role of roles"
                         [value]="role">
-              {{ 'roles.' + role | translate }}</mat-option>
+              {{ 'roles.' + role | translate }}
+            </mat-option>
           </mat-select>
         </mat-form-field>
         <button mat-button (click)="clearFilters()">{{ 'filters.clearAll' | translate }}</button>
@@ -70,6 +71,7 @@
       </div>
     </div>
     <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start"
+                   [animationDuration]="'0ms'"
                    (selectedIndexChange)="onTabChange($event)"
                    [selectedIndex]="selectedIndex()">
       <mat-tab>
@@ -79,9 +81,15 @@
             {{ 'employees.activeUsers' | translate }}
           </div>
         </ng-template>
-        <ng-container
-          *ngTemplateOutlet="table; context: {dataSource: dataSource, isDisabled: false}">
-        </ng-container>
+        @if (dataSource.data.length > 0) {
+          <ng-container
+            *ngTemplateOutlet="table; context: {dataSource: dataSource, isDisabled: false}">
+          </ng-container>
+        } @else {
+          <div class="flex-column gap-20 p-20 border">
+            <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
+          </div>
+        }
       </mat-tab>
       <mat-tab>
         <ng-template mat-tab-label>
@@ -90,9 +98,16 @@
             {{ 'employees.inactiveUsers' | translate }}
           </div>
         </ng-template>
-        <ng-container
-          *ngTemplateOutlet="table; context: {dataSource: dataSource, isDisabled: true}">
-        </ng-container>
+        @if (dataSource.data.length > 0) {
+          <ng-container
+            *ngTemplateOutlet="table; context: {dataSource: dataSource, isDisabled: true}">
+          </ng-container>
+        } @else {
+          <div class="flex-column gap-20 p-20 border">
+            <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
+          </div>
+        }
+
       </mat-tab>
     </mat-tab-group>
   </div>
@@ -124,11 +139,11 @@
       <td mat-cell *matCellDef="let element">
         <div class="flex-row-between gap-10">
           {{ 'roles.' + element.role | translate }}
-<!--          <button mat-icon-button>
-            <mat-icon class="material-icons-outlined" [matTooltip]="'employees.allowedActions' | translate">
-              admin_panel_settings
-            </mat-icon>
-          </button>-->
+          <!--          <button mat-icon-button>
+                      <mat-icon class="material-icons-outlined" [matTooltip]="'employees.allowedActions' | translate">
+                        admin_panel_settings
+                      </mat-icon>
+                    </button>-->
         </div>
       </td>
     </ng-container>

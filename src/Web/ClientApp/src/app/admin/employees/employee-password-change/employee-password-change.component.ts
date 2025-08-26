@@ -1,17 +1,18 @@
 import {Component, inject, OnInit, signal} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {MatButton, MatIconButton} from "@angular/material/button";
-import {MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
+import {MatError, MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {TranslatePipe} from "@ngx-translate/core";
 import {NgIf} from "@angular/common";
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from "@angular/material/dialog";
-import { ResetPasswordCommand } from "../../../auth-api-client";
+import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
+import {ResetPasswordCommand} from "../../../auth-api-client";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {EmployeesService} from "../employees.service";
+import {PasswordMatchValidatorService} from "../../../core/services/password-match-validator.service";
 
 @Component({
   selector: 'app-employee-password-change',
@@ -29,7 +30,8 @@ import {EmployeesService} from "../employees.service";
     ReactiveFormsModule,
     TranslatePipe,
     NgIf,
-    MatDialogModule
+    MatDialogModule,
+    MatError
   ],
   templateUrl: './employee-password-change.component.html',
   styleUrl: './employee-password-change.component.css'
@@ -39,11 +41,16 @@ export class EmployeePasswordChangeComponent implements OnInit {
   readonly dialogRef = inject(MatDialogRef<EmployeePasswordChangeComponent>);
   readonly data = inject<any>(MAT_DIALOG_DATA);
   #employees = inject(EmployeesService);
+  #passwordMatchValidator = inject(PasswordMatchValidatorService);
   private _onDestroy = new Subject<void>();
+
+  hidePassword = true;
+  hideConfirm = true;
 
   onNoClick(): void {
     this.dialogRef.close();
   }
+
   constructor(private fb: FormBuilder) {
   }
 
@@ -53,12 +60,14 @@ export class EmployeePasswordChangeComponent implements OnInit {
 
   buildForm(data?: any): any {
     this.formGroup = this.fb.group({
-      newPassword: ['', Validators.required],
+      newPassword: ['', [Validators.required,
+      Validators.pattern(/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/)]],
       confirmNewPassword: ['', Validators.required],
+    }, {
+      validators: this.#passwordMatchValidator.passwordMatchValidator('newPassword', 'confirmNewPassword')
     })
   }
-  hidePassword = true;
-  hideConfirm = true;
+
 
   onSubmit() {
     if (this.formGroup.invalid) {
@@ -71,10 +80,10 @@ export class EmployeePasswordChangeComponent implements OnInit {
 
     this.#employees.resetPassword(command).pipe(
       takeUntil(this._onDestroy),
-      tap(x=>{
+      tap(x => {
         this.dialogRef.close(true);
       }),
-      catchError(x=> {
+      catchError(x => {
         return EMPTY;
       })
     ).subscribe();
