@@ -4,6 +4,7 @@ using ArtsakhApp.Application._Common.Filters;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure.Data;
+using ArtsakhApp.Infrastructure.Middleware;
 using ArtsakhApp.WebIdentity._Common.Workers;
 using ArtsakhApp.WebIdentity.Employees;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
@@ -187,6 +188,8 @@ public static class DependencyInjection
 
         app.UseAuthentication();
         app.UseAuthorization();
+
+        app.UseEmployeeIpRestriction();
 
         app.UseEndpoints(endpoints =>
         {

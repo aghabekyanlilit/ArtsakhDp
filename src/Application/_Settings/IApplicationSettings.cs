@@ -8,4 +8,5 @@ public interface IApplicationSettings
     EmailSenderSetting EmailSenderSetting { get; }
     ResetPasswordSetting ResetPasswordSetting { get; }
     FileServiceSettings FileServiceSettings { get; }
+    EmployeeAccessSettings EmployeeAccessSettings { get; }
 }
