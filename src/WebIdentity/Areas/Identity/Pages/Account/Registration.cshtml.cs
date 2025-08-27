@@ -58,7 +58,7 @@ public class RegistrationModel
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
     /*[RegularExpression(@"^\d+$", ErrorMessage = ValidationMessage.InvalidPhoneFormat)]*/
-    public string Phone { set; get; }
+    public string PhoneNumber { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
@@ -212,7 +212,7 @@ public class Registration : PageModel
             Email = RegistrationModel.Email,
             Password = RegistrationModel.Password,
             CountryCode = RegistrationModel.CountryCode,
-            PhoneNumber = RegistrationModel.Phone
+            PhoneNumber = RegistrationModel.PhoneNumber
         };
         try
         {

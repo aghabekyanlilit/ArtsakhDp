@@ -102,13 +102,12 @@
                 </span>
             </div>
             <div
-                class="form-field phone-field @(ViewData.ModelState["Command.Phone"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input id="phone" type="tel"/>
-                <input type="hidden" asp-for="RegistrationModel.Phone"/>
+                class="form-field phone-field @(ViewData.ModelState["Command.PhoneNumber"]?.Errors.Count > 0 ? "invalid-field" : "")">
+                <input id="phone" type="tel" asp-for="RegistrationModel.PhoneNumber" required />
                 <input type="hidden" asp-for="RegistrationModel.CountryCode"/>
-                <label asp-for="RegistrationModel.Phone">@Localizer.Get("PhoneNumber") *</label>
-                <span asp-validation-for="RegistrationModel.Phone" class="error-message">
-                    @Html.Raw(ViewData.ModelState["Command.Phone"]?.Errors.FirstOrDefault()?.ErrorMessage)
+                <label asp-for="RegistrationModel.PhoneNumber">@Localizer.Get("PhoneNumber") *</label>
+                <span asp-validation-for="RegistrationModel.PhoneNumber" class="error-message">
+                    @Html.Raw(ViewData.ModelState["Command.PhoneNumber"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
             <div class="form-field @(ViewData.ModelState["Command.Email"]?.Errors.Count > 0 ? "invalid-field" : "")">
@@ -147,7 +146,8 @@
             </div>
             <div
                 class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input class="inp-cbx" asp-for="RegistrationModel.HasAcceptedTerms" type="checkbox" id="terms"/>
+                <input class="inp-cbx" asp-for="RegistrationModel.HasAcceptedTerms" type="checkbox" id="terms"
+                       required/>
                 <label class="cbx" for="terms" asp-for="RegistrationModel.HasAcceptedTerms">
                     <span>
                         <svg width="12px" height="10px" viewbox="0 0 12 10">
@@ -160,7 +160,7 @@
                     @Html.Raw(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
-            
+
             @*<input type="hidden" id="g-recaptcha-response" asp-for="Command.RecaptchaToken">*@
 
             @if (ViewData["ErrorMessage"] != null)
@@ -188,11 +188,11 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-       const countryCode = '@Html.Raw(Model.RegistrationModel?.CountryCode ?? "")';
-       const phone = '@Model.RegistrationModel?.Phone ?? ""'; 
+        const countryCode = '@Html.Raw(Model.RegistrationModel?.CountryCode ?? "")';
+        const phone = '@Model.RegistrationModel?.PhoneNumber ?? ""';
 
         if (countryCode && phone) {
-            iti.setNumber(countryCode + phone); 
+            iti.setNumber(countryCode + phone);
         }
     });
 
@@ -205,7 +205,7 @@
         formatOnDisplay: true,
     });
 
-    const phoneInput = document.querySelector("input[name='RegistrationModel.Phone']");
+    const phoneInput = document.querySelector("input[name='RegistrationModel.PhoneNumber']");
     const countryCodeInput = document.querySelector("input[name='RegistrationModel.CountryCode']");
     const form = document.getElementById('form');
 
