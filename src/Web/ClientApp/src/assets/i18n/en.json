@@ -445,6 +445,10 @@
     "expiryDateBeforeIssue": "Expiry date cannot be before issue date.",
     "maxLength": "Field cannot exceed {{maxLength}} characters.",
     "whitespace": "Field cannot contain only spaces",
-    "passwordPattern": "Password must be at least 8 characters long and include at least one uppercase letter, one lowercase, one number, and one special character (e.g., !, @, #, $)."
+    "passwordPattern": "Password must be at least 8 characters long and include at least one uppercase letter, one lowercase, one number, and one special character (e.g., !, @, #, $).",
+    "EmailAlreadyExists": "This email is already registered",
+    "PhoneAlreadyExists": "This phone number is already registered",
+    "SocialCardExists": "This social card is already registered",
+    "InvalidEmailFormat": "Invalid email format"
   }
 }
