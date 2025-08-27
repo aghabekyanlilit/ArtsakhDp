@@ -12,7 +12,6 @@ import {
   Validators
 } from "@angular/forms";
 import {MatButtonModule} from "@angular/material/button";
-import {MatCheckbox} from "@angular/material/checkbox";
 import {MatDatepickerModule} from "@angular/material/datepicker";
 import {MatFormFieldModule, MatSuffix} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";
@@ -37,19 +36,18 @@ import {MatInput} from "@angular/material/input";
 import {LanguageValidatorService} from "../../../core/services/language-validator.service";
 import {SnackbarService} from "../../../core/services/snackbar.service";
 import {WhiteSpaceValidatorService} from "../../../core/services/white-space-validator.service";
+import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 
 @Component({
   selector: 'app-employee-update',
   standalone: true,
   imports: [
     FormsModule,
-    MatCheckbox,
     MatDatepickerModule,
     MatFormFieldModule,
     MatIcon,
     MatButtonModule,
     MatSelectModule,
-    MatSuffix,
     NgForOf,
     NgxIntlTelInputModule,
     PhoneInputComponent,
@@ -87,6 +85,7 @@ export class EmployeeUpdateComponent implements OnInit {
   #languageValidator = inject(LanguageValidatorService);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
+  #serverErrorHandler = inject(ServerErrorHandlerService);
 
   language = Language;
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
@@ -233,6 +232,7 @@ export class EmployeeUpdateComponent implements OnInit {
       }),
       catchError(x => {
         this.isSubmitted.set(false);
+        this.#serverErrorHandler.handleServerError(x, this.formGroup);
         this.#snackbar.error(this.#translate.instant('messages.employeeUpdateFailed'));
         return EMPTY;
       })

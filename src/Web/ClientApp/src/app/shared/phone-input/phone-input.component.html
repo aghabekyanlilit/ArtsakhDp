@@ -17,4 +17,7 @@
   <mat-error *ngIf="control.hasError('required')" class="mat-body-small error">
     {{ 'validationMessages.required' | translate }}
   </mat-error>
+  <mat-error *ngIf="control.hasError('serverError')" class="mat-body-small error">
+    {{ 'validationMessages.' + control.errors.serverError | translate }}
+  </mat-error>
 </div>

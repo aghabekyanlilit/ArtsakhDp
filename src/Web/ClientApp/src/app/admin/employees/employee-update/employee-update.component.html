@@ -144,11 +144,15 @@
             <mat-error *ngIf="formGroup.get('email').hasError('email')">
               {{ 'validationMessages.emailFormat' | translate }}
             </mat-error>
+            <mat-error *ngIf="formGroup.get('email')?.hasError('serverError')">
+              {{ 'validationMessages.' + formGroup.get('email').errors.serverError | translate }}
+            </mat-error>
           </mat-form-field>
         </div>
       </div>
       <div class="flex-row-center">
-        <button mat-flat-button class="bg-gradient" type="submit" [disabled]="isSubmitted()">{{ 'save' | translate }}</button>
+        <button mat-flat-button class="bg-gradient" type="submit" [disabled]="isSubmitted()">{{ 'save' | translate }}
+        </button>
       </div>
     </form>
   }

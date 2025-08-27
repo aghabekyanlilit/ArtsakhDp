@@ -22,7 +22,7 @@ import {
   ActionType,
   InformationActionPermissionDto,
   InformationType,
-  RegisterEmployeeCommand, UpdateEmployeeCommand
+  RegisterEmployeeCommand
 } from "../../../auth-api-client";
 import {MatDatepickerModule} from "@angular/material/datepicker";
 import {animate, style, transition, trigger} from "@angular/animations";
@@ -37,6 +37,7 @@ import {SnackbarService} from "../../../core/services/snackbar.service";
 import {LanguageValidatorService} from "../../../core/services/language-validator.service";
 import {LanguageSupportService} from "../../../core/services/language-support.service";
 import {WhiteSpaceValidatorService} from "../../../core/services/white-space-validator.service";
+import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 
 @Component({
   selector: 'app-employee-registration',
@@ -78,6 +79,7 @@ export class EmployeeRegistrationComponent implements OnInit {
   #router = inject(Router);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
+  #serverErrorHandler = inject(ServerErrorHandlerService);
   #whiteSpace = inject(WhiteSpaceValidatorService);
   #languageValidator = inject(LanguageValidatorService);
   #languageService = inject(LanguageSupportService);
@@ -245,6 +247,7 @@ export class EmployeeRegistrationComponent implements OnInit {
       }),
       catchError(x => {
         this.isSubmitted.set(false);
+        this.#serverErrorHandler.handleServerError(x, this.formGroup);
         this.#snackbar.error(this.#translate.instant('messages.employeeRegistrationFailed'));
         return EMPTY;
       })

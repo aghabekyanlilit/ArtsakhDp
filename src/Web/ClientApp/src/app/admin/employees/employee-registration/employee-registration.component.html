@@ -22,7 +22,7 @@
             {{ 'validationMessages.required' | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('firstName')?.hasError('pattern')">
-            {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
+            {{ 'validationMessages.languagePattern' + Language[formGroup.value.preferredLanguage] | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('firstName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
@@ -38,7 +38,7 @@
             {{ 'validationMessages.required' | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('lastName')?.hasError('pattern')">
-            {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
+            {{ 'validationMessages.languagePattern' + Language[formGroup.value.preferredLanguage] | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('lastName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
@@ -54,7 +54,7 @@
             {{ 'validationMessages.required' | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('middleName')?.hasError('pattern')">
-            {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
+            {{ 'validationMessages.languagePattern' + Language[formGroup.value.preferredLanguage] | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('middleName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
@@ -135,6 +135,9 @@
           </mat-error>
           <mat-error *ngIf="formGroup.get('email').hasError('email')">
             {{ 'validationMessages.emailFormat' | translate }}
+          </mat-error>
+          <mat-error *ngIf="formGroup.get('email')?.hasError('serverError')">
+            {{ 'validationMessages.' + formGroup.get('email').errors.serverError | translate }}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">

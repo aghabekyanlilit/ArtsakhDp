@@ -18,7 +18,7 @@ import {NgIf} from "@angular/common";
 export class PhoneInputComponent {
   @Input() control!: AbstractControl;
 
-  get formControl(): FormControl {
+  get formControl(): any {
     return this.control as FormControl;
   }
 
