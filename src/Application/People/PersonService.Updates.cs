@@ -364,6 +364,34 @@ public partial class PersonService
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    //public async Task RejectPersonAsync(RejectVerificationCommand command, CancellationToken cancellationToken)
+    //{
+    //    await permissionCheckerService.EnsureHasPermissionAsync(
+    //        InformationType.Person,
+    //        ActionType.Reject,
+    //        cancellationToken);
+
+    //    var person = await context.People
+    //        .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken)
+    //        ?? throw new NotFoundException(nameof(Person), personId);
+
+    //    var oldStatus = person.VerificationStatus;
+
+    //    if (oldStatus == VerificationStatus.Rejected)
+    //        return;
+
+    //    await verificationStatusHistoryService.LogStatusChangeAsync(
+    //        person.Id,
+    //        VerificationEntityType.Person,
+    //        oldStatus,
+    //        VerificationStatus.Rejected,
+    //        comment,
+    //        cancellationToken);
+
+    //    person.VerificationStatus = VerificationStatus.Rejected;
+    //    await context.SaveChangesAsync(cancellationToken);
+    //}
+
     public async Task UpsertPersonTranslationsAsync(
         UpsertPersonTranslationsCommand request,
         CancellationToken cancellationToken)
