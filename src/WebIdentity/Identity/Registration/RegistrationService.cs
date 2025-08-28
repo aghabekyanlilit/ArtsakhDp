@@ -35,7 +35,7 @@ public class RegistrationService(
         var user = await CreateUserAsync(request.Email, request.CountryCode, request.PhoneNumber, request.Password, personId, request.Language, cancellationToken);
         await AssignRoleAsync(user, Roles.User);
 
-        await userManager.SetTwoFactorEnabledAsync(user, true);
+        //await userManager.SetTwoFactorEnabledAsync(user, true);
 
         await context.CommitTransactionAsync();
 
@@ -67,7 +67,7 @@ public class RegistrationService(
             context.EmployeePermissions.AddRange(permissions);
         }
 
-        await userManager.SetTwoFactorEnabledAsync(user, true);
+        //await userManager.SetTwoFactorEnabledAsync(user, true);
 
         await context.CommitTransactionAsync();
 

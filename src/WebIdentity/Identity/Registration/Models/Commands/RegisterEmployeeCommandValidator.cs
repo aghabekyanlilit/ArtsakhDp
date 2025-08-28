@@ -40,7 +40,8 @@ public class RegisterEmployeeCommandValidator : AbstractValidator<RegisterEmploy
 
         RuleFor(x => x.Password)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MinimumLength(6).WithMessage(ValidationMessage.PasswordTooShort);
+            .Matches(ValidationPattern.Password)
+            .WithMessage(ValidationMessage.InvalidPasswordFormat);
 
         RuleFor(x => x.CountryCode)
           .NotEmpty().WithMessage(ValidationMessage.NotEmpty);
