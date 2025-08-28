@@ -8,7 +8,7 @@
 }
 <div class="auth-container">
     <div class="left-side-container">
-        <img src="~/images/tnjri.png" />
+        <img src="~/images/tnjri.png"/>
     </div>
     <div class="form-container">
         <div class="display-small">@Localizer.Get("RegistrationConfirmation")</div>
@@ -31,37 +31,42 @@
                            class="otp-box"
                            oninput="moveToNext(@i)"
                            onkeydown="moveToPrev(event, @i)"
-                           onpaste="handlePaste(event)" />
+                           onpaste="handlePaste(event)"/>
                 }
             </div>
-            <input type="hidden" id="OtpCode" name="OtpCode" />
+            <input type="hidden" id="OtpCode" name="OtpCode"/>
             @if (ViewData["ErrorMessage"] != null)
             {
                 <div class="error-message">@ViewData["ErrorMessage"]</div>
             }
             <button id="submit" type="submit" class="btn-submit">@Localizer.Get("ContinueButton")</button>
         </form>
-        <div class="flex-center">
-            <form method="post" asp-page-handler="Resend" id="resendForm">
-                <button id="resendCodeBtn"
-                        type="submit"
-                        class="text-button"
-                        disabled
-                        data-text-ready="@Localizer.Get("RequestNewCodeButton")"
-                        data-text-waiting="@Localizer.Get("RequestNewCodeIn")">
+        <div class="flex-column gap-10">
+            <div class="flex-center">
+                <form method="post" asp-page-handler="Resend" id="resendForm">
+                    <button id="resendCodeBtn"
+                            type="submit"
+                            class="text-button"
+                            disabled
+                            data-text-ready="@Localizer.Get("RequestNewCodeButton")"
+                            data-text-waiting="@Localizer.Get("RequestNewCodeIn")">
                     <span id="resendButtonText">
                         @Localizer.Get("RequestNewCodeIn") <span id="countdown"></span>
                     </span>
-                </button>
-            </form>
+                    </button>
+                </form>
+            </div>
+            <div class="flex-center">
+                <a class="text-button" asp-page="Login">@Localizer.Get("BackToLogin")</a>
+            </div>
         </div>
     </div>
 </div>
 
 <script>
-     const initialSeconds = @Model.ResendSecondsRemaining;
+    const initialSeconds = @Model.ResendSecondsRemaining;
 
-     document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', () => {
         if (initialSeconds > 0) {
             startTimer(initialSeconds);
         } else {
@@ -114,7 +119,7 @@
         return true;
     }
 
-     function formatTime(seconds) {
+    function formatTime(seconds) {
         const m = Math.floor(seconds / 60).toString().padStart(2, '0');
         const s = (seconds % 60).toString().padStart(2, '0');
         return `${m}:${s}`;
