@@ -35,6 +35,8 @@ public class RegistrationService(
         var user = await CreateUserAsync(request.Email, request.CountryCode, request.PhoneNumber, request.Password, personId, request.Language, cancellationToken);
         await AssignRoleAsync(user, Roles.User);
 
+        user.HasAcceptedTerms = request.HasAcceptedTerms;
+
         //await userManager.SetTwoFactorEnabledAsync(user, true);
 
         await context.CommitTransactionAsync();

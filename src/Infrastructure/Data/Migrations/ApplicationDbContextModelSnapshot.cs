@@ -1282,6 +1282,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("FailedCodeAttemptsLockCount")
                         .HasColumnType("integer");
 
+                    b.Property<bool?>("HasAcceptedTerms")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("LastEmailChangeDate")
                         .HasColumnType("timestamp without time zone");
 

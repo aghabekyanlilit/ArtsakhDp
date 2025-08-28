@@ -212,7 +212,8 @@ public class Registration : PageModel
             Email = RegistrationModel.Email,
             Password = RegistrationModel.Password,
             CountryCode = RegistrationModel.CountryCode,
-            PhoneNumber = RegistrationModel.PhoneNumber
+            PhoneNumber = RegistrationModel.PhoneNumber,
+            HasAcceptedTerms = RegistrationModel.HasAcceptedTerms
         };
         try
         {
