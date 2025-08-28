@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Settings;
+using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.EmailTemplates;
 using ArtsakhApp.Application.SmsSender;
@@ -12,6 +14,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using ArtsakhAppErrorMessage = ArtsakhApp.Application._Common.Constants.ErrorMessage;
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
@@ -23,16 +26,19 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
         private readonly IConfiguration _configuration;
         private readonly ILogger<LoginModel> _logger;
         private readonly SharedResourceService _sharedLocalizer;
+        private readonly EmployeeAccessSettings _employeeAccessSettings;
 
         public LoginModel(SignInManager<User> signInManager,
             ILogger<LoginModel> logger, UserManager<User> userManager, IConfiguration configuration,
-            IDateTime dateTime, IEmailSenderService emailSenderService, SharedResourceService sharedLocalizer)
+            IDateTime dateTime, IEmailSenderService emailSenderService, SharedResourceService sharedLocalizer,
+            IApplicationSettings settings)
         {
             _signInManager = signInManager;
             _logger = logger;
             _userManager = userManager;
             _configuration = configuration;
             _sharedLocalizer = sharedLocalizer;
+            _employeeAccessSettings = settings.EmployeeAccessSettings;
         }
 
         /// <summary>
@@ -98,7 +104,6 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
         {
-            
             returnUrl ??= Url.Content("~/");
 
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
@@ -108,12 +113,25 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
                 return Page();
             }
 
-            var user = await _userManager.FindByNameAsync(Input.Username);
+            var user = await _userManager.Users
+                .Include(u => u.EmployeeProfile)
+                .FirstOrDefaultAsync(u => u.UserName == Input.Username);
 
             if (user == null)
             {
                 ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
                 return Page();
+            }
+
+            var remoteIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+            if (!_employeeAccessSettings.TestMode && user.EmployeeProfile != null)
+            {
+                if (string.IsNullOrEmpty(remoteIp) || !_employeeAccessSettings.AllowedIps.Contains(remoteIp))
+                {
+                    ModelState.AddModelError("Input.Password", _sharedLocalizer.Get("AccessFromThisIpIsNotAllowed"));
+                    return Page();
+                }
             }
 
             if (_userManager.SupportsUserPhoneNumber && !await _userManager.IsPhoneNumberConfirmedAsync(user))

@@ -331,4 +331,7 @@
   <data name="VerifiedPersonFound" xml:space="preserve">
     <value>Այս սոցիալական քարտի համար վավերացված հաշիվ գտնվեց։</value>
   </data>
+  <data name="AccessFromThisIpIsNotAllowed" xml:space="preserve">
+    <value>Մուտքը այս IP հասցեից արգելված է:</value>
+  </data>
 </root>

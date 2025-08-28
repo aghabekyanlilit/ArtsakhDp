@@ -334,4 +334,7 @@
   <data name="VerifiedPersonFound" xml:space="preserve">
     <value>A verified account with this Social Card was found.</value>
   </data>
+  <data name="AccessFromThisIpIsNotAllowed" xml:space="preserve">
+    <value>Access from this IP is not allowed.</value>
+  </data>
 </root>

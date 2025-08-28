@@ -1,6 +1,7 @@
 using ArtsakhApp.Application;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Infrastructure;
+using ArtsakhApp.Infrastructure.Middleware;
 using ArtsakhApp.Web;
 using Serilog;
 
@@ -70,6 +71,7 @@ app.UseExceptionHandler(options => {});
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseEmployeeIpRestriction();
 
 app.MapControllerRoute(
     name: "default",

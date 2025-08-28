@@ -13,6 +13,7 @@ public class ApplicationSettings : IApplicationSettings
     public EmailSenderSetting EmailSenderSetting { get; }
     public ResetPasswordSetting ResetPasswordSetting { get; }
     public FileServiceSettings FileServiceSettings { get; }
+    public EmployeeAccessSettings EmployeeAccessSettings { get; }
 
     public ApplicationSettings(IConfiguration configuration, IHostEnvironment hostEnvironment)
     {
@@ -60,6 +61,14 @@ public class ApplicationSettings : IApplicationSettings
         {
             AzureBlobStorageConnectionString = configuration["FileServiceSettings:AzureBlobStorageConnectionString"],
             AzureContanierName = configuration["FileServiceSettings:AzureContanierName"]
+        };
+
+        EmployeeAccessSettings = new EmployeeAccessSettings
+        {
+            AllowedIps = configuration
+                .GetSection("EmployeeAccessSettings:AllowedIps")
+                .Get<List<string>>() ?? new List<string>(),
+            TestMode = Convert.ToBoolean(configuration["EmployeeAccessSettings:TestMode"])
         };
     }
 }

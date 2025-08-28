@@ -330,4 +330,7 @@
   <data name="VerifiedPersonFound" xml:space="preserve">
     <value>Найдена подтвержденная учетная запись с этим социальным номером.</value>
   </data>
+  <data name="AccessFromThisIpIsNotAllowed" xml:space="preserve">
+    <value>Доступ с этого IP запрещен.</value>
+  </data>
 </root>
