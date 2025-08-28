@@ -222,9 +222,21 @@ public class Registration : PageModel
 
             return RedirectToPage($"./PhoneVerification");
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
-            ViewData["ErrorMessage"] = ex.Message;
+            var errorCodes = ex.Message.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+            var localizedMessages = errorCodes
+                .Select(code => _sharedLocalizer.Get(code.Trim()))
+                .Where(msg => !string.IsNullOrWhiteSpace(msg));
+
+            ViewData["ErrorMessage"] = string.Join(" ", localizedMessages);
+
+            return Page();
+        }
+        catch (Exception)
+        {
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get("UnknownError");
             return Page();
         }
     }

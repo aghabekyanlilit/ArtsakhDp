@@ -333,4 +333,40 @@
   <data name="AccessFromThisIpIsNotAllowed" xml:space="preserve">
     <value />
   </data>
+  <data name="DuplicateUserName" xml:space="preserve">
+    <value />
+  </data>
+  <data name="DuplicateEmail" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InvalidUserName" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value />
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value />
+  </data>
+  <data name="PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value />
+  </data>
+  <data name="PasswordRequiresDigit" xml:space="preserve">
+    <value />
+  </data>
+  <data name="PasswordRequiresLower" xml:space="preserve">
+    <value />
+  </data>
+  <data name="PasswordRequiresUpper" xml:space="preserve">
+    <value />
+  </data>
+  <data name="PasswordMismatch" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UnknownError" xml:space="preserve">
+    <value />
+  </data>
+  <data name="UserAlreadyExists" xml:space="preserve">
+    <value />
+  </data>
 </root>

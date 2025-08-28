@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;
@@ -29,7 +30,7 @@ public class RegistrationService(
 
         if (existingUser != null)
         {
-            throw new InvalidOperationException("A user with this person profile already exists.");
+            throw new InvalidOperationException("UserAlreadyExists");
         }
 
         var user = await CreateUserAsync(request.Email, request.CountryCode, request.PhoneNumber, request.Password, personId, request.Language, cancellationToken);
@@ -99,10 +100,15 @@ public class RegistrationService(
         var userCreationResult = await userManager.CreateAsync(user, password);
         if (!userCreationResult.Succeeded)
         {
-            var errors = string.Join(", ", userCreationResult.Errors.Select(e => e.Description));
-            throw new InvalidOperationException($"User creation failed: {errors}");
-        }
+            var passwordErrors = userCreationResult.Errors.Where(e => e.Code.Contains("Password")).Select(e => e.Code);
+            var otherErrors = userCreationResult.Errors.Where(e => !e.Code.Contains("Password")).Select(e => e.Code);
 
+            string combinedErrors = string.Join(", ", otherErrors);
+            if (passwordErrors.Any())
+                combinedErrors = string.IsNullOrEmpty(combinedErrors) ? string.Join(", ", passwordErrors) : $"{combinedErrors}, {string.Join(", ", passwordErrors)}";
+
+            throw new InvalidOperationException(combinedErrors);
+        }
         return user;
     }
 
@@ -112,7 +118,7 @@ public class RegistrationService(
         if (!roleAssignResult.Succeeded)
         {
             var errors = string.Join(", ", roleAssignResult.Errors.Select(e => e.Description));
-            throw new InvalidOperationException($"Failed to assign role '{role}': {errors}");
+            throw new InvalidOperationException(errors);
         }
     }
 }

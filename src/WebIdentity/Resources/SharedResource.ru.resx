@@ -333,4 +333,40 @@
   <data name="AccessFromThisIpIsNotAllowed" xml:space="preserve">
     <value>Доступ с этого IP запрещен.</value>
   </data>
+  <data name="DuplicateUserName" xml:space="preserve">
+    <value>Имя пользователя уже занято.</value>
+  </data>
+  <data name="DuplicateEmail" xml:space="preserve">
+    <value>Электронная почта уже занята.</value>
+  </data>
+  <data name="InvalidUserName" xml:space="preserve">
+    <value>Некорректное имя пользователя.</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>Некорректный адрес электронной почты.</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>Пароль слишком короткий.</value>
+  </data>
+  <data name="PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>Пароль должен содержать неалфавитный символ.</value>
+  </data>
+  <data name="PasswordRequiresDigit" xml:space="preserve">
+    <value>Пароль должен содержать цифру.</value>
+  </data>
+  <data name="PasswordRequiresLower" xml:space="preserve">
+    <value>Пароль должен содержать строчную букву.</value>
+  </data>
+  <data name="PasswordRequiresUpper" xml:space="preserve">
+    <value>Пароль должен содержать заглавную букву.</value>
+  </data>
+  <data name="PasswordMismatch" xml:space="preserve">
+    <value>Неверный пароль.</value>
+  </data>
+  <data name="UnknownError" xml:space="preserve">
+    <value>Произошла неизвестная ошибка.</value>
+  </data>
+  <data name="UserAlreadyExists" xml:space="preserve">
+    <value>Пользователь с этим профилем уже существует.</value>
+  </data>
 </root>
