@@ -23,11 +23,20 @@ body {
     display: flex;
     flex-direction: column;
 }
+
 .flex-column {
     display: flex!important;
     flex-direction: column!important;
-    gap: 30px!important;
     flex-wrap: nowrap!important;
+    gap: 30px;
+}
+
+.gap-10 {
+    gap: 10px!important;
+}
+
+.gap-20 {
+    gap: 20px!important;
 }
 
 .row-between {
