@@ -259,6 +259,7 @@ option {
     margin: 10px 15px;
     font-size: 11px;
     color: #dc3545 !important;
+    display: block!important;
 }
 
 .validation-summary-message {
