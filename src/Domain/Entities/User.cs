@@ -33,6 +33,7 @@ public class User : IdentityUser
         Person.VerificationStatus == VerificationStatus.Pending;
 
     public bool IsTempUser => !HasVerificationProgress;
+    public bool? HasAcceptedTerms { get; set; }
 
     public ICollection<UserNotification> UserNotifications { get; set; }
     public ICollection<UserMessage> UserMessages { get; set; }

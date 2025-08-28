@@ -8,4 +8,5 @@ public class RegistrationCommand : PersonBasicCommand
     public string Password { get; set; }
     public string CountryCode { get; set; }
     public string PhoneNumber { get; set; }
+    public bool HasAcceptedTerms { get; set; }
 }
