@@ -490,21 +490,28 @@ public class LandService(
 
     public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var requiredActionType = request.NewStatus.ToRequiredActionType();
-
-        await permissionCheckerService.EnsureHasPermissionAsync(
-            InformationType.Land,
-            requiredActionType,
-            cancellationToken);
-
         var land = await context.Lands
-            .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
-            ?? throw new NotFoundException(nameof(Land), request.EntityId);
+           .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
+           ?? throw new NotFoundException(nameof(Land), request.EntityId);
 
         var oldStatus = land.VerificationStatus;
 
-        if (oldStatus == request.NewStatus)
-            return;
+        var newStatus = request.NewStatus;
+
+        if (!currentUserService.IsInRole(Roles.SuperAdmin))
+        {
+            var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
+
+            await permissionCheckerService.EnsureHasPermissionAsync(
+                InformationType.Land,
+                requiredActionType,
+                cancellationToken);
+
+            bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
+                                        currentUserService.IsInRole(Roles.Coordinator);
+
+            VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
+        }
 
         await verificationStatusHistoryService.LogStatusChangeAsync(
             land.Id,
@@ -515,8 +522,13 @@ public class LandService(
             cancellationToken);
 
         land.VerificationStatus = request.NewStatus;
-
         await context.SaveChangesAsync(cancellationToken);
+    }
+    private static ActionType GetRequiredActionType(VerificationStatus oldStatus, VerificationStatus newStatus)
+    {
+        return newStatus == VerificationStatus.Rejected || oldStatus == VerificationStatus.Pending
+            ? newStatus.ToRequiredActionType()
+            : oldStatus.ToRequiredActionType();
     }
 
     public async Task<List<CoOwnedLandResponse>> GetCoOwnedLandsAsync(GetUserLandsQuery query, CancellationToken cancellationToken)

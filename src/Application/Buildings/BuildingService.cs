@@ -523,21 +523,28 @@ public class BuildingService(
 
     public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var requiredActionType = request.NewStatus.ToRequiredActionType();
-
-        await permissionCheckerService.EnsureHasPermissionAsync(
-            InformationType.Building,
-            requiredActionType,
-            cancellationToken);
-
         var building = await context.Buildings
             .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
             ?? throw new NotFoundException(nameof(Building), request.EntityId);
 
         var oldStatus = building.VerificationStatus;
 
-        if (oldStatus == request.NewStatus)
-            return;
+        var newStatus = request.NewStatus;
+
+        if (!currentUserService.IsInRole(Roles.SuperAdmin))
+        {
+            var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
+
+            await permissionCheckerService.EnsureHasPermissionAsync(
+                InformationType.Building,
+                requiredActionType,
+                cancellationToken);
+
+            bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
+                                        currentUserService.IsInRole(Roles.Coordinator);
+
+            VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
+        }
 
         await verificationStatusHistoryService.LogStatusChangeAsync(
             building.Id,
@@ -548,8 +555,14 @@ public class BuildingService(
             cancellationToken);
 
         building.VerificationStatus = request.NewStatus;
-
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private static ActionType GetRequiredActionType(VerificationStatus oldStatus, VerificationStatus newStatus)
+    {
+        return newStatus == VerificationStatus.Rejected || oldStatus == VerificationStatus.Pending
+            ? newStatus.ToRequiredActionType()
+            : oldStatus.ToRequiredActionType();
     }
 
     public async Task<List<CoOwnedBuildingResponse>> GetCoOwnedBuildingsAsync(GetUserBuildingsQuery query, CancellationToken cancellationToken)

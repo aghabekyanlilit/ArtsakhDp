@@ -538,21 +538,28 @@ public class MovablePropertyService(
 
     public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var requiredActionType = request.NewStatus.ToRequiredActionType();
-
-        await permissionCheckerService.EnsureHasPermissionAsync(
-            InformationType.MovableProperty,
-            requiredActionType,
-            cancellationToken);
-
         var movableProperty = await context.MovableProperties
-            .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
-            ?? throw new NotFoundException(nameof(MovableProperty), request.EntityId);
+           .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
+           ?? throw new NotFoundException(nameof(MovableProperty), request.EntityId);
 
         var oldStatus = movableProperty.VerificationStatus;
 
-        if (oldStatus == request.NewStatus)
-            return;
+        var newStatus = request.NewStatus;
+
+        if (!currentUserService.IsInRole(Roles.SuperAdmin))
+        {
+            var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
+
+            await permissionCheckerService.EnsureHasPermissionAsync(
+                InformationType.MovableProperty,
+                requiredActionType,
+                cancellationToken);
+
+            bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
+                                        currentUserService.IsInRole(Roles.Coordinator);
+
+            VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
+        }
 
         await verificationStatusHistoryService.LogStatusChangeAsync(
             movableProperty.Id,
@@ -563,8 +570,13 @@ public class MovablePropertyService(
             cancellationToken);
 
         movableProperty.VerificationStatus = request.NewStatus;
-
         await context.SaveChangesAsync(cancellationToken);
+    }
+    private static ActionType GetRequiredActionType(VerificationStatus oldStatus, VerificationStatus newStatus)
+    {
+        return newStatus == VerificationStatus.Rejected || oldStatus == VerificationStatus.Pending
+            ? newStatus.ToRequiredActionType()
+            : oldStatus.ToRequiredActionType();
     }
 
     public async Task<List<CoOwnedMovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(

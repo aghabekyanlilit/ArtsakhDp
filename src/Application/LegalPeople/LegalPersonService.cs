@@ -614,21 +614,28 @@ public class LegalPersonService(
 
     public async Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var requiredActionType = request.NewStatus.ToRequiredActionType();
-
-        await permissionCheckerService.EnsureHasPermissionAsync(
-            InformationType.LegalPerson,
-            requiredActionType,
-            cancellationToken);
-
         var legalPerson = await context.LegalPeople
-            .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
-            ?? throw new NotFoundException(nameof(LegalPerson), request.EntityId);
+           .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
+           ?? throw new NotFoundException(nameof(LegalPerson), request.EntityId);
 
         var oldStatus = legalPerson.VerificationStatus;
 
-        if (oldStatus == request.NewStatus)
-            return;
+        var newStatus = request.NewStatus;
+
+        if (!currentUserService.IsInRole(Roles.SuperAdmin))
+        {
+            var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
+
+            await permissionCheckerService.EnsureHasPermissionAsync(
+                InformationType.LegalPerson,
+                requiredActionType,
+                cancellationToken);
+
+            bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
+                                        currentUserService.IsInRole(Roles.Coordinator);
+
+            VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
+        }
 
         await verificationStatusHistoryService.LogStatusChangeAsync(
             legalPerson.Id,
@@ -639,8 +646,13 @@ public class LegalPersonService(
             cancellationToken);
 
         legalPerson.VerificationStatus = request.NewStatus;
-
         await context.SaveChangesAsync(cancellationToken);
+    }
+    private static ActionType GetRequiredActionType(VerificationStatus oldStatus, VerificationStatus newStatus)
+    {
+        return newStatus == VerificationStatus.Rejected || oldStatus == VerificationStatus.Pending
+            ? newStatus.ToRequiredActionType()
+            : oldStatus.ToRequiredActionType();
     }
 
     public async Task<List<CoOwnedLegalPersonResponse>> GetCoOwnedLegalPeopleAsync(

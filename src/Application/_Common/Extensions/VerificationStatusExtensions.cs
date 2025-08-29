@@ -10,7 +10,7 @@ public static class VerificationStatusExtensions
         {
             VerificationStatus.InProgress => ActionType.Process,
             VerificationStatus.UnderReview => ActionType.Review,
-            VerificationStatus.Approved => ActionType.Approve,
+            VerificationStatus.Approved => ActionType.Review,
             VerificationStatus.Rejected => ActionType.Reject,
             _ => throw new RestApiResponseException("Invalid status change target.")
         };

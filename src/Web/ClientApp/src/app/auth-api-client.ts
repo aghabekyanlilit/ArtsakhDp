@@ -1273,8 +1273,7 @@ export enum ActionType {
     Edit = 1,
     Process = 2,
     Review = 3,
-    Approve = 4,
-    Reject = 5,
+    Reject = 4,
 }
 
 export class UpdateEmployeeCommand implements IUpdateEmployeeCommand {

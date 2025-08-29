@@ -5,6 +5,5 @@ public enum ActionType
     Edit,
     Process,
     Review,
-    Approve,
     Reject
 }

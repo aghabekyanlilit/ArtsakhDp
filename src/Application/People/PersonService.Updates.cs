@@ -7,6 +7,7 @@ using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -336,21 +337,28 @@ public partial class PersonService
 
     public async Task ChangeVerificationStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var requiredActionType = request.NewStatus.ToRequiredActionType();
-
-        await permissionCheckerService.EnsureHasPermissionAsync(
-            InformationType.Person,
-            requiredActionType,
-            cancellationToken);
-
         var person = await context.People
             .FirstOrDefaultAsync(u => u.Id == request.EntityId, cancellationToken)
              ?? throw new NotFoundException(nameof(Person), request.EntityId);
 
         var oldStatus = person.VerificationStatus;
 
-        if (oldStatus == request.NewStatus)
-            return;
+        var newStatus = request.NewStatus;
+
+        if (!currentUserService.IsInRole(Roles.SuperAdmin))
+        {
+            var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
+            
+            await permissionCheckerService.EnsureHasPermissionAsync(
+                InformationType.Person,
+                requiredActionType,
+                cancellationToken);
+
+            bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
+                                        currentUserService.IsInRole(Roles.Coordinator);
+
+            VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
+        }
 
         await verificationStatusHistoryService.LogStatusChangeAsync(
             person.Id,
@@ -364,33 +372,12 @@ public partial class PersonService
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    //public async Task RejectPersonAsync(RejectVerificationCommand command, CancellationToken cancellationToken)
-    //{
-    //    await permissionCheckerService.EnsureHasPermissionAsync(
-    //        InformationType.Person,
-    //        ActionType.Reject,
-    //        cancellationToken);
-
-    //    var person = await context.People
-    //        .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken)
-    //        ?? throw new NotFoundException(nameof(Person), personId);
-
-    //    var oldStatus = person.VerificationStatus;
-
-    //    if (oldStatus == VerificationStatus.Rejected)
-    //        return;
-
-    //    await verificationStatusHistoryService.LogStatusChangeAsync(
-    //        person.Id,
-    //        VerificationEntityType.Person,
-    //        oldStatus,
-    //        VerificationStatus.Rejected,
-    //        comment,
-    //        cancellationToken);
-
-    //    person.VerificationStatus = VerificationStatus.Rejected;
-    //    await context.SaveChangesAsync(cancellationToken);
-    //}
+    private static ActionType GetRequiredActionType(VerificationStatus oldStatus, VerificationStatus newStatus)
+    {
+        return newStatus == VerificationStatus.Rejected || oldStatus == VerificationStatus.Pending
+            ? newStatus.ToRequiredActionType()
+            : oldStatus.ToRequiredActionType();
+    }
 
     public async Task UpsertPersonTranslationsAsync(
         UpsertPersonTranslationsCommand request,
