@@ -38,37 +38,41 @@ public class ProvinceService(
 
         province.RepublicId = request.RepublicId;
 
-        var content = province.ProvinceContents.FirstOrDefault(c => c.Language == request.Language);
-        if (content is not null)
+        foreach (var translation in request.ProvinceContents)
         {
-            content.Name = request.Name;
-        }
-        else
-        {
-            province.ProvinceContents.Add(new ProvinceContent
+            var content = province.ProvinceContents.FirstOrDefault(c => c.Language == translation.Language);
+            if (content != null)
             {
-                Name = request.Name,
-                Language = request.Language
-            });
+                content.Name = translation.Name;
+            }
+            else
+            {
+                province.ProvinceContents.Add(new ProvinceContent
+                {
+                    Language = translation.Language,
+                    Name = translation.Name
+                });
+            }
         }
 
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<ProvinceResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<ProvinceDetailResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var province = await context.Provinces
             .AsNoTracking()
             .Where(r => r.Id == id)
-            .Select(r => new ProvinceResponse
+            .Select(r => new ProvinceDetailResponse
             {
                 Id = r.Id,
-                Name = r.ProvinceContents
-                    .Where(c => c.Language == language)
-                    .Select(c => c.Name)
-                    .FirstOrDefault(),
                 RepublicId = r.RepublicId,
-                DisableTime = r.DisableTime
+                ProvinceContents = r.ProvinceContents
+                    .Select(c => new ContentRequest
+                    {
+                        Language = c.Language,
+                        Name = c.Name
+                    }).ToList()
             })
             .FirstOrDefaultAsync(cancellationToken);
 

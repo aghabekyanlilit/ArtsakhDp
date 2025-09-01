@@ -3,7 +3,6 @@ using ArtsakhApp.Application.Communities;
 using ArtsakhApp.Application.Communities.Models.Commands;
 using ArtsakhApp.Application.Communities.Models.Queries;
 using ArtsakhApp.Application.Communities.Models.Responses;
-using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -20,12 +19,11 @@ public class CommunitiesController(ICommunityService communityService) : ApiCont
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<CommunityResponse>> GetById(
+    public async Task<ActionResult<CommunityDetailResponse>> GetById(
         Guid id,
-        [FromQuery] Language language, 
         CancellationToken cancellationToken)
     {
-        var community = await communityService.GetByIdAsync(id, language, cancellationToken);
+        var community = await communityService.GetByIdAsync(id, cancellationToken);
         if (community == null)
             return NotFound();
         return Ok(community);

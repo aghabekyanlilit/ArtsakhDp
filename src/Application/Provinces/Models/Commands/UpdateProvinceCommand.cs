@@ -1,10 +1,9 @@
-﻿using ArtsakhApp.Domain.Enums;
+﻿using ArtsakhApp.Application._Common.Models;
 
 namespace ArtsakhApp.Application.Provinces.Models.Commands;
 public class UpdateProvinceCommand
 {
     public Guid Id { get; set; }
-    public string Name { get; set; }
     public Guid RepublicId { get; set; }
-    public Language Language { get; set; }
+    public List<ContentRequest> ProvinceContents { get; set; }
 }

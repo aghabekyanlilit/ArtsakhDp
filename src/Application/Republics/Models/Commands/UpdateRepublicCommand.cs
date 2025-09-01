@@ -1,10 +1,8 @@
-﻿using ArtsakhApp.Domain.Enums;
+﻿using ArtsakhApp.Application._Common.Models;
 
 namespace ArtsakhApp.Application.Republics.Models.Commands;
 public class UpdateRepublicCommand
 {
     public Guid Id { get; set; }
-    public string Name { get; set; } 
-    public RepublicType RepublicType { get; set; }
-    public Language Language { get; set; }
+    public List<ContentRequest> RepublicContents { get; set; }
 }

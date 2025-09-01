@@ -7,6 +7,7 @@ using ArtsakhApp.Application.Republics.Models.Queries;
 using ArtsakhApp.Application.Republics.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using static Azure.Core.HttpHeader;
 
 namespace ArtsakhApp.Application.Republics;
 public class RepublicService(
@@ -16,7 +17,7 @@ public class RepublicService(
     {
         var republic = new Republic
         {
-            RepublicType = request.RepublicType,
+            RepublicType = RepublicType.Another,
             RepublicContents = [.. request.RepublicContents.Select(c => new RepublicContent
             {
                 Name = c.Name,
@@ -37,45 +38,46 @@ public class RepublicService(
             .FirstOrDefaultAsync(r => r.Id == request.Id, cancellationToken)
             ?? throw new NotFoundException(nameof(Republic), request.Id);
 
-        republic.RepublicType = request.RepublicType;
-
-        var content = republic.RepublicContents.FirstOrDefault(c => c.Language == request.Language);
-        if (content is not null)
+        foreach (var translation in request.RepublicContents)
         {
-            content.Name = request.Name;
-        }
-        else
-        {
-            republic.RepublicContents.Add(new RepublicContent
+            var content = republic.RepublicContents.FirstOrDefault(c => c.Language == translation.Language);
+            if (content != null)
             {
-                Name = request.Name,
-                Language = request.Language
-            });
+                content.Name = translation.Name;
+            }
+            else
+            {
+                republic.RepublicContents.Add(new RepublicContent
+                {
+                    Language = translation.Language,
+                    Name = translation.Name
+                }); 
+            }
         }
 
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<RepublicResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<RepublicDetailResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var republic = await context.Republics
             .AsNoTracking()
             .Where(r => r.Id == id)
-            .Select(r => new RepublicResponse
+            .Select(r => new RepublicDetailResponse
             {
                 Id = r.Id,
-                Name = r.RepublicContents
-                    .Where(c => c.Language == language)
-                    .Select(c => c.Name)
-                    .FirstOrDefault(),
-                RepublicType = r.RepublicType,
-                DisableTime = r.DisableTime
+                RepublicContents = r.RepublicContents
+                .Select(c => new ContentRequest
+                {
+                    Language = c.Language,
+                    Name = c.Name
+                })
+                .ToList()
             })
             .FirstOrDefaultAsync(cancellationToken);
 
         return republic ?? throw new NotFoundException(nameof(Republic), id);
     }
-
 
     public async Task<PaginatedList<RepublicResponse>> GetAllPaginatedAsync(
       GetPaginatedRepublicsQuery query,

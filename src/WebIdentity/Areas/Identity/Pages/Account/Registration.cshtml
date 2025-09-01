@@ -225,7 +225,12 @@
     const checkbox = document.getElementById('IsLocalCitizen');
 
     function updateSSNVisibility() {
-        ssn.style.display = checkbox.checked ? "block" : "none";
+    if (checkbox.checked) {
+            ssn.style.display = "block";
+        } else {
+            ssn.style.display = "none";
+            document.querySelector("input[name='RegistrationModel.SocialCard']").value = "";
+        }
     }
 
     updateSSNVisibility();

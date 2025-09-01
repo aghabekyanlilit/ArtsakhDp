@@ -41,38 +41,43 @@ public class CommunityService(
         community.ProvinceId = request.ProvinceId;
         community.CommunityType = request.CommunityType;
 
-        var content = community.CommunityContents.FirstOrDefault(c => c.Language == request.Language);
-        if (content is not null)
+        foreach (var translation in request.CommunityContents)
         {
-            content.Name = request.Name;
-        }
-        else
-        {
-            community.CommunityContents.Add(new CommunityContent
+            var content = community.CommunityContents.FirstOrDefault(c => c.Language == translation.Language);
+            if (content != null)
             {
-                Name = request.Name,
-                Language = request.Language
-            });
+                content.Name = translation.Name;
+            }
+            else
+            {
+                community.CommunityContents.Add(new CommunityContent
+                {
+                    Language = translation.Language,
+                    Name = translation.Name
+                });
+            }
         }
+
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<CommunityResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<CommunityDetailResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var community = await context.Communities
            .AsNoTracking()
            .Where(c => c.Id == id)
-           .Select(c => new CommunityResponse
+           .Select(c => new CommunityDetailResponse
            {
                Id = c.Id,
-               Name = c.CommunityContents
-                   .Where(cc => cc.Language == language)
-                   .Select(cc => cc.Name)
-                   .FirstOrDefault(),
                ProvinceId = c.ProvinceId,
                RepublicId = c.Province.RepublicId,
                CommunityType = c.CommunityType,
-               DisableTime = c.DisableTime
+               CommunityContents = c.CommunityContents
+                    .Select(c => new ContentRequest
+                    {
+                        Language = c.Language,
+                        Name = c.Name
+                    }).ToList()
            })
            .FirstOrDefaultAsync(cancellationToken);
 

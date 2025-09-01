@@ -747,14 +747,6 @@
               "format": "guid"
             },
             "x-position": 1
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Language"
-            },
-            "x-position": 2
           }
         ],
         "responses": {
@@ -763,7 +755,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommunityResponse"
+                  "$ref": "#/components/schemas/CommunityDetailResponse"
                 }
               }
             }
@@ -4736,14 +4728,6 @@
               "format": "guid"
             },
             "x-position": 1
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Language"
-            },
-            "x-position": 2
           }
         ],
         "responses": {
@@ -4752,7 +4736,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProvinceResponse"
+                  "$ref": "#/components/schemas/ProvinceDetailResponse"
                 }
               }
             }
@@ -4963,14 +4947,6 @@
               "format": "guid"
             },
             "x-position": 1
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Language"
-            },
-            "x-position": 2
           }
         ],
         "responses": {
@@ -4979,7 +4955,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RepublicResponse"
+                  "$ref": "#/components/schemas/RepublicDetailResponse"
                 }
               }
             }
@@ -5979,6 +5955,63 @@
           }
         }
       },
+      "CommunityDetailResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "provinceId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "republicId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "communityType": {
+            "$ref": "#/components/schemas/CommunityType"
+          },
+          "communityContents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentRequest"
+            }
+          }
+        }
+      },
+      "PaginatedListOfCommunityResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommunityResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
       "CommunityResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -6017,36 +6050,6 @@
           }
         }
       },
-      "PaginatedListOfCommunityResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CommunityResponse"
-            }
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          }
-        }
-      },
       "UpdateCommunityCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -6055,9 +6058,6 @@
             "type": "string",
             "format": "guid"
           },
-          "name": {
-            "type": "string"
-          },
           "provinceId": {
             "type": "string",
             "format": "guid"
@@ -6065,8 +6065,11 @@
           "communityType": {
             "$ref": "#/components/schemas/CommunityType"
           },
-          "language": {
-            "$ref": "#/components/schemas/Language"
+          "communityContents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentRequest"
+            }
           }
         }
       },
@@ -8041,7 +8044,7 @@
           }
         }
       },
-      "ProvinceResponse": {
+      "ProvinceDetailResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -8049,22 +8052,15 @@
             "type": "string",
             "format": "guid"
           },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
           "republicId": {
             "type": "string",
             "format": "guid"
           },
-          "republicName": {
-            "type": "string",
-            "nullable": true
-          },
-          "disableTime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
+          "provinceContents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentRequest"
+            }
           }
         }
       },
@@ -8098,7 +8094,7 @@
           }
         }
       },
-      "UpdateProvinceCommand": {
+      "ProvinceResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -8107,25 +8103,37 @@
             "format": "guid"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "republicId": {
             "type": "string",
             "format": "guid"
           },
-          "language": {
-            "$ref": "#/components/schemas/Language"
+          "republicName": {
+            "type": "string",
+            "nullable": true
+          },
+          "disableTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       },
-      "CreateRepublicCommand": {
+      "UpdateProvinceCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "republicType": {
-            "$ref": "#/components/schemas/RepublicType"
+          "id": {
+            "type": "string",
+            "format": "guid"
           },
-          "republicContents": {
+          "republicId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "provinceContents": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ContentRequest"
@@ -8133,21 +8141,17 @@
           }
         }
       },
-      "RepublicType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "None",
-          "Artsakh",
-          "Armenia",
-          "Another"
-        ],
-        "enum": [
-          0,
-          1,
-          2,
-          3
-        ]
+      "CreateRepublicCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "republicContents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentRequest"
+            }
+          }
+        }
       },
       "UpdateRepublicCommand": {
         "type": "object",
@@ -8157,18 +8161,15 @@
             "type": "string",
             "format": "guid"
           },
-          "name": {
-            "type": "string"
-          },
-          "republicType": {
-            "$ref": "#/components/schemas/RepublicType"
-          },
-          "language": {
-            "$ref": "#/components/schemas/Language"
+          "republicContents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentRequest"
+            }
           }
         }
       },
-      "RepublicResponse": {
+      "RepublicDetailResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -8176,17 +8177,11 @@
             "type": "string",
             "format": "guid"
           },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "republicType": {
-            "$ref": "#/components/schemas/RepublicType"
-          },
-          "disableTime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
+          "republicContents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentRequest"
+            }
           }
         }
       },
@@ -8219,6 +8214,44 @@
             "type": "boolean"
           }
         }
+      },
+      "RepublicResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "republicType": {
+            "$ref": "#/components/schemas/RepublicType"
+          },
+          "disableTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "RepublicType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "Artsakh",
+          "Armenia",
+          "Another"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ]
       },
       "CreateTechnicalNotificationRequest": {
         "type": "object",

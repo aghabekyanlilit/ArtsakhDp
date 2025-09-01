@@ -858,7 +858,7 @@ export interface ICommunitiesClient {
     communities_Create(request: CreateCommunityCommand): Observable<string>;
     communities_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCommunityResponse>;
     communities_Update(request: UpdateCommunityCommand): Observable<FileResponse>;
-    communities_GetById(id: string, language: Language | undefined): Observable<CommunityResponse>;
+    communities_GetById(id: string): Observable<CommunityDetailResponse>;
     communities_GetActivePaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCommunityResponse>;
     communities_GetByProvince(provinceId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<CommunityResponse[]>;
     communities_GetByType(communityType: CommunityType | undefined, language: Language | undefined): Observable<CommunityResponse[]>;
@@ -1047,15 +1047,11 @@ export class CommunitiesClient implements ICommunitiesClient {
         return _observableOf(null as any);
     }
 
-    communities_GetById(id: string, language: Language | undefined): Observable<CommunityResponse> {
-        let url_ = this.baseUrl + "/api/Communities/{id}?";
+    communities_GetById(id: string): Observable<CommunityDetailResponse> {
+        let url_ = this.baseUrl + "/api/Communities/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        if (language === null)
-            throw new Error("The parameter 'language' cannot be null.");
-        else if (language !== undefined)
-            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -1073,14 +1069,14 @@ export class CommunitiesClient implements ICommunitiesClient {
                 try {
                     return this.processCommunities_GetById(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<CommunityResponse>;
+                    return _observableThrow(e) as any as Observable<CommunityDetailResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<CommunityResponse>;
+                return _observableThrow(response_) as any as Observable<CommunityDetailResponse>;
         }));
     }
 
-    protected processCommunities_GetById(response: HttpResponseBase): Observable<CommunityResponse> {
+    protected processCommunities_GetById(response: HttpResponseBase): Observable<CommunityDetailResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1091,7 +1087,7 @@ export class CommunitiesClient implements ICommunitiesClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = CommunityResponse.fromJS(resultData200);
+            result200 = CommunityDetailResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -5371,7 +5367,7 @@ export interface IProvincesClient {
     provinces_Create(request: CreateProvinceCommand): Observable<string>;
     provinces_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfProvinceResponse>;
     provinces_Update(request: UpdateProvinceCommand): Observable<FileResponse>;
-    provinces_GetById(id: string, language: Language | undefined): Observable<ProvinceResponse>;
+    provinces_GetById(id: string): Observable<ProvinceDetailResponse>;
     provinces_GetActivePaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfProvinceResponse>;
     provinces_GetByRepublicId(republicId: string | undefined, language: Language | undefined): Observable<ProvinceResponse[]>;
     provinces_Disable(id: string): Observable<FileResponse>;
@@ -5559,15 +5555,11 @@ export class ProvincesClient implements IProvincesClient {
         return _observableOf(null as any);
     }
 
-    provinces_GetById(id: string, language: Language | undefined): Observable<ProvinceResponse> {
-        let url_ = this.baseUrl + "/api/Provinces/{id}?";
+    provinces_GetById(id: string): Observable<ProvinceDetailResponse> {
+        let url_ = this.baseUrl + "/api/Provinces/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        if (language === null)
-            throw new Error("The parameter 'language' cannot be null.");
-        else if (language !== undefined)
-            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -5585,14 +5577,14 @@ export class ProvincesClient implements IProvincesClient {
                 try {
                     return this.processProvinces_GetById(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<ProvinceResponse>;
+                    return _observableThrow(e) as any as Observable<ProvinceDetailResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<ProvinceResponse>;
+                return _observableThrow(response_) as any as Observable<ProvinceDetailResponse>;
         }));
     }
 
-    protected processProvinces_GetById(response: HttpResponseBase): Observable<ProvinceResponse> {
+    protected processProvinces_GetById(response: HttpResponseBase): Observable<ProvinceDetailResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -5603,7 +5595,7 @@ export class ProvincesClient implements IProvincesClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = ProvinceResponse.fromJS(resultData200);
+            result200 = ProvinceDetailResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -5796,7 +5788,7 @@ export class ProvincesClient implements IProvincesClient {
 export interface IRepublicsClient {
     republics_Create(request: CreateRepublicCommand): Observable<string>;
     republics_Update(request: UpdateRepublicCommand): Observable<FileResponse>;
-    republics_GetById(id: string, language: Language | undefined): Observable<RepublicResponse>;
+    republics_GetById(id: string): Observable<RepublicDetailResponse>;
     republics_GetPaginated(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
     republics_GetPaginatedActive(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
     republics_Disable(id: string): Observable<FileResponse>;
@@ -5924,15 +5916,11 @@ export class RepublicsClient implements IRepublicsClient {
         return _observableOf(null as any);
     }
 
-    republics_GetById(id: string, language: Language | undefined): Observable<RepublicResponse> {
-        let url_ = this.baseUrl + "/api/Republics/{id}?";
+    republics_GetById(id: string): Observable<RepublicDetailResponse> {
+        let url_ = this.baseUrl + "/api/Republics/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        if (language === null)
-            throw new Error("The parameter 'language' cannot be null.");
-        else if (language !== undefined)
-            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -5950,14 +5938,14 @@ export class RepublicsClient implements IRepublicsClient {
                 try {
                     return this.processRepublics_GetById(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<RepublicResponse>;
+                    return _observableThrow(e) as any as Observable<RepublicDetailResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<RepublicResponse>;
+                return _observableThrow(response_) as any as Observable<RepublicDetailResponse>;
         }));
     }
 
-    protected processRepublics_GetById(response: HttpResponseBase): Observable<RepublicResponse> {
+    protected processRepublics_GetById(response: HttpResponseBase): Observable<RepublicDetailResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -5968,7 +5956,7 @@ export class RepublicsClient implements IRepublicsClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = RepublicResponse.fromJS(resultData200);
+            result200 = RepublicDetailResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -7689,17 +7677,14 @@ export interface IContentRequest {
     language?: Language;
 }
 
-export class CommunityResponse implements ICommunityResponse {
+export class CommunityDetailResponse implements ICommunityDetailResponse {
     id?: string;
-    name?: string | undefined;
     provinceId?: string;
-    provinceName?: string | undefined;
     republicId?: string;
-    republicName?: string | undefined;
     communityType?: CommunityType;
-    disableTime?: Date | undefined;
+    communityContents?: ContentRequest[];
 
-    constructor(data?: ICommunityResponse) {
+    constructor(data?: ICommunityDetailResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -7711,19 +7696,20 @@ export class CommunityResponse implements ICommunityResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
-            this.name = _data["name"];
             this.provinceId = _data["provinceId"];
-            this.provinceName = _data["provinceName"];
             this.republicId = _data["republicId"];
-            this.republicName = _data["republicName"];
             this.communityType = _data["communityType"];
-            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+            if (Array.isArray(_data["communityContents"])) {
+                this.communityContents = [] as any;
+                for (let item of _data["communityContents"])
+                    this.communityContents!.push(ContentRequest.fromJS(item));
+            }
         }
     }
 
-    static fromJS(data: any): CommunityResponse {
+    static fromJS(data: any): CommunityDetailResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new CommunityResponse();
+        let result = new CommunityDetailResponse();
         result.init(data);
         return result;
     }
@@ -7731,26 +7717,24 @@ export class CommunityResponse implements ICommunityResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["name"] = this.name;
         data["provinceId"] = this.provinceId;
-        data["provinceName"] = this.provinceName;
         data["republicId"] = this.republicId;
-        data["republicName"] = this.republicName;
         data["communityType"] = this.communityType;
-        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        if (Array.isArray(this.communityContents)) {
+            data["communityContents"] = [];
+            for (let item of this.communityContents)
+                data["communityContents"].push(item.toJSON());
+        }
         return data;
     }
 }
 
-export interface ICommunityResponse {
+export interface ICommunityDetailResponse {
     id?: string;
-    name?: string | undefined;
     provinceId?: string;
-    provinceName?: string | undefined;
     republicId?: string;
-    republicName?: string | undefined;
     communityType?: CommunityType;
-    disableTime?: Date | undefined;
+    communityContents?: ContentRequest[];
 }
 
 export class PaginatedListOfCommunityResponse implements IPaginatedListOfCommunityResponse {
@@ -7817,14 +7801,17 @@ export interface IPaginatedListOfCommunityResponse {
     hasNextPage?: boolean;
 }
 
-export class UpdateCommunityCommand implements IUpdateCommunityCommand {
+export class CommunityResponse implements ICommunityResponse {
     id?: string;
-    name?: string;
+    name?: string | undefined;
     provinceId?: string;
+    provinceName?: string | undefined;
+    republicId?: string;
+    republicName?: string | undefined;
     communityType?: CommunityType;
-    language?: Language;
+    disableTime?: Date | undefined;
 
-    constructor(data?: IUpdateCommunityCommand) {
+    constructor(data?: ICommunityResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -7838,8 +7825,71 @@ export class UpdateCommunityCommand implements IUpdateCommunityCommand {
             this.id = _data["id"];
             this.name = _data["name"];
             this.provinceId = _data["provinceId"];
+            this.provinceName = _data["provinceName"];
+            this.republicId = _data["republicId"];
+            this.republicName = _data["republicName"];
             this.communityType = _data["communityType"];
-            this.language = _data["language"];
+            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): CommunityResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CommunityResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["provinceId"] = this.provinceId;
+        data["provinceName"] = this.provinceName;
+        data["republicId"] = this.republicId;
+        data["republicName"] = this.republicName;
+        data["communityType"] = this.communityType;
+        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface ICommunityResponse {
+    id?: string;
+    name?: string | undefined;
+    provinceId?: string;
+    provinceName?: string | undefined;
+    republicId?: string;
+    republicName?: string | undefined;
+    communityType?: CommunityType;
+    disableTime?: Date | undefined;
+}
+
+export class UpdateCommunityCommand implements IUpdateCommunityCommand {
+    id?: string;
+    provinceId?: string;
+    communityType?: CommunityType;
+    communityContents?: ContentRequest[];
+
+    constructor(data?: IUpdateCommunityCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.provinceId = _data["provinceId"];
+            this.communityType = _data["communityType"];
+            if (Array.isArray(_data["communityContents"])) {
+                this.communityContents = [] as any;
+                for (let item of _data["communityContents"])
+                    this.communityContents!.push(ContentRequest.fromJS(item));
+            }
         }
     }
 
@@ -7853,20 +7903,22 @@ export class UpdateCommunityCommand implements IUpdateCommunityCommand {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["name"] = this.name;
         data["provinceId"] = this.provinceId;
         data["communityType"] = this.communityType;
-        data["language"] = this.language;
+        if (Array.isArray(this.communityContents)) {
+            data["communityContents"] = [];
+            for (let item of this.communityContents)
+                data["communityContents"].push(item.toJSON());
+        }
         return data;
     }
 }
 
 export interface IUpdateCommunityCommand {
     id?: string;
-    name?: string;
     provinceId?: string;
     communityType?: CommunityType;
-    language?: Language;
+    communityContents?: ContentRequest[];
 }
 
 export class CreateLandCommand implements ICreateLandCommand {
@@ -11234,14 +11286,12 @@ export interface ICreateProvinceCommand {
     provinceContents?: ContentRequest[];
 }
 
-export class ProvinceResponse implements IProvinceResponse {
+export class ProvinceDetailResponse implements IProvinceDetailResponse {
     id?: string;
-    name?: string | undefined;
     republicId?: string;
-    republicName?: string | undefined;
-    disableTime?: Date | undefined;
+    provinceContents?: ContentRequest[];
 
-    constructor(data?: IProvinceResponse) {
+    constructor(data?: IProvinceDetailResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -11253,16 +11303,18 @@ export class ProvinceResponse implements IProvinceResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
-            this.name = _data["name"];
             this.republicId = _data["republicId"];
-            this.republicName = _data["republicName"];
-            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+            if (Array.isArray(_data["provinceContents"])) {
+                this.provinceContents = [] as any;
+                for (let item of _data["provinceContents"])
+                    this.provinceContents!.push(ContentRequest.fromJS(item));
+            }
         }
     }
 
-    static fromJS(data: any): ProvinceResponse {
+    static fromJS(data: any): ProvinceDetailResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new ProvinceResponse();
+        let result = new ProvinceDetailResponse();
         result.init(data);
         return result;
     }
@@ -11270,20 +11322,20 @@ export class ProvinceResponse implements IProvinceResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["name"] = this.name;
         data["republicId"] = this.republicId;
-        data["republicName"] = this.republicName;
-        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        if (Array.isArray(this.provinceContents)) {
+            data["provinceContents"] = [];
+            for (let item of this.provinceContents)
+                data["provinceContents"].push(item.toJSON());
+        }
         return data;
     }
 }
 
-export interface IProvinceResponse {
+export interface IProvinceDetailResponse {
     id?: string;
-    name?: string | undefined;
     republicId?: string;
-    republicName?: string | undefined;
-    disableTime?: Date | undefined;
+    provinceContents?: ContentRequest[];
 }
 
 export class PaginatedListOfProvinceResponse implements IPaginatedListOfProvinceResponse {
@@ -11350,13 +11402,14 @@ export interface IPaginatedListOfProvinceResponse {
     hasNextPage?: boolean;
 }
 
-export class UpdateProvinceCommand implements IUpdateProvinceCommand {
+export class ProvinceResponse implements IProvinceResponse {
     id?: string;
-    name?: string;
+    name?: string | undefined;
     republicId?: string;
-    language?: Language;
+    republicName?: string | undefined;
+    disableTime?: Date | undefined;
 
-    constructor(data?: IUpdateProvinceCommand) {
+    constructor(data?: IProvinceResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -11370,7 +11423,60 @@ export class UpdateProvinceCommand implements IUpdateProvinceCommand {
             this.id = _data["id"];
             this.name = _data["name"];
             this.republicId = _data["republicId"];
-            this.language = _data["language"];
+            this.republicName = _data["republicName"];
+            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): ProvinceResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProvinceResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["republicId"] = this.republicId;
+        data["republicName"] = this.republicName;
+        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IProvinceResponse {
+    id?: string;
+    name?: string | undefined;
+    republicId?: string;
+    republicName?: string | undefined;
+    disableTime?: Date | undefined;
+}
+
+export class UpdateProvinceCommand implements IUpdateProvinceCommand {
+    id?: string;
+    republicId?: string;
+    provinceContents?: ContentRequest[];
+
+    constructor(data?: IUpdateProvinceCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.republicId = _data["republicId"];
+            if (Array.isArray(_data["provinceContents"])) {
+                this.provinceContents = [] as any;
+                for (let item of _data["provinceContents"])
+                    this.provinceContents!.push(ContentRequest.fromJS(item));
+            }
         }
     }
 
@@ -11384,22 +11490,23 @@ export class UpdateProvinceCommand implements IUpdateProvinceCommand {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["name"] = this.name;
         data["republicId"] = this.republicId;
-        data["language"] = this.language;
+        if (Array.isArray(this.provinceContents)) {
+            data["provinceContents"] = [];
+            for (let item of this.provinceContents)
+                data["provinceContents"].push(item.toJSON());
+        }
         return data;
     }
 }
 
 export interface IUpdateProvinceCommand {
     id?: string;
-    name?: string;
     republicId?: string;
-    language?: Language;
+    provinceContents?: ContentRequest[];
 }
 
 export class CreateRepublicCommand implements ICreateRepublicCommand {
-    republicType?: RepublicType;
     republicContents?: ContentRequest[];
 
     constructor(data?: ICreateRepublicCommand) {
@@ -11413,7 +11520,6 @@ export class CreateRepublicCommand implements ICreateRepublicCommand {
 
     init(_data?: any) {
         if (_data) {
-            this.republicType = _data["republicType"];
             if (Array.isArray(_data["republicContents"])) {
                 this.republicContents = [] as any;
                 for (let item of _data["republicContents"])
@@ -11431,7 +11537,6 @@ export class CreateRepublicCommand implements ICreateRepublicCommand {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["republicType"] = this.republicType;
         if (Array.isArray(this.republicContents)) {
             data["republicContents"] = [];
             for (let item of this.republicContents)
@@ -11442,22 +11547,12 @@ export class CreateRepublicCommand implements ICreateRepublicCommand {
 }
 
 export interface ICreateRepublicCommand {
-    republicType?: RepublicType;
     republicContents?: ContentRequest[];
-}
-
-export enum RepublicType {
-    None = 0,
-    Artsakh = 1,
-    Armenia = 2,
-    Another = 3,
 }
 
 export class UpdateRepublicCommand implements IUpdateRepublicCommand {
     id?: string;
-    name?: string;
-    republicType?: RepublicType;
-    language?: Language;
+    republicContents?: ContentRequest[];
 
     constructor(data?: IUpdateRepublicCommand) {
         if (data) {
@@ -11471,9 +11566,11 @@ export class UpdateRepublicCommand implements IUpdateRepublicCommand {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
-            this.name = _data["name"];
-            this.republicType = _data["republicType"];
-            this.language = _data["language"];
+            if (Array.isArray(_data["republicContents"])) {
+                this.republicContents = [] as any;
+                for (let item of _data["republicContents"])
+                    this.republicContents!.push(ContentRequest.fromJS(item));
+            }
         }
     }
 
@@ -11487,27 +11584,25 @@ export class UpdateRepublicCommand implements IUpdateRepublicCommand {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["name"] = this.name;
-        data["republicType"] = this.republicType;
-        data["language"] = this.language;
+        if (Array.isArray(this.republicContents)) {
+            data["republicContents"] = [];
+            for (let item of this.republicContents)
+                data["republicContents"].push(item.toJSON());
+        }
         return data;
     }
 }
 
 export interface IUpdateRepublicCommand {
     id?: string;
-    name?: string;
-    republicType?: RepublicType;
-    language?: Language;
+    republicContents?: ContentRequest[];
 }
 
-export class RepublicResponse implements IRepublicResponse {
+export class RepublicDetailResponse implements IRepublicDetailResponse {
     id?: string;
-    name?: string | undefined;
-    republicType?: RepublicType;
-    disableTime?: Date | undefined;
+    republicContents?: ContentRequest[];
 
-    constructor(data?: IRepublicResponse) {
+    constructor(data?: IRepublicDetailResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -11519,15 +11614,17 @@ export class RepublicResponse implements IRepublicResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
-            this.name = _data["name"];
-            this.republicType = _data["republicType"];
-            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+            if (Array.isArray(_data["republicContents"])) {
+                this.republicContents = [] as any;
+                for (let item of _data["republicContents"])
+                    this.republicContents!.push(ContentRequest.fromJS(item));
+            }
         }
     }
 
-    static fromJS(data: any): RepublicResponse {
+    static fromJS(data: any): RepublicDetailResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new RepublicResponse();
+        let result = new RepublicDetailResponse();
         result.init(data);
         return result;
     }
@@ -11535,18 +11632,18 @@ export class RepublicResponse implements IRepublicResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["name"] = this.name;
-        data["republicType"] = this.republicType;
-        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        if (Array.isArray(this.republicContents)) {
+            data["republicContents"] = [];
+            for (let item of this.republicContents)
+                data["republicContents"].push(item.toJSON());
+        }
         return data;
     }
 }
 
-export interface IRepublicResponse {
+export interface IRepublicDetailResponse {
     id?: string;
-    name?: string | undefined;
-    republicType?: RepublicType;
-    disableTime?: Date | undefined;
+    republicContents?: ContentRequest[];
 }
 
 export class PaginatedListOfRepublicResponse implements IPaginatedListOfRepublicResponse {
@@ -11611,6 +11708,61 @@ export interface IPaginatedListOfRepublicResponse {
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
+}
+
+export class RepublicResponse implements IRepublicResponse {
+    id?: string;
+    name?: string | undefined;
+    republicType?: RepublicType;
+    disableTime?: Date | undefined;
+
+    constructor(data?: IRepublicResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.republicType = _data["republicType"];
+            this.disableTime = _data["disableTime"] ? new Date(_data["disableTime"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): RepublicResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new RepublicResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["republicType"] = this.republicType;
+        data["disableTime"] = this.disableTime ? this.disableTime.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IRepublicResponse {
+    id?: string;
+    name?: string | undefined;
+    republicType?: RepublicType;
+    disableTime?: Date | undefined;
+}
+
+export enum RepublicType {
+    None = 0,
+    Artsakh = 1,
+    Armenia = 2,
+    Another = 3,
 }
 
 export class CreateTechnicalNotificationRequest implements ICreateTechnicalNotificationRequest {

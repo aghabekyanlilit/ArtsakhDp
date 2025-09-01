@@ -122,6 +122,11 @@ public class Registration : PageModel
     {
         await Task.Delay(1000);
 
+        if (!RegistrationModel.IsLocalCitizen)
+        {
+            RegistrationModel.SocialCard = string.Empty;
+        }
+
         //var emailExists = await _context.Users.AnyAsync(u => u.Email == RegistrationModel.Email, cancellationToken);
         //if (emailExists)
         //{
@@ -140,9 +145,9 @@ public class Registration : PageModel
         //{
         //    return Page();
         //}
-        
+
         // Custom server-side validation based on language
-       var language = Enum.Parse<Language>(RegistrationModel.Language, ignoreCase: true);
+        var language = Enum.Parse<Language>(RegistrationModel.Language, ignoreCase: true);
        ValidateLanguageField(RegistrationModel.FirstName, "FirstName", _sharedLocalizer.Get("FirstName"), language);
        ValidateLanguageField(RegistrationModel.LastName, "LastName",  _sharedLocalizer.Get("LastName"), language);
        ValidateLanguageField(RegistrationModel.MiddleName, "MiddleName",  _sharedLocalizer.Get("MiddleName"), language);

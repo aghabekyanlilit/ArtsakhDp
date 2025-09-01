@@ -1,6 +1,5 @@
 ﻿using ArtsakhApp.Application.Republics;
 using Microsoft.AspNetCore.Mvc;
-using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application.Republics.Models.Commands;
 using ArtsakhApp.Application.Republics.Models.Queries;
 using ArtsakhApp.Application.Republics.Models.Responses;
@@ -28,12 +27,11 @@ public class RepublicsController(IRepublicService republicService) : ApiControll
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<RepublicResponse>> GetById(
+    public async Task<ActionResult<RepublicDetailResponse>> GetById(
         Guid id, 
-        [FromQuery] Language language, 
         CancellationToken cancellationToken)
     {
-        var result = await republicService.GetByIdAsync(id, language, cancellationToken);
+        var result = await republicService.GetByIdAsync(id, cancellationToken);
         if (result == null)
             return NotFound();
 

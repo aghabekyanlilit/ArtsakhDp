@@ -20,12 +20,11 @@ public class ProvincesController(IProvinceService provinceService) : ApiControll
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ProvinceResponse>> GetById(
+    public async Task<ActionResult<ProvinceDetailResponse>> GetById(
         Guid id,
-        [FromQuery] Language language,
         CancellationToken cancellationToken)
     {
-        var province = await provinceService.GetByIdAsync(id, language, cancellationToken);
+        var province = await provinceService.GetByIdAsync(id, cancellationToken);
         if (province == null)
             return NotFound();
 
