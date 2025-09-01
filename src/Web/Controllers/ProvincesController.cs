@@ -67,10 +67,10 @@ public class ProvincesController(IProvinceService provinceService) : ApiControll
         return NoContent();
     }
 
-    [HttpPut("disable/{id:guid}")]
-    public async Task<IActionResult> Disable(Guid id, CancellationToken cancellationToken)
+    [HttpPut("change-status/{id:guid}")]
+    public async Task<IActionResult> ChangeStatus(Guid id, CancellationToken cancellationToken)
     {
-        await provinceService.DisableAsync(id, cancellationToken);
+        await provinceService.ChangeStatusAsync(id, cancellationToken);
         return NoContent();
     }
 }

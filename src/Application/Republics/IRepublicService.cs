@@ -15,5 +15,5 @@ public interface IRepublicService
     Task<PaginatedList<RepublicResponse>> GetActivePaginatedAsync(
         GetPaginatedRepublicsQuery request,
         CancellationToken cancellationToken);
-    Task DisableAsync(Guid id, CancellationToken cancellationToken);
+    Task ChangeStatusAsync(Guid id, CancellationToken cancellationToken);
 }

@@ -7,7 +7,6 @@ using ArtsakhApp.Application.Republics.Models.Queries;
 using ArtsakhApp.Application.Republics.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using static Azure.Core.HttpHeader;
 
 namespace ArtsakhApp.Application.Republics;
 public class RepublicService(
@@ -127,12 +126,12 @@ public class RepublicService(
             .OrderBy(x => x.Name)
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }
-    public async Task DisableAsync(Guid id, CancellationToken cancellationToken)
+    public async Task ChangeStatusAsync(Guid id, CancellationToken cancellationToken)
     {
         var republic = await context.Republics.FindAsync(id, cancellationToken)
             ?? throw new NotFoundException(nameof(Republic), id);
 
-        republic.DisableTime = DateTime.UtcNow;
+        republic.DisableTime = republic.DisableTime.HasValue ? null : DateTime.UtcNow;
 
         await context.SaveChangesAsync(cancellationToken);
     }

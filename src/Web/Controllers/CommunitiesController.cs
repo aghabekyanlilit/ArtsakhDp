@@ -73,10 +73,10 @@ public class CommunitiesController(ICommunityService communityService) : ApiCont
         return NoContent();
     }
 
-    [HttpPut("disable/{id:guid}")]
-    public async Task<IActionResult> Disable(Guid id, CancellationToken cancellationToken)
+    [HttpPut("change-status/{id:guid}")]
+    public async Task<IActionResult> ChangeStatus(Guid id, CancellationToken cancellationToken)
     {
-        await communityService.DisableAsync(id, cancellationToken);
+        await communityService.ChangeStatusAsync(id, cancellationToken);
         return NoContent();
     }
 }

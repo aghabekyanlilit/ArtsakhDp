@@ -13,5 +13,5 @@ public interface ICommunityService
     Task<PaginatedList<CommunityResponse>> GetActivePaginatedAsync(GetPaginatedCommunitiesQuery query, CancellationToken cancellationToken);
     Task<List<CommunityResponse>> GetByProvinceIdAsync(GetCommunitiesByProvinceIdQuery query, CancellationToken cancellationToken);
     Task<List<CommunityResponse>> GetByCommunityTypeAsync(GetCommunitiesByCommunityTypeQuery query, CancellationToken cancellationToken);
-    Task DisableAsync(Guid id, CancellationToken cancellationToken);
+    Task ChangeStatusAsync(Guid id, CancellationToken cancellationToken);
 }

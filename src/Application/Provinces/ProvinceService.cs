@@ -123,12 +123,12 @@ public class ProvinceService(
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
     }
 
-    public async Task DisableAsync(Guid id, CancellationToken cancellationToken)
+    public async Task ChangeStatusAsync(Guid id, CancellationToken cancellationToken)
     {
         var province = await context.Provinces.FindAsync(id, cancellationToken)
             ?? throw new NotFoundException(nameof(Province), id);
 
-        province.DisableTime = DateTime.UtcNow;
+        province.DisableTime = province.DisableTime.HasValue ? null : DateTime.UtcNow;
 
         await context.SaveChangesAsync(cancellationToken);
     }

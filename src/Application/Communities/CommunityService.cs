@@ -173,12 +173,12 @@ public class CommunityService(
             .ToListAsync(cancellationToken);
     }
 
-    public async Task DisableAsync(Guid id, CancellationToken cancellationToken)
+    public async Task ChangeStatusAsync(Guid id, CancellationToken cancellationToken)
     {
         var community = await context.Communities.FindAsync(id, cancellationToken)
             ?? throw new NotFoundException(nameof(Community), id);
 
-        community.DisableTime = DateTime.UtcNow;
+        community.DisableTime = community.DisableTime.HasValue ? null : DateTime.UtcNow;
 
         await context.SaveChangesAsync(cancellationToken);
     }

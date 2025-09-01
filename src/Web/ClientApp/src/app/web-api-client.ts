@@ -862,7 +862,7 @@ export interface ICommunitiesClient {
     communities_GetActivePaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCommunityResponse>;
     communities_GetByProvince(provinceId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<CommunityResponse[]>;
     communities_GetByType(communityType: CommunityType | undefined, language: Language | undefined): Observable<CommunityResponse[]>;
-    communities_Disable(id: string): Observable<FileResponse>;
+    communities_ChangeStatus(id: string): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -1292,8 +1292,8 @@ export class CommunitiesClient implements ICommunitiesClient {
         return _observableOf(null as any);
     }
 
-    communities_Disable(id: string): Observable<FileResponse> {
-        let url_ = this.baseUrl + "/api/Communities/disable/{id}";
+    communities_ChangeStatus(id: string): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Communities/change-status/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
@@ -1308,11 +1308,11 @@ export class CommunitiesClient implements ICommunitiesClient {
         };
 
         return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processCommunities_Disable(response_);
+            return this.processCommunities_ChangeStatus(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processCommunities_Disable(response_ as any);
+                    return this.processCommunities_ChangeStatus(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<FileResponse>;
                 }
@@ -1321,7 +1321,7 @@ export class CommunitiesClient implements ICommunitiesClient {
         }));
     }
 
-    protected processCommunities_Disable(response: HttpResponseBase): Observable<FileResponse> {
+    protected processCommunities_ChangeStatus(response: HttpResponseBase): Observable<FileResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -5370,7 +5370,7 @@ export interface IProvincesClient {
     provinces_GetById(id: string): Observable<ProvinceDetailResponse>;
     provinces_GetActivePaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfProvinceResponse>;
     provinces_GetByRepublicId(republicId: string | undefined, language: Language | undefined): Observable<ProvinceResponse[]>;
-    provinces_Disable(id: string): Observable<FileResponse>;
+    provinces_ChangeStatus(id: string): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -5729,8 +5729,8 @@ export class ProvincesClient implements IProvincesClient {
         return _observableOf(null as any);
     }
 
-    provinces_Disable(id: string): Observable<FileResponse> {
-        let url_ = this.baseUrl + "/api/Provinces/disable/{id}";
+    provinces_ChangeStatus(id: string): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Provinces/change-status/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
@@ -5745,11 +5745,11 @@ export class ProvincesClient implements IProvincesClient {
         };
 
         return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processProvinces_Disable(response_);
+            return this.processProvinces_ChangeStatus(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processProvinces_Disable(response_ as any);
+                    return this.processProvinces_ChangeStatus(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<FileResponse>;
                 }
@@ -5758,7 +5758,7 @@ export class ProvincesClient implements IProvincesClient {
         }));
     }
 
-    protected processProvinces_Disable(response: HttpResponseBase): Observable<FileResponse> {
+    protected processProvinces_ChangeStatus(response: HttpResponseBase): Observable<FileResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -5791,7 +5791,7 @@ export interface IRepublicsClient {
     republics_GetById(id: string): Observable<RepublicDetailResponse>;
     republics_GetPaginated(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
     republics_GetPaginatedActive(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
-    republics_Disable(id: string): Observable<FileResponse>;
+    republics_ChangeStatus(id: string): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -6095,8 +6095,8 @@ export class RepublicsClient implements IRepublicsClient {
         return _observableOf(null as any);
     }
 
-    republics_Disable(id: string): Observable<FileResponse> {
-        let url_ = this.baseUrl + "/api/Republics/disable/{id}";
+    republics_ChangeStatus(id: string): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Republics/change-status/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
@@ -6111,11 +6111,11 @@ export class RepublicsClient implements IRepublicsClient {
         };
 
         return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processRepublics_Disable(response_);
+            return this.processRepublics_ChangeStatus(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processRepublics_Disable(response_ as any);
+                    return this.processRepublics_ChangeStatus(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<FileResponse>;
                 }
@@ -6124,7 +6124,7 @@ export class RepublicsClient implements IRepublicsClient {
         }));
     }
 
-    protected processRepublics_Disable(response: HttpResponseBase): Observable<FileResponse> {
+    protected processRepublics_ChangeStatus(response: HttpResponseBase): Observable<FileResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :

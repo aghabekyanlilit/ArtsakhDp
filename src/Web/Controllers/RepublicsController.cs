@@ -56,12 +56,12 @@ public class RepublicsController(IRepublicService republicService) : ApiControll
         return Ok(result);
     }
 
-    [HttpPut("disable/{id:guid}")]
-    public async Task<IActionResult> Disable(
+    [HttpPut("change-status/{id:guid}")]
+    public async Task<IActionResult> ChangeStatus(
         Guid id, 
         CancellationToken cancellationToken)
     {
-        await republicService.DisableAsync(id, cancellationToken);
+        await republicService.ChangeStatusAsync(id, cancellationToken);
         return NoContent();
     }
 }

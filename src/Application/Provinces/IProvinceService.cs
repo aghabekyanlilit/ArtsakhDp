@@ -13,6 +13,6 @@ public interface IProvinceService
     Task<PaginatedList<ProvinceResponse>> GetAllPaginatedAsync(GetPaginatedProvincesQuery query, CancellationToken cancellationToken);
     Task<PaginatedList<ProvinceResponse>> GetActivePaginatedAsync(GetPaginatedProvincesQuery query, CancellationToken cancellationToken);
     Task<List<ProvinceResponse>> GetByRepublicIdAsync(GetProvincesByRepublicIdQuery query, CancellationToken cancellationToken);
-    Task DisableAsync(Guid id, CancellationToken cancellationToken);
+    Task ChangeStatusAsync(Guid id, CancellationToken cancellationToken);
 }
 

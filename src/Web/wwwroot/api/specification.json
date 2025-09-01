@@ -912,12 +912,12 @@
         }
       }
     },
-    "/api/Communities/disable/{id}": {
+    "/api/Communities/change-status/{id}": {
       "put": {
         "tags": [
           "Communities"
         ],
-        "operationId": "Communities_Disable",
+        "operationId": "Communities_ChangeStatus",
         "parameters": [
           {
             "name": "id",
@@ -4834,12 +4834,12 @@
         }
       }
     },
-    "/api/Provinces/disable/{id}": {
+    "/api/Provinces/change-status/{id}": {
       "put": {
         "tags": [
           "Provinces"
         ],
-        "operationId": "Provinces_Disable",
+        "operationId": "Provinces_ChangeStatus",
         "parameters": [
           {
             "name": "id",
@@ -5075,12 +5075,12 @@
         }
       }
     },
-    "/api/Republics/disable/{id}": {
+    "/api/Republics/change-status/{id}": {
       "put": {
         "tags": [
           "Republics"
         ],
-        "operationId": "Republics_Disable",
+        "operationId": "Republics_ChangeStatus",
         "parameters": [
           {
             "name": "id",
