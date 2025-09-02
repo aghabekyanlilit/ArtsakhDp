@@ -1,0 +1,125 @@
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {
+  PaginatedListOfRepublicResponse, RepublicResponse
+} from "../../../web-api-client";
+import {MatPaginator, PageEvent} from "@angular/material/paginator";
+import {ActivatedRoute, Router} from "@angular/router";
+import {MatDialog} from "@angular/material/dialog";
+import {MatTableDataSource, MatTableModule} from "@angular/material/table";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {filter, map, switchMap, tap} from "rxjs/operators";
+import {concatMap, finalize, of} from "rxjs";
+import {MatIcon} from "@angular/material/icon";
+import {MatButton, MatIconButton} from "@angular/material/button";
+import {NgIf} from "@angular/common";
+import {TranslatePipe} from "@ngx-translate/core";
+import {RepublicUpsertComponent} from "./republic-upsert/republic-upsert.component";
+import {AddressesService} from "../addresses.service";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {MatTooltip} from "@angular/material/tooltip";
+
+@Component({
+  selector: 'app-republics',
+  standalone: true,
+  imports: [
+    MatIcon,
+    MatIconButton,
+    MatPaginator,
+    MatTableModule,
+    NgIf,
+    TranslatePipe,
+    MatButton,
+    LoaderComponent,
+    MatTooltip
+  ],
+  templateUrl: './republics.component.html',
+  styleUrl: './republics.component.css'
+})
+export class RepublicsComponent implements OnInit{
+  private destroyRef = inject(DestroyRef);
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
+  private addresses = inject(AddressesService);
+  displayedColumns = ['name', 'disableTime', 'actions'];
+  dataSource = new MatTableDataSource<RepublicResponse>([]);
+  @ViewChild(MatPaginator) paginator: MatPaginator;
+  isLoading = false;
+  length = 100;
+  pageSize = 5;
+  pageIndex = 0;
+
+  ngOnInit() {
+    this.activatedRoute.data.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map((data: any) => data.paginatedList as PaginatedListOfRepublicResponse),
+      tap(data=>{
+        this.isLoading = true;
+        const queryParams = this.activatedRoute.snapshot.queryParams
+
+        if (!this.dataSource) {
+          this.dataSource = new MatTableDataSource<RepublicResponse>(data.items);
+        } else {
+          this.dataSource.data = data.items;
+        }
+
+        this.pageSize = queryParams['pageSize'] || 5;
+        this.pageIndex = data.pageNumber - 1;
+        this.length = data.totalCount;
+        this.isLoading = false;
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe();
+  }
+
+  onPageChange(event: PageEvent) {
+    this.isLoading = true;
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+
+    // Update query params
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        pageNumber: this.pageIndex + 1,
+        pageSize: this.pageSize
+      },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  upsert(republic?: RepublicResponse){
+    this.isLoading = true;
+    let request$ = !!republic
+      ? this.addresses.getRepublicById(republic.id) : of(null);
+
+    request$.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(() => this.isLoading = false),
+      switchMap(res => {
+        return this.dialog.open(RepublicUpsertComponent, {
+          data: res,
+          minWidth: "50vw"
+        }).afterClosed()
+      }),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], { queryParams: this.activatedRoute.snapshot.queryParams });
+      })
+    ).subscribe()
+  }
+
+  changeStatus(republic: RepublicResponse){
+    this.isLoading = true;
+
+    this.addresses.changeRepublicStatus(republic.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(() => this.isLoading = false),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], { queryParams: this.activatedRoute.snapshot.queryParams });
+      })
+    ).subscribe()
+  }
+}

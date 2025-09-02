@@ -127,7 +127,24 @@
     "republic": "Երկիր",
     "province": "Մարզ",
     "community": "Համայնք (քաղաք, գյուղ)",
-    "streetAndNumber": "Փողոց, շենք, բնակարան/տուն"
+    "streetAndNumber": "Փողոց, շենք, բնակարան/տուն",
+    "createRepublic": "Ստեղծել երկիր",
+    "updateRepublic": "Փոփոխել երկիրը",
+    "createProvince": "Ստեղծել մարզ",
+    "updateProvince": "Փոփոխել մարզը",
+    "createCommunity": "Ստեղծել համայնք",
+    "updateCommunity": "Փոփոխել համայնքը",
+    "changeStatus": "Փոփոխել կարգավիճակը",
+    "status": {
+      "status": "Կարգավիճակ",
+      "active": "Ակտիվ",
+      "inactive": "Ոչ ակտիվ"
+    },
+    "communityType": {
+      "communityType": "Համայնքի տեսակ",
+      "city": "Քաղաք",
+      "village": "Գյուղ"
+    }
   },
   "family": {
     "head": "Գլխավոր",
@@ -421,7 +438,25 @@
     "employeeRegistrationFailed": "Չհաջողվեց գրանցել աշխատակցին",
     "employeeUpdateSucceeded": "Աշխատակցի տվյալները հաջողությամբ թարմացվեցին",
     "employeeUpdateFailed": "Չհաջողվեց թարմացնել աշխատակցի տվյալները",
-    "nothingFound": "Տվյալներ չեն գտնվել"
+    "nothingFound": "Տվյալներ չեն գտնվել",
+    "republicCreateSucceeded": "Երկիրը հաջողությամբ ստեղծվեց",
+    "republicCreateFailed": "Չհաջողվեց ստեղծել երկիրը",
+    "republicUpdateSucceeded": "Երկիրը հաջողությամբ փոփոխվեց",
+    "republicUpdateFailed": "Չհաջողվեց փոփոխել երկիրը",
+    "republicStatusChangeSucceeded": "Երկրի կարգավիճակը հաջողությամբ փոխվեց",
+    "republicStatusChangeFailed": "Չհաջողվեց փոխել երկրի կարգավիճակը",
+    "provinceCreateSucceeded": "Մարզը հաջողությամբ ստեղծվեց",
+    "provinceCreateFailed": "Չհաջողվեց ստեղծել մարզը",
+    "provinceUpdateSucceeded": "Մարզը հաջողությամբ փոփոխվեց",
+    "provinceUpdateFailed": "Չհաջողվեց փոփոխել մարզը",
+    "provinceStatusChangeSucceeded": "Մարզի կարգավիճակը հաջողությամբ փոխվեց",
+    "provinceStatusChangeFailed": "Չհաջողվեց փոխել մարզի կարգավիճակը",
+    "communityCreateSucceeded": "Համայնքը հաջողությամբ ստեղծվեց",
+    "communityCreateFailed": "Չհաջողվեց ստեղծել համայնքը",
+    "communityUpdateSucceeded": "Համայնքը հաջողությամբ փոփոխվեց",
+    "communityUpdateFailed": "Չհաջողվեց փոփոխել համայնքը",
+    "communityStatusChangeSucceeded": "Համայնքի կարգավիճակը հաջողությամբ փոխվեց",
+    "communityStatusChangeFailed": "Չհաջողվեց փոխել համայնքի կարգավիճակը"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",

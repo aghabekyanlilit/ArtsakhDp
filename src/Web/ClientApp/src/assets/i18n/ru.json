@@ -129,7 +129,24 @@
     "republic": "Государство",
     "province": "Регион",
     "community": "Община (город, село)",
-    "streetAndNumber": "Улица, здание, квартира, дом"
+    "streetAndNumber": "Улица, здание, квартира, дом",
+    "createRepublic": "Создать страну",
+    "updateRepublic": "Изменить страну",
+    "createProvince": "Создать регион",
+    "updateProvince": "Изменить регион",
+    "createCommunity": "Создать населённый пункт",
+    "updateCommunity": "Изменить населённый пункт",
+    "changeStatus": "Изменить статус",
+    "status": {
+      "status": "Статус",
+      "active": "Активен",
+      "inactive": "Неактивен"
+    },
+    "communityType": {
+      "communityType": "Тип населённого пункта",
+      "city": "Город",
+      "village": "Деревня"
+    }
   },
   "family": {
     "head": "Главный",
@@ -439,7 +456,25 @@
     "employeeRegistrationFailed": "Не удалось зарегистрировать сотрудника",
     "employeeUpdateSucceeded": "Данные сотрудника успешно обновлены",
     "employeeUpdateFailed": "Не удалось обновить данные сотрудника",
-    "nothingFound": "Данные не найдены"
+    "nothingFound": "Данные не найдены",
+    "republicCreateSucceeded": "Страна успешно создана",
+    "republicCreateFailed": "Не удалось создать страну",
+    "republicUpdateSucceeded": "Страна успешно обновлена",
+    "republicUpdateFailed": "Не удалось обновить страну",
+    "republicStatusChangeSucceeded": "Статус страны успешно изменён",
+    "republicStatusChangeFailed": "Не удалось изменить статус страны",
+    "provinceCreateSucceeded": "Регион успешно создан",
+    "provinceCreateFailed": "Не удалось создать регион",
+    "provinceUpdateSucceeded": "Регион успешно обновлён",
+    "provinceUpdateFailed": "Не удалось обновить регион",
+    "provinceStatusChangeSucceeded": "Статус региона успешно изменён",
+    "provinceStatusChangeFailed": "Не удалось изменить статус региона",
+    "communityCreateSucceeded": "Община успешно создана",
+    "communityCreateFailed": "Не удалось создать общину",
+    "communityUpdateSucceeded": "Община успешно обновлена",
+    "communityUpdateFailed": "Не удалось обновить общину",
+    "communityStatusChangeSucceeded": "Статус общины успешно изменён",
+    "communityStatusChangeFailed": "Не удалось изменить статус общины"
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",

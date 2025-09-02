@@ -1,0 +1,69 @@
+<div class="provinces-container">
+  <div class="flex-row-end">
+    <button type="button" mat-stroked-button (click)="upsert()">
+      <mat-icon>add</mat-icon>
+      {{ 'address.createProvince' | translate }}
+    </button>
+  </div>
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 demo-table">
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>{{ 'address.province' | translate }}</th>
+        <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="republic">
+        <th mat-header-cell *matHeaderCellDef>{{ 'address.republic' | translate }}</th>
+        <td mat-cell *matCellDef="let element">{{ element.republicName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="disableTime">
+        <th mat-header-cell *matHeaderCellDef>{{ 'address.status.status' | translate }}</th>
+        <td mat-cell *matCellDef="let element">
+          <span *ngIf="!element.disableTime">{{ 'address.status.active' | translate }}</span>
+          <span *ngIf="!!element.disableTime">{{ 'address.status.inactive' | translate }}</span>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions" stickyEnd>
+        <th mat-header-cell *matHeaderCellDef>{{ 'table.actions' | translate }}</th>
+        <td mat-cell *matCellDef="let element">
+          <div class="flex-row-center gap-10">
+            <button mat-icon-button class="flat-icon-button"
+                    (click)="upsert(element)">
+              <mat-icon class="material-symbols-outlined">edit</mat-icon>
+            </button>
+            <button mat-icon-button class="flat-icon-button"
+                    [matTooltip]="'address.changeStatus' | translate"
+                    (click)="changeStatus(element)">
+              <mat-icon class="material-symbols-outlined">
+                {{ (!!element.disableTime) ? 'lock_reset' : 'lock' }}
+              </mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- No results row -->
+      <tr class="mat-row" *matNoDataRow>
+        <td [attr.colspan]="displayedColumns.length" style="text-align: center; padding: 20px 0">No result</td>
+      </tr>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </div>
+  <mat-paginator #paginator
+                 (page)="onPageChange($event)"
+                 [length]="length"
+                 [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 [pageIndex]="pageIndex">
+  </mat-paginator>
+</div>
+
+<div *ngIf="isLoading" class="mat-spinner-container">
+  <app-loader></app-loader>
+</div>
