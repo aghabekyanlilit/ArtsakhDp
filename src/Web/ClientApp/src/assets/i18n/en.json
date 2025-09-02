@@ -127,7 +127,24 @@
     "republic": "Country",
     "province": "Region",
     "community": "Community (city, village)",
-    "streetAndNumber": "Street, building, apartment, house"
+    "streetAndNumber": "Street, building, apartment, house",
+    "createRepublic": "Create republic",
+    "updateRepublic": "Update republic",
+    "createProvince": "Create province",
+    "updateProvince": "Update province",
+    "createCommunity": "Create community",
+    "updateCommunity": "Update community",
+    "changeStatus": "Change status",
+    "status": {
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "communityType": {
+      "communityType": "Community type",
+      "city": "City",
+      "village": "Village"
+    }
   },
   "family": {
     "head": "Head",
@@ -428,7 +445,25 @@
     "employeeRegistrationFailed": "Failed to register employee",
     "employeeUpdateSucceeded": "Employee details successfully updated",
     "employeeUpdateFailed": "Failed to update employee details",
-    "nothingFound": "No data found"
+    "nothingFound": "No data found",
+    "republicCreateSucceeded": "Republic created successfully",
+    "republicCreateFailed": "Failed to create republic",
+    "republicUpdateSucceeded": "Republic updated successfully",
+    "republicUpdateFailed": "Failed to update republic",
+    "republicStatusChangeSucceeded": "Republic status changed successfully",
+    "republicStatusChangeFailed": "Failed to change republic status",
+    "provinceCreateSucceeded": "Province created successfully",
+    "provinceCreateFailed": "Failed to create province",
+    "provinceUpdateSucceeded": "Province updated successfully",
+    "provinceUpdateFailed": "Failed to update province",
+    "provinceStatusChangeSucceeded": "Province status changed successfully",
+    "provinceStatusChangeFailed": "Failed to change province status",
+    "communityCreateSucceeded": "Community created successfully",
+    "communityCreateFailed": "Failed to create community",
+    "communityUpdateSucceeded": "Community updated successfully",
+    "communityUpdateFailed": "Failed to update community",
+    "communityStatusChangeSucceeded": "Community status changed successfully",
+    "communityStatusChangeFailed": "Failed to change community status"
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",

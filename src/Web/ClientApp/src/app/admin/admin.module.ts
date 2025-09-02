@@ -49,7 +49,11 @@ const routes: Routes = [
     path: 'family/:id',
     loadComponent: () => import('./family/family-details/family-details.component')
       .then(f => f.FamilyDetailsComponent)
-  }
+  },
+  {
+    path: 'addresses',
+    loadChildren: () => import('./addresses/addresses.routes').then(a => a.addresses)
+  },
 ];
 
 @NgModule({

@@ -1,0 +1,17 @@
+.communities-container{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.table-container{
+  width: 100%;
+  overflow: auto;
+}
+
+.mat-column-actions{
+  width: 100px;
+  text-align: center;
+}

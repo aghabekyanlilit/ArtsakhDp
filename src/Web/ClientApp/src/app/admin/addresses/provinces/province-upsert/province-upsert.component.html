@@ -1,0 +1,39 @@
+<h1 class="mat-headline-medium m-0" matDialogTitle>
+  {{ (data?.id ? 'address.updateProvince' : 'address.createProvince') | translate }}
+</h1>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'address.republic' | translate }}</mat-label>
+      <mat-select formControlName="republicId">
+        <mat-option *ngFor="let republic of republics" [value]="republic.id">
+          {{ republic.name }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="form.get('republicId').hasError('required')">
+        {{ 'validationMessages.required' | translate }}
+      </mat-error>
+    </mat-form-field>
+    <div formArrayName="provinceContents" class="flex-column gap-16">
+      <div class="flex-column" *ngFor="let group of provinceContents.controls; let i = index" [formGroupName]="i">
+        <div class="lang mat-title-medium">
+          {{ language[group.value.language].toUpperCase() }}
+        </div>
+        <div class="flex-row gap-16 input-container">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'address.province' | translate }}</mat-label>
+            <input matInput formControlName="name">
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button mat-button mat-dialog-close type="button">{{ 'cancel' | translate }}</button>
+    <button mat-flat-button type="submit" class="bg-gradient">{{ 'save' | translate }}</button>
+  </mat-dialog-actions>
+</form>
+
+<div *ngIf="isLoading" class="mat-spinner-container">
+  <app-loader></app-loader>
+</div>
