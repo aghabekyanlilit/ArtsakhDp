@@ -1,9 +1,10 @@
 ﻿namespace ArtsakhApp.Domain.Entities;
 public class Land : BaseAuditableEntity
 {
+    public string Code { get; set; }
     public LandType LandType { get; set; }
     public decimal Area { get; set; }
-    public string CertificateNumber { get; set; }
+    public string? CertificateNumber { get; set; }
 
     public Guid AddressId { get; set; }
     public Address Address { get; set; }

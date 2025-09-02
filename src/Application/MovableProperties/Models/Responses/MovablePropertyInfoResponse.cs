@@ -3,6 +3,7 @@
 namespace ArtsakhApp.Application.MovableProperties.Models.Responses;
 public class MovablePropertyInfoResponse : MovablePropertyBaseResponse
 {
+    public string Code { get; set; }
     public string? FirstCoOwnerSocialCard { get; set; }
     public int AdditionalCoOwnerCount { get; set; }
 }

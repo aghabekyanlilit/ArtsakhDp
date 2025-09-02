@@ -18,6 +18,7 @@ export class LostPropertiesQuery{
 }
 
 export class GetBuildingsQuery extends LostPropertiesQuery{
+  code: string;
   certificateNumber: string;
   minArea: number;
   maxArea: number;
@@ -29,6 +30,7 @@ export class GetBuildingsQuery extends LostPropertiesQuery{
 }
 
 export class GetLandsQuery extends LostPropertiesQuery{
+  code: string;
   certificateNumber: string;
   minArea: number;
   maxArea: number;
@@ -40,6 +42,7 @@ export class GetLandsQuery extends LostPropertiesQuery{
 }
 
 export class GetLegalEntitiesQuery extends LostPropertiesQuery{
+  code: string;
   name: string;
   taxNumber: string;
   organizationType: OrganizationType;
@@ -55,6 +58,7 @@ export class GetLegalEntitiesQuery extends LostPropertiesQuery{
 }
 
 export class GetMovablePropertiesQuery extends LostPropertiesQuery{
+  code: string;
   brand: string;
   bodyType: string;
   releaseDateStart: string;
@@ -115,8 +119,8 @@ export class LostPropertiesService {
     );
   }
 
-  getBuildings(query: GetBuildingsQuery){
-    return this.#buildings.buildings_GetPaginated(this.#languageService.currentLanguageEnum, query.certificateNumber,
+  getBuildings(query: GetBuildingsQuery) {
+    return this.#buildings.buildings_GetPaginated(this.#languageService.currentLanguageEnum, query.code, query.certificateNumber,
       query.minArea, query.maxArea, query.buildingType, query.republicId, query.provinceId, query.communityId,
       query.streetAndNumber, query.verificationStatus, query.pageNumber, query.pageSize);
   }
@@ -126,7 +130,7 @@ export class LostPropertiesService {
   }
 
   getLands(query: GetLandsQuery){
-    return this.#lands.lands_GetPaginated(this.#languageService.currentLanguageEnum, query.certificateNumber,
+    return this.#lands.lands_GetPaginated(this.#languageService.currentLanguageEnum, query.code, query.certificateNumber,
       query.minArea, query.maxArea, query.landType, query.republicId, query.provinceId, query.communityId,
       query.streetAndNumber, query.verificationStatus, query.pageNumber, query.pageSize);
   }
@@ -136,7 +140,7 @@ export class LostPropertiesService {
   }
 
   getLegalEntities(query: GetLegalEntitiesQuery){
-    return this.#legalEntities.legalPeople_GetPaginated(this.#languageService.currentLanguageEnum, query.name,
+    return this.#legalEntities.legalPeople_GetPaginated(this.#languageService.currentLanguageEnum, query.code, query.name,
       query.taxNumber, query.organizationType, query.registrationNumber, query.registrationDateStart,
       query.registrationDateEnd, query.minOwnershipPercentage, query.maxOwnershipPercentage, query.republicId,
       query.provinceId, query.communityId, query.streetAndNumber, query.verificationStatus, query.pageNumber,
@@ -148,7 +152,7 @@ export class LostPropertiesService {
   }
 
   getMovableProperties(query: GetMovablePropertiesQuery){
-    return this.#movableProperties.movableProperties_GetPaginated(query.brand, query.bodyType, query.releaseDateStart,
+    return this.#movableProperties.movableProperties_GetPaginated(query.code, query.brand, query.bodyType, query.releaseDateStart,
       query.releaseDateEnd, query.vinCode, query.registrationNumber, query.type, query.verificationStatus,
       query.pageNumber, query.pageSize);
   }

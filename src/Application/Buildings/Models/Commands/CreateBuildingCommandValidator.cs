@@ -19,9 +19,10 @@ public class CreateBuildingCommandValidator : AbstractValidator<CreateBuildingCo
 
         RuleFor(x => x.CertificateNumber)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .MaximumLength(50).WithMessage($"{ValidationMessage.MaxLengthPrefix}50")
-            .MustAsync(BeUniqueCertificateNumber).WithMessage(ValidationMessage.ShouldBeUnique);
+            .MustAsync(BeUniqueCertificateNumber)
+                .When(x => !string.IsNullOrWhiteSpace(x.CertificateNumber))
+            .WithMessage(ValidationMessage.ShouldBeUnique);
 
         RuleFor(x => x.RegistrationAddress)
             .NotNull().WithMessage(ValidationMessage.NotNull)

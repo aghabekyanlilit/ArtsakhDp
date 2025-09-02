@@ -22,18 +22,21 @@ public class UpdateMovablePropertyCommandValidator : AbstractValidator<UpdateMov
             .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100");
 
         RuleFor(x => x.ReleaseDate)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDate);
 
         RuleFor(x => x.VinCode)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(50).WithMessage($"{ValidationMessage.MaxLengthPrefix}50");
-            //.MustAsync(BeUniqueVinCode).WithMessage(ValidationMessage.VinCodeUnique);
+             .Cascade(CascadeMode.Stop)
+             .MaximumLength(50).WithMessage($"{ValidationMessage.MaxLengthPrefix}50")
+             .MustAsync(BeUniqueVinCode)
+                     .When(x => !string.IsNullOrWhiteSpace(x.VinCode))
+             .WithMessage(ValidationMessage.ShouldBeUnique);
 
         RuleFor(x => x.RegistrationNumber)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(20).WithMessage($"{ValidationMessage.MaxLengthPrefix}20");
-        //.MustAsync(BeUniqueRegistrationNumber).WithMessage(ValidationMessage.RegistrationNumberUnique);
+            .Cascade(CascadeMode.Stop)
+            .MaximumLength(20).WithMessage($"{ValidationMessage.MaxLengthPrefix}20")
+            .MustAsync(BeUniqueRegistrationNumber)
+                 .When(x => !string.IsNullOrWhiteSpace(x.RegistrationNumber))
+            .WithMessage(ValidationMessage.ShouldBeUnique);
 
         RuleFor(x => x.CoOwnerIds)
             .Must(ids => ids == null || ids.Count == 0 || ids.Distinct().Count() == ids.Count)

@@ -6,10 +6,10 @@ public class LegalPersonBaseResponse
 {
     public Guid Id { get; set; }
     public string Name { get; set; }
-    public string TaxNumber { get; set; }
+    public string? TaxNumber { get; set; }
     public OrganizationType OrganizationType { get; set; }
-    public string RegistrationNumber { get; set; }
-    public DateTime RegistrationDate { get; set; }
+    public string? RegistrationNumber { get; set; }
+    public DateTime? RegistrationDate { get; set; }
     public AddressResponse? Address { get; set; }
     public decimal OwnershipPercentage { get; set; }
     public decimal? LastYearTurnover { get; set; }

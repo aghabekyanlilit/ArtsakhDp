@@ -3,6 +3,7 @@
 namespace ArtsakhApp.Application.Lands.Models.Responses;
 public class LandInfoResponse : LandBaseResponse
 {
+    public string Code { get; set; }
     public string? FirstCoOwnerSocialCard { get; set; }
     public int AdditionalCoOwnerCount { get; set; }
 }

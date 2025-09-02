@@ -32,23 +32,23 @@
         <input matInput [matDatepicker]="releaseDate" formControlName="releaseDate">
         <mat-datepicker-toggle matIconSuffix [for]="releaseDate"></mat-datepicker-toggle>
         <mat-datepicker #releaseDate></mat-datepicker>
-        <mat-error *ngIf="formGroup.get('releaseDate').hasError('required')">
+        <!--<mat-error *ngIf="formGroup.get('releaseDate').hasError('required')">
           {{ 'validationMessages.required' | translate }}
-        </mat-error>
+        </mat-error>-->
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.vinCode' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="vinCode">
-        <mat-error *ngIf="formGroup.get('vinCode').hasError('required')">
+        <!--<mat-error *ngIf="formGroup.get('vinCode').hasError('required')">
           {{ 'validationMessages.required' | translate }}
-        </mat-error>
+        </mat-error>-->
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.registrationNumber' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="registrationNumber">
-        <mat-error *ngIf="formGroup.get('registrationNumber').hasError('required')">
+        <!--<mat-error *ngIf="formGroup.get('registrationNumber').hasError('required')">
           {{ 'validationMessages.required' | translate }}
-        </mat-error>
+        </mat-error>-->
       </mat-form-field>
     </div>
     <section class="flex-column gap-16">

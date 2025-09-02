@@ -6,7 +6,7 @@ public class CreateBuildingCommand
 {
     public BuildingType BuildingType { get; set; }
     public decimal Area { get; set; }
-    public string CertificateNumber { get; set; }
+    public string? CertificateNumber { get; set; }
     public bool HasCertificateFiles { get; set; }
     public UpsertAddressCommand RegistrationAddress { get; set; }
     public List<Guid> CoOwnerIds { get; set; }

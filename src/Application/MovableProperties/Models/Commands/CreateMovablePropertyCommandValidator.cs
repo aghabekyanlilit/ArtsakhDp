@@ -25,14 +25,18 @@ public class CreateMovablePropertyCommandValidator : AbstractValidator<CreateMov
             .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDate);
 
         RuleFor(x => x.VinCode)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(50).WithMessage($"{ValidationMessage.MaxLengthPrefix}50");
-            //.MustAsync(BeUniqueVinCode).WithMessage("The VIN code must be unique.");
+            .Cascade(CascadeMode.Stop)
+            .MaximumLength(50).WithMessage($"{ValidationMessage.MaxLengthPrefix}50")
+            .MustAsync(BeUniqueVinCode)
+                    .When(x => !string.IsNullOrWhiteSpace(x.VinCode))
+            .WithMessage(ValidationMessage.ShouldBeUnique);
 
         RuleFor(x => x.RegistrationNumber)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(20).WithMessage($"{ValidationMessage.MaxLengthPrefix}20");
-        //.MustAsync(BeUniqueRegistrationNumber).WithMessage("The registration number must be unique.");
+            .Cascade(CascadeMode.Stop)
+            .MaximumLength(20).WithMessage($"{ValidationMessage.MaxLengthPrefix}20")
+            .MustAsync(BeUniqueRegistrationNumber)
+                 .When(x => !string.IsNullOrWhiteSpace(x.RegistrationNumber))
+            .WithMessage(ValidationMessage.ShouldBeUnique);
 
         RuleFor(x => x.CoOwnerIds)
             .Must(ids => ids == null || ids.Count == 0 || ids.Distinct().Count() == ids.Count)

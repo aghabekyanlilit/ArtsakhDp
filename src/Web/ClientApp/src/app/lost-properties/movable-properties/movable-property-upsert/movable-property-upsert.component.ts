@@ -95,9 +95,9 @@ export class MovablePropertyUpsertComponent implements OnInit {
       type: new FormControl(null, Validators.required),
       brand: new FormControl(null, Validators.required),
       bodyType: new FormControl(null, Validators.required),
-      releaseDate: new FormControl(null, Validators.required),
-      vinCode: new FormControl('', Validators.required),
-      registrationNumber: new FormControl('', Validators.required),
+      releaseDate: new FormControl(null),
+      vinCode: new FormControl(''),
+      registrationNumber: new FormControl(''),
       hasCertificateFiles: new FormControl(false),
       hasTechnicalPassportFiles: new FormControl(false)
     });

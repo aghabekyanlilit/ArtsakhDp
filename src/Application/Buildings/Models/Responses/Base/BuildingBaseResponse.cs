@@ -8,7 +8,7 @@ public class BuildingBaseResponse
     public BuildingType BuildingType { get; set; }
     public decimal Area { get; set; }
     public AddressResponse? Address { get; set; }
-    public string CertificateNumber { get; set; }
+    public string? CertificateNumber { get; set; }
     public bool HasCertificateFiles { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
     public string? OwnerFullName { get; set; }

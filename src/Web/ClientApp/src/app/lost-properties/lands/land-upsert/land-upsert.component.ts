@@ -88,7 +88,7 @@ export class LandUpsertComponent implements OnInit {
   buildForm(): any {
     this.formGroup = new FormGroup({
       landType: new FormControl<LandType>(null, Validators.required),
-      certificateNumber: new FormControl('', Validators.required),
+      certificateNumber: new FormControl(''),
       area: new FormControl<number | null>(null, Validators.required),
       hasCertificateFiles: new FormControl(false, Validators.required),
       coOwnerIds: new FormArray([]),

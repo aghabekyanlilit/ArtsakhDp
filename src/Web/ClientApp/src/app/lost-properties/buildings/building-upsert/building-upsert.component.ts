@@ -85,7 +85,7 @@ export class BuildingUpsertComponent implements OnInit {
   buildForm(): any {
     this.formGroup = new FormGroup({
       buildingType: new FormControl('', Validators.required),
-      certificateNumber: new FormControl('', [Validators.required, Validators.maxLength(50)]),
+      certificateNumber: new FormControl('', [Validators.maxLength(50)]),
       area: new FormControl(null, [Validators.required, Validators.min(1)]),
       hasCertificateFiles: new FormControl(false, Validators.required),
       coOwnerIds: new FormArray([]),

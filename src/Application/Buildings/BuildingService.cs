@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses;
@@ -30,7 +31,8 @@ public class BuildingService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService,
-    IVerificationStatusHistoryService verificationStatusHistoryService) : IBuildingService
+    IVerificationStatusHistoryService verificationStatusHistoryService,
+    ICodeGenerator codeGenerator) : IBuildingService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -66,6 +68,7 @@ public class BuildingService(
                 HasCertificateFiles = request.HasCertificateFiles,
                 RegistrationAddressId = addressId,
                 VerificationStatus = VerificationStatus.Pending,
+                Code = await codeGenerator.GenerateNextCodeAsync<Building>()
             };
 
             await context.Buildings.AddAsync(building, cancellationToken);
@@ -353,6 +356,9 @@ public class BuildingService(
             .AsNoTracking()
             .AsQueryable();
 
+        if (!string.IsNullOrWhiteSpace(query.Code))
+            buidingsQueryable = buidingsQueryable.Where(u => u.Code!.Contains(query.Code));
+
         if (!string.IsNullOrWhiteSpace(query.CertificateNumber))
             buidingsQueryable = buidingsQueryable.Where(u => u.CertificateNumber!.Contains(query.CertificateNumber));
 
@@ -387,6 +393,7 @@ public class BuildingService(
             .Select(x => new BuildingInfoResponse
             {
                 Id = x.Id,
+                Code = x.Code,
                 BuildingType = x.BuildingType,
                 Area = x.Area,
                 CertificateNumber = x.CertificateNumber,

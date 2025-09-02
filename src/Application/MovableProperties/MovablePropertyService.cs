@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.AssetCoOwnerships;
@@ -28,7 +29,8 @@ public class MovablePropertyService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService,
-    IVerificationStatusHistoryService verificationStatusHistoryService) : IMovablePropertyService
+    IVerificationStatusHistoryService verificationStatusHistoryService,
+    ICodeGenerator codeGenerator) : IMovablePropertyService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -73,7 +75,8 @@ public class MovablePropertyService(
                 RegistrationNumber = request.RegistrationNumber,
                 HasCertificateFiles = request.HasCertificateFiles,
                 HasTechnicalPassportFiles = request.HasTechnicalPassportFiles,
-                VerificationStatus = VerificationStatus.Pending
+                VerificationStatus = VerificationStatus.Pending,
+                Code = await codeGenerator.GenerateNextCodeAsync<MovableProperty>()
             };
 
             await context.MovableProperties.AddAsync(movableProperty, cancellationToken);
@@ -377,6 +380,9 @@ public class MovablePropertyService(
           .AsNoTracking()
           .AsQueryable();
 
+        if (!string.IsNullOrWhiteSpace(query.Code))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Code!.Contains(query.Code));
+
         if (!string.IsNullOrWhiteSpace(query.Brand))
             movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Brand!.Contains(query.Brand));
 
@@ -411,6 +417,7 @@ public class MovablePropertyService(
             .Select(b => new MovablePropertyInfoResponse
             {
                 Id = b.Id,
+                Code = b.Code,
                 Type = b.Type,
                 Brand = b.Brand,
                 BodyType = b.BodyType,

@@ -18,10 +18,11 @@ public class CreateLandCommandValidator : AbstractValidator<CreateLandCommand>
             .GreaterThan(0).WithMessage(ValidationMessage.GreaterThanZero);
 
         RuleFor(x => x.CertificateNumber)
-            .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(50).WithMessage($"{ValidationMessage.MaxLengthPrefix}50")
-            .MustAsync(BeUniqueCertificateNumber).WithMessage(ValidationMessage.ShouldBeUnique);
+         .Cascade(CascadeMode.Stop)
+         .MaximumLength(50).WithMessage($"{ValidationMessage.MaxLengthPrefix}50")
+         .MustAsync(BeUniqueCertificateNumber)
+             .When(x => !string.IsNullOrWhiteSpace(x.CertificateNumber))
+         .WithMessage(ValidationMessage.ShouldBeUnique);
 
         RuleFor(x => x.Address)
             .NotNull().WithMessage(ValidationMessage.NotNull)

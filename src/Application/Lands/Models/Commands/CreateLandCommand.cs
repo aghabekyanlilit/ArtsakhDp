@@ -6,7 +6,7 @@ public class CreateLandCommand
 {
     public LandType LandType { get; set; }
     public decimal Area { get; set; }
-    public string CertificateNumber { get; set; }
+    public string? CertificateNumber { get; set; }
     public bool HasCertificateFiles { get; set; }
     public UpsertAddressCommand Address { get; set; }
     public List<Guid> CoOwnerIds { get; set; }

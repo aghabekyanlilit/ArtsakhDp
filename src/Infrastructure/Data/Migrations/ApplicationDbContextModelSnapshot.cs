@@ -142,6 +142,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("CertificateNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -170,6 +173,14 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CertificateNumber")
+                        .IsUnique()
+                        .HasFilter("\"CertificateNumber\" IS NOT NULL");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasFilter("\"Code\" != ''");
 
                     b.HasIndex("PersonId");
 
@@ -596,6 +607,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<string>("CertificateNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -626,6 +640,14 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AddressId");
+
+                    b.HasIndex("CertificateNumber")
+                        .IsUnique()
+                        .HasFilter("\"CertificateNumber\" IS NOT NULL");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasFilter("\"Code\" != ''");
 
                     b.HasIndex("PersonId");
 
@@ -680,6 +702,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<decimal?>("BusinessEstimatedValue")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTimeOffset>("Created")
                         .HasColumnType("timestamp with time zone");
 
@@ -714,15 +740,13 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<Guid>("PersonId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("RegistrationDate")
+                    b.Property<DateTime?>("RegistrationDate")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("RegistrationNumber")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("TaxNumber")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("VerificationStatus")
@@ -732,7 +756,19 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasIndex("AddressId");
 
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasFilter("\"Code\" != ''");
+
                     b.HasIndex("PersonId");
+
+                    b.HasIndex("RegistrationNumber")
+                        .IsUnique()
+                        .HasFilter("\"RegistrationNumber\" IS NOT NULL");
+
+                    b.HasIndex("TaxNumber")
+                        .IsUnique()
+                        .HasFilter("\"TaxNumber\" IS NOT NULL");
 
                     b.ToTable("LegalPeople");
                 });
@@ -787,6 +823,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTimeOffset>("Created")
                         .HasColumnType("timestamp with time zone");
 
@@ -809,7 +849,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("RegistrationNumber")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("ReleaseDate")
@@ -822,12 +861,23 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("VinCode")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasFilter("\"Code\" != ''");
+
                     b.HasIndex("PersonId");
+
+                    b.HasIndex("RegistrationNumber")
+                        .IsUnique()
+                        .HasFilter("\"RegistrationNumber\" IS NOT NULL");
+
+                    b.HasIndex("VinCode")
+                        .IsUnique()
+                        .HasFilter("\"VinCode\" IS NOT NULL");
 
                     b.ToTable("MovableProperties");
                 });

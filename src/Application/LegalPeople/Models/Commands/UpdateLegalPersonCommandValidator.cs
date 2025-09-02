@@ -19,19 +19,21 @@ public class UpdateLegalPersonCommandValidator : AbstractValidator<UpdateLegalPe
             .MaximumLength(200).WithMessage($"{ValidationMessage.MaxLengthPrefix}200");
 
         RuleFor(x => x.TaxNumber)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(50).WithMessage($"{ValidationMessage.MaxLengthPrefix}50")
-            .MustAsync(BeUniqueTaxNumber).WithMessage(ValidationMessage.ShouldBeUnique);
+           .MaximumLength(8).WithMessage($"{ValidationMessage.MaxLengthPrefix}8")
+           .MustAsync(BeUniqueTaxNumber)
+                .When(x => !string.IsNullOrWhiteSpace(x.TaxNumber))
+           .WithMessage(ValidationMessage.ShouldBeUnique);
 
         RuleFor(x => x.OrganizationType)
             .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
 
         RuleFor(x => x.RegistrationNumber)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100");
+            .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100")
+            .MustAsync(BeUniqueRegistrationNumber)
+                 .When(x => !string.IsNullOrWhiteSpace(x.RegistrationNumber))
+            .WithMessage(ValidationMessage.ShouldBeUnique);
 
         RuleFor(x => x.RegistrationDate)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
             .Must(BeValidDate).WithMessage(ValidationMessage.InvalidDate);
 
         RuleFor(x => x.Address)
@@ -70,7 +72,7 @@ public class UpdateLegalPersonCommandValidator : AbstractValidator<UpdateLegalPe
              .WithMessage(ValidationMessage.CoOwnersShouldBeEmptyIfFullOwnership);
     }
 
-    private bool BeValidDate(string date)
+    private bool BeValidDate(string? date)
     {
         if (string.IsNullOrWhiteSpace(date))
             return true;
@@ -87,5 +89,11 @@ public class UpdateLegalPersonCommandValidator : AbstractValidator<UpdateLegalPe
     {
         return !await _context.LegalPeople
             .AnyAsync(lp => lp.TaxNumber == taxNumber && lp.Id != command.Id, cancellationToken);
+    }
+
+    private async Task<bool> BeUniqueRegistrationNumber(UpdateLegalPersonCommand command, string registrationNumber, CancellationToken cancellationToken)
+    {
+        return !await _context.LegalPeople
+            .AnyAsync(lp => lp.RegistrationNumber == registrationNumber && lp.Id != command.Id, cancellationToken);
     }
 }

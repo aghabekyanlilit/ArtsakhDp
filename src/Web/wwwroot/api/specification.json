@@ -300,12 +300,22 @@
             "x-position": 1
           },
           {
+            "name": "Code",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
             "name": "CertificateNumber",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "nullable": true
             },
-            "x-position": 2
+            "x-position": 3
           },
           {
             "name": "MinArea",
@@ -315,7 +325,7 @@
               "format": "decimal",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "MaxArea",
@@ -325,7 +335,7 @@
               "format": "decimal",
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 5
           },
           {
             "name": "BuildingType",
@@ -338,7 +348,7 @@
                 }
               ]
             },
-            "x-position": 5
+            "x-position": 6
           },
           {
             "name": "RepublicId",
@@ -348,7 +358,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 7
           },
           {
             "name": "ProvinceId",
@@ -358,7 +368,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 7
+            "x-position": 8
           },
           {
             "name": "CommunityId",
@@ -368,7 +378,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 8
+            "x-position": 9
           },
           {
             "name": "StreetAndNumber",
@@ -377,7 +387,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 9
+            "x-position": 10
           },
           {
             "name": "VerificationStatus",
@@ -385,7 +395,7 @@
             "schema": {
               "$ref": "#/components/schemas/VerificationStatus"
             },
-            "x-position": 10
+            "x-position": 11
           },
           {
             "name": "PageNumber",
@@ -394,7 +404,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 11
+            "x-position": 12
           },
           {
             "name": "PageSize",
@@ -403,7 +413,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 12
+            "x-position": 13
           }
         ],
         "responses": {
@@ -1088,12 +1098,22 @@
             "x-position": 1
           },
           {
+            "name": "Code",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
             "name": "CertificateNumber",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "nullable": true
             },
-            "x-position": 2
+            "x-position": 3
           },
           {
             "name": "MinArea",
@@ -1103,7 +1123,7 @@
               "format": "decimal",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "MaxArea",
@@ -1113,7 +1133,7 @@
               "format": "decimal",
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 5
           },
           {
             "name": "LandType",
@@ -1126,7 +1146,7 @@
                 }
               ]
             },
-            "x-position": 5
+            "x-position": 6
           },
           {
             "name": "RepublicId",
@@ -1136,7 +1156,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 7
           },
           {
             "name": "ProvinceId",
@@ -1146,7 +1166,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 7
+            "x-position": 8
           },
           {
             "name": "CommunityId",
@@ -1156,7 +1176,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 8
+            "x-position": 9
           },
           {
             "name": "StreetAndNumber",
@@ -1165,7 +1185,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 9
+            "x-position": 10
           },
           {
             "name": "VerificationStatus",
@@ -1173,7 +1193,7 @@
             "schema": {
               "$ref": "#/components/schemas/VerificationStatus"
             },
-            "x-position": 10
+            "x-position": 11
           },
           {
             "name": "PageNumber",
@@ -1182,7 +1202,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 11
+            "x-position": 12
           },
           {
             "name": "PageSize",
@@ -1191,7 +1211,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 12
+            "x-position": 13
           }
         ],
         "responses": {
@@ -1487,7 +1507,7 @@
             "x-position": 1
           },
           {
-            "name": "Name",
+            "name": "Code",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1496,13 +1516,22 @@
             "x-position": 2
           },
           {
-            "name": "TaxNumber",
+            "name": "Name",
             "in": "query",
             "schema": {
               "type": "string",
               "nullable": true
             },
             "x-position": 3
+          },
+          {
+            "name": "TaxNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 4
           },
           {
             "name": "OrganizationType",
@@ -1515,7 +1544,7 @@
                 }
               ]
             },
-            "x-position": 4
+            "x-position": 5
           },
           {
             "name": "RegistrationNumber",
@@ -1524,7 +1553,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 5
+            "x-position": 6
           },
           {
             "name": "RegistrationDateStart",
@@ -1533,7 +1562,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 7
           },
           {
             "name": "RegistrationDateEnd",
@@ -1542,7 +1571,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 7
+            "x-position": 8
           },
           {
             "name": "MinOwnershipPercentage",
@@ -1552,7 +1581,7 @@
               "format": "decimal",
               "nullable": true
             },
-            "x-position": 8
+            "x-position": 9
           },
           {
             "name": "MaxOwnershipPercentage",
@@ -1562,7 +1591,7 @@
               "format": "decimal",
               "nullable": true
             },
-            "x-position": 9
+            "x-position": 10
           },
           {
             "name": "RepublicId",
@@ -1572,7 +1601,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 10
+            "x-position": 11
           },
           {
             "name": "ProvinceId",
@@ -1582,7 +1611,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 11
+            "x-position": 12
           },
           {
             "name": "CommunityId",
@@ -1592,7 +1621,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 12
+            "x-position": 13
           },
           {
             "name": "StreetAndNumber",
@@ -1601,7 +1630,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 13
+            "x-position": 14
           },
           {
             "name": "VerificationStatus",
@@ -1609,7 +1638,7 @@
             "schema": {
               "$ref": "#/components/schemas/VerificationStatus"
             },
-            "x-position": 14
+            "x-position": 15
           },
           {
             "name": "PageNumber",
@@ -1618,7 +1647,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 15
+            "x-position": 16
           },
           {
             "name": "PageSize",
@@ -1627,7 +1656,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 16
+            "x-position": 17
           }
         ],
         "responses": {
@@ -1915,7 +1944,7 @@
         "operationId": "MovableProperties_GetPaginated",
         "parameters": [
           {
-            "name": "Brand",
+            "name": "Code",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1924,7 +1953,7 @@
             "x-position": 1
           },
           {
-            "name": "BodyType",
+            "name": "Brand",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1933,7 +1962,7 @@
             "x-position": 2
           },
           {
-            "name": "ReleaseDateStart",
+            "name": "BodyType",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1942,7 +1971,7 @@
             "x-position": 3
           },
           {
-            "name": "ReleaseDateEnd",
+            "name": "ReleaseDateStart",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1951,7 +1980,7 @@
             "x-position": 4
           },
           {
-            "name": "VinCode",
+            "name": "ReleaseDateEnd",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1960,13 +1989,22 @@
             "x-position": 5
           },
           {
-            "name": "RegistrationNumber",
+            "name": "VinCode",
             "in": "query",
             "schema": {
               "type": "string",
               "nullable": true
             },
             "x-position": 6
+          },
+          {
+            "name": "RegistrationNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 7
           },
           {
             "name": "Type",
@@ -1979,7 +2017,7 @@
                 }
               ]
             },
-            "x-position": 7
+            "x-position": 8
           },
           {
             "name": "VerificationStatus",
@@ -1987,7 +2025,7 @@
             "schema": {
               "$ref": "#/components/schemas/VerificationStatus"
             },
-            "x-position": 8
+            "x-position": 9
           },
           {
             "name": "PageNumber",
@@ -1996,7 +2034,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 9
+            "x-position": 10
           },
           {
             "name": "PageSize",
@@ -2005,7 +2043,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 10
+            "x-position": 11
           }
         ],
         "responses": {
@@ -5566,7 +5604,8 @@
             "format": "decimal"
           },
           "certificateNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "hasCertificateFiles": {
             "type": "boolean"
@@ -5643,7 +5682,8 @@
             "format": "decimal"
           },
           "certificateNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "hasCertificateFiles": {
             "type": "boolean"
@@ -5724,7 +5764,8 @@
             ]
           },
           "certificateNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "hasCertificateFiles": {
             "type": "boolean"
@@ -5851,6 +5892,9 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "code": {
+                "type": "string"
+              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true
@@ -6085,7 +6129,8 @@
             "format": "decimal"
           },
           "certificateNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "hasCertificateFiles": {
             "type": "boolean"
@@ -6142,7 +6187,8 @@
             "format": "decimal"
           },
           "certificateNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "hasCertificateFiles": {
             "type": "boolean"
@@ -6194,7 +6240,8 @@
             "format": "decimal"
           },
           "certificateNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "hasCertificateFiles": {
             "type": "boolean"
@@ -6255,6 +6302,9 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "code": {
+                "type": "string"
+              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true
@@ -6291,16 +6341,19 @@
             "type": "string"
           },
           "taxNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "organizationType": {
             "$ref": "#/components/schemas/OrganizationType"
           },
           "registrationNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "registrationDate": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "address": {
             "$ref": "#/components/schemas/UpsertAddressCommand"
@@ -6368,16 +6421,19 @@
             "type": "string"
           },
           "taxNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "organizationType": {
             "$ref": "#/components/schemas/OrganizationType"
           },
           "registrationNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "registrationDate": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "address": {
             "$ref": "#/components/schemas/UpsertAddressCommand"
@@ -6446,17 +6502,20 @@
             "type": "string"
           },
           "taxNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "organizationType": {
             "$ref": "#/components/schemas/OrganizationType"
           },
           "registrationNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "registrationDate": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "address": {
             "nullable": true,
@@ -6539,6 +6598,9 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "code": {
+                "type": "string"
+              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true
@@ -6585,10 +6647,12 @@
             "nullable": true
           },
           "vinCode": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "registrationNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "hasCertificateFiles": {
             "type": "boolean"
@@ -6645,10 +6709,12 @@
             "nullable": true
           },
           "vinCode": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "registrationNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "hasCertificateFiles": {
             "type": "boolean"
@@ -6707,10 +6773,12 @@
             "nullable": true
           },
           "vinCode": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "registrationNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "hasCertificateFiles": {
             "type": "boolean"
@@ -6766,6 +6834,9 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "code": {
+                "type": "string"
+              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true

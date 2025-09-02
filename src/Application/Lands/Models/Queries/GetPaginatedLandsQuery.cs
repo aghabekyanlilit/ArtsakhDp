@@ -5,7 +5,8 @@ namespace ArtsakhApp.Application.Lands.Models.Queries;
 public class GetPaginatedLandsQuery : PaginatedQuery
 {
     public Language Language { get; set; }
-    public string CertificateNumber { get; set; }
+    public string? Code { get; set; }
+    public string? CertificateNumber { get; set; }
     public decimal? MinArea { get; set; }
     public decimal? MaxArea { get; set; }
     public LandType? LandType { get; set; } 

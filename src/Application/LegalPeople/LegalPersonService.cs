@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses;
@@ -31,7 +32,8 @@ public class LegalPersonService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService,
-    IVerificationStatusHistoryService verificationStatusHistoryService) : ILegalPersonService
+    IVerificationStatusHistoryService verificationStatusHistoryService,
+    ICodeGenerator codeGenerator) : ILegalPersonService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -72,7 +74,7 @@ public class LegalPersonService(
                 TaxNumber = request.TaxNumber,
                 OrganizationType = request.OrganizationType,
                 RegistrationNumber = request.RegistrationNumber,
-                RegistrationDate = registrationDate ?? default,
+                RegistrationDate = registrationDate,
                 AddressId = addressId,
                 OwnershipPercentage = request.OwnershipPercentage,
                 LastYearTurnover = request.LastYearTurnover,
@@ -80,7 +82,8 @@ public class LegalPersonService(
                 BusinessEstimatedValue = request.BusinessEstimatedValue,
                 HasCertificateFiles = request.HasCertificateFiles,
                 HasRegistryExtractFiles = request.HasRegistryExtractFiles,
-                VerificationStatus = VerificationStatus.Pending
+                VerificationStatus = VerificationStatus.Pending,
+                Code = await codeGenerator.GenerateNextCodeAsync<LegalPerson>()
             };
 
             await context.LegalPeople.AddAsync(legalPerson, cancellationToken);
@@ -235,7 +238,7 @@ public class LegalPersonService(
         legalPerson.TaxNumber = request.TaxNumber;
         legalPerson.OrganizationType = request.OrganizationType;
         legalPerson.RegistrationNumber = request.RegistrationNumber;
-        legalPerson.RegistrationDate = registrationDate ?? default;
+        legalPerson.RegistrationDate = registrationDate;
         legalPerson.OwnershipPercentage = request.OwnershipPercentage;
         legalPerson.LastYearTurnover = request.LastYearTurnover;
         legalPerson.AssetsValue = request.AssetsValue;
@@ -388,6 +391,9 @@ public class LegalPersonService(
          .AsNoTracking()
          .AsQueryable();
 
+        if (!string.IsNullOrWhiteSpace(query.Code))
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Code!.Contains(query.Code));
+
         if (!string.IsNullOrWhiteSpace(query.Name))
             legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Name!.Contains(query.Name));
 
@@ -437,6 +443,7 @@ public class LegalPersonService(
             .Select(b => new LegalPersonInfoResponse
             {
                 Id = b.Id,
+                Code = b.Code,
                 Name = b.Name,
                 TaxNumber = b.TaxNumber,
                 OrganizationType = b.OrganizationType,

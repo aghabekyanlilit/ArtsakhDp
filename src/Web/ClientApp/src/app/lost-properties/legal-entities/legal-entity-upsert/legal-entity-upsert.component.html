@@ -23,9 +23,9 @@
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.taxNumber' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="taxNumber">
-        <mat-error *ngIf="formGroup.get('taxNumber').hasError('required')">
+        <!--<mat-error *ngIf="formGroup.get('taxNumber').hasError('required')">
           {{ 'validationMessages.required' | translate }}
-        </mat-error>
+        </mat-error>-->
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.ownershipPercentage' | translate }}</mat-label>
@@ -44,18 +44,18 @@
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.registrationNumber' | translate }}</mat-label>
         <input matInput formControlName="registrationNumber">
-        <mat-error *ngIf="formGroup.get('registrationNumber').hasError('required')">
+        <!--<mat-error *ngIf="formGroup.get('registrationNumber').hasError('required')">
           {{ 'validationMessages.required' | translate }}
-        </mat-error>
+        </mat-error>-->
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{'lostProperties.registrationDate' | translate}}</mat-label>
         <input matInput [matDatepicker]="registrationDate" formControlName="registrationDate">
         <mat-datepicker-toggle matIconSuffix [for]="registrationDate"></mat-datepicker-toggle>
         <mat-datepicker #registrationDate></mat-datepicker>
-        <mat-error *ngIf="formGroup.get('registrationDate').hasError('required')">
+        <!--<mat-error *ngIf="formGroup.get('registrationDate').hasError('required')">
           {{ 'validationMessages.required' | translate }}
-        </mat-error>
+        </mat-error>-->
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.assetsValue' | translate }}</mat-label>

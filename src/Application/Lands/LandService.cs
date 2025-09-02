@@ -1,7 +1,7 @@
-﻿using System.Net;
-using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses;
@@ -9,8 +9,6 @@ using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
-using ArtsakhApp.Application.Buildings.Models.Queries;
-using ArtsakhApp.Application.Buildings.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.Lands.Models.Commands;
@@ -30,7 +28,8 @@ public class LandService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService,
-    IVerificationStatusHistoryService verificationStatusHistoryService) : ILandService
+    IVerificationStatusHistoryService verificationStatusHistoryService,
+    ICodeGenerator codeGenerator) : ILandService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -66,6 +65,7 @@ public class LandService(
                 HasCertificateFiles = request.HasCertificateFiles,
                 AddressId = addressId,
                 VerificationStatus = VerificationStatus.Pending,
+                Code = await codeGenerator.GenerateNextCodeAsync<Land>()
             };
 
             await context.Lands.AddAsync(land, cancellationToken);
@@ -351,6 +351,9 @@ public class LandService(
            .AsNoTracking()
            .AsQueryable();
 
+        if (!string.IsNullOrWhiteSpace(query.Code))
+            landsQueryable = landsQueryable.Where(u => u.Code!.Contains(query.Code));
+
         if (!string.IsNullOrWhiteSpace(query.CertificateNumber))
             landsQueryable = landsQueryable.Where(u => u.CertificateNumber!.Contains(query.CertificateNumber));
 
@@ -385,6 +388,7 @@ public class LandService(
             .Select(b => new LandInfoResponse
             {
                 Id = b.Id,
+                Code = b.Code,
                 LandType = b.LandType,
                 Area = b.Area,
                 CertificateNumber = b.CertificateNumber,

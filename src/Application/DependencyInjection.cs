@@ -80,5 +80,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<IContactVerificationRequestService, ContactVerificationRequestService>();
         builder.Services.AddScoped<IVerificationStatusHistoryService, VerificationStatusHistoryService>();
         builder.Services.AddScoped<IAuditService, AuditService>();
+        builder.Services.AddScoped<ICodeGenerator, CodeGenerator>();
     }
 }

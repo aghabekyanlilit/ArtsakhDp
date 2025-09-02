@@ -345,7 +345,7 @@ export class AuditsClient implements IAuditsClient {
 export interface IBuildingsClient {
     buildings_Create(request: CreateBuildingCommand): Observable<string>;
     buildings_Update(request: UpdateBuildingCommand): Observable<FileResponse>;
-    buildings_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse>;
+    buildings_GetPaginated(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse>;
     buildings_GetById(id: string, language: Language | undefined): Observable<BuildingResponse>;
     buildings_GetUserBuildings(personId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -475,15 +475,15 @@ export class BuildingsClient implements IBuildingsClient {
         return _observableOf(null as any);
     }
 
-    buildings_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse> {
+    buildings_GetPaginated(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse> {
         let url_ = this.baseUrl + "/api/Buildings?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
-        if (certificateNumber === null)
-            throw new Error("The parameter 'certificateNumber' cannot be null.");
-        else if (certificateNumber !== undefined)
+        if (code !== undefined && code !== null)
+            url_ += "Code=" + encodeURIComponent("" + code) + "&";
+        if (certificateNumber !== undefined && certificateNumber !== null)
             url_ += "CertificateNumber=" + encodeURIComponent("" + certificateNumber) + "&";
         if (minArea !== undefined && minArea !== null)
             url_ += "MinArea=" + encodeURIComponent("" + minArea) + "&";
@@ -1480,7 +1480,7 @@ export class FileMetadataEntriesClient implements IFileMetadataEntriesClient {
 export interface ILandsClient {
     lands_Create(request: CreateLandCommand): Observable<string>;
     lands_Update(request: UpdateLandCommand): Observable<FileResponse>;
-    lands_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse>;
+    lands_GetPaginated(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse>;
     lands_GetById(id: string, language: Language | undefined): Observable<LandResponse>;
     lands_GetUserLands(personId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]>;
     lands_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -1610,15 +1610,15 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_GetPaginated(language: Language | undefined, certificateNumber: string | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse> {
+    lands_GetPaginated(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse> {
         let url_ = this.baseUrl + "/api/Lands?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
-        if (certificateNumber === null)
-            throw new Error("The parameter 'certificateNumber' cannot be null.");
-        else if (certificateNumber !== undefined)
+        if (code !== undefined && code !== null)
+            url_ += "Code=" + encodeURIComponent("" + code) + "&";
+        if (certificateNumber !== undefined && certificateNumber !== null)
             url_ += "CertificateNumber=" + encodeURIComponent("" + certificateNumber) + "&";
         if (minArea !== undefined && minArea !== null)
             url_ += "MinArea=" + encodeURIComponent("" + minArea) + "&";
@@ -1992,7 +1992,7 @@ export class LandsClient implements ILandsClient {
 export interface ILegalPeopleClient {
     legalPeople_Create(request: CreateLegalPersonCommand): Observable<string>;
     legalPeople_Update(request: UpdateLegalPersonCommand): Observable<FileResponse>;
-    legalPeople_GetPaginated(language: Language | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse>;
+    legalPeople_GetPaginated(language: Language | undefined, code: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse>;
     legalPeople_GetById(id: string, language: Language | undefined): Observable<LegalPersonResponse>;
     legalPeople_GetUserLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
     legalPeople_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -2122,12 +2122,14 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         return _observableOf(null as any);
     }
 
-    legalPeople_GetPaginated(language: Language | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse> {
+    legalPeople_GetPaginated(language: Language | undefined, code: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse> {
         let url_ = this.baseUrl + "/api/LegalPeople?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (code !== undefined && code !== null)
+            url_ += "Code=" + encodeURIComponent("" + code) + "&";
         if (name !== undefined && name !== null)
             url_ += "Name=" + encodeURIComponent("" + name) + "&";
         if (taxNumber !== undefined && taxNumber !== null)
@@ -2510,7 +2512,7 @@ export class LegalPeopleClient implements ILegalPeopleClient {
 export interface IMovablePropertiesClient {
     movableProperties_Create(request: CreateMovablePropertyCommand): Observable<string>;
     movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<FileResponse>;
-    movableProperties_GetPaginated(brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse>;
+    movableProperties_GetPaginated(code: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse>;
     movableProperties_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse>;
     movableProperties_GetUserMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
@@ -2640,8 +2642,10 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         return _observableOf(null as any);
     }
 
-    movableProperties_GetPaginated(brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse> {
+    movableProperties_GetPaginated(code: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse> {
         let url_ = this.baseUrl + "/api/MovableProperties?";
+        if (code !== undefined && code !== null)
+            url_ += "Code=" + encodeURIComponent("" + code) + "&";
         if (brand !== undefined && brand !== null)
             url_ += "Brand=" + encodeURIComponent("" + brand) + "&";
         if (bodyType !== undefined && bodyType !== null)
@@ -6939,7 +6943,7 @@ export interface IAuditResponse {
 export class CreateBuildingCommand implements ICreateBuildingCommand {
     buildingType?: BuildingType;
     area?: number;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     registrationAddress?: UpsertAddressCommand;
     coOwnerIds?: string[];
@@ -6994,7 +6998,7 @@ export class CreateBuildingCommand implements ICreateBuildingCommand {
 export interface ICreateBuildingCommand {
     buildingType?: BuildingType;
     area?: number;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     registrationAddress?: UpsertAddressCommand;
     coOwnerIds?: string[];
@@ -7062,7 +7066,7 @@ export class UpdateBuildingCommand implements IUpdateBuildingCommand {
     id?: string;
     buildingType?: BuildingType;
     area?: number;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     registrationAddress?: UpsertAddressCommand;
     coOwnerIds?: string[];
@@ -7120,7 +7124,7 @@ export interface IUpdateBuildingCommand {
     id?: string;
     buildingType?: BuildingType;
     area?: number;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     registrationAddress?: UpsertAddressCommand;
     coOwnerIds?: string[];
@@ -7131,7 +7135,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
     buildingType?: BuildingType;
     area?: number;
     address?: AddressResponse | undefined;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
@@ -7184,7 +7188,7 @@ export interface IBuildingBaseResponse {
     buildingType?: BuildingType;
     area?: number;
     address?: AddressResponse | undefined;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
@@ -7423,6 +7427,7 @@ export interface IPaginatedListOfBuildingInfoResponse {
 }
 
 export class BuildingInfoResponse extends BuildingBaseResponse implements IBuildingInfoResponse {
+    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 
@@ -7433,6 +7438,7 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
+            this.code = _data["code"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
         }
@@ -7447,6 +7453,7 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["code"] = this.code;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
         super.toJSON(data);
@@ -7455,6 +7462,7 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
 }
 
 export interface IBuildingInfoResponse extends IBuildingBaseResponse {
+    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 }
@@ -7924,7 +7932,7 @@ export interface IUpdateCommunityCommand {
 export class CreateLandCommand implements ICreateLandCommand {
     landType?: LandType;
     area?: number;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     address?: UpsertAddressCommand;
     coOwnerIds?: string[];
@@ -7979,7 +7987,7 @@ export class CreateLandCommand implements ICreateLandCommand {
 export interface ICreateLandCommand {
     landType?: LandType;
     area?: number;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     address?: UpsertAddressCommand;
     coOwnerIds?: string[];
@@ -8000,7 +8008,7 @@ export class UpdateLandCommand implements IUpdateLandCommand {
     id?: string;
     landType?: LandType;
     area?: number;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     address?: UpsertAddressCommand;
     coOwnerIds?: string[];
@@ -8058,7 +8066,7 @@ export interface IUpdateLandCommand {
     id?: string;
     landType?: LandType;
     area?: number;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     address?: UpsertAddressCommand;
     coOwnerIds?: string[];
@@ -8068,7 +8076,7 @@ export class LandBaseResponse implements ILandBaseResponse {
     id?: string;
     landType?: LandType;
     area?: number;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
     verificationStatus?: VerificationStatus;
@@ -8121,7 +8129,7 @@ export interface ILandBaseResponse {
     id?: string;
     landType?: LandType;
     area?: number;
-    certificateNumber?: string;
+    certificateNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     address?: AddressResponse | undefined;
     verificationStatus?: VerificationStatus;
@@ -8234,6 +8242,7 @@ export interface IPaginatedListOfLandInfoResponse {
 }
 
 export class LandInfoResponse extends LandBaseResponse implements ILandInfoResponse {
+    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 
@@ -8244,6 +8253,7 @@ export class LandInfoResponse extends LandBaseResponse implements ILandInfoRespo
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
+            this.code = _data["code"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
         }
@@ -8258,6 +8268,7 @@ export class LandInfoResponse extends LandBaseResponse implements ILandInfoRespo
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["code"] = this.code;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
         super.toJSON(data);
@@ -8266,6 +8277,7 @@ export class LandInfoResponse extends LandBaseResponse implements ILandInfoRespo
 }
 
 export interface ILandInfoResponse extends ILandBaseResponse {
+    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 }
@@ -8305,10 +8317,10 @@ export interface ICoOwnedLandResponse extends ILandResponse {
 
 export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
     name?: string;
-    taxNumber?: string;
+    taxNumber?: string | undefined;
     organizationType?: OrganizationType;
-    registrationNumber?: string;
-    registrationDate?: string;
+    registrationNumber?: string | undefined;
+    registrationDate?: string | undefined;
     address?: UpsertAddressCommand;
     ownershipPercentage?: number;
     lastYearTurnover?: number | undefined;
@@ -8381,10 +8393,10 @@ export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
 
 export interface ICreateLegalPersonCommand {
     name?: string;
-    taxNumber?: string;
+    taxNumber?: string | undefined;
     organizationType?: OrganizationType;
-    registrationNumber?: string;
-    registrationDate?: string;
+    registrationNumber?: string | undefined;
+    registrationDate?: string | undefined;
     address?: UpsertAddressCommand;
     ownershipPercentage?: number;
     lastYearTurnover?: number | undefined;
@@ -8406,10 +8418,10 @@ export enum OrganizationType {
 export class UpdateLegalPersonCommand implements IUpdateLegalPersonCommand {
     id?: string;
     name?: string;
-    taxNumber?: string;
+    taxNumber?: string | undefined;
     organizationType?: OrganizationType;
-    registrationNumber?: string;
-    registrationDate?: string;
+    registrationNumber?: string | undefined;
+    registrationDate?: string | undefined;
     address?: UpsertAddressCommand;
     ownershipPercentage?: number;
     lastYearTurnover?: number | undefined;
@@ -8485,10 +8497,10 @@ export class UpdateLegalPersonCommand implements IUpdateLegalPersonCommand {
 export interface IUpdateLegalPersonCommand {
     id?: string;
     name?: string;
-    taxNumber?: string;
+    taxNumber?: string | undefined;
     organizationType?: OrganizationType;
-    registrationNumber?: string;
-    registrationDate?: string;
+    registrationNumber?: string | undefined;
+    registrationDate?: string | undefined;
     address?: UpsertAddressCommand;
     ownershipPercentage?: number;
     lastYearTurnover?: number | undefined;
@@ -8502,10 +8514,10 @@ export interface IUpdateLegalPersonCommand {
 export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
     id?: string;
     name?: string;
-    taxNumber?: string;
+    taxNumber?: string | undefined;
     organizationType?: OrganizationType;
-    registrationNumber?: string;
-    registrationDate?: Date;
+    registrationNumber?: string | undefined;
+    registrationDate?: Date | undefined;
     address?: AddressResponse | undefined;
     ownershipPercentage?: number;
     lastYearTurnover?: number | undefined;
@@ -8576,10 +8588,10 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
 export interface ILegalPersonBaseResponse {
     id?: string;
     name?: string;
-    taxNumber?: string;
+    taxNumber?: string | undefined;
     organizationType?: OrganizationType;
-    registrationNumber?: string;
-    registrationDate?: Date;
+    registrationNumber?: string | undefined;
+    registrationDate?: Date | undefined;
     address?: AddressResponse | undefined;
     ownershipPercentage?: number;
     lastYearTurnover?: number | undefined;
@@ -8697,6 +8709,7 @@ export interface IPaginatedListOfLegalPersonInfoResponse {
 }
 
 export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements ILegalPersonInfoResponse {
+    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 
@@ -8707,6 +8720,7 @@ export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements 
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
+            this.code = _data["code"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
         }
@@ -8721,6 +8735,7 @@ export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements 
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["code"] = this.code;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
         super.toJSON(data);
@@ -8729,6 +8744,7 @@ export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements 
 }
 
 export interface ILegalPersonInfoResponse extends ILegalPersonBaseResponse {
+    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 }
@@ -8771,8 +8787,8 @@ export class CreateMovablePropertyCommand implements ICreateMovablePropertyComma
     brand?: string;
     bodyType?: string;
     releaseDate?: string | undefined;
-    vinCode?: string;
-    registrationNumber?: string;
+    vinCode?: string | undefined;
+    registrationNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
     coOwnerIds?: string[];
@@ -8835,8 +8851,8 @@ export interface ICreateMovablePropertyCommand {
     brand?: string;
     bodyType?: string;
     releaseDate?: string | undefined;
-    vinCode?: string;
-    registrationNumber?: string;
+    vinCode?: string | undefined;
+    registrationNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
     coOwnerIds?: string[];
@@ -8856,8 +8872,8 @@ export class UpdateMovablePropertyCommand implements IUpdateMovablePropertyComma
     brand?: string;
     bodyType?: string;
     releaseDate?: string | undefined;
-    vinCode?: string;
-    registrationNumber?: string;
+    vinCode?: string | undefined;
+    registrationNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
     coOwnerIds?: string[];
@@ -8923,8 +8939,8 @@ export interface IUpdateMovablePropertyCommand {
     brand?: string;
     bodyType?: string;
     releaseDate?: string | undefined;
-    vinCode?: string;
-    registrationNumber?: string;
+    vinCode?: string | undefined;
+    registrationNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
     coOwnerIds?: string[];
@@ -8936,8 +8952,8 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
     brand?: string;
     bodyType?: string;
     releaseDate?: Date | undefined;
-    vinCode?: string;
-    registrationNumber?: string;
+    vinCode?: string | undefined;
+    registrationNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
     verificationStatus?: VerificationStatus;
@@ -8998,8 +9014,8 @@ export interface IMovablePropertyBaseResponse {
     brand?: string;
     bodyType?: string;
     releaseDate?: Date | undefined;
-    vinCode?: string;
-    registrationNumber?: string;
+    vinCode?: string | undefined;
+    registrationNumber?: string | undefined;
     hasCertificateFiles?: boolean;
     hasTechnicalPassportFiles?: boolean;
     verificationStatus?: VerificationStatus;
@@ -9112,6 +9128,7 @@ export interface IPaginatedListOfMovablePropertyInfoResponse {
 }
 
 export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse implements IMovablePropertyInfoResponse {
+    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 
@@ -9122,6 +9139,7 @@ export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse imp
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
+            this.code = _data["code"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
         }
@@ -9136,6 +9154,7 @@ export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse imp
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["code"] = this.code;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
         super.toJSON(data);
@@ -9144,6 +9163,7 @@ export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse imp
 }
 
 export interface IMovablePropertyInfoResponse extends IMovablePropertyBaseResponse {
+    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 }

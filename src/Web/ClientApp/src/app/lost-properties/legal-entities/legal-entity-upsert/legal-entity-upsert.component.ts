@@ -94,10 +94,10 @@ export class LegalEntityUpsertComponent implements OnInit {
   buildForm(): any {
     this.formGroup = new FormGroup({
       name: new FormControl('', Validators.required),
-      taxNumber: new FormControl('', Validators.required),
+      taxNumber: new FormControl(''),
       organizationType: new FormControl(null, Validators.required),
-      registrationNumber: new FormControl('', Validators.required),
-      registrationDate: new FormControl(null, Validators.required),
+      registrationNumber: new FormControl(''),
+      registrationDate: new FormControl(null),
       lastYearTurnover: new FormControl(null, Validators.required),
       ownershipPercentage: new FormControl(null, Validators.required),
       hasCertificateFiles: new FormControl(false, Validators.required),
@@ -123,7 +123,10 @@ export class LegalEntityUpsertComponent implements OnInit {
       ? Object.assign(new UpdateLegalPersonCommand(), this.formGroup.value, {
         id: this.id,
         address: Object.assign(new UpsertAddressCommand(), this.formGroup.get('address').value)
-      }) : Object.assign(new CreateLegalPersonCommand(), this.formGroup.value);
+      })
+      : Object.assign(new CreateLegalPersonCommand(), this.formGroup.value, {
+        address: Object.assign(new UpsertAddressCommand(), this.formGroup.get('address').value)
+      });
 
     command.coOwners = this.coOwners().map(x => {
       let coOwner = new CoOwnerWithPercentage();

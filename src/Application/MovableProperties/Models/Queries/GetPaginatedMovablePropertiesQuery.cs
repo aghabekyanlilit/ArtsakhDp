@@ -4,6 +4,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.MovableProperties.Models.Queries;
 public class GetPaginatedMovablePropertiesQuery : PaginatedQuery
 {
+    public string? Code { get; set; }
     public string? Brand { get; set; }
     public string? BodyType { get; set; }
     public string? ReleaseDateStart { get; set; }

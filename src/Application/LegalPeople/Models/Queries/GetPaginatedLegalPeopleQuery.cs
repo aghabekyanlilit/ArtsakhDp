@@ -5,6 +5,7 @@ namespace ArtsakhApp.Application.LegalPeople.Models.Queries;
 public class GetPaginatedLegalPeopleQuery : PaginatedQuery
 {
     public Language Language { get; set; }
+    public string? Code { get; set; }
     public string? Name { get; set; }
     public string? TaxNumber { get; set; }
     public OrganizationType? OrganizationType { get; set; }
