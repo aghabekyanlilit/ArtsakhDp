@@ -330,12 +330,12 @@ export class FamilyMemberUpdateComponent implements OnInit {
     ).pipe(
       takeUntil(this._onDestroy),
       tap(_ => {
-        this.#snackbar.success(this.#translate.instant('messages.familyMemberCreateSucceeded'))
+        this.#snackbar.success(this.#translate.instant('messages.updateSucceeded'))
         this.#router.navigate(['family'])
       }),
       catchError(res => {
         if (!res.errors)
-          this.#snackbar.error(res.message || this.#translate.instant('messages.familyMemberCreateFailed'));
+          this.#snackbar.error(res.message || this.#translate.instant('messages.updateFailed'));
         return EMPTY
       })
     ).subscribe();
