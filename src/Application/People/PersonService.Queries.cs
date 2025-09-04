@@ -178,7 +178,7 @@ public partial class PersonService
 
     public async Task<PersonDetailBaseResponse> GetPersonDetailBaseByIdAsync(
         Guid personId,
-        Language? lang,
+        Language lang,
         CancellationToken cancellationToken)
     {
         var personData = await context.People
@@ -195,11 +195,7 @@ public partial class PersonService
                 p.ResidentialAddressId,
                 p.ResidentialAddress,
                 p.BirthplaceId,
-                p.Birthplace,
-                FallbackLanguage = p.RelationshipsTo
-                    .Where(r => r.FromPersonId == personId)
-                    .Select(r => r.Language)
-                    .FirstOrDefault()
+                p.Birthplace
             })
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException(nameof(Person), personId);
@@ -217,14 +213,13 @@ public partial class PersonService
             })
             .ToListAsync(cancellationToken);
 
-        var resolvedLanguage = lang ?? personData.FallbackLanguage;
-        var langCode = LanguageHelper.ToCode(resolvedLanguage);
+        var langCode = LanguageHelper.ToCode(lang);
 
         var response = MapBaseResponse(
             personData.Person,
             personData.PersonTranslations,
             fileMetas,
-            resolvedLanguage);
+            lang);
 
         response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
         response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
@@ -414,8 +409,6 @@ public partial class PersonService
        GetPeopleByFilterQuery query,
        CancellationToken cancellationToken)
     {
-        var langCode = query.Language.ToCode();
-
         var peopleQueryable = from person in context.People
                               join user in context.Users on person.Id equals user.PersonId into personUsers
                               from user in personUsers.DefaultIfEmpty()
@@ -511,6 +504,14 @@ public partial class PersonService
             peopleQueryable = query.IsUser.Value ? peopleQueryable.Where(p => p.user != null) : peopleQueryable.Where(p => p.user == null);
         }
 
+        if (query.Language.HasValue)
+        {
+            if (query.ShowBaseOnly == true)
+                peopleQueryable = peopleQueryable.Where(p => p.user != null && p.user.PreferredLanguage == query.Language);
+            else
+                peopleQueryable = peopleQueryable.Where(p => p.person.PersonTranslations.Any(t => t.Language == LanguageHelper.ToCode((Language)query.Language)));
+        }
+
         var projectedQuery = peopleQueryable
             .Select(p => new
             {
@@ -519,13 +520,14 @@ public partial class PersonService
                 PersonId = p.person.Id,
                 PhoneNumber = p.user != null ? p.user.UserName : null,
                 Email = p.user != null ? p.user.Email : null,
+                User = p.user,
                 p.person.SocialCard,
                 p.person.IsPreverified,
                 p.person.IdentityDocumentType,
                 p.person.IdentityDocumentNumber,
                 p.person.Birthdate,
                 p.person.VerificationStatus,
-                PersonTranslations = p.person.PersonTranslations.ToList(),
+                Translations = p.person.PersonTranslations,
                 RegistrationAddress = new
                 {
                     RepublicName = p.person.RegistrationAddress!.Republic != null
@@ -559,10 +561,27 @@ public partial class PersonService
 
         var customers = people.Items.Select(p =>
         {
-            var firstName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName);
-            var lastName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName);
-            var middleName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName);
-            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+            string? languageToUse = null;
+
+            if (query.Language.HasValue)
+            {
+                if (query.ShowBaseOnly == true && p.User != null)
+                    languageToUse = LanguageHelper.ToCode(p.User.PreferredLanguage);
+                else
+                    languageToUse = LanguageHelper.ToCode((Language)query.Language);
+            }
+            else if (p.User != null)
+            {
+                languageToUse = LanguageHelper.ToCode(p.User.PreferredLanguage);
+            }
+
+            var translation = languageToUse != null
+                ? p.Translations.FirstOrDefault(t => t.Language == languageToUse)
+                : p.Translations.FirstOrDefault();
+
+            var fullName = translation != null
+                ? $"{translation.LastName} {translation.FirstName} {translation.MiddleName}".Trim()
+                : string.Empty;
 
             return new PersonResponse
             {
@@ -604,7 +623,7 @@ public partial class PersonService
     {
         var langCode = query.Language.ToCode();
         var usersQueryable = GetUsersForNotification(query);
-      
+
         var projectedQuery = usersQueryable
          .Select(u => new
          {

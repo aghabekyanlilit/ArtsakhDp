@@ -35,7 +35,6 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
     [HttpPut("family-member")]
     public async Task<ActionResult<Result>> UpdateFamilyMember(
         [FromForm] UpdateFamilyMemberCommand request,
-        [FromForm] string deletedFileRequests,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
@@ -43,7 +42,6 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
 
         var result = await personRelationshipService.UpdateFamilyMemberAsync(
             request,
-            GuidParserHelper.ParseGuids(deletedFileRequests),
             fileMetadataRequests,
             cancellationToken);
 
@@ -60,10 +58,9 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
     [HttpGet("family-member/{toPersonId}")]
     public async Task<ActionResult<FamilyMemberDetailResponse>> GetFamilyMemberDetailById(
         Guid toPersonId,
-        [FromQuery] Language? lang,
         CancellationToken cancellationToken)
     {
-        var result = await personRelationshipService.GetFamilyMemberDetailByIdAsync(toPersonId, lang, cancellationToken);
+        var result = await personRelationshipService.GetFamilyMemberDetailByIdAsync(toPersonId, cancellationToken);
         return Ok(result);
     }
 

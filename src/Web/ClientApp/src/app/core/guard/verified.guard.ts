@@ -3,6 +3,7 @@ import {ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTre
 import {Observable, map} from 'rxjs';
 import {UsersClient} from "../../auth-api-client";
 import {LanguageSupportService} from "../services/language-support.service";
+import { VerificationStatus } from '../../web-api-client';
 
 @Injectable({
   providedIn: 'root'
@@ -34,7 +35,7 @@ export class VerifiedGuard implements CanActivate {
     return this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum).pipe(
       map(userData => {
         const needsHeadDataForm = (
-          !userData.hasVerificationProgress &&
+          userData.verificationStatus == VerificationStatus.None &&
           userData.roles.length === 1 &&
           userData.roles.includes('User')
         );

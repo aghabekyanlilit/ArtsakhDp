@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application.DbContexts;
+﻿using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
@@ -7,7 +8,8 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.PersonFiles;
 public class PersonFileService(
     IApplicationDbContext context,
-    IFileMetadataService fileMetadataService) : IPersonFileService
+    IFileMetadataService fileMetadataService,
+    ICurrentUserService currentUserService) : IPersonFileService
 {
     public async Task CreatePersonFileAsync(Guid personId, Guid fileMetadataId, PersonFileType fileType, CancellationToken cancellationToken)
     {
@@ -39,10 +41,11 @@ public class PersonFileService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeletePersonFileAsync(Guid personId, Guid fileMetadataId, CancellationToken cancellationToken)
+    public async Task DeletePersonFileAsync(DeletePersonFileCommand request, CancellationToken cancellationToken)
     {
+        var personId = request.PersonId ?? currentUserService.PersonId; 
         var existing = await context.PersonFiles
-            .FirstOrDefaultAsync(x => x.PersonId == personId && x.FileMetadataId == fileMetadataId, cancellationToken);
+            .FirstOrDefaultAsync(x => x.PersonId == personId && x.FileMetadataId == request.FileMetadataId, cancellationToken);
 
         if (existing != null)
         {

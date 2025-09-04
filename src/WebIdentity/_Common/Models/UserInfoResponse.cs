@@ -15,7 +15,7 @@ public record UserInfoResponse(
     List<string> Roles,
     bool EmailConfirmed,
     bool PhoneConfirmed,
-    bool HasVerificationProgress,
+    VerificationStatus? VerificationStatus,
     Language PreferredLanguage,
     List<EmployeePermissionResponse> Permissions
 );

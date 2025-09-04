@@ -27,7 +27,8 @@ export class PeopleService {
   getPeople(query: CustomersResponse) {
     return this.#people.people_GetPeopleByFilter(
       query.status,
-      query.language,
+      Language.Hy,
+      false,
       query.firstName,
       query.lastName,
       query.middleName,
@@ -76,7 +77,7 @@ export class PeopleService {
   }
 
   getFamilyMemberDetailById(personId: string) {
-    return this.#personRelationships.personRelationships_GetFamilyMemberDetailById(personId, this.#language.currentLanguageEnum);
+    return this.#personRelationships.personRelationships_GetFamilyMemberDetailById(personId);
   }
 
   changeVerificationStatus(cmd: ChangeVerificationStatusCommand) {

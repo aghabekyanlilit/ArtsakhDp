@@ -5,7 +5,8 @@ namespace ArtsakhApp.Application.People.Models.Queries;
 public class GetPeopleByFilterQuery : PaginatedQuery
 {
     public VerificationStatus? Status { get; set; }
-    public Language Language { get; set; }
+    public Language? Language { get; set; }
+    public bool? ShowBaseOnly { get; set; }
     public string? FirstName { get; set; }
     public string? LastName { get; set; }
     public string? MiddleName { get; set; }

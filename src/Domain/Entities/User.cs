@@ -26,13 +26,6 @@ public class User : IdentityUser
     public DateTime? DisableDate { get; set; }
     public string? DisableReason { get; set; }
     public Language PreferredLanguage { get; set; }
-    public bool HasVerificationProgress =>
-        PhoneNumberConfirmed &&
-        EmailConfirmed &&
-        Person != null &&
-        Person.VerificationStatus == VerificationStatus.Pending;
-
-    public bool IsTempUser => !HasVerificationProgress;
     public bool? HasAcceptedTerms { get; set; }
 
     public ICollection<UserNotification> UserNotifications { get; set; }

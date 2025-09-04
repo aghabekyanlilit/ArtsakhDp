@@ -9,7 +9,7 @@ import {MatMenuModule} from "@angular/material/menu";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {TranslateModule} from "@ngx-translate/core";
 import {AvatarService} from "../account/avatar.service";
-import {UsersClient} from "../auth-api-client";
+import {UsersClient, VerificationStatus} from "../auth-api-client";
 import {toSignal} from "@angular/core/rxjs-interop";
 
 @Component({
@@ -65,4 +65,6 @@ export class NavMenuComponent implements OnInit {
   get isSuperAdmin() {
     return this.user()?.roles.includes('SuperAdmin');
   }
+
+  protected readonly VerificationStatus = VerificationStatus;
 }

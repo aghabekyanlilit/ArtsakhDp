@@ -86,7 +86,7 @@ public class UsersController(UserManager<User> userManager,
             [.. roles],
             user.EmailConfirmed,
             user.PhoneNumberConfirmed,
-            user.HasVerificationProgress,
+            user.Person?.VerificationStatus,
             user.PreferredLanguage,
             permissions
         );

@@ -1096,8 +1096,13 @@
           "phoneConfirmed": {
             "type": "boolean"
           },
-          "hasVerificationProgress": {
-            "type": "boolean"
+          "verificationStatus": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VerificationStatus"
+              }
+            ]
           },
           "preferredLanguage": {
             "$ref": "#/components/schemas/Language"
@@ -1109,6 +1114,26 @@
             }
           }
         }
+      },
+      "VerificationStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "Pending",
+          "InProgress",
+          "UnderReview",
+          "Approved",
+          "Rejected"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "ChangePhoneNumberCommand": {
         "type": "object",
