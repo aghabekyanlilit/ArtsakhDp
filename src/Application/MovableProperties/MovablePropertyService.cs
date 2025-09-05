@@ -300,7 +300,8 @@ public class MovablePropertyService(
                 mp.RegistrationNumber,
                 mp.HasCertificateFiles,
                 mp.HasTechnicalPassportFiles,
-                mp.VerificationStatus
+                mp.VerificationStatus,
+                OwnerTranslations = mp.Person.PersonTranslations
                 //Files = mp.MovablePropertyFiles.Select(f => new
                 //{
                 //    f.Id,
@@ -366,6 +367,9 @@ public class MovablePropertyService(
             HasCertificateFiles = movableProperty.HasCertificateFiles,
             HasTechnicalPassportFiles = movableProperty.HasTechnicalPassportFiles,
             VerificationStatus = movableProperty.VerificationStatus,
+            OwnerFullName =
+                TranslationHelper.GetLocalizedValue(movableProperty.OwnerTranslations, langCode, t => t.FirstName) + " " +
+                TranslationHelper.GetLocalizedValue(movableProperty.OwnerTranslations, langCode, t => t.LastName),
             CoOwners = coOwners
         };
     }
@@ -375,9 +379,12 @@ public class MovablePropertyService(
         CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var langCode = LanguageHelper.ToCode(query.Language);
 
         var movablePropertiesQueryable = context.MovableProperties
           .AsNoTracking()
+          .Include(mp => mp.Person)
+              .ThenInclude(p => p.PersonTranslations)
           .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.Code))
@@ -409,41 +416,44 @@ public class MovablePropertyService(
 
         var assetType = AssetType.MovableProperty;
 
-        return await context.MovableProperties
-            .AsNoTracking()
-            .Include(x => x.MovablePropertyFiles)
-                .ThenInclude(f => f.FileMetadata)
-            .OrderByDescending(b => b.Created)
-            .Select(b => new MovablePropertyInfoResponse
-            {
-                Id = b.Id,
-                Code = b.Code,
-                Type = b.Type,
-                Brand = b.Brand,
-                BodyType = b.BodyType,
-                ReleaseDate = b.ReleaseDate,
-                VinCode = b.VinCode,
-                RegistrationNumber = b.RegistrationNumber,
-                VerificationStatus = b.VerificationStatus,
-                HasCertificateFiles = b.HasCertificateFiles,
-                HasTechnicalPassportFiles = b.HasTechnicalPassportFiles,
-                FirstCoOwnerSocialCard = context.AssetCoOwnerships
-                    .Where(a => a.AssetId == b.Id && a.AssetType == assetType)
-                    .OrderBy(a => a.Created)
-                    .Select(a => a.Person.SocialCard)
-                    .FirstOrDefault(),
-                AdditionalCoOwnerCount = Math.Max(
-                    context.AssetCoOwnerships.Count(a => a.AssetId == b.Id && a.AssetType == assetType) - 1, 0)
-                //TechnicalPassportFiles = MapToFileMetadataResponse(
-                //    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport),
-                //    copyPath
-                //),
-                //OwnershipDocumentFiles = MapToFileMetadataResponse(
-                //    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.OwnershipDocument),
-                //    copyPath
-                //)
-            })
-           .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+        var queryable = movablePropertiesQueryable
+             .OrderByDescending(b => b.Created)
+             .Select(b => new
+             {
+                 Property = b,
+                 FirstCoOwnerSocialCard = context.AssetCoOwnerships
+                     .Where(a => a.AssetId == b.Id && a.AssetType == assetType)
+                     .OrderBy(a => a.Created)
+                     .Select(a => a.Person.SocialCard)
+                     .FirstOrDefault(),
+                 AdditionalCoOwnerCount = Math.Max(
+                     context.AssetCoOwnerships.Count(a => a.AssetId == b.Id && a.AssetType == assetType) - 1, 0)
+             })
+             .AsNoTracking();
+
+        var list = await queryable.PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+
+        var result = list.Items.Select(x => new MovablePropertyInfoResponse
+        {
+            Id = x.Property.Id,
+            Code = x.Property.Code,
+            Type = x.Property.Type,
+            Brand = x.Property.Brand,
+            BodyType = x.Property.BodyType,
+            ReleaseDate = x.Property.ReleaseDate,
+            VinCode = x.Property.VinCode,
+            RegistrationNumber = x.Property.RegistrationNumber,
+            VerificationStatus = x.Property.VerificationStatus,
+            HasCertificateFiles = x.Property.HasCertificateFiles,
+            HasTechnicalPassportFiles = x.Property.HasTechnicalPassportFiles,
+            FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
+            AdditionalCoOwnerCount = x.AdditionalCoOwnerCount,
+            OwnerFullName = TranslationHelper.GetLocalizedValue(x.Property.Person.PersonTranslations, langCode, t => t.FirstName)
+                            + " " +
+                            TranslationHelper.GetLocalizedValue(x.Property.Person.PersonTranslations, langCode, t => t.LastName),
+        }).ToList();
+
+        return new PaginatedList<MovablePropertyInfoResponse>(result, list.TotalCount, query.PageNumber, query.PageSize);
     }
 
     public async Task<List<MovablePropertyResponse>> GetUserMovablePropertiesAsync(

@@ -287,6 +287,7 @@ public class LegalPersonService(
                 lp.HasCertificateFiles,
                 lp.HasRegistryExtractFiles,
                 lp.VerificationStatus,
+                OwnerTranslations = lp.Person.PersonTranslations,
                 Address = lp.Address == null ? null : new AddressResponse
                 {
                     Id = lp.AddressId,
@@ -374,6 +375,9 @@ public class LegalPersonService(
             HasCertificateFiles = legalPerson.HasCertificateFiles,
             HasRegistryExtractFiles = legalPerson.HasRegistryExtractFiles,
             VerificationStatus = legalPerson.VerificationStatus,
+            OwnerFullName = TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.FirstName)
+                        + " " +
+                        TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.LastName),
             CoOwners = coOwners,
             //RegistrationCertificatesFiles = registrationCertificateFiles,
             //RegistryExtractsFiles = registryExtractFiles
@@ -386,9 +390,12 @@ public class LegalPersonService(
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
 
         var legalPeopleQueryable = context.LegalPeople
          .AsNoTracking()
+         .Include(lp => lp.Person)
+            .ThenInclude(p => p.PersonTranslations)
          .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.Code))
@@ -435,62 +442,65 @@ public class LegalPersonService(
 
         var assetType = AssetType.LegalPerson;
 
-        return await context.LegalPeople
-            .AsNoTracking()
-            .Include(x => x.LegalPersonFiles)
-                .ThenInclude(f => f.FileMetadata)
+        var queryable = legalPeopleQueryable
             .OrderByDescending(b => b.Created)
-            .Select(b => new LegalPersonInfoResponse
+            .Select(x => new
             {
-                Id = b.Id,
-                Code = b.Code,
-                Name = b.Name,
-                TaxNumber = b.TaxNumber,
-                OrganizationType = b.OrganizationType,
-                RegistrationNumber = b.RegistrationNumber,
-                RegistrationDate = b.RegistrationDate,
-                OwnershipPercentage = b.OwnershipPercentage,
-                LastYearTurnover = b.LastYearTurnover,
-                AssetsValue = b.AssetsValue,
-                BusinessEstimatedValue = b.BusinessEstimatedValue,
-                VerificationStatus = b.VerificationStatus,
-                HasCertificateFiles = b.HasCertificateFiles,
-                HasRegistryExtractFiles = b.HasRegistryExtractFiles,
+                LegalPerson = x,
                 Address = new AddressResponse
                 {
-                    Id = b.Address.Id,
-                    RepublicName = b.Address.Republic.RepublicContents
+                    Id = x.Address.Id,
+                    RepublicName = x.Address.Republic.RepublicContents
                         .Where(r => r.Language == language)
                         .Select(r => r.Name)
                         .FirstOrDefault(),
-                    ProvinceName = b.Address.Province.ProvinceContents
+                    ProvinceName = x.Address.Province.ProvinceContents
                         .Where(p => p.Language == language)
                         .Select(p => p.Name)
                         .FirstOrDefault(),
-                    CommunityName = b.Address.Community.CommunityContents
+                    CommunityName = x.Address.Community.CommunityContents
                         .Where(c => c.Language == language)
                         .Select(c => c.Name)
                         .FirstOrDefault(),
-                    StreetAndNumber = b.Address.StreetAndNumber
+                    StreetAndNumber = x.Address.StreetAndNumber
                 },
                 FirstCoOwnerSocialCard = context.AssetCoOwnerships
-                    .Where(a => a.AssetId == b.Id && a.AssetType == assetType)
+                    .Where(a => a.AssetId == x.Id && a.AssetType == assetType)
                     .OrderBy(a => a.Created)
                     .Select(a => a.Person.SocialCard)
                     .FirstOrDefault(),
-
                 AdditionalCoOwnerCount = Math.Max(
-                    context.AssetCoOwnerships.Count(a => a.AssetId == b.Id && a.AssetType == assetType) - 1, 0)
-                //RegistrationCertificatesFiles = MapToFileMetadataResponse(
-                //    b.LegalPersonFiles.Where(x => x.FileType == LegalPersonFileType.RegistrationCertificate),
-                //    copyPath
-                //),
-                //RegistryExtractsFiles = MapToFileMetadataResponse(
-                //    b.LegalPersonFiles.Where(x => x.FileType == LegalPersonFileType.RegistryExtract),
-                //    copyPath
-                //)
+                    context.AssetCoOwnerships.Count(a => a.AssetId == x.Id && a.AssetType == assetType) - 1, 0)
             })
-           .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+            .AsNoTracking();
+
+        var list = await queryable.PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+
+        var result = list.Items.Select(x => new LegalPersonInfoResponse
+        {
+            Id = x.LegalPerson.Id,
+            Code = x.LegalPerson.Code,
+            Name = x.LegalPerson.Name,
+            TaxNumber = x.LegalPerson.TaxNumber,
+            OrganizationType = x.LegalPerson.OrganizationType,
+            RegistrationNumber = x.LegalPerson.RegistrationNumber,
+            RegistrationDate = x.LegalPerson.RegistrationDate,
+            OwnershipPercentage = x.LegalPerson.OwnershipPercentage,
+            LastYearTurnover = x.LegalPerson.LastYearTurnover,
+            AssetsValue = x.LegalPerson.AssetsValue,
+            BusinessEstimatedValue = x.LegalPerson.BusinessEstimatedValue,
+            VerificationStatus = x.LegalPerson.VerificationStatus,
+            HasCertificateFiles = x.LegalPerson.HasCertificateFiles,
+            HasRegistryExtractFiles = x.LegalPerson.HasRegistryExtractFiles,
+            Address = x.Address,
+            OwnerFullName = TranslationHelper.GetLocalizedValue(x.LegalPerson.Person.PersonTranslations, langCode, t => t.FirstName)
+                            + " " +
+                            TranslationHelper.GetLocalizedValue(x.LegalPerson.Person.PersonTranslations, langCode, t => t.LastName),
+            FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
+            AdditionalCoOwnerCount = x.AdditionalCoOwnerCount,
+        }).ToList();
+
+        return new PaginatedList<LegalPersonInfoResponse>(result, list.TotalCount, query.PageNumber, query.PageSize);
     }
 
     public async Task<List<LegalPersonResponse>> GetUserLegalPeopleAsync(GetUserLegalPeopleQuery query, CancellationToken cancellationToken)

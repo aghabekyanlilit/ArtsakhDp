@@ -152,7 +152,7 @@ export class LostPropertiesService {
   }
 
   getMovableProperties(query: GetMovablePropertiesQuery){
-    return this.#movableProperties.movableProperties_GetPaginated(query.code, query.brand, query.bodyType, query.releaseDateStart,
+    return this.#movableProperties.movableProperties_GetPaginated(this.#languageService.currentLanguageEnum, query.code, query.brand, query.bodyType, query.releaseDateStart,
       query.releaseDateEnd, query.vinCode, query.registrationNumber, query.type, query.verificationStatus,
       query.pageNumber, query.pageSize);
   }

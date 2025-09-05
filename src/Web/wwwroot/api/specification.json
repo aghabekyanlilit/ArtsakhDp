@@ -1944,16 +1944,15 @@
         "operationId": "MovableProperties_GetPaginated",
         "parameters": [
           {
-            "name": "Code",
+            "name": "Language",
             "in": "query",
             "schema": {
-              "type": "string",
-              "nullable": true
+              "$ref": "#/components/schemas/Language"
             },
             "x-position": 1
           },
           {
-            "name": "Brand",
+            "name": "Code",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1962,7 +1961,7 @@
             "x-position": 2
           },
           {
-            "name": "BodyType",
+            "name": "Brand",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1971,7 +1970,7 @@
             "x-position": 3
           },
           {
-            "name": "ReleaseDateStart",
+            "name": "BodyType",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1980,7 +1979,7 @@
             "x-position": 4
           },
           {
-            "name": "ReleaseDateEnd",
+            "name": "ReleaseDateStart",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1989,7 +1988,7 @@
             "x-position": 5
           },
           {
-            "name": "VinCode",
+            "name": "ReleaseDateEnd",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1998,13 +1997,22 @@
             "x-position": 6
           },
           {
-            "name": "RegistrationNumber",
+            "name": "VinCode",
             "in": "query",
             "schema": {
               "type": "string",
               "nullable": true
             },
             "x-position": 7
+          },
+          {
+            "name": "RegistrationNumber",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 8
           },
           {
             "name": "Type",
@@ -2017,7 +2025,7 @@
                 }
               ]
             },
-            "x-position": 8
+            "x-position": 9
           },
           {
             "name": "VerificationStatus",
@@ -2025,7 +2033,7 @@
             "schema": {
               "$ref": "#/components/schemas/VerificationStatus"
             },
-            "x-position": 9
+            "x-position": 10
           },
           {
             "name": "PageNumber",
@@ -2034,7 +2042,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 10
+            "x-position": 11
           },
           {
             "name": "PageSize",
@@ -2043,7 +2051,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 11
+            "x-position": 12
           }
         ],
         "responses": {

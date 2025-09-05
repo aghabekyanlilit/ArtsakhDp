@@ -383,6 +383,7 @@ public class PersonRelationshipService(
                  IsCreatedByCurrentUser = r.ToPerson.CreatedBy == currentUserService.Id,
                  IsRegisteredUser = context.Users.Any(u => u.PersonId == r.ToPersonId)
              })
+             .OrderByDescending(x => x.Person.Created)
              .Select(x => new
              {
                  x.RelationshipType,
