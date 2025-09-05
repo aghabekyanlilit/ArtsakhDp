@@ -530,25 +530,16 @@ public partial class PersonService
                 Translations = p.person.PersonTranslations,
                 RegistrationAddress = new
                 {
-                    RepublicName = p.person.RegistrationAddress!.Republic != null
+                    RepublicContents = p.person.RegistrationAddress!.Republic != null
                         ? p.person.RegistrationAddress.Republic.RepublicContents
-                            .Where(rc => rc.Language == query.Language)
-                            .Select(rc => rc.Name)
-                            .FirstOrDefault()
                         : null,
-                    ProvinceName = p.person.RegistrationAddress.Province != null
+                    ProvinceContents = p.person.RegistrationAddress.Province != null
                         ? p.person.RegistrationAddress.Province.ProvinceContents
-                            .Where(pc => pc.Language == query.Language)
-                            .Select(pc => pc.Name)
-                            .FirstOrDefault()
                         : null,
-                    CommunityName = p.person.RegistrationAddress.Community != null
+                    CommunityContents = p.person.RegistrationAddress.Community != null
                         ? p.person.RegistrationAddress.Community.CommunityContents
-                            .Where(cc => cc.Language == query.Language)
-                            .Select(cc => cc.Name)
-                            .FirstOrDefault()
                         : null,
-                   p.person.RegistrationAddress.StreetAndNumber
+                    p.person.RegistrationAddress.StreetAndNumber
                 },
                 CreatedAt = p.person.Created,
                 DisableDate = p.user != null ? p.user.DisableDate : null,
@@ -583,6 +574,18 @@ public partial class PersonService
                 ? $"{translation.LastName} {translation.FirstName} {translation.MiddleName}".Trim()
                 : string.Empty;
 
+            string? republicName = languageToUse != null
+               ? p.RegistrationAddress.RepublicContents?.FirstOrDefault(rc => rc.Language == LanguageHelper.FromCode(languageToUse))?.Name
+               : p.RegistrationAddress.RepublicContents?.FirstOrDefault()?.Name;
+
+            string? provinceName = languageToUse != null
+                ? p.RegistrationAddress.ProvinceContents?.FirstOrDefault(pc => pc.Language == LanguageHelper.FromCode(languageToUse))?.Name
+                : p.RegistrationAddress.ProvinceContents?.FirstOrDefault()?.Name;
+
+            string? communityName = languageToUse != null
+                ? p.RegistrationAddress.CommunityContents?.FirstOrDefault(cc => cc.Language == LanguageHelper.FromCode(languageToUse))?.Name
+                : p.RegistrationAddress.CommunityContents?.FirstOrDefault()?.Name;
+
             return new PersonResponse
             {
                 IsUser = p.IsUser,
@@ -598,9 +601,9 @@ public partial class PersonService
                 Birthdate = p.Birthdate,
                 RegistrationAddressResponse = new AddressResponse
                 {
-                    RepublicName = p.RegistrationAddress.RepublicName ?? "",
-                    ProvinceName = p.RegistrationAddress.ProvinceName ?? "",
-                    CommunityName = p.RegistrationAddress.CommunityName ?? "",
+                    RepublicName = republicName ?? "",
+                    ProvinceName = provinceName ?? "",
+                    CommunityName = communityName ?? "",
                     StreetAndNumber = p.RegistrationAddress.StreetAndNumber
                 },
                 Status = p.VerificationStatus,
