@@ -6,7 +6,7 @@ import {MatCardModule} from "@angular/material/card";
 import {MatMiniFabButton} from "@angular/material/button";
 import {TranslatePipe} from "@ngx-translate/core";
 import {ActivatedRoute, Router} from "@angular/router";
-import {NgIf} from "@angular/common";
+import {DatePipe, NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-movable-property-card',
@@ -17,7 +17,8 @@ import {NgIf} from "@angular/common";
     MatCardModule,
     MatMiniFabButton,
     TranslatePipe,
-    NgIf
+    NgIf,
+    DatePipe
   ],
   templateUrl: './movable-property-card.component.html',
   styleUrl: './movable-property-card.component.css'

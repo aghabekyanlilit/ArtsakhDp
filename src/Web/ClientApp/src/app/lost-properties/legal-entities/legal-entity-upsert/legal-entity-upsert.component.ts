@@ -103,7 +103,7 @@ export class LegalEntityUpsertComponent implements OnInit {
       hasCertificateFiles: new FormControl(false, Validators.required),
       hasRegistryExtractFiles: new FormControl(false, Validators.required),
       assetsValue: new FormControl(null, Validators.required),
-      businessEstimatedValue: new FormControl(null, Validators.required),
+      businessEstimatedValue: new FormControl(null),
       address: new FormGroup({
         republicId: new FormControl('', Validators.required),
         provinceId: new FormControl('', Validators.required),
