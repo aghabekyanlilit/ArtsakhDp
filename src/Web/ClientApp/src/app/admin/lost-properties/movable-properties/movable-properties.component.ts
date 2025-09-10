@@ -95,7 +95,7 @@ export class MovablePropertiesComponent implements OnInit{
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
   displayedColumns = ['type', 'registrationNumber', 'brand', 'bodyType', 'releaseDate', 'vinCode',
-    'coOwners', 'actions'];
+    'owner', 'coOwners', 'actions'];
   dataSource = new MatTableDataSource<MovablePropertyInfoResponse>([]);
   movablePropertyTypes = Object.keys(MovablePropertyType).filter(key => !isNaN(Number(key)));
   @ViewChild(MatPaginator) paginator: MatPaginator;

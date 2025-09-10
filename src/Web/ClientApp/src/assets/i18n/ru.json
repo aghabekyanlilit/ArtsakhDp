@@ -185,6 +185,7 @@
     "addMovableProperty": "Добавить движимое имущество",
     "addLegalEntity": "Добавить юридическое лицо",
     "attachments": "Вложения",
+    "owner": "Владелец",
     "coOwners": "Совладельцы",
     "squareMeter": "кв. м",
     "sharePercentage": "Доля",

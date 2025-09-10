@@ -31,16 +31,9 @@
       {{ buildingData.address?.communityName }}, {{ buildingData.address?.streetAndNumber }}
     </span>
   </div>
-  <div class="flex-row-start gap-10 property-data-numbers">
-    <mat-icon class="material-icons-outlined">group</mat-icon>
-    {{ 'lostProperties.coOwners' | translate }}
-    <span *ngIf="buildingData.coOwners.length > 0">
-      ({{buildingData.coOwners.length}})
-    </span>
-  </div>
-  @for (coOwner of buildingData.coOwners; track coOwner.id) {
-    <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
-  }
+  <ng-container *ngTemplateOutlet="owners; context:
+    { owner: buildingData.ownerFullName,ownersData: buildingData.coOwners}">
+  </ng-container>
 </ng-template>
 
 <ng-template #movableProperties let-movablePropertyData="movablePropertyData">
@@ -62,14 +55,9 @@
       <div>{{ movablePropertyData.vinCode }}</div>
     </div>
   </div>
-  <div class="flex-row-start gap-10 property-data-numbers">
-    <mat-icon class="material-icons-outlined">group</mat-icon>
-    {{ 'lostProperties.coOwners' | translate }}
-    <span *ngIf="movablePropertyData.coOwners.length > 0">({{movablePropertyData.coOwners.length}})</span>
-  </div>
-  @for (coOwner of movablePropertyData.coOwners; track coOwner.id) {
-    <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
-  }
+  <ng-container *ngTemplateOutlet="owners; context:
+    { owner: movablePropertyData.ownerFullName,ownersData: movablePropertyData.coOwners}">
+  </ng-container>
 </ng-template>
 
 <ng-template #legalEntities let-legalEntityData="legalEntityData">
@@ -106,12 +94,21 @@
     </span>
     </div>
   </div>
+  <<ng-container *ngTemplateOutlet="owners; context:
+    { owner: legalEntityData.ownerFullName,ownersData: legalEntityData.coOwners}">
+</ng-container>
+</ng-template>
+
+<ng-template #owners let-owner="owner" let-ownersData="ownersData">
+  <div> {{ 'lostProperties.owner' | translate }}: {{owner}}</div>
   <div class="flex-row-start gap-10 property-data-numbers">
     <mat-icon class="material-icons-outlined">group</mat-icon>
     {{ 'lostProperties.coOwners' | translate }}
-    <span *ngIf="legalEntityData.coOwners.length > 0">({{legalEntityData.coOwners.length}})</span>
+    <span *ngIf="ownersData.length > 0">
+      ({{ownersData.length}})
+    </span>
   </div>
-  @for (coOwner of legalEntityData.coOwners; track coOwner.id) {
+  @for (coOwner of ownersData; track coOwner.id) {
     <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
   }
 </ng-template>
