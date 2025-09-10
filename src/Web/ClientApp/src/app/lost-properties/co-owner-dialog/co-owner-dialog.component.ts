@@ -1,19 +1,18 @@
 import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
-import {MatButton, MatButtonModule} from "@angular/material/button";
+import { MatButtonModule} from "@angular/material/button";
 import {AsyncPipe, NgIf} from "@angular/common";
-import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import { FormControl, ReactiveFormsModule} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatInputModule} from "@angular/material/input";
 import {MatAutocompleteModule} from "@angular/material/autocomplete";
-import {debounceTime, distinctUntilChanged, filter, finalize, Observable, startWith, switchMap} from "rxjs";
-import {map, tap} from "rxjs/operators";
+import { distinctUntilChanged, filter, finalize, switchMap} from "rxjs";
+import { tap} from "rxjs/operators";
 import {LostPropertiesService} from "../lost-properties.service";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {CoOwnerComponent} from "../co-owner/co-owner.component";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {OnlyNumbersInputDirective} from "../../shared/directives/only-numbers-input.directive";
 import { CoOwnerResponse } from '../../web-api-client';
 
 @Component({
@@ -30,8 +29,7 @@ import { CoOwnerResponse } from '../../web-api-client';
     AsyncPipe,
     NgIf,
     MatProgressSpinner,
-    CoOwnerComponent,
-    OnlyNumbersInputDirective
+    CoOwnerComponent
   ],
   templateUrl: './co-owner-dialog.component.html',
   styleUrl: './co-owner-dialog.component.css'

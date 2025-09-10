@@ -265,23 +265,23 @@ export class LegalEntitiesComponent implements OnInit{
   }
 
   changeStatus(legalEntity: LegalPersonInfoResponse){
-    const dialogRef = this.dialog.open(ChangeStatusComponent, {
-      data: {
-        type: 'legalEntity',
-        currentStatus: legalEntity.verificationStatus,
-        entityId: legalEntity.id,
-        name: ''
-      } as ChangeStatusData
-    });
-
-    dialogRef.afterClosed().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      filter(res => !!res),
-      concatMap(_ => {
-        this.router.navigated = false;
-        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
-      })
-    ).subscribe();
+    // const dialogRef = this.dialog.open(ChangeStatusComponent, {
+    //   data: {
+    //     type: 'legalEntity',
+    //     currentStatus: legalEntity.verificationStatus,
+    //     entityId: legalEntity.id,
+    //     name: ''
+    //   } as ChangeStatusData
+    // });
+    //
+    // dialogRef.afterClosed().pipe(
+    //   takeUntilDestroyed(this.destroyRef),
+    //   filter(res => !!res),
+    //   concatMap(_ => {
+    //     this.router.navigated = false;
+    //     return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+    //   })
+    // ).subscribe();
   }
 
   checkQueryParams(query: GetLegalEntitiesQuery){

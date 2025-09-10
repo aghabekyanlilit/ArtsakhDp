@@ -257,23 +257,23 @@ export class MovablePropertiesComponent implements OnInit{
   }
 
   changeStatus(movableProperty: LandInfoResponse){
-    const dialogRef = this.dialog.open(ChangeStatusComponent, {
-      data: {
-        type: 'movableProperty',
-        currentStatus: movableProperty.verificationStatus,
-        entityId: movableProperty.id,
-        name: ''
-      } as ChangeStatusData
-    });
-
-    dialogRef.afterClosed().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      filter(res => !!res),
-      concatMap(_ => {
-        this.router.navigated = false;
-        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
-      })
-    ).subscribe();
+    // const dialogRef = this.dialog.open(ChangeStatusComponent, {
+    //   data: {
+    //     type: 'movableProperty',
+    //     currentStatus: movableProperty.verificationStatus,
+    //     entityId: movableProperty.id,
+    //     name: ''
+    //   } as ChangeStatusData
+    // });
+    //
+    // dialogRef.afterClosed().pipe(
+    //   takeUntilDestroyed(this.destroyRef),
+    //   filter(res => !!res),
+    //   concatMap(_ => {
+    //     this.router.navigated = false;
+    //     return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+    //   })
+    // ).subscribe();
   }
 
   checkQueryParams(query: GetMovablePropertiesQuery){
