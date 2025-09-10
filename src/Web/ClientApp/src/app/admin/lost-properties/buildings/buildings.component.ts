@@ -85,7 +85,8 @@ export class BuildingsComponent implements OnInit {
   protected readonly BuildingType = BuildingType;
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
-  displayedColumns = ['buildingType', 'registrationNumber', 'square', 'registrationAddress', 'coOwners', 'actions'];
+  displayedColumns = ['buildingType', 'registrationNumber', 'square', 'registrationAddress', 'owner',
+    'coOwners', 'actions'];
   dataSource = new MatTableDataSource<BuildingInfoResponse>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
   protected readonly VerificationStatus = VerificationStatus;

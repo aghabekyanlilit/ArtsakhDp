@@ -127,6 +127,11 @@
         </td>
       </ng-container>
 
+      <ng-container matColumnDef="owner">
+        <th mat-header-cell *matHeaderCellDef>{{ 'lostProperties.owner' | translate }}</th>
+        <td mat-cell *matCellDef="let element">{{ element.ownerFullName }}</td>
+      </ng-container>
+
       <ng-container matColumnDef="coOwners">
         <th mat-header-cell *matHeaderCellDef>{{ 'lostProperties.coOwners' | translate }}</th>
         <td mat-cell *matCellDef="let element">

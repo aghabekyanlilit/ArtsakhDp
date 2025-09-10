@@ -81,7 +81,7 @@ export class LandsComponent implements OnInit{
   protected readonly landType = LandType;
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
-  displayedColumns = ['buildingType', 'registrationNumber', 'square', 'registrationAddress', 'coOwners', 'actions'];
+  displayedColumns = ['buildingType', 'registrationNumber', 'square', 'registrationAddress', 'owner', 'coOwners', 'actions'];
   dataSource = new MatTableDataSource<LandInfoResponse>([]);
   landTypes = Object.keys(LandType).filter(key => !isNaN(Number(key)));
   @ViewChild(MatPaginator) paginator: MatPaginator;

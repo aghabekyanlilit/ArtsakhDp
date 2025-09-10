@@ -100,7 +100,7 @@ export class LegalEntitiesComponent implements OnInit{
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
   displayedColumns = ['name', 'organizationType', 'registrationNumber', 'taxNumber', 'registrationDate',
-    'ownershipPercentage', 'lastYearTurnover', 'assetsValue', 'registrationAddress', 'coOwners', 'actions'];
+    'ownershipPercentage', 'lastYearTurnover', 'assetsValue', 'registrationAddress', 'owner', 'coOwners', 'actions'];
   dataSource = new MatTableDataSource<LegalPersonInfoResponse>([]);
   organizationTypes = Object.keys(OrganizationType).filter(key => !isNaN(Number(key)));
   @ViewChild(MatPaginator) paginator: MatPaginator;
