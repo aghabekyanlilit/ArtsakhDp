@@ -24,6 +24,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {ActionType, InformationType} from "../../../auth-api-client";
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {getActionType} from "./getActionType";
+import {UserService} from "../../user/user.service";
 
 export interface ChangeStatusData {
   entityId: string;
@@ -64,6 +65,7 @@ export class ChangeStatusComponent implements OnInit{
   #dialogRef = inject(MatDialogRef<any>);
   #destroyRef = inject(DestroyRef);
   readonly data = inject<ChangeStatusData>(MAT_DIALOG_DATA);
+  private user = inject(UserService).user;
 
   formGroup: FormGroup;
   verificationStatuses = Object.keys(VerificationStatus)
@@ -74,7 +76,7 @@ export class ChangeStatusComponent implements OnInit{
   ngOnInit(): void {
     this.buildForm()
 
-    if(this.data.direction == 'back')
+    if(this.data.direction == 'back' && this.user.roles.some(r => r == 'Admin' || r == 'Coordinator'))
       this.formGroup.addControl('newStatus', new FormControl('', Validators.required))
   }
 

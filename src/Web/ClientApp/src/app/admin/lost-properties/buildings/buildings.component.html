@@ -124,8 +124,10 @@
             <button mat-icon-button class="flat-icon-button"
                     [matTooltip]="'person.status' | translate"
                     (click)="moveBack(element)"
-                    *hasPermission="element.verificationStatus == VerificationStatus.Approved ? ['Admin', 'Coordinator']
+                    *hasPermission="element.verificationStatus == VerificationStatus.Approved ||
+                     element.verificationStatus == VerificationStatus.Rejected ? ['Admin', 'Coordinator']
                      : ['Admin', 'Coordinator', 'Operator'];
+                                    dir: 'back';
                                     informationType: InformationType.Building;
                                     actionType: getActionType(element.verificationStatus);
                                     show: element.verificationStatus != VerificationStatus.None

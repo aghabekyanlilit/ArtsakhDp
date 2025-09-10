@@ -13,17 +13,11 @@
           {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.Pending] | translate }}
         </mat-option>
         <mat-option [value]="VerificationStatus.InProgress"
-                    *hasPermission="['Admin', 'Coordinator'];
-                                    showOption: data.currentStatus > VerificationStatus.InProgress;
-                                    actionType: getActionType(VerificationStatus.InProgress);
-                                    informationType: InformationType.Building">
+                    *ngIf="data.currentStatus > VerificationStatus.InProgress">
           {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.InProgress] | translate }}
         </mat-option>
         <mat-option [value]="VerificationStatus.UnderReview"
-                    *hasPermission="['Admin', 'Coordinator'];
-                                    showOption: data.currentStatus > VerificationStatus.UnderReview;
-                                    actionType: getActionType(VerificationStatus.UnderReview);
-                                    informationType: InformationType.Building">
+                    *ngIf="data.currentStatus > VerificationStatus.UnderReview">
           {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.UnderReview] | translate }}
         </mat-option>
       </mat-select>
