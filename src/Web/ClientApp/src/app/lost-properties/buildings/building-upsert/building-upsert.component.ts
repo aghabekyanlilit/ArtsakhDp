@@ -85,7 +85,7 @@ export class BuildingUpsertComponent implements OnInit {
   buildForm(): any {
     this.formGroup = new FormGroup({
       buildingType: new FormControl('', Validators.required),
-      certificateNumber: new FormControl('', [Validators.maxLength(50)]),
+      certificateNumber: new FormControl(null, [Validators.maxLength(50)]),
       area: new FormControl(null, [Validators.required, Validators.min(1)]),
       hasCertificateFiles: new FormControl(false, Validators.required),
       coOwnerIds: new FormArray([]),
@@ -104,13 +104,16 @@ export class BuildingUpsertComponent implements OnInit {
 
     this.isLoading.set(true);
 
+    const formValue = { ...this.formGroup.value };
+    if (formValue.certificateNumber === '') formValue.certificateNumber = null;
+
     const command = this.id
-      ? Object.assign(new UpdateBuildingCommand(), this.formGroup.value, {
+      ? Object.assign(new UpdateBuildingCommand(), formValue, {
         id: this.id,
         coOwnerIds: this.coOwners().map(x => x.id),
         registrationAddress: Object.assign(new UpsertAddressCommand(), this.formGroup.get('registrationAddress').value)
       })
-      : Object.assign(new CreateBuildingCommand(), this.formGroup.value, {
+      : Object.assign(new CreateBuildingCommand(), formValue, {
         coOwnerIds: this.coOwners().map(x => x.id),
         registrationAddress: Object.assign(new UpsertAddressCommand(), this.formGroup.get('registrationAddress').value)
       });

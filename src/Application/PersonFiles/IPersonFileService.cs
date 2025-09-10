@@ -6,6 +6,6 @@ public interface IPersonFileService
 {
     Task CreatePersonFileAsync(Guid personId, Guid fileMetadataId, PersonFileType fileType, CancellationToken cancellationToken);
     Task CreatePersonFilesAsync(CreatePersonFilesCommand request, CancellationToken cancellationToken);
-    Task DeletePersonFileAsync(Guid personId, Guid fileMetadataId, CancellationToken cancellationToken);
+    Task DeletePersonFileAsync(DeletePersonFileCommand request, CancellationToken cancellationToken);
     Task DeletePersonFilesAsync(DeletePersonFilesCommand request, CancellationToken cancellationToken);
 }

@@ -31,7 +31,7 @@ import {
   Gender,
   IdentityDocumentType,
   PeopleClient,
-  PersonProfileResponse
+  PersonDetailResponse
 } from "../web-api-client";
 import {FileSelectorComponent} from "../shared/file-selector/file-selector.component";
 import {FileViewComponent} from "../shared/file-view/file-view.component";
@@ -72,7 +72,7 @@ export class HeadDataFormComponent implements OnInit {
       takeUntil(this._onDestroy),
       take(1),
       map(x => x.data),
-      tap((data: PersonProfileResponse) => {
+      tap((data: PersonDetailResponse) => {
         this.personFiles = data.personFiles;
         this.buildForm(data);
       }),
@@ -87,7 +87,7 @@ export class HeadDataFormComponent implements OnInit {
   }
 
 
-  buildForm(data?: PersonProfileResponse) {
+  buildForm(data?: PersonDetailResponse) {
     this.formGroup = this.#fb.group({
         identityDocumentType: [data?.identityDocumentType || IdentityDocumentType.Passport, Validators.required],
         identityDocumentNumber: [data?.identityDocumentNumber, Validators.required],

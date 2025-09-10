@@ -49,13 +49,13 @@ public partial class PersonService
 
             var canEdit = false;
 
-            if (user != null && user.Id == currentUserService.Id)
+            if ((user != null && user.Id == currentUserService.Id) ||
+                (user == null && person.CreatedBy == currentUserService.Id))
             {
                 canEdit = true;
-            }
-            else if (user == null && person.CreatedBy == currentUserService.Id)
-            {
-                canEdit = true;
+
+                if (person.VerificationStatus is not (VerificationStatus.Pending or VerificationStatus.Approved))
+                    throw new InvalidOperationException("Person verification status must be Pending or Approved.");
             }
             else
             {
@@ -70,11 +70,6 @@ public partial class PersonService
             if (!canEdit)
             {
                 throw new InvalidOperationException("You do not have permission to edit this person's data.");
-            }
-
-            if (person.VerificationStatus != VerificationStatus.None && person.VerificationStatus != VerificationStatus.Pending)
-            {
-                throw new InvalidOperationException("Person verification status must be None or Pending.");
             }
 
             if (hasFiles)
@@ -133,22 +128,32 @@ public partial class PersonService
             person.HasPropertyInArtsakh = personRequest.HasPropertyInArtsakh;
             person.AddressMatches = personRequest.AddressMatches;
             person.TribeName = personRequest.TribeName;
-
-            Guid? regId = await UpsertOrDeleteAddressAsync(
-                personRequest.RegistrationAddress,
-                person.RegistrationAddressId,
-                () => addressService.UpsertAddressAsync(personRequest.RegistrationAddress!, cancellationToken),
-                id => addressService.DeleteAddressAsync(id, cancellationToken));
-
-            person.RegistrationAddressId = regId;
+            person.VerificationStatus = VerificationStatus.Pending;
 
             Guid? resId = await UpsertOrDeleteAddressAsync(
-              personRequest.ResidentialAddress,
-              person.ResidentialAddressId,
-              () => addressService.UpsertAddressAsync(personRequest.ResidentialAddress!, cancellationToken),
-              id => addressService.DeleteAddressAsync(id, cancellationToken));
+                personRequest.ResidentialAddress,
+                person.ResidentialAddressId,
+                () => addressService.UpsertAddressAsync(personRequest.ResidentialAddress!, cancellationToken),
+                id => addressService.DeleteAddressAsync(id, cancellationToken));
 
             person.ResidentialAddressId = resId;
+
+            if (personRequest.AddressMatches)
+            {
+                person.RegistrationAddressId = person.ResidentialAddressId;
+                person.RegistrationAddress = person.ResidentialAddress;
+            }
+
+            else
+            {
+                Guid? regId = await UpsertOrDeleteAddressAsync(
+                   personRequest.RegistrationAddress,
+                   person.RegistrationAddressId,
+                   () => addressService.UpsertAddressAsync(personRequest.RegistrationAddress!, cancellationToken),
+                   id => addressService.DeleteAddressAsync(id, cancellationToken));
+
+                person.RegistrationAddressId = regId;
+            }
 
             Guid? birthId = await UpsertOrDeleteAddressAsync(
                personRequest.Birthplace,
@@ -160,15 +165,15 @@ public partial class PersonService
 
             await context.SaveChangesAsync(cancellationToken);
 
-            if (request.DeletedFileMetadataIds?.Count > 0)
-            {
-                var deleteRequest = new DeletePersonFilesCommand
-                {
-                    PersonId = person.Id,
-                    FileMetadataIds = request.DeletedFileMetadataIds
-                };
-                await personFileService.DeletePersonFilesAsync(deleteRequest, cancellationToken);
-            }
+            //if (request.DeletedFileMetadataIds?.Count > 0)
+            //{
+            //    var deleteRequest = new DeletePersonFilesCommand
+            //    {
+            //        PersonId = person.Id,
+            //        FileMetadataIds = request.DeletedFileMetadataIds
+            //    };
+            //    await personFileService.DeletePersonFilesAsync(deleteRequest, cancellationToken);
+            //}
 
             if (hasFiles)
             {

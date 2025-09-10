@@ -279,6 +279,42 @@ public class BuildingService(
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var langCode = LanguageHelper.ToCode(language);
 
+        var buildingData = await context.Buildings
+           .AsNoTracking()
+           .Where(b => b.Id == id)
+           .Select(b => new
+           {
+               b.Id,
+               b.BuildingType,
+               b.Area,
+               b.CertificateNumber,
+               b.HasCertificateFiles,
+               b.VerificationStatus,
+               OwnerTranslations = b.Person.PersonTranslations,
+               Address = new
+               {
+                   b.RegistrationAddress.Id,
+                   b.RegistrationAddress.RepublicId,
+                   b.RegistrationAddress.ProvinceId,
+                   b.RegistrationAddress.CommunityId,
+                   b.RegistrationAddress.StreetAndNumber,
+                   RepublicName = b.RegistrationAddress.Republic.RepublicContents
+                       .Where(r => r.Language == language)
+                       .Select(r => r.Name)
+                       .FirstOrDefault(),
+                   ProvinceName = b.RegistrationAddress.Province.ProvinceContents
+                       .Where(p => p.Language == language)
+                       .Select(p => p.Name)
+                       .FirstOrDefault(),
+                   CommunityName = b.RegistrationAddress.Community.CommunityContents
+                       .Where(c => c.Language == language)
+                       .Select(c => c.Name)
+                       .FirstOrDefault()
+               }
+           })
+           .FirstOrDefaultAsync(cancellationToken)
+           ?? throw new NotFoundException(nameof(Building));
+
         var coOwnersData = await context.AssetCoOwnerships
             .AsNoTracking()
             .Where(a => a.AssetId == id && a.AssetType == AssetType.Building)
@@ -295,54 +331,32 @@ public class BuildingService(
             OwnershipPercentage = a.OwnershipPercentage
         }).ToList();
 
-        var building = await context.Buildings
-            .AsNoTracking()
-            .Where(b => b.Id == id)
-            .Select(b => new BuildingResponse
+        var buildingResponse = new BuildingResponse
+        {
+            Id = buildingData.Id,
+            BuildingType = buildingData.BuildingType,
+            Area = buildingData.Area,
+            CertificateNumber = buildingData.CertificateNumber,
+            HasCertificateFiles = buildingData.HasCertificateFiles,
+            VerificationStatus = buildingData.VerificationStatus,
+            OwnerFullName = TranslationHelper.GetLocalizedValue(buildingData.OwnerTranslations, langCode, t => t.FirstName)
+                        + " " +
+                        TranslationHelper.GetLocalizedValue(buildingData.OwnerTranslations, langCode, t => t.LastName),
+            Address = new AddressResponse
             {
-                Id = b.Id,
-                BuildingType = b.BuildingType,
-                Area = b.Area,
-                CertificateNumber = b.CertificateNumber,
-                HasCertificateFiles = b.HasCertificateFiles,
-                VerificationStatus = b.VerificationStatus,
-                Address = new AddressResponse
-                {
-                    Id = b.RegistrationAddress.Id,
-                    RepublicId = b.RegistrationAddress.RepublicId,
-                    ProvinceId = b.RegistrationAddress.ProvinceId,
-                    CommunityId = b.RegistrationAddress.CommunityId,
-                    StreetAndNumber = b.RegistrationAddress.StreetAndNumber,
-                    RepublicName = b.RegistrationAddress.Republic.RepublicContents
-                        .Where(r => r.Language == language)
-                        .Select(r => r.Name)
-                        .FirstOrDefault(),
+                Id = buildingData.Address.Id,
+                RepublicId = buildingData.Address.RepublicId,
+                ProvinceId = buildingData.Address.ProvinceId,
+                CommunityId = buildingData.Address.CommunityId,
+                StreetAndNumber = buildingData.Address.StreetAndNumber,
+                RepublicName = buildingData.Address.RepublicName,
+                ProvinceName = buildingData.Address.ProvinceName,
+                CommunityName = buildingData.Address.CommunityName
+            },
+            CoOwners = coOwners
+        };
 
-                    ProvinceName = b.RegistrationAddress.Province.ProvinceContents
-                        .Where(p => p.Language == language)
-                        .Select(p => p.Name)
-                        .FirstOrDefault(),
-
-                    CommunityName = b.RegistrationAddress.Community.CommunityContents
-                        .Where(c => c.Language == language)
-                        .Select(c => c.Name)
-                        .FirstOrDefault(),
-                },
-                CoOwners = coOwners
-                //Files = b.BuildingFiles.Select(x => new FileMetadataResponse
-                //{
-                //    Id = x.FileMetadata.Id,
-                //    Filename = x.FileMetadata.Filename,
-                //    Path = x.FileMetadata.Path,
-                //    FileSize = x.FileMetadata.FileSize,
-                //    Extenstion = x.FileMetadata.Extenstion,
-                //    CopyPath = $"{copyPath}/{x.FileMetadata.Path}"
-                //}).ToList()
-            })
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException(nameof(Building));
-
-        return building;
+        return buildingResponse;
     }
 
     public async Task<PaginatedList<BuildingInfoResponse>> GetAllPaginatedAsync(
@@ -351,9 +365,12 @@ public class BuildingService(
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
 
         var buidingsQueryable = context.Buildings
             .AsNoTracking()
+            .Include(b => b.Person)
+                .ThenInclude(p => p.PersonTranslations)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.Code))
@@ -388,17 +405,11 @@ public class BuildingService(
 
         var assetType = AssetType.Building;
 
-        return await buidingsQueryable
+        var queryable = buidingsQueryable
             .OrderByDescending(b => b.Created)
-            .Select(x => new BuildingInfoResponse
+            .Select(x => new
             {
-                Id = x.Id,
-                Code = x.Code,
-                BuildingType = x.BuildingType,
-                Area = x.Area,
-                CertificateNumber = x.CertificateNumber,
-                HasCertificateFiles = x.HasCertificateFiles,
-                VerificationStatus = x.VerificationStatus,
+                Building = x,
                 Address = new AddressResponse
                 {
                     Id = x.RegistrationAddress.Id,
@@ -425,7 +436,29 @@ public class BuildingService(
                 AdditionalCoOwnerCount = Math.Max(
                     context.AssetCoOwnerships.Count(a => a.AssetId == x.Id && a.AssetType == assetType) - 1, 0)
             })
+            .AsNoTracking();
+
+        var list = await queryable
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+
+        var result = list.Items.Select(x => new BuildingInfoResponse
+        {
+            Id = x.Building.Id,
+            Code = x.Building.Code,
+            BuildingType = x.Building.BuildingType,
+            Area = x.Building.Area,
+            CertificateNumber = x.Building.CertificateNumber,
+            HasCertificateFiles = x.Building.HasCertificateFiles,
+            VerificationStatus = x.Building.VerificationStatus,
+            Address = x.Address,
+            OwnerFullName = TranslationHelper.GetLocalizedValue(x.Building.Person.PersonTranslations, langCode, t => t.FirstName)
+                            + " " +
+                            TranslationHelper.GetLocalizedValue(x.Building.Person.PersonTranslations, langCode, t => t.LastName),
+            FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
+            AdditionalCoOwnerCount = x.AdditionalCoOwnerCount
+        }).ToList();
+
+        return new PaginatedList<BuildingInfoResponse>(result, list.TotalCount, query.PageNumber, query.PageSize);
     }
 
     public async Task<List<BuildingResponse>> GetUserBuildingsAsync(GetUserBuildingsQuery query, CancellationToken cancellationToken)

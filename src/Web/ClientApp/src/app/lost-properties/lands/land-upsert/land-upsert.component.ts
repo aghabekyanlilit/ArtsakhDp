@@ -88,7 +88,7 @@ export class LandUpsertComponent implements OnInit {
   buildForm(): any {
     this.formGroup = new FormGroup({
       landType: new FormControl<LandType>(null, Validators.required),
-      certificateNumber: new FormControl(''),
+      certificateNumber: new FormControl(null),
       area: new FormControl<number | null>(null, Validators.required),
       hasCertificateFiles: new FormControl(false, Validators.required),
       coOwnerIds: new FormArray([]),
@@ -107,13 +107,16 @@ export class LandUpsertComponent implements OnInit {
 
     this.isLoading.set(true);
 
+    const formValue = { ...this.formGroup.value };
+    if (formValue.certificateNumber === '') formValue.certificateNumber = null;
+
     const command = this.id
-      ? Object.assign(new UpdateLandCommand(), this.formGroup.value, {
+      ? Object.assign(new UpdateLandCommand(), formValue, {
         id: this.id,
         coOwnerIds: this.coOwners().map(x => x.id),
         address: Object.assign(new UpsertAddressCommand(), this.formGroup.get('address').value)
       })
-      : Object.assign(new CreateLandCommand(), this.formGroup.value, {
+      : Object.assign(new CreateLandCommand(), formValue, {
         coOwnerIds: this.coOwners().map(x => x.id),
         address: Object.assign(new UpsertAddressCommand(), this.formGroup.get('address').value)
       });

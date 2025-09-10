@@ -9,10 +9,12 @@ using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models.Commands.Update;
+using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses.Base;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -20,7 +22,8 @@ namespace ArtsakhApp.Application.PersonRelationships;
 public class PersonRelationshipService(
     IApplicationDbContext context,
     IPersonService personService,
-    ICurrentUserService currentUserService) : IPersonRelationshipService
+    ICurrentUserService currentUserService,
+    IPermissionCheckerService permissionCheckerService) : IPersonRelationshipService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 
@@ -73,7 +76,6 @@ public class PersonRelationshipService(
 
     public async Task<Result> UpdateFamilyMemberAsync(
         UpdateFamilyMemberCommand request,
-        List<Guid> deletedFileRequets,
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
@@ -87,7 +89,6 @@ public class PersonRelationshipService(
         {
             Id = request.ToPersonId,
             PersonDetailsRequest = request.PersonRequest,
-            DeletedFileMetadataIds = deletedFileRequets,
             CreateFileMetadataRequests = createFileRequests,
         };
 
@@ -153,7 +154,6 @@ public class PersonRelationshipService(
 
     public async Task<FamilyMemberDetailResponse> GetFamilyMemberDetailByIdAsync(
         Guid toPersonId,
-        Language? lang,
         CancellationToken cancellationToken)
     {
         var relationship = await context.PersonRelationships
@@ -167,7 +167,7 @@ public class PersonRelationshipService(
             .FirstOrDefaultAsync(cancellationToken) 
             ?? throw new NotFoundException(nameof(PersonRelationship), toPersonId);
 
-        var baseDetails = await personService.GetPersonDetailBaseByIdAsync(toPersonId, lang ?? relationship.Language, cancellationToken);
+        var baseDetails = await personService.GetPersonDetailBaseByIdAsync(toPersonId, relationship.Language, cancellationToken);
 
         return new FamilyMemberDetailResponse(baseDetails, relationship.RelationshipType);
     }
@@ -350,6 +350,15 @@ public class PersonRelationshipService(
     public async Task<FamilyPageResponse> GetFamilyPageAsync(Guid? id, CancellationToken cancellationToken)
     {
         var personId = id ?? CurrentPersonId;
+        var isOwnFamilyPage = id == null;
+        bool hasEditPermission = false;
+        if (!isOwnFamilyPage)
+        {
+            hasEditPermission = await permissionCheckerService.HasPermissionAsync(
+                InformationType.Person,
+                ActionType.Edit,
+                cancellationToken);
+        }
 
         var head = await context.People
             .AsNoTracking()
@@ -374,28 +383,51 @@ public class PersonRelationshipService(
                  IsCreatedByCurrentUser = r.ToPerson.CreatedBy == currentUserService.Id,
                  IsRegisteredUser = context.Users.Any(u => u.PersonId == r.ToPersonId)
              })
-             .Select(x => new FamilyMemberResponse
+             .OrderByDescending(x => x.Person.Created)
+             .Select(x => new
              {
-                 Id = x.Person.Id,
-                 FirstName = x.Person.PersonTranslations
-                     .Where(t => t.Language == x.Language)
-                     .Select(t => t.FirstName)
-                     .FirstOrDefault()
-                     ?? x.Person.PersonTranslations.Select(t => t.FirstName).FirstOrDefault()
-                     ?? string.Empty,
-
-                 LastName = x.Person.PersonTranslations
-                     .Where(t => t.Language == x.Language)
-                     .Select(t => t.LastName)
-                     .FirstOrDefault()
-                     ?? x.Person.PersonTranslations.Select(t => t.LastName).FirstOrDefault()
-                     ?? string.Empty,
-
-                 Birthdate = x.Person.Birthdate,
-                 RelationshipType = x.RelationshipType,
-                 IsEditable = x.IsCreatedByCurrentUser && !x.IsRegisteredUser
+                 x.RelationshipType,
+                 x.Person,
+                 x.Language,
+                 NotEditableReason = isOwnFamilyPage
+                ? (
+                    x.IsRegisteredUser
+                        ? NotEditableReason.AlreadyRegistered
+                        : x.Person.VerificationStatus == VerificationStatus.InProgress
+                            ? NotEditableReason.VerificationInProgress
+                            : x.Person.VerificationStatus == VerificationStatus.UnderReview
+                                ? NotEditableReason.VerificationUnderReview
+                                : !x.IsCreatedByCurrentUser
+                                    ? NotEditableReason.NotCreatedByCurrentUser
+                                    : NotEditableReason.None
+                  )
+                : (hasEditPermission
+                    ? NotEditableReason.None
+                    : NotEditableReason.PermissionDenied)
              })
-             .ToListAsync(cancellationToken);
+            .Select(x => new FamilyMemberResponse
+            {
+                Id = x.Person.Id,
+                FirstName = x.Person.PersonTranslations
+                    .Where(t => t.Language == x.Language)
+                    .Select(t => t.FirstName)
+                    .FirstOrDefault()
+                    ?? x.Person.PersonTranslations.Select(t => t.FirstName).FirstOrDefault()
+                    ?? string.Empty,
+
+                LastName = x.Person.PersonTranslations
+                    .Where(t => t.Language == x.Language)
+                    .Select(t => t.LastName)
+                    .FirstOrDefault()
+                    ?? x.Person.PersonTranslations.Select(t => t.LastName).FirstOrDefault()
+                    ?? string.Empty,
+
+                Birthdate = x.Person.Birthdate,
+                RelationshipType = x.RelationshipType,
+                NotEditableReason = x.NotEditableReason,
+                IsEditable = x.NotEditableReason == NotEditableReason.None
+            })
+            .ToListAsync(cancellationToken);
 
         return new FamilyPageResponse
         {

@@ -43,7 +43,6 @@ public class PeopleController(
     public async Task<IActionResult> UpdatePerson(
         Guid? id,
         [FromForm] PersonDetailsCommand personDetailsRequest,
-        [FromForm] string deletedFileRequests,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
@@ -57,14 +56,12 @@ public class PeopleController(
             return BadRequest(ValidationErrorFormatter.Format(validationResult));
         }
 
-        var deletedFileIds = GuidParserHelper.ParseGuids(deletedFileRequests);
         var createFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
 
         var personUpdateRequest = new UpdatePersonCommand
         {
             Id = personId,
             PersonDetailsRequest = personDetailsRequest,
-            DeletedFileMetadataIds = deletedFileIds,
             CreateFileMetadataRequests = createFileRequests,
         };
 
@@ -120,7 +117,7 @@ public class PeopleController(
     }
 
     [HttpGet("profile")]
-    public async Task<ActionResult<PersonProfileResponse>> GetProfile(CancellationToken cancellationToken)
+    public async Task<ActionResult<PersonDetailResponse>> GetProfile(CancellationToken cancellationToken)
     {
         var result = await personService.GetPersonProfileAsync(cancellationToken);
         return Ok(result);

@@ -276,6 +276,43 @@ public class LandService(
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
 
         var langCode = LanguageHelper.ToCode(language);
+
+        var landData = await context.Lands
+           .AsNoTracking()
+           .Where(l => l.Id == id)
+           .Select(l => new
+           {
+               l.Id,
+               l.LandType,
+               l.Area,
+               l.CertificateNumber,
+               l.HasCertificateFiles,
+               l.VerificationStatus,
+               OwnerTranslations = l.Person.PersonTranslations,
+               Address = new
+               {
+                   l.Address.Id,
+                   l.Address.RepublicId,
+                   l.Address.ProvinceId,
+                   l.Address.CommunityId,
+                   l.Address.StreetAndNumber,
+                   RepublicName = l.Address.Republic.RepublicContents
+                       .Where(r => r.Language == language)
+                       .Select(r => r.Name)
+                       .FirstOrDefault(),
+                   ProvinceName = l.Address.Province.ProvinceContents
+                       .Where(p => p.Language == language)
+                       .Select(p => p.Name)
+                       .FirstOrDefault(),
+                   CommunityName = l.Address.Community.CommunityContents
+                       .Where(c => c.Language == language)
+                       .Select(c => c.Name)
+                       .FirstOrDefault()
+               }
+           })
+           .FirstOrDefaultAsync(cancellationToken)
+           ?? throw new NotFoundException(nameof(Land));
+
         var coOwnersData = await context.AssetCoOwnerships
            .AsNoTracking()
            .Where(a => a.AssetId == id && a.AssetType == AssetType.Land)
@@ -292,63 +329,54 @@ public class LandService(
             OwnershipPercentage = a.OwnershipPercentage
         }).ToList();
 
-        var land = await context.Lands
-            .AsNoTracking()
-            .Where(l => l.Id == id)
-            .Select(l => new LandResponse
+        var landResponse = new LandResponse
+        {
+            Id = landData.Id,
+            LandType = landData.LandType,
+            Area = landData.Area,
+            CertificateNumber = landData.CertificateNumber,
+            HasCertificateFiles = landData.HasCertificateFiles,
+            VerificationStatus = landData.VerificationStatus,
+            Address = new AddressResponse
             {
-                Id = l.Id,
-                LandType = l.LandType,
-                Area = l.Area,
-                CertificateNumber = l.CertificateNumber,
-                HasCertificateFiles = l.HasCertificateFiles,
-                VerificationStatus = l.VerificationStatus,
-                Address = new AddressResponse
-                {
-                    Id = l.Address.Id,
-                    RepublicId = l.Address.RepublicId,
-                    ProvinceId = l.Address.ProvinceId,
-                    CommunityId = l.Address.CommunityId,
-                    StreetAndNumber = l.Address.StreetAndNumber,
-                    RepublicName = l.Address.Republic.RepublicContents
-                        .Where(r => r.Language == language)
-                        .Select(r => r.Name)
-                        .FirstOrDefault(),
+                Id = landData.Address.Id,
+                RepublicId = landData.Address.RepublicId,
+                ProvinceId = landData.Address.ProvinceId,
+                CommunityId = landData.Address.CommunityId,
+                StreetAndNumber = landData.Address.StreetAndNumber,
+                RepublicName = landData.Address.RepublicName,
+                ProvinceName = landData.Address.ProvinceName,
+                CommunityName = landData.Address.CommunityName
+            },
+            OwnerFullName = TranslationHelper.GetLocalizedValue(landData.OwnerTranslations, langCode, t => t.FirstName)
+                        + " " +
+                        TranslationHelper.GetLocalizedValue(landData.OwnerTranslations, langCode, t => t.LastName),
+            CoOwners = coOwners
+            // Optional: uncomment when needed
+            //Files = l.LandFiles.Select(f => new FileMetadataResponse
+            //{
+            //    Id = f.FileMetadata.Id,
+            //    Filename = f.FileMetadata.Filename,
+            //    Path = f.FileMetadata.Path,
+            //    FileSize = f.FileMetadata.FileSize,
+            //    Extenstion = f.FileMetadata.Extenstion,
+            //    CopyPath = $"{copyPath}/{f.FileMetadata.Path}"
+            //}).ToList()
+        };
 
-                    ProvinceName = l.Address.Province.ProvinceContents
-                        .Where(p => p.Language == language)
-                        .Select(p => p.Name)
-                        .FirstOrDefault(),
-
-                    CommunityName = l.Address.Community.CommunityContents
-                        .Where(c => c.Language == language)
-                        .Select(c => c.Name)
-                        .FirstOrDefault(),
-                },
-                CoOwners = coOwners,
-                //Files = l.LandFiles.Select(f => new FileMetadataResponse
-                //{
-                //    Id = f.FileMetadata.Id,
-                //    Filename = f.FileMetadata.Filename,
-                //    Path = f.FileMetadata.Path,
-                //    FileSize = f.FileMetadata.FileSize,
-                //    Extenstion = f.FileMetadata.Extenstion,
-                //    CopyPath = $"{copyPath}/{f.FileMetadata.Path}"
-                //}).ToList()
-            })
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException(nameof(Land));
-
-        return land;
+        return landResponse;
     }
 
     public async Task<PaginatedList<LandInfoResponse>> GetAllPaginatedAsync(GetPaginatedLandsQuery query, CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
 
         var landsQueryable = context.Lands
            .AsNoTracking()
+           .Include(l => l.Person)
+                .ThenInclude(p => p.PersonTranslations)
            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.Code))
@@ -383,44 +411,59 @@ public class LandService(
 
         var assetType = AssetType.Land;
 
-        return await landsQueryable
-            .OrderByDescending(b => b.Created)
-            .Select(b => new LandInfoResponse
+        var queryable = landsQueryable
+            .OrderByDescending(l => l.Created)
+            .Select(l => new
             {
-                Id = b.Id,
-                Code = b.Code,
-                LandType = b.LandType,
-                Area = b.Area,
-                CertificateNumber = b.CertificateNumber,
-                HasCertificateFiles = b.HasCertificateFiles,
-                VerificationStatus = b.VerificationStatus,
+                Land = l,
                 Address = new AddressResponse
                 {
-                    Id = b.Address.Id,
-                    RepublicName = b.Address.Republic.RepublicContents
+                    Id = l.Address.Id,
+                    RepublicName = l.Address.Republic.RepublicContents
                         .Where(r => r.Language == language)
                         .Select(r => r.Name)
                         .FirstOrDefault(),
-                    ProvinceName = b.Address.Province.ProvinceContents
+                    ProvinceName = l.Address.Province.ProvinceContents
                         .Where(p => p.Language == language)
                         .Select(p => p.Name)
                         .FirstOrDefault(),
-                    CommunityName = b.Address.Community.CommunityContents
+                    CommunityName = l.Address.Community.CommunityContents
                         .Where(c => c.Language == language)
                         .Select(c => c.Name)
                         .FirstOrDefault(),
-                    StreetAndNumber = b.Address.StreetAndNumber
+                    StreetAndNumber = l.Address.StreetAndNumber
                 },
                 FirstCoOwnerSocialCard = context.AssetCoOwnerships
-                    .Where(a => a.AssetId == b.Id && a.AssetType == assetType)
+                    .Where(a => a.AssetId == l.Id && a.AssetType == assetType)
                     .OrderBy(a => a.Created)
                     .Select(a => a.Person.SocialCard)
                     .FirstOrDefault(),
-
                 AdditionalCoOwnerCount = Math.Max(
-                    context.AssetCoOwnerships.Count(a => a.AssetId == b.Id && a.AssetType == assetType) - 1, 0)
+                    context.AssetCoOwnerships.Count(a => a.AssetId == l.Id && a.AssetType == assetType) - 1, 0)
             })
-           .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+            .AsNoTracking();
+
+        var list = await queryable
+            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+
+        var result = list.Items.Select(x => new LandInfoResponse
+        {
+            Id = x.Land.Id,
+            Code = x.Land.Code,
+            LandType = x.Land.LandType,
+            Area = x.Land.Area,
+            CertificateNumber = x.Land.CertificateNumber,
+            HasCertificateFiles = x.Land.HasCertificateFiles,
+            VerificationStatus = x.Land.VerificationStatus,
+            Address = x.Address,
+            OwnerFullName = TranslationHelper.GetLocalizedValue(x.Land.Person.PersonTranslations, langCode, t => t.FirstName)
+                            + " " +
+                            TranslationHelper.GetLocalizedValue(x.Land.Person.PersonTranslations, langCode, t => t.LastName),
+            FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
+            AdditionalCoOwnerCount = x.AdditionalCoOwnerCount
+        }).ToList();
+
+        return new PaginatedList<LandInfoResponse>(result, list.TotalCount, query.PageNumber, query.PageSize);
     }
 
     public async Task<List<LandResponse>> GetUserLandsAsync(GetUserLandsQuery query, CancellationToken cancellationToken)

@@ -1688,7 +1688,7 @@ export class UserInfoResponse implements IUserInfoResponse {
     roles?: string[];
     emailConfirmed?: boolean;
     phoneConfirmed?: boolean;
-    hasVerificationProgress?: boolean;
+    verificationStatus?: VerificationStatus | undefined;
     preferredLanguage?: Language;
     permissions?: EmployeePermissionResponse[];
 
@@ -1718,7 +1718,7 @@ export class UserInfoResponse implements IUserInfoResponse {
             }
             this.emailConfirmed = _data["emailConfirmed"];
             this.phoneConfirmed = _data["phoneConfirmed"];
-            this.hasVerificationProgress = _data["hasVerificationProgress"];
+            this.verificationStatus = _data["verificationStatus"];
             this.preferredLanguage = _data["preferredLanguage"];
             if (Array.isArray(_data["permissions"])) {
                 this.permissions = [] as any;
@@ -1752,7 +1752,7 @@ export class UserInfoResponse implements IUserInfoResponse {
         }
         data["emailConfirmed"] = this.emailConfirmed;
         data["phoneConfirmed"] = this.phoneConfirmed;
-        data["hasVerificationProgress"] = this.hasVerificationProgress;
+        data["verificationStatus"] = this.verificationStatus;
         data["preferredLanguage"] = this.preferredLanguage;
         if (Array.isArray(this.permissions)) {
             data["permissions"] = [];
@@ -1775,9 +1775,18 @@ export interface IUserInfoResponse {
     roles?: string[];
     emailConfirmed?: boolean;
     phoneConfirmed?: boolean;
-    hasVerificationProgress?: boolean;
+    verificationStatus?: VerificationStatus | undefined;
     preferredLanguage?: Language;
     permissions?: EmployeePermissionResponse[];
+}
+
+export enum VerificationStatus {
+    None = 0,
+    Pending = 1,
+    InProgress = 2,
+    UnderReview = 3,
+    Approved = 4,
+    Rejected = 5,
 }
 
 export class ChangePhoneNumberCommand implements IChangePhoneNumberCommand {

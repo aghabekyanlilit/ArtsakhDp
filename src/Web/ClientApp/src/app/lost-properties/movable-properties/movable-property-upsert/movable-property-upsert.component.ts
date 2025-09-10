@@ -96,8 +96,8 @@ export class MovablePropertyUpsertComponent implements OnInit {
       brand: new FormControl(null, Validators.required),
       bodyType: new FormControl(null, Validators.required),
       releaseDate: new FormControl(null),
-      vinCode: new FormControl(''),
-      registrationNumber: new FormControl(''),
+      vinCode: new FormControl(null),
+      registrationNumber: new FormControl(null),
       hasCertificateFiles: new FormControl(false),
       hasTechnicalPassportFiles: new FormControl(false)
     });
@@ -109,12 +109,16 @@ export class MovablePropertyUpsertComponent implements OnInit {
 
     this.isLoading.set(true);
 
+    const formValue = { ...this.formGroup.value };
+    if (formValue.vinCode === '') formValue.vinCode = null;
+    if (formValue.registrationNumber === '') formValue.registrationNumber = null;
+
     const command = this.id
-      ? Object.assign(new UpdateMovablePropertyCommand(), this.formGroup.value, {
+      ? Object.assign(new UpdateMovablePropertyCommand(), formValue, {
         id: this.id,
         coOwnerIds: this.coOwners().map(x => x.id),
       })
-      : Object.assign(new CreateMovablePropertyCommand(), this.formGroup.value, {
+      : Object.assign(new CreateMovablePropertyCommand(), formValue, {
         coOwnerIds: this.coOwners().map(x => x.id),
       });
 

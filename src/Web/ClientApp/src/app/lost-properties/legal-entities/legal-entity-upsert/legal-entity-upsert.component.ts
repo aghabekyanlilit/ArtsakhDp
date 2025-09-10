@@ -94,9 +94,9 @@ export class LegalEntityUpsertComponent implements OnInit {
   buildForm(): any {
     this.formGroup = new FormGroup({
       name: new FormControl('', Validators.required),
-      taxNumber: new FormControl(''),
+      taxNumber: new FormControl(null),
       organizationType: new FormControl(null, Validators.required),
-      registrationNumber: new FormControl(''),
+      registrationNumber: new FormControl(null),
       registrationDate: new FormControl(null),
       lastYearTurnover: new FormControl(null, Validators.required),
       ownershipPercentage: new FormControl(null, Validators.required),

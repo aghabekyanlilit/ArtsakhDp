@@ -9,7 +9,7 @@ public class ProfilePhotoController(IProfilePhotoService profilePhotoService) : 
 {
     [HttpGet]
     public async Task<ActionResult<FileMetadataResponse>> Get(CancellationToken cancellationToken)
-    {
+     {
         var result = await profilePhotoService.GetProfilePhotoAsync(cancellationToken);
         return Ok(result);
     }

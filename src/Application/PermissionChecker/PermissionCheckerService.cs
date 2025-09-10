@@ -61,4 +61,23 @@ public class PermissionCheckerService(
                 $"Missing permission: any of [{actions}] on {informationType}.");
         }
     }
+    public async Task<bool> HasPermissionAsync(
+        InformationType informationType,
+        ActionType requiredActionType,
+        CancellationToken cancellationToken)
+    {
+        var userId = currentUserService.Id;
+        if (string.IsNullOrEmpty(userId))
+            return false;
+
+        if (currentUserService.IsInRole(Roles.SuperAdmin))
+            return true;
+
+        return await context.EmployeePermissions
+            .AnyAsync(p =>
+                p.EmployeeProfile.UserId == userId &&
+                p.InformationType == informationType &&
+                p.ActionType == requiredActionType,
+                cancellationToken);
+    }
 }

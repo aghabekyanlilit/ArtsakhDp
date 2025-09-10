@@ -90,7 +90,6 @@ export class FamilyMemberUpdateComponent implements OnInit {
   isLoading = signal(true);
   personId = signal(this.#route.snapshot.params['personId']);
   toPersonId: string;
-  deletedFileRequests: string;
 
   ngOnInit(): void {
     this.#route.data.pipe(
@@ -278,6 +277,11 @@ export class FamilyMemberUpdateComponent implements OnInit {
   }
 
   onSubmit() {
+    if (this.formGroup.invalid) {
+      this.formGroup.markAllAsTouched();
+      return;
+    }
+
     this.#personRelationships.personRelationships_UpdateFamilyMember(
       this.toPersonId,
       this.formGroup.get('language').value,
@@ -325,17 +329,16 @@ export class FamilyMemberUpdateComponent implements OnInit {
       this.formGroup.get('hasPropertyInArtsakh').value,
       this.formGroup.get('tribeName').value,
       this.formGroup.get('relationshipType').value,
-      this.deletedFileRequests,
       this.files
     ).pipe(
       takeUntil(this._onDestroy),
       tap(_ => {
-        this.#snackbar.success(this.#translate.instant('messages.familyMemberCreateSucceeded'))
+        this.#snackbar.success(this.#translate.instant('messages.updateSucceeded'))
         this.#router.navigate(['family'])
       }),
       catchError(res => {
         if (!res.errors)
-          this.#snackbar.error(res.message || this.#translate.instant('messages.familyMemberCreateFailed'));
+          this.#snackbar.error(res.message || this.#translate.instant('messages.updateFailed'));
         return EMPTY
       })
     ).subscribe();

@@ -33,6 +33,6 @@ public interface IPersonService
     IQueryable<User> GetUsersForNotification(GetPeopleForNotificationQuery query);
     Task<PersonDetailBaseResponse> GetPersonDetailBaseByIdAsync(
         Guid personId,
-        Language? lang,
+        Language lang,
         CancellationToken cancellationToken);
 }
