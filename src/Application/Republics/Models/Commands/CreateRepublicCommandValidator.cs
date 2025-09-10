@@ -1,8 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.Republics.Models.Commands;
 
-namespace ArtsakhApp.Application.Republics.Validators;
+namespace ArtsakhApp.Application.Republics.Models.Commands;
 public class CreateRepublicCommandValidator : AbstractValidator<CreateRepublicCommand>
 {
     private readonly IApplicationDbContext _context;
@@ -15,6 +14,8 @@ public class CreateRepublicCommandValidator : AbstractValidator<CreateRepublicCo
             .NotEmpty()
             .WithMessage(ValidationMessage.Required)
             .NotNull()
-            .WithMessage(ValidationMessage.Required);
+            .WithMessage(ValidationMessage.Required)
+            .Must(rc => rc.All(c => !string.IsNullOrWhiteSpace(c.Name)))
+            .WithMessage(ValidationMessage.CannotBeWhitespace);
     }
 }

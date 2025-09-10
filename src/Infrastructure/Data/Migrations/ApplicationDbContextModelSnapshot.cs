@@ -1401,7 +1401,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
-                    b.HasIndex("PersonId");
+                    b.HasIndex("PersonId")
+                        .IsUnique();
 
                     b.HasIndex("ProfilePhotoId");
 
@@ -2228,8 +2229,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.User", b =>
                 {
                     b.HasOne("ArtsakhApp.Domain.Entities.Person", "Person")
-                        .WithMany()
-                        .HasForeignKey("PersonId");
+                        .WithOne("User")
+                        .HasForeignKey("ArtsakhApp.Domain.Entities.User", "PersonId");
 
                     b.HasOne("ArtsakhApp.Domain.Entities.FileMetadata", "ProfilePhoto")
                         .WithMany()
@@ -2372,6 +2373,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("RelationshipsFrom");
 
                     b.Navigation("RelationshipsTo");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Province", b =>

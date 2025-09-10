@@ -286,6 +286,60 @@ public partial class PersonService
             throw new RestApiResponseException($"Error while creating person: {ex.Message}");
         }
     }
+
+    public async Task<Guid> CreateCoOwnerAsync(PersonBasicCommand request, CancellationToken cancellationToken)
+    {
+        var lang = LanguageHelper.ToCode(request.Language);
+        var birthdate = DateTime.TryParse(request.Birthdate, out var dt) ? dt : (DateTime?)null;
+
+        if (string.IsNullOrWhiteSpace(request.SocialCard) && !request.IsLocalCitizen)
+        {
+            request.SocialCard = await GenerateUniqueSocialCardAsync(cancellationToken);
+        }
+
+        var existingPerson = !string.IsNullOrWhiteSpace(request.SocialCard)
+            ? await context.People
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken)
+            : null;
+
+        if (existingPerson != null)
+        {
+            throw new InvalidOperationException($"A person with SocialCard {request.SocialCard} already exists.");
+        }
+
+        var isPreverified = false;
+        if (request.IsLocalCitizen && !string.IsNullOrWhiteSpace(request.SocialCard))
+        {
+            isPreverified = await context.PreverifiedSocialCards
+                .AsNoTracking()
+                .AnyAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
+        }
+
+        var person = new Person
+        {
+            Id = Guid.NewGuid(),
+            IsLocalCitizen = request.IsLocalCitizen,
+            SocialCard = request.SocialCard,
+            Birthdate = birthdate ?? default,
+            IsPreverified = isPreverified,
+            PersonTranslations = new List<PersonTranslation>
+            {
+                new PersonTranslation
+                {
+                    Language = lang,
+                    FirstName = request.FirstName,
+                    MiddleName = request.MiddleName,
+                    LastName = request.LastName,
+                }
+            }
+        };
+
+        await context.People.AddAsync(person, cancellationToken);
+
+        return person.Id;
+    }
+
     private async Task<string> GenerateUniqueSocialCardAsync(CancellationToken cancellationToken)
     {
         const int maxAttempts = 5;

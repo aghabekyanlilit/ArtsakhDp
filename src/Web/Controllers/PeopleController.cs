@@ -38,6 +38,15 @@ public class PeopleController(
         return Ok();
     }
 
+    [HttpPost("co-owner")]
+    public async Task<ActionResult<Guid>> CreateCoOwner(
+        [FromBody] PersonBasicCommand request,
+        CancellationToken cancellationToken)
+    {
+        var coOwnerId = await personService.CreateCoOwnerAsync(request, cancellationToken);
+        return Ok(coOwnerId);
+    }
+
     [HttpPut]
     [SkipValidation]
     public async Task<IActionResult> UpdatePerson(

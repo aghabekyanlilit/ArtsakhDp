@@ -2799,6 +2799,39 @@
         }
       }
     },
+    "/api/People/co-owner": {
+      "post": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "People_CreateCoOwner",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonBasicCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/People": {
       "put": {
         "tags": [
@@ -3113,20 +3146,28 @@
         "operationId": "People_GetBySocialCard",
         "parameters": [
           {
-            "name": "SocialCard",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          },
-          {
             "name": "Language",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/Language"
             },
+            "x-position": 1
+          },
+          {
+            "name": "SocialCard",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
             "x-position": 2
+          },
+          {
+            "name": "Birthdate",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 3
           }
         ],
         "responses": {
@@ -3151,20 +3192,28 @@
         "operationId": "People_GetCoOwnerBySocialCard",
         "parameters": [
           {
-            "name": "SocialCard",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          },
-          {
             "name": "Language",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/Language"
             },
+            "x-position": 1
+          },
+          {
+            "name": "SocialCard",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
             "x-position": 2
+          },
+          {
+            "name": "Birthdate",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 3
           }
         ],
         "responses": {
@@ -7354,6 +7403,33 @@
           "instance": {
             "type": "string",
             "nullable": true
+          }
+        }
+      },
+      "PersonBasicCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": "string"
+          },
+          "isLocalCitizen": {
+            "type": "boolean"
+          },
+          "socialCard": {
+            "type": "string"
+          },
+          "birthdate": {
+            "type": "string"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
           }
         }
       },

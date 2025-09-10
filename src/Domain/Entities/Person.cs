@@ -36,6 +36,10 @@ public class Person : BaseAuditableEntity
     public bool? HasPropertyInArtsakh { get; set; }
     public string? TribeName { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
+    //public Guid? MergedToPersonId { get; set; }
+    //public Person? MergedToPerson { get; set; }
+
+    public User? User { get; set; }
     public ICollection<PersonRelationship> RelationshipsFrom { get; set; }
     public ICollection<PersonRelationship> RelationshipsTo { get; set; }
     public ICollection<PersonFile> PersonFiles { get; set; }

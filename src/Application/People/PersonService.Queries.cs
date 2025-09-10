@@ -230,11 +230,21 @@ public partial class PersonService
 
     public async Task<CoOwnerResponse?> GetCoOwnerBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
-        var person = await context.People
+        var peopleQueryable = context.People
             .AsNoTracking()
             .Include(p => p.PersonTranslations)
-            .Where(p => p.SocialCard == request.SocialCard)
-            .FirstOrDefaultAsync(cancellationToken);
+            .Where(p => p.SocialCard == request.SocialCard);
+
+        if (DateTime.TryParse(request.Birthdate, out var birthdate))
+        {
+            peopleQueryable = peopleQueryable
+                .Where(p => p.Birthdate == birthdate.Date);
+        }
+
+        var person = await peopleQueryable.FirstOrDefaultAsync(cancellationToken);
+
+        if (person == null) return null;
+
 
         if (person == null) return null;
 
@@ -383,9 +393,13 @@ public partial class PersonService
 
         var user = await context.Users
             .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.PersonId == personId) ?? throw new NotFoundException(nameof(User), personId);
+            .FirstOrDefaultAsync(u => u.PersonId == personId, cancellationToken);
 
-        var preferredLanguage = user.PreferredLanguage;
+        var preferredLanguage = user?.PreferredLanguage
+                                    ?? person.PersonTranslations
+                                             .OrderBy(t => t.Created)
+                                             .Select(t => LanguageHelper.FromCode(t.Language))
+                                             .FirstOrDefault();
 
         var translations = person.PersonTranslations
              .Select(t => new PersonTranslationResponse

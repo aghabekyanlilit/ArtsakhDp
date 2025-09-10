@@ -61,8 +61,8 @@ export class PeopleService {
     return this.#people.people_GetPersonTranslations(personId);
   }
 
-  getBySocialCard(socialCard: string, language: Language) {
-    return this.#people.people_GetBySocialCard(socialCard, language)
+  getBySocialCard(language: Language, socialCard: string, birthdate: string) {
+    return this.#people.people_GetBySocialCard(language, socialCard, birthdate)
   }
 
   translatePersonalData(personId: string, translations: PersonTranslationDto[]) {

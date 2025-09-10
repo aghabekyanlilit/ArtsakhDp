@@ -573,15 +573,26 @@ public class BuildingService(
 
         if (!currentUserService.IsInRole(Roles.SuperAdmin))
         {
-            var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
-
-            await permissionCheckerService.EnsureHasPermissionAsync(
-                InformationType.Building,
-                requiredActionType,
-                cancellationToken);
-
             bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
                                         currentUserService.IsInRole(Roles.Coordinator);
+
+            bool requiresPermissionCheck = true;
+
+            if (isAdminOrCoordinator && (oldStatus == VerificationStatus.Approved || oldStatus == VerificationStatus.Rejected)
+                && (int)newStatus < (int)oldStatus)
+            {
+                requiresPermissionCheck = false;
+            }
+
+            if (requiresPermissionCheck)
+            {
+                var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
+
+                await permissionCheckerService.EnsureHasPermissionAsync(
+                    InformationType.Building,
+                    requiredActionType,
+                    cancellationToken);
+            }
 
             VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
         }

@@ -432,4 +432,61 @@ public partial class PersonService
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task UpdateCoOwnerAsync(Guid coOwnerId, PersonBasicCommand request, CancellationToken cancellationToken)
+    {
+        var lang = LanguageHelper.ToCode(request.Language);
+        var birthdate = DateTime.TryParse(request.Birthdate, out var dt) ? dt : (DateTime?)null;
+
+        var person = await context.People
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p => p.Id == coOwnerId, cancellationToken);
+
+        if (person == null)
+        {
+            throw new KeyNotFoundException($"Co-owner with Id {coOwnerId} not found.");
+        }
+
+        // update base fields
+        person.IsLocalCitizen = request.IsLocalCitizen;
+        person.Birthdate = birthdate ?? person.Birthdate;
+
+        // only allow updating SocialCard if business rules permit
+        if (!string.IsNullOrWhiteSpace(request.SocialCard) && person.SocialCard != request.SocialCard)
+        {
+            var exists = await context.People
+                .AnyAsync(p => p.SocialCard == request.SocialCard && p.Id != coOwnerId, cancellationToken);
+
+            if (exists)
+            {
+                throw new InvalidOperationException($"A person with SocialCard {request.SocialCard} already exists.");
+            }
+
+            person.SocialCard = request.SocialCard;
+        }
+
+        // update translations
+        var translation = person.PersonTranslations
+            .FirstOrDefault(t => t.Language == lang);
+
+        if (translation != null)
+        {
+            translation.FirstName = request.FirstName;
+            translation.MiddleName = request.MiddleName;
+            translation.LastName = request.LastName;
+        }
+        else
+        {
+            person.PersonTranslations.Add(new PersonTranslation
+            {
+                Language = lang,
+                FirstName = request.FirstName,
+                MiddleName = request.MiddleName,
+                LastName = request.LastName
+            });
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
 }

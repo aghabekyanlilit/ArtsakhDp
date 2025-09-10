@@ -3451,11 +3451,12 @@ export class NotificationsClient implements INotificationsClient {
 
 export interface IPeopleClient {
     people_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
+    people_CreateCoOwner(request: PersonBasicCommand): Observable<string>;
     people_UpdatePerson(id: string | null | undefined, language: string | null | undefined, firstName: string | undefined, lastName: string | undefined, middleName: string | undefined, birthdate: string | undefined, isLocalCitizen: boolean | undefined, socialCard: string | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     people_UpdateLanguageNames(request: UpdatePersonNameRequest): Observable<FileResponse>;
-    people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonSearchMinimalResponse>;
-    people_GetCoOwnerBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<CoOwnerResponse>;
+    people_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<PersonSearchMinimalResponse>;
+    people_GetCoOwnerBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<CoOwnerResponse>;
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
     people_GetProfile(): Observable<PersonDetailResponse>;
     people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse>;
@@ -3608,6 +3609,59 @@ export class PeopleClient implements IPeopleClient {
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result400 = ProblemDetails.fromJS(resultData400);
             return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    people_CreateCoOwner(request: PersonBasicCommand): Observable<string> {
+        let url_ = this.baseUrl + "/api/People/co-owner";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeople_CreateCoOwner(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeople_CreateCoOwner(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processPeople_CreateCoOwner(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -3894,16 +3948,20 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<PersonSearchMinimalResponse> {
+    people_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<PersonSearchMinimalResponse> {
         let url_ = this.baseUrl + "/api/People/by-social-card?";
-        if (socialCard === null)
-            throw new Error("The parameter 'socialCard' cannot be null.");
-        else if (socialCard !== undefined)
-            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (socialCard === null)
+            throw new Error("The parameter 'socialCard' cannot be null.");
+        else if (socialCard !== undefined)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (birthdate === null)
+            throw new Error("The parameter 'birthdate' cannot be null.");
+        else if (birthdate !== undefined)
+            url_ += "Birthdate=" + encodeURIComponent("" + birthdate) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -3950,16 +4008,20 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetCoOwnerBySocialCard(socialCard: string | undefined, language: Language | undefined): Observable<CoOwnerResponse> {
+    people_GetCoOwnerBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<CoOwnerResponse> {
         let url_ = this.baseUrl + "/api/People/co-owners/by-social-card?";
-        if (socialCard === null)
-            throw new Error("The parameter 'socialCard' cannot be null.");
-        else if (socialCard !== undefined)
-            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (socialCard === null)
+            throw new Error("The parameter 'socialCard' cannot be null.");
+        else if (socialCard !== undefined)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (birthdate === null)
+            throw new Error("The parameter 'birthdate' cannot be null.");
+        else if (birthdate !== undefined)
+            url_ += "Birthdate=" + encodeURIComponent("" + birthdate) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -10018,6 +10080,66 @@ export interface IProblemDetails {
     instance?: string | undefined;
 
     [key: string]: any;
+}
+
+export class PersonBasicCommand implements IPersonBasicCommand {
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
+    isLocalCitizen?: boolean;
+    socialCard?: string;
+    birthdate?: string;
+    language?: Language;
+
+    constructor(data?: IPersonBasicCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.firstName = _data["firstName"];
+            this.lastName = _data["lastName"];
+            this.middleName = _data["middleName"];
+            this.isLocalCitizen = _data["isLocalCitizen"];
+            this.socialCard = _data["socialCard"];
+            this.birthdate = _data["birthdate"];
+            this.language = _data["language"];
+        }
+    }
+
+    static fromJS(data: any): PersonBasicCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonBasicCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["firstName"] = this.firstName;
+        data["lastName"] = this.lastName;
+        data["middleName"] = this.middleName;
+        data["isLocalCitizen"] = this.isLocalCitizen;
+        data["socialCard"] = this.socialCard;
+        data["birthdate"] = this.birthdate;
+        data["language"] = this.language;
+        return data;
+    }
+}
+
+export interface IPersonBasicCommand {
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
+    isLocalCitizen?: boolean;
+    socialCard?: string;
+    birthdate?: string;
+    language?: Language;
 }
 
 export class UpdatePersonNameRequest implements IUpdatePersonNameRequest {

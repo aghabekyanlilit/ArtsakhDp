@@ -16,7 +16,8 @@ public interface IPersonService
     Task<Guid> StartPersonProfileAsync(PersonBasicCommand request, CancellationToken cancellationToken); // phase 1
     Task CompletePersonProfileAsync(PersonExtendedCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // phase 2
     Task<Guid> CreatePersonAsync(PersonDetailsCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken); // full family member creation
-    
+    Task<Guid> CreateCoOwnerAsync(PersonBasicCommand request, CancellationToken cancellationToken);
+
     Task UpdateBasicInfoAsync(Guid? personId, Person? person, PersonBasicCommand request, CancellationToken cancellationToken);
     Task UpdatePersonAsync(UpdatePersonCommand request, CancellationToken cancellationToken);
     Task UpdateLanguageNamesAsync(UpdatePersonNameRequest request, CancellationToken cancellationToken);

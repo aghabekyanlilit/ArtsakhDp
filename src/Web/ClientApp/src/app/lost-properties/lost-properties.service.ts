@@ -48,8 +48,8 @@ export class LostPropertiesService {
     )
   }
 
-  getCoOwnerBySSN(ssn: string){
-    return this.#people.people_GetCoOwnerBySocialCard(ssn, this.#languageService.currentLanguageEnum);
+  getCoOwnerBySSN(ssn: string, birthdate: string) {
+    return this.#people.people_GetCoOwnerBySocialCard(this.#languageService.currentLanguageEnum, ssn, birthdate);
   }
 
   getUserBuildings(){

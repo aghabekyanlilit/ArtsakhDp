@@ -52,7 +52,7 @@ export class CoOwnerDialogComponent implements OnInit {
       distinctUntilChanged(),
       filter(value => !!value && value.length == 10),
       tap(() => this.isLoading.set(true)),
-      switchMap(res => this.lostPropertiesService.getCoOwnerBySSN(res)),
+      switchMap(res => this.lostPropertiesService.getCoOwnerBySSN(res, '')),
       tap(res => {
         this.filteredOption = res;
         this.isLoading.set(false)

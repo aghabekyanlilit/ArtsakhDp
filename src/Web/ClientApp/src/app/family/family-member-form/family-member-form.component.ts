@@ -319,7 +319,7 @@ export class FamilyMemberFormComponent implements OnInit {
   checkExistingUser() {
     this.searchResultUser = null;
     if (this.ssnSearchValue) {
-      this.#people.getBySocialCard(this.ssnSearchValue, this.currentLanguage).pipe(
+      this.#people.getBySocialCard(this.currentLanguage, this.ssnSearchValue, '').pipe(
         takeUntil(this._onDestroy),
         tap(res => {
           if (res) {

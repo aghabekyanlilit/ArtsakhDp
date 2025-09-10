@@ -23,6 +23,7 @@ using ArtsakhApp.Application.Notifications.Interfaces;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonFiles;
+using ArtsakhApp.Application.PersonMergeHistories;
 using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.ProfilePhotos;
 using ArtsakhApp.Application.Provinces;
@@ -81,5 +82,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<IVerificationStatusHistoryService, VerificationStatusHistoryService>();
         builder.Services.AddScoped<IAuditService, AuditService>();
         builder.Services.AddScoped<ICodeGenerator, CodeGenerator>();
+        builder.Services.AddScoped<IPersonMergeHistoryService, PersonMergeHistoryService>();
     }
 }

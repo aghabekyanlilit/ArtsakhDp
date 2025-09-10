@@ -53,6 +53,7 @@ public static class ValidationMessage
     public const string SecretaryCannotHavePermissions = "SecretaryCannotHavePermissions";
     public const string RoleMustHavePermissions = "RoleMustHavePermissions";
     public const string InvalidMinimumAge = "InvalidMinimumAge";
+    public const string CannotBeWhitespace = "CannotBeWhitespace";
     /*public const string EmailAlreadyExists = "Введённый адрес эл. почты уже используется";
     public const string EmailInvalidLength = "Недопустимая длина адреса эл. почты";
     public const string InvalidSmsCode = "Недопустимый SMS-код";
