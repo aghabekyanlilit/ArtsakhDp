@@ -38,7 +38,7 @@ public class RegistrationService(
 
         user.HasAcceptedTerms = request.HasAcceptedTerms;
 
-        //await userManager.SetTwoFactorEnabledAsync(user, true);
+        await userManager.SetTwoFactorEnabledAsync(user, true);
 
         await context.CommitTransactionAsync();
 
@@ -70,7 +70,7 @@ public class RegistrationService(
             context.EmployeePermissions.AddRange(permissions);
         }
 
-        //await userManager.SetTwoFactorEnabledAsync(user, true);
+        await userManager.SetTwoFactorEnabledAsync(user, true);
 
         await context.CommitTransactionAsync();
 
