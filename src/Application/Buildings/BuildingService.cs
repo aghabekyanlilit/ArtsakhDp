@@ -533,26 +533,37 @@ public class BuildingService(
         var building = await context.Buildings
             .FirstOrDefaultAsync(x => x.Id == request.EntityId, cancellationToken)
             ?? throw new NotFoundException(nameof(Building), request.EntityId);
-
+    
         var oldStatus = building.VerificationStatus;
-
+    
         var newStatus = request.NewStatus;
-
+    
         if (!currentUserService.IsInRole(Roles.SuperAdmin))
         {
-            var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
-
-            await permissionCheckerService.EnsureHasPermissionAsync(
-                InformationType.Building,
-                requiredActionType,
-                cancellationToken);
-
             bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
                                         currentUserService.IsInRole(Roles.Coordinator);
-
+    
+            bool requiresPermissionCheck = true;
+    
+            if (isAdminOrCoordinator && (oldStatus == VerificationStatus.Approved || oldStatus == VerificationStatus.Rejected)
+                && (int)newStatus < (int)oldStatus)
+            {
+                requiresPermissionCheck = false;
+            }
+    
+            if (requiresPermissionCheck)
+            {
+                var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
+    
+                await permissionCheckerService.EnsureHasPermissionAsync(
+                    InformationType.Building,
+                    requiredActionType,
+                    cancellationToken);
+            }
+    
             VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
         }
-
+    
         await verificationStatusHistoryService.LogStatusChangeAsync(
             building.Id,
             VerificationEntityType.Building,
@@ -560,7 +571,7 @@ public class BuildingService(
             request.NewStatus,
             request.Comment,
             cancellationToken);
-
+    
         building.VerificationStatus = request.NewStatus;
         await context.SaveChangesAsync(cancellationToken);
     }

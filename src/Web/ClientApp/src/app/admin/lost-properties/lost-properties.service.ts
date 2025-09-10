@@ -10,6 +10,7 @@ import {catchError, tap} from "rxjs/operators";
 import {Observable, throwError} from "rxjs";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {TranslateService} from "@ngx-translate/core";
+import {InformationType} from "../../auth-api-client";
 
 export class LostPropertiesQuery{
   verificationStatus: VerificationStatus;
@@ -81,25 +82,25 @@ export class LostPropertiesService {
   #translate = inject(TranslateService);
 
   changeStatus(
-    type: 'building' | 'land' | 'movableProperty' | 'legalEntity',
+    type: InformationType,
     command: ChangeVerificationStatusCommand
   ) {
     let action: (c: ChangeVerificationStatusCommand) => Observable<any>;
 
     switch (type) {
-      case 'building':
+      case InformationType.Building:
         action = this.#buildings.buildings_ChangeStatus.bind(this.#buildings);
         break;
 
-      case 'land':
+      case InformationType.Land:
         action = this.#lands.lands_ChangeStatus.bind(this.#lands);
         break;
 
-      case 'movableProperty':
+      case InformationType.MovableProperty:
         action = this.#movableProperties.movableProperties_ChangeStatus.bind(this.#movableProperties);
         break;
 
-      case 'legalEntity':
+      case InformationType.LegalPerson:
         action = this.#legalEntities.legalPeople_ChangeStatus.bind(this.#legalEntities);
         break;
     }

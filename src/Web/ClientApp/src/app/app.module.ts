@@ -1,5 +1,5 @@
 import {BrowserModule} from '@angular/platform-browser';
-import {APP_ID, APP_INITIALIZER, importProvidersFrom, NgModule} from '@angular/core';
+import {APP_ID, APP_INITIALIZER, importProvidersFrom, inject, NgModule} from '@angular/core';
 import {RouterModule} from '@angular/router';
 import {HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
 import {ModalModule} from 'ngx-bootstrap/modal';
@@ -23,6 +23,7 @@ import { registerLocaleData } from '@angular/common';
 import localeHy from '@angular/common/locales/hy';
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "./shared/loader/loader.component";
+import {UserService} from "./admin/user/user.service";
 
 registerLocaleData(localeHy, 'hy-AM');
 
@@ -38,6 +39,11 @@ export function createTranslateLoader(http: HttpClient) {
 
 export function initializeLanguageService(languageService: LanguageSupportService): () => void {
   return () => languageService.initLanguage();
+}
+
+export function initUserInfo() {
+  const userService = inject(UserService);
+  return () => userService.getUser();
 }
 
 @NgModule({
@@ -81,6 +87,7 @@ export function initializeLanguageService(languageService: LanguageSupportServic
     AppInitializeService,
     {provide: APP_INITIALIZER, useFactory: appInitialize, deps: [AppInitializeService], multi: true},
     {provide: APP_INITIALIZER, useFactory: initializeLanguageService, deps: [LanguageSupportService], multi: true},
+    {provide: APP_INITIALIZER, useFactory: initUserInfo, multi: true},
     {provide: APP_ID, useValue: 'ng-cli-universal'},
     {provide: HTTP_INTERCEPTORS, useClass: AuthorizeInterceptor, multi: true},
     {provide: MatPaginatorIntl, useClass: CustomMatPaginatorIntl},

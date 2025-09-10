@@ -1,14 +1,30 @@
 <h1 class="mat-headline-medium m-0" matDialogTitle>
-  {{ 'lostProperties.changeStatus' | translate : {fullName: data.name} }}
+  {{ 'lostProperties.changeStatus' | translate : {fullName: data.titleValue} }}
 </h1>
 <form [formGroup]="formGroup" (ngSubmit)="submit()">
   <mat-dialog-content>
-    <mat-form-field appearance="outline" class="w-100">
+    <mat-form-field appearance="outline" class="w-100"
+                    *hasPermission="['Admin', 'Coordinator'];
+                    show: data.direction == 'back';
+                    informationType: InformationType.Building">
       <mat-label>{{ 'person.statusHistory.newStatus' | translate }}</mat-label>
       <mat-select formControlName="newStatus">
-        <mat-option *ngFor="let status of verificationStatuses"
-                    [value]="status">
-          {{ 'people.verificationStatus.' + VerificationStatus[status] | translate }}
+        <mat-option [value]="VerificationStatus.Pending">
+          {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.Pending] | translate }}
+        </mat-option>
+        <mat-option [value]="VerificationStatus.InProgress"
+                    *hasPermission="['Admin', 'Coordinator'];
+                                    showOption: data.currentStatus > VerificationStatus.InProgress;
+                                    actionType: getActionType(VerificationStatus.InProgress);
+                                    informationType: InformationType.Building">
+          {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.InProgress] | translate }}
+        </mat-option>
+        <mat-option [value]="VerificationStatus.UnderReview"
+                    *hasPermission="['Admin', 'Coordinator'];
+                                    showOption: data.currentStatus > VerificationStatus.UnderReview;
+                                    actionType: getActionType(VerificationStatus.UnderReview);
+                                    informationType: InformationType.Building">
+          {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.UnderReview] | translate }}
         </mat-option>
       </mat-select>
       <mat-error *ngIf="formGroup.get('newStatus').hasError('required')">

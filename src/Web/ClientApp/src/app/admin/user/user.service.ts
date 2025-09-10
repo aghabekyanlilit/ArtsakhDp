@@ -1,20 +1,31 @@
-import {inject, Injectable} from '@angular/core';
+import {DestroyRef, inject, Injectable, signal} from '@angular/core';
 import {catchError, tap} from "rxjs/operators";
-import {throwError} from "rxjs";
-import {DisableUserCommand, UsersClient} from "../../auth-api-client";
+import {Observable, throwError} from "rxjs";
+import {DisableUserCommand, UserInfoResponse, UsersClient} from "../../auth-api-client";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {TranslateService} from "@ngx-translate/core";
+import {LanguageSupportService} from "../../core/services/language-support.service";
+import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
-
-  constructor() { }
   #user = inject(UsersClient);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
+  #languageService = inject(LanguageSupportService);
+  #destroyRef = inject(DestroyRef);
+  user = null;
 
+  getUser(){
+    this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum).pipe(
+      takeUntilDestroyed(this.#destroyRef),
+      tap(res => {
+        this.user = res;
+      })
+    ).subscribe()
+  }
 
   disable(command: DisableUserCommand) {
     return this.#user.users_DisableUser(command).pipe(

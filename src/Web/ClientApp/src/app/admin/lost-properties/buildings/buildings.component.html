@@ -118,8 +118,33 @@
             </button>
             <button mat-icon-button class="flat-icon-button"
                     [matTooltip]="'person.status' | translate"
-                    (click)="changeStatus(element)">
+                    (click)="moveBack(element)"
+                    *hasPermission="element.verificationStatus == VerificationStatus.Approved ? ['Admin', 'Coordinator']
+                     : ['Admin', 'Coordinator', 'Operator'];
+                                    informationType: InformationType.Building;
+                                    actionType: getActionType(element.verificationStatus);
+                                    show: element.verificationStatus != VerificationStatus.None
+                                      && element.verificationStatus != VerificationStatus.Pending">
+              <mat-icon class="material-symbols-outlined icon-flip">tab_move</mat-icon>
+            </button>
+            <button mat-icon-button class="flat-icon-button"
+                    [matTooltip]="'person.status' | translate"
+                    (click)="moveAhead(element)"
+                    *hasPermission="['Admin', 'Coordinator', 'Operator'];
+                                    show: element.verificationStatus != VerificationStatus.Rejected
+                                      && element.verificationStatus != VerificationStatus.Approved;
+                                    actionType: element.verificationStatus != VerificationStatus.Pending
+                                      ? getActionType(element.verificationStatus) : null;
+                                    informationType: InformationType.Building">
               <mat-icon class="material-symbols-outlined">tab_move</mat-icon>
+            </button>
+            <button mat-icon-button class="flat-icon-button"
+                    [matTooltip]="'person.status' | translate"
+                    *hasPermission="['Admin', 'Coordinator', 'Operator'];
+                                    show: element.verificationStatus != VerificationStatus.Rejected;
+                                    actionType: ActionType.Reject; informationType: InformationType.Building"
+                    (click)="reject(element)">
+              <mat-icon class="material-symbols-outlined">close</mat-icon>
             </button>
             <button mat-icon-button class="flat-icon-button"
                     [matTooltip]="'details' | translate"

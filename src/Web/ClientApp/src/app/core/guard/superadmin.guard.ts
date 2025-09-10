@@ -8,6 +8,7 @@ export const superAdminGuard: CanActivateFn = (route, state) => {
 
   return oidcSecurityService.userData$.pipe(
     map(res => {
+      console.log(res)
       return res.userData['role'] == 'SuperAdmin';
     })
   );

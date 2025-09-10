@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, computed, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {MatButton, MatIconButton} from "@angular/material/button";
 import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
@@ -20,7 +20,7 @@ import {StatusTab} from "../../people/people.component";
 import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {MatTooltip} from "@angular/material/tooltip";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
 import {filter, map, switchMap, tap} from "rxjs/operators";
 import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
 import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
@@ -35,6 +35,9 @@ import {
 import {GetBuildingsQuery, LostPropertiesService} from "../lost-properties.service";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {ActionType, InformationType, UsersClient} from "../../../auth-api-client";
+import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
+import {getActionType} from "../change-status/getActionType";
 
 @Component({
   selector: 'app-buildings',
@@ -67,7 +70,8 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
     MatSelect,
     NgIf,
     RouterLink,
-    MatProgressSpinner
+    MatProgressSpinner,
+    HasPermissionDirective
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css'
@@ -85,6 +89,8 @@ export class BuildingsComponent implements OnInit {
   dataSource = new MatTableDataSource<BuildingInfoResponse>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
   protected readonly VerificationStatus = VerificationStatus;
+  protected readonly ActionType = ActionType;
+  protected readonly InformationType = InformationType;
   filterForm: FormGroup;
   isLoading = false;
   length = 100;
@@ -232,26 +238,6 @@ export class BuildingsComponent implements OnInit {
       || !!query.republicId || !!query.provinceId || !!query.communityId || !!query.streetAndNumber;
   }
 
-  changeStatus(building: BuildingInfoResponse){
-    const dialogRef = this.dialog.open(ChangeStatusComponent, {
-      data: {
-        type: 'building',
-        currentStatus: building.verificationStatus,
-        entityId: building.id,
-        name: building.certificateNumber
-      } as ChangeStatusData
-    });
-
-    dialogRef.afterClosed().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      filter(res => !!res),
-      concatMap(_ => {
-        this.router.navigated = false;
-        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
-      })
-    ).subscribe();
-  }
-
   patchQueryParams(queryParams){
     if(!!queryParams.verificationStatus){
       this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
@@ -275,4 +261,40 @@ export class BuildingsComponent implements OnInit {
 
     this.pageSize = queryParams['pageSize'] || 5;
   }
+
+  moveAhead(building: BuildingInfoResponse){
+    this.changeStatus(building, 'ahead')
+  }
+
+  moveBack(building: BuildingInfoResponse){
+    this.changeStatus(building, 'back')
+  }
+
+  reject(building: BuildingInfoResponse){
+    this.changeStatus(building, 'reject')
+  }
+
+  changeStatus(building: BuildingInfoResponse, direction: 'ahead' | 'back' | 'reject'){
+    const dialogRef = this.dialog.open(ChangeStatusComponent, {
+      data: {
+        entityId: building.id,
+        informationType: InformationType.Building,
+        direction: direction,
+        title: 'changeStatus.' + InformationType.Building[InformationType.Building] + '.' + direction,
+        currentStatus: building.verificationStatus,
+        titleValue: ''
+      } as ChangeStatusData
+    });
+
+    dialogRef.afterClosed().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+      })
+    ).subscribe();
+  }
+
+  protected readonly getActionType = getActionType;
 }
