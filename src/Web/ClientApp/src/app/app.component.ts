@@ -3,6 +3,7 @@ import {provideNativeDateAdapter} from "@angular/material/core";
 import {NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {filter, map, tap} from "rxjs/operators";
+import {UserService} from "./admin/user/user.service";
 
 @Component({
   selector: 'app-root',
@@ -13,9 +14,14 @@ export class AppComponent implements OnInit{
   title = 'app';
   loading = signal(false);
   private readonly router = inject(Router);
+  private readonly users = inject(UserService);
   private readonly destroyRef = inject(DestroyRef);
 
   ngOnInit() {
+    this.users.getUser().pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe()
+
     this.router.events.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(event => {
