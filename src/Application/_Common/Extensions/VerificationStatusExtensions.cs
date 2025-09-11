@@ -15,4 +15,11 @@ public static class VerificationStatusExtensions
             _ => throw new RestApiResponseException("Invalid status change target.")
         };
     }
+
+    public static ActionType GetRequiredActionType(this VerificationStatus oldStatus, VerificationStatus newStatus)
+    {
+        return newStatus == VerificationStatus.Rejected || oldStatus == VerificationStatus.Pending
+           ? newStatus.ToRequiredActionType()
+           : oldStatus.ToRequiredActionType();
+    }
 }
