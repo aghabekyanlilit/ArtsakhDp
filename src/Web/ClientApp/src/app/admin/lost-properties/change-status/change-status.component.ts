@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {AfterViewInit, Component, DestroyRef, ElementRef, inject, OnInit, viewChild} from '@angular/core';
 import {MatButton, MatIconButton} from "@angular/material/button";
 import {
   MAT_DIALOG_DATA,
@@ -25,6 +25,7 @@ import {ActionType, InformationType} from "../../../auth-api-client";
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {getActionType} from "./getActionType";
 import {UserService} from "../../user/user.service";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
 
 export interface ChangeStatusData {
   entityId: string;
@@ -55,34 +56,37 @@ export interface ChangeStatusData {
     MatSelect,
     NgForOf,
     HasPermissionDirective,
-    MatIconButton
+    MatIconButton,
+    LoaderComponent
   ],
   templateUrl: './change-status.component.html',
   styleUrl: './change-status.component.css'
 })
-export class ChangeStatusComponent implements OnInit{
+export class ChangeStatusComponent implements OnInit, AfterViewInit{
   #lostProperties = inject(LostPropertiesService);
   #dialogRef = inject(MatDialogRef<any>);
   #destroyRef = inject(DestroyRef);
   readonly data = inject<ChangeStatusData>(MAT_DIALOG_DATA);
   private user = inject(UserService).user;
-
+  isLoading = false;
   formGroup: FormGroup;
-  verificationStatuses = Object.keys(VerificationStatus)
-    .filter(key => !isNaN(Number(key)))
-    .map(key => Number(key))
-    .filter(value => value !== this.data.currentStatus);
+  permissionCheck = viewChild<HasPermissionDirective>('perm');
+
+
+  ngAfterViewInit() {
+    console.log('Permission value:', this.permissionCheck().showControl());
+    if(this.data.direction == 'back' && !this.permissionCheck().showControl())
+      this.formGroup.removeControl('newStatus')
+  }
 
   ngOnInit(): void {
     this.buildForm()
-
-    if(this.data.direction == 'back' && this.user.roles.some(r => r == 'Admin' || r == 'Coordinator'))
-      this.formGroup.addControl('newStatus', new FormControl('', Validators.required))
   }
 
   buildForm(): any {
     this.formGroup = new FormGroup({
-      comment: new FormControl()
+      comment: new FormControl(),
+      newStatus: new FormControl('', Validators.required)
     })
   }
 
@@ -92,6 +96,7 @@ export class ChangeStatusComponent implements OnInit{
       return;
     }
 
+    this.isLoading = true;
     let command = Object.assign(new ChangeVerificationStatusCommand(), this.formGroup.value);
     command.entityId = this.data.entityId;
 
@@ -106,6 +111,7 @@ export class ChangeStatusComponent implements OnInit{
       takeUntilDestroyed(this.#destroyRef),
       tap(x=>{
         this.#dialogRef.close(true);
+        this.isLoading = false;
       }),
       catchError(x=> {
         return EMPTY;

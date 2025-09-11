@@ -38,6 +38,7 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {ActionType, InformationType, UsersClient} from "../../../auth-api-client";
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {getActionType} from "../change-status/getActionType";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-buildings',
@@ -71,7 +72,8 @@ import {getActionType} from "../change-status/getActionType";
     NgIf,
     RouterLink,
     MatProgressSpinner,
-    HasPermissionDirective
+    HasPermissionDirective,
+    LoaderComponent
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css'

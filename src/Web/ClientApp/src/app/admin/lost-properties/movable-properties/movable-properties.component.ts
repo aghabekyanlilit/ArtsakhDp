@@ -43,6 +43,7 @@ import {
 } from "@angular/material/datepicker";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-movable-properties',
@@ -80,7 +81,8 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
     MatEndDate,
     MatStartDate,
     RouterLink,
-    MatProgressSpinner
+    MatProgressSpinner,
+    LoaderComponent
   ],
   templateUrl: './movable-properties.component.html',
   styleUrl: './movable-properties.component.css'

@@ -127,7 +127,6 @@
                     *hasPermission="element.verificationStatus == VerificationStatus.Approved ||
                      element.verificationStatus == VerificationStatus.Rejected ? ['Admin', 'Coordinator']
                      : ['Admin', 'Coordinator', 'Operator'];
-                                    dir: 'back';
                                     informationType: InformationType.Building;
                                     actionType: getActionType(element.verificationStatus);
                                     show: element.verificationStatus != VerificationStatus.None
@@ -137,19 +136,20 @@
             <button mat-icon-button class="flat-icon-button"
                     [matTooltip]="'person.status' | translate"
                     (click)="moveAhead(element)"
-                    *hasPermission="['Admin', 'Coordinator', 'Operator'];
+                    *hasPermission="['Admin', 'Coordinator', 'Operator']; dir: 'ahead';
                                     show: element.verificationStatus != VerificationStatus.Rejected
                                       && element.verificationStatus != VerificationStatus.Approved;
-                                    actionType: element.verificationStatus != VerificationStatus.Pending
-                                      ? getActionType(element.verificationStatus) : null;
+                                    actionType: getActionType(element.verificationStatus);
                                     informationType: InformationType.Building">
               <mat-icon class="material-symbols-outlined">tab_move</mat-icon>
             </button>
             <button mat-icon-button class="flat-icon-button"
                     [matTooltip]="'person.status' | translate"
-                    *hasPermission="['Admin', 'Coordinator', 'Operator'];
-                                    show: element.verificationStatus != VerificationStatus.Rejected;
-                                    actionType: ActionType.Reject; informationType: InformationType.Building"
+                    *hasPermission="['Admin', 'Coordinator', 'Operator']; dir: 'reject';
+                                    show: element.verificationStatus != VerificationStatus.Rejected
+                                      && element.verificationStatus != VerificationStatus.Pending;
+                                    actionType: getActionType(element.verificationStatus);
+                                    informationType: InformationType.Building"
                     (click)="reject(element)">
               <mat-icon class="material-symbols-outlined">close</mat-icon>
             </button>
@@ -181,5 +181,5 @@
 </ng-template>
 
 <div *ngIf="isLoading" class="mat-spinner-container">
-  <mat-spinner></mat-spinner>
+  <app-loader></app-loader>
 </div>
