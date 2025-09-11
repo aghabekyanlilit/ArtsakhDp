@@ -10,6 +10,7 @@ public partial class PersonService : IPersonService
     public async Task<Guid> MergePeopleAsync(MergePeopleCommand request, CancellationToken cancellationToken)
     { 
         var personA = await context.People
+            .Include(p => p.User)
             .Include(p => p.PersonTranslations)
             .Include(p => p.AssetCoOwnerships)
             .Include(p => p.RelationshipsFrom)
@@ -19,6 +20,7 @@ public partial class PersonService : IPersonService
             ?? throw new NotFoundException(nameof(Person), request.FirstPersonId);
 
         var personB = await context.People
+            .Include(p => p.User)
             .Include(p => p.PersonTranslations)
             .Include(p => p.AssetCoOwnerships)
             .Include(p => p.RelationshipsFrom)
@@ -199,7 +201,7 @@ public partial class PersonService : IPersonService
         if (string.IsNullOrWhiteSpace(retained.TribeName) && !string.IsNullOrWhiteSpace(merged.TribeName))
             retained.TribeName = merged.TribeName;
 
-        retained.IsPreverified = retained.IsPreverified || merged.IsPreverified;
+        retained.VerificationStatus = merged.VerificationStatus;
     }
 }
 

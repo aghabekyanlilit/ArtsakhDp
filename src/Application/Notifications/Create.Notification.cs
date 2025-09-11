@@ -17,8 +17,13 @@ public partial class NotificationService
         var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
 
         notification.UserNotifications = await users
-            .Select(u => new UserNotification(u.Id, u.Email, u.PhoneNumber, notification.Id))
-            .ToHashSetAsync(cancellationToken);
+         .Where(u => u.User != null)
+         .Select(u => new UserNotification(
+             u.User!.Id,
+             u.User.Email ?? string.Empty,
+             u.User.PhoneNumber ?? string.Empty,
+             notification.Id))
+         .ToHashSetAsync(cancellationToken);
 
         notification.NotificationUserFilter = new NotificationUserFilter()
         {
