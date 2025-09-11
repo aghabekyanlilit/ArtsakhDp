@@ -17,6 +17,7 @@ export class HasPermissionDirective implements OnInit{
   public hasPermissionActionType = input<ActionType>(null);
   public hasPermissionInformationType = input<InformationType>();
   public hasPermissionShow = input<boolean>(false);
+  public hasPermissionRejection = input<boolean>(false);
   public showControl = signal(false);
 
   ngOnInit() {
@@ -35,7 +36,9 @@ export class HasPermissionDirective implements OnInit{
     if(this.hasPermissionActionType() == ActionType.None || this.hasPermissionActionType() == ActionType.Reject){
       if(!this.hasPermission().includes('Operator') ){
         return this.user.roles.some(r => r == 'Admin' || r == 'Coordinator') && this.hasPermissionShow()
-          && this.user.permissions.some(p => p.informationType === this.hasPermissionInformationType());
+          && this.user.permissions.some(p => p.informationType === this.hasPermissionInformationType())
+          && (this.hasPermissionRejection()
+            ? this.user.permissions.some(p => p.actionTypes.includes(ActionType.Reject)) : true);
       }
     }
 

@@ -136,7 +136,7 @@
             <button mat-icon-button class="flat-icon-button"
                     [matTooltip]="'person.status' | translate"
                     (click)="moveAhead(element)"
-                    *hasPermission="['Admin', 'Coordinator', 'Operator']; dir: 'ahead';
+                    *hasPermission="['Admin', 'Coordinator', 'Operator'];
                                     show: element.verificationStatus != VerificationStatus.Rejected
                                       && element.verificationStatus != VerificationStatus.Approved;
                                     actionType: getActionType(element.verificationStatus);
@@ -145,10 +145,12 @@
             </button>
             <button mat-icon-button class="flat-icon-button"
                     [matTooltip]="'person.status' | translate"
-                    *hasPermission="['Admin', 'Coordinator', 'Operator']; dir: 'reject';
+                    *hasPermission="element.verificationStatus == VerificationStatus.Approved
+                      ? ['Admin', 'Coordinator'] : ['Admin', 'Coordinator', 'Operator'];
                                     show: element.verificationStatus != VerificationStatus.Rejected
                                       && element.verificationStatus != VerificationStatus.Pending;
                                     actionType: getActionType(element.verificationStatus);
+                                    rejection: true;
                                     informationType: InformationType.Building"
                     (click)="reject(element)">
               <mat-icon class="material-symbols-outlined">close</mat-icon>
