@@ -1,6 +1,8 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application.People.Models.Commands.Merge;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.People;
 public partial class PersonService : IPersonService
@@ -25,8 +27,7 @@ public partial class PersonService : IPersonService
             .FirstOrDefaultAsync(p => p.Id == request.SecondPersonId, cancellationToken)
             ?? throw new NotFoundException(nameof(Person), request.SecondPersonId);
 
-        var retainedPerson = ChooseRetainedPerson(personA, personB);
-        var mergedPerson = retainedPerson == personA ? personB : personA;
+        var (retainedPerson, mergedPerson, shouldCopyData) = ChooseRetainedPerson(personA, personB);
 
         mergedPerson.PersonFiles = await context.PersonFiles
             .Where(f => f.PersonId == mergedPerson.Id)
@@ -39,6 +40,7 @@ public partial class PersonService : IPersonService
             retainedPerson.PersonFiles.Add(file);
         }
 
+        // Asset Co-ownerships
         retainedPerson.AssetCoOwnerships ??= new List<AssetCoOwnership>();
         foreach (var co in mergedPerson.AssetCoOwnerships)
         {
@@ -46,6 +48,7 @@ public partial class PersonService : IPersonService
             retainedPerson.AssetCoOwnerships.Add(co);
         }
 
+        // Relationships
         mergedPerson.RelationshipsFrom ??= new List<PersonRelationship>();
         foreach (var rel in mergedPerson.RelationshipsFrom)
         {
@@ -66,7 +69,10 @@ public partial class PersonService : IPersonService
                 retainedPerson.PersonTranslations.Add(t);
         }
 
-        //mergedPerson.MergedToPersonId = retainedPerson.Id;
+        if (shouldCopyData)
+            CopyPersonalData(retainedPerson, mergedPerson);
+
+        mergedPerson.MergedToPersonId = retainedPerson.Id;
 
         await personMergeHistoryService.CreateAsync(mergedPerson.Id, retainedPerson.Id, cancellationToken);
 
@@ -75,18 +81,125 @@ public partial class PersonService : IPersonService
         return retainedPerson.Id;
     }
 
-    private static Person ChooseRetainedPerson(Person a, Person b)
+    private static (Person Retained, Person Merged, bool CopyData) ChooseRetainedPerson(Person a, Person b)
     {
-        // User > FamilyMember > CoOwner > plain Person
-        if (a.User != null) return a;
-        if (b.User != null) return b;
+        // If both are Users
+        if (a.User != null && b.User != null)
+        {
+            if (IsHigherVerification(a, b))
+                return (a, b, true);
+            return (b, a, true);
+        }
 
-        if (a.RelationshipsFrom.Any() || a.RelationshipsTo.Any()) return a;
-        if (b.RelationshipsFrom.Any() || b.RelationshipsTo.Any()) return b;
+        // User vs FamilyMember
+        if (a.User != null && b.IsExclusiveFamilyMember())
+        {
+            if (a.VerificationStatus == VerificationStatus.None && b.VerificationStatus == VerificationStatus.Approved)
+                return (a, b, true); // copy into user
+            return (a, b, false); // otherwise keep user
+        }
+        if (b.User != null && a.IsExclusiveFamilyMember())
+        {
+            if (b.VerificationStatus == VerificationStatus.None && a.VerificationStatus == VerificationStatus.Approved)
+                return (b, a, true);
+            return (b, a, false);
+        }
 
-        if (a.AssetCoOwnerships.Any()) return a;
-        if (b.AssetCoOwnerships.Any()) return b;
+        // User vs CoOwner -> keep user, no copy
+        if (a.User != null && b.IsExclusiveCoOwner()) return (a, b, false);
+        if (b.User != null && a.IsExclusiveCoOwner()) return (b, a, false);
 
-        return a;
+        // FamilyMember vs FamilyMember -> keep higher verification
+        if (a.IsExclusiveFamilyMember() && b.IsExclusiveFamilyMember())
+        {
+            if (IsHigherVerification(a, b))
+                return (a, b, true);
+            return (b, a, true);
+        }
+
+        // FamilyMember vs CoOwner -> keep family member, no copy
+        if (a.IsExclusiveFamilyMember() && b.IsExclusiveCoOwner()) return (a, b, false);
+        if (b.IsExclusiveFamilyMember() && a.IsExclusiveCoOwner()) return (b, a, false);
+
+        // CoOwner vs CoOwner -> just pick one, no copy
+        if (a.IsExclusiveCoOwner() && b.IsExclusiveCoOwner()) return (a, b, false);
+
+        // Default: retain a
+        return (a, b, false);
+    }
+
+    private static bool IsHigherVerification(Person a, Person b)
+    {
+        if (a.VerificationStatus == VerificationStatus.Rejected) return false;
+        if (b.VerificationStatus == VerificationStatus.Rejected) return true;
+
+        return a.VerificationStatus > b.VerificationStatus;
+    }
+
+    private static void CopyPersonalData(Person retained, Person merged)
+    {
+        if (string.IsNullOrWhiteSpace(retained.IdentityDocumentNumber) &&
+         !string.IsNullOrWhiteSpace(merged.IdentityDocumentNumber))
+        {
+            retained.IdentityDocumentNumber = merged.IdentityDocumentNumber;
+            retained.IdentityDocumentType = merged.IdentityDocumentType;
+            retained.DocumentIssueDate = merged.DocumentIssueDate;
+            retained.DocumentExpiryDate = merged.DocumentExpiryDate;
+            retained.DocumentIssuer = merged.DocumentIssuer;
+        }
+
+        if (!retained.Gender.HasValue && merged.Gender.HasValue)
+            retained.Gender = merged.Gender;
+
+        if (!retained.AddressMatches.HasValue && merged.AddressMatches.HasValue)
+            retained.AddressMatches = merged.AddressMatches;
+
+        if (string.IsNullOrWhiteSpace(retained.Education) && !string.IsNullOrWhiteSpace(merged.Education))
+            retained.Education = merged.Education;
+
+        if (string.IsNullOrWhiteSpace(retained.Degree) && !string.IsNullOrWhiteSpace(merged.Degree))
+            retained.Degree = merged.Degree;
+
+        if (string.IsNullOrWhiteSpace(retained.Profession) && !string.IsNullOrWhiteSpace(merged.Profession))
+            retained.Profession = merged.Profession;
+
+        if (string.IsNullOrWhiteSpace(retained.Occupation) && !string.IsNullOrWhiteSpace(merged.Occupation))
+            retained.Occupation = merged.Occupation;
+
+        if (string.IsNullOrWhiteSpace(retained.StudyInstitution) && !string.IsNullOrWhiteSpace(merged.StudyInstitution))
+            retained.StudyInstitution = merged.StudyInstitution;
+
+        if (string.IsNullOrWhiteSpace(retained.HealthCondition) && !string.IsNullOrWhiteSpace(merged.HealthCondition))
+            retained.HealthCondition = merged.HealthCondition;
+
+        if (!retained.DependentsCount.HasValue && merged.DependentsCount.HasValue)
+            retained.DependentsCount = merged.DependentsCount;
+
+        if (!retained.IsWillingToReturnToHomeland.HasValue && merged.IsWillingToReturnToHomeland.HasValue)
+        {
+            retained.IsWillingToReturnToHomeland = merged.IsWillingToReturnToHomeland;
+            retained.ReturnToHomelandComment = merged.ReturnToHomelandComment;
+        }
+
+        if (!retained.NeedsFinancialAssistance.HasValue && merged.NeedsFinancialAssistance.HasValue)
+        {
+            retained.NeedsFinancialAssistance = merged.NeedsFinancialAssistance;
+            retained.FinancialAssistanceNeedComment = merged.FinancialAssistanceNeedComment;
+        }
+
+        if (!retained.IsWillingToProvideFinancialAssistance.HasValue && merged.IsWillingToProvideFinancialAssistance.HasValue)
+        {
+            retained.IsWillingToProvideFinancialAssistance = merged.IsWillingToProvideFinancialAssistance;
+            retained.FinancialAssistanceOfferComment = merged.FinancialAssistanceOfferComment;
+        }
+
+        if (!retained.HasPropertyInArtsakh.HasValue && merged.HasPropertyInArtsakh.HasValue)
+            retained.HasPropertyInArtsakh = merged.HasPropertyInArtsakh;
+
+        if (string.IsNullOrWhiteSpace(retained.TribeName) && !string.IsNullOrWhiteSpace(merged.TribeName))
+            retained.TribeName = merged.TribeName;
+
+        retained.IsPreverified = retained.IsPreverified || merged.IsPreverified;
     }
 }
+

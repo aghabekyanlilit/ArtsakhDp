@@ -996,6 +996,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("MergedToPersonId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool?>("NeedsFinancialAssistance")
                         .HasColumnType("boolean");
 
@@ -1032,6 +1035,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BirthplaceId");
+
+                    b.HasIndex("MergedToPersonId");
 
                     b.HasIndex("RegistrationAddressId");
 
@@ -1077,6 +1082,34 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("PersonId");
 
                     b.ToTable("PersonFiles");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonMergeHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("MergedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("MergedByUserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("MergedPersonId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RetainedPersonId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MergedPersonId");
+
+                    b.HasIndex("RetainedPersonId");
+
+                    b.ToTable("PersonMergeHistories");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonRelationship", b =>
@@ -2129,6 +2162,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("BirthplaceId");
 
+                    b.HasOne("ArtsakhApp.Domain.Entities.Person", "MergedToPerson")
+                        .WithMany()
+                        .HasForeignKey("MergedToPersonId");
+
                     b.HasOne("ArtsakhApp.Domain.Entities.Address", "RegistrationAddress")
                         .WithMany()
                         .HasForeignKey("RegistrationAddressId");
@@ -2138,6 +2175,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasForeignKey("ResidentialAddressId");
 
                     b.Navigation("Birthplace");
+
+                    b.Navigation("MergedToPerson");
 
                     b.Navigation("RegistrationAddress");
 
@@ -2161,6 +2200,25 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("FileMetadata");
 
                     b.Navigation("Person");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonMergeHistory", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Person", "MergedPerson")
+                        .WithMany()
+                        .HasForeignKey("MergedPersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.Person", "RetainedPerson")
+                        .WithMany()
+                        .HasForeignKey("RetainedPersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MergedPerson");
+
+                    b.Navigation("RetainedPerson");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonRelationship", b =>
