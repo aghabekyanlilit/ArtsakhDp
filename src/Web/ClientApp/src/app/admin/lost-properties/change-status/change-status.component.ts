@@ -75,7 +75,7 @@ export class ChangeStatusComponent implements OnInit, AfterViewInit{
 
   ngAfterViewInit() {
     console.log('Permission value:', this.permissionCheck().showControl());
-    if(this.data.direction == 'back' && !this.permissionCheck().showControl())
+    if(!this.permissionCheck().showControl())
       this.formGroup.removeControl('newStatus')
   }
 
@@ -91,6 +91,8 @@ export class ChangeStatusComponent implements OnInit, AfterViewInit{
   }
 
   submit() {
+    console.log(this.formGroup)
+
     if (this.formGroup.invalid) {
       this.formGroup.markAllAsTouched();
       return;

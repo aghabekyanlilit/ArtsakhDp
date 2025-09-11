@@ -49,6 +49,8 @@ export class HasPermissionDirective implements OnInit{
     }
 
     return this.user.permissions.some(p => p.informationType === this.hasPermissionInformationType()
-      && p.actionTypes.includes(this.hasPermissionActionType())) && this.hasPermissionShow();
+      && p.actionTypes.includes(this.hasPermissionActionType())) && this.hasPermissionShow()
+      && (this.hasPermissionRejection()
+        ? this.user.permissions.some(p => p.actionTypes.includes(ActionType.Reject)) : true);
   }
 }
