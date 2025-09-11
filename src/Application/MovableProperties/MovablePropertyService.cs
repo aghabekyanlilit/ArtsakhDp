@@ -565,15 +565,40 @@ public class MovablePropertyService(
 
         if (!currentUserService.IsInRole(Roles.SuperAdmin))
         {
-            var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
-
-            await permissionCheckerService.EnsureHasPermissionAsync(
-                InformationType.MovableProperty,
-                requiredActionType,
-                cancellationToken);
-
             bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
-                                        currentUserService.IsInRole(Roles.Coordinator);
+                                       currentUserService.IsInRole(Roles.Coordinator);
+
+            bool requiresPermissionCheck = true;
+
+            if (isAdminOrCoordinator && (oldStatus == VerificationStatus.Approved || oldStatus == VerificationStatus.Rejected)
+                && (int)newStatus < (int)oldStatus)
+            {
+                requiresPermissionCheck = false;
+            }
+
+            if (requiresPermissionCheck)
+            {
+                if (newStatus == VerificationStatus.Rejected)
+                {
+                    if (oldStatus == VerificationStatus.Pending)
+                        throw new RestApiResponseException("You cannot reject directly from Pending status.");
+
+                    await permissionCheckerService.EnsureHasAllPermissionsAsync(
+                            InformationType.MovableProperty,
+                            new[] { oldStatus.ToRequiredActionType(), ActionType.Reject },
+                            cancellationToken);
+                }
+                else
+                {
+                    var requiredActionType = oldStatus.GetRequiredActionType(newStatus);
+
+                    await permissionCheckerService.EnsureHasPermissionAsync(
+                        InformationType.MovableProperty,
+                        requiredActionType,
+                        cancellationToken);
+
+                }
+            }
 
             VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
         }
@@ -588,12 +613,6 @@ public class MovablePropertyService(
 
         movableProperty.VerificationStatus = request.NewStatus;
         await context.SaveChangesAsync(cancellationToken);
-    }
-    private static ActionType GetRequiredActionType(VerificationStatus oldStatus, VerificationStatus newStatus)
-    {
-        return newStatus == VerificationStatus.Rejected || oldStatus == VerificationStatus.Pending
-            ? newStatus.ToRequiredActionType()
-            : oldStatus.ToRequiredActionType();
     }
 
     public async Task<List<CoOwnedMovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(

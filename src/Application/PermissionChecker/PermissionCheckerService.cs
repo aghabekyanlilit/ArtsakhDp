@@ -80,4 +80,32 @@ public class PermissionCheckerService(
                 p.ActionType == requiredActionType,
                 cancellationToken);
     }
+
+    public async Task EnsureHasAllPermissionsAsync(
+        InformationType informationType,
+        ActionType[] requiredActionTypes,
+        CancellationToken cancellationToken)
+    {
+        var userId = currentUserService.Id;
+        if (string.IsNullOrEmpty(userId))
+            throw new RestApiResponseException("Unauthorized access.");
+
+        if (currentUserService.IsInRole(Roles.SuperAdmin))
+            return;
+
+        var userPermissions = await context.EmployeePermissions
+            .Where(p => p.EmployeeProfile.UserId == userId && p.InformationType == informationType)
+            .Select(p => p.ActionType)
+            .ToListAsync(cancellationToken);
+
+        var missingPermissions = requiredActionTypes.Except(userPermissions).ToList();
+
+        if (missingPermissions.Any())
+        {
+            var actions = string.Join(", ", missingPermissions);
+            throw new RestApiResponseException(
+                $"Missing required permissions: [{actions}] on {informationType}.");
+        }
+    }
+
 }

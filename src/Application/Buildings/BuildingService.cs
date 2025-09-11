@@ -574,10 +574,10 @@ public class BuildingService(
         if (!currentUserService.IsInRole(Roles.SuperAdmin))
         {
             bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
-                                        currentUserService.IsInRole(Roles.Coordinator);
+                                       currentUserService.IsInRole(Roles.Coordinator);
 
             bool requiresPermissionCheck = true;
-
+        
             if (isAdminOrCoordinator && (oldStatus == VerificationStatus.Approved || oldStatus == VerificationStatus.Rejected)
                 && (int)newStatus < (int)oldStatus)
             {
@@ -586,34 +586,41 @@ public class BuildingService(
 
             if (requiresPermissionCheck)
             {
-                var requiredActionType = GetRequiredActionType(oldStatus, request.NewStatus);
+                if (newStatus == VerificationStatus.Rejected)
+                {
+                    if (oldStatus == VerificationStatus.Pending)
+                        throw new RestApiResponseException("You cannot reject directly from Pending status.");
 
-                await permissionCheckerService.EnsureHasPermissionAsync(
-                    InformationType.Building,
-                    requiredActionType,
-                    cancellationToken);
+                    await permissionCheckerService.EnsureHasAllPermissionsAsync(
+                            InformationType.Building,
+                            new[] { oldStatus.ToRequiredActionType(), ActionType.Reject },
+                            cancellationToken);
+                }
+                else
+                {
+                    var requiredActionType = oldStatus.GetRequiredActionType(newStatus);
+
+                    await permissionCheckerService.EnsureHasPermissionAsync(
+                        InformationType.Building,
+                        requiredActionType,
+                        cancellationToken);
+
+                }
             }
 
             VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
         }
-    
-        await verificationStatusHistoryService.LogStatusChangeAsync(
-            building.Id,
-            VerificationEntityType.Building,
-            oldStatus,
-            request.NewStatus,
-            request.Comment,
-            cancellationToken);
-    
-        building.VerificationStatus = request.NewStatus;
-        await context.SaveChangesAsync(cancellationToken);
-    }
 
-    private static ActionType GetRequiredActionType(VerificationStatus oldStatus, VerificationStatus newStatus)
-    {
-        return newStatus == VerificationStatus.Rejected || oldStatus == VerificationStatus.Pending
-            ? newStatus.ToRequiredActionType()
-            : oldStatus.ToRequiredActionType();
+        await verificationStatusHistoryService.LogStatusChangeAsync(
+           building.Id,
+           VerificationEntityType.Building,
+           oldStatus,
+           newStatus,
+           request.Comment,
+           cancellationToken);
+
+        building.VerificationStatus = newStatus;
+        await context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<List<CoOwnedBuildingResponse>> GetCoOwnedBuildingsAsync(GetUserBuildingsQuery query, CancellationToken cancellationToken)
