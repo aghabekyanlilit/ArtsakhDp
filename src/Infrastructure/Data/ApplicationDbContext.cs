@@ -62,7 +62,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<UserMessage> UserMessages => Set<UserMessage>();
     public DbSet<VerificationStatusHistory> VerificationStatusHistories => Set<VerificationStatusHistory>();
     public DbSet<EmployeeProfile> EmployeeProfiles => Set<EmployeeProfile>();
-   // public DbSet<PersonMergeHistory> PersonMergeHistories => Set<PersonMergeHistory>();
+    public DbSet<PersonMergeHistory> PersonMergeHistories => Set<PersonMergeHistory>();
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
         SaveChangesAsync(true, cancellationToken);

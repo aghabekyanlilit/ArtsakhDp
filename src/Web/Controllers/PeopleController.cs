@@ -6,6 +6,7 @@ using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Models.Commands.Merge;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using ArtsakhApp.Application.People.Models.Commands.Update;
@@ -174,5 +175,24 @@ public class PeopleController(
     {
         var result = await personService.GetPeopleForNotificationAsync(query, cancellationToken);
         return Ok(result);
+    }
+
+    [HttpGet("non-local-citizens")]
+    public async Task<ActionResult<PaginatedList<NonLocalCitizenResponse>>> GetNonLocalCitizens(
+       [FromQuery] GetNonLocalCitizensQuery query,
+       CancellationToken cancellationToken)
+    {
+        var result = await personService.GetNonLocalCitizensAsync(query, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpPost("merge")]
+    public async Task<ActionResult<Guid>> MergePeople(
+        [FromBody] MergePeopleCommand request,
+        CancellationToken cancellationToken)
+    {
+        var mergedPersonId = await personService.MergePeopleAsync(request, cancellationToken);
+        return Ok(mergedPersonId);
     }
 }
