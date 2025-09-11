@@ -48,6 +48,7 @@ import {
 import {MatTooltip} from "@angular/material/tooltip";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-legal-entities',
@@ -85,7 +86,8 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
     MatTooltip,
     DatePipe,
     RouterLink,
-    MatProgressSpinner
+    MatProgressSpinner,
+    LoaderComponent
   ],
   templateUrl: './legal-entities.component.html',
   styleUrl: './legal-entities.component.css'

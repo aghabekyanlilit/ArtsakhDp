@@ -3,28 +3,30 @@
 </h1>
 <form [formGroup]="formGroup" (ngSubmit)="submit()">
   <mat-dialog-content>
-    <mat-form-field appearance="outline" class="w-100"
-                    *hasPermission="['Admin', 'Coordinator'];
-                    show: data.direction == 'back';
-                    informationType: InformationType.Building">
-      <mat-label>{{ 'person.statusHistory.newStatus' | translate }}</mat-label>
-      <mat-select formControlName="newStatus">
-        <mat-option [value]="VerificationStatus.Pending">
-          {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.Pending] | translate }}
-        </mat-option>
-        <mat-option [value]="VerificationStatus.InProgress"
-                    *ngIf="data.currentStatus > VerificationStatus.InProgress">
-          {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.InProgress] | translate }}
-        </mat-option>
-        <mat-option [value]="VerificationStatus.UnderReview"
-                    *ngIf="data.currentStatus > VerificationStatus.UnderReview">
-          {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.UnderReview] | translate }}
-        </mat-option>
-      </mat-select>
-      <mat-error *ngIf="formGroup.get('newStatus').hasError('required')">
-        {{ 'validationMessages.required' | translate }}
-      </mat-error>
-    </mat-form-field>
+    <ng-template [hasPermission]="['Admin', 'Coordinator']" #perm='hasPermission'
+                 [hasPermissionActionType]="getActionType(data.currentStatus)"
+                 [hasPermissionShow]="data.direction == 'back'"
+                 [hasPermissionInformationType]="data.informationType">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>{{ 'person.statusHistory.newStatus' | translate }}</mat-label>
+        <mat-select formControlName="newStatus">
+          <mat-option [value]="VerificationStatus.Pending">
+            {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.Pending] | translate }}
+          </mat-option>
+          <mat-option [value]="VerificationStatus.InProgress"
+                      *ngIf="data.currentStatus > VerificationStatus.InProgress">
+            {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.InProgress] | translate }}
+          </mat-option>
+          <mat-option [value]="VerificationStatus.UnderReview"
+                      *ngIf="data.currentStatus > VerificationStatus.UnderReview">
+            {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.UnderReview] | translate }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="formGroup.get('newStatus')?.hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
+      </mat-form-field>
+    </ng-template>
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>{{ 'person.statusHistory.comment' | translate }}</mat-label>
       <textarea matInput formControlName="comment"></textarea>
@@ -35,3 +37,7 @@
     <button mat-flat-button type="submit" class="bg-gradient">{{ 'save' | translate }}</button>
   </mat-dialog-actions>
 </form>
+
+<div *ngIf="isLoading" class="mat-spinner-container">
+  <app-loader></app-loader>
+</div>

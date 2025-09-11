@@ -36,6 +36,7 @@ import {TranslatePipe} from "@ngx-translate/core";
 import {MatTooltip} from "@angular/material/tooltip";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-lands',
@@ -67,7 +68,8 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
     NgForOf,
     MatTooltip,
     RouterLink,
-    MatProgressSpinner
+    MatProgressSpinner,
+    LoaderComponent
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'
