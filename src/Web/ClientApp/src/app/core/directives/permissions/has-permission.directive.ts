@@ -16,7 +16,7 @@ export class HasPermissionDirective implements OnInit{
   public hasPermissionActionType = input<ActionType>(null);
   public hasPermissionInformationType = input<InformationType>();
   public hasPermissionShow = input<boolean | null>(null);
-  public hasPermissionShowOption = input<boolean>(true);
+  public hasPermissionDir = input<'back' | 'ahead'>();
 
   ngOnInit() {
     if (this.checkPermissions()) {
@@ -28,8 +28,11 @@ export class HasPermissionDirective implements OnInit{
     if(this.user.roles.includes('SuperAdmin'))
       return true;
 
-    if(!this.hasPermissionShowOption())
-      return false;
+    if(!this.hasPermission().includes('Operator') || this.hasPermissionDir() == 'back'
+      && this.user.roles.some(r => r == 'Admin' || r == 'Coordinator')){
+      return this.user.permissions.some(p => p.informationType === this.hasPermissionInformationType())
+        && this.user.roles.some(r => r == 'Admin' || r == 'Coordinator') && this.hasPermissionShow();
+    }
 
     if(!this.hasPermissionActionType())
       return this.user.permissions.some(p => p.informationType === this.hasPermissionInformationType())
@@ -38,5 +41,6 @@ export class HasPermissionDirective implements OnInit{
     return this.user.permissions.some(p => p.informationType === this.hasPermissionInformationType()
       && p.actionTypes.includes(this.hasPermissionActionType()))
       && this.user.roles.some(r => this.hasPermission().includes(r))
+      && this.hasPermissionShow()
   }
 }

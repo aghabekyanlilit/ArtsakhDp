@@ -3,6 +3,8 @@ import {ActionType} from "../../../auth-api-client";
 
 export function getActionType(verificationStatus: VerificationStatus): ActionType {
   switch (verificationStatus) {
+    case VerificationStatus.Pending:
+      return ActionType.Process;
     case VerificationStatus.InProgress:
       return ActionType.Process;
     case VerificationStatus.UnderReview:
