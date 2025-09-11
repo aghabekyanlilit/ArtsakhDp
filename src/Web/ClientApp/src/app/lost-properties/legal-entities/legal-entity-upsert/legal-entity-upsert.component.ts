@@ -119,6 +119,10 @@ export class LegalEntityUpsertComponent implements OnInit {
 
     this.isLoading.set(true);
 
+    const formValue = { ...this.formGroup.value };
+    if (formValue.taxNumber === '') formValue.taxNumber = null;
+    if (formValue.registrationNumber === '') formValue.registrationNumber = null;
+
     const command = this.id
       ? Object.assign(new UpdateLegalPersonCommand(), this.formGroup.value, {
         id: this.id,

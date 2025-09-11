@@ -19,4 +19,5 @@ public class LegalPersonBaseResponse
     public bool HasRegistryExtractFiles { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
     public string? OwnerFullName { get; set; }  
+    public string? OwnerSocialCard { get; set; }  
 }

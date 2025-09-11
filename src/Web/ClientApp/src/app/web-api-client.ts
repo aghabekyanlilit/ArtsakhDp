@@ -7416,6 +7416,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
     hasCertificateFiles?: boolean;
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
+    ownerSocialCard?: string | undefined;
 
     constructor(data?: IBuildingBaseResponse) {
         if (data) {
@@ -7436,6 +7437,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
             this.hasCertificateFiles = _data["hasCertificateFiles"];
             this.verificationStatus = _data["verificationStatus"];
             this.ownerFullName = _data["ownerFullName"];
+            this.ownerSocialCard = _data["ownerSocialCard"];
         }
     }
 
@@ -7456,6 +7458,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
         data["hasCertificateFiles"] = this.hasCertificateFiles;
         data["verificationStatus"] = this.verificationStatus;
         data["ownerFullName"] = this.ownerFullName;
+        data["ownerSocialCard"] = this.ownerSocialCard;
         return data;
     }
 }
@@ -7469,6 +7472,7 @@ export interface IBuildingBaseResponse {
     hasCertificateFiles?: boolean;
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
+    ownerSocialCard?: string | undefined;
 }
 
 export class BuildingResponse extends BuildingBaseResponse implements IBuildingResponse {
@@ -8358,6 +8362,7 @@ export class LandBaseResponse implements ILandBaseResponse {
     address?: AddressResponse | undefined;
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
+    ownerSocialCard?: string | undefined;
 
     constructor(data?: ILandBaseResponse) {
         if (data) {
@@ -8378,6 +8383,7 @@ export class LandBaseResponse implements ILandBaseResponse {
             this.address = _data["address"] ? AddressResponse.fromJS(_data["address"]) : <any>undefined;
             this.verificationStatus = _data["verificationStatus"];
             this.ownerFullName = _data["ownerFullName"];
+            this.ownerSocialCard = _data["ownerSocialCard"];
         }
     }
 
@@ -8398,6 +8404,7 @@ export class LandBaseResponse implements ILandBaseResponse {
         data["address"] = this.address ? this.address.toJSON() : <any>undefined;
         data["verificationStatus"] = this.verificationStatus;
         data["ownerFullName"] = this.ownerFullName;
+        data["ownerSocialCard"] = this.ownerSocialCard;
         return data;
     }
 }
@@ -8411,6 +8418,7 @@ export interface ILandBaseResponse {
     address?: AddressResponse | undefined;
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
+    ownerSocialCard?: string | undefined;
 }
 
 export class LandResponse extends LandBaseResponse implements ILandResponse {
@@ -8804,6 +8812,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
     hasRegistryExtractFiles?: boolean;
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
+    ownerSocialCard?: string | undefined;
 
     constructor(data?: ILegalPersonBaseResponse) {
         if (data) {
@@ -8831,6 +8840,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
             this.hasRegistryExtractFiles = _data["hasRegistryExtractFiles"];
             this.verificationStatus = _data["verificationStatus"];
             this.ownerFullName = _data["ownerFullName"];
+            this.ownerSocialCard = _data["ownerSocialCard"];
         }
     }
 
@@ -8858,6 +8868,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
         data["hasRegistryExtractFiles"] = this.hasRegistryExtractFiles;
         data["verificationStatus"] = this.verificationStatus;
         data["ownerFullName"] = this.ownerFullName;
+        data["ownerSocialCard"] = this.ownerSocialCard;
         return data;
     }
 }
@@ -8878,6 +8889,7 @@ export interface ILegalPersonBaseResponse {
     hasRegistryExtractFiles?: boolean;
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
+    ownerSocialCard?: string | undefined;
 }
 
 export class LegalPersonResponse extends LegalPersonBaseResponse implements ILegalPersonResponse {
@@ -9235,6 +9247,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
     hasTechnicalPassportFiles?: boolean;
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
+    ownerSocialCard?: string | undefined;
 
     constructor(data?: IMovablePropertyBaseResponse) {
         if (data) {
@@ -9258,6 +9271,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
             this.hasTechnicalPassportFiles = _data["hasTechnicalPassportFiles"];
             this.verificationStatus = _data["verificationStatus"];
             this.ownerFullName = _data["ownerFullName"];
+            this.ownerSocialCard = _data["ownerSocialCard"];
         }
     }
 
@@ -9281,6 +9295,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
         data["hasTechnicalPassportFiles"] = this.hasTechnicalPassportFiles;
         data["verificationStatus"] = this.verificationStatus;
         data["ownerFullName"] = this.ownerFullName;
+        data["ownerSocialCard"] = this.ownerSocialCard;
         return data;
     }
 }
@@ -9297,6 +9312,7 @@ export interface IMovablePropertyBaseResponse {
     hasTechnicalPassportFiles?: boolean;
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
+    ownerSocialCard?: string | undefined;
 }
 
 export class MovablePropertyResponse extends MovablePropertyBaseResponse implements IMovablePropertyResponse {

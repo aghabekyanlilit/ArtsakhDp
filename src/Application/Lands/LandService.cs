@@ -289,6 +289,7 @@ public class LandService(
                l.HasCertificateFiles,
                l.VerificationStatus,
                OwnerTranslations = l.Person.PersonTranslations,
+               OwnerSocialCard = l.Person.SocialCard,
                Address = new
                {
                    l.Address.Id,
@@ -351,6 +352,7 @@ public class LandService(
             OwnerFullName = TranslationHelper.GetLocalizedValue(landData.OwnerTranslations, langCode, t => t.FirstName)
                         + " " +
                         TranslationHelper.GetLocalizedValue(landData.OwnerTranslations, langCode, t => t.LastName),
+            OwnerSocialCard = landData.OwnerSocialCard,
             CoOwners = coOwners
             // Optional: uncomment when needed
             //Files = l.LandFiles.Select(f => new FileMetadataResponse

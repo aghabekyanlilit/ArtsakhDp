@@ -291,6 +291,7 @@ public class BuildingService(
                b.HasCertificateFiles,
                b.VerificationStatus,
                OwnerTranslations = b.Person.PersonTranslations,
+               OwnerSocialCard = b.Person.SocialCard,
                Address = new
                {
                    b.RegistrationAddress.Id,
@@ -342,6 +343,7 @@ public class BuildingService(
             OwnerFullName = TranslationHelper.GetLocalizedValue(buildingData.OwnerTranslations, langCode, t => t.FirstName)
                         + " " +
                         TranslationHelper.GetLocalizedValue(buildingData.OwnerTranslations, langCode, t => t.LastName),
+            OwnerSocialCard = buildingData.OwnerSocialCard,
             Address = new AddressResponse
             {
                 Id = buildingData.Address.Id,

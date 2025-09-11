@@ -14,4 +14,5 @@ public class MovablePropertyBaseResponse
     public bool HasTechnicalPassportFiles { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
     public string? OwnerFullName { get; set; }
-    }
+    public string? OwnerSocialCard { get; set; }
+}

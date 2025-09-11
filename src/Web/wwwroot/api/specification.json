@@ -6073,6 +6073,10 @@
           "ownerFullName": {
             "type": "string",
             "nullable": true
+          },
+          "ownerSocialCard": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -6557,6 +6561,10 @@
           "ownerFullName": {
             "type": "string",
             "nullable": true
+          },
+          "ownerSocialCard": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -6853,6 +6861,10 @@
           "ownerFullName": {
             "type": "string",
             "nullable": true
+          },
+          "ownerSocialCard": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -7087,6 +7099,10 @@
             "$ref": "#/components/schemas/VerificationStatus"
           },
           "ownerFullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownerSocialCard": {
             "type": "string",
             "nullable": true
           }

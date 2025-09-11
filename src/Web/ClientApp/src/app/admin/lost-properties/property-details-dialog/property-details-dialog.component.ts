@@ -49,4 +49,24 @@ export class PropertyDetailsDialogComponent {
   protected readonly LandType = LandType;
   protected readonly MovablePropertyType = MovablePropertyType;
   protected readonly OrganizationType = OrganizationType;
+
+  ownerAsCoOwner: {
+    id: string;
+    fullName: string;
+    socialCard: string;
+    ownershipPercentage?: number;
+  };
+
+  constructor() {
+    const propertyData = this.data.propertyData;
+
+    this.ownerAsCoOwner = {
+      id: 'owner',
+      fullName: propertyData.ownerFullName,
+      socialCard: propertyData.ownerSocialCard,
+      ...(this.data.propertyType === PropertyType.LegalEntities && {
+        ownershipPercentage: (propertyData as LegalPersonResponse).ownershipPercentage
+      })
+    };
+  }
 }
