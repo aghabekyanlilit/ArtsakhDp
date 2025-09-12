@@ -26,6 +26,7 @@ import {HasPermissionDirective} from "../../../core/directives/permissions/has-p
 import {getActionType} from "./getActionType";
 import {UserService} from "../../user/user.service";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {PeopleService} from "../../people/people.service";
 
 export interface ChangeStatusData {
   entityId: string;
@@ -64,6 +65,7 @@ export interface ChangeStatusData {
 })
 export class ChangeStatusComponent implements OnInit, AfterViewInit{
   #lostProperties = inject(LostPropertiesService);
+  #people = inject(PeopleService);
   #dialogRef = inject(MatDialogRef<any>);
   #destroyRef = inject(DestroyRef);
   readonly data = inject<ChangeStatusData>(MAT_DIALOG_DATA);
@@ -102,40 +104,28 @@ export class ChangeStatusComponent implements OnInit, AfterViewInit{
     let command = Object.assign(new ChangeVerificationStatusCommand(), this.formGroup.value);
     command.entityId = this.data.entityId;
 
-    if(!!this.formGroup.get('newStatus') && !!this.formGroup.get('newStatus').value)
+    if (!!this.formGroup.get('newStatus') && !!this.formGroup.get('newStatus').value)
       command.newStatus = this.formGroup.get('newStatus').value;
-    else if(this.data.direction != 'reject')
+    else if (this.data.direction != 'reject')
       command.newStatus = this.data.direction == 'ahead' ? this.data.currentStatus + 1 : this.data.currentStatus - 1;
     else
-     command.newStatus = VerificationStatus.Rejected;
+      command.newStatus = VerificationStatus.Rejected;
 
-    this.#lostProperties.changeStatus(this.data.informationType, command).pipe(
+    let request$ = this.data.informationType == InformationType.Person
+      ? this.#people.changeVerificationStatus(command)
+      : this.#lostProperties.changeStatus(this.data.informationType, command);
+
+    request$.pipe(
       takeUntilDestroyed(this.#destroyRef),
-      tap(x=>{
+      tap(x => {
         this.#dialogRef.close(true);
         this.isLoading = false;
       }),
-      catchError(x=> {
+      catchError(x => {
         this.isLoading = false;
         return EMPTY;
       })
     ).subscribe();
-
-
-    // if person
-
-    // let command = Object.assign(new ChangeVerificationStatusCommand(), this.formGroup.value);
-    // command.entityId = this.data.entityId;
-    //
-    // this.#people.changeVerificationStatus(command).pipe(
-    //   takeUntil(this._onDestroy),
-    //   tap(x=>{
-    //     this.#dialogRef.close(true);
-    //   }),
-    //   catchError(x=> {
-    //     return EMPTY;
-    //   })
-    // ).subscribe();
   }
 
   protected readonly VerificationStatus = VerificationStatus;

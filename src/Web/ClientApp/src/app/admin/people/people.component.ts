@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {MatButtonModule} from "@angular/material/button";
 import {MatTableDataSource, MatTableModule} from "@angular/material/table";
@@ -16,12 +16,12 @@ import {DatePipe, NgTemplateOutlet} from "@angular/common";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
-import {concatMap, debounceTime, filter, finalize, Subject, takeUntil} from "rxjs";
-import {IdentityDocumentType, PersonResponse, VerificationStatus} from "../../web-api-client";
+import {concatMap, debounceTime, filter, finalize} from "rxjs";
+import { IdentityDocumentType, PersonResponse, VerificationStatus} from "../../web-api-client";
 import {Role} from "../../core/enums/role.enum";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {map, tap} from "rxjs/operators";
-import {DisableUserCommand} from "../../auth-api-client";
+import {DisableUserCommand, InformationType} from "../../auth-api-client";
 import {AddressFormComponent} from "../../shared/address-form/address-form.component";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
@@ -29,8 +29,10 @@ import {TranslateDataComponent} from "./translate-data/translate-data.component"
 import {Messages} from "../../core/constants/messages";
 import {UserService} from "../user/user.service";
 import {DisableUserDialogComponent} from "../user/disable-user-dialog/disable-user-dialog.component";
-import {PeopleService} from "./people.service";
-import {ChangeStatusComponent, ChangeStatusData} from "./change-status/change-status.component";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {getActionType} from "../lost-properties/change-status/getActionType";
+import {HasPermissionDirective} from "../../core/directives/permissions/has-permission.directive";
+import {ChangeStatusComponent} from "../lost-properties/change-status/change-status.component";
 
 export interface StatusTab {
   tab: number,
@@ -65,7 +67,8 @@ export interface StatusTab {
     MatDatepicker,
     MatDatepickerInput,
     MatDatepickerToggle,
-    RouterLink
+    RouterLink,
+    HasPermissionDirective
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css'
@@ -78,8 +81,8 @@ export class PeopleComponent implements OnInit {
   #translate = inject(TranslateService);
   #user = inject(UserService);
   filterForm: FormGroup;
-
-  private _onDestroy = new Subject<void>();
+  private dialog = inject(MatDialog);
+  private destroyRef = inject(DestroyRef);
   isLoading = false;
   columnDefinitions = [
     {def: "fullname", visible: true},
@@ -102,36 +105,13 @@ export class PeopleComponent implements OnInit {
 
   roles = Object.values(Role);
   statusTabs: StatusTab[] = [
-    {
-      tab: 0,
-      status: VerificationStatus.None,
-      icon: 'hourglass_empty'
-    },
-    {
-      tab: 1,
-      status: VerificationStatus.Pending,
-      icon: 'inbox'
-    },
-    {
-      tab: 2,
-      status: VerificationStatus.InProgress,
-      icon: 'autorenew'
-    },
-    {
-      tab: 3,
-      status: VerificationStatus.UnderReview,
-      icon: 'rule'
-    },
-    {
-      tab: 4,
-      status: VerificationStatus.Approved,
-      icon: 'task_alt'
-    },
-    {
-      tab: 5,
-      status: VerificationStatus.Rejected,
-      icon: 'highlight_off'
-    }
+    { tab: 0, status: null, icon: 'all_inbox' },
+    { tab: 1, status: VerificationStatus.None, icon: 'hourglass_empty' },
+    { tab: 2, status: VerificationStatus.Pending, icon: 'inbox' },
+    { tab: 3, status: VerificationStatus.InProgress, icon: 'autorenew' },
+    { tab: 4, status: VerificationStatus.UnderReview, icon: 'rule' },
+    { tab: 5, status: VerificationStatus.Approved, icon: 'task_alt' },
+    { tab: 6, status: VerificationStatus.Rejected, icon: 'highlight_off' }
   ]
 
 
@@ -190,7 +170,7 @@ export class PeopleComponent implements OnInit {
     this.subscribeToFilter();
 
     this.#activatedRoute.data.pipe(
-      takeUntil(this._onDestroy),
+      takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList),
       tap(data => {
         if (!this.dataSource) {
@@ -251,7 +231,7 @@ export class PeopleComponent implements OnInit {
   subscribeToFilter() {
     this.filterForm.valueChanges.pipe(
       debounceTime(500),
-      takeUntil(this._onDestroy),
+      takeUntilDestroyed(this.destroyRef),
       tap(value => {
         this.isLoading = true;
         const queryParams = {
@@ -271,25 +251,6 @@ export class PeopleComponent implements OnInit {
     ).subscribe()
   }
 
-  moveToNextStage(person: PersonResponse, status: VerificationStatus) {
-    const dialogRef = this.#dialog.open(ChangeStatusComponent, {
-      data: {
-        currentStatus: status,
-        entityId: person.personId,
-        fullName: person.fullName,
-      } as ChangeStatusData,
-    });
-    dialogRef.afterClosed().pipe(
-      takeUntil(this._onDestroy),
-      filter(res => !!res),
-      concatMap(_ => {
-        this.#router.navigated = false;
-        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe();
-  }
-
   viewDetails(id: string) {
     this.#router.navigate([id], {relativeTo: this.#activatedRoute});
   }
@@ -306,7 +267,7 @@ export class PeopleComponent implements OnInit {
       minWidth: "80vw"
     });
     dialogRef.afterClosed().pipe(
-      takeUntil(this._onDestroy),
+      takeUntilDestroyed(this.destroyRef),
       filter(res => !!res),
       concatMap(_ => {
         this.#router.navigated = false;
@@ -354,7 +315,7 @@ export class PeopleComponent implements OnInit {
     dialogRef.componentInstance.message = this.#translate.instant(Messages.DISABLE_PERSON, {name: data.fullName});
 
     dialogRef.afterClosed().pipe(
-      takeUntil(this._onDestroy),
+      takeUntilDestroyed(this.destroyRef),
       filter(res => !!res),
       concatMap((x) => {
         const command = new DisableUserCommand({
@@ -375,6 +336,43 @@ export class PeopleComponent implements OnInit {
     this.#router.navigate([`status-history/${personId}`], {relativeTo: this.#activatedRoute});
   }
 
+  moveAhead(person: PersonResponse){
+    this.changeStatus(person, 'ahead')
+  }
+
+  moveBack(person: PersonResponse){
+    this.changeStatus(person, 'back')
+  }
+
+  reject(person: PersonResponse){
+    this.changeStatus(person, 'reject')
+  }
+
+  changeStatus(person: PersonResponse, direction: 'ahead' | 'back' | 'reject'){
+    const dialogRef = this.dialog.open(ChangeStatusComponent, {
+      data: {
+        entityId: person.personId,
+        informationType: InformationType.Person,
+        direction: direction,
+        title: 'changeStatus.' + direction + ".person",
+        currentStatus: person.status,
+        titleValue: person.fullName
+      },
+      width: '30%'
+    });
+
+    dialogRef.afterClosed().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.#router.navigated = false;
+        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
+      })
+    ).subscribe();
+  }
+
   protected readonly VerificationStatus = VerificationStatus;
   protected readonly IdentityDocumentType = IdentityDocumentType;
+  protected readonly getActionType = getActionType;
+  protected readonly InformationType = InformationType;
 }

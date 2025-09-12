@@ -374,6 +374,7 @@
     "translateData": "Translate data",
     "statusHistory": "Status change history",
     "stages": {
+      "All": "All",
       "None": "Incomplete data",
       "Pending": "New",
       "InProgress": "In progress",
@@ -417,19 +418,22 @@
       "building": "Move building to the next stage",
       "land": "Move land to the next stage",
       "movableProperty": "Move movable property to the next stage",
-      "legalEntity": "Move legal entity to the next stage"
+      "legalEntity": "Move legal entity to the next stage",
+      "person": "Move person '{{fullName}}' to the next stage"
     },
     "back": {
       "building": "Move building to the previous stage",
       "land": "Move land to the previous stage",
       "movableProperty": "Move movable property to the previous stage",
-      "legalEntity": "Move legal entity to the previous stage"
+      "legalEntity": "Move legal entity to the previous stage",
+      "person": "Move person '{{fullName}}' to the previous stage"
     },
     "reject": {
       "building": "Reject building",
-      "land": "Land building",
-      "movableProperty": "Movable property building",
-      "legalEntity": "Legal entity building"
+      "land": "Reject land",
+      "movableProperty": "Reject movable property",
+      "legalEntity": "Reject entity",
+      "person": "Reject person '{{fullName}}'"
     }
   },
   "messages": {

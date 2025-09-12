@@ -105,7 +105,7 @@
           <ng-template mat-tab-label>
             <div class="flex-row-center gap-10">
               <mat-icon class="material-icons-outlined">{{ tab.icon }}</mat-icon>
-              {{ 'people.stages.' + VerificationStatus[tab.status] | translate }}
+              {{ 'people.stages.' + (tab.status == null ? 'All' : VerificationStatus[tab.status]) | translate }}
             </div>
           </ng-template>
           <ng-container
@@ -195,39 +195,9 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef>{{ 'table.actions' | translate }}</th>
       <td mat-cell *matCellDef="let element">
-        <button mat-icon-button [matMenuTriggerFor]="menu">
+        <button mat-icon-button [matMenuTriggerFor]="menuActions" [matMenuTriggerData]="{element: element}">
           <mat-icon>more_vert</mat-icon>
         </button>
-        <mat-menu #menu="matMenu">
-          <button mat-menu-item class="flat-icon-button" (click)="moveToNextStage(element, status)">
-            {{ 'people.sendToNextStage' | translate }}
-            <mat-icon class="material-icons-outlined">tab_move</mat-icon>
-          </button>
-          <button mat-menu-item class="flat-icon-button" (click)="openStatusHistory(element.personId)">
-            {{ 'people.statusHistory' | translate }}
-            <mat-icon class="material-icons-outlined">history</mat-icon>
-          </button>
-          <button mat-menu-item class="flat-icon-button" (click)="viewDetails(element.personId)">
-            {{ 'details' | translate }}
-            <mat-icon class="material-icons-outlined">info</mat-icon>
-          </button>
-          <button mat-menu-item class="flat-icon-button" (click)="viewLostProperty(element.personId)">
-            {{ 'lostProperty' | translate }}
-            <mat-icon class="material-icons-outlined">inventory_2</mat-icon>
-          </button>
-          <!--
-            @if (status === VerificationStatus.InProgress || status === VerificationStatus.UnderReview) {
-  -->
-          <button mat-menu-item class="flat-icon-button" (click)="translateData(element.personId)">
-            {{ 'people.translateData' | translate }}
-            <mat-icon class="material-icons-outlined">language</mat-icon>
-          </button>
-          <!--}-->
-          <button mat-menu-item class="flat-icon-button" (click)="disablePerson(element)">
-            {{ 'disable' | translate }}
-            <mat-icon class="material-icons-outlined">lock_person</mat-icon>
-          </button>
-        </mat-menu>
       </td>
     </ng-container>
 
@@ -237,3 +207,57 @@
 
 </ng-template>
 
+<mat-menu #menuActions="matMenu">
+  <ng-template matMenuContent let-element="element">
+    <button mat-menu-item class="flat-icon-button" (click)="openStatusHistory(element.personId)">
+      {{ 'people.statusHistory' | translate }}
+      <mat-icon class="material-icons-outlined">history</mat-icon>
+    </button>
+    <button mat-menu-item class="flat-icon-button" (click)="viewDetails(element.personId)">
+      {{ 'details' | translate }}
+      <mat-icon class="material-icons-outlined">info</mat-icon>
+    </button>
+    <button mat-menu-item class="flat-icon-button" (click)="viewLostProperty(element.personId)">
+      {{ 'lostProperty' | translate }}
+      <mat-icon class="material-icons-outlined">inventory_2</mat-icon>
+    </button>
+    <button mat-menu-item class="flat-icon-button" (click)="translateData(element.personId)">
+      {{ 'people.translateData' | translate }}
+      <mat-icon class="material-icons-outlined">language</mat-icon>
+    </button>
+    <button mat-menu-item class="flat-icon-button" (click)="disablePerson(element)">
+      {{ 'disable' | translate }}
+      <mat-icon class="material-icons-outlined">lock_person</mat-icon>
+    </button>
+    <button mat-menu-item class="flat-icon-button" (click)="moveBack(element)"
+            *hasPermission="element.status == VerificationStatus.Approved || element.status == VerificationStatus.Rejected
+                                  ? ['Admin', 'Coordinator'] : ['Admin', 'Coordinator', 'Operator'];
+                                    informationType: InformationType.Person;
+                                    actionType: getActionType(element.status);
+                                    show: element.status != VerificationStatus.None
+                                      && element.status != VerificationStatus.Pending">
+      <mat-icon class="material-symbols-outlined icon-flip">tab_move</mat-icon>
+      {{ 'changeStatus.previous' | translate }}
+    </button>
+    <button mat-menu-item class="flat-icon-button" (click)="moveAhead(element)"
+            *hasPermission="['Admin', 'Coordinator', 'Operator'];
+                                    show: element.status != VerificationStatus.Rejected
+                                      && element.status != VerificationStatus.Approved;
+                                    actionType: getActionType(element.status);
+                                    informationType: InformationType.Person">
+      <mat-icon class="material-symbols-outlined">tab_move</mat-icon>
+      {{ 'changeStatus.next' | translate }}
+    </button>
+    <button mat-menu-item class="flat-icon-button" (click)="reject(element)"
+            *hasPermission="element.status == VerificationStatus.Approved
+                          ? ['Admin', 'Coordinator'] : ['Admin', 'Coordinator', 'Operator'];
+                                    show: element.status != VerificationStatus.Rejected
+                                      && element.status != VerificationStatus.Pending;
+                                    actionType: getActionType(element.status);
+                                    rejection: true;
+                                    informationType: InformationType.Person">
+      <mat-icon class="material-symbols-outlined">close</mat-icon>
+      {{ 'changeStatus.rejected' | translate }}
+    </button>
+  </ng-template>
+</mat-menu>

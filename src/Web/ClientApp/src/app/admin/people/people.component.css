@@ -42,3 +42,7 @@ table {
 .pre-verified {
   color: #008065 !important;
 }
+
+.icon-flip{
+  transform: scaleX(-1)
+}

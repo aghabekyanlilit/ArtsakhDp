@@ -7,7 +7,7 @@ import {IdentityDocumentType, PaginatedListOfPersonResponse, VerificationStatus,
 import { LanguageSupportService } from '../../core/services/language-support.service';
 export interface CustomersResponse {
 
-  status: VerificationStatus | undefined,
+  status: VerificationStatus | null,
   language: Language | undefined,
   firstName: string,
   lastName: string,
@@ -32,7 +32,7 @@ export const peopleResolver: ResolveFn<Observable<PaginatedListOfPersonResponse>
   const languageService = inject(LanguageSupportService);
 
   let query: CustomersResponse = {
-    status: route.queryParams['status'] ? route.queryParams['status'] : route.data['status'],
+    status: route.queryParams['status'],
     language: languageService.currentLanguageEnum,
     firstName: route.queryParams['firstName'],
     lastName: route.queryParams['lastName'],

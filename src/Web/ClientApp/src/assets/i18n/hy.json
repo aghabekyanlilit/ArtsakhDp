@@ -228,7 +228,15 @@
     "ownershipPercentage": "Սեփականության բաժինը տոկոսներով",
     "coOwnerDialogTitle": "Համավերցուցչի որոնում և ավելացում",
     "socialCard": "Հանրային ծառայության համարանիշ (ՀԾՀ)",
-    "changeStatus": "Կարգավիճակի փոփոխում"
+    "changeStatus": "Կարգավիճակի փոփոխում",
+    "stages": {
+      "None": "Բոլորը",
+      "Pending": "Նոր",
+      "InProgress": "Ընթացքի մեջ",
+      "UnderReview": "Վերանայման տակ",
+      "Approved": "Հաստատված",
+      "Rejected": "Մերժված"
+    }
   },
   "buildingType": {
     "Apartment": "Բնակարան",
@@ -367,6 +375,7 @@
     "translateData": "Թարգմանել տվյալները",
     "statusHistory": "Կարգավիճակի փոփոխման պատմություն",
     "stages": {
+      "All": "Բոլորը",
       "None": "Անավարտ տվյալներ",
       "Pending": "Նոր",
       "InProgress": "Ընթացքի մեջ է",

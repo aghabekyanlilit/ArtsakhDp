@@ -24,7 +24,7 @@ export const PEOPLE_ROUTES: Routes = [
     path: '',
     component: PeopleComponent,
     resolve: { paginatedList: peopleResolver },
-    data: { status: VerificationStatus.None },
+    //data: { status: VerificationStatus.None },
     runGuardsAndResolvers: 'always',
   },
   {
