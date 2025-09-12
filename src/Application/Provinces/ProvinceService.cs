@@ -128,7 +128,20 @@ public class ProvinceService(
         var province = await context.Provinces.FindAsync(id, cancellationToken)
             ?? throw new NotFoundException(nameof(Province), id);
 
-        province.DisableTime = province.DisableTime.HasValue ? null : DateTime.UtcNow;
+        if (!province.DisableTime.HasValue)
+        {
+            if (context.Addresses.Any(a => a.ProvinceId == id))
+            {
+                throw new InvalidOperationException(
+                    "Cannot disable province because it has connected addresses.");
+            }
+
+            province.DisableTime = DateTime.UtcNow;
+        }
+        else
+        {
+            province.DisableTime = null;
+        }
 
         await context.SaveChangesAsync(cancellationToken);
     }

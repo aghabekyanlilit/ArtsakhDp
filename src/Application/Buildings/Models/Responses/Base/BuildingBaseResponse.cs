@@ -12,4 +12,5 @@ public class BuildingBaseResponse
     public bool HasCertificateFiles { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
     public string? OwnerFullName { get; set; }
+    public string? OwnerSocialCard { get; set; }
 }

@@ -3,7 +3,6 @@ using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.WebIdentity._Common.Helpers;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;

@@ -18,15 +18,18 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
 
         RuleFor(x => x.FirstName)
           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-           .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
+          .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}")
+          .Matches(ValidationPattern.NamePattern).WithMessage(ValidationMessage.InvalidNameCharacters);
 
         RuleFor(x => x.LastName)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
+            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}")
+            .Matches(ValidationPattern.NamePattern).WithMessage(ValidationMessage.InvalidNameCharacters);
 
         RuleFor(x => x.MiddleName)
            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-           .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
+           .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}")
+           .Matches(ValidationPattern.NamePattern).WithMessage(ValidationMessage.InvalidNameCharacters);
 
         RuleFor(x => x.Birthdate)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)

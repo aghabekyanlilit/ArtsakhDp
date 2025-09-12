@@ -178,7 +178,20 @@ public class CommunityService(
         var community = await context.Communities.FindAsync(id, cancellationToken)
             ?? throw new NotFoundException(nameof(Community), id);
 
-        community.DisableTime = community.DisableTime.HasValue ? null : DateTime.UtcNow;
+        if (!community.DisableTime.HasValue)
+        {
+            if (context.Addresses.Any(a => a.CommunityId == id))
+            {
+                throw new InvalidOperationException(
+                    "Cannot disable community because it has connected addresses.");
+            }
+
+            community.DisableTime = DateTime.UtcNow;
+        }
+        else
+        {
+            community.DisableTime = null;
+        }
 
         await context.SaveChangesAsync(cancellationToken);
     }

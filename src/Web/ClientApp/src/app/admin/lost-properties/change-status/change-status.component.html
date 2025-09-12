@@ -21,6 +21,10 @@
                       *ngIf="data.currentStatus > VerificationStatus.UnderReview">
             {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.UnderReview] | translate }}
           </mat-option>
+          <mat-option [value]="VerificationStatus.Approved"
+                      *ngIf="data.currentStatus > VerificationStatus.Approved">
+            {{ 'people.verificationStatus.' + VerificationStatus[VerificationStatus.Approved] | translate }}
+          </mat-option>
         </mat-select>
         <mat-error *ngIf="formGroup.get('newStatus')?.hasError('required')">
           {{ 'validationMessages.required' | translate }}

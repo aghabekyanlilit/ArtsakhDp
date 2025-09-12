@@ -32,7 +32,7 @@ public interface IPersonService
     Task<PersonTranslationsResponse> GetPersonTranslationsAsync(Guid personId, CancellationToken cancellationToken);
     Task<PaginatedList<PersonResponse>> GetPeopleByFilterAsync(GetPeopleByFilterQuery query, CancellationToken cancellationToken);
     Task<PaginatedList<PersonForNotificationResponse>> GetPeopleForNotificationAsync(GetPeopleForNotificationQuery query, CancellationToken cancellationToken);
-    IQueryable<User> GetUsersForNotification(GetPeopleForNotificationQuery query);
+    IQueryable<Person> GetUsersForNotification(GetPeopleForNotificationQuery query);
     Task<PersonDetailBaseResponse> GetPersonDetailBaseByIdAsync(
         Guid personId,
         Language lang,

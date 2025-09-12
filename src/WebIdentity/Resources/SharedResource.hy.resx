@@ -335,7 +335,7 @@
     <value>Մուտքը այս IP հասցեից արգելված է:</value>
   </data>
   <data name="DuplicateUserName" xml:space="preserve">
-    <value>Օգտագործողի անունը զբաղված է:</value>
+    <value>Հեռախոսահամարը զբաղված է:</value>
   </data>
   <data name="DuplicateEmail" xml:space="preserve">
     <value>Էլեկտրոնային հասցեն արդեն զբաղված է:</value>

@@ -301,7 +301,8 @@ public class MovablePropertyService(
                 mp.HasCertificateFiles,
                 mp.HasTechnicalPassportFiles,
                 mp.VerificationStatus,
-                OwnerTranslations = mp.Person.PersonTranslations
+                OwnerTranslations = mp.Person.PersonTranslations,
+                OwnerSocialCard = mp.Person.SocialCard,
                 //Files = mp.MovablePropertyFiles.Select(f => new
                 //{
                 //    f.Id,
@@ -367,6 +368,7 @@ public class MovablePropertyService(
             HasCertificateFiles = movableProperty.HasCertificateFiles,
             HasTechnicalPassportFiles = movableProperty.HasTechnicalPassportFiles,
             VerificationStatus = movableProperty.VerificationStatus,
+            OwnerSocialCard = movableProperty.OwnerSocialCard,
             OwnerFullName =
                 TranslationHelper.GetLocalizedValue(movableProperty.OwnerTranslations, langCode, t => t.FirstName) + " " +
                 TranslationHelper.GetLocalizedValue(movableProperty.OwnerTranslations, langCode, t => t.LastName),

@@ -334,7 +334,7 @@
     <value>Доступ с этого IP запрещен.</value>
   </data>
   <data name="DuplicateUserName" xml:space="preserve">
-    <value>Имя пользователя уже занято.</value>
+    <value>Номер телефона уже занят.</value>
   </data>
   <data name="DuplicateEmail" xml:space="preserve">
     <value>Электронная почта уже занята.</value>

@@ -288,6 +288,7 @@ public class LegalPersonService(
                 lp.HasRegistryExtractFiles,
                 lp.VerificationStatus,
                 OwnerTranslations = lp.Person.PersonTranslations,
+                OwnerSocialCard = lp.Person.SocialCard,
                 Address = lp.Address == null ? null : new AddressResponse
                 {
                     Id = lp.AddressId,
@@ -378,6 +379,7 @@ public class LegalPersonService(
             OwnerFullName = TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.FirstName)
                         + " " +
                         TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.LastName),
+            OwnerSocialCard = legalPerson.OwnerSocialCard,
             CoOwners = coOwners,
             //RegistrationCertificatesFiles = registrationCertificateFiles,
             //RegistryExtractsFiles = registryExtractFiles

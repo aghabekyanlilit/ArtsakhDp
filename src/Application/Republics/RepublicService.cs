@@ -7,6 +7,7 @@ using ArtsakhApp.Application.Republics.Models.Queries;
 using ArtsakhApp.Application.Republics.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using Azure.Core;
 
 namespace ArtsakhApp.Application.Republics;
 public class RepublicService(
@@ -131,7 +132,20 @@ public class RepublicService(
         var republic = await context.Republics.FindAsync(id, cancellationToken)
             ?? throw new NotFoundException(nameof(Republic), id);
 
-        republic.DisableTime = republic.DisableTime.HasValue ? null : DateTime.UtcNow;
+        if (!republic.DisableTime.HasValue)
+        {
+            if (context.Addresses.Any(a => a.RepublicId == id))
+            {
+                throw new InvalidOperationException(
+                    "Cannot disable republic because it has connected addresses.");
+            }
+
+            republic.DisableTime = DateTime.UtcNow;
+        }
+        else
+        {
+            republic.DisableTime = null;
+        }
 
         await context.SaveChangesAsync(cancellationToken);
     }
