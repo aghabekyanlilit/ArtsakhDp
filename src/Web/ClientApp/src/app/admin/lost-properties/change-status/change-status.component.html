@@ -1,5 +1,5 @@
 <h1 class="mat-headline-medium m-0" matDialogTitle>
-  {{ 'lostProperties.changeStatus' | translate : {fullName: data.titleValue} }}
+  {{ data.title | translate : {fullName: data.titleValue} }}
 </h1>
 <form [formGroup]="formGroup" (ngSubmit)="submit()">
   <mat-dialog-content>

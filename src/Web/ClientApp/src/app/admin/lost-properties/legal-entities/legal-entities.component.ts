@@ -4,6 +4,7 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {GetLegalEntitiesQuery, LostPropertiesService} from "../lost-properties.service";
 import {
+  BuildingInfoResponse,
   LandInfoResponse, LegalPersonInfoResponse, OrganizationType,
   PaginatedListOfLegalPersonInfoResponse,
   VerificationStatus
@@ -49,6 +50,10 @@ import {MatTooltip} from "@angular/material/tooltip";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {InformationType} from "../../../auth-api-client";
+import { getActionType } from '../change-status/getActionType';
+import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
+import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
 
 @Component({
   selector: 'app-legal-entities',
@@ -87,7 +92,12 @@ import {LoaderComponent} from "../../../shared/loader/loader.component";
     DatePipe,
     RouterLink,
     MatProgressSpinner,
-    LoaderComponent
+    LoaderComponent,
+    HasPermissionDirective,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger
   ],
   templateUrl: './legal-entities.component.html',
   styleUrl: './legal-entities.component.css'
@@ -266,26 +276,6 @@ export class LegalEntitiesComponent implements OnInit{
     ).subscribe()
   }
 
-  changeStatus(legalEntity: LegalPersonInfoResponse){
-    // const dialogRef = this.dialog.open(ChangeStatusComponent, {
-    //   data: {
-    //     type: 'legalEntity',
-    //     currentStatus: legalEntity.verificationStatus,
-    //     entityId: legalEntity.id,
-    //     name: ''
-    //   } as ChangeStatusData
-    // });
-    //
-    // dialogRef.afterClosed().pipe(
-    //   takeUntilDestroyed(this.destroyRef),
-    //   filter(res => !!res),
-    //   concatMap(_ => {
-    //     this.router.navigated = false;
-    //     return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
-    //   })
-    // ).subscribe();
-  }
-
   checkQueryParams(query: GetLegalEntitiesQuery){
     return !!query.name || !!query.taxNumber || !!query.organizationType || !!query.registrationNumber
       || !!query.registrationDateStart || !!query.registrationDateEnd || !!query.minOwnershipPercentage
@@ -325,4 +315,42 @@ export class LegalEntitiesComponent implements OnInit{
 
     this.pageSize = queryParams['pageSize'] || 5;
   }
+
+  moveAhead(legalEntity: LegalPersonInfoResponse){
+    this.changeStatus(legalEntity, 'ahead')
+  }
+
+  moveBack(legalEntity: LegalPersonInfoResponse){
+    this.changeStatus(legalEntity, 'back')
+  }
+
+  reject(legalEntity: LegalPersonInfoResponse){
+    this.changeStatus(legalEntity, 'reject')
+  }
+
+  changeStatus(legalEntity: LegalPersonInfoResponse, direction: 'ahead' | 'back' | 'reject'){
+    const dialogRef = this.dialog.open(ChangeStatusComponent, {
+      data: {
+        entityId: legalEntity.id,
+        informationType: InformationType.LegalPerson,
+        direction: direction,
+        title: 'changeStatus.' + direction + ".legalEntity",
+        currentStatus: legalEntity.verificationStatus,
+        titleValue: ''
+      } as ChangeStatusData,
+      width: '30%'
+    });
+
+    dialogRef.afterClosed().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+      })
+    ).subscribe();
+  }
+
+  protected readonly getActionType = getActionType;
+  protected readonly InformationType = InformationType;
 }

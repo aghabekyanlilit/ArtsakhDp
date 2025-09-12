@@ -4,6 +4,7 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {GetMovablePropertiesQuery, LostPropertiesService} from "../lost-properties.service";
 import {
+  BuildingInfoResponse,
   LandInfoResponse, LegalPersonInfoResponse, MovablePropertyInfoResponse,
   MovablePropertyType, PaginatedListOfMovablePropertyInfoResponse,
   VerificationStatus
@@ -44,6 +45,10 @@ import {
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {InformationType} from "../../../auth-api-client";
+import { getActionType } from '../change-status/getActionType';
+import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
+import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
 
 @Component({
   selector: 'app-movable-properties',
@@ -82,7 +87,12 @@ import {LoaderComponent} from "../../../shared/loader/loader.component";
     MatStartDate,
     RouterLink,
     MatProgressSpinner,
-    LoaderComponent
+    LoaderComponent,
+    HasPermissionDirective,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger
   ],
   templateUrl: './movable-properties.component.html',
   styleUrl: './movable-properties.component.css'
@@ -258,28 +268,46 @@ export class MovablePropertiesComponent implements OnInit{
     ).subscribe()
   }
 
-  changeStatus(movableProperty: LandInfoResponse){
-    // const dialogRef = this.dialog.open(ChangeStatusComponent, {
-    //   data: {
-    //     type: 'movableProperty',
-    //     currentStatus: movableProperty.verificationStatus,
-    //     entityId: movableProperty.id,
-    //     name: ''
-    //   } as ChangeStatusData
-    // });
-    //
-    // dialogRef.afterClosed().pipe(
-    //   takeUntilDestroyed(this.destroyRef),
-    //   filter(res => !!res),
-    //   concatMap(_ => {
-    //     this.router.navigated = false;
-    //     return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
-    //   })
-    // ).subscribe();
-  }
-
   checkQueryParams(query: GetMovablePropertiesQuery){
     return !!query.brand || !!query.bodyType || !!query.type || !!query.registrationNumber || !!query.releaseDateEnd
       || !!query.releaseDateStart || !!query.vinCode;
   }
+
+  moveAhead(property: MovablePropertyInfoResponse){
+    this.changeStatus(property, 'ahead')
+  }
+
+  moveBack(property: MovablePropertyInfoResponse){
+    this.changeStatus(property, 'back')
+  }
+
+  reject(property: MovablePropertyInfoResponse){
+    this.changeStatus(property, 'reject')
+  }
+
+  changeStatus(property: MovablePropertyInfoResponse, direction: 'ahead' | 'back' | 'reject'){
+    const dialogRef = this.dialog.open(ChangeStatusComponent, {
+      data: {
+        entityId: property.id,
+        informationType: InformationType.MovableProperty,
+        direction: direction,
+        title: 'changeStatus.' + direction + ".movableProperty",
+        currentStatus: property.verificationStatus,
+        titleValue: ''
+      } as ChangeStatusData,
+      width: '30%'
+    });
+
+    dialogRef.afterClosed().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+      })
+    ).subscribe();
+  }
+
+  protected readonly getActionType = getActionType;
+  protected readonly InformationType = InformationType;
 }

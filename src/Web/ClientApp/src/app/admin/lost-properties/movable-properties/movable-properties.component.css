@@ -43,3 +43,7 @@
 .table-container{
   overflow: auto;
 }
+
+.icon-flip{
+  transform: scaleX(-1)
+}

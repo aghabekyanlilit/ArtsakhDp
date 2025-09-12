@@ -16,33 +16,37 @@
            [ngClass]="{ show: isExpanded }">
         <ul class="navbar-nav flex-grow">
           @if (!isCustomer) {
-          <li class="nav-item"
-              [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: false }">
-            <a class="nav-link text-dark" [routerLink]="['admin/employees']">{{ 'navbar.employees' | translate }}</a>
-          </li>
-          <li class="nav-item"
-              [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: false }">
-            <a class="nav-link text-dark" [routerLink]="['admin/people']">{{ 'navbar.people' | translate }}</a>
-          </li>
+            <li class="nav-item"
+                [routerLinkActive]="['link-active']"
+                [routerLinkActiveOptions]="{ exact: false }">
+              <a class="nav-link text-dark" [routerLink]="['admin/employees']">{{ 'navbar.employees' | translate }}</a>
+            </li>
+            <li class="nav-item"
+                [routerLinkActive]="['link-active']"
+                [routerLinkActiveOptions]="{ exact: false }">
+              <a class="nav-link text-dark" [routerLink]="['admin/people']">{{ 'navbar.people' | translate }}</a>
+            </li>
+            <li class="nav-item" [routerLinkActive]="['link-active']">
+              <a class="nav-link text-dark"
+                 [routerLink]="['admin/lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
+            </li>
           }
           @if (isCustomer) {
-          <li class="nav-item"
-              [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: true }">
-            <a class="nav-link text-dark" [routerLink]="['family']">{{ 'navbar.family' | translate }}</a>
-          </li>
+            <li class="nav-item"
+                [routerLinkActive]="['link-active']"
+                [routerLinkActiveOptions]="{ exact: true }">
+              <a class="nav-link text-dark" [routerLink]="['family']">{{ 'navbar.family' | translate }}</a>
+            </li>
+            <li class="nav-item"
+                [routerLinkActive]="['link-active']"
+                [routerLinkActiveOptions]="{ exact: false }">
+              <a class="nav-link text-dark" [routerLink]="['group-notifications']">{{ 'navbar.notifications' | translate }}</a>
+            </li>
+            <li class="nav-item" [routerLinkActive]="['link-active']">
+              <a class="nav-link text-dark"
+                 [routerLink]="['lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
+            </li>
           }
-          <li class="nav-item"
-              [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: false }">
-            <a class="nav-link text-dark" [routerLink]="['group-notifications']">{{ 'navbar.notifications' | translate }}</a>
-          </li>
-          <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link text-dark"
-               [routerLink]="['lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
-          </li>
           <li class="nav-item">
             @if (user()) {
             <a class="nav-link flex-row-center gap-5" [matMenuTriggerFor]="menu">

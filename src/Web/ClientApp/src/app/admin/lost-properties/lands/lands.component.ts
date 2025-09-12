@@ -6,6 +6,7 @@ import {
   MatTableDataSource, MatTableModule
 } from "@angular/material/table";
 import {
+  BuildingInfoResponse,
   LandInfoResponse,
   LandType, PaginatedListOfLandInfoResponse,
   VerificationStatus
@@ -37,6 +38,10 @@ import {MatTooltip} from "@angular/material/tooltip";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {InformationType} from "../../../auth-api-client";
+import { getActionType } from '../change-status/getActionType';
+import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
+import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
 
 @Component({
   selector: 'app-lands',
@@ -69,7 +74,12 @@ import {LoaderComponent} from "../../../shared/loader/loader.component";
     MatTooltip,
     RouterLink,
     MatProgressSpinner,
-    LoaderComponent
+    LoaderComponent,
+    HasPermissionDirective,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'
@@ -234,27 +244,6 @@ export class LandsComponent implements OnInit{
     return !!query.certificateNumber || !!query.minArea || !!query.maxArea || !!query.landType
       || !!query.republicId || !!query.provinceId || !!query.communityId || !!query.streetAndNumber;
   }
-
-  changeStatus(land: LandInfoResponse){
-    // const dialogRef = this.dialog.open(ChangeStatusComponent, {
-    //   data: {
-    //     type: 'land',
-    //     currentStatus: land.verificationStatus,
-    //     entityId: land.id,
-    //     name: ''
-    //   } as ChangeStatusData
-    // });
-    //
-    // dialogRef.afterClosed().pipe(
-    //   takeUntilDestroyed(this.destroyRef),
-    //   filter(res => !!res),
-    //   concatMap(_ => {
-    //     this.router.navigated = false;
-    //     return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
-    //   })
-    // ).subscribe();
-  }
-
   patchQueryParams(queryParams){
     if(!!queryParams.verificationStatus)
       this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
@@ -277,4 +266,42 @@ export class LandsComponent implements OnInit{
 
     this.pageSize = queryParams['pageSize'] || 5;
   }
+
+  moveAhead(land: LandInfoResponse){
+    this.changeStatus(land, 'ahead')
+  }
+
+  moveBack(land: LandInfoResponse){
+    this.changeStatus(land, 'back')
+  }
+
+  reject(land: LandInfoResponse){
+    this.changeStatus(land, 'reject')
+  }
+
+  changeStatus(land: LandInfoResponse, direction: 'ahead' | 'back' | 'reject'){
+    const dialogRef = this.dialog.open(ChangeStatusComponent, {
+      data: {
+        entityId: land.id,
+        informationType: InformationType.Land,
+        direction: direction,
+        title: 'changeStatus.' + direction + ".land",
+        currentStatus: land.verificationStatus,
+        titleValue: ''
+      } as ChangeStatusData,
+      width: '30%'
+    });
+
+    dialogRef.afterClosed().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      filter(res => !!res),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+      })
+    ).subscribe();
+  }
+
+  protected readonly getActionType = getActionType;
+  protected readonly InformationType = InformationType;
 }

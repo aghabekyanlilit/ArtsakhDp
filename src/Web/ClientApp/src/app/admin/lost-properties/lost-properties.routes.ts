@@ -61,4 +61,5 @@ export const lostPropertiesRoutes: Routes = [
     data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.MovableProperty },
     canActivate: [permissionGuard]
   },
+  { path: '', redirectTo: 'buildings', pathMatch: 'full' },
 ];

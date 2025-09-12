@@ -409,6 +409,29 @@
     "dateTo": "Date to",
     "loggedAt": "Logged at"
   },
+  "changeStatus": {
+    "next": "Next stage",
+    "previous": "Previous stage",
+    "rejected": "Reject",
+    "ahead": {
+      "building": "Move building to the next stage",
+      "land": "Move land to the next stage",
+      "movableProperty": "Move movable property to the next stage",
+      "legalEntity": "Move legal entity to the next stage"
+    },
+    "back": {
+      "building": "Move building to the previous stage",
+      "land": "Move land to the previous stage",
+      "movableProperty": "Move movable property to the previous stage",
+      "legalEntity": "Move legal entity to the previous stage"
+    },
+    "reject": {
+      "building": "Reject building",
+      "land": "Land building",
+      "movableProperty": "Movable property building",
+      "legalEntity": "Legal entity building"
+    }
+  },
   "messages": {
     "registrationSucceeded": "Registration was successful",
     "registrationFailed": "Registration error",

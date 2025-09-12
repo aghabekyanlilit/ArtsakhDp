@@ -39,6 +39,7 @@ import {ActionType, InformationType, UsersClient} from "../../../auth-api-client
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {getActionType} from "../change-status/getActionType";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
 
 @Component({
   selector: 'app-buildings',
@@ -73,7 +74,11 @@ import {LoaderComponent} from "../../../shared/loader/loader.component";
     RouterLink,
     MatProgressSpinner,
     HasPermissionDirective,
-    LoaderComponent
+    LoaderComponent,
+    MatMenuTrigger,
+    MatMenu,
+    MatMenuItem,
+    MatMenuContent
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css'
@@ -283,10 +288,11 @@ export class BuildingsComponent implements OnInit {
         entityId: building.id,
         informationType: InformationType.Building,
         direction: direction,
-        title: 'changeStatus.' + InformationType.Building[InformationType.Building] + '.' + direction,
+        title: 'changeStatus.' + direction + ".building",
         currentStatus: building.verificationStatus,
         titleValue: ''
-      } as ChangeStatusData
+      } as ChangeStatusData,
+      width: '30%'
     });
 
     dialogRef.afterClosed().pipe(

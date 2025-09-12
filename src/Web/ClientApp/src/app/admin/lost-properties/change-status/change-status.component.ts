@@ -116,6 +116,7 @@ export class ChangeStatusComponent implements OnInit, AfterViewInit{
         this.isLoading = false;
       }),
       catchError(x=> {
+        this.isLoading = false;
         return EMPTY;
       })
     ).subscribe();
