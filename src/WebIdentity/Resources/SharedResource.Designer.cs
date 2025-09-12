@@ -670,5 +670,16 @@ namespace ArtsakhApp.WebIdentity.Resources {
                 return ResourceManager.GetString("VerificationCodeExpired", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        internal static string MaxLength50
+        {
+            get
+            {
+                return ResourceManager.GetString("MaxLength50", resourceCulture);
+            }
+        }
     }
 }

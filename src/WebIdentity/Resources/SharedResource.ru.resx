@@ -369,4 +369,10 @@
   <data name="UserAlreadyExists" xml:space="preserve">
     <value>Пользователь с этим профилем уже существует.</value>
   </data>
+  <data name="MinimumAge10" xml:space="preserve">
+    <value>Вам должно быть не менее 10 лет.</value>
+  </data>
+  <data name="MaxLength50" xml:space="preserve">
+    <value>Максимальная длина — 50 символов.</value>
+  </data>
 </root>

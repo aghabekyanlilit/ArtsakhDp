@@ -55,19 +55,5 @@ public static class ValidationMessage
     public const string InvalidMinimumAge = "InvalidMinimumAge";
     public const string CannotBeWhitespace = "CannotBeWhitespace";
     public const string InvalidNameCharacters = "Only letters, spaces, and '-' are allowed.";
-    /*public const string EmailAlreadyExists = "Введённый адрес эл. почты уже используется";
-    public const string EmailInvalidLength = "Недопустимая длина адреса эл. почты";
-    public const string InvalidSmsCode = "Недопустимый SMS-код";
-    public const string InvalidSocialCardLength = "Социальная карта должна содержать 10 символов";
-    public const string PhoneAlreadyExists = "Введённый номер телефона уже используется";
-    public const string InvalidPhoneFormat = "Номер телефона должен содержать только цифры";
-    public const string SmsAttemptCount = "Превышено максимальное количество попыток";
-    public const string SocialCardAlreadyExists = "Социальная карта уже используется";
-    public const string InvalidPasswordFormat = "Неверный формат пароля";
-    public const string PasswordInvalidLength = "Пароль должен содержать от 8 до 40 символов";
-    public const string ArmLetters = "Разрешён ввод только армянских букв, дефиса и пробела";
-    public const string RoleDoesNotExist = "Такая роль не существует";
-    public const string UsernamePattern = "Имя пользователя должно начинаться с английской буквы, может содержать английские буквы, цифры и состоять из 6–15 символов.";
-    public const string ProductCategoryNameExists = "Категория с таким названием уже существует";
-    public const string UniqueUsername = "Введённое имя пользователя уже используется";*/
+    public const string MaxLength50 = "MaxLength50";
 }

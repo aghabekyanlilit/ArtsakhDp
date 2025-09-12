@@ -44,7 +44,7 @@
                 </div>
             </div>
             <div class="form-field @(ViewData.ModelState["Command.FirstName"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.FirstName" placeholder=""
+                <input asp-for="RegistrationModel.FirstName" maxlength="50" placeholder=""
                        readonly="@(ViewData["IsFullReadonly"] != null && ViewData["IsDataVerified"] != null ? "readonly" : null)" />
                 <label asp-for="RegistrationModel.FirstName">@Localizer.Get("FirstName") *</label>
                 <span asp-validation-for="RegistrationModel.FirstName" class="error-message">
@@ -53,7 +53,7 @@
             </div>
 
             <div class="form-field @(ViewData.ModelState["Command.LastName"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.LastName" type="text" placeholder=""
+                <input asp-for="RegistrationModel.LastName" type="text" maxlength="50" placeholder=""
                        readonly="@(ViewData["IsFullReadonly"] != null && ViewData["IsDataVerified"] != null ? "readonly" : null)" />
                 <label asp-for="RegistrationModel.LastName">@Localizer.Get("LastName") *</label>
                 <span asp-validation-for="RegistrationModel.LastName" class="error-message">
@@ -61,7 +61,7 @@
                 </span>
             </div>
             <div class="form-field @(ViewData.ModelState["Command.MiddleName"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.MiddleName" type="text" placeholder=""
+                <input asp-for="RegistrationModel.MiddleName" type="text" maxlength="50" placeholder=""
                        readonly="@(ViewData["IsFullReadonly"] != null && ViewData["IsDataVerified"] != null ? "readonly" : null)" />
                 <label asp-for="RegistrationModel.MiddleName">@Localizer.Get("MiddleName") *</label>
                 <span asp-validation-for="RegistrationModel.MiddleName" class="error-message">
@@ -144,10 +144,9 @@
                     @Html.Raw(ViewData.ModelState["Command.ConfirmPassword"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
-            <div
-                class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.Count > 0 ? "invalid-field" : "")">
+            <div class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["Command.HasAcceptedTerms"]?.Errors.Count > 0 ? "invalid-field" : "")">
                 <input class="inp-cbx" asp-for="RegistrationModel.HasAcceptedTerms" type="checkbox" id="terms"
-                       required/>
+                       required />
                 <label class="cbx" for="terms" asp-for="RegistrationModel.HasAcceptedTerms">
                     <span>
                         <svg width="12px" height="10px" viewbox="0 0 12 10">

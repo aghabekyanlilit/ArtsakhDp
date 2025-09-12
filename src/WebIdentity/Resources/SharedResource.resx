@@ -369,4 +369,10 @@
   <data name="UserAlreadyExists" xml:space="preserve">
     <value />
   </data>
+  <data name="MinimumAge10" xml:space="preserve">
+    <value />
+  </data>
+  <data name="MaxLength50" xml:space="preserve">
+    <value />
+  </data>
 </root>

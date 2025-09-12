@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
@@ -23,16 +24,22 @@ public class RegistrationModel
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
+    [MaxLength(50, ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.MaxLength50)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string FirstName { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
+    [MaxLength(50, ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.MaxLength50)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string LastName { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
+    [MaxLength(50, ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.MaxLength50)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string MiddleName { set; get; }
 
@@ -125,6 +132,12 @@ public class Registration : PageModel
         if (!RegistrationModel.IsLocalCitizen)
         {
             RegistrationModel.SocialCard = string.Empty;
+        }
+
+        if (!AgeHelper.IsAtLeastAge(RegistrationModel.Birthdate))
+        {
+            ModelState.AddModelError("RegistrationModel.Birthdate", _sharedLocalizer.Get("MinimumAge10"));
+            return Page();
         }
 
         //var emailExists = await _context.Users.AnyAsync(u => u.Email == RegistrationModel.Email, cancellationToken);
@@ -278,5 +291,4 @@ public class Registration : PageModel
             ModelState.AddModelError($"RegistrationModel.{fieldName}", errorMessage);
         }
     }
-
 }

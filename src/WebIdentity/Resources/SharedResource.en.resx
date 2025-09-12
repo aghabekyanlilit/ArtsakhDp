@@ -373,4 +373,10 @@
   <data name="UserAlreadyExists" xml:space="preserve">
     <value>A user with this person profile already exists.</value>
   </data>
+  <data name="MinimumAge10" xml:space="preserve">
+    <value>You must be at least 10 years old.</value>
+  </data>
+  <data name="MaxLength50" xml:space="preserve">
+    <value>Maximum length is 50 characters.</value>
+  </data>
 </root>

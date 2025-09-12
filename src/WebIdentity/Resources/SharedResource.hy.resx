@@ -370,4 +370,10 @@
   <data name="UserAlreadyExists" xml:space="preserve">
     <value>Այս անձնագրային պրոֆիլով օգտվող արդեն գոյություն ունի։</value>
   </data>
+  <data name="MinimumAge10" xml:space="preserve">
+    <value>Դուք պետք է լինեք առնվազն 10 տարեկան:</value>
+  </data>
+  <data name="MaxLength50" xml:space="preserve">
+    <value>Առավելագույն երկարությունը 50 նիշ է:</value>
+  </data>
 </root>
