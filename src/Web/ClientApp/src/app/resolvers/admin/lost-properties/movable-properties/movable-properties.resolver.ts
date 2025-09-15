@@ -8,6 +8,7 @@ import {PaginatedListOfMovablePropertyInfoResponse} from "../../../../web-api-cl
 
 export const movablePropertiesResolver: ResolveFn<PaginatedListOfMovablePropertyInfoResponse> = (route, state) => {
   let query = new GetMovablePropertiesQuery();
+  query.code = route.queryParams['code'];
   query.brand = route.queryParams['brand'];
   query.bodyType = route.queryParams['bodyType'];
   query.releaseDateStart = route.queryParams['releaseDateStart'];

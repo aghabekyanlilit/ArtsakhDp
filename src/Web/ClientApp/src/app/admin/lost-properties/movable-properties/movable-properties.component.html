@@ -9,6 +9,10 @@
       </div>
       <form class="flex-column-center filters" [formGroup]="filterForm">
         <mat-form-field appearance="outline">
+          <mat-label>{{ 'lostProperties.code' | translate }}</mat-label>
+          <input matInput formControlName="code" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.movablePropertyType' | translate }}</mat-label>
           <mat-select formControlName="type">
             <mat-option *ngFor="let type of movablePropertyTypes" [value]="movablePropertyType[movablePropertyType[type]]">
@@ -18,19 +22,19 @@
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.brand' | translate }}</mat-label>
-          <input matInput formControlName="brand"/>
+          <input matInput formControlName="brand" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.bodyType' | translate }}</mat-label>
-          <input matInput formControlName="bodyType"/>
+          <input matInput formControlName="bodyType" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.vinCode' | translate }}</mat-label>
-          <input matInput formControlName="vinCode"/>
+          <input matInput formControlName="vinCode" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.registrationNumber' | translate }}</mat-label>
-          <input matInput formControlName="registrationNumber"/>
+          <input matInput formControlName="registrationNumber" />
         </mat-form-field>
         <mat-form-field appearance="outline" class="w-100">
           <mat-label>{{ "lostProperties.releaseDate" | translate }}</mat-label>
@@ -74,6 +78,11 @@
   <div class="table-container">
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 demo-table">
 
+      <ng-container matColumnDef="code">
+        <th mat-header-cell *matHeaderCellDef>{{ 'lostProperties.code' | translate }}</th>
+        <td mat-cell *matCellDef="let element">{{ element.code }}</td>
+      </ng-container>
+
       <ng-container matColumnDef="type">
         <th mat-header-cell *matHeaderCellDef>{{ 'lostProperties.movablePropertyType' | translate }}</th>
         <td mat-cell *matCellDef="let element">{{ 'movablePropertyType.' + movablePropertyType[element.type] | translate }}</td>
@@ -114,8 +123,8 @@
         <td mat-cell *matCellDef="let element">
           {{ element.firstCoOwnerSocialCard }}
           <span *ngIf="!!element.additionalCoOwnerCount && element.additionalCoOwnerCount > 0" class="additional-co-owner">
-          (+{{element.additionalCoOwnerCount}})
-        </span>
+            (+{{element.additionalCoOwnerCount}})
+          </span>
         </td>
       </ng-container>
 

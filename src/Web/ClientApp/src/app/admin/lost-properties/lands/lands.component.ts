@@ -93,7 +93,7 @@ export class LandsComponent implements OnInit{
   protected readonly landType = LandType;
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
-  displayedColumns = ['buildingType', 'registrationNumber', 'square', 'registrationAddress', 'owner', 'coOwners', 'actions'];
+  displayedColumns = ['code', 'landType', 'registrationNumber', 'square', 'registrationAddress', 'owner', 'coOwners', 'actions'];
   dataSource = new MatTableDataSource<LandInfoResponse>([]);
   landTypes = Object.keys(LandType).filter(key => !isNaN(Number(key)));
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -168,6 +168,7 @@ export class LandsComponent implements OnInit{
 
   buildFilterForm(){
     this.filterForm = new FormGroup({
+      code: new FormControl(),
       certificateNumber: new FormControl(),
       minArea: new FormControl(),
       maxArea: new FormControl(),
@@ -241,7 +242,7 @@ export class LandsComponent implements OnInit{
   }
 
   checkQueryParams(query: GetLandsQuery){
-    return !!query.certificateNumber || !!query.minArea || !!query.maxArea || !!query.landType
+    return !!query.code || !!query.certificateNumber || !!query.minArea || !!query.maxArea || !!query.landType
       || !!query.republicId || !!query.provinceId || !!query.communityId || !!query.streetAndNumber;
   }
   patchQueryParams(queryParams){

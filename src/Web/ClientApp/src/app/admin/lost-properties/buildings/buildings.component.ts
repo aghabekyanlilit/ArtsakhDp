@@ -92,7 +92,7 @@ export class BuildingsComponent implements OnInit {
   protected readonly BuildingType = BuildingType;
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
-  displayedColumns = ['buildingType', 'registrationNumber', 'square', 'registrationAddress', 'owner',
+  displayedColumns = ['code', 'buildingType', 'registrationNumber', 'square', 'registrationAddress', 'owner',
     'coOwners', 'actions'];
   dataSource = new MatTableDataSource<BuildingInfoResponse>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -169,6 +169,7 @@ export class BuildingsComponent implements OnInit {
 
   buildFilterForm(){
     this.filterForm = new FormGroup({
+      code: new FormControl(),
       certificateNumber: new FormControl(),
       minArea: new FormControl(),
       maxArea: new FormControl(),
@@ -242,7 +243,7 @@ export class BuildingsComponent implements OnInit {
   }
 
   checkQueryParams(query: GetBuildingsQuery){
-    return !!query.certificateNumber || !!query.minArea || !!query.maxArea || !!query.buildingType
+    return !!query.code || !!query.certificateNumber || !!query.minArea || !!query.maxArea || !!query.buildingType
       || !!query.republicId || !!query.provinceId || !!query.communityId || !!query.streetAndNumber;
   }
 

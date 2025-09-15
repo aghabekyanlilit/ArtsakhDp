@@ -5,6 +5,7 @@ import {inject} from "@angular/core";
 
 export const buildingsResolver: ResolveFn<PaginatedListOfBuildingInfoResponse> = (route, state) => {
   let query = new GetBuildingsQuery();
+  query.code = route.queryParams['code'];
   query.certificateNumber = route.queryParams['certificateNumber'];
   query.minArea = route.queryParams['minArea'];
   query.maxArea = route.queryParams['maxArea'];

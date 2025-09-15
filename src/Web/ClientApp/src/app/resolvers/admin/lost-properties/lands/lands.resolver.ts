@@ -8,6 +8,7 @@ import {PaginatedListOfLandInfoResponse} from "../../../../web-api-client";
 
 export const landsResolver: ResolveFn<PaginatedListOfLandInfoResponse> = (route, state) => {
   let query = new GetLandsQuery();
+  query.code = route.queryParams['code'];
   query.certificateNumber = route.queryParams['certificateNumber'];
   query.minArea = route.queryParams['minArea'];
   query.maxArea = route.queryParams['maxArea'];

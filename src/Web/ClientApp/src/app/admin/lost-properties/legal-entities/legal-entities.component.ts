@@ -111,7 +111,7 @@ export class LegalEntitiesComponent implements OnInit{
   protected readonly organizationType = OrganizationType;
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
-  displayedColumns = ['name', 'organizationType', 'registrationNumber', 'taxNumber', 'registrationDate',
+  displayedColumns = ['code', 'name', 'organizationType', 'registrationNumber', 'taxNumber', 'registrationDate',
     'ownershipPercentage', 'lastYearTurnover', 'assetsValue', 'registrationAddress', 'owner', 'coOwners', 'actions'];
   dataSource = new MatTableDataSource<LegalPersonInfoResponse>([]);
   organizationTypes = Object.keys(OrganizationType).filter(key => !isNaN(Number(key)));
@@ -161,6 +161,7 @@ export class LegalEntitiesComponent implements OnInit{
 
   buildFilterForm(){
     this.filterForm = new FormGroup({
+      code: new FormControl(),
       name: new FormControl(),
       taxNumber: new FormControl(),
       organizationType: new FormControl(),
@@ -277,7 +278,7 @@ export class LegalEntitiesComponent implements OnInit{
   }
 
   checkQueryParams(query: GetLegalEntitiesQuery){
-    return !!query.name || !!query.taxNumber || !!query.organizationType || !!query.registrationNumber
+    return !!query.code || !!query.name || !!query.taxNumber || !!query.organizationType || !!query.registrationNumber
       || !!query.registrationDateStart || !!query.registrationDateEnd || !!query.minOwnershipPercentage
       || !!query.maxOwnershipPercentage || !!query.republicId || !!query.provinceId || !!query.communityId
       || !!query.streetAndNumber;

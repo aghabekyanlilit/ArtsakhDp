@@ -8,6 +8,7 @@ import {PaginatedListOfLegalPersonInfoResponse} from "../../../../web-api-client
 
 export const legalEntitiesResolver: ResolveFn<PaginatedListOfLegalPersonInfoResponse> = (route, state) => {
   let query = new GetLegalEntitiesQuery();
+  query.code = route.queryParams['code'];
   query.name = route.queryParams['name'];
   query.taxNumber = route.queryParams['taxNumber'];
   query.organizationType = route.queryParams['organizationType'];

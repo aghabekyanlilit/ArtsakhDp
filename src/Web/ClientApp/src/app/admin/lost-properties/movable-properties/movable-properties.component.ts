@@ -106,7 +106,7 @@ export class MovablePropertiesComponent implements OnInit{
   protected readonly movablePropertyType = MovablePropertyType;
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
-  displayedColumns = ['type', 'registrationNumber', 'brand', 'bodyType', 'releaseDate', 'vinCode',
+  displayedColumns = ['code', 'type', 'registrationNumber', 'brand', 'bodyType', 'releaseDate', 'vinCode',
     'owner', 'coOwners', 'actions'];
   dataSource = new MatTableDataSource<MovablePropertyInfoResponse>([]);
   movablePropertyTypes = Object.keys(MovablePropertyType).filter(key => !isNaN(Number(key)));
@@ -168,6 +168,7 @@ export class MovablePropertiesComponent implements OnInit{
 
   buildFilterForm(){
     this.filterForm = new FormGroup({
+      code: new FormControl(),
       brand: new FormControl(),
       bodyType: new FormControl(),
       type: new FormControl(),
@@ -269,7 +270,7 @@ export class MovablePropertiesComponent implements OnInit{
   }
 
   checkQueryParams(query: GetMovablePropertiesQuery){
-    return !!query.brand || !!query.bodyType || !!query.type || !!query.registrationNumber || !!query.releaseDateEnd
+    return !!query.code || !!query.brand || !!query.bodyType || !!query.type || !!query.registrationNumber || !!query.releaseDateEnd
       || !!query.releaseDateStart || !!query.vinCode;
   }
 

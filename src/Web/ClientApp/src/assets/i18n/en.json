@@ -228,6 +228,7 @@
     "coOwnerDialogTitle": "Search and Add Co-owner",
     "socialCard": "Social Services Number (SSN)",
     "changeStatus": "Change status",
+    "code": "Code",
     "stages": {
       "None": "All",
       "Pending": "New",
