@@ -6,6 +6,7 @@ using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Models.Commands.Create;
 using ArtsakhApp.Application.People.Models.Commands.Merge;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
@@ -41,7 +42,7 @@ public class PeopleController(
 
     [HttpPost("co-owner")]
     public async Task<ActionResult<Guid>> CreateCoOwner(
-        [FromBody] PersonBasicCommand request,
+        [FromBody] CreateCoOwnerCommand request,
         CancellationToken cancellationToken)
     {
         var coOwnerId = await personService.CreateCoOwnerAsync(request, cancellationToken);
@@ -194,5 +195,14 @@ public class PeopleController(
     {
         var mergedPersonId = await personService.MergePeopleAsync(request, cancellationToken);
         return Ok(mergedPersonId);
+    }
+
+    [HttpPut("co-owner")]
+    public async Task<IActionResult> UpdateCoOwner(
+        [FromBody] UpdateCoOwnerCommand command, 
+        CancellationToken cancellationToken)
+    {
+        await personService.UpdateCoOwnerAsync(command, cancellationToken);
+        return NoContent();
     }
 }

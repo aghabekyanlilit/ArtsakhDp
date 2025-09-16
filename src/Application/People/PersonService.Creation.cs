@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
+using ArtsakhApp.Application.People.Models.Commands.Create;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
@@ -287,7 +288,7 @@ public partial class PersonService
         }
     }
 
-    public async Task<Guid> CreateCoOwnerAsync(PersonBasicCommand request, CancellationToken cancellationToken)
+    public async Task<Guid> CreateCoOwnerAsync(CreateCoOwnerCommand request, CancellationToken cancellationToken)
     {
         var lang = LanguageHelper.ToCode(request.Language);
         var birthdate = DateTime.TryParse(request.Birthdate, out var dt) ? dt : (DateTime?)null;
@@ -295,17 +296,6 @@ public partial class PersonService
         if (string.IsNullOrWhiteSpace(request.SocialCard) && !request.IsLocalCitizen)
         {
             request.SocialCard = await GenerateUniqueSocialCardAsync(cancellationToken);
-        }
-
-        var existingPerson = !string.IsNullOrWhiteSpace(request.SocialCard)
-            ? await context.People
-                .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken)
-            : null;
-
-        if (existingPerson != null)
-        {
-            throw new InvalidOperationException($"A person with SocialCard {request.SocialCard} already exists.");
         }
 
         var isPreverified = false;

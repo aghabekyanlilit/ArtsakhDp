@@ -5,5 +5,12 @@ namespace ArtsakhApp.Application.Republics.Models.Queries;
 public class GetPaginatedRepublicsQuery : PaginatedQuery
 {
     public Language Language { get; set; }
-    public bool ExcludeArtsakh { get; set; } = false;
+    public RepublicFilter Filter { get; set; }
+}
+
+public enum RepublicFilter
+{
+    All,
+    ExcludeArtsakh,
+    OnlyArtsakh
 }

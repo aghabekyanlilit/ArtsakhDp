@@ -25,7 +25,7 @@ import {
   Language,
   PersonRelationshipsClient,
   RelationshipType,
-  IdentityDocumentType, PersonSearchMinimalResponse
+  IdentityDocumentType, PersonSearchMinimalResponse, RepublicFilter
 } from "../../web-api-client";
 import {concatMap, EMPTY, filter, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
@@ -390,4 +390,5 @@ export class FamilyMemberFormComponent implements OnInit {
   protected readonly Gender = Gender;
   protected readonly Language = Language;
   protected readonly RelationshipType = RelationshipType;
+  protected readonly RepublicFilter = RepublicFilter;
 }

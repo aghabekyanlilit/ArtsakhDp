@@ -108,9 +108,19 @@ public class RepublicService(
             .AsNoTracking()
             .Where(r => r.DisableTime == null && r.RepublicContents.Any(c => c.Language == query.Language));
 
-        if (query.ExcludeArtsakh)
+        switch (query.Filter)
         {
-            republicsQuery = republicsQuery.Where(r => r.RepublicType != RepublicType.Artsakh);
+            case RepublicFilter.ExcludeArtsakh:
+                republicsQuery = republicsQuery.Where(r => r.RepublicType != RepublicType.Artsakh);
+                break;
+
+            case RepublicFilter.OnlyArtsakh:
+                republicsQuery = republicsQuery.Where(r => r.RepublicType == RepublicType.Artsakh);
+                break;
+
+            case RepublicFilter.All:
+            default:
+                break;
         }
 
         return await republicsQuery

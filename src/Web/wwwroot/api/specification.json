@@ -2810,7 +2810,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PersonBasicCommand"
+                "$ref": "#/components/schemas/CreateCoOwnerCommand"
               }
             }
           },
@@ -2825,6 +2825,37 @@
                 "schema": {
                   "type": "string",
                   "format": "guid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "People_UpdateCoOwner",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCoOwnerCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -5314,10 +5345,10 @@
             "x-position": 1
           },
           {
-            "name": "ExcludeArtsakh",
+            "name": "Filter",
             "in": "query",
             "schema": {
-              "type": "boolean"
+              "$ref": "#/components/schemas/RepublicFilter"
             },
             "x-position": 2
           },
@@ -5370,10 +5401,10 @@
             "x-position": 1
           },
           {
-            "name": "ExcludeArtsakh",
+            "name": "Filter",
             "in": "query",
             "schema": {
-              "type": "boolean"
+              "$ref": "#/components/schemas/RepublicFilter"
             },
             "x-position": 2
           },
@@ -7636,6 +7667,17 @@
           }
         }
       },
+      "CreateCoOwnerCommand": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PersonBasicCommand"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
       "PersonBasicCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -8191,6 +8233,23 @@
           }
         }
       },
+      "UpdateCoOwnerCommand": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PersonBasicCommand"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "guid"
+              }
+            }
+          }
+        ]
+      },
       "DeletePersonFileCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -8691,6 +8750,20 @@
           1,
           2,
           3
+        ]
+      },
+      "RepublicFilter": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "All",
+          "ExcludeArtsakh",
+          "OnlyArtsakh"
+        ],
+        "enum": [
+          0,
+          1,
+          2
         ]
       },
       "CreateTechnicalNotificationRequest": {

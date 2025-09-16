@@ -35,6 +35,7 @@ import {
   NotificationSendingType,
   PaginatedListOfPersonForNotificationResponse,
   PersonForNotificationResponse,
+  RepublicFilter,
   VerificationStatus
 } from "../../web-api-client";
 import {AddressFormComponent, AddressName} from "../../shared/address-form/address-form.component";
@@ -335,4 +336,5 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
 
   protected readonly Gender = Gender;
   protected readonly NotificationSendingType = NotificationSendingType;
+  protected readonly RepublicFilter = RepublicFilter;
 }

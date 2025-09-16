@@ -51,7 +51,7 @@
           <div class="flex-column gap-10">
             <p>{{ 'person.residentialAddress' | translate }}</p>
             <app-address-form [formGroup]="residentialAddress" [showStreetAndNumberField]="false"
-                              [excludeArtsakh]="true" [columnStyle]="true"
+                              [republicFilter]="RepublicFilter.ExcludeArtsakh" [columnStyle]="true"
                               (addressChanges)="residentialAddressChanges($event)">
             </app-address-form>
           </div>

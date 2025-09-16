@@ -31,7 +31,8 @@ import {
   Gender,
   IdentityDocumentType,
   PeopleClient,
-  PersonDetailResponse
+  PersonDetailResponse,
+  RepublicFilter
 } from "../web-api-client";
 import {FileSelectorComponent} from "../shared/file-selector/file-selector.component";
 import {FileViewComponent} from "../shared/file-view/file-view.component";
@@ -264,5 +265,6 @@ export class HeadDataFormComponent implements OnInit {
 
   protected readonly IdentityDocumentType = IdentityDocumentType;
   protected readonly Gender = Gender;
+  protected readonly RepublicFilter = RepublicFilter;
 
 }

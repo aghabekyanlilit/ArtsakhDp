@@ -11,6 +11,7 @@ import {
   BuildingType,
   CoOwnerResponse,
   CreateBuildingCommand, CreateLandCommand,
+  RepublicFilter,
   UpdateBuildingCommand, UpdateLandCommand, UpsertAddressCommand
 } from "../../../web-api-client";
 import {MatButtonModule} from "@angular/material/button";
@@ -153,4 +154,6 @@ export class BuildingUpsertComponent implements OnInit {
   get registrationAddress(): FormGroup {
     return this.formGroup.get('registrationAddress') as FormGroup;
   }
+
+  protected readonly RepublicFilter = RepublicFilter;
 }

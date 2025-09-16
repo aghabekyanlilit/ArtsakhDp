@@ -3,6 +3,7 @@ import {
   CommunitiesClient, CreateCommunityCommand, CreateProvinceCommand,
   CreateRepublicCommand,
   ProvincesClient,
+  RepublicFilter,
   RepublicsClient, UpdateProvinceCommand,
   UpdateRepublicCommand
 } from "../../web-api-client";
@@ -69,7 +70,7 @@ export class AddressesService {
 
   getRepublics(pageNumber, pageSize){
     return this.#republics
-      .republics_GetPaginated(this.#languageService.currentLanguageEnum, false, pageNumber, pageSize)
+      .republics_GetPaginated(this.#languageService.currentLanguageEnum, RepublicFilter.All, pageNumber, pageSize)
   }
 
   getRepublicById(id: string){

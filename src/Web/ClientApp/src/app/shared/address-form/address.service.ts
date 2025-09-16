@@ -1,6 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {
   CommunitiesClient, Language, ProvincesClient,
+  RepublicFilter,
   RepublicsClient
 } from "../../web-api-client";
 
@@ -12,8 +13,8 @@ export class AddressService {
   #provinces = inject(ProvincesClient);
   #communities = inject(CommunitiesClient);
 
-  getRepublics(language: Language, excludeArtsakh: boolean, pageNumber: number, pageSize: number) {
-    return this.#republics.republics_GetPaginatedActive(language, excludeArtsakh, pageNumber, pageSize);
+  getRepublics(language: Language, filter: RepublicFilter, pageNumber: number, pageSize: number) {
+    return this.#republics.republics_GetPaginatedActive(language, filter, pageNumber, pageSize);
   }
 
   getProvincesByRepublic(republicId: any, language: any) {

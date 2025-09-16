@@ -3451,7 +3451,8 @@ export class NotificationsClient implements INotificationsClient {
 
 export interface IPeopleClient {
     people_CompleteProfile(identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
-    people_CreateCoOwner(request: PersonBasicCommand): Observable<string>;
+    people_CreateCoOwner(request: CreateCoOwnerCommand): Observable<string>;
+    people_UpdateCoOwner(command: UpdateCoOwnerCommand): Observable<FileResponse>;
     people_UpdatePerson(id: string | null | undefined, language: string | null | undefined, firstName: string | undefined, lastName: string | undefined, middleName: string | undefined, birthdate: string | undefined, isLocalCitizen: boolean | undefined, socialCard: string | undefined, identityDocumentType: string | null | undefined, identityDocumentNumber: string | undefined, documentIssueDate: string | undefined, documentExpiryDate: string | undefined, documentIssuer: string | undefined, gender: string | null | undefined, addressMatches: boolean | undefined, registrationAddress_Id: string | null | undefined, registrationAddress_RepublicId: string | null | undefined, registrationAddress_ProvinceId: string | null | undefined, registrationAddress_CommunityId: string | null | undefined, registrationAddress_StreetAndNumber: string | null | undefined, residentialAddress_Id: string | null | undefined, residentialAddress_RepublicId: string | null | undefined, residentialAddress_ProvinceId: string | null | undefined, residentialAddress_CommunityId: string | null | undefined, residentialAddress_StreetAndNumber: string | null | undefined, birthplace_Id: string | null | undefined, birthplace_RepublicId: string | null | undefined, birthplace_ProvinceId: string | null | undefined, birthplace_CommunityId: string | null | undefined, birthplace_StreetAndNumber: string | null | undefined, education: string | null | undefined, degree: string | null | undefined, profession: string | null | undefined, occupation: string | null | undefined, studyInstitution: string | null | undefined, healthCondition: string | null | undefined, dependentsCount: number | null | undefined, isWillingToReturnToHomeland: boolean | null | undefined, returnToHomelandComment: string | null | undefined, needsFinancialAssistance: boolean | null | undefined, financialAssistanceNeedComment: string | null | undefined, isWillingToProvideFinancialAssistance: boolean | null | undefined, financialAssistanceOfferComment: string | null | undefined, hasPropertyInArtsakh: boolean | null | undefined, tribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     people_UpdateLanguageNames(request: UpdatePersonNameRequest): Observable<FileResponse>;
@@ -3620,7 +3621,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_CreateCoOwner(request: PersonBasicCommand): Observable<string> {
+    people_CreateCoOwner(request: CreateCoOwnerCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/People/co-owner";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -3665,6 +3666,62 @@ export class PeopleClient implements IPeopleClient {
     
             return _observableOf(result200);
             }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    people_UpdateCoOwner(command: UpdateCoOwnerCommand): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/People/co-owner";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeople_UpdateCoOwner(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeople_UpdateCoOwner(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processPeople_UpdateCoOwner(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -6070,8 +6127,8 @@ export interface IRepublicsClient {
     republics_Create(request: CreateRepublicCommand): Observable<string>;
     republics_Update(request: UpdateRepublicCommand): Observable<FileResponse>;
     republics_GetById(id: string): Observable<RepublicDetailResponse>;
-    republics_GetPaginated(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
-    republics_GetPaginatedActive(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
+    republics_GetPaginated(language: Language | undefined, filter: RepublicFilter | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
+    republics_GetPaginatedActive(language: Language | undefined, filter: RepublicFilter | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse>;
     republics_ChangeStatus(id: string): Observable<FileResponse>;
 }
 
@@ -6248,16 +6305,16 @@ export class RepublicsClient implements IRepublicsClient {
         return _observableOf(null as any);
     }
 
-    republics_GetPaginated(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse> {
+    republics_GetPaginated(language: Language | undefined, filter: RepublicFilter | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse> {
         let url_ = this.baseUrl + "/api/Republics/paginated?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
-        if (excludeArtsakh === null)
-            throw new Error("The parameter 'excludeArtsakh' cannot be null.");
-        else if (excludeArtsakh !== undefined)
-            url_ += "ExcludeArtsakh=" + encodeURIComponent("" + excludeArtsakh) + "&";
+        if (filter === null)
+            throw new Error("The parameter 'filter' cannot be null.");
+        else if (filter !== undefined)
+            url_ += "Filter=" + encodeURIComponent("" + filter) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -6312,16 +6369,16 @@ export class RepublicsClient implements IRepublicsClient {
         return _observableOf(null as any);
     }
 
-    republics_GetPaginatedActive(language: Language | undefined, excludeArtsakh: boolean | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse> {
+    republics_GetPaginatedActive(language: Language | undefined, filter: RepublicFilter | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfRepublicResponse> {
         let url_ = this.baseUrl + "/api/Republics/active-paginated?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
-        if (excludeArtsakh === null)
-            throw new Error("The parameter 'excludeArtsakh' cannot be null.");
-        else if (excludeArtsakh !== undefined)
-            url_ += "ExcludeArtsakh=" + encodeURIComponent("" + excludeArtsakh) + "&";
+        if (filter === null)
+            throw new Error("The parameter 'filter' cannot be null.");
+        else if (filter !== undefined)
+            url_ += "Filter=" + encodeURIComponent("" + filter) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -10301,6 +10358,33 @@ export interface IPersonBasicCommand {
     language?: Language;
 }
 
+export class CreateCoOwnerCommand extends PersonBasicCommand implements ICreateCoOwnerCommand {
+
+    constructor(data?: ICreateCoOwnerCommand) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+    }
+
+    static override fromJS(data: any): CreateCoOwnerCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateCoOwnerCommand();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface ICreateCoOwnerCommand extends IPersonBasicCommand {
+}
+
 export class UpdatePersonNameRequest implements IUpdatePersonNameRequest {
     personId?: string;
     firstName?: string;
@@ -11167,6 +11251,39 @@ export class MergePeopleCommand implements IMergePeopleCommand {
 export interface IMergePeopleCommand {
     firstPersonId?: string;
     secondPersonId?: string;
+}
+
+export class UpdateCoOwnerCommand extends PersonBasicCommand implements IUpdateCoOwnerCommand {
+    id?: string;
+
+    constructor(data?: IUpdateCoOwnerCommand) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.id = _data["id"];
+        }
+    }
+
+    static override fromJS(data: any): UpdateCoOwnerCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateCoOwnerCommand();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IUpdateCoOwnerCommand extends IPersonBasicCommand {
+    id?: string;
 }
 
 export class DeletePersonFileCommand implements IDeletePersonFileCommand {
@@ -12239,6 +12356,12 @@ export enum RepublicType {
     Artsakh = 1,
     Armenia = 2,
     Another = 3,
+}
+
+export enum RepublicFilter {
+    All = 0,
+    ExcludeArtsakh = 1,
+    OnlyArtsakh = 2,
 }
 
 export class CreateTechnicalNotificationRequest implements ICreateTechnicalNotificationRequest {

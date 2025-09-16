@@ -7,7 +7,7 @@ import {NgClass, NgFor, NgIf} from "@angular/common";
 import {TranslateModule} from "@ngx-translate/core";
 import {AddressService} from "./address.service";
 import {tap} from "rxjs/operators";
-import {CommunityResponse, Language, ProvinceResponse, RepublicResponse} from "../../web-api-client";
+import {CommunityResponse, Language, ProvinceResponse, RepublicFilter, RepublicResponse} from "../../web-api-client";
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
@@ -26,9 +26,10 @@ export class AddressName{
 })
 export class AddressFormComponent implements OnInit {
   @Input() formGroup!: FormGroup;
-  @Input() excludeArtsakh?: boolean;
+  @Input() republicFilter: RepublicFilter = RepublicFilter.All;
   @Input() showStreetAndNumberField?: boolean = true;
   @Input() columnStyle?: boolean;
+
   addressChanges = output<AddressName>();
   addressName = new AddressName();
   readonly destroyRef = inject(DestroyRef);
@@ -93,9 +94,17 @@ export class AddressFormComponent implements OnInit {
   }
 
   loadRepublics() {
-    this.#address.getRepublics(this.currentLanguage, this.excludeArtsakh, 1, 10000000).pipe(
+    this.#address.getRepublics(this.currentLanguage, this.republicFilter, 1, 10000000).pipe(
       tap(republics => {
         this.republics = republics.items;
+
+        if (this.republicFilter === RepublicFilter.OnlyArtsakh && this.republics.length === 1) {
+          const artsakh = this.republics[0];
+          this.formGroup.get('republicId')!.setValue(artsakh.id);
+          this.addressName.republic = artsakh.name;
+          this.addressChanges.emit(this.addressName);
+          this.loadProvinces(artsakh.id);
+        }
       })
     ).subscribe();
   }

@@ -20,7 +20,8 @@ import {
   IdentityDocumentType,
   Language,
   PersonRelationshipsClient,
-  RelationshipType
+  RelationshipType,
+  RepublicFilter
 } from "../../web-api-client";
 import {LanguageSupportService} from "../../core/services/language-support.service";
 import {LanguageValidatorService} from "../../core/services/language-validator.service";
@@ -348,4 +349,5 @@ export class FamilyMemberUpdateComponent implements OnInit {
   protected readonly Language = Language;
   protected readonly IdentityDocumentType = IdentityDocumentType;
   protected readonly Gender = Gender;
+  protected readonly RepublicFilter = RepublicFilter;
 }
