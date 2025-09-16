@@ -11,10 +11,10 @@ import {NgForOf, NgIf} from "@angular/common";
 import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {
-  CoOwnerResponse,
-  CreateLandCommand,
-  LandType,
-  UpdateLandCommand, UpsertAddressCommand
+    CoOwnerResponse,
+    CreateLandCommand,
+    LandType, RepublicFilter,
+    UpdateLandCommand, UpsertAddressCommand
 } from "../../../web-api-client";
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
 import {MatDialog} from "@angular/material/dialog";
@@ -25,6 +25,7 @@ import {catchError, map, switchMap, tap} from "rxjs/operators";
 import {filter, finalize, Observable, throwError} from "rxjs";
 import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-land-upsert',
@@ -45,7 +46,8 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
     TranslatePipe,
     CoOwnerComponent,
     MatProgressSpinner,
-    MatError
+    MatError,
+    LoaderComponent
   ],
   templateUrl: './land-upsert.component.html',
   styleUrl: './land-upsert.component.css'
@@ -158,4 +160,6 @@ export class LandUpsertComponent implements OnInit {
   deleteCoOwner(idToRemove: string){
     this.coOwners.set(this.coOwners().filter(x => x.id !== idToRemove));
   }
+
+    protected readonly RepublicFilter = RepublicFilter;
 }

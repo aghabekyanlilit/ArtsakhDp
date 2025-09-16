@@ -1,0 +1,10 @@
+.create-coOwner-form{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 20px
+}
+
+.w-49{
+  width: 49%;
+}

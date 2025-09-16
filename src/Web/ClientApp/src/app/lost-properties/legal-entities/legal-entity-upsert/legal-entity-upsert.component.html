@@ -75,7 +75,7 @@
     </div>
     <section class="flex-column gap-16">
       <div class="mat-title-medium">{{ 'lostProperties.registrationAddress' | translate }}</div>
-      <app-address-form [formGroup]="address"></app-address-form>
+      <app-address-form [formGroup]="address" [republicFilter]="RepublicFilter.OnlyArtsakh"></app-address-form>
     </section>
     <section class="flex-column gap-16">
       <div class="mat-title-medium">{{ 'lostProperties.coOwnersData' | translate }}</div>
@@ -104,6 +104,7 @@
     </div>
   </form>
 </div>
+
 <div *ngIf="isLoading()" class="mat-spinner-container">
-  <mat-spinner></mat-spinner>
+  <app-loader></app-loader>
 </div>

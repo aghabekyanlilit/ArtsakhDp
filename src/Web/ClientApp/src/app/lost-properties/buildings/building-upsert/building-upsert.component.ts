@@ -27,6 +27,7 @@ import {filter, finalize, Observable, throwError} from "rxjs";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {OidcSecurityService} from "angular-auth-oidc-client";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-building-upsert',
@@ -44,7 +45,8 @@ import {OidcSecurityService} from "angular-auth-oidc-client";
     MatIcon,
     MatCheckbox,
     CoOwnerComponent,
-    MatProgressSpinner
+    MatProgressSpinner,
+    LoaderComponent
   ],
   templateUrl: './building-upsert.component.html',
   styleUrl: './building-upsert.component.css'

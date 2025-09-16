@@ -1,19 +1,24 @@
-import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
-import { MatButtonModule} from "@angular/material/button";
-import {AsyncPipe, NgIf} from "@angular/common";
-import { FormControl, ReactiveFormsModule} from "@angular/forms";
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, Signal, signal} from '@angular/core';
+import {MatButtonModule} from "@angular/material/button";
+import {AsyncPipe, formatDate, NgIf} from "@angular/common";
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
-import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
+import {MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatInputModule} from "@angular/material/input";
 import {MatAutocompleteModule} from "@angular/material/autocomplete";
-import { distinctUntilChanged, filter, finalize, switchMap} from "rxjs";
-import { tap} from "rxjs/operators";
 import {LostPropertiesService} from "../lost-properties.service";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {CoOwnerComponent} from "../co-owner/co-owner.component";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import { CoOwnerResponse } from '../../web-api-client';
+import {CoOwnerResponse} from '../../web-api-client';
+import {MatDatepickerModule} from "@angular/material/datepicker";
+import {provideNativeDateAdapter} from "@angular/material/core";
+import {MatIcon} from "@angular/material/icon";
+import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
+import {filter, switchMap, tap} from "rxjs/operators";
+import {Observable} from "rxjs";
+import {CreateCoOwnerDialogComponent} from "../create-co-owner-dialog/create-co-owner-dialog.component";
+import {LoaderComponent} from "../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-co-owner-dialog',
@@ -29,39 +34,64 @@ import { CoOwnerResponse } from '../../web-api-client';
     AsyncPipe,
     NgIf,
     MatProgressSpinner,
-    CoOwnerComponent
+    CoOwnerComponent,
+    MatDatepickerModule,
+    MatIcon,
+    LoaderComponent
   ],
   templateUrl: './co-owner-dialog.component.html',
-  styleUrl: './co-owner-dialog.component.css'
+  styleUrl: './co-owner-dialog.component.css',
+  providers: [provideNativeDateAdapter()],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CoOwnerDialogComponent implements OnInit {
-  readonly dialogRef = inject(MatDialogRef<CoOwnerDialogComponent>);
-  readonly destroyRef = inject(DestroyRef);
+  private dialogRef = inject(MatDialogRef<CoOwnerDialogComponent>);
+  private destroyRef = inject(DestroyRef);
   readonly data = inject<any>(MAT_DIALOG_DATA);
-  readonly lostPropertiesService = inject(LostPropertiesService);
-  coOwnerControl = new FormControl(null);
-  filteredOption!: CoOwnerResponse;
+  private lostPropertiesService = inject(LostPropertiesService);
+  private dialog = inject(MatDialog);
+  form: FormGroup;
   isLoading = signal(false);
   coOwners = signal<CoOwnerResponse[]>([]);
+  searchedCoOwner = signal<boolean | null>(null);
 
   ngOnInit() {
-    this.coOwnerControl.valueChanges.pipe(
+    this.form = new FormGroup({
+      socialCard: new FormControl('',
+        [Validators.required, Validators.maxLength(10), Validators.minLength(10)]),
+      birthdate: new FormControl('', Validators.required)
+    })
+
+    this.form.valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef),
-      distinctUntilChanged(),
-      filter(value => !!value && value.length == 10),
-      tap(() => this.isLoading.set(true)),
-      switchMap(res => this.lostPropertiesService.getCoOwnerBySSN(res, '')),
-      tap(res => {
-        this.filteredOption = res;
-        this.isLoading.set(false)
-      }),
-      finalize(() => this.isLoading.set(false))
-    ).subscribe();
+      filter(res => this.form.valid),
+      tap(res => this.isLoading.set(true)),
+      switchMap(res => this.lostPropertiesService.getCoOwnerBySSN(
+        res.socialCard, formatDate(res.birthdate, 'yyyy-MM-dd', 'hy-AM'))),
+      tap(coOwner => {
+        if(!!coOwner){
+          this.coOwners.set([...this.coOwners(), coOwner])
+        }
+
+        this.searchedCoOwner.set(!!coOwner);
+        this.isLoading.set(false);
+      })
+    ).subscribe()
   }
 
-  onUserSelected(coOwner: CoOwnerResponse): void {
-    this.coOwners.set([...this.coOwners(), coOwner])
-    this.coOwnerControl.reset();
+  createCoOwner(){
+    this.dialog.open(CreateCoOwnerDialogComponent, {
+      data: this.form.value,
+      autoFocus: false,
+      minWidth: '60vw'
+    }).afterClosed().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      filter(res => !!res),
+      tap(res=>{
+        this.form.reset()
+        this.coOwners.set([...this.coOwners(), res])
+      })
+    ).subscribe();
   }
 
   submit(){

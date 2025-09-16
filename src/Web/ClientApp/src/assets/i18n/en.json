@@ -206,6 +206,7 @@
     "certificateNumber": "Ownership Registration Certificate Number",
     "area": "Area",
     "registrationAddress": "Registration Address",
+    "coOwnerDataMismatch": "Data mismatch. The date of birth of the person registered under this SSN does not match the one you entered, please check the authenticity of the data and try again.",
     "coOwnersData": "Co-owners Data (if any)",
     "addCoOwner": "Add Co-owner",
     "isCertificateAvailable": "Availability of Ownership Registration Certificate Information",

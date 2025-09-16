@@ -12,9 +12,9 @@ import {NgForOf, NgIf} from "@angular/common";
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {
-  CoOwnerResponse, CoOwnerWithPercentage, CreateBuildingCommand, CreateLegalPersonCommand,
-  OrganizationType, UpdateBuildingCommand,
-  UpdateLegalPersonCommand, UpsertAddressCommand
+    CoOwnerResponse, CoOwnerWithPercentage, CreateBuildingCommand, CreateLegalPersonCommand,
+    OrganizationType, RepublicFilter, UpdateBuildingCommand,
+    UpdateLegalPersonCommand, UpsertAddressCommand
 } from "../../../web-api-client";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {catchError, map, switchMap, tap} from "rxjs/operators";
@@ -25,6 +25,7 @@ import {LostPropertiesService} from "../../lost-properties.service";
 import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.component";
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-legal-entity-upsert',
@@ -50,7 +51,8 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
     MatHint,
     CoOwnerComponent,
     MatProgressSpinner,
-    MatError
+    MatError,
+    LoaderComponent
   ],
   templateUrl: './legal-entity-upsert.component.html',
   styleUrl: './legal-entity-upsert.component.css'
@@ -175,4 +177,6 @@ export class LegalEntityUpsertComponent implements OnInit {
   deleteCoOwner(idToRemove: string){
     this.coOwners.set(this.coOwners().filter(x => x.id !== idToRemove));
   }
+
+    protected readonly RepublicFilter = RepublicFilter;
 }

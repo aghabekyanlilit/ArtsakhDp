@@ -1,0 +1,49 @@
+<h1 matDialogTitle class="mat-headline-medium m-0">{{ 'lostProperties.addCoOwner' | translate }}</h1>
+<form class="flex-column gap-10" [formGroup]="form">
+<mat-dialog-content>
+  <div class="create-coOwner-form">
+    <div class="w-100">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+        <mat-label>{{ 'person.language' | translate }}</mat-label>
+        <mat-select formControlName="language">
+          <mat-option [value]="Language.Hy">{{'languages.Hy' | translate}}</mat-option>
+          <mat-option [value]="Language.Ru">{{'languages.Ru' | translate}}</mat-option>
+          <mat-option [value]="Language.En">{{'languages.En' | translate}}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+      <mat-label>{{ 'person.firstName' | translate }}</mat-label>
+      <input type="text" matInput formControlName="firstName">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+      <mat-label>{{ 'person.lastName' | translate }}</mat-label>
+      <input type="text" matInput formControlName="lastName">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+      <mat-label>{{ 'person.middleName' | translate }}</mat-label>
+      <input type="text" matInput formControlName="middleName">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+      <mat-label>{{ 'person.birthdate' | translate }}</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="birthdate">
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+    <mat-checkbox formControlName="isLocalCitizen">{{ 'employees.isLocalCitizen' | translate }}</mat-checkbox>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+      <mat-label>{{ 'lostProperties.socialCard' | translate }}</mat-label>
+      <input type="text" matInput formControlName="socialCard">
+    </mat-form-field>
+  </div>
+  <mat-dialog-actions>
+    <div class="flex-row-center">
+      <button type="button" mat-flat-button class="bg-gradient" (click)="submit()">{{ 'save' | translate }}</button>
+    </div>
+  </mat-dialog-actions>
+</mat-dialog-content>
+</form>
+
+<div *ngIf="isLoading()" class="mat-spinner-container">
+  <app-loader></app-loader>
+</div>

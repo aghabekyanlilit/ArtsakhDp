@@ -27,32 +27,34 @@ import {filter, finalize, Observable, throwError} from "rxjs";
 import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.component";
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {LoaderComponent} from "../../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-movable-property-upsert',
   standalone: true,
-  imports: [
-    AddressFormComponent,
-    MatButton,
-    MatCheckbox,
-    MatFormField,
-    MatIcon,
-    MatInput,
-    MatLabel,
-    MatOption,
-    MatSelect,
-    NgForOf,
-    NgIf,
-    ReactiveFormsModule,
-    TranslatePipe,
-    MatDatepicker,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatSuffix,
-    CoOwnerComponent,
-    MatProgressSpinner,
-    MatError
-  ],
+    imports: [
+        AddressFormComponent,
+        MatButton,
+        MatCheckbox,
+        MatFormField,
+        MatIcon,
+        MatInput,
+        MatLabel,
+        MatOption,
+        MatSelect,
+        NgForOf,
+        NgIf,
+        ReactiveFormsModule,
+        TranslatePipe,
+        MatDatepicker,
+        MatDatepickerInput,
+        MatDatepickerToggle,
+        MatSuffix,
+        CoOwnerComponent,
+        MatProgressSpinner,
+        MatError,
+        LoaderComponent
+    ],
   templateUrl: './movable-property-upsert.component.html',
   styleUrl: './movable-property-upsert.component.css'
 })

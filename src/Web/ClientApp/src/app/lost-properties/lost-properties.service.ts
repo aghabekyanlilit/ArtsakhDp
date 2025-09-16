@@ -3,7 +3,7 @@ import {
   BuildingsClient,
   CreateBuildingCommand, CreateLandCommand, CreateLegalPersonCommand, CreateMovablePropertyCommand,
   LandsClient, LegalPeopleClient, MovablePropertiesClient,
-  PeopleClient,
+  PeopleClient, PersonBasicCommand,
   UpdateBuildingCommand, UpdateLandCommand, UpdateLegalPersonCommand, UpdateMovablePropertyCommand
 } from "../web-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
@@ -24,6 +24,18 @@ export class LostPropertiesService {
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
   #languageService = inject(LanguageSupportService);
+
+  createCoOwner(command: PersonBasicCommand){
+    return this.#people.people_CreateCoOwner(command).pipe(
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.coOwnerCreateSuccess'))),
+      catchError(res => {
+        console.log(res)
+        if(!res.errors)
+          this.#snackbar.error(res.message || this.#translate.instant('messages.coOwnerCreateFailed'));
+        return throwError(() => res.errors)
+      })
+    )
+  }
 
   //#region buildings
   createBuilding(command: CreateBuildingCommand){
