@@ -100,6 +100,7 @@ export class ProvincesComponent implements OnInit {
       switchMap(res => {
         return this.dialog.open(ProvinceUpsertComponent, {
           data: res,
+          disableClose: true,
           minWidth: "50vw"
         }).afterClosed()
       }),

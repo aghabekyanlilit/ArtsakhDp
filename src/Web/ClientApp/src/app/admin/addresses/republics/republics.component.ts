@@ -99,6 +99,7 @@ export class RepublicsComponent implements OnInit{
       switchMap(res => {
         return this.dialog.open(RepublicUpsertComponent, {
           data: res,
+          disableClose: true,
           minWidth: "50vw"
         }).afterClosed()
       }),

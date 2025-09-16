@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
-import {FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {MatButton} from "@angular/material/button";
 import {
   MAT_DIALOG_DATA,
@@ -77,16 +77,17 @@ export class CommunityUpsertComponent implements OnInit{
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
         this.republics = res.items;
+        this.isLoading = false;
       }),
       map(() => this.data),
-      filter(res => !!res && !!res.id),
+      filter(res => !!this.data && !!this.data.id),
+      tap(res => this.isLoading = true),
       switchMap(res => this.addresses.getProvincesByRepublic(res.republicId)),
       tap(res => {
         this.provinces = res;
         this.form.patchValue(this.data, {emitEvent: false})
         this.patchCommunityContents(this.data.communityContents)
         this.isLoading = false;
-        console.log('aaaaaaaaaaaaaaaaaaaaa', this.isLoading)
       })
     ).subscribe()
 
@@ -108,15 +109,15 @@ export class CommunityUpsertComponent implements OnInit{
       communityType: new FormControl(),
       provinceContents: new FormArray([
         new FormGroup({
-          name: new FormControl(),
+          name: new FormControl('', [Validators.required]),
           language: new FormControl(Language.Hy)
         }),
         new FormGroup({
-          name: new FormControl(),
+          name: new FormControl('', [Validators.required]),
           language: new FormControl(Language.Ru)
         }),
         new FormGroup({
-          name: new FormControl(),
+          name: new FormControl('', [Validators.required]),
           language: new FormControl(Language.En)
         })
       ])

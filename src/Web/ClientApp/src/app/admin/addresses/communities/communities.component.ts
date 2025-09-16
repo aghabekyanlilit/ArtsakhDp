@@ -101,6 +101,7 @@ export class CommunitiesComponent implements OnInit{
       switchMap(res => {
         return this.dialog.open(CommunityUpsertComponent, {
           data: res,
+          disableClose: true,
           minWidth: "50vw"
         }).afterClosed()
       }),

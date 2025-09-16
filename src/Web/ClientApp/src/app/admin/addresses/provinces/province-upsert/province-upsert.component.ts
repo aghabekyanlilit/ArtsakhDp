@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit} from '@angular/core';
-import {FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {MatButton} from "@angular/material/button";
 import {
   MAT_DIALOG_DATA,
@@ -82,15 +82,24 @@ export class ProvinceUpsertComponent implements OnInit{
       republicId: new FormControl(data?.republicId),
       provinceContents: new FormArray([
         new FormGroup({
-          name: new FormControl(data?.provinceContents?.find(r=>r.language == Language.Hy)?.name),
+          name: new FormControl(
+            data?.provinceContents?.find(r=>r.language == Language.Hy)?.name,
+            [Validators.required]
+          ),
           language: new FormControl(Language.Hy)
         }),
         new FormGroup({
-          name: new FormControl(data?.provinceContents?.find(r=>r.language == Language.Ru)?.name),
+          name: new FormControl(
+            data?.provinceContents?.find(r=>r.language == Language.Ru)?.name,
+            [Validators.required]
+          ),
           language: new FormControl(Language.Ru)
         }),
         new FormGroup({
-          name: new FormControl(data?.provinceContents?.find(r=>r.language == Language.En)?.name),
+          name: new FormControl(
+            data?.provinceContents?.find(r=>r.language == Language.En)?.name,
+            [Validators.required]
+          ),
           language: new FormControl(Language.En)
         })
       ])
