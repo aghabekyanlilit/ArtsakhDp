@@ -190,14 +190,7 @@ export class FamilyMemberFormComponent implements OnInit {
         occupation: [],
         studyInstitution: [],
         healthCondition: [],
-        dependentsCount: [],
-        isWillingToReturnToHomeland: [],
-        returnToHomelandComment: [],
-        needsFinancialAssistance: [],
-        financialAssistanceNeedComment: [],
-        isWillingToProvideFinancialAssistance: [],
-        financialAssistanceOfferComment: [],
-        hasPropertyInArtsakh: [],
+        dependentsCount: []
       },
       {validators: this.dateRangeValidator}
     );
@@ -249,13 +242,13 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup.get('studyInstitution').value,
       this.formGroup.get('healthCondition').value,
       this.formGroup.get('dependentsCount').value,
-      this.formGroup.get('isWillingToReturnToHomeland').value,
-      this.formGroup.get('returnToHomelandComment').value,
-      this.formGroup.get('needsFinancialAssistance').value,
-      this.formGroup.get('financialAssistanceNeedComment').value,
-      this.formGroup.get('isWillingToProvideFinancialAssistance').value,
-      this.formGroup.get('financialAssistanceOfferComment').value,
-      this.formGroup.get('hasPropertyInArtsakh').value,
+      null, //this.formGroup.get('isWillingToReturnToHomeland').value,
+      null, //this.formGroup.get('returnToHomelandComment').value,
+      null, //this.formGroup.get('needsFinancialAssistance').value,
+      null, //this.formGroup.get('financialAssistanceNeedComment').value,
+      null, //this.formGroup.get('isWillingToProvideFinancialAssistance').value,
+      null, //this.formGroup.get('financialAssistanceOfferComment').value,
+      null, //this.formGroup.get('hasPropertyInArtsakh').value,
       this.formGroup.get('tribeName').value,
       this.formGroup.get('relationshipType').value,
       this.files
@@ -375,7 +368,7 @@ export class FamilyMemberFormComponent implements OnInit {
       filter(res => {
         if (!res?.success && res?.error) {
           this.#snackbar.error(res.error);
-          return false; 
+          return false;
         }
         return res?.success;
       }),
