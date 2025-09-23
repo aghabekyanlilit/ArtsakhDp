@@ -161,11 +161,6 @@ export class PeopleComponent implements OnInit {
 
 
   ngOnInit() {
-    const currenStage = this.#activatedRoute.snapshot.queryParams['status'] ?
-      this.#activatedRoute.snapshot.queryParams['status'] :
-      this.#activatedRoute.snapshot.data['status']
-    this.selectedIndex.set(this.statusTabs.find(x => x.status == currenStage).tab);
-
     this.buildFilterForm();
     this.subscribeToFilter();
 
@@ -179,7 +174,9 @@ export class PeopleComponent implements OnInit {
           this.dataSource.data = data.items;
         }
         const queryParams = this.#activatedRoute.snapshot.queryParams;
-
+        let selectedTab = !!queryParams.status
+          ? this.statusTabs.find(x => x.status == queryParams.status).tab : 0;
+        this.selectedIndex.set(selectedTab);
         let formValue = Object.assign(queryParams, new PersonResponse());
 
         if (this.checkQueryParams(formValue)) {

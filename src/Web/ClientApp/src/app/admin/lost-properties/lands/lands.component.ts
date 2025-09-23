@@ -246,8 +246,9 @@ export class LandsComponent implements OnInit{
       || !!query.republicId || !!query.provinceId || !!query.communityId || !!query.streetAndNumber;
   }
   patchQueryParams(queryParams){
-    if(!!queryParams.verificationStatus)
-      this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
+    let selectedTab = !!queryParams.verificationStatus
+      ? this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab : 0;
+    this.selectedIndex.set(selectedTab);
 
     if(this.selectedIndex() == 0){
       this.displayedColumns.splice(this.displayedColumns.length - 1, 0, 'verificationStatus');
