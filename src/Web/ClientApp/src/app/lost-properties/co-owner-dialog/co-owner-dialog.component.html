@@ -8,7 +8,7 @@
           <input type="text" matInput formControlName="socialCard">
         </mat-form-field>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Choose a date</mat-label>
+          <mat-label>{{ 'person.birthdate' | translate }}</mat-label>
           <input matInput [matDatepicker]="picker" formControlName="birthdate">
           <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-datepicker #picker></mat-datepicker>

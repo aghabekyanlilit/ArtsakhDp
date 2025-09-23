@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, ViewEncapsulation} from '@angular/core';
+import {Component, inject, OnInit, signal, ViewEncapsulation} from '@angular/core';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatInputModule} from "@angular/material/input";
@@ -28,11 +28,14 @@ import { LanguageSupportService } from "../core/services/language-support.servic
 import {ActivatedRoute, Router} from "@angular/router";
 import {OidcSecurityService} from "angular-auth-oidc-client";
 import {
+  DeletePersonFileCommand,
   FileMetadataResponse,
   FileParameter,
   Gender,
   IdentityDocumentType,
   PeopleClient,
+  PersonDetailResponse, PersonFilesClient,
+  RepublicFilter
   PersonDetailResponse,
   RepublicFilter,
   VerificationStatus,
@@ -40,6 +43,7 @@ import {
 } from "../web-api-client";
 import {FileSelectorComponent} from "../shared/file-selector/file-selector.component";
 import {FileViewComponent} from "../shared/file-view/file-view.component";
+import {LoaderComponent} from "../shared/loader/loader.component";
 import { LanguageValidatorService } from "../core/services/language-validator.service";
 import { UserStateService } from "../core/services/user-state.service";
 
@@ -47,6 +51,7 @@ import { UserStateService } from "../core/services/user-state.service";
   selector: 'app-head-data-form',
   standalone: true,
   imports: [MatRadioModule, MatFormFieldModule, MatInputModule, MatIconModule, MatSelectModule, MatDatepickerModule,
+    AddressFormComponent, MatCheckboxModule, MatButton, FormsModule, ReactiveFormsModule, NgIf, TranslatePipe, FileSelectorComponent, FileViewComponent, LoaderComponent],
     AddressFormComponent, MatCheckboxModule, MatButton, FormsModule, ReactiveFormsModule, NgIf, TranslatePipe, FileSelectorComponent, FileViewComponent, NgForOf],
   templateUrl: './head-data-form.component.html',
   styleUrl: './head-data-form.component.css',
@@ -62,6 +67,7 @@ export class HeadDataFormComponent implements OnInit {
 
   formGroup: FormGroup;
   #person = inject(PeopleClient);
+  #personFile = inject(PersonFilesClient);
   #fb = inject(FormBuilder);
   #translate = inject(TranslateService);
   #snackbar = inject(SnackbarService);
@@ -77,6 +83,7 @@ export class HeadDataFormComponent implements OnInit {
   files: FileParameter[] = [];
   personFiles: FileMetadataResponse[] = [];
   filesAreRequiredError = false;
+  isLoading = signal<boolean>(false)
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
 
@@ -379,6 +386,26 @@ export class HeadDataFormComponent implements OnInit {
     addressMatchesControl?.valueChanges.subscribe(toggleValidators);
   }
 
+  deleteFile(id: string){
+    let command = new DeletePersonFileCommand();
+    command.fileMetadataId = id;
+    this.isLoading.set(true);
+
+    this.#personFile.personFiles_Delete(command).pipe(
+      takeUntil(this._onDestroy),
+      tap(_ => {
+        this.personFiles = this.personFiles.filter(pf => pf.id != id);
+        this.isLoading.set(false);
+        this.#snackbar.success(this.#translate.instant('messages.fileDeleted'))
+      }),
+      catchError(res => {
+        this.isLoading.set(false);
+        if (!res.errors)
+          this.#snackbar.error(res.message || this.#translate.instant('messages.fileDeleteFailed'));
+        return EMPTY
+      })
+    ).subscribe()
+  }
 
   protected readonly IdentityDocumentType = IdentityDocumentType;
   protected readonly Gender = Gender;

@@ -13,12 +13,13 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {
+  DeletePersonFileCommand,
   FamilyMemberDetailResponse,
   FileMetadataResponse,
   FileParameter,
   Gender,
   IdentityDocumentType,
-  Language,
+  Language, PersonFilesClient,
   PersonRelationshipsClient,
   RelationshipType,
   RepublicFilter
@@ -82,6 +83,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
   #translate = inject(TranslateService);
   #snackbar = inject(SnackbarService);
   #personRelationships = inject(PersonRelationshipsClient);
+  #personFile = inject(PersonFilesClient);
   relationshipTypes = Object.keys(RelationshipType).filter(key => !isNaN(Number(key)));
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
@@ -330,6 +332,28 @@ export class FamilyMemberUpdateComponent implements OnInit {
         return EMPTY
       })
     ).subscribe();
+  }
+
+  deleteFile(id: string){
+    let command = new DeletePersonFileCommand();
+    command.personId = this.personId();
+    command.fileMetadataId = id;
+    this.isLoading.set(true);
+
+    this.#personFile.personFiles_Delete(command).pipe(
+      takeUntil(this._onDestroy),
+      tap(_ => {
+        this.personFiles = this.personFiles.filter(pf => pf.id != id);
+        this.isLoading.set(false);
+        this.#snackbar.success(this.#translate.instant('messages.fileDeleted'))
+      }),
+      catchError(res => {
+        this.isLoading.set(false);
+        if (!res.errors)
+          this.#snackbar.error(res.message || this.#translate.instant('messages.fileDeleteFailed'));
+        return EMPTY
+      })
+    ).subscribe()
   }
 
   protected readonly RelationshipType = RelationshipType;

@@ -110,7 +110,8 @@ export class LegalEntityUpsertComponent implements OnInit {
         republicId: new FormControl('', Validators.required),
         provinceId: new FormControl('', Validators.required),
         communityId: new FormControl('', Validators.required),
-        streetAndNumber: new FormControl('', Validators.required)
+        streetAndNumber: new FormControl('',
+          [Validators.required, Validators.pattern(/^(?!\s+$).+/)])
       })
     });
   }

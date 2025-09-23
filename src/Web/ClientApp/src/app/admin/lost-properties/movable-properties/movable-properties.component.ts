@@ -154,9 +154,9 @@ export class MovablePropertiesComponent implements OnInit{
           }
         }
 
-        if(!!queryParams.verificationStatus)
-          this.selectedIndex.set(this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab);
-
+        let selectedTab = !!queryParams.verificationStatus
+          ? this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab : 0;
+        this.selectedIndex.set(selectedTab);
         this.pageSize = queryParams['pageSize'] || 5;
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;

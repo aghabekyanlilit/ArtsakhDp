@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {AddressFormComponent} from "../../shared/address-form/address-form.component";
 import {MatButton} from "@angular/material/button";
 import {MatCheckbox} from "@angular/material/checkbox";
@@ -7,9 +7,9 @@ import {MatFormFieldModule, MatSuffix} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatRadioButton, MatRadioGroup} from "@angular/material/radio";
 import {MatSelectModule} from "@angular/material/select";
-import {DatePipe, NgForOf, NgIf} from "@angular/common";
+import {DatePipe, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
 import {
-  FormBuilder,
+  FormBuilder, FormControl,
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
@@ -25,7 +25,7 @@ import {
   Language,
   PersonRelationshipsClient,
   RelationshipType,
-  IdentityDocumentType, PersonSearchMinimalResponse, RepublicFilter
+  IdentityDocumentType, PersonSearchMinimalResponse, RepublicFilter, AttachFamilyMemberRequest
 } from "../../web-api-client";
 import {concatMap, EMPTY, filter, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
@@ -40,6 +40,9 @@ import {FileSelectorComponent} from "../../shared/file-selector/file-selector.co
 import {LanguageValidatorService} from "../../core/services/language-validator.service";
 import {AttachFamilyMemberDialogComponent} from "../attach-family-member-dialog/attach-family-member-dialog.component";
 import {MatDialog} from "@angular/material/dialog";
+import {MatStep, MatStepLabel, MatStepper} from "@angular/material/stepper";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {LoaderComponent} from "../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-family-member-form',
@@ -64,7 +67,12 @@ import {MatDialog} from "@angular/material/dialog";
     NgForOf,
     NgxIntlTelInputModule,
     FileSelectorComponent,
-    DatePipe
+    DatePipe,
+    MatStepper,
+    MatStep,
+    MatStepLabel,
+    NgTemplateOutlet,
+    LoaderComponent
   ],
   templateUrl: './family-member-form.component.html',
   styleUrl: './family-member-form.component.css',
@@ -77,6 +85,8 @@ import {MatDialog} from "@angular/material/dialog";
 })
 export class FamilyMemberFormComponent implements OnInit {
   formGroup: FormGroup;
+  searchMemberForm: FormGroup;
+  attachMemberForm: FormGroup;
   ssnSearchValue: string = '';
   #people = inject(PeopleService);
   #fb = inject(FormBuilder);
@@ -87,25 +97,30 @@ export class FamilyMemberFormComponent implements OnInit {
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
   #languageValidator = inject(LanguageValidatorService);
-  #dialog = inject(MatDialog);
 
-  private _onDestroy = new Subject<void>();
-
+  private destroyRef = inject(DestroyRef);
   relationshipTypes = Object.keys(RelationshipType).filter(key => !isNaN(Number(key)));
-
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
   currentLanguage = this.#languageService.currentLanguageEnum;
   selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1);
-
   files: FileParameter[] = [];
   filesAreRequiredError = false;
-  searchResultUser: PersonSearchMinimalResponse;
-  userNotFoundMessage: string;
+  searchResultUser = signal<PersonSearchMinimalResponse | null>(null);
+  isLoading = signal<boolean>(false);
+  @ViewChild(MatStepper) stepper!: MatStepper;
+
+  protected readonly IdentityDocumentType = IdentityDocumentType;
+  protected readonly Gender = Gender;
+  protected readonly Language = Language;
+  protected readonly RelationshipType = RelationshipType;
+  protected readonly RepublicFilter = RepublicFilter;
 
   ngOnInit(): void {
     this.buildForm();
     // document type depends validation
-    this.formGroup.get('identityDocumentType')?.valueChanges.subscribe(value => {
+    this.formGroup.get('identityDocumentType')?.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(value => {
       if (value === IdentityDocumentType.Passport) {
         this.formGroup.get('documentExpiryDate')?.setValidators(Validators.required);
         this.formGroup.get('documentIssuer')?.setValidators(Validators.required);
@@ -120,7 +135,9 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup?.get('documentIssuer').updateValueAndValidity();
     });
 
-    this.formGroup.get('language')?.valueChanges.subscribe(() => {
+    this.formGroup.get('language')?.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => {
       this.formGroup.get('firstName')?.setValidators([
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
@@ -143,7 +160,6 @@ export class FamilyMemberFormComponent implements OnInit {
         this.formGroup.get('socialCard')?.setValidators([Validators.required]);
       } else {
         this.formGroup.get('socialCard')?.clearValidators();
-        this.formGroup.get('socialCard')?.updateValueAndValidity();
       }
     });
 
@@ -151,6 +167,13 @@ export class FamilyMemberFormComponent implements OnInit {
   }
 
   buildForm(data?: any): any {
+    this.searchMemberForm = new FormGroup({
+      socialCard: new FormControl('', [Validators.required, Validators.maxLength(10),
+        Validators.minLength(10)]),
+      birthdate: new FormControl('', Validators.required),
+      notCitizen: new FormControl()
+    })
+
     this.formGroup = this.#fb.group({
         language: [Language[this.selectedLanguage], Validators.required],
         relationshipType: ['', Validators.required],
@@ -212,9 +235,9 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup.get('firstName').value,
       this.formGroup.get('lastName').value,
       this.formGroup.get('middleName').value,
-      this.formGroup.get('isLocalCitizen').value,
-      this.formGroup.value.isLocalCitizen && this.formGroup.value.socialCard || null,
       this.formGroup.get('birthdate').value?.toISOString(),
+      !this.searchMemberForm.get('notCitizen').value,
+      this.formGroup.get('socialCard').value,
       this.formGroup.get('identityDocumentType').value,
       this.formGroup.get('identityDocumentNumber').value,
       this.formGroup.get('documentIssueDate').value?.toISOString(),
@@ -248,7 +271,7 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup.get('relationshipType').value,
       this.files
     ).pipe(
-      takeUntil(this._onDestroy),
+      takeUntilDestroyed(this.destroyRef),
       tap(_ => {
         this.#snackbar.success(this.#translate.instant('messages.familyMemberCreateSucceeded'))
         this.#router.navigate(['../'], { relativeTo: this.#activatedRoute })
@@ -303,27 +326,6 @@ export class FamilyMemberFormComponent implements OnInit {
     addressMatchesControl?.valueChanges.subscribe(toggleValidators);
   }
 
-
-  checkExistingUser() {
-    this.searchResultUser = null;
-    if (this.ssnSearchValue) {
-      this.#people.getBySocialCard(this.currentLanguage, this.ssnSearchValue, '').pipe(
-        takeUntil(this._onDestroy),
-        tap(res => {
-          if (res) {
-            this.searchResultUser = res;
-          } else{
-            this.userNotFoundMessage = this.#translate.instant('messages.userNotFoundWithAddOption');
-          }
-        }),
-        catchError(err => {
-          this.userNotFoundMessage = this.#translate.instant('messages.userNotFoundWithAddOption');
-          return EMPTY;
-        })
-      ).subscribe();
-    }
-  }
-
   dateRangeValidator(group: any): ValidationErrors | null {
     const fromCtrl = group.get('documentIssueDate');
     const toCtrl = group.get('documentExpiryDate');
@@ -351,32 +353,76 @@ export class FamilyMemberFormComponent implements OnInit {
     this.files = files;
   }
 
-  attachFamilyMember(personId: string) {
-    const dialogRef = this.#dialog.open(AttachFamilyMemberDialogComponent, {
-      data: {
-        member: this.searchResultUser,
-        language: this.currentLanguage
-      },
-    });
-    dialogRef.afterClosed().pipe(
-      takeUntil(this._onDestroy),
-      filter(res => {
-        if (!res?.success && res?.error) {
-          this.#snackbar.error(res.error);
-          return false;
-        }
-        return res?.success;
+  searchSubmit(){
+    this.searchMemberForm.markAllAsTouched();
+    if(this.searchMemberForm.invalid) return;
+
+    this.isLoading.set(true);
+
+    this.#people.getBySocialCard(this.currentLanguage, this.searchMemberForm.get('socialCard').value,
+      this.searchMemberForm.get('birthdate').value).pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap(res => {
+          if(!!res){
+            this.attachMemberForm = new FormGroup({
+              socialCard: new FormControl({value: this.searchMemberForm.get('socialCard').value, disabled: true},
+                [Validators.required, Validators.maxLength(10), Validators.minLength(10)]),
+              birthdate: new FormControl({value: res.birthdate, disabled: true}, Validators.required),
+              relationshipType: new FormControl('', Validators.required)
+            })
+          }
+
+          this.searchResultUser.set(res);
+          this.patchSSNAndBirthdate();
+          this.isLoading.set(false);
+          this.stepper.selected.completed = true;
+          this.stepper.next();
+        }),
+        catchError(err => {
+          this.isLoading.set(false);
+          console.log('something went wrong')
+          return EMPTY;
+        })
+    ).subscribe();
+  }
+
+  attachFamilyMember(){
+    this.searchMemberForm.markAllAsTouched();
+    if(this.attachMemberForm.invalid) return;
+
+    this.isLoading.set(true);
+    const req = new AttachFamilyMemberRequest();
+    req.personId = this.searchResultUser().id;
+    req.language = this.currentLanguage;
+    req.relationshipType = this.attachMemberForm.get('relationshipType').value;
+
+    this.#personRelationships.personRelationships_AttachFamilyMember(req).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        this.isLoading.set(false);
+        this.#snackbar.success(this.#translate.instant('messages.familyMemberCreateSucceeded'))
       }),
       concatMap(_ => {
         this.#router.navigated = false;
         return this.#router.navigate(['family'], {queryParams: this.#activatedRoute.snapshot.queryParams});
       }),
-    ).subscribe();
+      catchError(err => {
+        this.isLoading.set(false);
+        this.#snackbar.error(this.#translate.instant('messages.familyMemberCreateFailed'))
+        return EMPTY;
+      })
+    ).subscribe()
   }
 
-  protected readonly IdentityDocumentType = IdentityDocumentType;
-  protected readonly Gender = Gender;
-  protected readonly Language = Language;
-  protected readonly RelationshipType = RelationshipType;
-  protected readonly RepublicFilter = RepublicFilter;
+  patchSSNAndBirthdate(){
+    if(this.searchMemberForm.get('notCitizen') && this.searchMemberForm.get('notCitizen').value){
+      this.formGroup.get('socialCard')?.clearValidators();
+    }
+    else {
+      this.formGroup.get('socialCard')?.patchValue(this.searchMemberForm.get('socialCard')?.value);
+      this.formGroup.get('socialCard')?.disable();
+    }
+
+    this.formGroup.get('birthdate')?.patchValue(this.searchResultUser()?.birthdate);
+  }
 }

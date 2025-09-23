@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, input, signal} from '@angular/core';
+import {Component, DestroyRef, inject, input, output, signal} from '@angular/core';
 import {MatIcon} from "@angular/material/icon";
 import {FileMetadataResponse} from "../../web-api-client";
 import {TranslatePipe} from "@ngx-translate/core";
@@ -11,21 +11,24 @@ import {NgIf} from "@angular/common";
 import {DomSanitizer, SafeUrl} from "@angular/platform-browser";
 import {MatIconButton} from "@angular/material/button";
 import {ImageViewerComponent} from "../image-viewer/image-viewer.component";
+import {MatTooltip} from "@angular/material/tooltip";
 
 @Component({
   selector: 'app-file-view',
   standalone: true,
-  imports: [MatIcon, TranslatePipe, FileSizePipe, NgIf, MatIconButton],
+  imports: [MatIcon, TranslatePipe, FileSizePipe, NgIf, MatIconButton, MatTooltip],
   templateUrl: './file-view.component.html',
   styleUrl: './file-view.component.css'
 })
 export class FileViewComponent {
   readonly file = input<FileMetadataResponse | null>(null);
+  readonly hasDelete = input<boolean>(false);
   readonly dialog = inject(MatDialog);
   readonly destroyRef = inject(DestroyRef);
   readonly http = inject(HttpClient);
   readonly sanitizer = inject(DomSanitizer);
   public selectedImage = signal<SafeUrl | null>(null);
+  deleteFile = output<string>();
 
   openFile(): void {
     if(this.file().extenstion === '.pdf') {
@@ -59,5 +62,9 @@ export class FileViewComponent {
 
   closeImage(){
     this.selectedImage.set(null);
+  }
+
+  removeFile(){
+    this.deleteFile.emit(this.file().id)
   }
 }
