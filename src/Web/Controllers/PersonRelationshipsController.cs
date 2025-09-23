@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Application.PersonRelationships.Models.Queries;
@@ -33,7 +34,7 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
     }
 
     [HttpPut("family-member")]
-    public async Task<ActionResult<Result>> UpdateFamilyMember(
+    public async Task<ActionResult<Result>> UpdateFamilyMemberRelationship(
         [FromForm] UpdateFamilyMemberCommand request,
         List<IFormFile> files,
         CancellationToken cancellationToken)

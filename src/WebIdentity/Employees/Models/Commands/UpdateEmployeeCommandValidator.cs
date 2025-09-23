@@ -11,7 +11,6 @@ namespace ArtsakhApp.WebIdentity.Employees.Models.Commands;
 public class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmployeeCommand>
 {
     private readonly IApplicationDbContext _context;
-    private const int MaxLengthValue = 50;
     private static readonly string[] AllowedRoles =
     {
         Roles.Admin,
@@ -24,21 +23,9 @@ public class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmployeeCo
     {
         _context = context;
 
-        RuleFor(x => x.PreferredLanguage)
-              .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-              .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
-
-        RuleFor(x => x.FirstName)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
-
-        RuleFor(x => x.LastName)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
-
-        RuleFor(x => x.MiddleName)
-           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-           .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}");
+        RuleFor(x => x.Name)
+            .NotNull().WithMessage(ValidationMessage.NotEmpty)
+            .SetValidator(new PersonNameInfoValidator());
 
         RuleFor(x => x.UserId)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty);

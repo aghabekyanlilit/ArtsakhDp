@@ -4,7 +4,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.PersonRelationships.Models.Commands;
 public class AddFamilyMemberCommand
 {
-    public PersonDetailsCommand Person { get; set; }
+    public UpsertFamilyMemberCommand Person { get; set; }
     public RelationshipType RelationshipType { get; set; }
 }
 

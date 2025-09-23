@@ -9,6 +9,7 @@ using ArtsakhApp.Application.BuildingFiles;
 using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Communities;
 using ArtsakhApp.Application.ContactVerificationRequest;
+using ArtsakhApp.Application.CoOwners;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.FileMetadataEntries;
@@ -83,5 +84,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<IAuditService, AuditService>();
         builder.Services.AddScoped<ICodeGenerator, CodeGenerator>();
         builder.Services.AddScoped<IPersonMergeHistoryService, PersonMergeHistoryService>();
+        builder.Services.AddScoped<ICoOwnerService, CoOwnerService>();
     }
 }

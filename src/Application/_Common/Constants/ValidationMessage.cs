@@ -43,7 +43,6 @@ public static class ValidationMessage
     public const string MustBePositiveOrZero = "MustBePositiveOrZero";
     public const string MustBePositive = "MustBePositive";
     public const string SocialCardExists = "SocialCardExists";
-    public const string SocialCardMustBeUnchangedOrEmptyForNonLocal = "SocialCardMustBeUnchangedOrEmptyForNonLocal";
     public const string InvalidRelationshipType = "InvalidRelationshipType";
     public const string GreaterThanZero = "GreaterThanZero";
     public const string ShouldBeUnique = "ShouldBeUnique";

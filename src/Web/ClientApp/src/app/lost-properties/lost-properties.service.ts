@@ -1,9 +1,10 @@
 import {inject, Injectable} from '@angular/core';
 import {
   BuildingsClient,
+  CoOwnersClient,
   CreateBuildingCommand, CreateLandCommand, CreateLegalPersonCommand, CreateMovablePropertyCommand,
   LandsClient, LegalPeopleClient, MovablePropertiesClient,
-  PeopleClient, PersonBasicCommand,
+  PeopleClient, CreateCoOwnerCommand,
   UpdateBuildingCommand, UpdateLandCommand, UpdateLegalPersonCommand, UpdateMovablePropertyCommand
 } from "../web-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
@@ -17,6 +18,7 @@ import {TranslateService} from "@ngx-translate/core";
 })
 export class LostPropertiesService {
   #people = inject(PeopleClient);
+  #coOwner = inject(CoOwnersClient);
   #buildings = inject(BuildingsClient);
   #lands = inject(LandsClient);
   #movableProperties = inject(MovablePropertiesClient);
@@ -25,8 +27,8 @@ export class LostPropertiesService {
   #translate = inject(TranslateService);
   #languageService = inject(LanguageSupportService);
 
-  createCoOwner(command: PersonBasicCommand){
-    return this.#people.people_CreateCoOwner(command).pipe(
+  createCoOwner(command: CreateCoOwnerCommand) {
+    return this.#coOwner.coOwners_CreateCoOwner(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.coOwnerCreateSuccess'))),
       catchError(res => {
         console.log(res)
@@ -61,7 +63,7 @@ export class LostPropertiesService {
   }
 
   getCoOwnerBySSN(ssn: string, birthdate: string) {
-    return this.#people.people_GetCoOwnerBySocialCard(this.#languageService.currentLanguageEnum, ssn, birthdate);
+    return this.#coOwner.coOwners_GetCoOwnerBySocialCard(this.#languageService.currentLanguageEnum, ssn, birthdate);
   }
 
   getUserBuildings(){

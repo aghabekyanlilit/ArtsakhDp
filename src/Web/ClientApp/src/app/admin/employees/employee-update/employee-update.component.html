@@ -12,13 +12,13 @@
         <div class="flex-row-wrap gap-20">
           <mat-form-field appearance="outline">
             <mat-label>{{ 'employees.language' | translate }}</mat-label>
-            <mat-select formControlName="preferredLanguage">
+            <mat-select formControlName="language">
               <mat-option *ngFor="let lang of languages"
                           [value]="+lang">
                 {{ 'languages.' + language[lang] | translate }}
               </mat-option>
             </mat-select>
-            <mat-error *ngIf="formGroup.get('preferredLanguage').hasError('required')">
+            <mat-error *ngIf="formGroup.get('language').hasError('required')">
               {{ 'validationMessages.required' | translate }}
             </mat-error>
           </mat-form-field>

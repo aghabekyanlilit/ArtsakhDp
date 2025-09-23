@@ -5,6 +5,6 @@ namespace ArtsakhApp.Application.PersonRelationships.Models.Commands;
 public class UpdateFamilyMemberCommand
 {
     public Guid ToPersonId { get; set; }
-    public PersonDetailsCommand PersonRequest { get; set; }
+    public UpsertFamilyMemberCommand PersonRequest { get; set; }
     public RelationshipType RelationshipType { get; set; }
 }

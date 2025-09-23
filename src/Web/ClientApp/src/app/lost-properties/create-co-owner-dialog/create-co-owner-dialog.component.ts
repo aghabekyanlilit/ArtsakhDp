@@ -16,7 +16,7 @@ import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {TranslatePipe} from "@ngx-translate/core";
 import {LostPropertiesService} from "../lost-properties.service";
-import {CoOwnerResponse, Language, PersonBasicCommand} from "../../web-api-client";
+import { CoOwnerResponse, Language, PersonBasicCommand, CreateCoOwnerCommand, PersonNameInfo } from "../../web-api-client";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {catchError, tap} from "rxjs/operators";
 import {MatOption, provideNativeDateAdapter} from "@angular/material/core";
@@ -24,7 +24,7 @@ import {MatCheckbox} from "@angular/material/checkbox";
 import {MatSelect} from "@angular/material/select";
 import {ServerErrorHandlerService} from "../../core/services/server-error-handler.service";
 import {throwError} from "rxjs";
-import {LoaderComponent} from "../../shared/loader/loader.component";
+import { LoaderComponent } from "../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-create-co-owner-dialog',
@@ -88,16 +88,31 @@ export class CreateCoOwnerDialogComponent implements OnInit{
       return;
 
     this.isLoading.set(true);
-    let command = Object.assign(new PersonBasicCommand(), this.form.value);
+
+    const formValue = this.form.value;
+
+    const command: CreateCoOwnerCommand = {
+      basic: {
+        name: {
+          language: formValue.language,
+          firstName: formValue.firstName as string | undefined,
+          lastName: formValue.lastName as string | undefined,
+          middleName: formValue.middleName as string | undefined
+        } as PersonNameInfo,
+        isLocalCitizen: formValue.isLocalCitizen as boolean | undefined,
+        socialCard: formValue.isLocalCitizen ? (formValue.socialCard as string) : null,
+        birthdate: formValue.birthdate?.toISOString?.() as string | undefined
+      } as PersonBasicCommand
+    } as CreateCoOwnerCommand;
 
     this.lostPropertiesService.createCoOwner(command).pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
         this.dialogRef.close(new CoOwnerResponse(
-          {id: res, socialCard: command.socialCard, fullName: command.firstName + " " + command.lastName}
+          { id: res, socialCard: command.basic.socialCard, fullName: command.basic.name.firstName + " " + command.basic.name.lastName }
         ));
       }),
-      catchError(res=>{
+      catchError(res => {
         console.log(res)
         this.isLoading.set(false);
         this.serverErrorHandler.handleServerError(res, this.form)

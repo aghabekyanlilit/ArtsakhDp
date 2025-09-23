@@ -1,0 +1,147 @@
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+using ArtsakhApp.Application.CoOwners.Models.Commands.Create;
+using ArtsakhApp.Application.CoOwners.Models.Commands.Update;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.People.Models.Queries;
+using ArtsakhApp.Domain.Entities;
+
+namespace ArtsakhApp.Application.CoOwners;
+public class CoOwnerService(
+    IApplicationDbContext context,
+    ICodeGenerator codeGenerator) : ICoOwnerService
+{
+    public async Task<Guid> CreateCoOwnerAsync(CreateCoOwnerCommand request, CancellationToken cancellationToken)
+    {
+        var basic = request.Basic;
+        var lang = LanguageHelper.ToCode(basic.Name.Language);
+        var birthdate = DateTime.TryParse(basic.Birthdate, out var dt) ? dt : (DateTime?)null;
+
+        if (string.IsNullOrWhiteSpace(basic.SocialCard) && !basic.IsLocalCitizen)
+        {
+            basic.SocialCard = await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
+        }
+
+        var isPreverified = false;
+        if (basic.IsLocalCitizen && !string.IsNullOrWhiteSpace(basic.SocialCard))
+        {
+            isPreverified = await context.PreverifiedSocialCards
+                .AsNoTracking()
+                .AnyAsync(p => p.SocialCard == basic.SocialCard, cancellationToken);
+        }
+
+        var person = new Person
+        {
+            IsLocalCitizen = basic.IsLocalCitizen,
+            SocialCard = basic.SocialCard,
+            Birthdate = birthdate ?? default,
+            IsPreverified = isPreverified,
+            PersonTranslations = new List<PersonTranslation>
+            {
+                new PersonTranslation
+                {
+                    Language = lang,
+                    FirstName = basic.Name.FirstName,
+                    MiddleName = basic.Name.MiddleName,
+                    LastName = basic.Name.LastName,
+                }
+            }
+        };
+
+        await context.People.AddAsync(person, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return person.Id;
+    }
+
+    public async Task UpdateCoOwnerAsync(UpdateCoOwnerCommand request, CancellationToken cancellationToken)
+    {
+        var basic = request.Basic;
+        var lang = LanguageHelper.ToCode(basic.Name.Language);
+        var birthdate = DateTime.TryParse(basic.Birthdate, out var dt) ? dt : (DateTime?)null;
+
+        var person = await context.People
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(Person), request.Id);
+
+        if (await context.Users.AnyAsync(u => u.PersonId == person.Id, cancellationToken))
+        {
+            throw new InvalidOperationException("Cannot update a person that is linked to a system user.");
+        }
+
+        if (string.IsNullOrWhiteSpace(basic.SocialCard) && !basic.IsLocalCitizen)
+        {
+            basic.SocialCard = await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
+        }
+
+        var isPreverified = false;
+        if (basic.IsLocalCitizen && !string.IsNullOrWhiteSpace(basic.SocialCard))
+        {
+            isPreverified = await context.PreverifiedSocialCards
+                .AsNoTracking()
+                .AnyAsync(p => p.SocialCard == basic.SocialCard, cancellationToken);
+        }
+
+        person.IsLocalCitizen = basic.IsLocalCitizen;
+        person.SocialCard = basic.SocialCard;
+        person.Birthdate = birthdate ?? default;
+        person.IsPreverified = isPreverified;
+
+        var translation = person.PersonTranslations.FirstOrDefault(t => t.Language == lang);
+        if (translation != null)
+        {
+            translation.FirstName = basic.Name.FirstName;
+            translation.MiddleName = basic.Name.MiddleName;
+            translation.LastName = basic.Name.LastName;
+        }
+        else
+        {
+            person.PersonTranslations.Add(new PersonTranslation
+            {
+                Language = lang,
+                FirstName = basic.Name.FirstName,
+                MiddleName = basic.Name.MiddleName,
+                LastName = basic.Name.LastName
+            });
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<CoOwnerResponse?> GetCoOwnerBySocialCardAsync(
+        GetPersonByIdentityQuery request, 
+        CancellationToken cancellationToken)
+    {
+        var peopleQueryable = context.People
+            .AsNoTracking()
+            .Include(p => p.PersonTranslations)
+            .Where(p => p.SocialCard == request.SocialCard);
+
+        if (DateTime.TryParse(request.Birthdate, out var birthdate))
+        {
+            peopleQueryable = peopleQueryable
+                .Where(p => p.Birthdate == birthdate.Date);
+        }
+
+        var person = await peopleQueryable.FirstOrDefaultAsync(cancellationToken);
+
+        if (person == null) return null;
+
+
+        if (person == null) return null;
+
+        var langCode = LanguageHelper.ToCode(request.Language);
+        var fullName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName) + " " +
+                          NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName));
+
+        return new CoOwnerResponse
+        {
+            Id = person.Id,
+            FullName = fullName,
+            SocialCard = person.SocialCard,
+        };
+    }
+}

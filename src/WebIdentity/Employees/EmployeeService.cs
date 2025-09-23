@@ -32,11 +32,11 @@ public class EmployeeService(
         if (user.EmployeeProfile is null)
             throw new RestApiResponseException("Employee profile not found.");
 
-        user.PreferredLanguage = request.PreferredLanguage;
+        user.PreferredLanguage = request.Name.Language;
 
-        user.EmployeeProfile.FirstName = request.FirstName;
-        user.EmployeeProfile.LastName = request.LastName;
-        user.EmployeeProfile.MiddleName = request.MiddleName;
+        user.EmployeeProfile.FirstName = request.Name.FirstName;
+        user.EmployeeProfile.LastName = request.Name.LastName;
+        user.EmployeeProfile.MiddleName = request.Name.MiddleName;
 
         var newUserName = $"{request.CountryCode}{request.PhoneNumber}";
 

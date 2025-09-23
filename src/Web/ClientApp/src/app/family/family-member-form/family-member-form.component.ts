@@ -112,6 +112,7 @@ export class FamilyMemberFormComponent implements OnInit {
       } else {
         this.formGroup.get('documentExpiryDate')?.clearValidators();
         this.formGroup.get('documentIssuer')?.clearValidators();
+
         this.formGroup.get('documentExpiryDate')?.reset();
         this.formGroup.get('documentIssuer')?.reset();
       }
@@ -142,6 +143,7 @@ export class FamilyMemberFormComponent implements OnInit {
         this.formGroup.get('socialCard')?.setValidators([Validators.required]);
       } else {
         this.formGroup.get('socialCard')?.clearValidators();
+        this.formGroup.get('socialCard')?.updateValueAndValidity();
       }
     });
 
@@ -210,9 +212,9 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup.get('firstName').value,
       this.formGroup.get('lastName').value,
       this.formGroup.get('middleName').value,
-      this.formGroup.get('birthdate').value?.toISOString(),
       this.formGroup.get('isLocalCitizen').value,
-      this.formGroup.get('socialCard').value,
+      this.formGroup.value.isLocalCitizen && this.formGroup.value.socialCard || null,
+      this.formGroup.get('birthdate').value?.toISOString(),
       this.formGroup.get('identityDocumentType').value,
       this.formGroup.get('identityDocumentNumber').value,
       this.formGroup.get('documentIssueDate').value?.toISOString(),
@@ -242,13 +244,6 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup.get('studyInstitution').value,
       this.formGroup.get('healthCondition').value,
       this.formGroup.get('dependentsCount').value,
-      null, //this.formGroup.get('isWillingToReturnToHomeland').value,
-      null, //this.formGroup.get('returnToHomelandComment').value,
-      null, //this.formGroup.get('needsFinancialAssistance').value,
-      null, //this.formGroup.get('financialAssistanceNeedComment').value,
-      null, //this.formGroup.get('isWillingToProvideFinancialAssistance').value,
-      null, //this.formGroup.get('financialAssistanceOfferComment').value,
-      null, //this.formGroup.get('hasPropertyInArtsakh').value,
       this.formGroup.get('tribeName').value,
       this.formGroup.get('relationshipType').value,
       this.files

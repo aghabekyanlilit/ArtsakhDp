@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using ArtsakhApp.Domain.Constants;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -22,24 +23,9 @@ public class RegisterEmployeeCommandValidator : AbstractValidator<RegisterEmploy
     {
         _context = context;
 
-        RuleFor(x => x.PreferredLanguage)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
-
-        RuleFor(x => x.FirstName)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}")
-            .Matches(ValidationPattern.NamePattern).WithMessage(ValidationMessage.InvalidNameCharacters);
-
-        RuleFor(x => x.LastName)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}")
-            .Matches(ValidationPattern.NamePattern).WithMessage(ValidationMessage.InvalidNameCharacters);
-
-        RuleFor(x => x.MiddleName)
-           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-           .MaximumLength(MaxLengthValue).WithMessage($"{ValidationMessage.MaxLengthPrefix}{MaxLengthValue}")
-           .Matches(ValidationPattern.NamePattern).WithMessage(ValidationMessage.InvalidNameCharacters);
+        RuleFor(x => x.Name)
+             .NotNull().WithMessage(ValidationMessage.NotEmpty)
+             .SetValidator(new PersonNameInfoValidator());
 
         RuleFor(x => x.Password)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)

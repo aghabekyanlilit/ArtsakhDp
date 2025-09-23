@@ -1,12 +1,10 @@
 ﻿using ArtsakhApp.Application._Common.Attributes;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People;
-using ArtsakhApp.Application.People.Models.Commands.Create;
 using ArtsakhApp.Application.People.Models.Commands.Merge;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
@@ -15,7 +13,7 @@ using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Enums;
-using Azure.Core;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -27,26 +25,27 @@ public class PeopleController(
     ICurrentUserService currentUserService) : ApiControllerBase
 {
     [HttpPost("complete-profile")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CompleteProfile(
         [FromForm] PersonExtendedCommand request,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+        var personId = currentUserService.PersonId;
 
-        await personService.CompletePersonProfileAsync(request, fileMetadataRequests, cancellationToken);
-        return Ok();
-    }
+        if (personId == null)
+        {
+            return BadRequest("Current user does not have an associated person profile.");
+        }
 
-    [HttpPost("co-owner")]
-    public async Task<ActionResult<Guid>> CreateCoOwner(
-        [FromBody] CreateCoOwnerCommand request,
-        CancellationToken cancellationToken)
-    {
-        var coOwnerId = await personService.CreateCoOwnerAsync(request, cancellationToken);
-        return Ok(coOwnerId);
+        var personDetailsRequest = new PersonDetailsCommand
+        {
+            Identity = request.Identity,
+            Address = request.Address,
+            Common = request.Common,
+            Specific = request.Specific,
+        };
+
+        return await HandlePersonUpdateAsync(personId.Value, personDetailsRequest, files, cancellationToken);
     }
 
     [HttpPut]
@@ -59,7 +58,13 @@ public class PeopleController(
     {
         var personId = id ?? currentUserService.PersonId;
 
-        var validator = new PersonDetailsCommandValidator(context, excludePersonId: personId);
+        if (personId == null)
+        {
+            return BadRequest("Current user does not have an associated person profile.");
+        }
+
+        IValidator<PersonDetailsCommand> validator = new PersonDetailsCommandValidator(context, excludePersonId: personId);
+
         var validationResult = await validator.ValidateAsync(personDetailsRequest, cancellationToken);
 
         if (!validationResult.IsValid)
@@ -67,22 +72,41 @@ public class PeopleController(
             return BadRequest(ValidationErrorFormatter.Format(validationResult));
         }
 
-        var createFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+        return await HandlePersonUpdateAsync(personId.Value, personDetailsRequest, files, cancellationToken);
+    }
 
-        var personUpdateRequest = new UpdatePersonCommand
+    [HttpPut("family-member-details")]
+    [SkipValidation]
+    public async Task<IActionResult> UpdateFamilyMemberDetails(
+       Guid id,
+       [FromForm] UpsertFamilyMemberCommand request,
+       List<IFormFile> files,
+       CancellationToken cancellationToken)
+    {
+        IValidator<UpsertFamilyMemberCommand> validator = new UpsertFamilyMemberCommandValidator(context, excludePersonId: id);
+
+        var validationResult = await validator.ValidateAsync(request, cancellationToken);
+
+        if (!validationResult.IsValid)
         {
-            Id = personId,
-            PersonDetailsRequest = personDetailsRequest,
-            CreateFileMetadataRequests = createFileRequests,
+            return BadRequest(ValidationErrorFormatter.Format(validationResult));
+        }
+
+        var personDetailsRequest = new PersonDetailsCommand
+        {
+            Basic = request.Basic,
+            Identity = request.Identity,
+            Address = request.Address,
+            Common = request.Common,
         };
 
-        await personService.UpdatePersonAsync(personUpdateRequest, cancellationToken);
-
-        return NoContent();
+        return await HandlePersonUpdateAsync(id, personDetailsRequest, files, cancellationToken);
     }
 
     [HttpPut("names")]
-    public async Task<IActionResult> UpdateLanguageNames([FromBody] UpdatePersonNameRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateLanguageNames(
+        [FromBody] UpdatePersonNameCommand request,
+        CancellationToken cancellationToken)
     {
         if (request == null)
             return BadRequest("Request body is required.");
@@ -94,7 +118,7 @@ public class PeopleController(
 
     [HttpGet("by-social-card")]
     public async Task<ActionResult<PersonSearchMinimalResponse?>> GetBySocialCard(
-        [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
+        [FromQuery] GetPersonByIdentityQuery request, CancellationToken cancellationToken)
     {
         var person = await personService.GetBySocialCardAsync(request, cancellationToken);
         return person;
@@ -108,14 +132,6 @@ public class PeopleController(
     {
         var person = await personService.GetPersonDetailByIdAsync(personId, language, cancellationToken);
         return Ok(person);
-    }
-
-    [HttpGet("co-owners/by-social-card")]
-    public async Task<ActionResult<CoOwnerResponse?>> GetCoOwnerBySocialCard(
-        [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
-    {
-        var result = await personService.GetCoOwnerBySocialCardAsync(request, cancellationToken);
-        return result;
     }
 
     [HttpPut("verification-status")]
@@ -197,12 +213,23 @@ public class PeopleController(
         return Ok(mergedPersonId);
     }
 
-    [HttpPut("co-owner")]
-    public async Task<IActionResult> UpdateCoOwner(
-        [FromBody] UpdateCoOwnerCommand command, 
+    private async Task<IActionResult> HandlePersonUpdateAsync(
+        Guid personId,
+        PersonDetailsCommand personDetailsRequest,
+        List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        await personService.UpdateCoOwnerAsync(command, cancellationToken);
+        var createFileRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+
+        var personUpdateRequest = new UpdatePersonCommand
+        {
+            Id = personId,
+            PersonDetailsRequest = personDetailsRequest,
+            CreateFileMetadataRequests = createFileRequests,
+        };
+
+        await personService.UpdatePersonAsync(personUpdateRequest, cancellationToken);
+
         return NoContent();
     }
 }
