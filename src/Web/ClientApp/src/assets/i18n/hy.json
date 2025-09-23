@@ -508,7 +508,9 @@
     "communityUpdateSucceeded": "Համայնքը հաջողությամբ փոփոխվեց",
     "communityUpdateFailed": "Չհաջողվեց փոփոխել համայնքը",
     "communityStatusChangeSucceeded": "Համայնքի կարգավիճակը հաջողությամբ փոխվեց",
-    "communityStatusChangeFailed": "Չհաջողվեց փոխել համայնքի կարգավիճակը"
+    "communityStatusChangeFailed": "Չհաջողվեց փոխել համայնքի կարգավիճակը",
+    "fileDeleted": "Ֆայլը հաջողությամբ ջնջվեց",
+    "fileDeleteFailed": "Ֆայլը չհաջողվեց ջնջել"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",

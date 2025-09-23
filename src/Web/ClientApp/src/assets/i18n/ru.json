@@ -518,7 +518,9 @@
     "communityUpdateSucceeded": "Община успешно обновлена",
     "communityUpdateFailed": "Не удалось обновить общину",
     "communityStatusChangeSucceeded": "Статус общины успешно изменён",
-    "communityStatusChangeFailed": "Не удалось изменить статус общины"
+    "communityStatusChangeFailed": "Не удалось изменить статус общины",
+    "fileDeleted": "Файл успешно удален",
+    "fileDeleteFailed": "Не удалось удалить файл"
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",

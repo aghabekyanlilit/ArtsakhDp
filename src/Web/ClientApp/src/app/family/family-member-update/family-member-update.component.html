@@ -162,7 +162,7 @@
       </section>
       <section class="flex-column gap-16">
         @for (file of personFiles; track file.id) {
-          <app-file-view [file]="file"></app-file-view>
+          <app-file-view [file]="file" [hasDelete]="true" (deleteFile)="deleteFile($event)"></app-file-view>
         }
       </section>
       <section class="flex-column gap-16">
@@ -220,4 +220,8 @@
       </div>
     </form>
   }
+</div>
+
+<div *ngIf="isLoading()" class="mat-spinner-container">
+  <app-loader></app-loader>
 </div>

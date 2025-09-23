@@ -510,7 +510,9 @@
     "communityUpdateSucceeded": "Community updated successfully",
     "communityUpdateFailed": "Failed to update community",
     "communityStatusChangeSucceeded": "Community status changed successfully",
-    "communityStatusChangeFailed": "Failed to change community status"
+    "communityStatusChangeFailed": "Failed to change community status",
+    "fileDeleted": "File deleted successfully",
+    "fileDeleteFailed": "Failed to delete file"
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",
