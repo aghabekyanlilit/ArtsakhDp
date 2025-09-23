@@ -36,8 +36,9 @@
   <mat-form-field appearance="outline" *ngIf="showStreetAndNumberField">
     <mat-label>{{ 'address.streetAndNumber' | translate }}</mat-label>
     <input matInput placeholder="" formControlName="streetAndNumber">
-    <mat-error *ngIf="formGroup.get('streetAndNumber').hasError('required')">
-      {{ 'validationMessages.required' | translate }}
+    <mat-error *ngIf="formGroup.get('streetAndNumber').hasError('required')
+      || formGroup.get('streetAndNumber').hasError('pattern')">
+        {{ 'validationMessages.required' | translate }}
     </mat-error>
   </mat-form-field>
 </div>
