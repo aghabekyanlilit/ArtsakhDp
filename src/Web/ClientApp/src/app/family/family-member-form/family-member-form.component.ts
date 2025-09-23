@@ -229,14 +229,13 @@ export class FamilyMemberFormComponent implements OnInit {
     }
 
     const isLocalCitizen = !this.searchMemberForm.get('notCitizen')?.value;
-
     this.#personRelationships.personRelationships_AddFamilyMember(
       this.formGroup.get('language').value,
       this.formGroup.get('firstName').value,
       this.formGroup.get('lastName').value,
       this.formGroup.get('middleName').value,
       isLocalCitizen,
-      isLocalCitizen ? this.formGroup.value.socialCard : null,
+      isLocalCitizen ? this.formGroup.get('socialCard').value : null,
       this.formGroup.get('birthdate').value?.toISOString(),
       this.formGroup.get('identityDocumentType').value,
       this.formGroup.get('identityDocumentNumber').value,

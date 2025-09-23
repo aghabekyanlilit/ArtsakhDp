@@ -117,23 +117,13 @@ public class LandService(
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(Land));
 
+            var currentPersonId = currentUserService.PersonId;
+
             bool hasEditPermission = false;
 
-            if (!currentUserService.IsInRole(Roles.SuperAdmin) && land.PersonId == CurrentPersonId)
+            if (!currentUserService.IsInRole(Roles.SuperAdmin) && currentPersonId != null && land.PersonId == currentPersonId)
             {
-                if (land.VerificationStatus == VerificationStatus.None || land.VerificationStatus == VerificationStatus.Pending)
-                {
-                    hasEditPermission = true;
-                }
-
-                //var person = await context.People
-                //    .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
-                //    ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
-
-                //if (person.VerificationStatus != VerificationStatus.Approved)
-                //{
-                //    throw new RestApiResponseException("You cannot update the land because your account is not approved.");
-                //}
+                hasEditPermission = land.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
             }
 
             if (!hasEditPermission)
