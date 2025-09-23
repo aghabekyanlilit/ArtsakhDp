@@ -170,6 +170,23 @@
       "Relative": "Relative",
       "Guardian": "Guardian",
       "Other": "Other"
+    },
+    "search": {
+      "step1": "Step 1",
+      "step2": "Step 2",
+      "attention": "Attention",
+      "userFound": "A person matching your request was found in the system. Specify the degree of kinship and save to add them to the list of family members.",
+      "userNotFound": "No person matching your request was found in the system. Please fill in the details and save to add them to the list of family members.",
+      "notLocalCitizen": "Not a citizen of the Republic of Armenia or the Republic of Artsakh",
+      "citizen": "If the person is a citizen of the Republic of Armenia or the Republic of Artsakh,",
+      "citizenThen": "then it is necessary to fill in the person's Public Service Number and date of birth, and click the Continue button.",
+      "citizenAndRegistered": "If the person is already registered in the system, a window will open where you can specify your relationship and save.",
+      "citizenAndNotRegistered": "If the person is not registered in the system, a window will open where you can fill in the required information and save.",
+      "notCitizen": "If the person is not a citizen of the Republic of Armenia or the Republic of Artsakh, and:",
+      "notCitizenAndNotRegistered": "1. is not registered in the system, ",
+      "notCitizenAndNotRegisteredThen": "then it is necessary to only check the 'Not a Citizen' field and click the Continue button, then in the opened window fill in the required information and save.",
+      "notCitizenAndRegistered": "2. is registered in the system, ",
+      "notCitizenAndRegisteredThen": "then it is necessary to check the 'Not a Citizen' field, fill in the Public Service Number provided to them by the system (an alphanumeric code intended only for the Artsakh Digital Platform and visible on the person’s personal page) and date of birth, and click the Continue button. If the person is already registered in the system, a window will open where you can specify your relationship and save."
     }
   },
   "lostProperties": {

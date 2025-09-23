@@ -25,3 +25,88 @@ button {
     color: var(--pomegranate);
   }
 }
+
+.search-member-card{
+  background-color: white;
+  border: 1px solid rgba(215, 226, 255, 1);
+  border-radius: 20px;
+  box-sizing: border-box;
+  box-shadow: 0px 4px 4px -1px rgba(12, 12, 13, 0.1), 0px 4px 4px -1px rgba(12, 12, 13, 0.05);
+}
+
+fieldset {
+  all: revert;
+  border: 1px solid rgba(186, 26, 26, 1);
+  border-radius: 4px;
+  padding: 30px 16px;
+  font-size: 16px;
+}
+
+legend{
+  all: revert;
+  color: rgba(186, 26, 26, 1);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.searched-user-result-msg {
+  display: flex;
+  align-items: center;
+  background-color: rgba(215, 226, 255, 1);
+  padding: 10px 20px;
+  gap: 20px;
+  border-radius: 15px;
+}
+
+.search-info-text{
+  font-weight: 300;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.search-info-icon{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.searched-user-result-msg mat-icon{
+  width: 32px !important;
+  height: 32px !important;
+  font-size: 32px !important;
+}
+
+.w-69{
+  width: 69%;
+}
+
+.w-29{
+  width: 29%;
+}
+
+.w-24{
+  width: 24%;
+}
+
+.p-40-20{
+  padding: 40px 20px !important;
+}
+
+.m-20{
+  margin: 20px 25px !important;
+}
+
+@media (max-width: 1024px) {
+  .w-69{
+    width: 100%;
+  }
+
+  .w-29{
+    width: 100%;
+  }
+
+  .w-24{
+    width: 100%;
+  }
+}
