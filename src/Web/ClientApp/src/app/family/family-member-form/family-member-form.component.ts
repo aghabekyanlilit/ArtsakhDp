@@ -27,7 +27,7 @@ import {
   RelationshipType,
   IdentityDocumentType, PersonSearchMinimalResponse, RepublicFilter, AttachFamilyMemberRequest
 } from "../../web-api-client";
-import {concatMap, EMPTY, filter, Subject, takeUntil} from "rxjs";
+import {concatMap, EMPTY} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {PeopleService} from "../../admin/people/people.service";
 import {SnackbarService} from "../../core/services/snackbar.service";
@@ -38,8 +38,6 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {ActivatedRoute, Router} from "@angular/router";
 import {FileSelectorComponent} from "../../shared/file-selector/file-selector.component";
 import {LanguageValidatorService} from "../../core/services/language-validator.service";
-import {AttachFamilyMemberDialogComponent} from "../attach-family-member-dialog/attach-family-member-dialog.component";
-import {MatDialog} from "@angular/material/dialog";
 import {MatStep, MatStepLabel, MatStepper} from "@angular/material/stepper";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {LoaderComponent} from "../../shared/loader/loader.component";
@@ -230,14 +228,16 @@ export class FamilyMemberFormComponent implements OnInit {
       return;
     }
 
+    const isLocalCitizen = !this.searchMemberForm.get('notCitizen')?.value;
+
     this.#personRelationships.personRelationships_AddFamilyMember(
       this.formGroup.get('language').value,
       this.formGroup.get('firstName').value,
       this.formGroup.get('lastName').value,
       this.formGroup.get('middleName').value,
+      isLocalCitizen,
+      isLocalCitizen ? this.formGroup.value.socialCard : null,
       this.formGroup.get('birthdate').value?.toISOString(),
-      !this.searchMemberForm.get('notCitizen').value,
-      this.formGroup.get('socialCard').value,
       this.formGroup.get('identityDocumentType').value,
       this.formGroup.get('identityDocumentNumber').value,
       this.formGroup.get('documentIssueDate').value?.toISOString(),

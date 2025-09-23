@@ -130,9 +130,6 @@ public class CoOwnerService(
 
         if (person == null) return null;
 
-
-        if (person == null) return null;
-
         var langCode = LanguageHelper.ToCode(request.Language);
         var fullName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName) + " " +
                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName));

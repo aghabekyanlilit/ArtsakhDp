@@ -23,8 +23,6 @@ import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {catchError, map, tap} from "rxjs/operators";
 import {EMPTY, Subject, take, takeUntil} from "rxjs";
 import { SnackbarService } from "../core/services/snackbar.service";
-import { LanguageSupportService } from "../core/services/language-support.service";
-
 import {ActivatedRoute, Router} from "@angular/router";
 import {OidcSecurityService} from "angular-auth-oidc-client";
 import {
@@ -34,10 +32,9 @@ import {
   Gender,
   IdentityDocumentType,
   PeopleClient,
-  PersonDetailResponse, PersonFilesClient,
-  RepublicFilter
-  PersonDetailResponse,
+  PersonFilesClient,
   RepublicFilter,
+  PersonDetailResponse,
   VerificationStatus,
   Language
 } from "../web-api-client";
@@ -51,8 +48,7 @@ import { UserStateService } from "../core/services/user-state.service";
   selector: 'app-head-data-form',
   standalone: true,
   imports: [MatRadioModule, MatFormFieldModule, MatInputModule, MatIconModule, MatSelectModule, MatDatepickerModule,
-    AddressFormComponent, MatCheckboxModule, MatButton, FormsModule, ReactiveFormsModule, NgIf, TranslatePipe, FileSelectorComponent, FileViewComponent, LoaderComponent],
-    AddressFormComponent, MatCheckboxModule, MatButton, FormsModule, ReactiveFormsModule, NgIf, TranslatePipe, FileSelectorComponent, FileViewComponent, NgForOf],
+    AddressFormComponent, MatCheckboxModule, MatButton, FormsModule, ReactiveFormsModule, NgIf, TranslatePipe, FileSelectorComponent, FileViewComponent, LoaderComponent, NgForOf],
   templateUrl: './head-data-form.component.html',
   styleUrl: './head-data-form.component.css',
   encapsulation: ViewEncapsulation.None,

@@ -17,31 +17,32 @@ public partial class PersonService
         GetPersonByIdentityQuery request, 
         CancellationToken cancellationToken)
     {
+        var peopleQueryable = context.People
+            .AsNoTracking()
+            .Include(p => p.PersonTranslations)
+            .Where(p => p.SocialCard == request.SocialCard);
+
+        if (DateTime.TryParse(request.Birthdate, out var birthdate))
+        {
+            peopleQueryable = peopleQueryable
+                .Where(p => p.Birthdate == birthdate.Date);
+        }
+
+        var person = await peopleQueryable.FirstOrDefaultAsync(cancellationToken);
+
+        if (person == null) return null;
+
         var langCode = LanguageHelper.ToCode(request.Language);
 
-        var personData = await context.People
-            .AsNoTracking()
-            .Where(p => p.SocialCard == request.SocialCard)
-            .Select(p => new
-            {
-                p.Id,
-                p.Birthdate,
-                Translations = p.PersonTranslations
-            })
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (personData == null)
-            return null;
-
-        var firstName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.FirstName);
-        var lastName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.LastName);
-        var middleName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.MiddleName);
+        var firstName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName);
+        var lastName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName);
+        var middleName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.MiddleName);
 
         return new PersonSearchMinimalResponse
         {
-            Id = personData.Id,
+            Id = person.Id,
             FullName = MaskFullName(firstName, lastName, middleName),
-            Birthdate = personData.Birthdate
+            Birthdate = person.Birthdate
         };
     }
 
