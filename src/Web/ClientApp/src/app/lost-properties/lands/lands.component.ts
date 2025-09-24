@@ -1,7 +1,7 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
-import {TranslatePipe} from "@ngx-translate/core";import {BuildingType, LandResponse, LandType} from "../../web-api-client";
+import {TranslatePipe} from "@ngx-translate/core";import {BuildingType, LandResponse, LandType, VerificationStatus} from "../../web-api-client";
 import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
@@ -42,4 +42,6 @@ export class LandsComponent implements OnInit{
   addLandPlot() {
     this.router.navigate(['new'], { relativeTo: this.activatedRoute });
   }
+
+    protected readonly VerificationStatus = VerificationStatus;
 }

@@ -11,7 +11,9 @@
   <div class="flex-row-wrap flex-row-center gap-30">
     @if (movableProperties.length > 0) {
       @for (movableProperty of movableProperties; track movableProperty.id) {
-        <app-movable-property-card [movableProperty]="movableProperty" class="w-100"></app-movable-property-card>
+        <app-movable-property-card [movableProperty]="movableProperty" class="w-100"
+                                   [edit]="movableProperty.verificationStatus == VerificationStatus.Pending">
+        </app-movable-property-card>
       }
     } @else {
       <app-empty-view

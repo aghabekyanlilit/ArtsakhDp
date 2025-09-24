@@ -5,7 +5,7 @@ import {MatIcon} from "@angular/material/icon";
 import {MatCardModule} from "@angular/material/card";
 import {
   BuildingResponse,
-  BuildingType
+  BuildingType, VerificationStatus
 } from "../../web-api-client";
 import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
@@ -47,4 +47,6 @@ export class BuildingsComponent implements OnInit{
   addBuilding() {
     this.router.navigate(['new'], { relativeTo: this.activatedRoute });
   }
+
+  protected readonly VerificationStatus = VerificationStatus;
 }

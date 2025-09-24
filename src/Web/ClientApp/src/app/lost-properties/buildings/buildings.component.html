@@ -11,7 +11,9 @@
   <div class="flex-column flex-row-center gap-30">
     @if (buildings().length > 0) {
       @for (building of buildings(); track building.id) {
-        <app-building-card [building]="building" class="w-100"></app-building-card>
+        <app-building-card class="w-100" [building]="building"
+                           [edit]="building.verificationStatus == VerificationStatus.Pending">
+        </app-building-card>
       }
     } @else {
       <app-empty-view

@@ -1,7 +1,9 @@
 import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
-import {MatButtonModule} from "@angular/material/button";import {LegalPersonResponse, MovablePropertyType} from "../../web-api-client";
+import {MatButtonModule} from "@angular/material/button";import {LegalPersonResponse, MovablePropertyType,
+    VerificationStatus
+} from "../../web-api-client";
 import {OrganizationType} from "../../core/enums/OrganizationType";
 import {MatTabsModule} from '@angular/material/tabs';
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
@@ -50,4 +52,6 @@ export class LegalEntitiesComponent implements OnInit{
   addBuilding() {}
   addLandPlot() {}
   addMovableProperty() {}
+
+    protected readonly VerificationStatus = VerificationStatus;
 }

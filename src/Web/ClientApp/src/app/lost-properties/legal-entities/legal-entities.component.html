@@ -11,7 +11,9 @@
   <div class="flex-row-wrap flex-row-center gap-30">
     @if (legalEntities().length > 0) {
       @for (legalEntity of legalEntities(); track legalEntity.id) {
-        <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"></app-legal-entity-card>
+        <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
+                               [edit]="legalEntity.verificationStatus == VerificationStatus.Pending">
+        </app-legal-entity-card>
       }
       <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" class="w-100">
         <mat-tab>

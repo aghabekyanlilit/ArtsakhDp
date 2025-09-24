@@ -1,7 +1,9 @@
 import {Component, DestroyRef, inject} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
-import {MatButtonModule} from "@angular/material/button";import {MovablePropertyResponse, MovablePropertyType} from "../../web-api-client";
+import {MatButtonModule} from "@angular/material/button";import {MovablePropertyResponse, MovablePropertyType,
+    VerificationStatus
+} from "../../web-api-client";
 import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
@@ -43,4 +45,6 @@ export class MovablePropertiesComponent {
   addMovableProperty() {
     this.router.navigate(['new'], { relativeTo: this.activatedRoute });
   }
+
+    protected readonly VerificationStatus = VerificationStatus;
 }

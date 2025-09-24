@@ -11,7 +11,8 @@
   <div class="flex-row-wrap flex-row-center gap-30">
     @if (landPlots.length > 0) {
       @for (land of landPlots; track land.id) {
-        <app-land-card [land]="land" class="w-100"></app-land-card>
+        <app-land-card [land]="land" class="w-100" [edit]="land.verificationStatus == VerificationStatus.Pending">
+        </app-land-card>
       }
     } @else {
       <app-empty-view
