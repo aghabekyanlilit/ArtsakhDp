@@ -219,6 +219,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
         this.formGroup.get('socialCard')?.setValidators([Validators.required]);
       } else {
         this.formGroup.get('socialCard')?.clearValidators();
+        this.formGroup.get('socialCard')?.updateValueAndValidity();
       }
     });
     //registration address validation
@@ -280,15 +281,15 @@ export class FamilyMemberUpdateComponent implements OnInit {
       return;
     }
 
-    this.#personRelationships.personRelationships_UpdateFamilyMember(
+    this.#personRelationships.personRelationships_UpdateFamilyMemberRelationship(
       this.toPersonId,
       this.formGroup.get('language').value,
       this.formGroup.get('firstName').value,
       this.formGroup.get('lastName').value,
       this.formGroup.get('middleName').value,
-      this.formGroup.get('birthdate').value?.toISOString(),
       this.formGroup.get('isLocalCitizen').value,
-      this.formGroup.get('socialCard').value,
+      this.formGroup.value.isLocalCitizen && this.formGroup.value.socialCard || null,
+      this.formGroup.get('birthdate').value?.toISOString(),
       this.formGroup.get('identityDocumentType').value,
       this.formGroup.get('identityDocumentNumber').value,
       this.formGroup.get('documentIssueDate').value?.toISOString(),
@@ -318,13 +319,6 @@ export class FamilyMemberUpdateComponent implements OnInit {
       this.formGroup.get('studyInstitution').value,
       this.formGroup.get('healthCondition').value,
       this.formGroup.get('dependentsCount').value,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
       this.formGroup.get('tribeName').value,
       this.formGroup.get('relationshipType').value,
       this.files

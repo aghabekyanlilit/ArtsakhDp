@@ -19,8 +19,8 @@ import {MatSelectModule} from "@angular/material/select";
 import {NgForOf, NgIf} from "@angular/common";
 import {PhoneInputComponent} from "../../../shared/phone-input/phone-input.component";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {EmployeesService} from "../employees.service";
-import {Language} from "../../../web-api-client";
+import { EmployeesService } from "../employees.service";
+import { Language, PersonNameInfo } from "../../../web-api-client";
 import {Role} from "../../../core/enums/role.enum";
 import {
   ActionType,
@@ -130,7 +130,7 @@ export class EmployeeUpdateComponent implements OnInit {
       this.permissions!.updateValueAndValidity();
     });
 
-    this.formGroup.get('preferredLanguage')?.valueChanges.subscribe(() => {
+    this.formGroup.get('language')?.valueChanges.subscribe(() => {
       this.formGroup.get('firstName')?.setValidators(this.basicValidations);
       this.formGroup.get('firstName')?.updateValueAndValidity();
 
@@ -144,7 +144,7 @@ export class EmployeeUpdateComponent implements OnInit {
 
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
-      preferredLanguage: [data.preferredLanguage, Validators.required],
+      language: [data.preferredLanguage, Validators.required],
       firstName: [data.firstName, [Validators.required, Validators.maxLength(this.maxLength()),
         this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(data.preferredLanguage)]],
@@ -179,7 +179,7 @@ export class EmployeeUpdateComponent implements OnInit {
   get basicValidations() {
     return [
       Validators.required,
-      this.#languageValidator.getPattern(this.formGroup.get('preferredLanguage').value),
+      this.#languageValidator.getPattern(this.formGroup.get('language').value),
       Validators.maxLength(this.maxLength()),
       this.#whiteSpace.noWhitespaceValidator
     ]
@@ -206,15 +206,19 @@ export class EmployeeUpdateComponent implements OnInit {
 
     let command = new UpdateEmployeeCommand();
     command.userId = this.userId();
-    command.firstName = this.formGroup.get('firstName').value;
-    command.lastName = this.formGroup.get('lastName').value;
-    command.middleName = this.formGroup.get('middleName').value;
+
+    command.name = new PersonNameInfo({
+      firstName: this.formGroup.get('firstName').value,
+      lastName: this.formGroup.get('lastName').value,
+      middleName: this.formGroup.get('middleName').value,
+      language: +this.formGroup.get('language').value,
+    });
+
     command.email = this.formGroup.get('email').value;
 
     command.countryCode = phoneData.dialCode;
     command.phoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
 
-    command.preferredLanguage = +this.formGroup.get('preferredLanguage').value;
     command.role = this.formGroup.get('role').value;
     command.permissions = [];
     this.permissions.controls.forEach(control => {

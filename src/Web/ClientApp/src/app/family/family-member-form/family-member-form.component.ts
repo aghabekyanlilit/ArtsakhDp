@@ -27,7 +27,7 @@ import {
   RelationshipType,
   IdentityDocumentType, PersonSearchMinimalResponse, RepublicFilter, AttachFamilyMemberRequest
 } from "../../web-api-client";
-import {concatMap, EMPTY, filter, Subject, takeUntil} from "rxjs";
+import {concatMap, EMPTY} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {PeopleService} from "../../admin/people/people.service";
 import {SnackbarService} from "../../core/services/snackbar.service";
@@ -38,8 +38,6 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {ActivatedRoute, Router} from "@angular/router";
 import {FileSelectorComponent} from "../../shared/file-selector/file-selector.component";
 import {LanguageValidatorService} from "../../core/services/language-validator.service";
-import {AttachFamilyMemberDialogComponent} from "../attach-family-member-dialog/attach-family-member-dialog.component";
-import {MatDialog} from "@angular/material/dialog";
 import {MatStep, MatStepLabel, MatStepper} from "@angular/material/stepper";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {LoaderComponent} from "../../shared/loader/loader.component";
@@ -129,6 +127,7 @@ export class FamilyMemberFormComponent implements OnInit {
       } else {
         this.formGroup.get('documentExpiryDate')?.clearValidators();
         this.formGroup.get('documentIssuer')?.clearValidators();
+
         this.formGroup.get('documentExpiryDate')?.reset();
         this.formGroup.get('documentIssuer')?.reset();
       }
@@ -153,6 +152,15 @@ export class FamilyMemberFormComponent implements OnInit {
         this.#languageValidator.getPattern(this.formGroup.get('language').value)
       ]);
       this.formGroup.get('middleName')?.updateValueAndValidity();
+    });
+
+    //social card validation
+    this.formGroup.get('isLocalCitizen').valueChanges.subscribe(value => {
+      if(value) {
+        this.formGroup.get('socialCard')?.setValidators([Validators.required]);
+      } else {
+        this.formGroup.get('socialCard')?.clearValidators();
+      }
     });
 
     this.setupConditionalValidators();
@@ -222,14 +230,15 @@ export class FamilyMemberFormComponent implements OnInit {
       return;
     }
 
+    const isLocalCitizen = !this.searchMemberForm.get('notCitizen')?.value;
     this.#personRelationships.personRelationships_AddFamilyMember(
       this.formGroup.get('language').value,
       this.formGroup.get('firstName').value,
       this.formGroup.get('lastName').value,
       this.formGroup.get('middleName').value,
+      isLocalCitizen,
+      isLocalCitizen ? this.formGroup.get('socialCard').value : null,
       this.formGroup.get('birthdate').value?.toISOString(),
-      !this.searchMemberForm.get('notCitizen').value,
-      this.formGroup.get('socialCard').value,
       this.formGroup.get('identityDocumentType').value,
       this.formGroup.get('identityDocumentNumber').value,
       this.formGroup.get('documentIssueDate').value?.toISOString(),
@@ -259,9 +268,6 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup.get('studyInstitution').value,
       this.formGroup.get('healthCondition').value,
       this.formGroup.get('dependentsCount').value,
-      null, null, null,
-      null, null,
-      null, null,
       this.formGroup.get('tribeName').value,
       this.formGroup.get('relationshipType').value,
       this.files

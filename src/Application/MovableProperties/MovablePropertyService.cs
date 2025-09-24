@@ -134,23 +134,13 @@ public class MovablePropertyService(
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(MovableProperty));
 
+            var currentPersonId = currentUserService.PersonId;
+
             bool hasEditPermission = false;
 
-            if (!currentUserService.IsInRole(Roles.SuperAdmin) && movableProperty.PersonId == CurrentPersonId)
+            if (!currentUserService.IsInRole(Roles.SuperAdmin) && currentPersonId != null && movableProperty.PersonId == currentPersonId)
             {
-                if (movableProperty.VerificationStatus == VerificationStatus.None || movableProperty.VerificationStatus == VerificationStatus.Pending)
-                {
-                    hasEditPermission = true;
-                }
-
-                //var person = await context.People
-                //    .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
-                //    ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
-
-                //if (person.VerificationStatus != VerificationStatus.Approved)
-                //{
-                //    throw new RestApiResponseException("You cannot update the movableProperty because your account is not approved.");
-                //}
+                hasEditPermission = movableProperty.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
             }
 
             if (!hasEditPermission)

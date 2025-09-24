@@ -1,13 +1,11 @@
-﻿using ArtsakhApp.Domain.Enums;
+﻿using ArtsakhApp.Application.People.Models.Commands.Shared;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
 
 public class RegisterEmployeeCommand
 {
-    public Language PreferredLanguage { get; set; }
-    public string FirstName { get; set; }
-    public string LastName { get; set; }
-    public string MiddleName { get; set; }
+    public PersonNameInfo Name { get; set; }
     public string Email { get; set; }
     public string Password { get; set; }
     public string CountryCode { get; set; }

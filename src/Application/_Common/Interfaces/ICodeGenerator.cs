@@ -5,5 +5,7 @@ public interface ICodeGenerator
 {
     Task<string> GenerateNextCodeAsync<TEntity>()
         where TEntity : class;
+
+    Task<string> GenerateUniqueSocialCardAsync(CancellationToken cancellationToken);
 }
 

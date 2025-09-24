@@ -29,7 +29,7 @@ import {animate, style, transition, trigger} from "@angular/animations";
 import {EmployeesService} from "../employees.service";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
-import {Language} from "../../../web-api-client";
+import { Language, PersonNameInfo } from "../../../web-api-client";
 import {Role} from "../../../core/enums/role.enum";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatCardModule} from "@angular/material/card";
@@ -120,7 +120,7 @@ export class EmployeeRegistrationComponent implements OnInit {
       this.permissions!.updateValueAndValidity();
     });
 
-    this.formGroup.get('preferredLanguage')?.valueChanges.subscribe(() => {
+    this.formGroup.get('language')?.valueChanges.subscribe(() => {
       this.formGroup.get('firstName')?.setValidators(this.basicValidations);
       this.formGroup.get('firstName')?.updateValueAndValidity();
 
@@ -134,7 +134,7 @@ export class EmployeeRegistrationComponent implements OnInit {
 
   buildForm(data?: any): any {
     this.formGroup = this.#fb.group({
-      preferredLanguage: [Language[this.selectedLanguage], Validators.required],
+      language: [Language[this.selectedLanguage], Validators.required],
       firstName: ['', [Validators.required, Validators.maxLength(this.maxLength()), this.#whiteSpace.noWhitespaceValidator,
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
       lastName: ['', [Validators.required, Validators.maxLength(this.maxLength()), this.#whiteSpace.noWhitespaceValidator,
@@ -161,14 +161,14 @@ export class EmployeeRegistrationComponent implements OnInit {
   get basicValidations() {
     return [
       Validators.required,
-      this.#languageValidator.getPattern(this.formGroup.get('preferredLanguage').value),
+      this.#languageValidator.getPattern(this.formGroup.get('language').value),
       Validators.maxLength(this.maxLength()),
       this.#whiteSpace.noWhitespaceValidator
     ]
   }
 
   get languageControl(): any {
-    return this.formGroup.get('preferredLanguage');
+    return this.formGroup.get('language');
   }
 
   get permissions(): FormArray {
@@ -223,6 +223,13 @@ export class EmployeeRegistrationComponent implements OnInit {
     let command = Object.assign(this.formGroup.value, new RegisterEmployeeCommand());
     command.countryCode = phoneData.dialCode;
     command.phoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
+
+    command.name = new PersonNameInfo({
+      firstName: this.formGroup.get('firstName')?.value,
+      lastName: this.formGroup.get('lastName')?.value,
+      middleName: this.formGroup.get('middleName')?.value,
+      language: +this.formGroup.get('language')?.value,
+    });
 
     command.permissions = this.permissions.controls
       .map(control => {

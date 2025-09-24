@@ -1126,10 +1126,7 @@ export interface IVerifyCodeCommand {
 }
 
 export class RegisterEmployeeCommand implements IRegisterEmployeeCommand {
-    preferredLanguage?: Language;
-    firstName?: string;
-    lastName?: string;
-    middleName?: string;
+    name?: PersonNameInfo;
     email?: string;
     password?: string;
     countryCode?: string;
@@ -1148,10 +1145,7 @@ export class RegisterEmployeeCommand implements IRegisterEmployeeCommand {
 
     init(_data?: any) {
         if (_data) {
-            this.preferredLanguage = _data["preferredLanguage"];
-            this.firstName = _data["firstName"];
-            this.lastName = _data["lastName"];
-            this.middleName = _data["middleName"];
+            this.name = _data["name"] ? PersonNameInfo.fromJS(_data["name"]) : <any>undefined;
             this.email = _data["email"];
             this.password = _data["password"];
             this.countryCode = _data["countryCode"];
@@ -1174,10 +1168,7 @@ export class RegisterEmployeeCommand implements IRegisterEmployeeCommand {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["preferredLanguage"] = this.preferredLanguage;
-        data["firstName"] = this.firstName;
-        data["lastName"] = this.lastName;
-        data["middleName"] = this.middleName;
+        data["name"] = this.name ? this.name.toJSON() : <any>undefined;
         data["email"] = this.email;
         data["password"] = this.password;
         data["countryCode"] = this.countryCode;
@@ -1193,16 +1184,61 @@ export class RegisterEmployeeCommand implements IRegisterEmployeeCommand {
 }
 
 export interface IRegisterEmployeeCommand {
-    preferredLanguage?: Language;
-    firstName?: string;
-    lastName?: string;
-    middleName?: string;
+    name?: PersonNameInfo;
     email?: string;
     password?: string;
     countryCode?: string;
     phoneNumber?: string;
     role?: string;
     permissions?: InformationActionPermissionDto[];
+}
+
+export class PersonNameInfo implements IPersonNameInfo {
+    language?: Language;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
+
+    constructor(data?: IPersonNameInfo) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.language = _data["language"];
+            this.firstName = _data["firstName"];
+            this.lastName = _data["lastName"];
+            this.middleName = _data["middleName"];
+        }
+    }
+
+    static fromJS(data: any): PersonNameInfo {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonNameInfo();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["language"] = this.language;
+        data["firstName"] = this.firstName;
+        data["lastName"] = this.lastName;
+        data["middleName"] = this.middleName;
+        return data;
+    }
+}
+
+export interface IPersonNameInfo {
+    language?: Language;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
 }
 
 export enum Language {
@@ -1278,10 +1314,7 @@ export enum ActionType {
 
 export class UpdateEmployeeCommand implements IUpdateEmployeeCommand {
     userId?: string;
-    preferredLanguage?: Language;
-    firstName?: string;
-    lastName?: string;
-    middleName?: string;
+    name?: PersonNameInfo;
     email?: string;
     countryCode?: string;
     phoneNumber?: string;
@@ -1300,10 +1333,7 @@ export class UpdateEmployeeCommand implements IUpdateEmployeeCommand {
     init(_data?: any) {
         if (_data) {
             this.userId = _data["userId"];
-            this.preferredLanguage = _data["preferredLanguage"];
-            this.firstName = _data["firstName"];
-            this.lastName = _data["lastName"];
-            this.middleName = _data["middleName"];
+            this.name = _data["name"] ? PersonNameInfo.fromJS(_data["name"]) : <any>undefined;
             this.email = _data["email"];
             this.countryCode = _data["countryCode"];
             this.phoneNumber = _data["phoneNumber"];
@@ -1326,10 +1356,7 @@ export class UpdateEmployeeCommand implements IUpdateEmployeeCommand {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["userId"] = this.userId;
-        data["preferredLanguage"] = this.preferredLanguage;
-        data["firstName"] = this.firstName;
-        data["lastName"] = this.lastName;
-        data["middleName"] = this.middleName;
+        data["name"] = this.name ? this.name.toJSON() : <any>undefined;
         data["email"] = this.email;
         data["countryCode"] = this.countryCode;
         data["phoneNumber"] = this.phoneNumber;
@@ -1345,10 +1372,7 @@ export class UpdateEmployeeCommand implements IUpdateEmployeeCommand {
 
 export interface IUpdateEmployeeCommand {
     userId?: string;
-    preferredLanguage?: Language;
-    firstName?: string;
-    lastName?: string;
-    middleName?: string;
+    name?: PersonNameInfo;
     email?: string;
     countryCode?: string;
     phoneNumber?: string;

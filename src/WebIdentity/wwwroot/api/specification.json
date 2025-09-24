@@ -751,17 +751,8 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "preferredLanguage": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "middleName": {
-            "type": "string"
+          "name": {
+            "$ref": "#/components/schemas/PersonNameInfo"
           },
           "email": {
             "type": "string"
@@ -783,6 +774,24 @@
             "items": {
               "$ref": "#/components/schemas/InformationActionPermissionDto"
             }
+          }
+        }
+      },
+      "PersonNameInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": "string"
           }
         }
       },
@@ -860,17 +869,8 @@
           "userId": {
             "type": "string"
           },
-          "preferredLanguage": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "middleName": {
-            "type": "string"
+          "name": {
+            "$ref": "#/components/schemas/PersonNameInfo"
           },
           "email": {
             "type": "string"

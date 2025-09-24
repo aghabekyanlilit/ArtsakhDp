@@ -5,13 +5,13 @@
       <div class="flex-row-wrap gap-20">
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.language' | translate }}</mat-label>
-          <mat-select formControlName="preferredLanguage">
+          <mat-select formControlName="language">
             <mat-option *ngFor="let language of languages"
                         [value]="+language">
               {{ 'languages.' + Language[language] | translate }}
             </mat-option>
           </mat-select>
-          <mat-error *ngIf="formGroup.get('preferredLanguage').hasError('required')">
+          <mat-error *ngIf="formGroup.get('language').hasError('required')">
             {{ 'validationMessages.required' | translate }}
           </mat-error>
         </mat-form-field>
@@ -22,7 +22,7 @@
             {{ 'validationMessages.required' | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('firstName')?.hasError('pattern')">
-            {{ 'validationMessages.languagePattern' + Language[formGroup.value.preferredLanguage] | translate }}
+            {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('firstName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
@@ -38,7 +38,7 @@
             {{ 'validationMessages.required' | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('lastName')?.hasError('pattern')">
-            {{ 'validationMessages.languagePattern' + Language[formGroup.value.preferredLanguage] | translate }}
+            {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('lastName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}
@@ -54,7 +54,7 @@
             {{ 'validationMessages.required' | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('middleName')?.hasError('pattern')">
-            {{ 'validationMessages.languagePattern' + Language[formGroup.value.preferredLanguage] | translate }}
+            {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('middleName')?.errors?.maxlength">
             {{ 'validationMessages.maxLength' | translate : {maxLength: maxLength()} }}

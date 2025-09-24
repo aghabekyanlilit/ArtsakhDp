@@ -10,6 +10,9 @@ export interface DisplayLanguage {
 
 @Injectable({ providedIn: 'root' })
 export class LanguageSupportService {
+  en(language: string) {
+      throw new Error('Method not implemented.');
+  }
 
   languages = ['hy', 'en', 'ru'];
 
@@ -99,5 +102,15 @@ export class LanguageSupportService {
     loadLocale().then(locale => {
       registerLocaleData(locale.default);
     });
+  }
+
+  private langEnumToStringMap: Record<Language, string> = {
+    [Language.Hy]: 'hy',
+    [Language.En]: 'en',
+    [Language.Ru]: 'ru'
+  };
+
+  convertEnumToString(lang: Language): string {
+    return this.langEnumToStringMap[lang] ?? 'ru';
   }
 }

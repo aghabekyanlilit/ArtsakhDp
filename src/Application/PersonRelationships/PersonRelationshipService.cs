@@ -8,6 +8,7 @@ using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
@@ -64,9 +65,13 @@ public class PersonRelationshipService(
 
         var personRequest = request.Person;
 
-        var familyMemberId = await personService.CreatePersonAsync(personRequest, createFileRequests, cancellationToken);
+        var familyMemberId = await personService.CreateFamilyMemberAsync(personRequest, createFileRequests, cancellationToken);
 
-        var relationship = CreatePersonRelationship(familyMemberId, request.RelationshipType, request.Person.Language);
+        var relationship = CreatePersonRelationship(
+            familyMemberId, 
+            request.RelationshipType, 
+            request.Person.Basic.Name.Language);
+
         context.PersonRelationships.Add(relationship);
 
         await context.SaveChangesAsync(cancellationToken);
@@ -85,17 +90,17 @@ public class PersonRelationshipService(
             .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken) 
             ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
 
-        var personUpdateRequest = new UpdatePersonCommand
+        var updateRequest = new UpdatePersonCommand
         {
             Id = request.ToPersonId,
-            PersonDetailsRequest = request.PersonRequest,
+            PersonDetailsRequest = MapToPersonDetails(request.PersonRequest),
             CreateFileMetadataRequests = createFileRequests,
         };
 
-        await personService.UpdatePersonAsync(personUpdateRequest, cancellationToken);
+        await personService.UpdatePersonAsync(updateRequest, cancellationToken);
 
         relationship.RelationshipType = request.RelationshipType;
-        relationship.Language = request.PersonRequest.Language;
+        relationship.Language = request.PersonRequest.Basic.Name.Language;
 
         await context.SaveChangesAsync(cancellationToken);
 
@@ -453,6 +458,17 @@ public class PersonRelationshipService(
         {
             throw new RestApiResponseException("Your profile must be approved before managing family members.");
         }
+    }
+
+    private static PersonDetailsCommand MapToPersonDetails(UpsertFamilyMemberCommand request)
+    {
+        return new PersonDetailsCommand
+        {
+            Basic = request.Basic,
+            Identity = request.Identity,
+            Address = request.Address,
+            Common = request.Common,
+        };
     }
 }
 

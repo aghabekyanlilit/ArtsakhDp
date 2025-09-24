@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Models;
 using ArtsakhApp.WebIdentity.Identity.Registration;
@@ -220,13 +221,16 @@ public class Registration : PageModel
 
         var registrationRequest = new RegistrationCommand
         {
-            FirstName = RegistrationModel.FirstName!,
-            LastName = RegistrationModel.LastName!,
-            MiddleName = RegistrationModel.MiddleName!,
+            Name = new PersonNameInfo
+            {
+                Language = language,
+                FirstName = RegistrationModel.FirstName!,
+                LastName = RegistrationModel.LastName!,
+                MiddleName = RegistrationModel.MiddleName!
+            },
             IsLocalCitizen = RegistrationModel.IsLocalCitizen,
             SocialCard = RegistrationModel.SocialCard,
             Birthdate = RegistrationModel.Birthdate,
-            Language = language,
             Email = RegistrationModel.Email,
             Password = RegistrationModel.Password,
             CountryCode = RegistrationModel.CountryCode,

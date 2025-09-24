@@ -1,5 +1,4 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
-using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 
@@ -12,7 +11,7 @@ public class UpdateFamilyMemberCommandValidator : AbstractValidator<UpdateFamily
         RuleFor(x => x.PersonRequest)
             .NotNull().WithMessage(ValidationMessage.NotEmpty)
             .SetValidator((command, personRequest) =>
-                new PersonDetailsCommandValidator(
+                new UpsertFamilyMemberCommandValidator(
                     context,
                     excludePersonId: command.ToPersonId));
 

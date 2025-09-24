@@ -1,6 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.DbContexts;
+﻿using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
@@ -33,7 +31,15 @@ public class RegistrationService(
             throw new InvalidOperationException("UserAlreadyExists");
         }
 
-        var user = await CreateUserAsync(request.Email, request.CountryCode, request.PhoneNumber, request.Password, personId, request.Language, cancellationToken);
+        var user = await CreateUserAsync(
+            request.Email, 
+            request.CountryCode, 
+            request.PhoneNumber, 
+            request.Password, 
+            personId, 
+            request.Name.Language, 
+            cancellationToken);
+
         await AssignRoleAsync(user, Roles.User);
 
         user.HasAcceptedTerms = request.HasAcceptedTerms;
@@ -49,16 +55,23 @@ public class RegistrationService(
     {
         await context.BeginTransactionAsync();
 
-        var user = await CreateUserAsync(request.Email, request.CountryCode, request.PhoneNumber, request.Password, null, request.PreferredLanguage, cancellationToken);
+        var user = await CreateUserAsync(
+            request.Email, 
+            request.CountryCode, 
+            request.PhoneNumber, 
+            request.Password, 
+            null, 
+            request.Name.Language, cancellationToken);
+
         await AssignRoleAsync(user, request.Role);
 
         var employeeProfile = new EmployeeProfile
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
-            FirstName = request.FirstName,
-            MiddleName = request.MiddleName,
-            LastName = request.LastName
+            FirstName = request.Name.FirstName,
+            MiddleName = request.Name.MiddleName,
+            LastName = request.Name.LastName
         };
         context.EmployeeProfiles.Add(employeeProfile);
 

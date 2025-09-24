@@ -120,23 +120,13 @@ public class BuildingService(
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(Building), request.Id);
 
+            var currentPersonId = currentUserService.PersonId;
+
             bool hasEditPermission = false;
 
-            if (!currentUserService.IsInRole(Roles.SuperAdmin) && building.PersonId == CurrentPersonId)
+            if (!currentUserService.IsInRole(Roles.SuperAdmin) && currentPersonId != null && building.PersonId == currentPersonId)
             {
-                if (building.VerificationStatus == VerificationStatus.None || building.VerificationStatus == VerificationStatus.Pending)
-                {
-                    hasEditPermission = true;
-                }
-
-                //var person = await context.People
-                //    .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
-                //    ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
-
-                //if (person.VerificationStatus != VerificationStatus.Approved)
-                //{
-                //    throw new RestApiResponseException("You cannot update the building because your account is not approved.");
-                //}
+                hasEditPermission = building.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
             }
 
             if (!hasEditPermission)

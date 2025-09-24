@@ -5,6 +5,7 @@ using ArtsakhApp.Domain.Entities;
 namespace ArtsakhApp.Application._Common.Services;
 public class CodeGenerator : ICodeGenerator
 {
+    private const int MaxAttempts = 5;
     private readonly IApplicationDbContext _context;
 
     private readonly Dictionary<Type, string> _prefixes = new()
@@ -45,6 +46,25 @@ public class CodeGenerator : ICodeGenerator
 
         // Format: PREFIX-00001
         return $"{prefix}-{nextNumber:D5}";
+    }
+
+    public async Task<string> GenerateUniqueSocialCardAsync(CancellationToken cancellationToken)
+    {
+        int attempts = 0;
+        string socialCard;
+
+        do
+        {
+            if (attempts++ >= MaxAttempts)
+            {
+                throw new InvalidOperationException("Failed to generate a unique SocialCard after multiple attempts.");
+            }
+
+            socialCard = UniqueSocialNumberGenerator.Generate();
+
+        } while (await _context.People.AnyAsync(p => p.SocialCard == socialCard, cancellationToken));
+
+        return socialCard;
     }
 }
 

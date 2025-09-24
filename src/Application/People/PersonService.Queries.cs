@@ -3,45 +3,46 @@ using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Responses;
-using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses.Base;
-using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.People;
 public partial class PersonService
 {
-    public async Task<PersonSearchMinimalResponse?> GetBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
+    public async Task<PersonSearchMinimalResponse?> GetBySocialCardAsync(
+        GetPersonByIdentityQuery request, 
+        CancellationToken cancellationToken)
     {
+        var peopleQueryable = context.People
+            .AsNoTracking()
+            .Include(p => p.PersonTranslations)
+            .Where(p => p.SocialCard == request.SocialCard);
+
+        if (DateTime.TryParse(request.Birthdate, out var birthdate))
+        {
+            peopleQueryable = peopleQueryable
+                .Where(p => p.Birthdate == birthdate.Date);
+        }
+
+        var person = await peopleQueryable.FirstOrDefaultAsync(cancellationToken);
+
+        if (person == null) return null;
+
         var langCode = LanguageHelper.ToCode(request.Language);
 
-        var personData = await context.People
-            .AsNoTracking()
-            .Where(p => p.SocialCard == request.SocialCard)
-            .Select(p => new
-            {
-                p.Id,
-                p.Birthdate,
-                Translations = p.PersonTranslations
-            })
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (personData == null)
-            return null;
-
-        var firstName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.FirstName);
-        var lastName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.LastName);
-        var middleName = TranslationHelper.GetLocalizedValue(personData.Translations, langCode, t => t.MiddleName);
+        var firstName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName);
+        var lastName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName);
+        var middleName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.MiddleName);
 
         return new PersonSearchMinimalResponse
         {
-            Id = personData.Id,
+            Id = person.Id,
             FullName = MaskFullName(firstName, lastName, middleName),
-            Birthdate = personData.Birthdate
+            Birthdate = person.Birthdate
         };
     }
 
@@ -227,38 +228,6 @@ public partial class PersonService
         return response;
     }
 
-    public async Task<CoOwnerResponse?> GetCoOwnerBySocialCardAsync(GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
-    {
-        var peopleQueryable = context.People
-            .AsNoTracking()
-            .Include(p => p.PersonTranslations)
-            .Where(p => p.SocialCard == request.SocialCard);
-
-        if (DateTime.TryParse(request.Birthdate, out var birthdate))
-        {
-            peopleQueryable = peopleQueryable
-                .Where(p => p.Birthdate == birthdate.Date);
-        }
-
-        var person = await peopleQueryable.FirstOrDefaultAsync(cancellationToken);
-
-        if (person == null) return null;
-
-
-        if (person == null) return null;
-
-        var langCode = LanguageHelper.ToCode(request.Language);
-        var fullName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName) + " " +
-                          NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName));
-
-        return new CoOwnerResponse
-        {
-            Id = person.Id,
-            FullName = fullName,
-            SocialCard = person.SocialCard,
-        };
-    }
-
     private PersonDetailResponse MapBaseResponse(
         Person person,
         ICollection<PersonTranslation> translations,
@@ -275,7 +244,7 @@ public partial class PersonService
             LastName = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.LastName),
             MiddleName = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.MiddleName),
             IsLocalCitizen = person.IsLocalCitizen,
-            SocialCard = person.SocialCard,
+            SocialCard = person.IsLocalCitizen ? person.SocialCard : null,
             Birthdate = person.Birthdate,
             IdentityDocumentType = person.IdentityDocumentType,
             IdentityDocumentNumber = person.IdentityDocumentNumber,

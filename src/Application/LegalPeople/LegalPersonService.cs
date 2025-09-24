@@ -141,23 +141,13 @@ public class LegalPersonService(
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(LegalPerson));
 
+            var currentPersonId = currentUserService.PersonId;
+
             bool hasEditPermission = false;
 
-            if (!currentUserService.IsInRole(Roles.SuperAdmin) && legalPerson.PersonId == CurrentPersonId)
+            if (!currentUserService.IsInRole(Roles.SuperAdmin) && currentPersonId != null && legalPerson.PersonId == currentPersonId)
             {
-                if (legalPerson.VerificationStatus == VerificationStatus.None || legalPerson.VerificationStatus == VerificationStatus.Pending)
-                {
-                    hasEditPermission = true;
-                }
-
-                //var person = await context.People
-                //    .FirstOrDefaultAsync(p => p.Id == CurrentPersonId, cancellationToken)
-                //    ?? throw new NotFoundException(nameof(Person), CurrentPersonId);
-
-                //if (person.VerificationStatus != VerificationStatus.Approved)
-                //{
-                //    throw new RestApiResponseException("You cannot update the legalPerson because your account is not approved.");
-                //}
+                hasEditPermission = legalPerson.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
             }
 
             if (!hasEditPermission)
