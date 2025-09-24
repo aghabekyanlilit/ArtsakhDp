@@ -108,6 +108,8 @@ export class FamilyMemberFormComponent implements OnInit {
   searchResultUser = signal<PersonSearchMinimalResponse | null>(null);
   isLoading = signal<boolean>(false);
   @ViewChild(MatStepper) stepper!: MatStepper;
+  //for birthdate picker
+  readonly maxDate = new Date();
 
   protected readonly IdentityDocumentType = IdentityDocumentType;
   protected readonly Gender = Gender;

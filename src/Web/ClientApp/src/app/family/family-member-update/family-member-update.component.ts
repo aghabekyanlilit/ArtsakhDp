@@ -93,6 +93,8 @@ export class FamilyMemberUpdateComponent implements OnInit {
   isLoading = signal(true);
   personId = signal(this.#route.snapshot.params['personId']);
   toPersonId: string;
+  //for birthdate picker
+  readonly maxDate = new Date();
 
   ngOnInit(): void {
     this.#route.data.pipe(

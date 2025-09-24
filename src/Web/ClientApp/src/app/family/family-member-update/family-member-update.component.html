@@ -72,7 +72,7 @@
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.birthdate' | translate }}</mat-label>
-          <input matInput [matDatepicker]="birthdate" formControlName="birthdate">
+          <input matInput [matDatepicker]="birthdate" [max]="maxDate" formControlName="birthdate">
           <mat-datepicker-toggle matIconSuffix [for]="birthdate"></mat-datepicker-toggle>
           <mat-datepicker #birthdate></mat-datepicker>
           <mat-error *ngIf="formGroup.get('birthdate').hasError('required')">

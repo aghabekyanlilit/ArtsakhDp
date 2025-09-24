@@ -71,6 +71,8 @@ export class HeadDataFormComponent implements OnInit {
   personFiles: FileMetadataResponse[] = [];
   filesAreRequiredError = false;
   isLoading = signal<boolean>(false)
+  //for issue date picker
+  readonly maxDate = new Date();
 
   ngOnInit(): void {
     this.#route.data.pipe(
