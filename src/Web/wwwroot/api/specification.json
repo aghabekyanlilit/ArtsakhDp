@@ -3474,7 +3474,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonSearchMinimalResponse"
+                  "$ref": "#/components/schemas/ResultOfPersonSearchMinimalResponse"
                 }
               }
             }
@@ -6248,6 +6248,10 @@
             "type": "number",
             "format": "decimal",
             "nullable": true
+          },
+          "birthdate": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -7892,6 +7896,22 @@
           }
         }
       },
+      "ResultOfPersonSearchMinimalResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Result"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "$ref": "#/components/schemas/PersonSearchMinimalResponse"
+              }
+            }
+          }
+        ]
+      },
       "PersonSearchMinimalResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -7906,6 +7926,44 @@
           "birthdate": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "succeeded": {
+            "type": "boolean"
+          },
+          "failed": {
+            "type": "boolean"
+          },
+          "error": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ResultError"
+              }
+            ]
+          }
+        }
+      },
+      "ResultError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "metadata": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {}
           }
         }
       },
@@ -8411,44 +8469,6 @@
           "fileMetadataId": {
             "type": "string",
             "format": "guid"
-          }
-        }
-      },
-      "Result": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "succeeded": {
-            "type": "boolean"
-          },
-          "failed": {
-            "type": "boolean"
-          },
-          "error": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/ResultError"
-              }
-            ]
-          }
-        }
-      },
-      "ResultError": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string",
-            "nullable": true
-          },
-          "metadata": {
-            "type": "object",
-            "nullable": true,
-            "additionalProperties": {}
           }
         }
       },

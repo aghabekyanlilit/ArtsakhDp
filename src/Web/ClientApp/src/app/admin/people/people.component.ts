@@ -12,7 +12,7 @@ import {MatMenuModule} from "@angular/material/menu";
 import {MatPaginator, MatPaginatorModule, PageEvent} from "@angular/material/paginator";
 import {MatSelectModule} from "@angular/material/select";
 import {MatTabsModule} from "@angular/material/tabs";
-import {DatePipe, NgTemplateOutlet} from "@angular/common";
+import {DatePipe, NgIf, NgTemplateOutlet} from "@angular/common";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
@@ -68,7 +68,8 @@ export interface StatusTab {
     MatDatepickerInput,
     MatDatepickerToggle,
     RouterLink,
-    HasPermissionDirective
+    HasPermissionDirective,
+    NgIf
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css'

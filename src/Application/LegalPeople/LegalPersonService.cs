@@ -558,7 +558,8 @@ public class LegalPersonService(
                         a.PersonId,
                         a.OwnershipPercentage,
                         a.Person.SocialCard,
-                        PersonTranslations = a.Person.PersonTranslations
+                        a.Person.PersonTranslations,
+                        a.Person.Birthdate
                     }).ToList()
             })
             .ToListAsync(cancellationToken);
@@ -599,9 +600,11 @@ public class LegalPersonService(
             {
                 Id = co.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +
-                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName)),
+                   TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName) + " " +
+                   TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.MiddleName),
                 SocialCard = co.SocialCard,
-                OwnershipPercentage = co.OwnershipPercentage
+                OwnershipPercentage = co.OwnershipPercentage,
+                Birthdate = co.Birthdate
             }).ToList()
         }).ToList();
 

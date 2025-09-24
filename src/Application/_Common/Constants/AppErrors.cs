@@ -17,6 +17,24 @@ public static class AppErrors
         );
     }
 
+    public static class PersonErrors
+    {
+        public static readonly ResultError PersonNotFound = new(
+            "PERSON_NOT_FOUND",
+            "Person with the specified SocialCard was not found."
+        );
+
+        public static readonly ResultError DataMismatch = new(
+            "DATA_MISMATCH",
+            "Entered data are incorrect."
+        );
+
+        public static readonly ResultError InvalidSSN = new(
+            "INVALID_SSN",
+            "Entered SSN is not correct."
+        );
+    }
+
     public static class VerificationErrors
     {
         public static readonly ResultError VerificationResendLimit = new(

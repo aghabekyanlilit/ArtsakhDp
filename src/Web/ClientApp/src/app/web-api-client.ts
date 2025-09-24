@@ -3644,7 +3644,7 @@ export interface IPeopleClient {
     people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     people_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
     people_UpdateLanguageNames(request: UpdatePersonNameCommand): Observable<FileResponse>;
-    people_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<PersonSearchMinimalResponse>;
+    people_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
     people_GetProfile(): Observable<PersonDetailResponse>;
     people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse>;
@@ -4199,7 +4199,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<PersonSearchMinimalResponse> {
+    people_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse> {
         let url_ = this.baseUrl + "/api/People/by-social-card?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -4230,14 +4230,14 @@ export class PeopleClient implements IPeopleClient {
                 try {
                     return this.processPeople_GetBySocialCard(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<PersonSearchMinimalResponse>;
+                    return _observableThrow(e) as any as Observable<ResultOfPersonSearchMinimalResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<PersonSearchMinimalResponse>;
+                return _observableThrow(response_) as any as Observable<ResultOfPersonSearchMinimalResponse>;
         }));
     }
 
-    protected processPeople_GetBySocialCard(response: HttpResponseBase): Observable<PersonSearchMinimalResponse> {
+    protected processPeople_GetBySocialCard(response: HttpResponseBase): Observable<ResultOfPersonSearchMinimalResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -4248,7 +4248,7 @@ export class PeopleClient implements IPeopleClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PersonSearchMinimalResponse.fromJS(resultData200);
+            result200 = ResultOfPersonSearchMinimalResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -7646,6 +7646,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
     fullName?: string;
     socialCard?: string;
     ownershipPercentage?: number | undefined;
+    birthdate?: Date;
 
     constructor(data?: ICoOwnerResponse) {
         if (data) {
@@ -7662,6 +7663,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
             this.fullName = _data["fullName"];
             this.socialCard = _data["socialCard"];
             this.ownershipPercentage = _data["ownershipPercentage"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
         }
     }
 
@@ -7678,6 +7680,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
         data["fullName"] = this.fullName;
         data["socialCard"] = this.socialCard;
         data["ownershipPercentage"] = this.ownershipPercentage;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         return data;
     }
 }
@@ -7687,6 +7690,7 @@ export interface ICoOwnerResponse {
     fullName?: string;
     socialCard?: string;
     ownershipPercentage?: number | undefined;
+    birthdate?: Date;
 }
 
 export class AddressResponse implements IAddressResponse {
@@ -10514,6 +10518,83 @@ export interface IUpdatePersonNameCommand {
     name?: PersonNameInfo;
 }
 
+export class Result implements IResult {
+    succeeded?: boolean;
+    failed?: boolean;
+    error?: ResultError | undefined;
+
+    constructor(data?: IResult) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.succeeded = _data["succeeded"];
+            this.failed = _data["failed"];
+            this.error = _data["error"] ? ResultError.fromJS(_data["error"]) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): Result {
+        data = typeof data === 'object' ? data : {};
+        let result = new Result();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["succeeded"] = this.succeeded;
+        data["failed"] = this.failed;
+        data["error"] = this.error ? this.error.toJSON() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IResult {
+    succeeded?: boolean;
+    failed?: boolean;
+    error?: ResultError | undefined;
+}
+
+export class ResultOfPersonSearchMinimalResponse extends Result implements IResultOfPersonSearchMinimalResponse {
+    value?: PersonSearchMinimalResponse;
+
+    constructor(data?: IResultOfPersonSearchMinimalResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.value = _data["value"] ? PersonSearchMinimalResponse.fromJS(_data["value"]) : <any>undefined;
+        }
+    }
+
+    static override fromJS(data: any): ResultOfPersonSearchMinimalResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResultOfPersonSearchMinimalResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["value"] = this.value ? this.value.toJSON() : <any>undefined;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IResultOfPersonSearchMinimalResponse extends IResult {
+    value?: PersonSearchMinimalResponse;
+}
+
 export class PersonSearchMinimalResponse implements IPersonSearchMinimalResponse {
     id?: string;
     fullName?: string;
@@ -10556,6 +10637,62 @@ export interface IPersonSearchMinimalResponse {
     id?: string;
     fullName?: string;
     birthdate?: Date;
+}
+
+export class ResultError implements IResultError {
+    code?: string;
+    message?: string | undefined;
+    metadata?: { [key: string]: any; } | undefined;
+
+    constructor(data?: IResultError) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.code = _data["code"];
+            this.message = _data["message"];
+            if (_data["metadata"]) {
+                this.metadata = {} as any;
+                for (let key in _data["metadata"]) {
+                    if (_data["metadata"].hasOwnProperty(key))
+                        (<any>this.metadata)![key] = _data["metadata"][key];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): ResultError {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResultError();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["code"] = this.code;
+        data["message"] = this.message;
+        if (this.metadata) {
+            data["metadata"] = {};
+            for (let key in this.metadata) {
+                if (this.metadata.hasOwnProperty(key))
+                    (<any>data["metadata"])[key] = (<any>this.metadata)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IResultError {
+    code?: string;
+    message?: string | undefined;
+    metadata?: { [key: string]: any; } | undefined;
 }
 
 export class PersonDetailBaseResponse implements IPersonDetailBaseResponse {
@@ -11368,106 +11505,6 @@ export class DeletePersonFileCommand implements IDeletePersonFileCommand {
 export interface IDeletePersonFileCommand {
     personId?: string | undefined;
     fileMetadataId?: string;
-}
-
-export class Result implements IResult {
-    succeeded?: boolean;
-    failed?: boolean;
-    error?: ResultError | undefined;
-
-    constructor(data?: IResult) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.succeeded = _data["succeeded"];
-            this.failed = _data["failed"];
-            this.error = _data["error"] ? ResultError.fromJS(_data["error"]) : <any>undefined;
-        }
-    }
-
-    static fromJS(data: any): Result {
-        data = typeof data === 'object' ? data : {};
-        let result = new Result();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["succeeded"] = this.succeeded;
-        data["failed"] = this.failed;
-        data["error"] = this.error ? this.error.toJSON() : <any>undefined;
-        return data;
-    }
-}
-
-export interface IResult {
-    succeeded?: boolean;
-    failed?: boolean;
-    error?: ResultError | undefined;
-}
-
-export class ResultError implements IResultError {
-    code?: string;
-    message?: string | undefined;
-    metadata?: { [key: string]: any; } | undefined;
-
-    constructor(data?: IResultError) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.code = _data["code"];
-            this.message = _data["message"];
-            if (_data["metadata"]) {
-                this.metadata = {} as any;
-                for (let key in _data["metadata"]) {
-                    if (_data["metadata"].hasOwnProperty(key))
-                        (<any>this.metadata)![key] = _data["metadata"][key];
-                }
-            }
-        }
-    }
-
-    static fromJS(data: any): ResultError {
-        data = typeof data === 'object' ? data : {};
-        let result = new ResultError();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["code"] = this.code;
-        data["message"] = this.message;
-        if (this.metadata) {
-            data["metadata"] = {};
-            for (let key in this.metadata) {
-                if (this.metadata.hasOwnProperty(key))
-                    (<any>data["metadata"])[key] = (<any>this.metadata)[key];
-            }
-        }
-        return data;
-    }
-}
-
-export interface IResultError {
-    code?: string;
-    message?: string | undefined;
-    metadata?: { [key: string]: any; } | undefined;
 }
 
 export class AttachFamilyMemberRequest implements IAttachFamilyMemberRequest {

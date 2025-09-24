@@ -15,7 +15,6 @@ using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses.Base;
-using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -30,7 +29,7 @@ public class PersonRelationshipService(
 
     public async Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {
-        await EnsureCurrentPersonIsApprovedAsync(cancellationToken);
+        await ValidateCurrentPersonForFamilyMemberAsync(familyMemberId: request.PersonId, cancellationToken: cancellationToken);
 
         var personExists = await context.People
             .AnyAsync(p => p.Id == request.PersonId, cancellationToken);
@@ -61,7 +60,9 @@ public class PersonRelationshipService(
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
-        await EnsureCurrentPersonIsApprovedAsync(cancellationToken);
+        await ValidateCurrentPersonForFamilyMemberAsync(
+            request.Person.Basic.SocialCard, 
+            cancellationToken: cancellationToken);
 
         var personRequest = request.Person;
 
@@ -84,7 +85,7 @@ public class PersonRelationshipService(
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
-        await EnsureCurrentPersonIsApprovedAsync(cancellationToken);
+        await ValidateCurrentPersonForFamilyMemberAsync(request.PersonRequest.Basic.SocialCard, cancellationToken: cancellationToken);
 
         var relationship = await context.PersonRelationships
             .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken) 
@@ -181,7 +182,7 @@ public class PersonRelationshipService(
         UpdateRelationshipTypeCommand request,
         CancellationToken cancellationToken)
     {
-        await EnsureCurrentPersonIsApprovedAsync(cancellationToken);
+        await ValidateCurrentPersonForFamilyMemberAsync(cancellationToken: cancellationToken);
 
         var relationship = await context.PersonRelationships
             .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken)
@@ -447,19 +448,28 @@ public class PersonRelationshipService(
         };
     }
 
-    private async Task EnsureCurrentPersonIsApprovedAsync(CancellationToken cancellationToken)
+    private async Task ValidateCurrentPersonForFamilyMemberAsync(
+        string? familyMemberSocialCard = null, 
+        Guid? familyMemberId = null, 
+        CancellationToken cancellationToken = default)
     {
-        var status = await context.People
+        var currentPerson = await context.People
             .Where(p => p.Id == CurrentPersonId)
-            .Select(p => p.VerificationStatus)
+            .Select(p => new { p.VerificationStatus, p.SocialCard })
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (status != VerificationStatus.Approved)
-        {
-            throw new RestApiResponseException("Your profile must be approved before managing family members.");
-        }
-    }
+        if (currentPerson == null)
+            throw new RestApiResponseException("Current user not found.");
 
+        if (currentPerson.VerificationStatus != VerificationStatus.Approved)
+            throw new RestApiResponseException("Your profile must be approved before managing family members.");
+
+        if (!string.IsNullOrWhiteSpace(familyMemberSocialCard) && familyMemberSocialCard == currentPerson.SocialCard)
+            throw new RestApiResponseException("You cannot add yourself as a family member.");
+
+        if (familyMemberId.HasValue && familyMemberId.Value == CurrentPersonId)
+            throw new RestApiResponseException("You cannot attach yourself as a family member.");
+    }
     private static PersonDetailsCommand MapToPersonDetails(UpsertFamilyMemberCommand request)
     {
         return new PersonDetailsCommand

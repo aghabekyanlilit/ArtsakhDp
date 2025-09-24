@@ -209,15 +209,21 @@
 
 <mat-menu #menuActions="matMenu">
   <ng-template matMenuContent let-element="element">
-    <button mat-menu-item class="flat-icon-button" (click)="openStatusHistory(element.personId)">
-      {{ 'people.statusHistory' | translate }}
+    <button mat-menu-item
+            class="flat-icon-button"
+            *ngIf="element.status !== VerificationStatus.None"
+            (click)="openStatusHistory(element.personId)">
       <mat-icon class="material-icons-outlined">history</mat-icon>
+      {{ 'people.statusHistory' | translate }}
     </button>
     <button mat-menu-item class="flat-icon-button" (click)="viewDetails(element.personId)">
       {{ 'details' | translate }}
       <mat-icon class="material-icons-outlined">info</mat-icon>
     </button>
-    <button mat-menu-item class="flat-icon-button" (click)="viewLostProperty(element.personId)">
+    <button mat-menu-item
+            class="flat-icon-button"
+            *ngIf="element.status !== VerificationStatus.None"
+            (click)="viewLostProperty(element.personId)">
       {{ 'lostProperty' | translate }}
       <mat-icon class="material-icons-outlined">inventory_2</mat-icon>
     </button>
@@ -241,7 +247,8 @@
     </button>
     <button mat-menu-item class="flat-icon-button" (click)="moveAhead(element)"
             *hasPermission="['Admin', 'Coordinator', 'Operator'];
-                                    show: element.status != VerificationStatus.Rejected
+                                    show: element.status !== VerificationStatus.None
+                                      && element.status != VerificationStatus.Rejected
                                       && element.status != VerificationStatus.Approved;
                                     actionType: getActionType(element.status);
                                     informationType: InformationType.Person">
@@ -251,7 +258,8 @@
     <button mat-menu-item class="flat-icon-button" (click)="reject(element)"
             *hasPermission="element.status == VerificationStatus.Approved
                           ? ['Admin', 'Coordinator'] : ['Admin', 'Coordinator', 'Operator'];
-                                    show: element.status != VerificationStatus.Rejected
+                                    show: element.status !== VerificationStatus.None
+                                      && element.status != VerificationStatus.Rejected
                                       && element.status != VerificationStatus.Pending;
                                     actionType: getActionType(element.status);
                                     rejection: true;
