@@ -511,7 +511,8 @@ public class BuildingService(
                 a.AssetId,
                 a.OwnershipPercentage,
                 a.Person.SocialCard,
-                a.Person.PersonTranslations
+                a.Person.PersonTranslations,
+                a.Person.Birthdate
             })
             .ToListAsync(cancellationToken);
 
@@ -521,9 +522,11 @@ public class BuildingService(
             {
                 Id = a.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
-                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.LastName)),
+                       TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.LastName) + " " +
+                       TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.MiddleName),
                 SocialCard = a.SocialCard,
-                OwnershipPercentage = a.OwnershipPercentage
+                OwnershipPercentage = a.OwnershipPercentage,
+                Birthdate = a.Birthdate
             }).ToList());
 
         var result = buildings.Select(b =>

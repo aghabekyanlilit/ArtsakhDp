@@ -6248,6 +6248,10 @@
             "type": "number",
             "format": "decimal",
             "nullable": true
+          },
+          "birthdate": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

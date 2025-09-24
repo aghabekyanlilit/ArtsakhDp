@@ -7646,6 +7646,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
     fullName?: string;
     socialCard?: string;
     ownershipPercentage?: number | undefined;
+    birthdate?: Date;
 
     constructor(data?: ICoOwnerResponse) {
         if (data) {
@@ -7662,6 +7663,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
             this.fullName = _data["fullName"];
             this.socialCard = _data["socialCard"];
             this.ownershipPercentage = _data["ownershipPercentage"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
         }
     }
 
@@ -7678,6 +7680,7 @@ export class CoOwnerResponse implements ICoOwnerResponse {
         data["fullName"] = this.fullName;
         data["socialCard"] = this.socialCard;
         data["ownershipPercentage"] = this.ownershipPercentage;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         return data;
     }
 }
@@ -7687,6 +7690,7 @@ export interface ICoOwnerResponse {
     fullName?: string;
     socialCard?: string;
     ownershipPercentage?: number | undefined;
+    birthdate?: Date;
 }
 
 export class AddressResponse implements IAddressResponse {

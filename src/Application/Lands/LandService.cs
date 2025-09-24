@@ -493,7 +493,8 @@ public class LandService(
                         a.PersonId,
                         a.OwnershipPercentage,
                         a.Person.SocialCard,
-                        a.Person.PersonTranslations
+                        a.Person.PersonTranslations,
+                        a.Person.Birthdate
                     }).ToList()
             })
             .ToListAsync(cancellationToken);
@@ -518,9 +519,11 @@ public class LandService(
             {
                 Id = co.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +
-                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName)),
+                   TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName) + " " +
+                   TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.MiddleName),
                 SocialCard = co.SocialCard,
-                OwnershipPercentage = co.OwnershipPercentage
+                OwnershipPercentage = co.OwnershipPercentage,
+                Birthdate = co.Birthdate
             }).ToList()
         }).ToList();
 
