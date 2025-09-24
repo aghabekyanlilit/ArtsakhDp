@@ -550,5 +550,8 @@
     "PhoneAlreadyExists": "Այս հեռախոսահամարը արդեն գրանցված է",
     "SocialCardExists": "Այս սոցիալական քարտը արդեն գրանցված է",
     "InvalidEmailFormat": "Էլ. փոստի ձևաչափը սխալ է"
+  },
+  "serverErrors": {
+    "DATA_MISMATCH": "Մուտքագրված տվյալները սխալ են"
   }
 }

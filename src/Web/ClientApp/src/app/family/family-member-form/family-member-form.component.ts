@@ -359,21 +359,31 @@ export class FamilyMemberFormComponent implements OnInit {
     this.isLoading.set(true);
 
     this.#people.getBySocialCard(this.currentLanguage, this.searchMemberForm.get('socialCard').value,
-      this.searchMemberForm.get('birthdate').value).pipe(
+      this.searchMemberForm.get('birthdate').value.toISOString()).pipe(
         takeUntilDestroyed(this.destroyRef),
         tap(res => {
-          if(!!res){
-            this.attachMemberForm = new FormGroup({
-              socialCard: new FormControl({value: this.searchMemberForm.get('socialCard').value, disabled: true},
-                [Validators.required, Validators.maxLength(10), Validators.minLength(10)]),
-              birthdate: new FormControl({value: res.birthdate, disabled: true}, Validators.required),
-              relationshipType: new FormControl('', Validators.required)
-            })
+          if (res.failed) {
+            this.isLoading.set(false);
+            this.#snackbar.error(
+              this.#translate.instant(`serverErrors.${res.error.code}`)
+            );
+            return;
           }
 
-          this.searchResultUser.set(res);
+          const person = res.value;
+          if (person) {
+            this.attachMemberForm = new FormGroup({
+              socialCard: new FormControl({ value: this.searchMemberForm.get('socialCard').value, disabled: true },
+                [Validators.required, Validators.maxLength(10), Validators.minLength(10)]),
+              birthdate: new FormControl({ value: person.birthdate, disabled: true }, Validators.required),
+              relationshipType: new FormControl('', Validators.required)
+            });
+          }
+     
+          this.searchResultUser.set(person);
           this.patchSSNAndBirthdate();
           this.isLoading.set(false);
+
           this.stepper.selected.completed = true;
           this.stepper.next();
         }),

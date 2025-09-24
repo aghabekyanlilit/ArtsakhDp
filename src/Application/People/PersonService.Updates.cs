@@ -378,10 +378,20 @@ public partial class PersonService
                     if (oldStatus == VerificationStatus.Pending)
                         throw new RestApiResponseException("You cannot reject directly from Pending status.");
 
-                    await permissionCheckerService.EnsureHasAllPermissionsAsync(
+                    if (oldStatus == VerificationStatus.Approved && isAdminOrCoordinator)
+                    {
+                        await permissionCheckerService.EnsureHasPermissionAsync(
+                            InformationType.Person,
+                            ActionType.Reject,
+                            cancellationToken);
+                    }
+                    else
+                    {
+                        await permissionCheckerService.EnsureHasAllPermissionsAsync(
                             InformationType.Person,
                             new[] { oldStatus.ToRequiredActionType(), ActionType.Reject },
                             cancellationToken);
+                    }
                 }
                 else
                 {

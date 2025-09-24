@@ -62,4 +62,21 @@ public static class UniqueSocialNumberGenerator
             return c - 'A' + 10;
         throw new ArgumentException("Invalid character for Base36");
     }
+
+    public static bool IsSystemGeneratedSSN(string ssn)
+    {
+        return !string.IsNullOrWhiteSpace(ssn) && ssn.Any(c => !char.IsDigit(c));
+    }
+
+    public static bool IsValidGeneratedSSN(string ssn)
+    {
+        if (string.IsNullOrWhiteSpace(ssn) || ssn.Length != 10) return false;
+
+        if (!ssn.StartsWith(Prefix)) return false;
+
+        var middlePart = ssn.Substring(1, 8);
+        if (!middlePart.All(c => char.IsDigit(c) || (c >= 'A' && c <= 'Z'))) return false;
+
+        return true;
+    }
 }

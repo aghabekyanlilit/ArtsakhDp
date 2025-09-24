@@ -552,5 +552,8 @@
     "PhoneAlreadyExists": "This phone number is already registered",
     "SocialCardExists": "This social card is already registered",
     "InvalidEmailFormat": "Invalid email format"
+  },
+  "serverErrors": {
+    "DATA_MISMATCH": "Entered data are incorrect"
   }
 }

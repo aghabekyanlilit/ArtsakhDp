@@ -1,7 +1,9 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Queries;
@@ -13,24 +15,46 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.People;
 public partial class PersonService
 {
-    public async Task<PersonSearchMinimalResponse?> GetBySocialCardAsync(
+    public async Task<Result<PersonSearchMinimalResponse?>> GetBySocialCardAsync(
         GetPersonByIdentityQuery request, 
         CancellationToken cancellationToken)
     {
-        var peopleQueryable = context.People
+        var person = await context.People
             .AsNoTracking()
             .Include(p => p.PersonTranslations)
-            .Where(p => p.SocialCard == request.SocialCard);
+            .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
+
+        var currentPersonId = currentUserService.PersonId;
+        var currentPerson = await context.People
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == currentPersonId, cancellationToken);
+
+        if (currentPerson != null && currentPerson.SocialCard == request.SocialCard)
+            return AppErrors.PersonErrors.DataMismatch;
+
+        if (person == null)
+        {
+            if (UniqueSocialNumberGenerator.IsSystemGeneratedSSN(request.SocialCard) 
+                && !UniqueSocialNumberGenerator.IsValidGeneratedSSN(request.SocialCard))
+            {
+                return AppErrors.PersonErrors.InvalidSSN;
+            }
+
+            return Result<PersonSearchMinimalResponse?>.Success(null);
+        }
+
+        var alreadyFamilyMember = await context.PersonRelationships
+            .AsNoTracking()
+            .AnyAsync(r => r.FromPersonId == currentPersonId && r.ToPersonId == person.Id, cancellationToken);
+
+        if (alreadyFamilyMember)
+            return AppErrors.PersonRelationshipErrors.AlreadyAttached;
 
         if (DateTime.TryParse(request.Birthdate, out var birthdate))
         {
-            peopleQueryable = peopleQueryable
-                .Where(p => p.Birthdate == birthdate.Date);
+            if (person.Birthdate.Date != birthdate.Date)
+                return AppErrors.PersonErrors.DataMismatch;
         }
-
-        var person = await peopleQueryable.FirstOrDefaultAsync(cancellationToken);
-
-        if (person == null) return null;
 
         var langCode = LanguageHelper.ToCode(request.Language);
 
@@ -38,12 +62,13 @@ public partial class PersonService
         var lastName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName);
         var middleName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.MiddleName);
 
-        return new PersonSearchMinimalResponse
-        {
-            Id = person.Id,
-            FullName = MaskFullName(firstName, lastName, middleName),
-            Birthdate = person.Birthdate
-        };
+        return Result<PersonSearchMinimalResponse?>.Success(
+            new PersonSearchMinimalResponse
+            {
+                Id = person.Id,
+                FullName = MaskFullName(firstName, lastName, middleName),
+                Birthdate = person.Birthdate
+            });
     }
 
     public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(

@@ -27,7 +27,7 @@ public interface IPersonService
     Task ChangeVerificationStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
     Task UpsertPersonTranslationsAsync(UpsertPersonTranslationsCommand request, CancellationToken cancellationToken);
 
-    Task<PersonSearchMinimalResponse?> GetBySocialCardAsync(GetPersonByIdentityQuery request, CancellationToken cancellationToken);
+    Task<Result<PersonSearchMinimalResponse?>> GetBySocialCardAsync(GetPersonByIdentityQuery request, CancellationToken cancellationToken);
     Task<PersonDetailResponse> GetPersonDetailByIdAsync(Guid? personId, Language? lang, CancellationToken cancellationToken);
     Task<PersonDetailResponse> GetPersonProfileAsync(CancellationToken cancellationToken);
     Task<PersonTranslationsResponse> GetPersonTranslationsAsync(Guid personId, CancellationToken cancellationToken);

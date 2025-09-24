@@ -547,9 +547,9 @@
     "required": "Это поле обязательно к заполнению",
     "emailFormat": "Неверный формат электронной почты",
     "filesAreRequired": "Необходимо выбрать файлы",
-    "passwordStrengthWeak":	"Надёжность пароля: слабая",
-    "passwordStrengthMedium":	"Надёжность пароля: средняя",
-    "passwordStrengthStrong":	"Надёжность пароля: высокая",
+    "passwordStrengthWeak": "Надёжность пароля: слабая",
+    "passwordStrengthMedium": "Надёжность пароля: средняя",
+    "passwordStrengthStrong": "Надёжность пароля: высокая",
     "passwordMismatch": "Пароли не совпадают",
     "issueDateAfterExpiry": "Дата выдачи не может быть позже срока действия.",
     "expiryDateBeforeIssue": "Срок действия не может быть раньше даты выдачи.",
@@ -560,5 +560,8 @@
     "PhoneAlreadyExists": "Этот номер телефона уже зарегистрирован",
     "SocialCardExists": "Эта социальная карта уже зарегистрирована",
     "InvalidEmailFormat": "Неверный формат электронной почты"
+  },
+  "serverErrors": {
+    "DATA_MISMATCH": "Введённые данные неверны"
   }
 }
