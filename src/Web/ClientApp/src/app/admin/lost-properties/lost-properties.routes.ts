@@ -23,13 +23,13 @@ export const lostPropertiesRoutes: Routes = [
     canActivate: [permissionGuard]
   },
   {
-    path: 'lands',
+    path: 'landPlots',
     loadComponent: () => import('./lands/lands.component').then(l => l.LandsComponent),
     resolve: { paginatedList: landsResolver },
     runGuardsAndResolvers: 'always'
   },
   {
-    path: 'lands/:id/edit',
+    path: 'landPlots/:id/edit',
     loadComponent: () => import('../../lost-properties/lands/land-upsert/land-upsert.component')
       .then(b => b.LandUpsertComponent),
     data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.Land },

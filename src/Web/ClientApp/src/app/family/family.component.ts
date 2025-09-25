@@ -22,6 +22,7 @@ import {
 } from "./update-relationship-type-dialog/update-relationship-type-dialog.component";
 import {catchError, switchMap, tap} from "rxjs/operators";
 import {SnackbarService} from "../core/services/snackbar.service";
+import {UserStateService} from "../core/services/user-state.service";
 
 @Component({
   selector: 'app-family',
@@ -42,9 +43,14 @@ export class FamilyComponent implements OnInit{
   isLoading = signal(true);
   readonly refreshFamilyMembers$ = new Subject<void>();
   id = input<string>();
+  user = inject(UserStateService).user;
 
   ngOnInit(){
     this.refreshFamilyMembers$.next();
+  }
+
+  get isCustomer() {
+    return this.user()?.roles.includes('User');
   }
 
   protected readonly family = toSignal(
@@ -78,10 +84,17 @@ export class FamilyComponent implements OnInit{
   }
 
   updateFamilyMember(id: string) {
-    this.#router.navigate([id, 'update'], {
-      relativeTo: this.#activatedRoute,
-      queryParams: {toPersonId: this.family().head.id}
-    });
+    if(this.isCustomer){
+      this.#router.navigate([id, 'update'], {
+        relativeTo: this.#activatedRoute,
+        queryParams: {toPersonId: this.family().head.id}
+      });
+    }
+    else{
+      this.#router.navigate(['family', id, 'update'], {
+        queryParams: {toPersonId: this.family().head.id }
+      });
+    }
   }
 
   updateRelationshipType(member: any) {
