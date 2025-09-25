@@ -500,7 +500,7 @@ public class LegalPersonService(
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
-        var currentPersonId = CurrentPersonId;
+        var currentPersonId = query.PersonId ?? CurrentPersonId;
 
         var legalPeopleData = await context.LegalPeople
             .AsNoTracking()
