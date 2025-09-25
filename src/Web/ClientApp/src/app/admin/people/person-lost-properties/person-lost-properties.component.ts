@@ -19,6 +19,7 @@ import {
 import {LandCardComponent} from "../../../shared/lost-property-cards/land-card/land-card.component";
 import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.component";
 import {LostPropertiesService} from "../../lost-properties/lost-properties.service";
+import {LostPropertiesService as UserLPService} from "../../../lost-properties/lost-properties.service";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {throwError} from "rxjs";
 import {
@@ -50,6 +51,7 @@ export class PersonLostPropertiesComponent implements OnInit {
   readonly destroyRef = inject(DestroyRef);
   #users = inject(UsersClient);
   #lp = inject(LostPropertiesService);
+  #userLP = inject(UserLPService);
   #route = inject(ActivatedRoute);
   #languageService = inject(LanguageSupportService);
   selectedIndex = 0; // start on first tab
@@ -104,7 +106,7 @@ export class PersonLostPropertiesComponent implements OnInit {
 
     const request = this.personIdFromAdmin()
       ? this.#lp.getCoOwnedBuildingsAdmin(this.personIdFromAdmin())
-      :  this.#lp.getCoOwnedBuildings(this.personId());
+      :  this.#userLP.getUserBuildings(this.personId());
 
     request.pipe(
       takeUntilDestroyed(this.destroyRef),
@@ -124,7 +126,7 @@ export class PersonLostPropertiesComponent implements OnInit {
 
     const request = this.personIdFromAdmin()
       ? this.#lp.getCoOwnedLandsAdmin(this.personIdFromAdmin())
-      :  this.#lp.getCoOwnedLands(this.personId());
+      :  this.#userLP.getUserLands(this.personId());
 
     request.pipe(
       takeUntilDestroyed(this.destroyRef),
@@ -144,7 +146,7 @@ export class PersonLostPropertiesComponent implements OnInit {
 
     const request = this.personIdFromAdmin()
       ? this.#lp.getCoOwnedMovablePropertiesAdmin(this.personIdFromAdmin())
-      :  this.#lp.getCoOwnedMovableProperties(this.personId());
+      :  this.#userLP.getUserMovableProperties(this.personId());
 
     request.pipe(
       takeUntilDestroyed(this.destroyRef),
@@ -164,7 +166,7 @@ export class PersonLostPropertiesComponent implements OnInit {
 
     const request = this.personIdFromAdmin()
       ? this.#lp.getCoOwnedLegalPeopleAdmin(this.personIdFromAdmin())
-      :  this.#lp.getCoOwnedLegalPeople(this.personId());
+      :  this.#userLP.getUserLegalEntities(this.personId());
 
     request.pipe(
       takeUntilDestroyed(this.destroyRef),
