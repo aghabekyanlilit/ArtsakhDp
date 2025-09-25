@@ -82,9 +82,9 @@ import {TranslatePipe} from "@ngx-translate/core";
 export class LostPropertiesComponent {
   links = [
     {name: 'buildings', icon: 'domain'},
-    {name: 'lands', icon: 'terrain'},
-    {name: 'movable-properties', icon: 'local_shipping'},
-    {name: 'legal-entities', icon: 'badge'}
+    {name: 'landPlots', icon: 'terrain'},
+    {name: 'movableProperty', icon: 'local_shipping'},
+    {name: 'legalEntities', icon: 'badge'}
   ];
   activeLink = this.links[0].name;
   protected readonly NotificationSendingType = NotificationSendingType;

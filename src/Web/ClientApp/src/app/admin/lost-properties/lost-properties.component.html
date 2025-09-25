@@ -3,7 +3,7 @@
     <a mat-tab-link [routerLink]="link.name" routerLinkActive #propertyTypes="routerLinkActive"
        [active]="propertyTypes.isActive">
       <mat-icon class="material-icons-outlined">{{link.icon}}</mat-icon>
-      {{link.name}}
+      {{ 'lostProperties.' + link.name | translate }}
     </a>
   }
 </nav>
