@@ -85,7 +85,7 @@
 
           <ng-container matColumnDef="birthdate">
             <th mat-header-cell *matHeaderCellDef>{{ 'person.birthdate' | translate }}</th>
-            <td mat-cell *matCellDef="let element">{{ element.birthdate }}</td>
+            <td mat-cell *matCellDef="let element">{{ element.birthdate | date: 'dd/MM/yyyy' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="email">

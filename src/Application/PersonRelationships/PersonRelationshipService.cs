@@ -373,6 +373,7 @@ public class PersonRelationshipService(
             {
                 p.Id,
                 p.Birthdate,
+                p.VerificationStatus,
                 Translations = p.PersonTranslations
             })
             .FirstOrDefaultAsync(cancellationToken) 
@@ -429,6 +430,7 @@ public class PersonRelationshipService(
                     ?? string.Empty,
 
                 Birthdate = x.Person.Birthdate,
+                VerificationStatus = x.Person.VerificationStatus,
                 RelationshipType = x.RelationshipType,
                 NotEditableReason = x.NotEditableReason,
                 IsEditable = x.NotEditableReason == NotEditableReason.None
@@ -442,7 +444,8 @@ public class PersonRelationshipService(
                 Id = head.Id,
                 FirstName = head.Translations.FirstOrDefault()?.FirstName ?? string.Empty,
                 LastName = head.Translations.FirstOrDefault()?.LastName ?? string.Empty,
-                Birthdate = head.Birthdate
+                Birthdate = head.Birthdate,
+                VerificationStatus = head.VerificationStatus
             },
             Members = familyMembers
         };

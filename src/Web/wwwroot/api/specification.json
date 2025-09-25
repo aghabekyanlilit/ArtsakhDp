@@ -8569,6 +8569,9 @@
           "birthdate": {
             "type": "string",
             "format": "date-time"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           }
         }
       },

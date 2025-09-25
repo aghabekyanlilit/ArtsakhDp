@@ -20,7 +20,7 @@ import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
-import {NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
+import {DatePipe, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatTooltip} from "@angular/material/tooltip";
@@ -37,7 +37,7 @@ import {
   standalone: true,
   imports: [MatTableModule, AddressFormComponent, FormsModule, MatButton, MatDrawer, MatDrawerContainer, MatFormField,
     MatIcon, MatIconButton, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, MatTab, MatTabGroup, MatTabLabel, NgIf,
-    NgTemplateOutlet, NgxIntlTelInputModule, ReactiveFormsModule, TranslatePipe, MatPaginator, MatTooltip, MatDateRangeInput, MatDateRangePicker, MatDatepickerToggle, MatEndDate, MatStartDate, NgForOf, RouterLink],
+    NgTemplateOutlet, NgxIntlTelInputModule, ReactiveFormsModule, TranslatePipe, MatPaginator, MatTooltip, MatDateRangeInput, MatDateRangePicker, MatDatepickerToggle, MatEndDate, MatStartDate, NgForOf, RouterLink, DatePipe],
   templateUrl: './family.component.html',
   styleUrl: './family.component.css'
 })

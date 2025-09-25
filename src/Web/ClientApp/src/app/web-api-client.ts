@@ -11566,6 +11566,7 @@ export class FamilyMemberBaseResponse implements IFamilyMemberBaseResponse {
     firstName?: string;
     lastName?: string;
     birthdate?: Date;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: IFamilyMemberBaseResponse) {
         if (data) {
@@ -11582,6 +11583,7 @@ export class FamilyMemberBaseResponse implements IFamilyMemberBaseResponse {
             this.firstName = _data["firstName"];
             this.lastName = _data["lastName"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -11598,6 +11600,7 @@ export class FamilyMemberBaseResponse implements IFamilyMemberBaseResponse {
         data["firstName"] = this.firstName;
         data["lastName"] = this.lastName;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -11607,6 +11610,7 @@ export interface IFamilyMemberBaseResponse {
     firstName?: string;
     lastName?: string;
     birthdate?: Date;
+    verificationStatus?: VerificationStatus;
 }
 
 export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IFamilyMemberResponse {

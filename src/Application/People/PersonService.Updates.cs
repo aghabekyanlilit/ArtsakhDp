@@ -317,14 +317,14 @@ public partial class PersonService
         string socialCard, 
         CancellationToken cancellationToken)
     {
-        if (!string.Equals(person.SocialCard, socialCard, StringComparison.Ordinal))
-        {
-            bool hasRelationships = await context.PersonRelationships
-                .AnyAsync(r => r.ToPersonId == person.Id, cancellationToken);
+        //if (!string.Equals(person.SocialCard, socialCard, StringComparison.Ordinal))
+        //{
+        //    bool hasRelationships = await context.PersonRelationships
+        //        .AnyAsync(r => r.ToPersonId == person.Id, cancellationToken);
 
-            if (hasRelationships)
-                throw new RestApiResponseException("SOCIAL_CARD_LINKED_RELATIONSHIPS");
-        }
+        //    if (hasRelationships)
+        //        throw new RestApiResponseException("SOCIAL_CARD_LINKED_RELATIONSHIPS");
+        //}
 
         bool wasLocalCitizen = person.IsLocalCitizen;
         person.IsLocalCitizen = isLocalCitizen;
