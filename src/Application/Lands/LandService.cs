@@ -463,7 +463,7 @@ public class LandService(
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
-        var currentPersonId = CurrentPersonId;
+        var currentPersonId = query.PersonId ?? CurrentPersonId;
 
         var lands = await context.Lands
             .AsNoTracking()
