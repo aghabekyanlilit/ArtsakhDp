@@ -23,9 +23,9 @@
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.taxNumber' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="taxNumber">
-        <!--<mat-error *ngIf="formGroup.get('taxNumber').hasError('required')">
-          {{ 'validationMessages.required' | translate }}
-        </mat-error>-->
+        <mat-error *ngIf="formGroup.get('taxNumber').hasError('pattern')">
+          {{ 'validationMessages.length' | translate: { length: 8 } }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.ownershipPercentage' | translate }}</mat-label>
