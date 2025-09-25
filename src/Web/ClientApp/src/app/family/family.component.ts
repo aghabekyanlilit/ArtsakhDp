@@ -81,7 +81,10 @@ export class FamilyComponent implements OnInit{
   }
 
   viewDetails(id: string) {
-    this.#router.navigate([id], {relativeTo: this.#activatedRoute});
+    if(this.isCustomer)
+      this.#router.navigate([id], {relativeTo: this.#activatedRoute});
+    else
+      this.#router.navigate(['family', id]);
   }
 
   updateFamilyMember(id: string) {
