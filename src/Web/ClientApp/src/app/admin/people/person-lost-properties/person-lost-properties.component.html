@@ -86,7 +86,7 @@
                                      [edit]="hasEditPermission(informationType.LegalPerson)">
               </app-legal-entity-card>
             }
-            <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+           <!-- <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
               <mat-tab>
                 <ng-template mat-tab-label>
                   <div class="flex-row-center gap-10">
@@ -126,7 +126,7 @@
                   [withButton]="false">
                 </app-empty-view>
               </mat-tab>
-            </mat-tab-group>
+            </mat-tab-group>-->
           } @else {
             <app-empty-view [withButton]="false"
                             [imageUrl]="'assets/images/legal-entities.svg'"

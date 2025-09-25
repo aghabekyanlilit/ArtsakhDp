@@ -36,26 +36,26 @@ export const lostPropertiesRoutes: Routes = [
     canActivate: [permissionGuard]
   },
   {
-    path: 'legal-entities',
+    path: 'legalEntities',
     loadComponent: () => import('./legal-entities/legal-entities.component').then(l => l.LegalEntitiesComponent),
     resolve: { paginatedList: legalEntitiesResolver },
     runGuardsAndResolvers: 'always'
   },
   {
-    path: 'legal-entities/:id/edit',
+    path: 'legalEntities/:id/edit',
     loadComponent: () => import('../../lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component')
       .then(b => b.LegalEntityUpsertComponent),
     data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.LegalPerson },
     canActivate: [permissionGuard]
   },
   {
-    path: 'movable-properties',
+    path: 'movableProperty',
     loadComponent: () => import('./movable-properties/movable-properties.component').then(m => m.MovablePropertiesComponent),
     resolve: { paginatedList: movablePropertiesResolver },
     runGuardsAndResolvers: 'always'
   },
   {
-    path: 'movable-properties/:id/edit',
+    path: 'movableProperty/:id/edit',
     loadComponent: () => import('../../lost-properties/movable-properties/movable-property-upsert/movable-property-upsert.component')
       .then(b => b.MovablePropertyUpsertComponent),
     data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.MovableProperty },
