@@ -8,6 +8,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {
   PersonRelationshipsClient,
   RelationshipType,
+  VerificationStatus
 } from "../web-api-client";
 import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
 import {UsersClient} from "../auth-api-client";
@@ -113,4 +114,5 @@ export class FamilyComponent implements OnInit{
   }
 
   protected readonly RelationshipType = RelationshipType;
+  protected readonly VerificationStatus = VerificationStatus;
 }
