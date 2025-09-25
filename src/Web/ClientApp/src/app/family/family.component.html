@@ -10,10 +10,10 @@
         </mat-card-title>
       </mat-card-header>
       <mat-card-actions align="end">
-        <button mat-button (click)="navigateToHeadDataForm()">{{ 'edit' | translate }}
+        <button mat-button (click)="navigateToHeadDataForm()" *ngIf="isCustomer">{{ 'edit' | translate }}
           <mat-icon class="material-icons-outlined">edit</mat-icon>
         </button>
-        <button mat-button (click)="navigateToHeadBasicInfo()">{{ 'details' | translate }}
+        <button mat-button (click)="navigateToHeadBasicInfo()" *ngIf="isCustomer">{{ 'details' | translate }}
           <mat-icon class="material-icons-outlined">info</mat-icon>
         </button>
       </mat-card-actions>
@@ -39,7 +39,7 @@
                 {{ 'family.relationshipTypes.' + RelationshipType[member.relationshipType] | translate }}
                 <button mat-icon-button class="small-icon-button"
                         color="primary"
-                        (click)="updateRelationshipType(member)">
+                        (click)="updateRelationshipType(member)" *ngIf="isCustomer">
                   <span class="material-symbols-outlined">person_edit</span>
                 </button>
               </div>
@@ -53,11 +53,11 @@
           <mat-card-actions align="end">
             <div [matTooltip]="'family.memberIsNotEditable' | translate" [matTooltipDisabled]="member.isEditable">
               <button mat-button (click)="updateFamilyMember(member.id)"
-                      [disabled]="!member.isEditable">{{ 'edit' | translate }}
+                      [disabled]="!member.isEditable" *ngIf="isCustomer">{{ 'edit' | translate }}
                 <mat-icon class="material-icons-outlined">edit</mat-icon>
               </button>
             </div>
-            <button mat-button (click)="viewDetails(member.id)">{{ 'details' | translate }}
+            <button mat-button (click)="viewDetails(member.id)" *ngIf="isCustomer">{{ 'details' | translate }}
               <mat-icon class="material-icons-outlined">info</mat-icon>
             </button>
           </mat-card-actions>
