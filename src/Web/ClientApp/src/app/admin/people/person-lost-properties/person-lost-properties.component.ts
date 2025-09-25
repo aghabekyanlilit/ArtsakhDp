@@ -102,7 +102,7 @@ export class PersonLostPropertiesComponent implements OnInit {
   loadBuildings() {
     this.isLoading.set(true);
 
-    const request = this.personIdFromAdmin
+    const request = this.personIdFromAdmin()
       ? this.#lp.getCoOwnedBuildingsAdmin(this.personIdFromAdmin())
       :  this.#lp.getCoOwnedBuildings(this.personId());
 
@@ -122,7 +122,7 @@ export class PersonLostPropertiesComponent implements OnInit {
   loadLands() {
     this.isLoading.set(true);
 
-    const request = this.personIdFromAdmin
+    const request = this.personIdFromAdmin()
       ? this.#lp.getCoOwnedLandsAdmin(this.personIdFromAdmin())
       :  this.#lp.getCoOwnedLands(this.personId());
 
@@ -142,7 +142,7 @@ export class PersonLostPropertiesComponent implements OnInit {
   loadMovableProperties() {
     this.isLoading.set(true);
 
-    const request = this.personIdFromAdmin
+    const request = this.personIdFromAdmin()
       ? this.#lp.getCoOwnedMovablePropertiesAdmin(this.personIdFromAdmin())
       :  this.#lp.getCoOwnedMovableProperties(this.personId());
 
@@ -162,7 +162,7 @@ export class PersonLostPropertiesComponent implements OnInit {
   loadLegalEntities() {
     this.isLoading.set(true);
 
-    const request = this.personIdFromAdmin
+    const request = this.personIdFromAdmin()
       ? this.#lp.getCoOwnedLegalPeopleAdmin(this.personIdFromAdmin())
       :  this.#lp.getCoOwnedLegalPeople(this.personId());
 
