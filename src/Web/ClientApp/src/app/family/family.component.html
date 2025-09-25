@@ -22,7 +22,7 @@
 
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'family.family' | translate }}</div>
-    @if (family().members.length > 0) {
+    @if (family().members.length > 0 && isCustomer) {
       <button mat-stroked-button (click)="addFamilyMember()">
         {{ 'family.addFamilyMember' | translate }}
         <mat-icon class="material-icons-outlined">person_add</mat-icon>
