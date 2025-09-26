@@ -7,7 +7,7 @@ import {
 } from "../../resolvers/admin/lost-properties/movable-properties/movable-properties.resolver";
 import {permissionGuard} from "../../core/guard/permission.guard";
 import {ActionType, InformationType} from "../../auth-api-client";
-import {statusHistoryResolver} from "../../resolvers/people/status-history/status-history.resolver";
+import {statusHistoryResolver} from "../../resolvers/admin/lost-properties/status-history/status-history.resolver";
 import {LostPropertiesComponent} from "./lost-properties.component";
 
 export const lostPropertiesRoutes: Routes = [
@@ -64,6 +64,13 @@ export const lostPropertiesRoutes: Routes = [
     canActivate: [permissionGuard]
   },
   {
+    path: 'landPlots/:id/status-history',
+    loadComponent: () => import('../lost-properties/status-history/status-history.component')
+      .then(b => b.StatusHistoryComponent),
+    resolve: { paginatedList: statusHistoryResolver },
+    runGuardsAndResolvers: 'always'
+  },
+  {
     path: 'legalEntities/:id/edit',
     loadComponent: () => import('../../lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component')
       .then(b => b.LegalEntityUpsertComponent),
@@ -71,10 +78,24 @@ export const lostPropertiesRoutes: Routes = [
     canActivate: [permissionGuard]
   },
   {
+    path: 'legalEntities/:id/status-history',
+    loadComponent: () => import('../lost-properties/status-history/status-history.component')
+      .then(b => b.StatusHistoryComponent),
+    resolve: { paginatedList: statusHistoryResolver },
+    runGuardsAndResolvers: 'always'
+  },
+  {
     path: 'movableProperty/:id/edit',
     loadComponent: () => import('../../lost-properties/movable-properties/movable-property-upsert/movable-property-upsert.component')
       .then(b => b.MovablePropertyUpsertComponent),
     data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.MovableProperty },
     canActivate: [permissionGuard]
-  }
+  },
+  {
+    path: 'movableProperty/:id/status-history',
+    loadComponent: () => import('../lost-properties/status-history/status-history.component')
+      .then(b => b.StatusHistoryComponent),
+    resolve: { paginatedList: statusHistoryResolver },
+    runGuardsAndResolvers: 'always'
+  },
 ];

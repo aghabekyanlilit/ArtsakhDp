@@ -157,6 +157,10 @@
       <mat-icon class="material-icons-outlined">edit</mat-icon>
       {{'edit' | translate}}
     </button>
+    <button mat-menu-item class="flat-icon-button" [routerLink]="[element.id, 'status-history']">
+      <mat-icon class="material-icons-outlined">history</mat-icon>
+      {{ 'people.statusHistory' | translate }}
+    </button>
     <button mat-menu-item class="flat-icon-button" (click)="moveBack(element)"
             *hasPermission="element.verificationStatus == VerificationStatus.Approved ||
                      element.verificationStatus == VerificationStatus.Rejected ? ['Admin', 'Coordinator']
