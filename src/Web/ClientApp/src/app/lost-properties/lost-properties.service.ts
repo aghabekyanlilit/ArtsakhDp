@@ -29,7 +29,7 @@ export class LostPropertiesService {
 
   createCoOwner(command: CreateCoOwnerCommand) {
     return this.#coOwner.coOwners_CreateCoOwner(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.coOwnerCreateSuccess'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.coOwnerCreateSucceeded'))),
       catchError(res => {
         console.log(res)
         if(!res.errors)
@@ -42,7 +42,7 @@ export class LostPropertiesService {
   //#region buildings
   createBuilding(command: CreateBuildingCommand){
     return this.#buildings.buildings_Create(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.buildingCreateSuccess'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.buildingCreateSucceeded'))),
       catchError(res => {
         if(!res.errors)
           this.#snackbar.error(res.message || this.#translate.instant('messages.buildingCreateFailed'));
@@ -53,7 +53,7 @@ export class LostPropertiesService {
 
   updateBuilding(command: UpdateBuildingCommand){
     return this.#buildings.buildings_Update(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.buildingUpdateSuccess'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.buildingUpdateSucceeded'))),
       catchError(res => {
         if(!res.errors)
           this.#snackbar.error(res.message || this.#translate.instant('messages.buildingUpdateFailed'));
@@ -78,7 +78,7 @@ export class LostPropertiesService {
   //#region lands
   createLand(command: CreateLandCommand){
     return this.#lands.lands_Create(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.landCreateSuccess'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.landCreateSucceeded'))),
       catchError(res => {
         if(!res.errors)
           this.#snackbar.error(res.message || this.#translate.instant('messages.landCreateFailed'));
@@ -89,7 +89,7 @@ export class LostPropertiesService {
 
   updateLand(command: UpdateLandCommand){
     return this.#lands.lands_Update(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.landUpdateSuccess'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.landUpdateSucceeded'))),
       catchError(res => {
         if(!res.errors)
           this.#snackbar.error(res.message || this.#translate.instant('messages.landUpdateFailed'));
@@ -110,7 +110,7 @@ export class LostPropertiesService {
   //#region movableProperties
   createMovableProperty(command: CreateMovablePropertyCommand){
     return this.#movableProperties.movableProperties_Create(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.movablePropertyCreateSuccess'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.movablePropertyCreateSucceeded'))),
       catchError(res => {
         if(!res.errors)
           this.#snackbar.error(res.message || this.#translate.instant('messages.movablePropertyCreateFailed'));
@@ -121,7 +121,7 @@ export class LostPropertiesService {
 
   updateMovableProperty(command: UpdateMovablePropertyCommand){
     return this.#movableProperties.movableProperties_Update(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.movablePropertyUpdateSuccess'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.movablePropertyUpdateSucceeded'))),
       catchError(res => {
         if(!res.errors)
           this.#snackbar.error(res.message || this.#translate.instant('messages.movablePropertyUpdateFailed'));
@@ -142,7 +142,7 @@ export class LostPropertiesService {
   //#region legalEntities
   createLegalEntity(command: CreateLegalPersonCommand){
     return this.#legalEntities.legalPeople_Create(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.legalEntityCreateSuccess'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.legalEntityCreateSucceeded'))),
       catchError(res => {
         if(!res.errors)
           this.#snackbar.error(res.message || this.#translate.instant('messages.legalEntityCreateFailed'));
@@ -153,7 +153,7 @@ export class LostPropertiesService {
 
   updateLegalEntity(command: UpdateLegalPersonCommand){
     return this.#legalEntities.legalPeople_Update(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.legalEntityUpdateSuccess'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.legalEntityUpdateSucceeded'))),
       catchError(res => {
         if(!res.errors)
           this.#snackbar.error(res.message || this.#translate.instant('messages.legalEntityUpdateFailed'));
