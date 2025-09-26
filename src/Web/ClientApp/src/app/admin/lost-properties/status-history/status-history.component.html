@@ -4,7 +4,9 @@
     <!-- Datetime Column -->
     <ng-container matColumnDef="datetime">
       <th mat-header-cell *matHeaderCellDef>{{ 'person.statusHistory.datetime' | translate }}</th>
-      <td mat-cell *matCellDef="let element">{{ element.createdAt | date:'dd.MM.yyyy hh:mm:ss' }}</td>
+      <td mat-cell *matCellDef="let element">
+        {{ element.createdAt + 'Z' | date:'dd/MM/yyyy HH:mm' }}
+      </td>
     </ng-container>
 
     <!-- Previous Status Column -->

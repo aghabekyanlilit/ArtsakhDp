@@ -6,7 +6,7 @@ import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
 import {LegalPersonResponse, OrganizationType} from "../../../web-api-client";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {NgIf} from "@angular/common";
+import {DatePipe, NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-legal-entity-card',
@@ -20,7 +20,8 @@ import {NgIf} from "@angular/common";
     MatMiniFabButton,
     TranslatePipe,
     RouterLink,
-    NgIf
+    NgIf,
+    DatePipe
   ],
   templateUrl: './legal-entity-card.component.html',
   styleUrl: './legal-entity-card.component.css'

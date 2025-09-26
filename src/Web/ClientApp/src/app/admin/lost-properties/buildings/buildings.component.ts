@@ -224,7 +224,7 @@ export class BuildingsComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       map(res => {
         let buildingData = new PropertyDetails();
-        buildingData.propertyType = PropertyType.Buildings;
+        buildingData.propertyType = PropertyType.buildings;
         buildingData.propertyData = res;
         return buildingData;
       }),

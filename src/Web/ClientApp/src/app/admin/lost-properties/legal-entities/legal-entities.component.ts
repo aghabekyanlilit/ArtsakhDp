@@ -259,7 +259,7 @@ export class LegalEntitiesComponent implements OnInit{
       takeUntilDestroyed(this.destroyRef),
       map(res => {
         let legalEntityData = new PropertyDetails();
-        legalEntityData.propertyType = PropertyType.LegalEntities;
+        legalEntityData.propertyType = PropertyType.legalEntities;
         legalEntityData.propertyData = res;
         return legalEntityData;
       }),

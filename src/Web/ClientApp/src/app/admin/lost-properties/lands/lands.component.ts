@@ -223,7 +223,7 @@ export class LandsComponent implements OnInit{
       takeUntilDestroyed(this.destroyRef),
       map(res => {
         let landData = new PropertyDetails();
-        landData.propertyType = PropertyType.Lands;
+        landData.propertyType = PropertyType.landPlots;
         landData.propertyData = res;
         return landData;
       }),
