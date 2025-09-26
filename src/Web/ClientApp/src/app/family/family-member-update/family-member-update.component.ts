@@ -133,8 +133,8 @@ export class FamilyMemberUpdateComponent implements OnInit {
         identityDocumentType: [data?.identityDocumentType, Validators.required],
         identityDocumentNumber: [data?.identityDocumentNumber, Validators.required],
         documentIssueDate: [data?.documentIssueDate, Validators.required],
-        documentExpiryDate: [data?.documentExpiryDate],
-        documentIssuer: [data?.documentIssuer],
+        documentExpiryDate: [data?.documentExpiryDate, Validators.required],
+        documentIssuer: [data?.documentIssuer, Validators.required],
         gender: [data?.gender, Validators.required],
         addressMatches: [data?.addressMatches],
         registrationAddress: this.#fb.group({

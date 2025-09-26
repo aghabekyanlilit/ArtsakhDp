@@ -179,8 +179,8 @@ export class FamilyMemberFormComponent implements OnInit {
         identityDocumentType: [IdentityDocumentType.Passport, Validators.required],
         identityDocumentNumber: ['', Validators.required],
         documentIssueDate: ['', Validators.required],
-        documentExpiryDate: [''],
-        documentIssuer: [''],
+        documentExpiryDate: ['', Validators.required],
+        documentIssuer: ['', Validators.required],
         gender: ['', Validators.required],
         addressMatches: [false],
         registrationAddress: this.#fb.group({
