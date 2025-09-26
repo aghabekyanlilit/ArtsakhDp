@@ -73,7 +73,7 @@ export class EmployeeUpdateComponent implements OnInit {
   private _onDestroy$ = new Subject<void>();
   isLoading = signal(false); // Declare as a signal
   userId = signal('');
-  dataPermissions: any;
+  dataPermissions = signal<any[]>([]);
   formGroup: FormGroup;
   private _onDestroy = new Subject<void>();
 

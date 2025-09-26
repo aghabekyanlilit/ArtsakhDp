@@ -15,10 +15,10 @@
         </mat-form-field>
       </div>
       @if(searchedCoOwner() === false){
-        <div class="flex-column-center gap-20">
-          <div>{{ 'lostProperties.coOwnerDataMismatch' | translate }}</div>
-          <button type="button" mat-button (click)="createCoOwner()"><mat-icon>add</mat-icon>Add</button>
-        </div>
+      <div class="flex-column-center gap-20">
+        <div *ngIf="coOwnerErrorMessage()">{{ coOwnerErrorMessage() }}</div>
+        <button type="button" mat-button (click)="createCoOwner()"><mat-icon>add</mat-icon>Add</button>
+      </div>
       }
       @for(cOwner of coOwners(); track cOwner.id){
         <app-co-owner [coOwner]="cOwner" [isLegal]="data?.isLegal" (deleted)="deleteCoOwner($event)"></app-co-owner>

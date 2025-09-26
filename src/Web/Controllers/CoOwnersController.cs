@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.CoOwners;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Create;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Update;
@@ -30,7 +31,7 @@ public class CoOwnersController(ICoOwnerService coOwnerService) : ApiControllerB
     }
 
     [HttpGet("by-social-card")]
-    public async Task<ActionResult<CoOwnerResponse?>> GetCoOwnerBySocialCard(
+    public async Task<Result<CoOwnerResponse>> GetCoOwnerBySocialCard(
         [FromQuery] GetPersonByIdentityQuery request, 
         CancellationToken cancellationToken)
     {

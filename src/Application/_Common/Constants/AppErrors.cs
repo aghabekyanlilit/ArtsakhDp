@@ -19,8 +19,8 @@ public static class AppErrors
 
     public static class PersonErrors
     {
-        public static readonly ResultError PersonNotFound = new(
-            "PERSON_NOT_FOUND",
+        public static readonly ResultError NotFound = new(
+            "NOT_FOUND",
             "Person with the specified SocialCard was not found."
         );
 

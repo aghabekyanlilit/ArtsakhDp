@@ -62,6 +62,24 @@ public class AuditableEntityInterceptor : SaveChangesInterceptor
                 personEntry.Entity.MiddleName = personEntry.Entity.MiddleName is not null ? personEntry.Entity.MiddleName.ToUpperInvariant() : string.Empty;
             }
         }
+
+        foreach (var employeeEntry in context.ChangeTracker.Entries<EmployeeProfile>())
+        {
+            if (employeeEntry.State == EntityState.Added || employeeEntry.State == EntityState.Modified)
+            {
+                employeeEntry.Entity.FirstName = employeeEntry.Entity.FirstName is not null
+                    ? employeeEntry.Entity.FirstName.ToUpperInvariant()
+                    : string.Empty;
+
+                employeeEntry.Entity.LastName = employeeEntry.Entity.LastName is not null
+                    ? employeeEntry.Entity.LastName.ToUpperInvariant()
+                    : string.Empty;
+
+                employeeEntry.Entity.MiddleName = employeeEntry.Entity.MiddleName is not null
+                    ? employeeEntry.Entity.MiddleName.ToUpperInvariant()
+                    : string.Empty;
+            }
+        }
     }
 }
 

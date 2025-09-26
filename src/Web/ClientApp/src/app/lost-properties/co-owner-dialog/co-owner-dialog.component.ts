@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, Signal, 
 import {MatButtonModule} from "@angular/material/button";
 import {AsyncPipe, formatDate, NgIf} from "@angular/common";
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {TranslatePipe} from "@ngx-translate/core";
+import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import {MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatInputModule} from "@angular/material/input";
@@ -19,6 +19,7 @@ import {filter, switchMap, tap} from "rxjs/operators";
 import {Observable} from "rxjs";
 import {CreateCoOwnerDialogComponent} from "../create-co-owner-dialog/create-co-owner-dialog.component";
 import {LoaderComponent} from "../../shared/loader/loader.component";
+import { SnackbarService } from "../../core/services/snackbar.service";
 
 @Component({
   selector: 'app-co-owner-dialog',
@@ -50,10 +51,14 @@ export class CoOwnerDialogComponent implements OnInit {
   readonly data = inject<any>(MAT_DIALOG_DATA);
   private lostPropertiesService = inject(LostPropertiesService);
   private dialog = inject(MatDialog);
+  #snackbar = inject(SnackbarService);
+  #translate = inject(TranslateService);
+
   form: FormGroup;
   isLoading = signal(false);
   coOwners = signal<CoOwnerResponse[]>([]);
   searchedCoOwner = signal<boolean | null>(null);
+  coOwnerErrorMessage = signal<string | null>(null);
 
   ngOnInit() {
     this.form = new FormGroup({
@@ -65,16 +70,33 @@ export class CoOwnerDialogComponent implements OnInit {
     this.form.valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef),
       filter(res => this.form.valid),
-      tap(res => this.isLoading.set(true)),
+      tap(() => {
+        this.isLoading.set(true);
+        this.coOwnerErrorMessage.set(null);
+      }),
       switchMap(res => this.lostPropertiesService.getCoOwnerBySSN(
         res.socialCard, formatDate(res.birthdate, 'yyyy-MM-dd', 'hy-AM'))),
-      tap(coOwner => {
-        if(!!coOwner){
-          this.coOwners.set([...this.coOwners(), coOwner])
+      tap(res => {
+        this.isLoading.set(false);
+
+        if (res.failed) {
+          this.coOwnerErrorMessage.set(this.#translate.instant(`serverErrors.coOwner.${res.error.code}`));
+          this.searchedCoOwner.set(false);
+          return;
         }
 
+        const coOwner = res.value;
+
+        const alreadyAdded = this.coOwners().some(c => c.id === coOwner.id);
+
+        if (alreadyAdded) {
+          this.searchedCoOwner.set(true);
+          return;
+        }
+
+        this.coOwners.set([...this.coOwners(), coOwner]);
         this.searchedCoOwner.set(!!coOwner);
-        this.isLoading.set(false);
+        this.coOwnerErrorMessage.set(null);
       })
     ).subscribe()
   }

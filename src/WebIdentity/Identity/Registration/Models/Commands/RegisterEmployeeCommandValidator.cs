@@ -10,7 +10,6 @@ namespace ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
 public class RegisterEmployeeCommandValidator : AbstractValidator<RegisterEmployeeCommand>
 {
     private readonly IApplicationDbContext _context;
-    private const int MaxLengthValue = 50;
     private static readonly string[] AllowedRoles =
     {
         Roles.Admin,
