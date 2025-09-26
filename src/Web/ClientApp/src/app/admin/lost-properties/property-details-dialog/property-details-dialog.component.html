@@ -1,9 +1,9 @@
 <div class="property-details-container">
-  <div class="property-type">{{ propertyType[data.propertyType] }}</div>
-  @if(data.propertyType == propertyType.Buildings || data.propertyType == propertyType.Lands){
+  <div class="property-type">{{ 'lostProperties.' + propertyType[data.propertyType] | translate }}</div>
+  @if(data.propertyType == propertyType.buildings || data.propertyType == propertyType.landPlots){
     <ng-container *ngTemplateOutlet="buildings; context: {buildingData: data.propertyData}"></ng-container>
   }
-  @else if(data.propertyType == propertyType.MovableProperties){
+  @else if(data.propertyType == propertyType.movableProperty){
     <ng-container *ngTemplateOutlet="movableProperties; context: {movablePropertyData: data.propertyData}"></ng-container>
   }
   @else{
@@ -12,7 +12,7 @@
 </div>
 
 <ng-template #buildings let-buildingData="buildingData">
-  @if(data.propertyType == propertyType.Buildings){
+  @if(data.propertyType == propertyType.buildings){
   <div class="property-data-type">{{ 'buildingType.' + BuildingType[buildingData.buildingType] | translate }}</div>
   }
   @else{

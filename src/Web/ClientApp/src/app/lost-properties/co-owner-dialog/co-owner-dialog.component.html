@@ -1,38 +1,124 @@
-<h1 matDialogTitle class="mat-headline-medium m-0">{{ 'lostProperties.coOwnerDialogTitle' | translate }}</h1>
-<form class="flex-row-center gap-10" [formGroup]="form">
-  <mat-dialog-content>
-    <div class="flex-column gap-20">
-      <div class="flex-row-center gap-10">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ 'lostProperties.socialCard' | translate }}</mat-label>
-          <input type="text" matInput formControlName="socialCard">
-        </mat-form-field>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ 'person.birthdate' | translate }}</mat-label>
-          <input matInput [matDatepicker]="picker" formControlName="birthdate">
-          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-          <mat-datepicker #picker></mat-datepicker>
-        </mat-form-field>
-      </div>
-      @if(searchedCoOwner() === false){
-      <div class="flex-column-center gap-20">
-        <div *ngIf="coOwnerErrorMessage()">{{ coOwnerErrorMessage() }}</div>
-        <button type="button" mat-button (click)="createCoOwner()"><mat-icon>add</mat-icon>Add</button>
-      </div>
+<div class="flex-row-between p-0-20">
+  <h1 matDialogTitle class="mat-headline-medium m-0">{{ 'lostProperties.coOwnerDialogTitle' | translate }}</h1>
+  <button mat-icon-button mat-dialog-close><mat-icon>close</mat-icon></button>
+</div>
+<mat-dialog-content>
+  <mat-stepper linear #stepper>
+    <mat-step [completed]="searchedCoOwner()">
+      <form class="flex-column gap-20" [formGroup]="form" (ngSubmit)="submit()">
+        <ng-template matStepLabel>{{ 'family.search.step1' | translate }}</ng-template>
+        <mat-card appearance="outlined" class="search-member-card">
+          <mat-card-content class="flex-column p-40-20">
+            <div class="flex-row-between flex-row-wrap gap-10">
+              <mat-form-field appearance="outline" class="w-69">
+                <mat-label>{{ 'family.memberDataForm.ssn' | translate }}</mat-label>
+                <input matInput formControlName="socialCard">
+                <mat-error *ngIf="form.get('socialCard')?.hasError('required')">
+                  {{ 'validationMessages.required' | translate }}
+                </mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="w-29">
+                <mat-label>{{ 'person.birthdate' | translate }}</mat-label>
+                <input matInput [matDatepicker]="picker" [max]="maxDate" formControlName="birthdate">
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                <mat-error *ngIf="form.get('birthdate')?.hasError('required')">
+                  {{ 'validationMessages.required' | translate }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <mat-checkbox formControlName="notCitizen">{{ 'family.search.notLocalCitizen' | translate }}</mat-checkbox>
+            <div class="flex-column-center" style="margin-top: 25px">
+              <button mat-flat-button class="bg-gradient">{{ 'continue' | translate }}</button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <div>
+          <fieldset>
+            <legend>{{ 'family.search.attention' | translate }}</legend>
+            <div><b>{{ 'family.search.citizen' | translate }}</b> {{ 'family.search.citizenThen' | translate }}</div>
+            <div>{{ 'family.search.citizenAndRegistered' | translate }}</div>
+            <div>{{ 'family.search.citizenAndNotRegistered' | translate }}</div>
+            <br>
+            <div><b>{{ 'family.search.notCitizen' | translate }}</b></div>
+            <div>
+              <b>{{ 'family.search.notCitizenAndNotRegistered' | translate }}</b>
+              {{ 'family.search.notCitizenAndNotRegisteredThen' | translate }}
+            </div>
+            <div>
+              <b>{{ 'family.search.notCitizenAndRegistered' | translate }}</b>
+              {{ 'family.search.notCitizenAndRegisteredThen' | translate }}
+            </div>
+          </fieldset>
+        </div>
+      </form>
+    </mat-step>
+    <mat-step>
+      <ng-template matStepLabel>{{ 'family.search.step2' | translate }}</ng-template>
+      @if(searchedCoOwner()){
+        <app-co-owner [coOwner]="searchedCoOwner()" [isLegal]="data?.isLegal" (deleted)="deleteCoOwner($event)">
+        </app-co-owner>
+        <div class="flex-column-center" style="margin-top: 25px">
+          <button mat-flat-button class="bg-gradient" (click)="submitSecondStage()">
+            {{ 'confirm' | translate }}
+          </button>
+        </div>
       }
-      @for(cOwner of coOwners(); track cOwner.id){
-        <app-co-owner [coOwner]="cOwner" [isLegal]="data?.isLegal" (deleted)="deleteCoOwner($event)"></app-co-owner>
+      @else{
+        <form *ngIf="createCoOwnerForm" [formGroup]="createCoOwnerForm" class="create-coOwner-form">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+            <mat-label>{{ 'person.language' | translate }}</mat-label>
+            <mat-select formControlName="language">
+              <mat-option [value]="Language.Hy">{{'languages.Hy' | translate}}</mat-option>
+              <mat-option [value]="Language.Ru">{{'languages.Ru' | translate}}</mat-option>
+              <mat-option [value]="Language.En">{{'languages.En' | translate}}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+            <mat-label>{{ 'person.firstName' | translate }}</mat-label>
+            <input type="text" matInput formControlName="firstName">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+            <mat-label>{{ 'person.lastName' | translate }}</mat-label>
+            <input type="text" matInput formControlName="lastName">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+            <mat-label>{{ 'person.middleName' | translate }}</mat-label>
+            <input type="text" matInput formControlName="middleName">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+            <mat-label>{{ 'person.birthdate' | translate }}</mat-label>
+            <input matInput [matDatepicker]="picker" [max]="maxDate" formControlName="birthdate">
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+          <mat-form-field *ngIf="!form.get('notCitizen').value" appearance="outline" subscriptSizing="dynamic" class="w-49">
+            <mat-label>{{ 'lostProperties.socialCard' | translate }}</mat-label>
+            <input type="text" matInput formControlName="socialCard">
+          </mat-form-field>
+          <div class="flex-column-center w-100" style="margin-top: 25px">
+            <button mat-flat-button class="bg-gradient" (click)="submitCoOwnerCreate()">
+              {{ 'confirm' | translate }}
+            </button>
+          </div>
+        </form>
       }
-    </div>
-    <mat-dialog-actions>
-      <div class="flex-row-center">
-        <button type="button" mat-flat-button class="bg-gradient" [disabled]="coOwners().length == 0"
-                (click)="submit()">{{ 'save' | translate }}</button>
-      </div>
-    </mat-dialog-actions>
-  </mat-dialog-content>
-</form>
+    </mat-step>
+  </mat-stepper>
+</mat-dialog-content>
 
 <div *ngIf="isLoading()" class="mat-spinner-container">
   <app-loader></app-loader>
 </div>
+
+<!--<div class="flex-column gap-20">-->
+<!--  @if(searchedCoOwner() === false){-->
+<!--    <div class="flex-column-center gap-20">-->
+<!--      <div *ngIf="coOwnerErrorMessage()">{{ coOwnerErrorMessage() }}</div>-->
+<!--      <button type="button" mat-button (click)="createCoOwner()"><mat-icon>add</mat-icon>Add</button>-->
+<!--    </div>-->
+<!--  }-->
+<!--  @for(cOwner of coOwners(); track cOwner.id){-->
+<!--    <app-co-owner [coOwner]="cOwner" [isLegal]="data?.isLegal" (deleted)="deleteCoOwner($event)"></app-co-owner>-->
+<!--  }-->
+<!--</div>-->

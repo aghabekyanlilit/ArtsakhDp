@@ -29,7 +29,7 @@ export class LostPropertiesService {
 
   createCoOwner(command: CreateCoOwnerCommand) {
     return this.#coOwner.coOwners_CreateCoOwner(command).pipe(
-      tap(_ => this.#snackbar.success(this.#translate.instant('messages.coOwnerCreateSucceeded'))),
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.coOwnerCreateSuccess'))),
       catchError(res => {
         console.log(res)
         if(!res.errors)

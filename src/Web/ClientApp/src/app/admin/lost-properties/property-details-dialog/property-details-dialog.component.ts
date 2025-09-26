@@ -15,10 +15,10 @@ import {CoOwnerComponent} from "../../../lost-properties/co-owner/co-owner.compo
 import {MatLabel} from "@angular/material/form-field";
 
 export enum PropertyType {
-  Buildings,
-  Lands,
-  MovableProperties,
-  LegalEntities
+  buildings,
+  landPlots,
+  movableProperty,
+  legalEntities
 }
 
 export class PropertyDetails {
@@ -64,7 +64,7 @@ export class PropertyDetailsDialogComponent {
       id: 'owner',
       fullName: propertyData.ownerFullName,
       socialCard: propertyData.ownerSocialCard,
-      ...(this.data.propertyType === PropertyType.LegalEntities && {
+      ...(this.data.propertyType === PropertyType.legalEntities && {
         ownershipPercentage: (propertyData as LegalPersonResponse).ownershipPercentage
       })
     };

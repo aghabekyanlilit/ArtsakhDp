@@ -251,7 +251,7 @@ export class MovablePropertiesComponent implements OnInit{
       takeUntilDestroyed(this.destroyRef),
       map(res => {
         let movablePropertyData = new PropertyDetails();
-        movablePropertyData.propertyType = PropertyType.MovableProperties;
+        movablePropertyData.propertyType = PropertyType.movableProperty;
         movablePropertyData.propertyData = res;
         return movablePropertyData;
       }),

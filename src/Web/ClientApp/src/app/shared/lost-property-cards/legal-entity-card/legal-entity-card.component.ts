@@ -13,6 +13,7 @@ import { EmptyViewComponent } from "../../../shared/empty-view/empty-view.compon
 import { BuildingsComponent } from "../../../lost-properties/buildings/buildings.component";
 import { LandsComponent } from "../../../lost-properties/lands/lands.component";
 import { MovablePropertiesComponent } from '../../../lost-properties/movable-properties/movable-properties.component';
+import {DatePipe, NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-legal-entity-card',
@@ -26,6 +27,8 @@ import { MovablePropertiesComponent } from '../../../lost-properties/movable-pro
     MatMiniFabButton,
     TranslatePipe,
     RouterLink,
+    NgIf,
+    DatePipe
     NgIf,
     MatExpansionModule,
     MatTabsModule,

@@ -162,7 +162,8 @@ export class LandUpsertComponent implements OnInit {
   addCoOwner(){
     this.dialog.open(CoOwnerDialogComponent, {
       autoFocus: false,
-      width: '50%'
+      minWidth: '80vw',
+      disableClose: true
     }).afterClosed().pipe(
       takeUntilDestroyed(this.destroyRef),
       filter(res => !!res),
