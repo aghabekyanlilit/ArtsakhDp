@@ -100,7 +100,7 @@ export class AddressFormComponent implements OnInit {
 
         if (this.republicFilter === RepublicFilter.OnlyArtsakh && this.republics.length === 1) {
           const artsakh = this.republics[0];
-          this.formGroup.get('republicId')!.setValue(artsakh.id);
+          this.formGroup.get('republicId')!.patchValue(artsakh.id, { emitEvent: false});
           this.addressName.republic = artsakh.name;
           this.addressChanges.emit(this.addressName);
           this.loadProvinces(artsakh.id);
