@@ -81,7 +81,6 @@ export class CoOwnerDialogComponent implements OnInit {
   isLoading = signal(false);
   coOwners = signal<CoOwnerResponse[]>([]);
   searchedCoOwner = signal<CoOwnerResponse | null>(null);
-  coOwnerErrorMessage = signal<string | null>(null);
   //for birthdate picker
   readonly maxDate = new Date();
 
@@ -133,15 +132,17 @@ export class CoOwnerDialogComponent implements OnInit {
         this.isLoading.set(false);
 
         if (res.failed) {
-          this.coOwnerErrorMessage.set(this.#translate.instant(`serverErrors.coOwner.${res.error.code}`));
-          this.searchedCoOwner.set(null);
-
-          if(res.error.code == 'NOT_FOUND'){
+          if (res.error.code == 'NOT_FOUND') {
             this.buildCreateCoOwnerForm();
             this.patchSSNAndBirthdate();
             this.stepper.selected.completed = true;
             this.stepper.next();
           }
+          else {
+            this.#snackbar.error(this.#translate.instant(`serverErrors.coOwner.${res.error.code}`));
+          }
+
+          this.searchedCoOwner.set(null);
 
           return;
         }
@@ -156,7 +157,6 @@ export class CoOwnerDialogComponent implements OnInit {
 
         this.coOwners.set([...this.coOwners(), coOwner]);
         this.searchedCoOwner.set(coOwner);
-        this.coOwnerErrorMessage.set(null);
         this.stepper.selected.completed = true;
         this.stepper.next();
       })
@@ -168,6 +168,7 @@ export class CoOwnerDialogComponent implements OnInit {
   }
 
   submitSecondStage(): void {
+    console.log("aaaaaaaaa", this.searchedCoOwner());
     this.dialogRef.close(this.searchedCoOwner());
   }
 

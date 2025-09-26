@@ -171,7 +171,7 @@ export class LegalEntityUpsertComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       filter(res => !!res),
       tap(res=>{
-        this.coOwners.set([...this.coOwners(), ...res])
+        this.coOwners.set([...this.coOwners(), res])
         console.log(this.coOwners())
       })
     ).subscribe();

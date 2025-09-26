@@ -227,7 +227,9 @@
       {{ 'lostProperty' | translate }}
       <mat-icon class="material-icons-outlined">inventory_2</mat-icon>
     </button>
-    <button mat-menu-item class="flat-icon-button" (click)="translateData(element.personId)">
+    <button mat-menu-item class="flat-icon-button"
+            *ngIf="element.status === VerificationStatus.InProgress || element.status === VerificationStatus.UnderReview"
+            (click)="translateData(element.personId)">
       {{ 'people.translateData' | translate }}
       <mat-icon class="material-icons-outlined">language</mat-icon>
     </button>

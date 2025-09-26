@@ -352,7 +352,7 @@ public class MovablePropertyService(
         {
             Id = a.PersonId,
             FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.FirstName) + " " +
-                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.LastName)),
+                       TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.LastName),
             SocialCard = a.Person.SocialCard,
             OwnershipPercentage = a.OwnershipPercentage
         }).ToList();
@@ -751,7 +751,7 @@ public class MovablePropertyService(
                 {
                     Id = a.PersonId,
                     FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
-                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.LastName)),
+                               TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.LastName),
                     SocialCard = a.SocialCard,
                     OwnershipPercentage = a.OwnershipPercentage
                 }).ToList()
@@ -780,7 +780,7 @@ public class MovablePropertyService(
                     Id = b.OwnerId ?? Guid.Empty,
                     FullName = b.OwnerTranslations != null
                          ? TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.FirstName) + " " +
-                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.LastName))
+                           TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.LastName)
                          : b.LegalPersonName ?? string.Empty,
                     SocialCard = b.OwnerSocialCard ?? b.LegalPersonTaxNumber ?? string.Empty
                 },
@@ -881,7 +881,7 @@ public class MovablePropertyService(
             {
                 Id = co.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +
-                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName)),
+                           TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName),
                 SocialCard = co.SocialCard,
                 OwnershipPercentage = co.OwnershipPercentage
             }).ToList()
