@@ -428,11 +428,11 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup.get('socialCard')?.clearValidators();
     }
     else {
+      this.formGroup.get('birthdate')?.patchValue(this.searchMemberForm.get('birthdate')?.value);
       this.formGroup.get('socialCard')?.patchValue(this.searchMemberForm.get('socialCard')?.value);
       this.formGroup.get('socialCard')?.disable();
+      this.formGroup.get('birthdate')?.disable();
     }
-
-    this.formGroup.get('birthdate')?.patchValue(this.searchResultUser()?.birthdate);
   }
 
   subscribeToNotCitizenChanges(){
