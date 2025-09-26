@@ -18,7 +18,7 @@ public interface IBuildingService
        CancellationToken cancellationToken);
     Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
     Task<List<CoOwnedBuildingResponse>> GetCoOwnedBuildingsAsync(
-        GetUserBuildingsQuery query,
+        GetCoOwnedBuildingsQuery query,
         CancellationToken cancellationToken);
     Task<List<BuildingResponse>> GetFamilyBuildingsAsync(
         GetFamilyBuildingsQuery query, 

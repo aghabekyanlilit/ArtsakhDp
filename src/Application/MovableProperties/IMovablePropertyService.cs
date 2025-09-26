@@ -19,7 +19,7 @@ public interface IMovablePropertyService
     Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
 
     Task<List<CoOwnedMovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(
-       GetUserMovablePropertiesQuery query,
+       GetCoOwnedMovablePropertiesQuery query,
        CancellationToken cancellationToken);
 
     Task<List<MovablePropertyResponse>> GetFamilyMovablePropertiesAsync(

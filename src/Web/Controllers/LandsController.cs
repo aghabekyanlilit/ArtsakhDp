@@ -93,7 +93,7 @@ public class LandsController(ILandService landService) : ApiControllerBase
 
     [HttpGet("co-owned")]
     public async Task<ActionResult<List<CoOwnedLandResponse>>> GetCoOwnedLands(
-       [FromQuery] GetUserLandsQuery query,
+       [FromQuery] GetCoOwnedLandsQuery query,
        CancellationToken cancellationToken)
     {
         var lands = await landService.GetCoOwnedLandsAsync(query, cancellationToken);

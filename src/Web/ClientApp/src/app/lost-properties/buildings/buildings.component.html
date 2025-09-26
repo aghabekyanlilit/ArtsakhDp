@@ -1,7 +1,7 @@
 <div class="main-container">
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'lostProperties.buildings' | translate }}</div>
-    @if (buildings().length > 0) {
+    @if (buildings().length > 0 && isCustomer) {
       <button mat-stroked-button (click)="addBuilding()">
         {{ 'lostProperties.addBuilding' | translate }}
         <mat-icon class="material-icons-outlined">add</mat-icon>
@@ -12,7 +12,7 @@
     @if (buildings().length > 0) {
       @for (building of buildings(); track building.id) {
         <app-building-card class="w-100" [building]="building"
-                           [edit]="building.verificationStatus == VerificationStatus.Pending">
+                           [edit]="building.verificationStatus == VerificationStatus.Pending && isCustomer">
         </app-building-card>
       }
     } @else {

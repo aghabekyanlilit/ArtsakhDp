@@ -3,6 +3,7 @@
 namespace ArtsakhApp.Application.MovableProperties.Models.Commands;
 public class CreateMovablePropertyCommand
 {
+    public Guid? LegalPersonId { get; set; }
     public MovablePropertyType Type { get; set; }
     public string Brand { get; set; }
     public string BodyType { get; set; }

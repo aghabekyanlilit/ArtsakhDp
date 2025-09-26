@@ -8,8 +8,10 @@ public class Land : BaseAuditableEntity
 
     public Guid AddressId { get; set; }
     public Address Address { get; set; }
-    public Guid PersonId { get; set; }
+    public Guid? PersonId { get; set; }
     public Person Person { get; set; }
+    public Guid? LegalPersonId { get; set; }
+    public LegalPerson LegalPerson { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
     public bool HasCertificateFiles { get; set; }
     public ICollection<LandFile> LandFiles { get; set; }

@@ -54,19 +54,35 @@ public class MovablePropertyService(
 
             await context.BeginTransactionAsync();
 
-            var personExists = await context.People
-                 .AsNoTracking()
-                 .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+            if (request.LegalPersonId.HasValue)
+            {
+                var legalPerson = await context.LegalPeople
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.Id == request.LegalPersonId, cancellationToken)
+                    ?? throw new NotFoundException(nameof(LegalPerson));
 
-            if (!personExists)
-                throw new RestApiResponseException("Person is not approved.");
+                if (legalPerson.VerificationStatus != VerificationStatus.Approved)
+                    throw new RestApiResponseException("LegalPerson is not approved.");
 
+                if (legalPerson.PersonId != CurrentPersonId)
+                    throw new RestApiResponseException("You do not have permission to add assets for this LegalPerson.");
+            }
+            else
+            {
+                var personExists = await context.People
+                     .AsNoTracking()
+                     .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+
+                if (!personExists)
+                    throw new RestApiResponseException("Person is not approved.");
+            }
 
             var releaseDate = DateTime.TryParse(request.ReleaseDate, out var dt) ? dt : (DateTime?)null;
 
             var movableProperty = new MovableProperty
             {
-                PersonId = CurrentPersonId,
+                PersonId = request.LegalPersonId == null ? CurrentPersonId : null,
+                LegalPersonId = request.LegalPersonId,
                 Type = request.Type,
                 Brand = request.Brand,
                 BodyType = request.BodyType,
@@ -131,6 +147,7 @@ public class MovablePropertyService(
             await context.BeginTransactionAsync();
 
             var movableProperty = await context.MovableProperties
+                .Include(mp => mp.LegalPerson)
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(MovableProperty));
 
@@ -138,9 +155,24 @@ public class MovablePropertyService(
 
             bool hasEditPermission = false;
 
-            if (!currentUserService.IsInRole(Roles.SuperAdmin) && currentPersonId != null && movableProperty.PersonId == currentPersonId)
+            if (currentUserService.IsInRole(Roles.SuperAdmin))
             {
-                hasEditPermission = movableProperty.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
+                hasEditPermission = true;
+            }
+
+            else if (currentPersonId != null)
+            {
+                if (movableProperty.PersonId == currentPersonId)
+                {
+                    hasEditPermission = movableProperty.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
+                }
+
+                else if (movableProperty.LegalPersonId.HasValue &&
+                         movableProperty.LegalPerson != null &&
+                         movableProperty.LegalPerson.PersonId == currentPersonId)
+                {
+                    hasEditPermission = movableProperty.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
+                }
             }
 
             if (!hasEditPermission)
@@ -291,8 +323,11 @@ public class MovablePropertyService(
                 mp.HasCertificateFiles,
                 mp.HasTechnicalPassportFiles,
                 mp.VerificationStatus,
-                OwnerTranslations = mp.Person.PersonTranslations,
-                OwnerSocialCard = mp.Person.SocialCard,
+                PersonOwnerTranslations = mp.Person != null ? mp.Person.PersonTranslations : mp.LegalPerson.Person.PersonTranslations,
+                PersonOwnerSocialCard = mp.Person != null ? mp.Person.SocialCard : mp.LegalPerson.Person.SocialCard,
+
+                LegalPersonOwnerName = mp.LegalPerson != null ? mp.LegalPerson.Name : null,
+                LegalPersonOwnerCode = mp.LegalPerson != null ? mp.LegalPerson.TaxNumber : null,
                 //Files = mp.MovablePropertyFiles.Select(f => new
                 //{
                 //    f.Id,
@@ -346,6 +381,24 @@ public class MovablePropertyService(
         //        CopyPath = $"{copyPath}/{f.Path}"
         //    }).ToList();
 
+        string? ownerFullName = null;
+        string? ownerSocialCard = null;
+
+        if (movableProperty.PersonOwnerTranslations != null)
+        {
+            ownerFullName = TranslationHelper.GetLocalizedValue(movableProperty.PersonOwnerTranslations, langCode, t => t.FirstName)
+                             + " " +
+                             TranslationHelper.GetLocalizedValue(movableProperty.PersonOwnerTranslations, langCode, t => t.LastName);
+            ownerSocialCard = movableProperty.PersonOwnerSocialCard;
+        }
+
+        if (movableProperty.LegalPersonOwnerName != null)
+        {
+            ownerFullName += movableProperty.LegalPersonOwnerCode != null
+                    ? $" ({movableProperty.LegalPersonOwnerName} - {movableProperty.LegalPersonOwnerCode})"
+                    : $" ({movableProperty.LegalPersonOwnerName})";
+        }
+
         return new MovablePropertyResponse
         {
             Id = movableProperty.Id,
@@ -358,10 +411,8 @@ public class MovablePropertyService(
             HasCertificateFiles = movableProperty.HasCertificateFiles,
             HasTechnicalPassportFiles = movableProperty.HasTechnicalPassportFiles,
             VerificationStatus = movableProperty.VerificationStatus,
-            OwnerSocialCard = movableProperty.OwnerSocialCard,
-            OwnerFullName =
-                TranslationHelper.GetLocalizedValue(movableProperty.OwnerTranslations, langCode, t => t.FirstName) + " " +
-                TranslationHelper.GetLocalizedValue(movableProperty.OwnerTranslations, langCode, t => t.LastName),
+            OwnerFullName = ownerFullName,
+            OwnerSocialCard = ownerSocialCard,
             CoOwners = coOwners
         };
     }
@@ -377,6 +428,7 @@ public class MovablePropertyService(
           .AsNoTracking()
           .Include(mp => mp.Person)
               .ThenInclude(p => p.PersonTranslations)
+          .Include(b => b.LegalPerson)
           .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.Code))
@@ -440,9 +492,10 @@ public class MovablePropertyService(
             HasTechnicalPassportFiles = x.Property.HasTechnicalPassportFiles,
             FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
             AdditionalCoOwnerCount = x.AdditionalCoOwnerCount,
-            OwnerFullName = TranslationHelper.GetLocalizedValue(x.Property.Person.PersonTranslations, langCode, t => t.FirstName)
-                            + " " +
-                            TranslationHelper.GetLocalizedValue(x.Property.Person.PersonTranslations, langCode, t => t.LastName),
+            OwnerFullName = x.Property.LegalPerson != null ? x.Property.LegalPerson.Name
+                : TranslationHelper.GetLocalizedValue(x.Property.Person.PersonTranslations, langCode, t => t.FirstName)
+                + " " +
+                TranslationHelper.GetLocalizedValue(x.Property.Person.PersonTranslations, langCode, t => t.LastName),
         }).ToList();
 
         return new PaginatedList<MovablePropertyInfoResponse>(result, list.TotalCount, query.PageNumber, query.PageSize);
@@ -455,11 +508,23 @@ public class MovablePropertyService(
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
-        var currentPersonId = query.PersonId ?? CurrentPersonId;
 
-        var movables = await context.MovableProperties
-            .AsNoTracking()
-            .Where(b => b.PersonId == currentPersonId)
+        var movablePropertiesQuery = context.MovableProperties.AsNoTracking();
+
+        if (query.LegalPersonId.HasValue)
+        {
+            movablePropertiesQuery = movablePropertiesQuery.Where(b => b.LegalPersonId == query.LegalPersonId.Value);
+        }
+        else
+        {
+            var personId = query.PersonId ?? CurrentPersonId;
+
+            movablePropertiesQuery = movablePropertiesQuery.Where(b =>
+                b.PersonId == personId ||
+                (b.LegalPersonId != null && b.LegalPerson.PersonId == personId));
+        }
+
+        var movables = await movablePropertiesQuery
             .OrderByDescending(b => b.Created)
             .Select(b => new
             {
@@ -611,7 +676,7 @@ public class MovablePropertyService(
     }
 
     public async Task<List<CoOwnedMovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(
-        GetUserMovablePropertiesQuery query,
+        GetCoOwnedMovablePropertiesQuery query,
         CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
@@ -645,9 +710,11 @@ public class MovablePropertyService(
                 b.HasCertificateFiles,
                 b.HasTechnicalPassportFiles,
                 b.VerificationStatus,
-                OwnerId = b.PersonId,
-                OwnerTranslations = b.Person.PersonTranslations,
-                OwnerSocialCard = b.Person.SocialCard,
+                OwnerId = b.LegalPersonId ?? b.PersonId,
+                OwnerTranslations = b.Person != null ? b.Person.PersonTranslations : null,
+                OwnerSocialCard = b.Person != null ? b.Person.SocialCard : null,
+                LegalPersonName = b.LegalPerson != null ? b.LegalPerson.Name : null,
+                LegalPersonTaxNumber = b.LegalPerson != null ? b.LegalPerson.TaxNumber : null,
                 MovablePropertyFiles = b.MovablePropertyFiles.Select(f => new
                 {
                     f.FileType,
@@ -710,10 +777,12 @@ public class MovablePropertyService(
                 VerificationStatus = b.VerificationStatus,
                 Owner = new OwnerResponse
                 {
-                    Id = b.OwnerId,
-                    FullName = TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.FirstName) + " " +
-                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.LastName)),
-                    SocialCard = b.OwnerSocialCard
+                    Id = b.OwnerId ?? Guid.Empty,
+                    FullName = b.OwnerTranslations != null
+                         ? TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.FirstName) + " " +
+                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.LastName))
+                         : b.LegalPersonName ?? string.Empty,
+                    SocialCard = b.OwnerSocialCard ?? b.LegalPersonTaxNumber ?? string.Empty
                 },
                 CoOwners = coOwners,
                 // Example mapping if you want:
@@ -745,7 +814,7 @@ public class MovablePropertyService(
 
         var movables = await context.MovableProperties
             .AsNoTracking()
-            .Where(b => familyIds.Contains(b.PersonId))
+            .Where(b => b.PersonId != null && familyIds.Contains((Guid)b.PersonId))
             .OrderByDescending(b => b.Created)
             .Select(b => new
             {

@@ -50,18 +50,35 @@ public class BuildingService(
 
             await context.BeginTransactionAsync();
 
-            var personExists = await context.People
-                 .AsNoTracking()
-                 .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+            if (request.LegalPersonId.HasValue)
+            {
+                var legalPerson = await context.LegalPeople
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.Id == request.LegalPersonId, cancellationToken) 
+                    ?? throw new NotFoundException(nameof(LegalPerson));
 
-            if (!personExists)
-                throw new RestApiResponseException("Person is not approved.");
+                if (legalPerson.VerificationStatus != VerificationStatus.Approved)
+                    throw new RestApiResponseException("LegalPerson is not approved.");
+
+                if (legalPerson.PersonId != CurrentPersonId)
+                    throw new RestApiResponseException("You do not have permission to add assets for this LegalPerson.");
+            }
+            else
+            {
+                var personExists = await context.People
+                     .AsNoTracking()
+                     .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+
+                if (!personExists)
+                    throw new RestApiResponseException("Person is not approved.");
+            }
 
             var addressId = await addressService.UpsertAddressAsync(request.RegistrationAddress, cancellationToken);
 
             var building = new Building
             {
-                PersonId = CurrentPersonId,
+                PersonId = request.LegalPersonId == null ? CurrentPersonId : null,
+                LegalPersonId = request.LegalPersonId,
                 BuildingType = request.BuildingType,
                 Area = request.Area,
                 CertificateNumber = request.CertificateNumber,
@@ -117,16 +134,31 @@ public class BuildingService(
             await context.BeginTransactionAsync();
 
             var building = await context.Buildings
+                .Include(b => b.LegalPerson)
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(Building), request.Id);
 
             var currentPersonId = currentUserService.PersonId;
-
             bool hasEditPermission = false;
 
-            if (!currentUserService.IsInRole(Roles.SuperAdmin) && currentPersonId != null && building.PersonId == currentPersonId)
+            if (currentUserService.IsInRole(Roles.SuperAdmin))
             {
-                hasEditPermission = building.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
+                hasEditPermission = true;
+            }
+
+            else if (currentPersonId != null)
+            {
+                if (building.PersonId == currentPersonId)
+                {
+                    hasEditPermission = building.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
+                }
+
+                else if (building.LegalPersonId.HasValue &&
+                         building.LegalPerson != null &&
+                         building.LegalPerson.PersonId == currentPersonId)
+                {
+                    hasEditPermission = building.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
+                }
             }
 
             if (!hasEditPermission)
@@ -280,8 +312,11 @@ public class BuildingService(
                b.CertificateNumber,
                b.HasCertificateFiles,
                b.VerificationStatus,
-               OwnerTranslations = b.Person.PersonTranslations,
-               OwnerSocialCard = b.Person.SocialCard,
+               PersonOwnerTranslations = b.Person != null ? b.Person.PersonTranslations : b.LegalPerson.Person.PersonTranslations,
+               PersonOwnerSocialCard = b.Person != null ? b.Person.SocialCard : b.LegalPerson.Person.SocialCard,
+
+               LegalPersonOwnerName = b.LegalPerson != null ? b.LegalPerson.Name : null,
+               LegalPersonOwnerCode = b.LegalPerson != null ? b.LegalPerson.TaxNumber : null,
                Address = new
                {
                    b.RegistrationAddress.Id,
@@ -322,6 +357,24 @@ public class BuildingService(
             OwnershipPercentage = a.OwnershipPercentage
         }).ToList();
 
+        string? ownerFullName = null;
+        string? ownerSocialCard = null;
+
+        if (buildingData.PersonOwnerTranslations != null)
+        {
+            ownerFullName = TranslationHelper.GetLocalizedValue(buildingData.PersonOwnerTranslations, langCode, t => t.FirstName)
+                             + " " +
+                             TranslationHelper.GetLocalizedValue(buildingData.PersonOwnerTranslations, langCode, t => t.LastName);
+            ownerSocialCard = buildingData.PersonOwnerSocialCard;
+        }
+
+        if (buildingData.LegalPersonOwnerName != null)
+        {
+            ownerFullName += buildingData.LegalPersonOwnerCode != null
+                    ? $" ({buildingData.LegalPersonOwnerName} - {buildingData.LegalPersonOwnerCode})"
+                    : $" ({buildingData.LegalPersonOwnerName})";
+        }
+
         var buildingResponse = new BuildingResponse
         {
             Id = buildingData.Id,
@@ -330,10 +383,8 @@ public class BuildingService(
             CertificateNumber = buildingData.CertificateNumber,
             HasCertificateFiles = buildingData.HasCertificateFiles,
             VerificationStatus = buildingData.VerificationStatus,
-            OwnerFullName = TranslationHelper.GetLocalizedValue(buildingData.OwnerTranslations, langCode, t => t.FirstName)
-                        + " " +
-                        TranslationHelper.GetLocalizedValue(buildingData.OwnerTranslations, langCode, t => t.LastName),
-            OwnerSocialCard = buildingData.OwnerSocialCard,
+            OwnerFullName = ownerFullName,
+            OwnerSocialCard = ownerSocialCard,
             Address = new AddressResponse
             {
                 Id = buildingData.Address.Id,
@@ -363,6 +414,7 @@ public class BuildingService(
             .AsNoTracking()
             .Include(b => b.Person)
                 .ThenInclude(p => p.PersonTranslations)
+            .Include(b => b.LegalPerson)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.Code))
@@ -381,16 +433,16 @@ public class BuildingService(
             buidingsQueryable = buidingsQueryable.Where(u => u.BuildingType == query.BuildingType.Value);
 
         if (query.RepublicId.HasValue)
-            buidingsQueryable = buidingsQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RepublicId);
+            buidingsQueryable = buidingsQueryable.Where(u => u.RegistrationAddress.RepublicId == query.RepublicId);
 
         if (query.ProvinceId.HasValue)
-            buidingsQueryable = buidingsQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.ProvinceId);
+            buidingsQueryable = buidingsQueryable.Where(u => u.RegistrationAddress.ProvinceId == query.ProvinceId);
 
         if (query.CommunityId.HasValue)
-            buidingsQueryable = buidingsQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.CommunityId);
+            buidingsQueryable = buidingsQueryable.Where(u => u.RegistrationAddress.CommunityId == query.CommunityId);
 
         if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
-            buidingsQueryable = buidingsQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+            buidingsQueryable = buidingsQueryable.Where(u => u.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
 
         if (query.VerificationStatus != VerificationStatus.None)
             buidingsQueryable = buidingsQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
@@ -426,7 +478,7 @@ public class BuildingService(
                     .FirstOrDefault(),
 
                 AdditionalCoOwnerCount = Math.Max(
-                    context.AssetCoOwnerships.Count(a => a.AssetId == x.Id && a.AssetType == assetType) - 1, 0)
+                    context.AssetCoOwnerships.Count(a => a.AssetId == x.Id && a.AssetType == assetType) - 1, 0),
             })
             .AsNoTracking();
 
@@ -443,7 +495,8 @@ public class BuildingService(
             HasCertificateFiles = x.Building.HasCertificateFiles,
             VerificationStatus = x.Building.VerificationStatus,
             Address = x.Address,
-            OwnerFullName = TranslationHelper.GetLocalizedValue(x.Building.Person.PersonTranslations, langCode, t => t.FirstName)
+            OwnerFullName = x.Building.LegalPerson != null ? x.Building.LegalPerson.Name 
+                            : TranslationHelper.GetLocalizedValue(x.Building.Person.PersonTranslations, langCode, t => t.FirstName)
                             + " " +
                             TranslationHelper.GetLocalizedValue(x.Building.Person.PersonTranslations, langCode, t => t.LastName),
             FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
@@ -453,16 +506,29 @@ public class BuildingService(
         return new PaginatedList<BuildingInfoResponse>(result, list.TotalCount, query.PageNumber, query.PageSize);
     }
 
-    public async Task<List<BuildingResponse>> GetUserBuildingsAsync(GetUserBuildingsQuery query, CancellationToken cancellationToken)
+    public async Task<List<BuildingResponse>> GetUserBuildingsAsync(
+        GetUserBuildingsQuery query, 
+        CancellationToken cancellationToken)
     {
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
 
-        var personId = query.PersonId ?? CurrentPersonId;
+        var buildingsQuery = context.Buildings.AsNoTracking();
 
-        var buildings = await context.Buildings
-            .AsNoTracking()
-            .Where(b => b.PersonId == personId)
+        if (query.LegalPersonId.HasValue)
+        {
+            buildingsQuery = buildingsQuery.Where(b => b.LegalPersonId == query.LegalPersonId.Value);
+        }
+        else
+        {
+            var personId = query.PersonId ?? CurrentPersonId;
+
+            buildingsQuery = buildingsQuery.Where(b =>
+                b.PersonId == personId ||
+                (b.LegalPersonId != null && b.LegalPerson.PersonId == personId));
+        }
+
+        var buildings = await buildingsQuery
             .OrderByDescending(b => b.Created)
             .Select(b => new
             {
@@ -618,7 +684,8 @@ public class BuildingService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<List<CoOwnedBuildingResponse>> GetCoOwnedBuildingsAsync(GetUserBuildingsQuery query, CancellationToken cancellationToken)
+    public async Task<List<CoOwnedBuildingResponse>> GetCoOwnedBuildingsAsync(
+        GetCoOwnedBuildingsQuery query, CancellationToken cancellationToken)
     {
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
@@ -647,9 +714,11 @@ public class BuildingService(
                 b.CertificateNumber,
                 b.HasCertificateFiles,
                 b.RegistrationAddressId,
-                OwnerId = b.PersonId,
-                OwnerTranslations = b.Person.PersonTranslations,
-                OwnerSocialCard = b.Person.SocialCard
+                OwnerId = b.PersonId ?? b.LegalPersonId,
+                OwnerTranslations = b.Person != null ? b.Person.PersonTranslations : null,
+                OwnerSocialCard = b.Person != null ? b.Person.SocialCard : null,
+                LegalPersonName = b.LegalPerson != null ? b.LegalPerson.Name : null,
+                LegalPersonTaxNumber = b.LegalPerson != null ? b.LegalPerson.TaxNumber : null,
             })
             .ToListAsync(cancellationToken);
 
@@ -725,17 +794,21 @@ public class BuildingService(
                 },
                 Owner = new OwnerResponse
                 {
-                    Id = b.OwnerId,
-                    FullName = TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.FirstName) + " " +
-                       NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.LastName)),
-                    SocialCard = b.OwnerSocialCard
+                    Id = b.OwnerId ?? Guid.Empty,
+                    FullName = b.OwnerTranslations != null
+                        ? TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.FirstName) + " " +
+                          NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(b.OwnerTranslations, langCode, t => t.LastName))
+                        : b.LegalPersonName ?? string.Empty,
+                    SocialCard = b.OwnerSocialCard ?? b.LegalPersonTaxNumber ?? string.Empty
                 },
                 CoOwners = coOwnersGrouped.TryGetValue(b.Id, out var value) ? value : []
             };
         }).ToList();
     }
 
-    public async Task<List<BuildingResponse>> GetFamilyBuildingsAsync(GetFamilyBuildingsQuery query, CancellationToken cancellationToken)
+    public async Task<List<BuildingResponse>> GetFamilyBuildingsAsync(
+        GetFamilyBuildingsQuery query, 
+        CancellationToken cancellationToken)
     {
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
@@ -750,7 +823,7 @@ public class BuildingService(
 
         var buildings = await context.Buildings
             .AsNoTracking()
-            .Where(b => familyIds.Contains(b.PersonId))
+            .Where(b => b.PersonId != null && familyIds.Contains((Guid)b.PersonId))
             .OrderByDescending(b => b.Created)
             .Select(b => new
             {

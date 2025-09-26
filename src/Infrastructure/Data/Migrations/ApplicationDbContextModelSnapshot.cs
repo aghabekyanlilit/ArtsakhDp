@@ -163,7 +163,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("PersonId")
+                    b.Property<Guid?>("LegalPersonId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PersonId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("RegistrationAddressId")
@@ -181,6 +184,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasFilter("\"Code\" != ''");
+
+                    b.HasIndex("LegalPersonId");
 
                     b.HasIndex("PersonId");
 
@@ -631,7 +636,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("PersonId")
+                    b.Property<Guid?>("LegalPersonId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PersonId")
                         .HasColumnType("uuid");
 
                     b.Property<int>("VerificationStatus")
@@ -648,6 +656,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasFilter("\"Code\" != ''");
+
+                    b.HasIndex("LegalPersonId");
 
                     b.HasIndex("PersonId");
 
@@ -845,7 +855,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("PersonId")
+                    b.Property<Guid?>("LegalPersonId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PersonId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("RegistrationNumber")
@@ -868,6 +881,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasFilter("\"Code\" != ''");
+
+                    b.HasIndex("LegalPersonId");
 
                     b.HasIndex("PersonId");
 
@@ -1912,17 +1927,21 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Building", b =>
                 {
+                    b.HasOne("ArtsakhApp.Domain.Entities.LegalPerson", "LegalPerson")
+                        .WithMany()
+                        .HasForeignKey("LegalPersonId");
+
                     b.HasOne("ArtsakhApp.Domain.Entities.Person", "Person")
                         .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PersonId");
 
                     b.HasOne("ArtsakhApp.Domain.Entities.Address", "RegistrationAddress")
                         .WithMany()
                         .HasForeignKey("RegistrationAddressId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("LegalPerson");
 
                     b.Navigation("Person");
 
@@ -2058,13 +2077,17 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ArtsakhApp.Domain.Entities.LegalPerson", "LegalPerson")
+                        .WithMany()
+                        .HasForeignKey("LegalPersonId");
+
                     b.HasOne("ArtsakhApp.Domain.Entities.Person", "Person")
                         .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PersonId");
 
                     b.Navigation("Address");
+
+                    b.Navigation("LegalPerson");
 
                     b.Navigation("Person");
                 });
@@ -2128,11 +2151,15 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.MovableProperty", b =>
                 {
+                    b.HasOne("ArtsakhApp.Domain.Entities.LegalPerson", "LegalPerson")
+                        .WithMany()
+                        .HasForeignKey("LegalPersonId");
+
                     b.HasOne("ArtsakhApp.Domain.Entities.Person", "Person")
                         .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PersonId");
+
+                    b.Navigation("LegalPerson");
 
                     b.Navigation("Person");
                 });

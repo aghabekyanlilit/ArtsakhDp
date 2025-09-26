@@ -18,7 +18,7 @@ public interface ILegalPersonService
         CancellationToken cancellationToken);
     Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
     Task<List<CoOwnedLegalPersonResponse>> GetCoOwnedLegalPeopleAsync(
-        GetUserLegalPeopleQuery query,
+        GetCoOwnedLegalPeopleQuery query,
         CancellationToken cancellationToken);
 
     Task<List<LegalPersonResponse>> GetFamilyLegalPeopleAsync(

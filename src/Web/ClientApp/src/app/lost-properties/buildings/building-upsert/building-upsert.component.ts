@@ -1,7 +1,7 @@
 import {Component, DestroyRef, inject, input, OnInit, signal} from '@angular/core';
 import {MatFormField, MatFormFieldModule, MatLabel} from "@angular/material/form-field";
 import {MatInput, MatInputModule} from "@angular/material/input";
-import {NgFor, NgIf} from "@angular/common";
+import { NgFor, NgIf, Location } from "@angular/common";
 import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
@@ -57,14 +57,30 @@ export class BuildingUpsertComponent implements OnInit {
   readonly route = inject(ActivatedRoute);
   readonly lostPropertiesService = inject(LostPropertiesService);
   private router = inject(Router);
+  private location = inject(Location);
+
   formGroup: FormGroup;
   protected readonly BuildingType = BuildingType;
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   id: string;
 
+  legalPersonId?: string;
+
   ngOnInit(): void {
     this.buildForm();
+
+    this.route.queryParams
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap(params => {
+          if (params['legalPersonId']) {
+            this.legalPersonId = params['legalPersonId'];
+          }
+        })
+      )
+      .subscribe();
+
     this.route.params.pipe(
       takeUntilDestroyed(this.destroyRef),
       map(params => params["id"]),
@@ -119,7 +135,8 @@ export class BuildingUpsertComponent implements OnInit {
       })
       : Object.assign(new CreateBuildingCommand(), formValue, {
         coOwnerIds: this.coOwners().map(x => x.id),
-        registrationAddress: Object.assign(new UpsertAddressCommand(), this.formGroup.get('registrationAddress').value)
+        registrationAddress: Object.assign(new UpsertAddressCommand(), this.formGroup.get('registrationAddress').value),
+        legalPersonId: this.legalPersonId
       });
 
     const request$ = this.id
@@ -128,9 +145,7 @@ export class BuildingUpsertComponent implements OnInit {
 
     request$.pipe(
       takeUntilDestroyed(this.destroyRef),
-      tap(res => {
-        this.router.navigate([this.id ? '../../' : '../'], { relativeTo: this.route });
-      }),
+      tap(() => this.location.back()),
       finalize(() => this.isLoading.set(false)),
       catchError(res => throwError(() => res.errors))
     ).subscribe();

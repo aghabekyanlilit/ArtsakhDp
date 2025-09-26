@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject} from '@angular/core';
+import { Component, DestroyRef, inject, Input } from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
 import {MatButtonModule} from "@angular/material/button";import {MovablePropertyResponse, MovablePropertyType,
@@ -11,6 +11,8 @@ import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 import {
   MovablePropertyCardComponent
 } from "../../shared/lost-property-cards/movable-property-card/movable-property-card.component";
+import { LostPropertiesService } from "../lost-properties.service";
+import { UserStateService } from '../../core/services/user-state.service';
 
 @Component({
   selector: 'app-movable-properties',
@@ -29,21 +31,44 @@ export class MovablePropertiesComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly lostPropertiesService = inject(LostPropertiesService);
+
   movableProperties: MovablePropertyResponse[] = [];
   protected readonly MovablePropertyType = MovablePropertyType;
+  user = inject(UserStateService).user;
+
+  @Input() legalPersonId?: string;
 
   ngOnInit() {
-    this.activatedRoute.data.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      map((res: any) => res.data as MovablePropertyResponse[]),
-      tap(res=>{
-        this.movableProperties = res;
-      }),
-    ).subscribe();
+    if (this.legalPersonId) {
+      this.lostPropertiesService.getUserMovableProperties(null, this.legalPersonId).pipe(
+        tap(res => this.movableProperties = res)
+      ).subscribe();
+    }
+    else {
+      this.activatedRoute.data.pipe(
+        takeUntilDestroyed(this.destroyRef),
+        map((res: any) => res.data as MovablePropertyResponse[]),
+        tap(res => {
+          this.movableProperties = res;
+        }),
+      ).subscribe();
+    }
+  }
+
+  get isCustomer() {
+    return this.user()?.roles.includes('User');
   }
 
   addMovableProperty() {
-    this.router.navigate(['new'], { relativeTo: this.activatedRoute });
+    if (this.legalPersonId) {
+      this.router.navigate(
+        ['/lost-properties/movable-properties/new'],
+        { queryParams: { legalPersonId: this.legalPersonId } }
+      );
+    } else {
+      this.router.navigate(['new'], { relativeTo: this.activatedRoute });
+    }
   }
 
     protected readonly VerificationStatus = VerificationStatus;

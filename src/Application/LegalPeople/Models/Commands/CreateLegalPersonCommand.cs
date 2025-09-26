@@ -5,6 +5,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.LegalPeople.Models.Commands;
 public class CreateLegalPersonCommand
 {
+    public Guid? LegalPersonId { get; set; }
     public string Name { get; set; }
     public string? TaxNumber { get; set; }
     public OrganizationType OrganizationType { get; set; }

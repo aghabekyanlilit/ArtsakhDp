@@ -347,7 +347,7 @@ export interface IBuildingsClient {
     buildings_Update(request: UpdateBuildingCommand): Observable<FileResponse>;
     buildings_GetPaginated(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse>;
     buildings_GetById(id: string, language: Language | undefined): Observable<BuildingResponse>;
-    buildings_GetUserBuildings(personId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
+    buildings_GetUserBuildings(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     buildings_GetCoOwnedBuildings(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedBuildingResponse[]>;
     buildings_GetFamilyBuildings(headPersonId: string | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
@@ -612,10 +612,12 @@ export class BuildingsClient implements IBuildingsClient {
         return _observableOf(null as any);
     }
 
-    buildings_GetUserBuildings(personId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]> {
+    buildings_GetUserBuildings(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]> {
         let url_ = this.baseUrl + "/api/Buildings/user-buildings?";
         if (personId !== undefined && personId !== null)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
+        if (legalPersonId !== undefined && legalPersonId !== null)
+            url_ += "LegalPersonId=" + encodeURIComponent("" + legalPersonId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
@@ -1671,7 +1673,7 @@ export interface ILandsClient {
     lands_Update(request: UpdateLandCommand): Observable<FileResponse>;
     lands_GetPaginated(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse>;
     lands_GetById(id: string, language: Language | undefined): Observable<LandResponse>;
-    lands_GetUserLands(personId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]>;
+    lands_GetUserLands(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]>;
     lands_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     lands_GetCoOwnedLands(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLandResponse[]>;
     lands_GetFamilyLands(headPersonId: string | undefined, language: Language | undefined): Observable<LandResponse[]>;
@@ -1936,10 +1938,12 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_GetUserLands(personId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]> {
+    lands_GetUserLands(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]> {
         let url_ = this.baseUrl + "/api/Lands/user-lands?";
         if (personId !== undefined && personId !== null)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
+        if (legalPersonId !== undefined && legalPersonId !== null)
+            url_ += "LegalPersonId=" + encodeURIComponent("" + legalPersonId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
@@ -2703,7 +2707,7 @@ export interface IMovablePropertiesClient {
     movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<FileResponse>;
     movableProperties_GetPaginated(language: Language | undefined, code: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse>;
     movableProperties_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse>;
-    movableProperties_GetUserMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
+    movableProperties_GetUserMovableProperties(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     movableProperties_GetCoOwnedMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedMovablePropertyResponse[]>;
     movableProperties_GetFamilyMovableProperties(headPersonId: string | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
@@ -2966,10 +2970,12 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         return _observableOf(null as any);
     }
 
-    movableProperties_GetUserMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]> {
+    movableProperties_GetUserMovableProperties(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]> {
         let url_ = this.baseUrl + "/api/MovableProperties/user-movable-properties?";
         if (personId !== undefined && personId !== null)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
+        if (legalPersonId !== undefined && legalPersonId !== null)
+            url_ += "LegalPersonId=" + encodeURIComponent("" + legalPersonId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
@@ -7343,6 +7349,7 @@ export interface IAuditResponse {
 }
 
 export class CreateBuildingCommand implements ICreateBuildingCommand {
+    legalPersonId?: string | undefined;
     buildingType?: BuildingType;
     area?: number;
     certificateNumber?: string | undefined;
@@ -7361,6 +7368,7 @@ export class CreateBuildingCommand implements ICreateBuildingCommand {
 
     init(_data?: any) {
         if (_data) {
+            this.legalPersonId = _data["legalPersonId"];
             this.buildingType = _data["buildingType"];
             this.area = _data["area"];
             this.certificateNumber = _data["certificateNumber"];
@@ -7383,6 +7391,7 @@ export class CreateBuildingCommand implements ICreateBuildingCommand {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["legalPersonId"] = this.legalPersonId;
         data["buildingType"] = this.buildingType;
         data["area"] = this.area;
         data["certificateNumber"] = this.certificateNumber;
@@ -7398,6 +7407,7 @@ export class CreateBuildingCommand implements ICreateBuildingCommand {
 }
 
 export interface ICreateBuildingCommand {
+    legalPersonId?: string | undefined;
     buildingType?: BuildingType;
     area?: number;
     certificateNumber?: string | undefined;
@@ -8645,6 +8655,7 @@ export interface IResultError {
 }
 
 export class CreateLandCommand implements ICreateLandCommand {
+    legalPersonId?: string | undefined;
     landType?: LandType;
     area?: number;
     certificateNumber?: string | undefined;
@@ -8663,6 +8674,7 @@ export class CreateLandCommand implements ICreateLandCommand {
 
     init(_data?: any) {
         if (_data) {
+            this.legalPersonId = _data["legalPersonId"];
             this.landType = _data["landType"];
             this.area = _data["area"];
             this.certificateNumber = _data["certificateNumber"];
@@ -8685,6 +8697,7 @@ export class CreateLandCommand implements ICreateLandCommand {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["legalPersonId"] = this.legalPersonId;
         data["landType"] = this.landType;
         data["area"] = this.area;
         data["certificateNumber"] = this.certificateNumber;
@@ -8700,6 +8713,7 @@ export class CreateLandCommand implements ICreateLandCommand {
 }
 
 export interface ICreateLandCommand {
+    legalPersonId?: string | undefined;
     landType?: LandType;
     area?: number;
     certificateNumber?: string | undefined;
@@ -9035,6 +9049,7 @@ export interface ICoOwnedLandResponse extends ILandResponse {
 }
 
 export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
+    legalPersonId?: string | undefined;
     name?: string;
     taxNumber?: string | undefined;
     organizationType?: OrganizationType;
@@ -9060,6 +9075,7 @@ export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
 
     init(_data?: any) {
         if (_data) {
+            this.legalPersonId = _data["legalPersonId"];
             this.name = _data["name"];
             this.taxNumber = _data["taxNumber"];
             this.organizationType = _data["organizationType"];
@@ -9089,6 +9105,7 @@ export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["legalPersonId"] = this.legalPersonId;
         data["name"] = this.name;
         data["taxNumber"] = this.taxNumber;
         data["organizationType"] = this.organizationType;
@@ -9111,6 +9128,7 @@ export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
 }
 
 export interface ICreateLegalPersonCommand {
+    legalPersonId?: string | undefined;
     name?: string;
     taxNumber?: string | undefined;
     organizationType?: OrganizationType;
@@ -9506,6 +9524,7 @@ export interface ICoOwnedLegalPersonResponse extends ILegalPersonResponse {
 }
 
 export class CreateMovablePropertyCommand implements ICreateMovablePropertyCommand {
+    legalPersonId?: string | undefined;
     type?: MovablePropertyType;
     brand?: string;
     bodyType?: string;
@@ -9527,6 +9546,7 @@ export class CreateMovablePropertyCommand implements ICreateMovablePropertyComma
 
     init(_data?: any) {
         if (_data) {
+            this.legalPersonId = _data["legalPersonId"];
             this.type = _data["type"];
             this.brand = _data["brand"];
             this.bodyType = _data["bodyType"];
@@ -9552,6 +9572,7 @@ export class CreateMovablePropertyCommand implements ICreateMovablePropertyComma
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["legalPersonId"] = this.legalPersonId;
         data["type"] = this.type;
         data["brand"] = this.brand;
         data["bodyType"] = this.bodyType;
@@ -9570,6 +9591,7 @@ export class CreateMovablePropertyCommand implements ICreateMovablePropertyComma
 }
 
 export interface ICreateMovablePropertyCommand {
+    legalPersonId?: string | undefined;
     type?: MovablePropertyType;
     brand?: string;
     bodyType?: string;

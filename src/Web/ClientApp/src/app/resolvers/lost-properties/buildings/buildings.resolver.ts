@@ -4,5 +4,6 @@ import {LostPropertiesService} from "../../../lost-properties/lost-properties.se
 import {BuildingResponse} from "../../../web-api-client";
 
 export const buildingsResolver: ResolveFn<BuildingResponse[]> = (route, state) => {
+  console.log("aaaaaaaaa");
   return inject(LostPropertiesService).getUserBuildings();
 };

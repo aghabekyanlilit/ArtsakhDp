@@ -8,8 +8,10 @@ public class MovableProperty : BaseAuditableEntity
     public DateTime? ReleaseDate { get; set; }
     public string? VinCode { get; set; }
     public string? RegistrationNumber { get; set; }
-    public Guid PersonId { get; set; }
+    public Guid? PersonId { get; set; }
     public Person Person { get; set; }
+    public Guid? LegalPersonId { get; set; }
+    public LegalPerson LegalPerson { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
     public bool HasCertificateFiles { get; set; }
     public bool HasTechnicalPassportFiles { get; set; }

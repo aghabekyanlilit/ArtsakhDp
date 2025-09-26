@@ -4,9 +4,15 @@ import {MatMiniFabButton} from "@angular/material/button";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
-import {LegalPersonResponse, OrganizationType} from "../../../web-api-client";
+import { LegalPersonResponse, OrganizationType, VerificationStatus } from "../../../web-api-client";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {NgIf} from "@angular/common";
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatTabsModule, MatTabChangeEvent } from '@angular/material/tabs';
+import { EmptyViewComponent } from "../../../shared/empty-view/empty-view.component";
+import { BuildingsComponent } from "../../../lost-properties/buildings/buildings.component";
+import { LandsComponent } from "../../../lost-properties/lands/lands.component";
+import { MovablePropertiesComponent } from '../../../lost-properties/movable-properties/movable-properties.component';
 
 @Component({
   selector: 'app-legal-entity-card',
@@ -20,7 +26,13 @@ import {NgIf} from "@angular/common";
     MatMiniFabButton,
     TranslatePipe,
     RouterLink,
-    NgIf
+    NgIf,
+    MatExpansionModule,
+    MatTabsModule,
+    EmptyViewComponent,
+    BuildingsComponent,
+    LandsComponent,
+    MovablePropertiesComponent
   ],
   templateUrl: './legal-entity-card.component.html',
   styleUrl: './legal-entity-card.component.css'
@@ -35,9 +47,27 @@ export class LegalEntityCardComponent {
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
 
+  propertiesPanelOpened = false;
+  activeTabIndex = 0;
+
   navigateToEdit(id: string) {
     this.isAdmin ?
       this.#router.navigate([`/admin/lost-properties/legal-entities/${id}/edit`], {relativeTo: this.#activatedRoute}) :
-      this.#router.navigate([`/lost-properties/legal-entities/${id}/edit`], {relativeTo: this.#activatedRoute});
+      this.#router.navigate([`/lost-properties/legal-entities/${id}/edit`], { relativeTo: this.#activatedRoute });
   }
+
+  trackById(index: number, item: any): string {
+    return item.id;
+  }
+
+  onPropertiesPanelOpened() {
+    this.propertiesPanelOpened = true;
+  }
+
+  onTabChange(event: MatTabChangeEvent) {
+    console.log("aaaaaaaaa", event.index);
+    this.activeTabIndex = event.index;
+  }
+
+  protected readonly VerificationStatus = VerificationStatus;
 }

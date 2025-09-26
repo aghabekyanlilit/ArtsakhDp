@@ -10,66 +10,19 @@
   </div>
   <div class="flex-row-wrap flex-row-center gap-30">
     @if (legalEntities().length > 0) {
-      @for (legalEntity of legalEntities(); track legalEntity.id) {
-        <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
-                               [edit]="legalEntity.verificationStatus == VerificationStatus.Pending">
-        </app-legal-entity-card>
-      }
-      <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" class="w-100">
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <div class="flex-row-center gap-10">
-              <mat-icon class="example-tab-icon">domain</mat-icon>
-              {{ 'lostProperties.buildings' | translate }}
-            </div>
-          </ng-template>
-          <app-empty-view
-            [imageUrl]="'assets/images/buildings.svg'"
-            [text]="'lostProperties.noBuildingsYet'"
-            [buttonText]="'lostProperties.addBuilding'"
-            [buttonIcon]="'add'"
-            (buttonClick)="addBuilding()">
-          </app-empty-view>
-        </mat-tab>
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <div class="flex-row-center gap-10">
-              <mat-icon class="example-tab-icon">terrain</mat-icon>
-              {{ 'lostProperties.landPlots' | translate }}
-            </div>
-          </ng-template>
-          <app-empty-view
-            [imageUrl]="'assets/images/lands.svg'"
-            [text]="'lostProperties.noLandPlotsYet'"
-            [buttonText]="'lostProperties.addLandPlot'"
-            [buttonIcon]="'add'"
-            (buttonClick)="addLandPlot()">
-          </app-empty-view>
-        </mat-tab>
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <div class="flex-row-center gap-10">
-              <mat-icon class="example-tab-icon">local_shipping</mat-icon>
-              {{ 'lostProperties.movableProperty' | translate }}
-            </div>
-          </ng-template>
-          <app-empty-view
-            [imageUrl]="'assets/images/movable-property.svg'"
-            [text]="'lostProperties.noMovablePropertiesYet'"
-            [buttonText]="'lostProperties.addMovableProperty'"
-            [buttonIcon]="'add'"
-            (buttonClick)="addMovableProperty()">
-          </app-empty-view>
-        </mat-tab>
-      </mat-tab-group>
+    @for (legalEntity of legalEntities(); track legalEntity.id) {
+    <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
+                           [edit]="legalEntity.verificationStatus == VerificationStatus.Pending">
+    </app-legal-entity-card>
+  
+    }
     } @else {
-      <app-empty-view
-        [imageUrl]="'assets/images/legal-entities.svg'"
-        [text]="'lostProperties.noLegalEntitiesYet'"
-        [buttonText]="'lostProperties.addLegalEntity'"
-        [buttonIcon]="'add'"
-        (buttonClick)="addLegalEntity()">
-      </app-empty-view>
+    <app-empty-view [imageUrl]="'assets/images/legal-entities.svg'"
+                    [text]="'lostProperties.noLegalEntitiesYet'"
+                    [buttonText]="'lostProperties.addLegalEntity'"
+                    [buttonIcon]="'add'"
+                    (buttonClick)="addLegalEntity()">
+    </app-empty-view>
     }
   </div>
 </div>

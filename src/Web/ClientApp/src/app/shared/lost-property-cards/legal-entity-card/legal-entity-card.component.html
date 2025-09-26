@@ -62,15 +62,63 @@
           <div class="flex-column gap-10 flex-auto">
             <div class="flex-row gap-10">
               <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
-              <div class="mat-body-large">{{ 'lostProperties.coOwners' | translate }}
+              <div class="mat-body-large">
+                {{ 'lostProperties.coOwners' | translate }}
                 ({{ legalEntity.coOwners.length }})
               </div>
             </div>
             @for (coOwner of legalEntity.coOwners; track coOwner.id) {
-              <app-co-owner [coOwner]="coOwner" [isLegal]="true" [isEditable]="false"></app-co-owner>
+            <app-co-owner [coOwner]="coOwner" [isLegal]="true" [isEditable]="false"></app-co-owner>
             }
           </div>
         </div>
+      </div>
+      <div style="width:100%; margin-top: 10px;" *ngIf="legalEntity.verificationStatus == VerificationStatus.Approved">
+        <mat-accordion >
+          <mat-expansion-panel (opened)="onPropertiesPanelOpened()">
+            <mat-expansion-panel-header style="background-color: #d7e3ff;">
+              <mat-panel-title>
+                {{'lostProperty' | translate}}
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" class="w-100"
+                           (selectedTabChange)="onTabChange($event)">
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="flex-row-center gap-10">
+                    <mat-icon class="example-tab-icon">domain</mat-icon>
+                    {{ 'lostProperties.buildings' | translate }}
+                  </div>
+                </ng-template>
+                <ng-container *ngIf="activeTabIndex === 0 && propertiesPanelOpened">
+                  <app-buildings [legalPersonId]="legalEntity.id"></app-buildings>
+                </ng-container>
+              </mat-tab>
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="flex-row-center gap-10">
+                    <mat-icon class="example-tab-icon">terrain</mat-icon>
+                    {{ 'lostProperties.landPlots' | translate }}
+                  </div>
+                </ng-template>
+                <ng-container *ngIf="activeTabIndex === 1 && propertiesPanelOpened">
+                  <app-lands [legalPersonId]="legalEntity.id"></app-lands>
+                </ng-container>
+              </mat-tab>
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="flex-row-center gap-10">
+                    <mat-icon class="example-tab-icon">local_shipping</mat-icon>
+                    {{ 'lostProperties.movableProperty' | translate }}
+                  </div>
+                </ng-template>
+                <ng-container *ngIf="activeTabIndex === 2 && propertiesPanelOpened">
+                  <app-movable-properties [legalPersonId]="legalEntity.id"></app-movable-properties>
+                </ng-container>
+              </mat-tab>
+            </mat-tab-group>
+          </mat-expansion-panel>
+        </mat-accordion>
       </div>
     </mat-card-content>
   </mat-card>

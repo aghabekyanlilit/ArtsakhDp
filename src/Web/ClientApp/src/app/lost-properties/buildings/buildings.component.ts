@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, Input } from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
@@ -11,7 +11,9 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
-import {BuildingCardComponent} from "../../shared/lost-property-cards/building-card/building-card.component";
+import { BuildingCardComponent } from "../../shared/lost-property-cards/building-card/building-card.component";
+import { LostPropertiesService } from "../lost-properties.service";
+import { UserStateService } from '../../core/services/user-state.service';
 
 @Component({
   selector: 'app-buildings',
@@ -31,22 +33,43 @@ export class BuildingsComponent implements OnInit{
   readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly lostPropertiesService = inject(LostPropertiesService);
   protected readonly BuildingType = BuildingType;
+  @Input() legalPersonId?: string;
+
   buildings = signal<BuildingResponse[]>([]);
 
+  user = inject(UserStateService).user;
+
   ngOnInit() {
-    this.activatedRoute.data.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      map((res: any) => res.data as BuildingResponse[]),
-      tap(res=>{
-        this.buildings.set(res);
-      }),
-    ).subscribe();
+    if (this.legalPersonId) {
+      this.lostPropertiesService.getUserBuildings(null, this.legalPersonId).pipe(
+        tap(res => this.buildings.set(res))
+      ).subscribe();
+    }
+    else {
+      const resolvedData = this.activatedRoute.snapshot.data['data'] as BuildingResponse[];
+
+      if (resolvedData) {
+        this.buildings.set(resolvedData);
+      }
+    }
+  }
+  get isCustomer() {
+    return this.user()?.roles.includes('User');
   }
 
   addBuilding() {
-    this.router.navigate(['new'], { relativeTo: this.activatedRoute });
+    if (this.legalPersonId) {
+      this.router.navigate(
+        ['/lost-properties/buildings/new'],
+        { queryParams: { legalPersonId: this.legalPersonId } }
+      );
+    } else {
+      this.router.navigate(['new'], { relativeTo: this.activatedRoute });
+    }
   }
+
 
   protected readonly VerificationStatus = VerificationStatus;
 }

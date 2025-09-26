@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, Input } from '@angular/core';
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";import {BuildingType, LandResponse, LandType, VerificationStatus} from "../../web-api-client";
@@ -7,6 +7,8 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 import {LandCardComponent} from "../../shared/lost-property-cards/land-card/land-card.component";
+import { LostPropertiesService } from "../lost-properties.service";
+import { UserStateService } from '../../core/services/user-state.service';
 
 @Component({
   selector: 'app-lands',
@@ -25,22 +27,44 @@ export class LandsComponent implements OnInit{
   readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly lostPropertiesService = inject(LostPropertiesService);
   protected readonly BuildingType = BuildingType;
   protected readonly LandType = LandType;
   landPlots: LandResponse[] = [];
 
+  user = inject(UserStateService).user;
+
+  @Input() legalPersonId?: string;
+
   ngOnInit() {
-    this.activatedRoute.data.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      map((res: any) => res.data as LandResponse[]),
-      tap(res=>{
-        this.landPlots = res;
-      }),
-    ).subscribe();
+    if (this.legalPersonId) {
+      this.lostPropertiesService.getUserLands(null, this.legalPersonId).pipe(
+        tap(res => this.landPlots = res)
+      ).subscribe();
+    }
+    else {
+      this.activatedRoute.data.pipe(
+        takeUntilDestroyed(this.destroyRef),
+        map((res: any) => res.data as LandResponse[]),
+        tap(res => {
+          this.landPlots = res;
+        }),
+      ).subscribe();
+    }
+  }
+  get isCustomer() {
+    return this.user()?.roles.includes('User');
   }
 
   addLandPlot() {
-    this.router.navigate(['new'], { relativeTo: this.activatedRoute });
+    if (this.legalPersonId) {
+      this.router.navigate(
+        ['/lost-properties/lands/new'],
+        { queryParams: { legalPersonId: this.legalPersonId } }
+      );
+    } else {
+      this.router.navigate(['new'], { relativeTo: this.activatedRoute });
+    }
   }
 
     protected readonly VerificationStatus = VerificationStatus;

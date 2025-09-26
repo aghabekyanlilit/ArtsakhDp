@@ -66,8 +66,9 @@ export class LostPropertiesService {
     return this.#coOwner.coOwners_GetCoOwnerBySocialCard(this.#languageService.currentLanguageEnum, ssn, birthdate);
   }
 
-  getUserBuildings(personId = null){
-    return this.#buildings.buildings_GetUserBuildings(personId, this.#languageService.currentLanguageEnum)
+  getUserBuildings(personId = null, legalPersonId = null) {
+    console.log(  "bbbbbbb");
+    return this.#buildings.buildings_GetUserBuildings(personId, legalPersonId, this.#languageService.currentLanguageEnum)
   }
 
   getBuildingById(id: string){
@@ -102,8 +103,8 @@ export class LostPropertiesService {
     return this.#lands.lands_GetById(id, this.#languageService.currentLanguageEnum)
   }
 
-  getUserLands(personId = null){
-    return this.#lands.lands_GetUserLands(personId, this.#languageService.currentLanguageEnum)
+  getUserLands(personId = null, legalPersonId = null){
+    return this.#lands.lands_GetUserLands(personId, legalPersonId, this.#languageService.currentLanguageEnum)
   }
   //#endregion
 
@@ -134,8 +135,8 @@ export class LostPropertiesService {
     return this.#movableProperties.movableProperties_GetById(id, this.#languageService.currentLanguageEnum)
   }
 
-  getUserMovableProperties(personId = null){
-    return this.#movableProperties.movableProperties_GetUserMovableProperties(personId, this.#languageService.currentLanguageEnum)
+  getUserMovableProperties(personId = null, legalPersonId = null){
+    return this.#movableProperties.movableProperties_GetUserMovableProperties(personId, legalPersonId, this.#languageService.currentLanguageEnum)
   }
   //#endregion
 

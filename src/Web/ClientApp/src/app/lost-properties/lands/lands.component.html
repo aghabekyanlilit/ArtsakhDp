@@ -1,7 +1,7 @@
 <div class="main-container">
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'lostProperties.landPlots' | translate }}</div>
-    @if (landPlots.length > 0) {
+    @if (landPlots.length > 0 && isCustomer) {
       <button mat-stroked-button (click)="addLandPlot()">
         {{ 'lostProperties.addLandPlot' | translate }}
         <mat-icon class="material-icons-outlined">add</mat-icon>
@@ -11,7 +11,7 @@
   <div class="flex-row-wrap flex-row-center gap-30">
     @if (landPlots.length > 0) {
       @for (land of landPlots; track land.id) {
-        <app-land-card [land]="land" class="w-100" [edit]="land.verificationStatus == VerificationStatus.Pending">
+        <app-land-card [land]="land" class="w-100" [edit]="land.verificationStatus == VerificationStatus.Pending && isCustomer">
         </app-land-card>
       }
     } @else {

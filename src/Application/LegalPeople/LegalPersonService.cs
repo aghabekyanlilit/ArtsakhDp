@@ -687,7 +687,7 @@ public class LegalPersonService(
     }
 
     public async Task<List<CoOwnedLegalPersonResponse>> GetCoOwnedLegalPeopleAsync(
-        GetUserLegalPeopleQuery query,
+        GetCoOwnedLegalPeopleQuery query,
         CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();

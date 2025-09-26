@@ -488,12 +488,22 @@
             "x-position": 1
           },
           {
+            "name": "LegalPersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
             "name": "Language",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/Language"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -1396,12 +1406,22 @@
             "x-position": 1
           },
           {
+            "name": "LegalPersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
             "name": "Language",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/Language"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -2236,12 +2256,22 @@
             "x-position": 1
           },
           {
+            "name": "LegalPersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
             "name": "Language",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/Language"
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -6107,6 +6137,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "legalPersonId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "buildingType": {
             "$ref": "#/components/schemas/BuildingType"
           },
@@ -6757,6 +6792,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "legalPersonId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "landType": {
             "$ref": "#/components/schemas/LandType"
           },
@@ -6977,6 +7017,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "legalPersonId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "name": {
             "type": "string"
           },
@@ -7277,6 +7322,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "legalPersonId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "type": {
             "$ref": "#/components/schemas/MovablePropertyType"
           },

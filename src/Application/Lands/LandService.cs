@@ -47,18 +47,35 @@ public class LandService(
 
             await context.BeginTransactionAsync();
 
-            var personExists = await context.People
-                 .AsNoTracking()
-                 .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+            if (request.LegalPersonId.HasValue)
+            {
+                var legalPerson = await context.LegalPeople
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.Id == request.LegalPersonId, cancellationToken)
+                    ?? throw new NotFoundException(nameof(LegalPerson));
 
-            if (!personExists)
-                throw new RestApiResponseException("Person is not approved.");
+                if (legalPerson.VerificationStatus != VerificationStatus.Approved)
+                    throw new RestApiResponseException("LegalPerson is not approved.");
+
+                if (legalPerson.PersonId != CurrentPersonId)
+                    throw new RestApiResponseException("You do not have permission to add assets for this LegalPerson.");
+            }
+            else
+            {
+                var personExists = await context.People
+                     .AsNoTracking()
+                     .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+
+                if (!personExists)
+                    throw new RestApiResponseException("Person is not approved.");
+            }
 
             var addressId = await addressService.UpsertAddressAsync(request.Address, cancellationToken);
 
             var land = new Land
             {
-                PersonId = CurrentPersonId,
+                PersonId = request.LegalPersonId == null ? CurrentPersonId : null,
+                LegalPersonId = request.LegalPersonId,
                 LandType = request.LandType,
                 Area = request.Area,
                 CertificateNumber = request.CertificateNumber,
@@ -114,16 +131,31 @@ public class LandService(
             await context.BeginTransactionAsync();
 
             var land = await context.Lands
+                .Include(l => l.LegalPerson)
                 .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken)
                 ?? throw new NotFoundException(nameof(Land));
 
             var currentPersonId = currentUserService.PersonId;
-
             bool hasEditPermission = false;
 
-            if (!currentUserService.IsInRole(Roles.SuperAdmin) && currentPersonId != null && land.PersonId == currentPersonId)
+            if (currentUserService.IsInRole(Roles.SuperAdmin))
             {
-                hasEditPermission = land.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
+                hasEditPermission = true;
+            }
+
+            else if (currentPersonId != null)
+            {
+                if (land.PersonId == currentPersonId)
+                {
+                    hasEditPermission = land.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
+                }
+
+                else if (land.LegalPersonId.HasValue &&
+                         land.LegalPerson != null &&
+                         land.LegalPerson.PersonId == currentPersonId)
+                {
+                    hasEditPermission = land.VerificationStatus is VerificationStatus.None or VerificationStatus.Pending;
+                }
             }
 
             if (!hasEditPermission)
@@ -278,8 +310,11 @@ public class LandService(
                l.CertificateNumber,
                l.HasCertificateFiles,
                l.VerificationStatus,
-               OwnerTranslations = l.Person.PersonTranslations,
-               OwnerSocialCard = l.Person.SocialCard,
+               PersonOwnerTranslations = l.Person != null ? l.Person.PersonTranslations : l.LegalPerson.Person.PersonTranslations,
+               PersonOwnerSocialCard = l.Person != null ? l.Person.SocialCard : l.LegalPerson.Person.SocialCard,
+
+               LegalPersonOwnerName = l.LegalPerson != null ? l.LegalPerson.Name : null,
+               LegalPersonOwnerCode = l.LegalPerson != null ? l.LegalPerson.TaxNumber : null,
                Address = new
                {
                    l.Address.Id,
@@ -320,6 +355,23 @@ public class LandService(
             OwnershipPercentage = a.OwnershipPercentage
         }).ToList();
 
+        string? ownerFullName = null;
+        string? ownerSocialCard = null;
+
+        if (landData.PersonOwnerTranslations != null)
+        {
+            ownerFullName = TranslationHelper.GetLocalizedValue(landData.PersonOwnerTranslations, langCode, t => t.FirstName)
+                             + " " +
+                             TranslationHelper.GetLocalizedValue(landData.PersonOwnerTranslations, langCode, t => t.LastName);
+            ownerSocialCard = landData.PersonOwnerSocialCard;
+        }
+        if (landData.LegalPersonOwnerName != null)
+        {
+            ownerFullName += landData.LegalPersonOwnerCode != null
+                    ? $" ({landData.LegalPersonOwnerName} - {landData.LegalPersonOwnerCode})"
+                    : $" ({landData.LegalPersonOwnerName})";
+        }
+
         var landResponse = new LandResponse
         {
             Id = landData.Id,
@@ -339,10 +391,8 @@ public class LandService(
                 ProvinceName = landData.Address.ProvinceName,
                 CommunityName = landData.Address.CommunityName
             },
-            OwnerFullName = TranslationHelper.GetLocalizedValue(landData.OwnerTranslations, langCode, t => t.FirstName)
-                        + " " +
-                        TranslationHelper.GetLocalizedValue(landData.OwnerTranslations, langCode, t => t.LastName),
-            OwnerSocialCard = landData.OwnerSocialCard,
+            OwnerFullName = ownerFullName,
+            OwnerSocialCard = ownerSocialCard,
             CoOwners = coOwners
             // Optional: uncomment when needed
             //Files = l.LandFiles.Select(f => new FileMetadataResponse
@@ -369,6 +419,7 @@ public class LandService(
            .AsNoTracking()
            .Include(l => l.Person)
                 .ThenInclude(p => p.PersonTranslations)
+           .Include(b => b.LegalPerson)
            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.Code))
@@ -387,16 +438,16 @@ public class LandService(
             landsQueryable = landsQueryable.Where(u => u.LandType == query.LandType.Value);
 
         if (query.RepublicId.HasValue)
-            landsQueryable = landsQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RepublicId);
+            landsQueryable = landsQueryable.Where(u => u.Address.RepublicId == query.RepublicId);
 
         if (query.ProvinceId.HasValue)
-            landsQueryable = landsQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.ProvinceId);
+            landsQueryable = landsQueryable.Where(u => u.Address.ProvinceId == query.ProvinceId);
 
         if (query.CommunityId.HasValue)
-            landsQueryable = landsQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.CommunityId);
+            landsQueryable = landsQueryable.Where(u => u.Address.CommunityId == query.CommunityId);
 
         if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
-            landsQueryable = landsQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+            landsQueryable = landsQueryable.Where(u => u.Address.StreetAndNumber.Contains(query.StreetAndNumber));
 
         if (query.VerificationStatus != VerificationStatus.None)
             landsQueryable = landsQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
@@ -448,7 +499,8 @@ public class LandService(
             HasCertificateFiles = x.Land.HasCertificateFiles,
             VerificationStatus = x.Land.VerificationStatus,
             Address = x.Address,
-            OwnerFullName = TranslationHelper.GetLocalizedValue(x.Land.Person.PersonTranslations, langCode, t => t.FirstName)
+            OwnerFullName = x.Land.LegalPerson != null ? x.Land.LegalPerson.Name
+                            : TranslationHelper.GetLocalizedValue(x.Land.Person.PersonTranslations, langCode, t => t.FirstName)
                             + " " +
                             TranslationHelper.GetLocalizedValue(x.Land.Person.PersonTranslations, langCode, t => t.LastName),
             FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
@@ -458,16 +510,30 @@ public class LandService(
         return new PaginatedList<LandInfoResponse>(result, list.TotalCount, query.PageNumber, query.PageSize);
     }
 
-    public async Task<List<LandResponse>> GetUserLandsAsync(GetUserLandsQuery query, CancellationToken cancellationToken)
+    public async Task<List<LandResponse>> GetUserLandsAsync(
+        GetUserLandsQuery query, 
+        CancellationToken cancellationToken)
     {
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
-        var currentPersonId = query.PersonId ?? CurrentPersonId;
 
-        var lands = await context.Lands
-            .AsNoTracking()
-            .Where(l => l.PersonId == currentPersonId)
+        var landsQuery = context.Lands.AsNoTracking();
+
+        if (query.LegalPersonId.HasValue)
+        {
+            landsQuery = landsQuery.Where(b => b.LegalPersonId == query.LegalPersonId.Value);
+        }
+        else
+        {
+            var personId = query.PersonId ?? CurrentPersonId;
+
+            landsQuery = landsQuery.Where(b =>
+                b.PersonId == personId ||
+                (b.LegalPersonId != null && b.LegalPerson.PersonId == personId));
+        }
+
+        var lands = await landsQuery
             .OrderByDescending(l => l.Created)
             .Select(l => new
             {
@@ -592,7 +658,9 @@ public class LandService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<List<CoOwnedLandResponse>> GetCoOwnedLandsAsync(GetUserLandsQuery query, CancellationToken cancellationToken)
+    public async Task<List<CoOwnedLandResponse>> GetCoOwnedLandsAsync(
+        GetCoOwnedLandsQuery query, 
+        CancellationToken cancellationToken)
     {
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
@@ -621,8 +689,10 @@ public class LandService(
                 l.HasCertificateFiles,
                 l.VerificationStatus,
                 OwnerId = l.PersonId,
-                OwnerTranslations = l.Person.PersonTranslations,
-                OwnerSocialCard = l.Person.SocialCard,
+                OwnerTranslations = l.Person != null ? l.Person.PersonTranslations : null,
+                OwnerSocialCard = l.Person != null ? l.Person.SocialCard : null,
+                LegalPersonName = l.LegalPerson != null ? l.LegalPerson.Name : null,
+                LegalPersonTaxNumber = l.LegalPerson != null ? l.LegalPerson.TaxNumber : null,
                 Address = new
                 {
                     l.Address.Id,
@@ -685,10 +755,12 @@ public class LandService(
                 },
                 Owner = new OwnerResponse
                 {
-                    Id = l.OwnerId,
-                    FullName = TranslationHelper.GetLocalizedValue(l.OwnerTranslations, langCode, t => t.FirstName) + " " +
-                               NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(l.OwnerTranslations, langCode, t => t.LastName)),
-                    SocialCard = l.OwnerSocialCard
+                    Id = l.OwnerId ?? Guid.Empty,
+                    FullName = l.OwnerTranslations != null
+                        ? TranslationHelper.GetLocalizedValue(l.OwnerTranslations, langCode, t => t.FirstName) + " " +
+                          NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(l.OwnerTranslations, langCode, t => t.LastName))
+                        : l.LegalPersonName ?? string.Empty,
+                    SocialCard = l.OwnerSocialCard ?? l.LegalPersonTaxNumber ?? string.Empty
                 },
                 CoOwners = coOwners
             };
@@ -710,7 +782,7 @@ public class LandService(
 
         var lands = await context.Lands
             .AsNoTracking()
-            .Where(b => familyIds.Contains(b.PersonId))
+            .Where(b => b.PersonId != null && familyIds.Contains((Guid)b.PersonId))
             .OrderByDescending(l => l.Created)
             .Select(l => new
             {

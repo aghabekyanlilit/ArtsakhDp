@@ -7,7 +7,7 @@ import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
-import {NgForOf, NgIf} from "@angular/common";
+import { NgForOf, NgIf, Location } from "@angular/common";
 import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {
@@ -63,6 +63,8 @@ export class MovablePropertyUpsertComponent implements OnInit {
   readonly destroyRef = inject(DestroyRef);
   readonly route = inject(ActivatedRoute);
   readonly lostPropertiesService = inject(LostPropertiesService);
+  private location = inject(Location);
+
   private router = inject(Router);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
@@ -71,8 +73,22 @@ export class MovablePropertyUpsertComponent implements OnInit {
   formGroup: FormGroup;
   id: string;
 
+  legalPersonId?: string;
+
   ngOnInit(): void {
     this.buildForm();
+
+    this.route.queryParams
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap(params => {
+          if (params['legalPersonId']) {
+            this.legalPersonId = params['legalPersonId'];
+          }
+        })
+      )
+      .subscribe();
+
     this.route.params.pipe(
       takeUntilDestroyed(this.destroyRef),
       map(params => params["id"]),
@@ -122,6 +138,7 @@ export class MovablePropertyUpsertComponent implements OnInit {
       })
       : Object.assign(new CreateMovablePropertyCommand(), formValue, {
         coOwnerIds: this.coOwners().map(x => x.id),
+        legalPersonId: this.legalPersonId
       });
 
     const request$ = this.id
@@ -130,9 +147,7 @@ export class MovablePropertyUpsertComponent implements OnInit {
 
     request$.pipe(
       takeUntilDestroyed(this.destroyRef),
-      tap(res => {
-        this.router.navigate([this.id ? '../../' : '../'], { relativeTo: this.route });
-      }),
+      tap(() => this.location.back()),
       finalize(() => this.isLoading.set(false)),
       catchError(res => throwError(() => res.errors))
     ).subscribe();

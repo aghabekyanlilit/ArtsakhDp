@@ -11,6 +11,8 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {LegalEntityCardComponent} from "../../shared/lost-property-cards/legal-entity-card/legal-entity-card.component";
+import { CommonModule } from '@angular/common';
+import { MatExpansionModule } from '@angular/material/expansion';
 
 @Component({
   selector: 'app-legal-entities',
@@ -21,7 +23,9 @@ import {LegalEntityCardComponent} from "../../shared/lost-property-cards/legal-e
     MatButtonModule,
     MatTabsModule,
     EmptyViewComponent,
-    LegalEntityCardComponent
+    LegalEntityCardComponent,
+    CommonModule,
+    MatExpansionModule
   ],
   templateUrl: './legal-entities.component.html',
   styleUrl: './legal-entities.component.css',
@@ -49,9 +53,8 @@ export class LegalEntitiesComponent implements OnInit{
     this.router.navigate(['new'], { relativeTo: this.activatedRoute });
   }
 
-  addBuilding() {}
-  addLandPlot() {}
-  addMovableProperty() {}
+
+
 
     protected readonly VerificationStatus = VerificationStatus;
 }
