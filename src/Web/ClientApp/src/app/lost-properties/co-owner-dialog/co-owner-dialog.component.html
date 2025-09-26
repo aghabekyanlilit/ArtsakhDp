@@ -88,11 +88,11 @@
           </mat-form-field>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
             <mat-label>{{ 'person.birthdate' | translate }}</mat-label>
-            <input matInput [matDatepicker]="picker" formControlName="birthdate">
+            <input matInput [matDatepicker]="picker" [max]="maxDate" formControlName="birthdate">
             <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker #picker></mat-datepicker>
           </mat-form-field>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-49">
+          <mat-form-field *ngIf="!form.get('notCitizen').value" appearance="outline" subscriptSizing="dynamic" class="w-49">
             <mat-label>{{ 'lostProperties.socialCard' | translate }}</mat-label>
             <input type="text" matInput formControlName="socialCard">
           </mat-form-field>
