@@ -13,3 +13,41 @@
   letter-spacing: 0.25px;
   line-height: 20px;
 }
+
+fieldset {
+  all: revert;
+  border: 1px solid rgba(186, 26, 26, 1);
+  border-radius: 4px;
+  padding: 30px 16px;
+  font-size: 16px;
+}
+
+legend{
+  all: revert;
+  color: rgba(186, 26, 26, 1);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.p-0-20{
+  padding: 0 20px;
+}
+
+.w-69{
+  width: 69%;
+}
+
+.w-29{
+  width: 29%;
+}
+
+.create-coOwner-form{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 20px
+}
+
+.w-49{
+  width: 49%;
+}
