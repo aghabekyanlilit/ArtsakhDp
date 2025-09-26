@@ -32,6 +32,9 @@ public class EmployeeService(
         if (user.EmployeeProfile is null)
             throw new RestApiResponseException("Employee profile not found.");
 
+        if (user.DisableDate != null)
+            throw new RestApiResponseException("Cannot edit data of a deactivated employee.");
+
         user.PreferredLanguage = request.Name.Language;
 
         user.EmployeeProfile.FirstName = request.Name.FirstName;
@@ -140,39 +143,34 @@ public class EmployeeService(
         };
     }
 
-    public async Task<PaginatedList<UserResponse>> GetEmployeesByDisabledStatusAsync(GetEmployeesByDisabledStatusQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<UserResponse>> GetEmployeesByDisabledStatusAsync(
+        GetEmployeesByDisabledStatusQuery query, 
+        CancellationToken cancellationToken)
     {
         var langCode = query.Language.ToCode();
 
-        var usersQuery = from user in userManager.Users
-                         join ep in context.EmployeeProfiles on user.Id equals ep.UserId into epGroup
-                         from employeeProfile in epGroup.DefaultIfEmpty()
-                         where query.IsDisabled ? user.DisableDate != null : user.DisableDate == null
-                         where employeeProfile != null
-                         select user;
-
-        usersQuery = usersQuery
+        var usersQuery = context.Users
             .AsNoTracking()
-            .Include(u => u.EmployeeProfile);
+            .Include(u => u.EmployeeProfile)
+            .Where(u => u.EmployeeProfile != null
+                 && (query.IsDisabled ? u.DisableDate != null : u.DisableDate == null));
 
         if (!string.IsNullOrWhiteSpace(query.FirstName))
         {
             usersQuery = usersQuery.Where(u =>
-                u.EmployeeProfile != null && u.EmployeeProfile.FirstName.Trim().ToLower().Contains(query.FirstName.Trim().ToLower()));
+               u.EmployeeProfile!.FirstName.Trim().ToLower().Contains(query.FirstName.Trim().ToLower()));
         }
 
         if (!string.IsNullOrWhiteSpace(query.LastName))
         {
             usersQuery = usersQuery.Where(u =>
-               u.EmployeeProfile != null && u.EmployeeProfile.LastName.Trim().ToLower().Contains(query.LastName.Trim().ToLower()));
+               u.EmployeeProfile!.LastName.Trim().ToLower().Contains(query.LastName.Trim().ToLower()));
         }
 
         if (!string.IsNullOrWhiteSpace(query.MiddleName))
         {
             usersQuery = usersQuery.Where(u =>
-                u.Person != null &&
-                u.Person.PersonTranslations.Any(t =>
-                    t.MiddleName.Trim().ToLower().Contains(query.MiddleName.Trim().ToLower())));
+                u.EmployeeProfile!.MiddleName.Trim().ToLower().Contains(query.MiddleName.Trim().ToLower()));
         }
 
         if (!string.IsNullOrWhiteSpace(query.PhoneNumber))

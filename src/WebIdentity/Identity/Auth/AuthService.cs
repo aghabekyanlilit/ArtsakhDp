@@ -63,6 +63,9 @@ public class AuthService(
         var user = await userManager.FindByIdAsync(request.UserId)
             ?? throw new NotFoundException(nameof(User), request.UserId);
 
+        if (user.DisableDate != null)
+            throw new RestApiResponseException("Cannot reset password of a deactivated employee.");
+
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
         var validToken = token.Replace(' ', '+');
         var result = await userManager.ResetPasswordAsync(user, validToken, request.NewPassword);

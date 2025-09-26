@@ -1,17 +1,22 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Create;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Update;
+using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Queries;
+using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 
 namespace ArtsakhApp.Application.CoOwners;
 public class CoOwnerService(
     IApplicationDbContext context,
-    ICodeGenerator codeGenerator) : ICoOwnerService
+    ICodeGenerator codeGenerator,
+    ICurrentUserService currentUserService) : ICoOwnerService
 {
     public async Task<Guid> CreateCoOwnerAsync(CreateCoOwnerCommand request, CancellationToken cancellationToken)
     {
@@ -111,34 +116,50 @@ public class CoOwnerService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<CoOwnerResponse?> GetCoOwnerBySocialCardAsync(
+    public async Task<Result<CoOwnerResponse>> GetCoOwnerBySocialCardAsync(
         GetPersonByIdentityQuery request, 
         CancellationToken cancellationToken)
     {
-        var peopleQueryable = context.People
+        var person = await context.People
             .AsNoTracking()
             .Include(p => p.PersonTranslations)
-            .Where(p => p.SocialCard == request.SocialCard);
+            .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
+
+        var currentPersonId = currentUserService.PersonId;
+        var currentPerson = await context.People
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == currentPersonId, cancellationToken);
+
+        if (currentPerson != null && currentPerson.SocialCard == request.SocialCard)
+            return AppErrors.PersonErrors.DataMismatch;
+
+        if (person == null)
+        {
+            if (UniqueSocialNumberGenerator.IsSystemGeneratedSSN(request.SocialCard)
+                && !UniqueSocialNumberGenerator.IsValidGeneratedSSN(request.SocialCard))
+            {
+                return AppErrors.PersonErrors.InvalidSSN;
+            }
+
+            return AppErrors.PersonErrors.NotFound;
+        }
 
         if (DateTime.TryParse(request.Birthdate, out var birthdate))
         {
-            peopleQueryable = peopleQueryable
-                .Where(p => p.Birthdate == birthdate.Date);
+            if (person.Birthdate.Date != birthdate.Date)
+                return AppErrors.PersonErrors.DataMismatch;
         }
-
-        var person = await peopleQueryable.FirstOrDefaultAsync(cancellationToken);
-
-        if (person == null) return null;
 
         var langCode = LanguageHelper.ToCode(request.Language);
         var fullName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName) + " " +
                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName));
 
-        return new CoOwnerResponse
-        {
-            Id = person.Id,
-            FullName = fullName,
-            SocialCard = person.SocialCard,
-        };
+        return Result<CoOwnerResponse>.Success(
+           new CoOwnerResponse
+           {
+               Id = person.Id,
+               FullName = fullName,
+               SocialCard = person.SocialCard,
+           });
     }
 }
