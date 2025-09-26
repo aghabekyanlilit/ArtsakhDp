@@ -92,11 +92,14 @@ public partial class PersonService
             else if (user == null && person.CreatedBy == currentUserService.Id)
             {
                 canEdit = true;
+                var createdBy = await context.People
+                    .FirstOrDefaultAsync(u => u.Id == currentUserService.PersonId, cancellationToken)
+                    ?? throw new NotFoundException(nameof(Person), request.Id!);
 
-                if (person.VerificationStatus is not (
+                if (createdBy.VerificationStatus is not (
                     VerificationStatus.Pending
                     or VerificationStatus.Approved))
-                    throw new InvalidOperationException("Person verification status must be either Pending, or Approved.");
+                    throw new InvalidOperationException("Account verification status must be either Pending, or Approved.");
             }
             else
             {

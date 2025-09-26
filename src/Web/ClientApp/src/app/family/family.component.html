@@ -22,11 +22,11 @@
 
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'family.family' | translate }}</div>
-    @if (family().members.length > 0 && isCustomer) {
-      <button mat-stroked-button (click)="addFamilyMember()">
-        {{ 'family.addFamilyMember' | translate }}
-        <mat-icon class="material-icons-outlined">person_add</mat-icon>
-      </button>
+    @if (family().members.length > 0 && isCustomer && family().head.verificationStatus == VerificationStatus.Approved) {
+    <button mat-stroked-button (click)="addFamilyMember()">
+      {{ 'family.addFamilyMember' | translate }}
+      <mat-icon class="material-icons-outlined">person_add</mat-icon>
+    </button>
     }
   </div>
   @if (family().members.length > 0) {
@@ -51,9 +51,10 @@
             </mat-card-title>
           </mat-card-header>
           <mat-card-actions align="end">
-            <div [matTooltip]="'family.memberIsNotEditable' | translate" [matTooltipDisabled]="member.isEditable">
+            <div [matTooltip]="('familyMember.notEditableReasons.' + NotEditableReason[member.notEditableReason]) | translate" [matTooltipDisabled]="member.isEditable">
               <button mat-button (click)="updateFamilyMember(member.id)"
-                      [disabled]="!member.isEditable" *ngIf="isCustomer">{{ 'edit' | translate }}
+                      [disabled]="!member.isEditable" *ngIf="isCustomer">
+                {{ 'edit' | translate }}
                 <mat-icon class="material-icons-outlined">edit</mat-icon>
               </button>
             </div>

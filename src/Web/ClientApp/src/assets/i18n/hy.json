@@ -559,5 +559,15 @@
       "NOT_FOUND": "Ցավոք, համակարգում չկա գրանցված օգտատեր, որը համապատասխանում է ձեր հարցմանը"
     },
     "PERSON_ALREADY_ATTACHED": "Որոնվող տվյալներով անձը արդեն կցված է"
+  },
+  "familyMember": {
+    "notEditableReasons": {
+      "AlreadyRegistered": "Օգտատերը գրանցված է",
+      "VerificationInProgress": "Ստուգումը ընթացքի մեջ է",
+      "VerificationUnderReview": "Ստուգումը ստուգման փուլում է",
+      "NotCreatedByCurrentUser": "Չի ստեղծվել Ձեր կողմից",
+      "PermissionDenied": "Տվյալ գործողության թույլտվություն չկա",
+      "None": ""
+    }
   }
 }

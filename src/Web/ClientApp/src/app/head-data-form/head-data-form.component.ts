@@ -116,22 +116,25 @@ export class HeadDataFormComponent implements OnInit {
         gender: [data?.gender, Validators.required],
         addressMatches: [data?.addressMatches],
         registrationAddress: this.#fb.group({
+          id: [data?.registrationAddressResponse?.id],
           republicId: [data?.registrationAddressResponse?.republicId, Validators.required],
           provinceId: [data?.registrationAddressResponse?.provinceId, Validators.required],
           communityId: [data?.registrationAddressResponse?.communityId, Validators.required],
           streetAndNumber: [data?.registrationAddressResponse?.streetAndNumber],
         }),
-        residentialAddress: this.#fb.group({
+      residentialAddress: this.#fb.group({
+          id: [data?.residentialAddressResponse?.id],
           republicId: [data?.residentialAddressResponse?.republicId, Validators.required],
           provinceId: [data?.residentialAddressResponse?.provinceId, Validators.required],
           communityId: [data?.residentialAddressResponse?.communityId, Validators.required],
           streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber]
         }),
-        birthplace: this.#fb.group({
-          republicId: [data?.residentialAddressResponse?.republicId, Validators.required],
-          provinceId: [data?.residentialAddressResponse?.provinceId, Validators.required],
-          communityId: [data?.residentialAddressResponse?.communityId, Validators.required],
-          streetAndNumber: [data?.residentialAddressResponse?.streetAndNumber]
+      birthplace: this.#fb.group({
+          id: [data?.birthplaceResponse?.id],
+          republicId: [data?.birthplaceResponse?.republicId, Validators.required],
+          provinceId: [data?.birthplaceResponse?.provinceId, Validators.required],
+          communityId: [data?.birthplaceResponse?.communityId, Validators.required],
+          streetAndNumber: [data?.birthplaceResponse?.streetAndNumber]
         }),
         education: [data?.education],
         degree: [data?.degree],
@@ -266,17 +269,17 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('documentIssuer').value,
         this.formGroup.get('gender').value,
         this.formGroup.get('addressMatches').value,
-        null,
+        this.formGroup.get('registrationAddress')?.get('id')?.value,
         this.formGroup.get('registrationAddress')?.get('republicId')?.value || null,
         this.formGroup.get('registrationAddress')?.get('provinceId')?.value || null,
         this.formGroup.get('registrationAddress')?.get('communityId')?.value || null,
         this.formGroup.get('registrationAddress')?.get('streetAndNumber')?.value || null,
-        null,
+        this.formGroup.get('residentialAddress').get('id').value,
         this.formGroup.get('residentialAddress').get('republicId').value,
         this.formGroup.get('residentialAddress').get('provinceId').value,
         this.formGroup.get('residentialAddress').get('communityId').value,
         this.formGroup.get('residentialAddress').get('streetAndNumber').value,
-        null,
+        this.formGroup.get('birthplace').get('id').value,
         this.formGroup.get('birthplace').get('republicId').value,
         this.formGroup.get('birthplace').get('provinceId').value,
         this.formGroup.get('birthplace').get('communityId').value,

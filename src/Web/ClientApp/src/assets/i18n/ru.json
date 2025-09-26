@@ -569,5 +569,15 @@
       "NOT_FOUND": "К сожалению, в системе отсутствует зарегистрированный пользователь, соответствующий вашему запросу"
     },
     "PERSON_ALREADY_ATTACHED": "Человек с искомыми данными уже прикреплен"
+  },
+  "familyMember": {
+    "notEditableReasons": {
+      "AlreadyRegistered": "Уже зарегистрирован",
+      "VerificationInProgress": "Проверка в процессе",
+      "VerificationUnderReview": "Проверка на рассмотрении",
+      "NotCreatedByCurrentUser": "Не создан текущим пользователем",
+      "PermissionDenied": "Доступ запрещен",
+      "None": ""
+    }
   }
 }

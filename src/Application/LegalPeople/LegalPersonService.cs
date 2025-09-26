@@ -160,6 +160,11 @@ public class LegalPersonService(
 
             await UpdateLegalPersonDetailsAsync(request, legalPerson, cancellationToken);
 
+            if (request.Address != null)
+            {
+                await addressService.UpsertAddressAsync(request.Address, cancellationToken);
+            }
+
             if (request.CoOwners != null)
             {
                 var updateAssetCoOwnershipRequest = new UpsertAssetCoOwnershipWithPercentageCommand

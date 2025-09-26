@@ -109,6 +109,7 @@ export class BuildingUpsertComponent implements OnInit {
       hasCertificateFiles: new FormControl(false, Validators.required),
       coOwnerIds: new FormArray([]),
       registrationAddress: new FormGroup({
+        id: new FormControl(),
         republicId: new FormControl('', Validators.required),
         provinceId: new FormControl('', Validators.required),
         communityId: new FormControl('', Validators.required),

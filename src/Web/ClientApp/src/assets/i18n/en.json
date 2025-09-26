@@ -562,5 +562,15 @@
       "NOT_FOUND": "Unfortunately, there is no registered user matching your request"
     },
     "PERSON_ALREADY_ATTACHED": "Person with the searched data is already attached"
+  },
+  "familyMember": {
+    "notEditableReasons": {
+      "AlreadyRegistered": "Already registered",
+      "VerificationInProgress": "Verification in progress",
+      "VerificationUnderReview": "Verification under review",
+      "NotCreatedByCurrentUser": "Not created by current user",
+      "PermissionDenied": "Permission denied",
+      "None": ""
+    }
   }
 }

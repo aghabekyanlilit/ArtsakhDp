@@ -103,6 +103,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
       map(x => x.data),
       tap((data: FamilyMemberDetailResponse) => {
         this.personFiles = data.personFiles;
+        this.selectedLanguage = this.#languageService.convertEnumToString(data.language);
         this.buildForm(data);
       }),
       finalize(() => this.isLoading.set(false)),
@@ -123,7 +124,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
     this.formGroup = this.#fb.group({
         language: [data.language, Validators.required],
         relationshipType: [data.relationshipType, Validators.required],
-        firstName: [data?.firstName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+      firstName: [data?.firstName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         lastName: [data?.lastName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         middleName: [data?.middleName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         tribeName: [data?.tribeName, Validators.required],
@@ -138,18 +139,21 @@ export class FamilyMemberUpdateComponent implements OnInit {
         gender: [data?.gender, Validators.required],
         addressMatches: [data?.addressMatches],
         registrationAddress: this.#fb.group({
+          id: [data?.registrationAddressResponse?.id],
           republicId: [data?.registrationAddressResponse?.republicId, Validators.required],
           provinceId: [data?.registrationAddressResponse?.provinceId, Validators.required],
           communityId: [data?.registrationAddressResponse?.communityId, Validators.required],
           streetAndNumber: [data?.registrationAddressResponse?.streetAndNumber]
         }),
         residentialAddress: this.#fb.group({
+          id: [data?.residentialAddressResponse?.id],
           republicId: [data?.residentialAddressResponse.republicId, Validators.required],
           provinceId: [data?.residentialAddressResponse.provinceId, Validators.required],
           communityId: [data?.residentialAddressResponse.communityId, Validators.required],
           streetAndNumber: [data?.residentialAddressResponse.streetAndNumber]
         }),
         birthplace: this.#fb.group({
+          id: [data?.birthplaceResponse?.id],
           republicId: [data?.birthplaceResponse.republicId, Validators.required],
           provinceId: [data?.birthplaceResponse.provinceId, Validators.required],
           communityId: [data?.birthplaceResponse.communityId, Validators.required],
@@ -297,17 +301,17 @@ export class FamilyMemberUpdateComponent implements OnInit {
       this.formGroup.get('documentIssuer').value,
       this.formGroup.get('gender').value,
       this.formGroup.get('addressMatches').value,
-      null,
+      this.formGroup.get('registrationAddress')?.get('id')?.value || null,
       this.formGroup.get('registrationAddress')?.get('republicId')?.value || null,
       this.formGroup.get('registrationAddress')?.get('provinceId')?.value || null,
       this.formGroup.get('registrationAddress')?.get('communityId')?.value || null,
       this.formGroup.get('registrationAddress')?.get('streetAndNumber')?.value || null,
-      null,
+      this.formGroup.get('residentialAddress').get('id').value,
       this.formGroup.get('residentialAddress').get('republicId').value,
       this.formGroup.get('residentialAddress').get('provinceId').value,
       this.formGroup.get('residentialAddress').get('communityId').value,
       this.formGroup.get('residentialAddress').get('streetAndNumber').value,
-      null,
+      this.formGroup.get('birthplace').get('id').value,
       this.formGroup.get('birthplace').get('republicId').value,
       this.formGroup.get('birthplace').get('provinceId').value,
       this.formGroup.get('birthplace').get('communityId').value,

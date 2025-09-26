@@ -111,6 +111,7 @@ export class LandUpsertComponent implements OnInit {
       hasCertificateFiles: new FormControl(false, Validators.required),
       coOwnerIds: new FormArray([]),
       address: new FormGroup({
+        id: new FormControl(),
         republicId: new FormControl('', Validators.required),
         provinceId: new FormControl('', Validators.required),
         communityId: new FormControl('', Validators.required),

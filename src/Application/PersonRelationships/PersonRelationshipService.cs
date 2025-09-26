@@ -379,6 +379,8 @@ public class PersonRelationshipService(
             .FirstOrDefaultAsync(cancellationToken) 
             ?? throw new NotFoundException(nameof(Person), personId);
 
+        bool canEditOwnMembers = isOwnFamilyPage && head.VerificationStatus == VerificationStatus.Approved;
+
         var familyMembers = await context.PersonRelationships
              .AsNoTracking()
              .Where(r => r.FromPersonId == personId && r.ToPerson != null)
@@ -396,7 +398,7 @@ public class PersonRelationshipService(
                  x.RelationshipType,
                  x.Person,
                  x.Language,
-                 NotEditableReason = isOwnFamilyPage
+                 NotEditableReason = canEditOwnMembers
                 ? (
                     x.IsRegisteredUser
                         ? NotEditableReason.AlreadyRegistered
