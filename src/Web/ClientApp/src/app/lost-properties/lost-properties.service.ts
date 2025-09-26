@@ -67,7 +67,6 @@ export class LostPropertiesService {
   }
 
   getUserBuildings(personId = null, legalPersonId = null) {
-    console.log(  "bbbbbbb");
     return this.#buildings.buildings_GetUserBuildings(personId, legalPersonId, this.#languageService.currentLanguageEnum)
   }
 

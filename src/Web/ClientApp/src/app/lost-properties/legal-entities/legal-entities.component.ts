@@ -53,8 +53,5 @@ export class LegalEntitiesComponent implements OnInit{
     this.router.navigate(['new'], { relativeTo: this.activatedRoute });
   }
 
-
-
-
-    protected readonly VerificationStatus = VerificationStatus;
+  protected readonly VerificationStatus = VerificationStatus;
 }

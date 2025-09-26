@@ -73,8 +73,9 @@
           </div>
         </div>
       </div>
-      <div style="width:100%; margin-top: 10px;" *ngIf="legalEntity.verificationStatus == VerificationStatus.Approved">
-        <mat-accordion >
+      @if(legalEntity.verificationStatus == VerificationStatus.Approved) {
+      <div class="main-container-margin">
+        <mat-accordion>
           <mat-expansion-panel (opened)="onPropertiesPanelOpened()">
             <mat-expansion-panel-header style="background-color: #d7e3ff;">
               <mat-panel-title>
@@ -120,5 +121,6 @@
           </mat-expansion-panel>
         </mat-accordion>
       </div>
+      }
     </mat-card-content>
   </mat-card>

@@ -6,7 +6,6 @@ import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
 import { LegalPersonResponse, OrganizationType, VerificationStatus } from "../../../web-api-client";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {NgIf} from "@angular/common";
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatTabsModule, MatTabChangeEvent } from '@angular/material/tabs';
 import { EmptyViewComponent } from "../../../shared/empty-view/empty-view.component";
@@ -28,8 +27,7 @@ import {DatePipe, NgIf} from "@angular/common";
     TranslatePipe,
     RouterLink,
     NgIf,
-    DatePipe
-    NgIf,
+    DatePipe,
     MatExpansionModule,
     MatTabsModule,
     EmptyViewComponent,
@@ -68,7 +66,6 @@ export class LegalEntityCardComponent {
   }
 
   onTabChange(event: MatTabChangeEvent) {
-    console.log("aaaaaaaaa", event.index);
     this.activeTabIndex = event.index;
   }
 

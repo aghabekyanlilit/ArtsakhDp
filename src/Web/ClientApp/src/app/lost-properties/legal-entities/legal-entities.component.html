@@ -10,12 +10,12 @@
   </div>
   <div class="flex-row-wrap flex-row-center gap-30">
     @if (legalEntities().length > 0) {
-    @for (legalEntity of legalEntities(); track legalEntity.id) {
-    <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
-                           [edit]="legalEntity.verificationStatus == VerificationStatus.Pending">
-    </app-legal-entity-card>
+      @for (legalEntity of legalEntities(); track legalEntity.id) {
+      <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
+                             [edit]="legalEntity.verificationStatus == VerificationStatus.Pending">
+      </app-legal-entity-card>
   
-    }
+      }
     } @else {
     <app-empty-view [imageUrl]="'assets/images/legal-entities.svg'"
                     [text]="'lostProperties.noLegalEntitiesYet'"
