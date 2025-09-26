@@ -154,15 +154,7 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup.get('middleName')?.updateValueAndValidity();
     });
 
-    //social card validation
-    this.formGroup.get('isLocalCitizen').valueChanges.subscribe(value => {
-      if(value) {
-        this.formGroup.get('socialCard')?.setValidators([Validators.required]);
-      } else {
-        this.formGroup.get('socialCard')?.clearValidators();
-      }
-    });
-
+    this.subscribeToNotCitizenChanges();
     this.setupConditionalValidators();
   }
 
@@ -358,6 +350,12 @@ export class FamilyMemberFormComponent implements OnInit {
     this.searchMemberForm.markAllAsTouched();
     if(this.searchMemberForm.invalid) return;
 
+    if(!!this.searchMemberForm.get('notCitizen').value){
+      this.stepper.selected.completed = true;
+      this.stepper.next();
+      return;
+    }
+
     this.isLoading.set(true);
 
     this.#people.getBySocialCard(this.currentLanguage, this.searchMemberForm.get('socialCard').value,
@@ -381,7 +379,7 @@ export class FamilyMemberFormComponent implements OnInit {
               relationshipType: new FormControl('', Validators.required)
             });
           }
-     
+
           this.searchResultUser.set(person);
           this.patchSSNAndBirthdate();
           this.isLoading.set(false);
@@ -435,5 +433,29 @@ export class FamilyMemberFormComponent implements OnInit {
     }
 
     this.formGroup.get('birthdate')?.patchValue(this.searchResultUser()?.birthdate);
+  }
+
+  subscribeToNotCitizenChanges(){
+    this.searchMemberForm.get('notCitizen').valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(value => {
+        if(value){
+          this.searchMemberForm.get('socialCard').reset()
+          this.searchMemberForm.get('socialCard').disable()
+          this.searchMemberForm.get('socialCard').removeValidators(Validators.required)
+          this.searchMemberForm.get('birthdate').reset()
+          this.searchMemberForm.get('birthdate').disable()
+          this.searchMemberForm.get('birthdate').removeValidators(Validators.required)
+        }
+        else{
+          this.searchMemberForm.get('socialCard').enable()
+          this.searchMemberForm.get('socialCard').addValidators(Validators.required)
+          this.searchMemberForm.get('socialCard').updateValueAndValidity()
+          this.searchMemberForm.get('birthdate').enable()
+          this.searchMemberForm.get('birthdate').addValidators(Validators.required)
+          this.searchMemberForm.get('birthdate').updateValueAndValidity()
+        }
+      })
+    ).subscribe()
   }
 }
