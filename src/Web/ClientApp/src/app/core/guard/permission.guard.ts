@@ -12,7 +12,7 @@ export const permissionGuard: CanActivateFn = (route, state) => {
 
   return users.users_GetUserInfo(languageService.currentLanguageEnum).pipe(
     map(res => {
-      return res.permissions.find(p=>
+      return res.roles.includes('SuperAdmin') || res.permissions.find(p=>
           p.actionTypes.includes(requiredPermission) && p.informationType == requiredInfo) != null;
     })
   );

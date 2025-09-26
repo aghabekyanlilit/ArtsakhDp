@@ -7,13 +7,40 @@ import {
 } from "../../resolvers/admin/lost-properties/movable-properties/movable-properties.resolver";
 import {permissionGuard} from "../../core/guard/permission.guard";
 import {ActionType, InformationType} from "../../auth-api-client";
+import {statusHistoryResolver} from "../../resolvers/people/status-history/status-history.resolver";
+import {LostPropertiesComponent} from "./lost-properties.component";
 
 export const lostPropertiesRoutes: Routes = [
   {
-    path: 'buildings',
-    loadComponent: () => import('./buildings/buildings.component').then(b => b.BuildingsComponent),
-    resolve: { paginatedList: buildingsResolver },
-    runGuardsAndResolvers: 'always'
+    path: '',
+    component: LostPropertiesComponent,
+    children: [
+      {
+        path: 'buildings',
+        loadComponent: () => import('./buildings/buildings.component').then(b => b.BuildingsComponent),
+        resolve: { paginatedList: buildingsResolver },
+        runGuardsAndResolvers: 'always'
+      },
+      {
+        path: 'landPlots',
+        loadComponent: () => import('./lands/lands.component').then(l => l.LandsComponent),
+        resolve: { paginatedList: landsResolver },
+        runGuardsAndResolvers: 'always'
+      },
+      {
+        path: 'legalEntities',
+        loadComponent: () => import('./legal-entities/legal-entities.component').then(l => l.LegalEntitiesComponent),
+        resolve: { paginatedList: legalEntitiesResolver },
+        runGuardsAndResolvers: 'always'
+      },
+      {
+        path: 'movableProperty',
+        loadComponent: () => import('./movable-properties/movable-properties.component').then(m => m.MovablePropertiesComponent),
+        resolve: { paginatedList: movablePropertiesResolver },
+        runGuardsAndResolvers: 'always'
+      },
+      { path: '', redirectTo: 'buildings', pathMatch: 'full' },
+    ]
   },
   {
     path: 'buildings/:id/edit',
@@ -23,9 +50,10 @@ export const lostPropertiesRoutes: Routes = [
     canActivate: [permissionGuard]
   },
   {
-    path: 'landPlots',
-    loadComponent: () => import('./lands/lands.component').then(l => l.LandsComponent),
-    resolve: { paginatedList: landsResolver },
+    path: 'buildings/:id/status-history',
+    loadComponent: () => import('../lost-properties/status-history/status-history.component')
+      .then(b => b.StatusHistoryComponent),
+    resolve: { paginatedList: statusHistoryResolver },
     runGuardsAndResolvers: 'always'
   },
   {
@@ -36,12 +64,6 @@ export const lostPropertiesRoutes: Routes = [
     canActivate: [permissionGuard]
   },
   {
-    path: 'legalEntities',
-    loadComponent: () => import('./legal-entities/legal-entities.component').then(l => l.LegalEntitiesComponent),
-    resolve: { paginatedList: legalEntitiesResolver },
-    runGuardsAndResolvers: 'always'
-  },
-  {
     path: 'legalEntities/:id/edit',
     loadComponent: () => import('../../lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component')
       .then(b => b.LegalEntityUpsertComponent),
@@ -49,17 +71,10 @@ export const lostPropertiesRoutes: Routes = [
     canActivate: [permissionGuard]
   },
   {
-    path: 'movableProperty',
-    loadComponent: () => import('./movable-properties/movable-properties.component').then(m => m.MovablePropertiesComponent),
-    resolve: { paginatedList: movablePropertiesResolver },
-    runGuardsAndResolvers: 'always'
-  },
-  {
     path: 'movableProperty/:id/edit',
     loadComponent: () => import('../../lost-properties/movable-properties/movable-property-upsert/movable-property-upsert.component')
       .then(b => b.MovablePropertyUpsertComponent),
     data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.MovableProperty },
     canActivate: [permissionGuard]
-  },
-  { path: '', redirectTo: 'buildings', pathMatch: 'full' },
+  }
 ];

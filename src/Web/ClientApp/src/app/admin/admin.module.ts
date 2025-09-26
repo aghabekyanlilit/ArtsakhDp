@@ -29,7 +29,6 @@ const routes: Routes = [
   },
   {
     path: 'lost-properties',
-    component: LostPropertiesComponent,
     loadChildren: () => import('./lost-properties/lost-properties.routes').then(l => l.lostPropertiesRoutes)
   },
   {
