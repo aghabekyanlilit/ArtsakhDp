@@ -3,6 +3,7 @@ using ArtsakhApp.Application.MovableProperties;
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
+using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,6 +12,8 @@ namespace ArtsakhApp.Web.Controllers;
 public class MovablePropertiesController(IMovablePropertyService movablePropertyService) : ApiControllerBase
 {
     [HttpPost]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> Create(
         [FromBody] CreateMovablePropertyCommand request,
         CancellationToken cancellationToken)
@@ -37,6 +40,7 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
     }
 
     [HttpPut]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update(
         [FromBody] UpdateMovablePropertyCommand request,
         CancellationToken cancellationToken)

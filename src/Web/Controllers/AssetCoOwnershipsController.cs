@@ -6,7 +6,7 @@ namespace ArtsakhApp.Web.Controllers;
 
 public class AssetCoOwnershipsController(IAssetCoOwnershipService assetCoOwnershipService) : ApiControllerBase
 {
-    [HttpPost("update-co-ownerships")]
+    [HttpPost("update-co-ownerships")
     public async Task<IActionResult> UpdateAssetCoOwnershipsWithPercentages(
     [FromBody] UpsertAssetCoOwnershipWithPercentageCommand request, CancellationToken cancellationToken)
     {

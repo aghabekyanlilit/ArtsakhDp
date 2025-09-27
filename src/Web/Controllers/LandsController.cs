@@ -3,6 +3,7 @@ using ArtsakhApp.Application.Lands;
 using ArtsakhApp.Application.Lands.Models.Commands;
 using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.Lands.Models.Responses;
+using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,6 +12,8 @@ namespace ArtsakhApp.Web.Controllers;
 public class LandsController(ILandService landService) : ApiControllerBase
 {
     [HttpPost]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> Create(
         [FromBody] CreateLandCommand request,
         CancellationToken cancellationToken)
@@ -32,6 +35,7 @@ public class LandsController(ILandService landService) : ApiControllerBase
     }
 
     [HttpPut]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update(
        [FromBody] UpdateLandCommand request,
        CancellationToken cancellationToken)

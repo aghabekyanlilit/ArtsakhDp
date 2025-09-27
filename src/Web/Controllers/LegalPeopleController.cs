@@ -3,6 +3,7 @@ using ArtsakhApp.Application.LegalPeople;
 using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
+using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,6 +12,8 @@ namespace ArtsakhApp.Web.Controllers;
 public class LegalPeopleController(ILegalPersonService legalPersonService) : ApiControllerBase
 {
     [HttpPost]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> Create(
         [FromBody] CreateLegalPersonCommand request,
         CancellationToken cancellationToken)
@@ -47,6 +50,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
     }
 
     [HttpPut]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update(
         [FromBody] UpdateLegalPersonCommand request,
         CancellationToken cancellationToken)

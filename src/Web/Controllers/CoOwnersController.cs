@@ -4,6 +4,7 @@ using ArtsakhApp.Application.CoOwners;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Create;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Queries;
+using ArtsakhApp.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -11,6 +12,8 @@ namespace ArtsakhApp.Web.Controllers;
 public class CoOwnersController(ICoOwnerService coOwnerService) : ApiControllerBase
 {
     [HttpPost]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> CreateCoOwner(
         [FromBody] CreateCoOwnerCommand request, 
         CancellationToken cancellationToken)
@@ -21,6 +24,7 @@ public class CoOwnersController(ICoOwnerService coOwnerService) : ApiControllerB
     }
 
     [HttpPut]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdateCoOwner(
         [FromBody] UpdateCoOwnerCommand request, 
         CancellationToken cancellationToken)

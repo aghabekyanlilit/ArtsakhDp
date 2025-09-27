@@ -344,7 +344,7 @@ export class AuditsClient implements IAuditsClient {
 
 export interface IBuildingsClient {
     buildings_Create(request: CreateBuildingCommand): Observable<string>;
-    buildings_Update(request: UpdateBuildingCommand): Observable<FileResponse>;
+    buildings_Update(request: UpdateBuildingCommand): Observable<void>;
     buildings_GetPaginated(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse>;
     buildings_GetById(id: string, language: Language | undefined): Observable<BuildingResponse>;
     buildings_GetUserBuildings(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
@@ -411,6 +411,13 @@ export class BuildingsClient implements IBuildingsClient {
     
             return _observableOf(result200);
             }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -419,7 +426,7 @@ export class BuildingsClient implements IBuildingsClient {
         return _observableOf(null as any);
     }
 
-    buildings_Update(request: UpdateBuildingCommand): Observable<FileResponse> {
+    buildings_Update(request: UpdateBuildingCommand): Observable<void> {
         let url_ = this.baseUrl + "/api/Buildings";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -431,7 +438,6 @@ export class BuildingsClient implements IBuildingsClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -442,31 +448,27 @@ export class BuildingsClient implements IBuildingsClient {
                 try {
                     return this.processBuildings_Update(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processBuildings_Update(response: HttpResponseBase): Observable<FileResponse> {
+    protected processBuildings_Update(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1352,7 +1354,7 @@ export class CommunitiesClient implements ICommunitiesClient {
 
 export interface ICoOwnersClient {
     coOwners_CreateCoOwner(request: CreateCoOwnerCommand): Observable<string>;
-    coOwners_UpdateCoOwner(request: UpdateCoOwnerCommand): Observable<FileResponse>;
+    coOwners_UpdateCoOwner(request: UpdateCoOwnerCommand): Observable<void>;
     coOwners_GetCoOwnerBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfCoOwnerResponse>;
 }
 
@@ -1414,6 +1416,13 @@ export class CoOwnersClient implements ICoOwnersClient {
     
             return _observableOf(result200);
             }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1422,7 +1431,7 @@ export class CoOwnersClient implements ICoOwnersClient {
         return _observableOf(null as any);
     }
 
-    coOwners_UpdateCoOwner(request: UpdateCoOwnerCommand): Observable<FileResponse> {
+    coOwners_UpdateCoOwner(request: UpdateCoOwnerCommand): Observable<void> {
         let url_ = this.baseUrl + "/api/CoOwners";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -1434,7 +1443,6 @@ export class CoOwnersClient implements ICoOwnersClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -1445,31 +1453,27 @@ export class CoOwnersClient implements ICoOwnersClient {
                 try {
                     return this.processCoOwners_UpdateCoOwner(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processCoOwners_UpdateCoOwner(response: HttpResponseBase): Observable<FileResponse> {
+    protected processCoOwners_UpdateCoOwner(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1670,7 +1674,7 @@ export class FileMetadataEntriesClient implements IFileMetadataEntriesClient {
 
 export interface ILandsClient {
     lands_Create(request: CreateLandCommand): Observable<string>;
-    lands_Update(request: UpdateLandCommand): Observable<FileResponse>;
+    lands_Update(request: UpdateLandCommand): Observable<void>;
     lands_GetPaginated(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse>;
     lands_GetById(id: string, language: Language | undefined): Observable<LandResponse>;
     lands_GetUserLands(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]>;
@@ -1737,6 +1741,13 @@ export class LandsClient implements ILandsClient {
     
             return _observableOf(result200);
             }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1745,7 +1756,7 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_Update(request: UpdateLandCommand): Observable<FileResponse> {
+    lands_Update(request: UpdateLandCommand): Observable<void> {
         let url_ = this.baseUrl + "/api/Lands";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -1757,7 +1768,6 @@ export class LandsClient implements ILandsClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -1768,31 +1778,27 @@ export class LandsClient implements ILandsClient {
                 try {
                     return this.processLands_Update(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processLands_Update(response: HttpResponseBase): Observable<FileResponse> {
+    protected processLands_Update(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -2184,7 +2190,7 @@ export class LandsClient implements ILandsClient {
 
 export interface ILegalPeopleClient {
     legalPeople_Create(request: CreateLegalPersonCommand): Observable<string>;
-    legalPeople_Update(request: UpdateLegalPersonCommand): Observable<FileResponse>;
+    legalPeople_Update(request: UpdateLegalPersonCommand): Observable<void>;
     legalPeople_GetPaginated(language: Language | undefined, code: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse>;
     legalPeople_GetById(id: string, language: Language | undefined): Observable<LegalPersonResponse>;
     legalPeople_GetUserLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
@@ -2251,6 +2257,13 @@ export class LegalPeopleClient implements ILegalPeopleClient {
     
             return _observableOf(result200);
             }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -2259,7 +2272,7 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         return _observableOf(null as any);
     }
 
-    legalPeople_Update(request: UpdateLegalPersonCommand): Observable<FileResponse> {
+    legalPeople_Update(request: UpdateLegalPersonCommand): Observable<void> {
         let url_ = this.baseUrl + "/api/LegalPeople";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -2271,7 +2284,6 @@ export class LegalPeopleClient implements ILegalPeopleClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -2282,31 +2294,27 @@ export class LegalPeopleClient implements ILegalPeopleClient {
                 try {
                     return this.processLegalPeople_Update(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processLegalPeople_Update(response: HttpResponseBase): Observable<FileResponse> {
+    protected processLegalPeople_Update(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -2704,7 +2712,7 @@ export class LegalPeopleClient implements ILegalPeopleClient {
 
 export interface IMovablePropertiesClient {
     movableProperties_Create(request: CreateMovablePropertyCommand): Observable<string>;
-    movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<FileResponse>;
+    movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<void>;
     movableProperties_GetPaginated(language: Language | undefined, code: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse>;
     movableProperties_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse>;
     movableProperties_GetUserMovableProperties(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
@@ -2771,6 +2779,13 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
     
             return _observableOf(result200);
             }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -2779,7 +2794,7 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         return _observableOf(null as any);
     }
 
-    movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<FileResponse> {
+    movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<void> {
         let url_ = this.baseUrl + "/api/MovableProperties";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -2791,7 +2806,6 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -2802,31 +2816,27 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
                 try {
                     return this.processMovableProperties_Update(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processMovableProperties_Update(response: HttpResponseBase): Observable<FileResponse> {
+    protected processMovableProperties_Update(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -3645,15 +3655,15 @@ export class NotificationsClient implements INotificationsClient {
 }
 
 export interface IPeopleClient {
-    people_CompleteProfile(identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | null | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
-    people_UpdatePerson(id: string | null | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | null | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
+    people_CompleteProfile(identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | null | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
+    people_UpdatePerson(id: string | null | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | null | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
-    people_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse>;
-    people_UpdateLanguageNames(request: UpdatePersonNameCommand): Observable<FileResponse>;
+    people_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
+    people_UpdateLanguageNames(request: UpdatePersonNameCommand): Observable<void>;
     people_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
     people_GetProfile(): Observable<PersonDetailResponse>;
-    people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse>;
+    people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<void>;
     people_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
     people_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
     people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
@@ -3674,7 +3684,7 @@ export class PeopleClient implements IPeopleClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    people_CompleteProfile(identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | null | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse> {
+    people_CompleteProfile(identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | null | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/People/complete-profile";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -3763,7 +3773,6 @@ export class PeopleClient implements IPeopleClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -3774,31 +3783,27 @@ export class PeopleClient implements IPeopleClient {
                 try {
                     return this.processPeople_CompleteProfile(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processPeople_CompleteProfile(response: HttpResponseBase): Observable<FileResponse> {
+    protected processPeople_CompleteProfile(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -3807,7 +3812,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_UpdatePerson(id: string | null | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | null | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse> {
+    people_UpdatePerson(id: string | null | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | null | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | null | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/People?";
         if (id !== undefined && id !== null)
             url_ += "id=" + encodeURIComponent("" + id) + "&";
@@ -3914,7 +3919,6 @@ export class PeopleClient implements IPeopleClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -3925,31 +3929,27 @@ export class PeopleClient implements IPeopleClient {
                 try {
                     return this.processPeople_UpdatePerson(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processPeople_UpdatePerson(response: HttpResponseBase): Observable<FileResponse> {
+    protected processPeople_UpdatePerson(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -4010,7 +4010,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<FileResponse> {
+    people_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/People/family-member-details?";
         if (id === null)
             throw new Error("The parameter 'id' cannot be null.");
@@ -4105,7 +4105,6 @@ export class PeopleClient implements IPeopleClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -4116,31 +4115,27 @@ export class PeopleClient implements IPeopleClient {
                 try {
                     return this.processPeople_UpdateFamilyMemberDetails(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processPeople_UpdateFamilyMemberDetails(response: HttpResponseBase): Observable<FileResponse> {
+    protected processPeople_UpdateFamilyMemberDetails(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -4149,7 +4144,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_UpdateLanguageNames(request: UpdatePersonNameCommand): Observable<FileResponse> {
+    people_UpdateLanguageNames(request: UpdatePersonNameCommand): Observable<void> {
         let url_ = this.baseUrl + "/api/People/names";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -4161,7 +4156,6 @@ export class PeopleClient implements IPeopleClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -4172,31 +4166,27 @@ export class PeopleClient implements IPeopleClient {
                 try {
                     return this.processPeople_UpdateLanguageNames(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processPeople_UpdateLanguageNames(response: HttpResponseBase): Observable<FileResponse> {
+    protected processPeople_UpdateLanguageNames(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -4369,7 +4359,7 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<FileResponse> {
+    people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<void> {
         let url_ = this.baseUrl + "/api/People/{personId}/translations";
         if (personId === undefined || personId === null)
             throw new Error("The parameter 'personId' must be defined.");
@@ -4384,7 +4374,6 @@ export class PeopleClient implements IPeopleClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -4395,31 +4384,27 @@ export class PeopleClient implements IPeopleClient {
                 try {
                     return this.processPeople_UpsertPersonTranslations(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processPeople_UpsertPersonTranslations(response: HttpResponseBase): Observable<FileResponse> {
+    protected processPeople_UpsertPersonTranslations(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -4945,6 +4930,13 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             result200 = Result.fromJS(resultData200);
             return _observableOf(result200);
             }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -5077,6 +5069,13 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = Result.fromJS(resultData200);
             return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -5214,6 +5213,13 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = Result.fromJS(resultData200);
             return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -7346,6 +7352,62 @@ export interface IAuditResponse {
     keyValues?: string;
     oldValues?: string | undefined;
     newValues?: string | undefined;
+}
+
+export class ErrorResponse implements IErrorResponse {
+    statusCode?: number;
+    message?: string | undefined;
+    errors?: { [key: string]: string[]; } | undefined;
+
+    constructor(data?: IErrorResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.statusCode = _data["statusCode"];
+            this.message = _data["message"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (<any>this.errors)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): ErrorResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ErrorResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["statusCode"] = this.statusCode;
+        data["message"] = this.message;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (<any>data["errors"])[key] = (<any>this.errors)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IErrorResponse {
+    statusCode?: number;
+    message?: string | undefined;
+    errors?: { [key: string]: string[]; } | undefined;
 }
 
 export class CreateBuildingCommand implements ICreateBuildingCommand {

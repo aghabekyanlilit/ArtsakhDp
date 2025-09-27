@@ -1,10 +1,11 @@
-﻿using ArtsakhApp.Application.Buildings;
-using Microsoft.AspNetCore.Mvc;
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Buildings.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
-using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -12,6 +13,8 @@ namespace ArtsakhApp.Web.Controllers;
 public class BuildingsController(IBuildingService buildingService) : ApiControllerBase
 {
     [HttpPost]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> Create(
         [FromBody] CreateBuildingCommand request,
         CancellationToken cancellationToken)
@@ -35,6 +38,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
     }
 
     [HttpPut]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update(
         [FromBody] UpdateBuildingCommand request,
         CancellationToken cancellationToken)

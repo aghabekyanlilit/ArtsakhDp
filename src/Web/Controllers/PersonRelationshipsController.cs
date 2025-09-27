@@ -6,6 +6,7 @@ using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses;
+using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,6 +15,8 @@ namespace ArtsakhApp.Web.Controllers;
 public class PersonRelationshipsController(IPersonRelationshipService personRelationshipService, IFileMetadataService fileMetadataService) : ApiControllerBase
 {
     [HttpPost("family-member/attach")]
+    [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Result>> AttachFamilyMember(
          [FromBody] AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {
@@ -22,6 +25,8 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
     }
 
     [HttpPost("family-member")]
+    [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Result>> AddFamilyMember(
         [FromForm] AddFamilyMemberCommand request,
         List<IFormFile> files,
@@ -34,6 +39,8 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
     }
 
     [HttpPut("family-member")]
+    [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Result>> UpdateFamilyMemberRelationship(
         [FromForm] UpdateFamilyMemberCommand request,
         List<IFormFile> files,

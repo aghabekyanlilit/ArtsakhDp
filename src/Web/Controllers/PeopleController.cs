@@ -12,6 +12,7 @@ using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Enums;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
@@ -25,6 +26,7 @@ public class PeopleController(
     ICurrentUserService currentUserService) : ApiControllerBase
 {
     [HttpPost("complete-profile")]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CompleteProfile(
         [FromForm] PersonExtendedCommand request,
         List<IFormFile> files,
@@ -49,6 +51,7 @@ public class PeopleController(
     }
 
     [HttpPut]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [SkipValidation]
     public async Task<IActionResult> UpdatePerson(
         Guid? id,
@@ -76,6 +79,7 @@ public class PeopleController(
     }
 
     [HttpPut("family-member-details")]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [SkipValidation]
     public async Task<IActionResult> UpdateFamilyMemberDetails(
        Guid id,
@@ -104,6 +108,7 @@ public class PeopleController(
     }
 
     [HttpPut("names")]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdateLanguageNames(
         [FromBody] UpdatePersonNameCommand request,
         CancellationToken cancellationToken)
@@ -151,6 +156,7 @@ public class PeopleController(
     }
 
     [HttpPost("{personId:guid}/translations")]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpsertPersonTranslations(
         Guid personId,
         [FromBody] List<PersonTranslationDto> translations,
