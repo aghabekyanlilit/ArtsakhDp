@@ -22,11 +22,14 @@
 
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'family.family' | translate }}</div>
-    @if (family().members.length > 0 && isCustomer && family().head.verificationStatus == VerificationStatus.Approved) {
-    <button mat-stroked-button (click)="addFamilyMember()">
-      {{ 'family.addFamilyMember' | translate }}
-      <mat-icon class="material-icons-outlined">person_add</mat-icon>
-    </button>
+    @if (family().members.length > 0 && isCustomer) {
+      <div [matTooltip]="'familyMember.notEditableReasons.UserIsNotApproved' | translate"
+           [matTooltipDisabled]="family().head.verificationStatus == VerificationStatus.Approved">
+        <button mat-stroked-button (click)="addFamilyMember()" [disabled]="family().head.verificationStatus != VerificationStatus.Approved">
+          {{ 'family.addFamilyMember' | translate }}
+          <mat-icon class="material-icons-outlined">person_add</mat-icon>
+        </button>
+      </div>
     }
   </div>
   @if (family().members.length > 0) {

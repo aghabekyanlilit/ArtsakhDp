@@ -570,6 +570,7 @@
       "VerificationUnderReview": "Verification under review",
       "NotCreatedByCurrentUser": "Not created by current user",
       "PermissionDenied": "Permission denied",
+      "UserIsNotApproved": "Verification status is not approved",
       "None": ""
     }
   }

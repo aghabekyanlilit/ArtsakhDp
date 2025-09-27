@@ -570,6 +570,7 @@
       "VerificationUnderReview": "Ստուգումը ստուգման փուլում է",
       "NotCreatedByCurrentUser": "Չի ստեղծվել Ձեր կողմից",
       "PermissionDenied": "Տվյալ գործողության թույլտվություն չկա",
+      "UserIsNotApproved": "Վավերացման կարգավիճակը հաստատված չէ",
       "None": ""
     }
   }

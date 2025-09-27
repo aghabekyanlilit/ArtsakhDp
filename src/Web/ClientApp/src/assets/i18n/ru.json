@@ -580,6 +580,7 @@
       "VerificationUnderReview": "Проверка на рассмотрении",
       "NotCreatedByCurrentUser": "Не создан текущим пользователем",
       "PermissionDenied": "Доступ запрещен",
+      "UserIsNotApproved": "Статус проверки не одобрен",
       "None": ""
     }
   }
