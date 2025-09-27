@@ -26,6 +26,7 @@ import {filter, finalize, Observable, throwError} from "rxjs";
 import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 
 @Component({
   selector: 'app-land-upsert',
@@ -54,12 +55,12 @@ import {LoaderComponent} from "../../../shared/loader/loader.component";
 })
 export class LandUpsertComponent implements OnInit {
   readonly dialog = inject(MatDialog);
-  readonly destroyRef = inject(DestroyRef);
-  readonly route = inject(ActivatedRoute);
-  readonly router = inject(Router);
+  private destroyRef = inject(DestroyRef);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private location = inject(Location);
-
-  readonly lostPropertiesService = inject(LostPropertiesService);
+  private serverErrorHandler = inject(ServerErrorHandlerService);
+  private lostPropertiesService = inject(LostPropertiesService);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   landTypes = Object.keys(LandType).filter(key => !isNaN(Number(key)));
@@ -152,7 +153,10 @@ export class LandUpsertComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       tap(() => this.location.back()),
       finalize(() => this.isLoading.set(false)),
-      catchError(res => throwError(() => res.errors))
+      catchError(res => {
+        this.serverErrorHandler.handleServerError(res, this.formGroup)
+        return throwError(() => res)
+      })
     ).subscribe();
   }
 

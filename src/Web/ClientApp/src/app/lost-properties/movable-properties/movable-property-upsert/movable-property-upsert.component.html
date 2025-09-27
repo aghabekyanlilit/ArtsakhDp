@@ -39,16 +39,22 @@
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.vinCode' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="vinCode">
-        <!--<mat-error *ngIf="formGroup.get('vinCode').hasError('required')">
+        <mat-error *ngIf="formGroup.get('vinCode').hasError('required')">
           {{ 'validationMessages.required' | translate }}
-        </mat-error>-->
+        </mat-error>
+        <mat-error *ngIf="formGroup.get('vinCode').hasError('serverError')">
+          {{ 'serverErrors.' + formGroup.get('vinCode').getError('serverError') | translate }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.registrationNumber' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="registrationNumber">
-        <!--<mat-error *ngIf="formGroup.get('registrationNumber').hasError('required')">
+        <mat-error *ngIf="formGroup.get('registrationNumber').hasError('required')">
           {{ 'validationMessages.required' | translate }}
-        </mat-error>-->
+        </mat-error>
+        <mat-error *ngIf="formGroup.get('registrationNumber').hasError('serverError')">
+          {{ 'serverErrors.' + formGroup.get('registrationNumber').getError('serverError') | translate }}
+        </mat-error>
       </mat-form-field>
     </div>
     <section class="flex-column gap-16">

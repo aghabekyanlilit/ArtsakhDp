@@ -28,6 +28,7 @@ import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.comp
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 
 @Component({
   selector: 'app-movable-property-upsert',
@@ -60,11 +61,11 @@ import {LoaderComponent} from "../../../shared/loader/loader.component";
 })
 export class MovablePropertyUpsertComponent implements OnInit {
   readonly dialog = inject(MatDialog);
-  readonly destroyRef = inject(DestroyRef);
-  readonly route = inject(ActivatedRoute);
-  readonly lostPropertiesService = inject(LostPropertiesService);
+  private destroyRef = inject(DestroyRef);
+  private route = inject(ActivatedRoute);
+  private lostPropertiesService = inject(LostPropertiesService);
   private location = inject(Location);
-
+  private serverErrorHandler = inject(ServerErrorHandlerService);
   private router = inject(Router);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
@@ -149,7 +150,10 @@ export class MovablePropertyUpsertComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       tap(() => this.location.back()),
       finalize(() => this.isLoading.set(false)),
-      catchError(res => throwError(() => res.errors))
+      catchError(res => {
+        this.serverErrorHandler.handleServerError(res, this.formGroup)
+        return throwError(() => res)
+      })
     ).subscribe();
   }
 
