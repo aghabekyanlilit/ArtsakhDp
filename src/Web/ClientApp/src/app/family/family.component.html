@@ -72,11 +72,14 @@
     <div class="flex-column-center gap-20">
       <img src="assets/images/fam.svg" height="250"/>
       <div class="mat-body-large">{{ 'family.noFamilyMembersYet' | translate }}</div>
-      <button mat-stroked-button (click)="addFamilyMember()"
-              [disabled]="family().head.verificationStatus !== VerificationStatus.Approved">
-        {{ 'family.addFamilyMember' | translate }}
-        <mat-icon class="material-icons-outlined">person_add</mat-icon>
-      </button>
+      <div [matTooltip]="'familyMember.notEditableReasons.UserIsNotApproved' | translate"
+           [matTooltipDisabled]="family().head.verificationStatus == VerificationStatus.Approved">
+        <button mat-stroked-button (click)="addFamilyMember()"
+                [disabled]="family().head.verificationStatus !== VerificationStatus.Approved">
+          {{ 'family.addFamilyMember' | translate }}
+          <mat-icon class="material-icons-outlined">person_add</mat-icon>
+        </button>
+      </div>
     </div>
   }
 </div>
