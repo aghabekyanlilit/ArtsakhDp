@@ -13,4 +13,5 @@ public class BuildingBaseResponse
     public VerificationStatus VerificationStatus { get; set; }
     public string? OwnerFullName { get; set; }
     public string? OwnerSocialCard { get; set; }
+    public string Code { get; set; }
 }

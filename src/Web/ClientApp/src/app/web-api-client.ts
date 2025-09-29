@@ -7614,6 +7614,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
     ownerSocialCard?: string | undefined;
+    code?: string;
 
     constructor(data?: IBuildingBaseResponse) {
         if (data) {
@@ -7635,6 +7636,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
             this.verificationStatus = _data["verificationStatus"];
             this.ownerFullName = _data["ownerFullName"];
             this.ownerSocialCard = _data["ownerSocialCard"];
+            this.code = _data["code"];
         }
     }
 
@@ -7656,6 +7658,7 @@ export class BuildingBaseResponse implements IBuildingBaseResponse {
         data["verificationStatus"] = this.verificationStatus;
         data["ownerFullName"] = this.ownerFullName;
         data["ownerSocialCard"] = this.ownerSocialCard;
+        data["code"] = this.code;
         return data;
     }
 }
@@ -7670,6 +7673,7 @@ export interface IBuildingBaseResponse {
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
     ownerSocialCard?: string | undefined;
+    code?: string;
 }
 
 export class BuildingResponse extends BuildingBaseResponse implements IBuildingResponse {
@@ -7909,7 +7913,6 @@ export interface IPaginatedListOfBuildingInfoResponse {
 }
 
 export class BuildingInfoResponse extends BuildingBaseResponse implements IBuildingInfoResponse {
-    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 
@@ -7920,7 +7923,6 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
-            this.code = _data["code"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
         }
@@ -7935,7 +7937,6 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["code"] = this.code;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
         super.toJSON(data);
@@ -7944,7 +7945,6 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
 }
 
 export interface IBuildingInfoResponse extends IBuildingBaseResponse {
-    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 }
@@ -8873,6 +8873,7 @@ export class LandBaseResponse implements ILandBaseResponse {
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
     ownerSocialCard?: string | undefined;
+    code?: string;
 
     constructor(data?: ILandBaseResponse) {
         if (data) {
@@ -8894,6 +8895,7 @@ export class LandBaseResponse implements ILandBaseResponse {
             this.verificationStatus = _data["verificationStatus"];
             this.ownerFullName = _data["ownerFullName"];
             this.ownerSocialCard = _data["ownerSocialCard"];
+            this.code = _data["code"];
         }
     }
 
@@ -8915,6 +8917,7 @@ export class LandBaseResponse implements ILandBaseResponse {
         data["verificationStatus"] = this.verificationStatus;
         data["ownerFullName"] = this.ownerFullName;
         data["ownerSocialCard"] = this.ownerSocialCard;
+        data["code"] = this.code;
         return data;
     }
 }
@@ -8929,6 +8932,7 @@ export interface ILandBaseResponse {
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
     ownerSocialCard?: string | undefined;
+    code?: string;
 }
 
 export class LandResponse extends LandBaseResponse implements ILandResponse {
@@ -9037,7 +9041,6 @@ export interface IPaginatedListOfLandInfoResponse {
 }
 
 export class LandInfoResponse extends LandBaseResponse implements ILandInfoResponse {
-    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 
@@ -9048,7 +9051,6 @@ export class LandInfoResponse extends LandBaseResponse implements ILandInfoRespo
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
-            this.code = _data["code"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
         }
@@ -9063,7 +9065,6 @@ export class LandInfoResponse extends LandBaseResponse implements ILandInfoRespo
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["code"] = this.code;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
         super.toJSON(data);
@@ -9072,7 +9073,6 @@ export class LandInfoResponse extends LandBaseResponse implements ILandInfoRespo
 }
 
 export interface ILandInfoResponse extends ILandBaseResponse {
-    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 }
@@ -9327,6 +9327,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
     ownerSocialCard?: string | undefined;
+    code?: string;
 
     constructor(data?: ILegalPersonBaseResponse) {
         if (data) {
@@ -9355,6 +9356,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
             this.verificationStatus = _data["verificationStatus"];
             this.ownerFullName = _data["ownerFullName"];
             this.ownerSocialCard = _data["ownerSocialCard"];
+            this.code = _data["code"];
         }
     }
 
@@ -9383,6 +9385,7 @@ export class LegalPersonBaseResponse implements ILegalPersonBaseResponse {
         data["verificationStatus"] = this.verificationStatus;
         data["ownerFullName"] = this.ownerFullName;
         data["ownerSocialCard"] = this.ownerSocialCard;
+        data["code"] = this.code;
         return data;
     }
 }
@@ -9404,6 +9407,7 @@ export interface ILegalPersonBaseResponse {
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
     ownerSocialCard?: string | undefined;
+    code?: string;
 }
 
 export class LegalPersonResponse extends LegalPersonBaseResponse implements ILegalPersonResponse {
@@ -9512,7 +9516,6 @@ export interface IPaginatedListOfLegalPersonInfoResponse {
 }
 
 export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements ILegalPersonInfoResponse {
-    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 
@@ -9523,7 +9526,6 @@ export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements 
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
-            this.code = _data["code"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
         }
@@ -9538,7 +9540,6 @@ export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements 
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["code"] = this.code;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
         super.toJSON(data);
@@ -9547,7 +9548,6 @@ export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements 
 }
 
 export interface ILegalPersonInfoResponse extends ILegalPersonBaseResponse {
-    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 }
@@ -9766,6 +9766,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
     ownerSocialCard?: string | undefined;
+    code?: string;
 
     constructor(data?: IMovablePropertyBaseResponse) {
         if (data) {
@@ -9790,6 +9791,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
             this.verificationStatus = _data["verificationStatus"];
             this.ownerFullName = _data["ownerFullName"];
             this.ownerSocialCard = _data["ownerSocialCard"];
+            this.code = _data["code"];
         }
     }
 
@@ -9814,6 +9816,7 @@ export class MovablePropertyBaseResponse implements IMovablePropertyBaseResponse
         data["verificationStatus"] = this.verificationStatus;
         data["ownerFullName"] = this.ownerFullName;
         data["ownerSocialCard"] = this.ownerSocialCard;
+        data["code"] = this.code;
         return data;
     }
 }
@@ -9831,6 +9834,7 @@ export interface IMovablePropertyBaseResponse {
     verificationStatus?: VerificationStatus;
     ownerFullName?: string | undefined;
     ownerSocialCard?: string | undefined;
+    code?: string;
 }
 
 export class MovablePropertyResponse extends MovablePropertyBaseResponse implements IMovablePropertyResponse {
@@ -9939,7 +9943,6 @@ export interface IPaginatedListOfMovablePropertyInfoResponse {
 }
 
 export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse implements IMovablePropertyInfoResponse {
-    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 
@@ -9950,7 +9953,6 @@ export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse imp
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
-            this.code = _data["code"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
         }
@@ -9965,7 +9967,6 @@ export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse imp
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["code"] = this.code;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
         super.toJSON(data);
@@ -9974,7 +9975,6 @@ export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse imp
 }
 
 export interface IMovablePropertyInfoResponse extends IMovablePropertyBaseResponse {
-    code?: string;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
 }

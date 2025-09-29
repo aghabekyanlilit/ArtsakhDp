@@ -253,7 +253,9 @@ export class BuildingsComponent implements OnInit {
     this.selectedIndex.set(selectedTab);
 
     if(this.selectedIndex() == 0){
-      this.displayedColumns.splice(this.displayedColumns.length - 1, 0, 'verificationStatus');
+      if (!this.displayedColumns.includes('verificationStatus')) {
+        this.displayedColumns.splice(this.displayedColumns.length - 1, 0, 'verificationStatus');
+      }
     }
     else{
       this.displayedColumns = this.displayedColumns.filter(name => name != 'verificationStatus')

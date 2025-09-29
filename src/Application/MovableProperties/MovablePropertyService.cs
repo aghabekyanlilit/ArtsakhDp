@@ -538,6 +538,7 @@ public class MovablePropertyService(
                 b.HasCertificateFiles,
                 b.HasTechnicalPassportFiles,
                 b.VerificationStatus,
+                b.Code,
                 //MovablePropertyFiles = b.MovablePropertyFiles.Select(f => new
                 //{
                 //    f.FileType,
@@ -576,6 +577,7 @@ public class MovablePropertyService(
             HasCertificateFiles = b.HasCertificateFiles,
             HasTechnicalPassportFiles = b.HasTechnicalPassportFiles,
             VerificationStatus = b.VerificationStatus,
+            Code = b.Code,
             // Map files if you want
             //TechnicalPassportFiles = MapToFileMetadataResponse(
             //    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport).Select(x => x.FileMetadata),
@@ -829,6 +831,7 @@ public class MovablePropertyService(
                 b.HasTechnicalPassportFiles,
                 b.VerificationStatus,
                 b.Person.PersonTranslations,
+                b.Code,
                 //MovablePropertyFiles = b.MovablePropertyFiles.Select(f => new
                 //{
                 //    f.FileType,
@@ -866,6 +869,7 @@ public class MovablePropertyService(
             HasCertificateFiles = b.HasCertificateFiles,
             HasTechnicalPassportFiles = b.HasTechnicalPassportFiles,
             VerificationStatus = b.VerificationStatus,
+            Code = b.Code,
             // Map files if you want
             //TechnicalPassportFiles = MapToFileMetadataResponse(
             //    b.MovablePropertyFiles.Where(x => x.FileType == MovablePropertyFileType.TechnicalPassport).Select(x => x.FileMetadata),

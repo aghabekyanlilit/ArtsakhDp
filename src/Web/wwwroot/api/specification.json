@@ -6424,6 +6424,9 @@
           "ownerSocialCard": {
             "type": "string",
             "nullable": true
+          },
+          "code": {
+            "type": "string"
           }
         }
       },
@@ -6540,9 +6543,6 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "code": {
-                "type": "string"
-              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true
@@ -7034,6 +7034,9 @@
           "ownerSocialCard": {
             "type": "string",
             "nullable": true
+          },
+          "code": {
+            "type": "string"
           }
         }
       },
@@ -7076,9 +7079,6 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "code": {
-                "type": "string"
-              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true
@@ -7339,6 +7339,9 @@
           "ownerSocialCard": {
             "type": "string",
             "nullable": true
+          },
+          "code": {
+            "type": "string"
           }
         }
       },
@@ -7381,9 +7384,6 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "code": {
-                "type": "string"
-              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true
@@ -7584,6 +7584,9 @@
           "ownerSocialCard": {
             "type": "string",
             "nullable": true
+          },
+          "code": {
+            "type": "string"
           }
         }
       },
@@ -7626,9 +7629,6 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "code": {
-                "type": "string"
-              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true

@@ -538,7 +538,8 @@ public class BuildingService(
                 b.CertificateNumber,
                 b.HasCertificateFiles,
                 b.RegistrationAddressId,
-                b.VerificationStatus
+                b.VerificationStatus,
+                b.Code
             })
             .ToListAsync(cancellationToken);
 
@@ -607,6 +608,7 @@ public class BuildingService(
                 CertificateNumber = b.CertificateNumber,
                 HasCertificateFiles = b.HasCertificateFiles,
                 VerificationStatus = b.VerificationStatus,
+                Code = b.Code,
                 Address = address == null ? null : new AddressResponse
                 {
                     Id = address.Id,
@@ -834,6 +836,7 @@ public class BuildingService(
                 b.HasCertificateFiles,
                 b.VerificationStatus,
                 b.Person.PersonTranslations,
+                b.Code,
                 RegistrationAddress = new
                 {
                     b.RegistrationAddress.Id,
@@ -865,6 +868,7 @@ public class BuildingService(
                 CertificateNumber = b.CertificateNumber,
                 HasCertificateFiles = b.HasCertificateFiles,
                 VerificationStatus = b.VerificationStatus,
+                Code = b.Code,
                 Address = new AddressResponse
                 {
                     Id = b.RegistrationAddress.Id,

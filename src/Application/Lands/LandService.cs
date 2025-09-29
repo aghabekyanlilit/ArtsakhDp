@@ -543,6 +543,7 @@ public class LandService(
                 l.CertificateNumber,
                 l.HasCertificateFiles,
                 l.VerificationStatus,
+                l.Code,
                 Address = new
                 {
                     l.Address.Id,
@@ -573,6 +574,7 @@ public class LandService(
             CertificateNumber = l.CertificateNumber,
             HasCertificateFiles = l.HasCertificateFiles,
             VerificationStatus = l.VerificationStatus,
+            Code = l.Code,
             Address = new AddressResponse
             {
                 Id = l.Address.Id,
@@ -793,6 +795,7 @@ public class LandService(
                 l.HasCertificateFiles,
                 l.VerificationStatus,
                 l.Person.PersonTranslations,
+                l.Code,
                 Address = new
                 {
                     l.Address.Id,
@@ -822,6 +825,7 @@ public class LandService(
             CertificateNumber = l.CertificateNumber,
             HasCertificateFiles = l.HasCertificateFiles,
             VerificationStatus = l.VerificationStatus,
+            Code = l.Code,
             Address = new AddressResponse
             {
                 Id = l.Address.Id,

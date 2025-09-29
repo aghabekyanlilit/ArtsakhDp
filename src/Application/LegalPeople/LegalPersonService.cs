@@ -526,6 +526,7 @@ public class LegalPersonService(
                 b.HasCertificateFiles,
                 b.HasRegistryExtractFiles,
                 b.VerificationStatus,
+                b.Code,
                 Address = new
                 {
                     b.Address.Id,
@@ -584,6 +585,7 @@ public class LegalPersonService(
             HasCertificateFiles = b.HasCertificateFiles,
             HasRegistryExtractFiles = b.HasRegistryExtractFiles,
             VerificationStatus = b.VerificationStatus,
+            Code = b.Code,
             Address = new AddressResponse
             {
                 Id = b.Address.Id,
@@ -876,6 +878,7 @@ public class LegalPersonService(
                 b.HasRegistryExtractFiles,
                 b.VerificationStatus,
                 b.Person.PersonTranslations,
+                b.Code,
                 Address = new
                 {
                     b.Address.Id,
@@ -933,6 +936,7 @@ public class LegalPersonService(
             HasCertificateFiles = b.HasCertificateFiles,
             HasRegistryExtractFiles = b.HasRegistryExtractFiles,
             VerificationStatus = b.VerificationStatus,
+            Code = b.Code,
             Address = new AddressResponse
             {
                 Id = b.Address.Id,

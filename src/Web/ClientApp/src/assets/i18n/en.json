@@ -186,7 +186,11 @@
       "notCitizenAndNotRegistered": "1. is not registered in the system, ",
       "notCitizenAndNotRegisteredThen": "then it is necessary to only check the 'Not a Citizen' field and click the Continue button, then in the opened window fill in the required information and save.",
       "notCitizenAndRegistered": "2. is registered in the system, ",
-      "notCitizenAndRegisteredThen": "then it is necessary to check the 'Not a Citizen' field, fill in the Public Service Number provided to them by the system (an alphanumeric code intended only for the Artsakh Digital Platform and visible on the person’s personal page) and date of birth, and click the Continue button. If the person is already registered in the system, a window will open where you can specify your relationship and save."
+      "notCitizenAndRegisteredThen": "then it is necessary to check the 'Not a Citizen' field, fill in the Public Service Number provided to them by the system (an alphanumeric code intended only for the Artsakh Digital Platform and visible on the person’s personal page) and date of birth, and click the Continue button. If the person is already registered in the system, a window will open where you can specify your relationship and save.",
+      "coOwner": {
+        "citizenAndRegistered": "If the person is already registered in the system, a window will open where you can view their details and save.",
+        "notCitizenAndRegisteredThen": "then it is necessary to check the 'Not a Citizen' field, fill in the Public Service Number provided by the system (an alphanumeric code intended only for the Artsakh Digital Platform and visible on the person’s personal page) and date of birth, and click the Continue button. If the person is already registered in the system, a window will open where you can view their details and save."
+      }
     }
   },
   "lostProperties": {
