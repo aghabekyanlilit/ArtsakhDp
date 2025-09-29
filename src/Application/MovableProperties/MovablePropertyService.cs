@@ -520,8 +520,7 @@ public class MovablePropertyService(
             var personId = query.PersonId ?? CurrentPersonId;
 
             movablePropertiesQuery = movablePropertiesQuery.Where(b =>
-                b.PersonId == personId ||
-                (b.LegalPersonId != null && b.LegalPerson.PersonId == personId));
+                b.PersonId == personId);
         }
 
         var movables = await movablePropertiesQuery

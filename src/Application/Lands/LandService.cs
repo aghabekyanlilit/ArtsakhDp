@@ -529,8 +529,7 @@ public class LandService(
             var personId = query.PersonId ?? CurrentPersonId;
 
             landsQuery = landsQuery.Where(b =>
-                b.PersonId == personId ||
-                (b.LegalPersonId != null && b.LegalPerson.PersonId == personId));
+                b.PersonId == personId);
         }
 
         var lands = await landsQuery

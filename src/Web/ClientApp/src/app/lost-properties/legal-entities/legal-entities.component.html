@@ -12,7 +12,7 @@
     @if (legalEntities().length > 0) {
       @for (legalEntity of legalEntities(); track legalEntity.id) {
       <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
-                             [edit]="legalEntity.verificationStatus == VerificationStatus.Pending">
+                             [edit]="legalEntity.verificationStatus == VerificationStatus.Pending && isCustomer">
       </app-legal-entity-card>
   
       }

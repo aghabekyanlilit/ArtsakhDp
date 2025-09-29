@@ -13,6 +13,7 @@ import {map, tap} from "rxjs/operators";
 import {LegalEntityCardComponent} from "../../shared/lost-property-cards/legal-entity-card/legal-entity-card.component";
 import { CommonModule } from '@angular/common';
 import { MatExpansionModule } from '@angular/material/expansion';
+import { UserStateService } from '../../core/services/user-state.service';
 
 @Component({
   selector: 'app-legal-entities',
@@ -39,6 +40,8 @@ export class LegalEntitiesComponent implements OnInit{
   protected readonly OrganizationType = OrganizationType;
   legalEntities = signal<LegalPersonResponse[]>([]);
 
+  user = inject(UserStateService).user;
+
   ngOnInit() {
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
@@ -51,6 +54,10 @@ export class LegalEntitiesComponent implements OnInit{
 
   addLegalEntity(){
     this.router.navigate(['new'], { relativeTo: this.activatedRoute });
+  }
+
+  get isCustomer() {
+    return this.user()?.roles.includes('User');
   }
 
   protected readonly VerificationStatus = VerificationStatus;

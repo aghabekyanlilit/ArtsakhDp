@@ -524,8 +524,7 @@ public class BuildingService(
             var personId = query.PersonId ?? CurrentPersonId;
 
             buildingsQuery = buildingsQuery.Where(b =>
-                b.PersonId == personId ||
-                (b.LegalPersonId != null && b.LegalPerson.PersonId == personId));
+                b.PersonId == personId);
         }
 
         var buildings = await buildingsQuery
