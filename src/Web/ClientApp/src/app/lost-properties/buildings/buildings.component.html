@@ -1,11 +1,13 @@
 <div class="main-container">
   <div class="flex-row-between">
+    @if (!legalPersonId) {
     <div class="mat-headline-large m-0">{{ 'lostProperties.buildings' | translate }}</div>
+    }
     @if (buildings().length > 0 && isCustomer) {
-      <button mat-stroked-button (click)="addBuilding()">
-        {{ 'lostProperties.addBuilding' | translate }}
-        <mat-icon class="material-icons-outlined">add</mat-icon>
-      </button>
+    <button mat-stroked-button (click)="addBuilding()">
+      {{ 'lostProperties.addBuilding' | translate }}
+      <mat-icon class="material-icons-outlined">add</mat-icon>
+    </button>
     }
   </div>
   <div class="flex-column flex-row-center gap-30">

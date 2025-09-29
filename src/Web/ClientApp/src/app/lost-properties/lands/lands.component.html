@@ -1,11 +1,13 @@
 <div class="main-container">
   <div class="flex-row-between">
-    <div class="mat-headline-large m-0">{{ 'lostProperties.landPlots' | translate }}</div>
+    @if (!legalPersonId) {
+      <div class="mat-headline-large m-0">{{ 'lostProperties.landPlots' | translate }}</div>
+    }
     @if (landPlots.length > 0 && isCustomer) {
-      <button mat-stroked-button (click)="addLandPlot()">
-        {{ 'lostProperties.addLandPlot' | translate }}
-        <mat-icon class="material-icons-outlined">add</mat-icon>
-      </button>
+    <button mat-stroked-button (click)="addLandPlot()">
+      {{ 'lostProperties.addLandPlot' | translate }}
+      <mat-icon class="material-icons-outlined">add</mat-icon>
+    </button>
     }
   </div>
   <div class="flex-row-wrap flex-row-center gap-30">
