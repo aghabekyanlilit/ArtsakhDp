@@ -95,7 +95,7 @@
     "occupation": "Աշխատանք",
     "studyInstitution": "Կրթական հաստատություն",
     "healthCondition": "Առողջական վիճակ",
-    "dependentsCount": "Հեռացածների քանակ",
+    "dependentsCount": "Խնամակալության ներքո գտնվող անձանց թվաքանակ",
     "isWillingToReturnToHomeland": "Նախաձեռնվածություն հայրենիք վերադառնալու",
     "returnToHomelandComment": "Բացատրեք ձեր դիրքորոշումն ու հնարավոր վերադառնալու պայմանները",
     "needsFinancialAssistance": "Պահանջում է ֆինանսական օգնություն",
