@@ -250,8 +250,10 @@ export class LandsComponent implements OnInit{
       ? this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab : 0;
     this.selectedIndex.set(selectedTab);
 
-    if(this.selectedIndex() == 0){
-      this.displayedColumns.splice(this.displayedColumns.length - 1, 0, 'verificationStatus');
+    if (this.selectedIndex() == 0) {
+      if (!this.displayedColumns.includes('verificationStatus')) {
+        this.displayedColumns.splice(this.displayedColumns.length - 1, 0, 'verificationStatus');
+      }
     }
     else{
       this.displayedColumns = this.displayedColumns.filter(name => name != 'verificationStatus')
