@@ -133,31 +133,19 @@ export class MovablePropertiesComponent implements OnInit{
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfMovablePropertyInfoResponse),
       tap(data=>{
+        this.isLoading = true;
+        const queryParams = Object.assign(
+          new GetMovablePropertiesQuery(),
+          this.activatedRoute.snapshot.queryParams);
+
+        this.patchQueryParams(queryParams);
+
         if (!this.dataSource) {
           this.dataSource = new MatTableDataSource<MovablePropertyInfoResponse>(data.items);
         } else {
           this.dataSource.data = data.items;
         }
 
-        const queryParams = Object.assign(new GetMovablePropertiesQuery(), this.activatedRoute.snapshot.queryParams);
-
-        if(!!this.checkQueryParams(queryParams)){
-          this.filterForm.patchValue(queryParams, {emitEvent: false});
-          this.filterDrawerOpened.set(true);
-
-          if(queryParams.releaseDateStart) {
-            this.filterForm.get('releaseDateStart').patchValue(new Date(queryParams.releaseDateStart), {emitEvent: false})
-          }
-
-          if(queryParams.releaseDateEnd) {
-            this.filterForm.get('releaseDateEnd').patchValue(new Date(queryParams.releaseDateEnd), {emitEvent: false})
-          }
-        }
-
-        let selectedTab = !!queryParams.verificationStatus
-          ? this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab : 0;
-        this.selectedIndex.set(selectedTab);
-        this.pageSize = queryParams['pageSize'] || 5;
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
         this.isLoading = false;
@@ -272,6 +260,37 @@ export class MovablePropertiesComponent implements OnInit{
   checkQueryParams(query: GetMovablePropertiesQuery){
     return !!query.code || !!query.brand || !!query.bodyType || !!query.type || !!query.registrationNumber || !!query.releaseDateEnd
       || !!query.releaseDateStart || !!query.vinCode;
+  }
+
+  patchQueryParams(queryParams) {
+    let selectedTab = !!queryParams.verificationStatus
+      ? this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab : 0;
+    this.selectedIndex.set(selectedTab);
+
+    if (this.selectedIndex() == 0) {
+      if (!this.displayedColumns.includes('verificationStatus')) {
+        this.displayedColumns.splice(this.displayedColumns.length - 1, 0, 'verificationStatus');
+      }
+    }
+    else {
+      this.displayedColumns = this.displayedColumns.filter(name => name != 'verificationStatus')
+    }
+
+    if (!!this.checkQueryParams(queryParams)) {
+
+        this.filterForm.patchValue(queryParams, {emitEvent: false});
+        this.filterDrawerOpened.set(true);
+
+        if(queryParams.releaseDateStart) {
+          this.filterForm.get('releaseDateStart').patchValue(new Date(queryParams.releaseDateStart), {emitEvent: false})
+        }
+
+        if(queryParams.releaseDateEnd) {
+          this.filterForm.get('releaseDateEnd').patchValue(new Date(queryParams.releaseDateEnd), {emitEvent: false})
+        }
+    }
+
+    this.pageSize = queryParams['pageSize'] || 5;
   }
 
   moveAhead(property: MovablePropertyInfoResponse){
