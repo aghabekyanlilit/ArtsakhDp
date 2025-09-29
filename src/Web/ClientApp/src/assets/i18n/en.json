@@ -556,11 +556,8 @@
   },
   "serverErrors": {
     "DATA_MISMATCH": "Entered data are incorrect",
-    "coOwner": {
-      "DATA_MISMATCH": "Entered data are incorrect",
-      "INVALID_SSN": "Invalid social security number",
-      "NOT_FOUND": "Unfortunately, there is no registered user matching your request"
-    },
+    "INVALID_SSN": "Entered SSN is not correct",
+    "NOT_FOUND": "Unfortunately, there is no registered user matching your request",
     "PERSON_ALREADY_ATTACHED": "Person with the searched data is already attached",
     "ShouldBeUnique": "A lost property with the provided information already exists"
   },

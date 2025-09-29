@@ -135,8 +135,7 @@ public class CoOwnerService(
 
         if (person == null)
         {
-            if (UniqueSocialNumberGenerator.IsSystemGeneratedSSN(request.SocialCard)
-                && !UniqueSocialNumberGenerator.IsValidGeneratedSSN(request.SocialCard))
+            if (UniqueSocialNumberGenerator.IsSystemGeneratedSSN(request.SocialCard))
             {
                 return AppErrors.PersonErrors.InvalidSSN;
             }

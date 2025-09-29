@@ -139,7 +139,7 @@ export class CoOwnerDialogComponent implements OnInit {
             this.stepper.next();
           }
           else {
-            this.#snackbar.error(this.#translate.instant(`serverErrors.coOwner.${res.error.code}`));
+            this.#snackbar.error(this.#translate.instant(`serverErrors.${res.error.code}`));
           }
 
           this.searchedCoOwner.set(null);
