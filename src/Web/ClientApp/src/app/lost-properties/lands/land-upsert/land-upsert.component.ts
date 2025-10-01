@@ -183,5 +183,5 @@ export class LandUpsertComponent implements OnInit {
     this.coOwners.set(this.coOwners().filter(x => x.id !== idToRemove));
   }
 
-    protected readonly RepublicFilter = RepublicFilter;
+  protected readonly RepublicFilter = RepublicFilter;
 }

@@ -379,4 +379,13 @@
   <data name="MaxLength50" xml:space="preserve">
     <value>Maximum length is 50 characters.</value>
   </data>
+  <data name="VerificationUserLocked" xml:space="preserve">
+    <value>Your account is temporarily locked due to multiple failed attempts.</value>
+  </data>
+  <data name="VerificationResendLimit" xml:space="preserve">
+    <value>You can receive a new code in a little while.</value>
+  </data>
+  <data name="CodeCheckMaxCountExceeded" xml:space="preserve">
+    <value>You have exceeded the maximum number of verification attempts.</value>
+  </data>
 </root>

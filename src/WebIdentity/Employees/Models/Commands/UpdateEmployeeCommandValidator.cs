@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using ArtsakhApp.Domain.Constants;
@@ -32,15 +33,20 @@ public class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmployeeCo
 
         RuleFor(x => x.Email)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
-            .EmailAddress().WithMessage(ValidationMessage.InvalidEmailFormat)
+            .Matches(ValidationPattern.Email)
+            .WithMessage(ValidationMessage.InvalidEmailFormat)
             .MustAsync(BeUniqueEmail).WithMessage(ValidationMessage.EmailAlreadyExists);
+
+        RuleFor(x => x.CountryCode)
+            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .Matches(ValidationPattern.CountryCode).WithMessage(ValidationMessage.InvalidCountryCode);
 
         RuleFor(x => x.PhoneNumber)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .Matches(ValidationPattern.PhoneNumber).WithMessage(ValidationMessage.InvalidPhoneFormat)
+            .Must((model, phone) => PhoneValidationHelper.BeValidPhone(model.CountryCode, phone))
+            .WithMessage(ValidationMessage.PhoneDoesNotMatchCountryCode)
             .MustAsync(BeUniquePhone).WithMessage(ValidationMessage.PhoneAlreadyExists);
-
-        RuleFor(x => x.CountryCode)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty);
 
         RuleFor(x => x.Role)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)

@@ -38,6 +38,7 @@ import {LanguageValidatorService} from "../../../core/services/language-validato
 import {LanguageSupportService} from "../../../core/services/language-support.service";
 import {WhiteSpaceValidatorService} from "../../../core/services/white-space-validator.service";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
+import { ValidationPatterns } from '../../../core/constants/validation-patterns';
 
 @Component({
   selector: 'app-employee-registration',
@@ -143,7 +144,7 @@ export class EmployeeRegistrationComponent implements OnInit {
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
       role: ['', Validators.required],
       phoneNumber: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [Validators.required, Validators.pattern(ValidationPatterns.EMAIl)]],
       password: ['', [Validators.required, Validators.pattern(/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,32}$/)]],
       permissions: new FormArray([
         new FormGroup(

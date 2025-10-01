@@ -10,6 +10,7 @@ public static class ValidationMessage
     public const string InvalidSocialCardLength = "InvalidSocialCardLength";
     public const string PhoneAlreadyExists = "PhoneAlreadyExists";
     public const string InvalidPhoneFormat = "InvalidPhoneFormat";
+    public const string InvalidCountryCode = "InvalidCountryCode";
     public const string SmsAttemptCount = "SmsAttemptCount";
     public const string SocialCardAlreadyExists = "SocialCardAlreadyExists";
     public const string InvalidPasswordFormat = "InvalidPasswordFormat";
@@ -55,4 +56,6 @@ public static class ValidationMessage
     public const string CannotBeWhitespace = "CannotBeWhitespace";
     public const string InvalidNameCharacters = "Only letters, spaces, and '-' are allowed.";
     public const string MaxLength50 = "MaxLength50";
+    public const string PhoneDoesNotMatchCountryCode = "PhoneDoesNotMatchCountryCode";
+    public const string PasswordsDoNotMatch = "PasswordsDoNotMatch";
 }

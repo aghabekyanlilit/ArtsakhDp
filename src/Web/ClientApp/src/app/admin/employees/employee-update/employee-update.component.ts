@@ -37,6 +37,7 @@ import {LanguageValidatorService} from "../../../core/services/language-validato
 import {SnackbarService} from "../../../core/services/snackbar.service";
 import {WhiteSpaceValidatorService} from "../../../core/services/white-space-validator.service";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
+import { ValidationPatterns } from '../../../core/constants/validation-patterns';
 
 @Component({
   selector: 'app-employee-update',
@@ -156,7 +157,7 @@ export class EmployeeUpdateComponent implements OnInit {
         this.#languageValidator.getPattern(data.preferredLanguage)]],
       role: [data.role, Validators.required],
       phoneNumber: [data.phoneNumber, Validators.required],
-      email: [data.email, [Validators.required, Validators.email]],
+      email: [data.email, [Validators.required, Validators.pattern(ValidationPatterns.EMAIl)]],
       permissions:
         this.#fb.array(
           (data.permissions || []).map(permission => this.buildPermissionGroup(permission))

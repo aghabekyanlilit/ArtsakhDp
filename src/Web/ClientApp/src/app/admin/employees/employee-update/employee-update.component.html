@@ -141,7 +141,7 @@
             <mat-error *ngIf="formGroup.get('email').hasError('required')">
               {{ 'validationMessages.required' | translate }}
             </mat-error>
-            <mat-error *ngIf="formGroup.get('email').hasError('email')">
+            <mat-error *ngIf="formGroup.get('email').hasError('pattern')">
               {{ 'validationMessages.emailFormat' | translate }}
             </mat-error>
             <mat-error *ngIf="formGroup.get('email')?.hasError('serverError')">

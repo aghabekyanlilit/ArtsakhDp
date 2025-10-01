@@ -96,7 +96,7 @@ public class EmailVerification : PageModel
                 return RedirectToPage("./Login");
             }
 
-            ViewData["ErrorMessage"] = response?.Error?.Code ?? _sharedLocalizer.Get("UnexpectedError"); //todo localize
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get(response?.Error?.Code ?? "UnexpectedError");
         }
         catch (RestApiResponseException ex)
         {

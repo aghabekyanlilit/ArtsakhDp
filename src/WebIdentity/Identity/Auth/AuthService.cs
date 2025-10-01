@@ -11,11 +11,6 @@ public class AuthService(
 {
     public async Task ChangePasswordAsync(ChangePasswordCommand request, CancellationToken cancellationToken)
     {
-        if (request.NewPassword != request.ConfirmPassword)
-        {
-            throw new RestApiResponseException("Նոր գաղտնաբառը և հաստատումը չեն համընկնում։");
-        }
-
         var user = await userManager.FindByNameAsync(request.Username)
             ?? throw new NotFoundException(nameof(User), request.Username);
 
@@ -33,7 +28,7 @@ public class AuthService(
     {
         if (request.NewPassword != request.ConfirmPassword)
         {
-            throw new RestApiResponseException("Նոր գաղտնաբառը և հաստատումը չեն համընկնում։");
+            throw new RestApiResponseException("The new password and confirmation do not match.");
         }
 
         var user = await userManager.FindByNameAsync(request.Username)
@@ -42,7 +37,7 @@ public class AuthService(
         var isValid = await userManager.VerifyChangePhoneNumberTokenAsync(user, request.SmsCode, user.PhoneNumber!);
         if (!isValid)
         {
-            throw new RestApiResponseException("տրամադրվել է անվավեր SMS հաստատման կոդ");
+            throw new RestApiResponseException("The provided SMS verification code is invalid.");
         }
 
         var resetToken = await userManager.GeneratePasswordResetTokenAsync(user);
@@ -50,7 +45,7 @@ public class AuthService(
 
         if (!resetPasswordResult.Succeeded)
         {
-            throw new RestApiResponseException("գաղտնաբառը վերականգնելը չհաջողվեց, փորձեք կրկին մի փոքր ուշ");
+            throw new RestApiResponseException("Failed to reset the password. Please try again later.");
         }
 
         await userManager.ResetAccessFailedCountAsync(user);

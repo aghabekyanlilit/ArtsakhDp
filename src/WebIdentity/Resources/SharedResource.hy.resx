@@ -376,4 +376,13 @@
   <data name="MaxLength50" xml:space="preserve">
     <value>Առավելագույն երկարությունը 50 նիշ է:</value>
   </data>
+  <data name="VerificationUserLocked" xml:space="preserve">
+    <value>Ձեր հաշիվը ժամանակավորապես արգելափակված է բազմաթիվ անհաջող փորձերից հետո։</value>
+  </data>
+  <data name="VerificationResendLimit" xml:space="preserve">
+    <value>Դուք կարող եք ստանալ նոր կոդ քիչ հետո։</value>
+  </data>
+  <data name="CodeCheckMaxCountExceeded" xml:space="preserve">
+    <value>Դուք գերազանցել եք ստուգման փորձերի առավելագույն թիվը։</value>
+  </data>
 </root>

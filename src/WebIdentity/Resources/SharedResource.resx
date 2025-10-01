@@ -375,4 +375,13 @@
   <data name="MaxLength50" xml:space="preserve">
     <value />
   </data>
+  <data name="VerificationUserLocked" xml:space="preserve">
+    <value />
+  </data>
+  <data name="VerificationResendLimit" xml:space="preserve">
+    <value />
+  </data>
+  <data name="CodeCheckMaxCountExceeded" xml:space="preserve">
+    <value />
+  </data>
 </root>
