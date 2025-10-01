@@ -193,12 +193,12 @@ public class VerificationCodeService : IVerificationCodeService
 
         verificationCode.CodeCheckAttemptsCount++;
 
-        //if (verificationCode.CodeCheckAttemptsCount > _verificationCodeSetting.CodeCheckMaxCnt)
-        //{
-        //    return AppErrors.VerificationErrors.CodeCheckMaxCountExceeded;
-        //}
+        if (verificationCode.CodeCheckAttemptsCount > _verificationCodeSetting.CodeCheckMaxCnt)
+        {
+            return AppErrors.VerificationErrors.CodeCheckMaxCountExceeded;
+        }
 
-        if (verificationCode.ResendTime > _dateTime.Now)
+        if (verificationCode.ResendTime < _dateTime.Now)
         {
             return AppErrors.VerificationErrors.VerificationCodeExpired;
         }
