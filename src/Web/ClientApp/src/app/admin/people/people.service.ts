@@ -53,8 +53,9 @@ export class PeopleService {
     return this.#people.people_GetById(personId, this.#language.currentLanguageEnum);
   }
 
-  getProfileDetails() {
-    return this.#people.people_GetProfile();
+  getPersonFormData(personId?: string | null) {
+    const language = personId ? this.#language.currentLanguageEnum : null;
+    return this.#people.people_GetPersonFormDataById(personId, language);
   }
 
   getPersonTranslations(personId: string) {
@@ -76,8 +77,8 @@ export class PeopleService {
     );
   }
 
-  getFamilyMemberDetailById(personId: string) {
-    return this.#personRelationships.personRelationships_GetFamilyMemberDetailById(personId);
+  getFamilyMemberDetailById(toPersonId: string, fromPersonId?: string) {
+    return this.#personRelationships.personRelationships_GetFamilyMemberDetailById(fromPersonId, toPersonId);
   }
 
   changeVerificationStatus(cmd: ChangeVerificationStatusCommand) {

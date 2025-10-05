@@ -63,12 +63,12 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
         return Ok(result);
     }
 
-    [HttpGet("family-member/{toPersonId}")]
+    [HttpGet("family-member")]
     public async Task<ActionResult<FamilyMemberDetailResponse>> GetFamilyMemberDetailById(
-        Guid toPersonId,
+        [FromQuery] GetFamilyMemberDetailByIdQuery request,
         CancellationToken cancellationToken)
     {
-        var result = await personRelationshipService.GetFamilyMemberDetailByIdAsync(toPersonId, cancellationToken);
+        var result = await personRelationshipService.GetFamilyMemberDetailByIdAsync(request, cancellationToken);
         return Ok(result);
     }
 

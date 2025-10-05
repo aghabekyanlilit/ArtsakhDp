@@ -3586,26 +3586,6 @@
         }
       }
     },
-    "/api/People/profile": {
-      "get": {
-        "tags": [
-          "People"
-        ],
-        "operationId": "People_GetProfile",
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonDetailResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/People/{personId}/translations": {
       "post": {
         "tags": [
@@ -4304,6 +4284,51 @@
         }
       }
     },
+    "/api/People/form-data": {
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "People_GetPersonFormDataById",
+        "parameters": [
+          {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                }
+              ]
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDetailBaseResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/PersonFiles": {
       "delete": {
         "tags": [
@@ -4601,6 +4626,11 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "FromPersonId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
                   "ToPersonId": {
                     "type": "string",
                     "format": "guid"
@@ -4803,6 +4833,45 @@
             }
           }
         }
+      },
+      "get": {
+        "tags": [
+          "PersonRelationships"
+        ],
+        "operationId": "PersonRelationships_GetFamilyMemberDetailById",
+        "parameters": [
+          {
+            "name": "FromPersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "ToPersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyMemberDetailResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/PersonRelationships/family-members": {
@@ -4821,38 +4890,6 @@
                   "items": {
                     "$ref": "#/components/schemas/FamilyMemberResponse"
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/PersonRelationships/family-member/{toPersonId}": {
-      "get": {
-        "tags": [
-          "PersonRelationships"
-        ],
-        "operationId": "PersonRelationships_GetFamilyMemberDetailById",
-        "parameters": [
-          {
-            "name": "toPersonId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FamilyMemberDetailResponse"
                 }
               }
             }
@@ -8760,6 +8797,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "fromPersonId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "toPersonId": {
             "type": "string",
             "format": "guid"

@@ -70,6 +70,7 @@ export class UpdateRelationshipTypeDialogComponent {
     }
 
     let command = Object.assign(new UpdateRelationshipTypeCommand(), this.formGroup.value);
+    command.fromPersonId = this.data.fromPersonId;
     command.toPersonId = this.data.toPersonId;
 
     this.#personRelationships.personRelationships_UpdateRelationshipType(command).pipe(

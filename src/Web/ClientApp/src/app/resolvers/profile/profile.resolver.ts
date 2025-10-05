@@ -5,5 +5,6 @@ import {PeopleService} from "../../admin/people/people.service";
 import { PersonDetailResponse } from '../../web-api-client';
 
 export const profileResolver: ResolveFn<Observable<PersonDetailResponse>> = (route, state) => {
-  return inject(PeopleService).getProfileDetails();
+  const personId = route.queryParams['id'] ?? null;
+  return inject(PeopleService).getPersonFormData(personId);
 };

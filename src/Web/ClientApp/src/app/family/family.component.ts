@@ -25,12 +25,14 @@ import {
 import {catchError, switchMap, tap} from "rxjs/operators";
 import {SnackbarService} from "../core/services/snackbar.service";
 import {UserStateService} from "../core/services/user-state.service";
+import { HasPermissionDirective } from '../core/directives/permissions/has-permission.directive';
 
 @Component({
   selector: 'app-family',
   standalone: true,
   imports: [
-    MatCardModule, MatButtonModule, TranslateModule, MatDivider, MatIcon, DatePipe, LoaderComponent, MatTooltip, NgIf, NgForOf
+    MatCardModule, MatButtonModule, TranslateModule, MatDivider, MatIcon, DatePipe, LoaderComponent, MatTooltip, NgIf, NgForOf,
+    HasPermissionDirective
   ],
   templateUrl: './family.component.html',
   styleUrl: './family.component.css'
@@ -74,37 +76,40 @@ export class FamilyComponent implements OnInit{
   }
 
   navigateToHeadDataForm() {
-    this.#router.navigate(['head-data-form']);
+    this.#router.navigate(['head-data-form'], {
+      queryParams: this.id() ? { id: this.id() } : {}
+    });
   }
 
   navigateToHeadBasicInfo() {
-    this.#router.navigate(['basic-info']);
+    this.#router.navigate(['person-details']);
   }
 
   viewDetails(id: string) {
-    if(this.isCustomer)
-      this.#router.navigate([id], {relativeTo: this.#activatedRoute});
-    else
-      this.#router.navigate(['family', id]);
+    this.#router.navigate(['person-details'], {
+      queryParams: { id }
+    });
   }
 
-  updateFamilyMember(id: string) {
-    if(this.isCustomer){
-      this.#router.navigate([id, 'update'], {
-        relativeTo: this.#activatedRoute,
-        queryParams: {toPersonId: this.family().head.id}
+  updateFamilyMember(toPersonId: string) {
+    if (this.isCustomer) {
+      this.#router.navigate([toPersonId, 'update'], {
+        relativeTo: this.#activatedRoute
       });
-    }
-    else{
-      this.#router.navigate(['family', id, 'update'], {
-        queryParams: {toPersonId: this.family().head.id }
+    } else {
+      const fromPersonId = this.id();
+
+      this.#router.navigate(['family', toPersonId, 'update'], {
+        queryParams: { fromPersonId }  
       });
     }
   }
+
 
   updateRelationshipType(member: any) {
     const dialogRef = this.#dialog.open(UpdateRelationshipTypeDialogComponent, {
       data: {
+        fromPersonId: this.id(),
         toPersonId: member.id,
         relationshipType: member.relationshipType
       },

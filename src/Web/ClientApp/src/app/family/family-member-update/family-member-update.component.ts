@@ -34,6 +34,7 @@ import {animate, style, transition, trigger} from "@angular/animations";
 import {FileViewComponent} from "../../shared/file-view/file-view.component";
 import {catchError, map, tap} from "rxjs/operators";
 import {SnackbarService} from "../../core/services/snackbar.service";
+import { ServerErrorHandlerService } from '../../core/services/server-error-handler.service';
 
 @Component({
   selector: 'app-family-member-update',
@@ -84,6 +85,8 @@ export class FamilyMemberUpdateComponent implements OnInit {
   #snackbar = inject(SnackbarService);
   #personRelationships = inject(PersonRelationshipsClient);
   #personFile = inject(PersonFilesClient);
+  #serverErrorHandler = inject(ServerErrorHandlerService);
+
   relationshipTypes = Object.keys(RelationshipType).filter(key => !isNaN(Number(key)));
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
@@ -91,8 +94,8 @@ export class FamilyMemberUpdateComponent implements OnInit {
   selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1);
 
   isLoading = signal(true);
-  personId = signal(this.#route.snapshot.params['personId']);
   toPersonId: string;
+  fromPersonId: string;
   //for birthdate picker
   readonly maxDate = new Date();
 
@@ -112,10 +115,23 @@ export class FamilyMemberUpdateComponent implements OnInit {
       })
     ).subscribe();
 
-    this.#route.params.pipe(
-      takeUntil(this._onDestroy),
-      tap((params: any) => this.toPersonId = params.personId)
-    ).subscribe();
+    this.#route.params
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((params: any) => {
+          this.toPersonId = params.toPersonId;
+        })
+      )
+      .subscribe();
+
+    this.#route.queryParams
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((query: any) => {
+          this.fromPersonId = query.fromPersonId ?? null;
+        })
+      )
+      .subscribe();
 
     this.setupConditionalValidators();
   }
@@ -124,7 +140,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
     this.formGroup = this.#fb.group({
         language: [data.language, Validators.required],
         relationshipType: [data.relationshipType, Validators.required],
-      firstName: [data?.firstName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        firstName: [data?.firstName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         lastName: [data?.lastName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         middleName: [data?.middleName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         tribeName: [data?.tribeName, Validators.required],
@@ -286,6 +302,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
     }
 
     this.#personRelationships.personRelationships_UpdateFamilyMemberRelationship(
+      this.fromPersonId,
       this.toPersonId,
       this.formGroup.get('language').value,
       this.formGroup.get('firstName').value,
@@ -330,19 +347,22 @@ export class FamilyMemberUpdateComponent implements OnInit {
       takeUntil(this._onDestroy),
       tap(_ => {
         this.#snackbar.success(this.#translate.instant('messages.updateSucceeded'))
-        this.#router.navigate(['family'])
+        this.#router.navigate([
+          this.fromPersonId ? `admin/family/${this.fromPersonId}` : 'family'
+        ]);
       }),
       catchError(res => {
-        if (!res.errors)
-          this.#snackbar.error(res.message || this.#translate.instant('messages.updateFailed'));
-        return EMPTY
+        this.#serverErrorHandler.handleServerError(res, this.formGroup);
+        this.#snackbar.error(res.message || this.#translate.instant('messages.updateFailed'));
+        return EMPTY;
+          
       })
     ).subscribe();
   }
 
   deleteFile(id: string){
     let command = new DeletePersonFileCommand();
-    command.personId = this.personId();
+    command.personId = this.toPersonId;
     command.fileMetadataId = id;
     this.isLoading.set(true);
 

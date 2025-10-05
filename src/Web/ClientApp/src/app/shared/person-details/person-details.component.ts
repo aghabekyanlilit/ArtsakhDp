@@ -39,7 +39,10 @@ export class PersonDetailsComponent {
   #http = inject(HttpClient);
   #sanitizer = inject(DomSanitizer);
 
-  personId = signal(this.#route.snapshot.params['personId']); // You could change this based on routing or UI interaction
+  personId = computed(() =>
+    this.#route.snapshot.paramMap.get('personId') ??
+    this.#route.snapshot.queryParamMap.get('id')
+  );
 
   private person$ = computed(() =>
     this.#people.getPersonDetails(this.personId())
@@ -49,7 +52,10 @@ export class PersonDetailsComponent {
 
   constructor() {
     effect(() => {
-      const photoId = this.person().profilePhoto?.id;
+      const person = this.person();
+      if (!person || !person.profilePhoto) return;
+
+      const photoId = person.profilePhoto.id;
 
       if (!photoId) return;
 

@@ -10,10 +10,10 @@
         </mat-card-title>
       </mat-card-header>
       <mat-card-actions align="end">
-        <button mat-button (click)="navigateToHeadDataForm()" *ngIf="isCustomer">{{ 'edit' | translate }}
+        <button mat-button (click)="navigateToHeadDataForm()">{{ 'edit' | translate }}
           <mat-icon class="material-icons-outlined">edit</mat-icon>
         </button>
-        <button mat-button (click)="navigateToHeadBasicInfo()" *ngIf="isCustomer">{{ 'details' | translate }}
+        <button mat-button (click)="viewDetails(id())">{{ 'details' | translate }}
           <mat-icon class="material-icons-outlined">info</mat-icon>
         </button>
       </mat-card-actions>
@@ -42,7 +42,7 @@
                 {{ 'family.relationshipTypes.' + RelationshipType[member.relationshipType] | translate }}
                 <button mat-icon-button class="small-icon-button"
                         color="primary"
-                        (click)="updateRelationshipType(member)" *ngIf="isCustomer">
+                        (click)="updateRelationshipType(member)">
                   <span class="material-symbols-outlined">person_edit</span>
                 </button>
               </div>
@@ -56,7 +56,7 @@
           <mat-card-actions align="end">
             <div [matTooltip]="('familyMember.notEditableReasons.' + NotEditableReason[member.notEditableReason]) | translate" [matTooltipDisabled]="member.isEditable">
               <button mat-button (click)="updateFamilyMember(member.id)"
-                      [disabled]="!member.isEditable" *ngIf="isCustomer">
+                      [disabled]="!member.isEditable">
                 {{ 'edit' | translate }}
                 <mat-icon class="material-icons-outlined">edit</mat-icon>
               </button>

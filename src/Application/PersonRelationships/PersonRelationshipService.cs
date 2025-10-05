@@ -10,11 +10,13 @@ using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Update;
+using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses.Base;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -85,10 +87,14 @@ public class PersonRelationshipService(
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
-        await ValidateCurrentPersonForFamilyMemberAsync(request.PersonRequest.Basic.SocialCard, cancellationToken: cancellationToken);
+        if (currentUserService.IsInRole(Roles.User)) {
+            await ValidateCurrentPersonForFamilyMemberAsync(request.PersonRequest.Basic.SocialCard, cancellationToken: cancellationToken);
+        }
+
+        var fromPersonId = request.FromPersonId ?? CurrentPersonId;
 
         var relationship = await context.PersonRelationships
-            .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken) 
+            .FirstOrDefaultAsync(r => r.FromPersonId == fromPersonId && r.ToPersonId == request.ToPersonId, cancellationToken) 
             ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
 
         var updateRequest = new UpdatePersonCommand
@@ -159,21 +165,27 @@ public class PersonRelationshipService(
     }
 
     public async Task<FamilyMemberDetailResponse> GetFamilyMemberDetailByIdAsync(
-        Guid toPersonId,
+        GetFamilyMemberDetailByIdQuery request,
         CancellationToken cancellationToken)
     {
+        var fromPersonId = request.FromPersonId ?? CurrentPersonId; 
+
         var relationship = await context.PersonRelationships
             .AsNoTracking()
-            .Where(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == toPersonId)
+            .Where(r => r.FromPersonId == fromPersonId && r.ToPersonId == request.ToPersonId)
             .Select(r => new
             {
                 r.RelationshipType,
                 r.Language
             })
             .FirstOrDefaultAsync(cancellationToken) 
-            ?? throw new NotFoundException(nameof(PersonRelationship), toPersonId);
+            ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
 
-        var baseDetails = await personService.GetPersonDetailBaseByIdAsync(toPersonId, relationship.Language, cancellationToken);
+        var baseDetails = await personService.GetPersonFormDataByIdAsync(new GetPersonDetailBaseByIdQuery
+        {
+            PersonId = request.ToPersonId,
+            Language = relationship.Language
+        }, cancellationToken);
 
         return new FamilyMemberDetailResponse(baseDetails, relationship.RelationshipType);
     }
@@ -182,10 +194,23 @@ public class PersonRelationshipService(
         UpdateRelationshipTypeCommand request,
         CancellationToken cancellationToken)
     {
-        await ValidateCurrentPersonForFamilyMemberAsync(cancellationToken: cancellationToken);
+        if (currentUserService.IsInRole(Roles.User))
+        {
+            await ValidateCurrentPersonForFamilyMemberAsync(cancellationToken: cancellationToken);
+        }
+
+        else
+        {
+            await permissionCheckerService.EnsureHasPermissionAsync(
+                InformationType.Person,
+                ActionType.Edit,
+                cancellationToken);
+        }
+
+        var fromPersonId = request.FromPersonId ?? CurrentPersonId;
 
         var relationship = await context.PersonRelationships
-            .FirstOrDefaultAsync(r => r.FromPersonId == CurrentPersonId && r.ToPersonId == request.ToPersonId, cancellationToken)
+            .FirstOrDefaultAsync(r => r.FromPersonId == fromPersonId && r.ToPersonId == request.ToPersonId, cancellationToken)
             ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
 
         relationship.RelationshipType = request.RelationshipType;
@@ -374,6 +399,7 @@ public class PersonRelationshipService(
                 p.Id,
                 p.Birthdate,
                 p.VerificationStatus,
+                PreferredLanguage = p.User != null ? p.User.PreferredLanguage.ToString().ToLower() : null,
                 Translations = p.PersonTranslations
             })
             .FirstOrDefaultAsync(cancellationToken) 
@@ -388,7 +414,7 @@ public class PersonRelationshipService(
              {
                  r.RelationshipType,
                  Person = r.ToPerson,
-                 Language = r.Language.ToString(),
+                 Language = r.Language.ToString().ToLower(),
                  IsCreatedByCurrentUser = r.ToPerson.CreatedBy == currentUserService.Id,
                  IsRegisteredUser = context.Users.Any(u => u.PersonId == r.ToPersonId)
              })
@@ -439,13 +465,16 @@ public class PersonRelationshipService(
             })
             .ToListAsync(cancellationToken);
 
+        var translation = head.Translations
+            .FirstOrDefault(t => t.Language.ToString().ToLower() == head.PreferredLanguage);
+
         return new FamilyPageResponse
         {
             Head = new FamilyMemberBaseResponse
             {
                 Id = head.Id,
-                FirstName = head.Translations.FirstOrDefault()?.FirstName ?? string.Empty,
-                LastName = head.Translations.FirstOrDefault()?.LastName ?? string.Empty,
+                FirstName = translation?.FirstName ?? string.Empty,
+                LastName = translation?.LastName ?? string.Empty,
                 Birthdate = head.Birthdate,
                 VerificationStatus = head.VerificationStatus
             },

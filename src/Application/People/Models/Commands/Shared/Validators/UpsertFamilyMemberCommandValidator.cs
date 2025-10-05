@@ -22,6 +22,8 @@ public class UpsertFamilyMemberCommandValidator : AbstractValidator<UpsertFamily
             RuleFor(x => x.Basic.SocialCard)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
+                .Matches(ValidationPattern.SocialCard)
+                .WithMessage(ValidationMessage.InvalidSocialCard)
                 .MustAsync((person, socialCard, cancellationToken) => BeUniqueSocialCard(socialCard, _excludePersonId, cancellationToken))
                 .WithMessage(ValidationMessage.SocialCardExists);
         });

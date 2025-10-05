@@ -11,6 +11,7 @@ using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.CoOwners;
 public class CoOwnerService(
@@ -72,9 +73,19 @@ public class CoOwnerService(
             .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken)
             ?? throw new NotFoundException(nameof(Person), request.Id);
 
+        if (!context.AssetCoOwnerships.Any(a => a.PersonId == person.Id))
+        {
+            throw new InvalidOperationException("The specified person is not a co-owner of any asset.");
+        }
+
         if (await context.Users.AnyAsync(u => u.PersonId == person.Id, cancellationToken))
         {
             throw new InvalidOperationException("Cannot update a person that is linked to a system user.");
+        }
+
+        if (person.VerificationStatus == VerificationStatus.Approved)
+        {
+            throw new InvalidOperationException("Cannot update a person that has already been approved.");
         }
 
         if (string.IsNullOrWhiteSpace(basic.SocialCard) && !basic.IsLocalCitizen)

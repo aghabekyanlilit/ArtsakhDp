@@ -1,6 +1,4 @@
 ﻿using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
-using ArtsakhApp.Application.CoOwners.Models.Commands.Update;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People.Models.Commands.Create;
 using ArtsakhApp.Application.People.Models.Commands.Merge;
@@ -29,14 +27,13 @@ public interface IPersonService
 
     Task<Result<PersonSearchMinimalResponse?>> GetBySocialCardAsync(GetPersonByIdentityQuery request, CancellationToken cancellationToken);
     Task<PersonDetailResponse> GetPersonDetailByIdAsync(Guid? personId, Language? lang, CancellationToken cancellationToken);
-    Task<PersonDetailResponse> GetPersonProfileAsync(CancellationToken cancellationToken);
+    //Task<PersonDetailResponse> GetPersonProfileAsync(CancellationToken cancellationToken);
     Task<PersonTranslationsResponse> GetPersonTranslationsAsync(Guid personId, CancellationToken cancellationToken);
     Task<PaginatedList<PersonResponse>> GetPeopleByFilterAsync(GetPeopleByFilterQuery query, CancellationToken cancellationToken);
     Task<PaginatedList<PersonForNotificationResponse>> GetPeopleForNotificationAsync(GetPeopleForNotificationQuery query, CancellationToken cancellationToken);
     IQueryable<Person> GetUsersForNotification(GetPeopleForNotificationQuery query);
-    Task<PersonDetailBaseResponse> GetPersonDetailBaseByIdAsync(
-        Guid personId,
-        Language lang,
+    Task<PersonDetailBaseResponse> GetPersonFormDataByIdAsync(
+        GetPersonDetailBaseByIdQuery query,
         CancellationToken cancellationToken);
 
     Task<PaginatedList<NonLocalCitizenResponse>> GetNonLocalCitizensAsync(

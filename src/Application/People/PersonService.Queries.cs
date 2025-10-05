@@ -200,14 +200,25 @@ public partial class PersonService
         return response;
     }
 
-    public async Task<PersonDetailBaseResponse> GetPersonDetailBaseByIdAsync(
-        Guid personId,
-        Language lang,
+    public async Task<PersonDetailBaseResponse> GetPersonFormDataByIdAsync(
+        GetPersonDetailBaseByIdQuery query,
         CancellationToken cancellationToken)
     {
+        var id = query.PersonId ?? currentUserService.PersonId
+            ?? throw new ArgumentNullException(nameof(query.PersonId), "PersonId cannot be null.");
+
+        if (query.PersonId == null && query.Language == null)
+        {
+            var user = await context.Users
+               .AsNoTracking()
+               .FirstOrDefaultAsync(u => u.PersonId == query.PersonId, cancellationToken);
+
+            query.Language = user?.PreferredLanguage;
+        }
+
         var personData = await context.People
             .AsNoTracking()
-            .Where(p => p.Id == personId)
+            .Where(p => p.Id == id)
             .Select(p => new
             {
                 Person = p,
@@ -222,7 +233,7 @@ public partial class PersonService
                 p.Birthplace
             })
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException(nameof(Person), personId);
+            ?? throw new NotFoundException(nameof(Person), id);
 
         var fileMetas = await context.FileMetadataEntries
             .AsNoTracking()
@@ -237,13 +248,13 @@ public partial class PersonService
             })
             .ToListAsync(cancellationToken);
 
-        var langCode = LanguageHelper.ToCode(lang);
+        var langCode = LanguageHelper.ToCode(query.Language ?? Language.Hy);
 
         var response = MapBaseResponse(
             personData.Person,
             personData.PersonTranslations,
             fileMetas,
-            lang);
+            query.Language ?? Language.Hy);
 
         response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
         response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
@@ -313,53 +324,53 @@ public partial class PersonService
         };
     }
 
-    public async Task<PersonDetailResponse> GetPersonProfileAsync(CancellationToken cancellationToken)
-    {
-        var personId = currentUserService.PersonId;
-        var personData = await context.People
-           .AsNoTracking()
-           .Where(p => p.Id == personId)
-           .Select(p => new
-           {
-               Person = p,
-               Translations = p.PersonTranslations,
-               Files = p.PersonFiles
-               .Select(f => new FileMetadataResponse
-               {
-                   Id = f.FileMetadata.Id,
-                   Filename = f.FileMetadata.Filename,
-                   Path = f.FileMetadata.Path,
-                   FileSize = f.FileMetadata.FileSize,
-                   Extenstion = f.FileMetadata.Extenstion
-               }).ToList(),
-               p.RegistrationAddress,
-               p.ResidentialAddress,
-               p.Birthplace
-           })
-           .FirstOrDefaultAsync(cancellationToken);
+    //public async Task<PersonDetailResponse> GetPersonProfileAsync(CancellationToken cancellationToken)
+    //{
+    //    var personId = currentUserService.PersonId;
+    //    var personData = await context.People
+    //       .AsNoTracking()
+    //       .Where(p => p.Id == personId)
+    //       .Select(p => new
+    //       {
+    //           Person = p,
+    //           Translations = p.PersonTranslations,
+    //           Files = p.PersonFiles
+    //           .Select(f => new FileMetadataResponse
+    //           {
+    //               Id = f.FileMetadata.Id,
+    //               Filename = f.FileMetadata.Filename,
+    //               Path = f.FileMetadata.Path,
+    //               FileSize = f.FileMetadata.FileSize,
+    //               Extenstion = f.FileMetadata.Extenstion
+    //           }).ToList(),
+    //           p.RegistrationAddress,
+    //           p.ResidentialAddress,
+    //           p.Birthplace
+    //       })
+    //       .FirstOrDefaultAsync(cancellationToken);
 
-        if (personData == null)
-            throw new NotFoundException(nameof(Person), personId!);
+    //    if (personData == null)
+    //        throw new NotFoundException(nameof(Person), personId!);
 
-        var user = await context.Users
-           .AsNoTracking()
-           .FirstOrDefaultAsync(u => u.PersonId == personId, cancellationToken);
+    //    var user = await context.Users
+    //       .AsNoTracking()
+    //       .FirstOrDefaultAsync(u => u.PersonId == personId, cancellationToken);
 
-        var preferredLang = user?.PreferredLanguage;
+    //    var preferredLang = user?.PreferredLanguage;
 
-        var response = MapBaseResponse(
-            personData.Person,
-            personData.Translations,
-            personData.Files,
-            preferredLang ?? Language.Hy
-        );
+    //    var response = MapBaseResponse(
+    //        personData.Person,
+    //        personData.Translations,
+    //        personData.Files,
+    //        preferredLang ?? Language.Hy
+    //    );
 
-        response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
-        response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
-        response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
+    //    response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
+    //    response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
+    //    response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
 
-        return response;
-    }
+    //    return response;
+    //}
 
     private static AddressResponse? MapAddress(Address? address, Guid? addressId)
     {

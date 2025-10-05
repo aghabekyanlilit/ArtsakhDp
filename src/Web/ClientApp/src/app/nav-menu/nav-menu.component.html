@@ -63,7 +63,7 @@
               </div>
               @if (isCustomer) {
               <button mat-menu-item
-                      [routerLink]="[user().verificationStatus != VerificationStatus.None ? 'basic-info' : 'head-data-form']">
+                      [routerLink]="[user().verificationStatus != VerificationStatus.None ? 'person-details' : 'head-data-form']">
                 <mat-icon class="material-icons-outlined">account_circle</mat-icon>
                 <span>{{ 'navbar.dataForm' | translate }}</span>
               </button>

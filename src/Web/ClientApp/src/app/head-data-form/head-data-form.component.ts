@@ -20,7 +20,7 @@ import {
 import { NgIf, NgForOf } from "@angular/common";
 import {animate, style, transition, trigger} from "@angular/animations";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {catchError, map, tap} from "rxjs/operators";
+import {catchError, map, switchMap, tap} from "rxjs/operators";
 import {EMPTY, Subject, take, takeUntil} from "rxjs";
 import { SnackbarService } from "../core/services/snackbar.service";
 import {ActivatedRoute, Router} from "@angular/router";
@@ -80,23 +80,25 @@ export class HeadDataFormComponent implements OnInit {
   personFiles: FileMetadataResponse[] = [];
   filesAreRequiredError = false;
   isLoading = signal<boolean>(false)
+  personId = signal<string | null>(null);
   //for issue date picker
   readonly maxDate = new Date();
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
 
   ngOnInit(): void {
-    this.#route.data.pipe(
-      takeUntil(this._onDestroy),
-      take(1),
-      map(x => x.data),
-      tap((data: PersonDetailResponse) => {
+    this.#route.queryParams
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap(params => this.personId.set(params['id'] ?? null)),
+        switchMap(() => this.#route.data.pipe(take(1), map(x => x.data)))
+      )
+      .subscribe((data: PersonDetailResponse) => {
         this.personFiles = data.personFiles;
         this.buildForm(data);
-
         this.hasVerificationProgress = data.verificationStatus != VerificationStatus.None;
-      }),
-    ).subscribe();
+      });
+
     this.setupConditionalValidators();
     this.formGroup.get('documentIssueDate')?.valueChanges.subscribe(() => {
       this.formGroup.updateValueAndValidity();
@@ -254,7 +256,7 @@ export class HeadDataFormComponent implements OnInit {
       );
     } else {
       request$ = this.#person.people_UpdatePerson(
-        null,
+        this.personId(),
         this.formGroup.get('language')?.value,
         this.formGroup.get('firstName')?.value,
         this.formGroup.get('lastName')?.value,

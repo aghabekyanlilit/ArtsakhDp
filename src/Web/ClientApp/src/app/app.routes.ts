@@ -67,8 +67,7 @@ export const routes: Routes = [
   },
   {path: 'family', component: FamilyComponent},
   {path: 'family/family-member-form', component: FamilyMemberFormComponent},
-  {path: 'family/:personId', component: PersonDetailsComponent},
-  {path: 'family/:personId/update', component: FamilyMemberUpdateComponent, resolve: {data: familyMemberResolver}},
+  {path: 'family/:toPersonId/update', component: FamilyMemberUpdateComponent, resolve: {data: familyMemberResolver}},
   {path: 'lost-properties', component: LostPropertiesComponent},
   {path: 'lost-properties/buildings', component: BuildingsComponent, resolve: { data: buildingsResolver }},
   {path: 'lost-properties/buildings/new', component: BuildingUpsertComponent},
@@ -82,7 +81,7 @@ export const routes: Routes = [
   {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent, resolve: { data: legalEntitiesResolver }},
   {path: 'lost-properties/legal-entities/new', component: LegalEntityUpsertComponent},
   {path: 'lost-properties/legal-entities/:id/edit', component: LegalEntityUpsertComponent},
-  {path: 'basic-info', component: PersonDetailsComponent},
+  {path: 'person-details', component: PersonDetailsComponent},
   {
     path: 'admin',
     loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),

@@ -19,6 +19,8 @@ public class UpdateCoOwnerCommandValidator : AbstractValidator<UpdateCoOwnerComm
             RuleFor(x => x.Basic.SocialCard)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
+                .Matches(ValidationPattern.SocialCard)
+                .WithMessage(ValidationMessage.InvalidSocialCard)
                 .MustAsync((command, socialCard, cancellationToken) =>
                     BeUniqueSocialCard(command.Id, socialCard, cancellationToken))
                 .WithMessage(ValidationMessage.SocialCardExists);

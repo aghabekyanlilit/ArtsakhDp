@@ -4,7 +4,6 @@ import {Routes} from "@angular/router";
 import {peopleResolver} from "../../resolvers/people/people.resolver";
 import {PeopleComponent} from "./people.component";
 import {PersonDetailsComponent} from "../../shared/person-details/person-details.component";
-import {VerificationStatus} from '../../web-api-client';
 import {StatusHistoryComponent} from "./status-history/status-history.component";
 import {statusHistoryResolver} from "../../resolvers/people/status-history/status-history.resolver";
 import {PersonLostPropertiesComponent} from "./person-lost-properties/person-lost-properties.component";

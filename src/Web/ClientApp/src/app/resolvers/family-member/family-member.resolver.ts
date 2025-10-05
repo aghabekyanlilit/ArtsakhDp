@@ -5,6 +5,8 @@ import {PeopleService} from "../../admin/people/people.service";
 import {FamilyMemberDetailResponse} from "../../web-api-client";
 
 export const familyMemberResolver:  ResolveFn<Observable<FamilyMemberDetailResponse>> = (route, state) => {
-  let personId = route.params['personId'];
-  return inject(PeopleService).getFamilyMemberDetailById(personId);
+  const toPersonId = route.params['toPersonId'];
+  const fromPersonId = route.queryParams['fromPersonId'] || null;
+
+  return inject(PeopleService).getFamilyMemberDetailById(toPersonId, fromPersonId);
 };

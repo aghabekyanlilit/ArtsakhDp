@@ -16,7 +16,7 @@ public interface IPersonRelationshipService
     Task<List<FamilyMemberResponse>> GetFamilyMembersAsync(CancellationToken cancellationToken);
 
     Task<FamilyMemberDetailResponse> GetFamilyMemberDetailByIdAsync(
-        Guid toPersonId,
+        GetFamilyMemberDetailByIdQuery request,
         CancellationToken cancellationToken);
 
     Task<Result> UpdateRelationshipTypeAsync(UpdateRelationshipTypeCommand request, CancellationToken cancellationToken);

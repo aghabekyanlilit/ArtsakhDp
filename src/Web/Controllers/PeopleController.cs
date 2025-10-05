@@ -12,6 +12,7 @@ using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses.Base;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Enums;
 using FluentValidation;
@@ -148,13 +149,6 @@ public class PeopleController(
         return NoContent();
     }
 
-    [HttpGet("profile")]
-    public async Task<ActionResult<PersonDetailResponse>> GetProfile(CancellationToken cancellationToken)
-    {
-        var result = await personService.GetPersonProfileAsync(cancellationToken);
-        return Ok(result);
-    }
-
     [HttpPost("{personId:guid}/translations")]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpsertPersonTranslations(
@@ -237,5 +231,14 @@ public class PeopleController(
         await personService.UpdatePersonAsync(personUpdateRequest, cancellationToken);
 
         return NoContent();
+    }
+
+    [HttpGet("form-data")]
+    public async Task<ActionResult<PersonDetailBaseResponse>> GetPersonFormDataById(
+         [FromQuery] GetPersonDetailBaseByIdQuery query,
+         CancellationToken cancellationToken)
+    {
+        var result = await personService.GetPersonFormDataByIdAsync(query, cancellationToken);
+        return Ok(result);
     }
 }
