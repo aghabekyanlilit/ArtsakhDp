@@ -7,13 +7,16 @@ public class PersonConfiguration : IEntityTypeConfiguration<Person>
 {
     public void Configure(EntityTypeBuilder<Person> builder)
     {
-        builder.Property(c => c.SocialCard)
+        builder.Property(x => x.SocialCard)
             .HasMaxLength(10)
             .IsFixedLength(true)
-            .IsRequired();
+            .IsRequired(true);
 
         builder.HasIndex(c => c.SocialCard)
             .IsUnique();
+
+        builder.ToTable(t => t.HasCheckConstraint("CK_People_SocialCard_Length",
+                "LENGTH(\"SocialCard\") = 10"));
     }
 }
 

@@ -79,6 +79,9 @@ public class RegistrationModel
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
+    [RegularExpression(ValidationPattern.Password,
+        ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.InvalidPasswordFormat)]
     public string Password { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),

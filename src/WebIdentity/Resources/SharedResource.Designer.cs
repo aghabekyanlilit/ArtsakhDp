@@ -681,5 +681,16 @@ namespace ArtsakhApp.WebIdentity.Resources {
                 return ResourceManager.GetString("MaxLength50", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        internal static string InvalidPasswordFormat
+        {
+            get
+            {
+                return ResourceManager.GetString("InvalidPasswordFormat", resourceCulture);
+            }
+        }
     }
 }

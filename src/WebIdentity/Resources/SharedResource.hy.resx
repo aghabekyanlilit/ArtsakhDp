@@ -385,4 +385,7 @@
   <data name="CodeCheckMaxCountExceeded" xml:space="preserve">
     <value>Դուք գերազանցել եք ստուգման փորձերի առավելագույն թիվը։</value>
   </data>
+  <data name="InvalidPasswordFormat" xml:space="preserve">
+    <value>Գաղտնաբառի ձևաչափը սխալ է</value>
+  </data>
 </root>

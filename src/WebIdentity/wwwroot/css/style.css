@@ -395,8 +395,9 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
 /* Custom checkbox styling */
 
 .checkbox-wrapper-46 input[type="checkbox"] {
-    display: none;
-    visibility: hidden;
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
 }
 
 .checkbox-wrapper-46 .cbx {

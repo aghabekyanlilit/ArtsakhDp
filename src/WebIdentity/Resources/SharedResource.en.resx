@@ -388,4 +388,7 @@
   <data name="CodeCheckMaxCountExceeded" xml:space="preserve">
     <value>You have exceeded the maximum number of verification attempts.</value>
   </data>
+  <data name="InvalidPasswordFormat" xml:space="preserve">
+    <value>Invalid password format.</value>
+  </data>
 </root>

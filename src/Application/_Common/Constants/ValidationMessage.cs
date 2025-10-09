@@ -58,4 +58,9 @@ public static class ValidationMessage
     public const string MaxLength50 = "MaxLength50";
     public const string PhoneDoesNotMatchCountryCode = "PhoneDoesNotMatchCountryCode";
     public const string PasswordsDoNotMatch = "PasswordsDoNotMatch";
+    public const string ProvinceMustBelongToRepublic = "ProvinceMustBelongToRepublic";
+    public const string CommunityMustBelongToProvince = "CommunityMustBelongToProvince";
+    public const string RepublicDeactivated = "RepublicDeactivated";
+    public const string ProvinceDeactivated = "ProvinceDeactivated";
+    public const string CommunityDeactivated = "CommunityDeactivated";
 }

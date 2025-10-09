@@ -1060,7 +1060,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("SocialCard")
                         .IsUnique();
 
-                    b.ToTable("People");
+                    b.ToTable("People", t =>
+                        {
+                            t.HasCheckConstraint("CK_People_SocialCard_Length", "LENGTH(\"SocialCard\") = 10");
+                        });
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonFile", b =>

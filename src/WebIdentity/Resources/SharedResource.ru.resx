@@ -384,4 +384,7 @@
   <data name="CodeCheckMaxCountExceeded" xml:space="preserve">
     <value>Вы превысили максимальное количество попыток проверки.</value>
   </data>
+  <data name="InvalidPasswordFormat" xml:space="preserve">
+    <value>Неверный формат пароля</value>
+  </data>
 </root>

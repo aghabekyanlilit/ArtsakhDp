@@ -13,7 +13,8 @@ public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressComm
         _isResidential = isResidential;
 
         RuleFor(x => x.RepublicId)
-            .NotNull().WithMessage(ValidationMessage.NotEmpty);
+            .NotNull().WithMessage(ValidationMessage.NotEmpty)
+            .MustAsync(BeActiveRepublic).WithMessage(ValidationMessage.RepublicDeactivated);
 
         RuleFor(x => x.StreetAndNumber)
             .MaximumLength(100).WithMessage($"{ValidationMessage.MaxLengthPrefix}100");
@@ -28,10 +29,20 @@ public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressComm
         WhenAsync(IsHomelandRepublic, () =>
         {
             RuleFor(x => x.ProvinceId)
-                .NotNull().WithMessage(ValidationMessage.NotEmpty);
+                .NotNull().WithMessage(ValidationMessage.NotEmpty)
+                .MustAsync(BeActiveProvince).WithMessage(ValidationMessage.ProvinceDeactivated);
 
             RuleFor(x => x.CommunityId)
-                .NotNull().WithMessage(ValidationMessage.NotEmpty);
+                .NotNull().WithMessage(ValidationMessage.NotEmpty)
+                .MustAsync(BeActiveCommunity).WithMessage(ValidationMessage.CommunityDeactivated);
+
+            RuleFor(x => x)
+                .MustAsync(ProvinceBelongsToRepublic)
+                .WithMessage(ValidationMessage.ProvinceMustBelongToRepublic);
+
+            RuleFor(x => x)
+                .MustAsync(CommunityBelongsToProvince)
+                .WithMessage(ValidationMessage.CommunityMustBelongToProvince);
         });
 
         WhenAsync(IsNotHomelandRepublic, () =>
@@ -45,6 +56,71 @@ public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressComm
                 .WithMessage("CommunityId must be empty for non-Homeland republics.");
         });
         _isResidential = isResidential;
+    }
+
+    private async Task<bool> BeActiveRepublic(Guid? republicId, CancellationToken ct)
+    {
+        if (republicId == null)
+            return true;
+
+        var disableTime = await _context.Republics
+            .Where(r => r.Id == republicId)
+            .Select(r => r.DisableTime)
+            .FirstOrDefaultAsync(ct);
+
+        return disableTime == null;
+    }
+
+    private async Task<bool> BeActiveProvince(Guid? provinceId, CancellationToken ct)
+    {
+        if (provinceId == null)
+            return true;
+
+        var disableTime = await _context.Provinces
+            .Where(p => p.Id == provinceId)
+            .Select(p => p.DisableTime)
+            .FirstOrDefaultAsync(ct);
+
+        return disableTime == null;
+    }
+
+    private async Task<bool> BeActiveCommunity(Guid? communityId, CancellationToken ct)
+    {
+        if (communityId == null)
+            return true;
+
+        var disableTime = await _context.Communities
+            .Where(c => c.Id == communityId)
+            .Select(c => c.DisableTime)
+            .FirstOrDefaultAsync(ct);
+
+        return disableTime == null;
+    }
+
+    private async Task<bool> ProvinceBelongsToRepublic(UpsertAddressCommand command, CancellationToken ct)
+    {
+        if (command.ProvinceId == null || command.RepublicId == null)
+            return true;
+
+        var provinceRepublicId = await _context.Provinces
+            .Where(p => p.Id == command.ProvinceId)
+            .Select(p => p.RepublicId)
+            .FirstOrDefaultAsync(ct);
+
+        return provinceRepublicId == command.RepublicId;
+    }
+
+    private async Task<bool> CommunityBelongsToProvince(UpsertAddressCommand command, CancellationToken ct)
+    {
+        if (command.CommunityId == null || command.ProvinceId == null)
+            return true;
+
+        var communityProvinceId = await _context.Communities
+            .Where(c => c.Id == command.CommunityId)
+            .Select(c => c.ProvinceId)
+            .FirstOrDefaultAsync(ct);
+
+        return communityProvinceId == command.ProvinceId;
     }
 
     private async Task<bool> IsHomelandRepublic(UpsertAddressCommand command, CancellationToken ct)
