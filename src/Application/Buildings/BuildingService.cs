@@ -632,12 +632,13 @@ public class BuildingService(
         var oldStatus = building.VerificationStatus;
     
         var newStatus = request.NewStatus;
-    
+
+        bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
+                               currentUserService.IsInRole(Roles.Coordinator) ||
+                               currentUserService.IsInRole(Roles.SuperAdmin);
+
         if (!currentUserService.IsInRole(Roles.SuperAdmin))
         {
-            bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
-                                       currentUserService.IsInRole(Roles.Coordinator);
-
             bool requiresPermissionCheck = true;
         
             if (isAdminOrCoordinator && (oldStatus == VerificationStatus.Approved || oldStatus == VerificationStatus.Rejected)
@@ -669,9 +670,16 @@ public class BuildingService(
 
                 }
             }
-
-            VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
         }
+        else
+        {
+            if (newStatus == VerificationStatus.None)
+            {
+                throw new InvalidOperationException("Cannot set status to None.");
+            }
+        }
+
+        VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
 
         await verificationStatusHistoryService.LogStatusChangeAsync(
            building.Id,

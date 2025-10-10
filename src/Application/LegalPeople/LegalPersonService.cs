@@ -382,7 +382,7 @@ public class LegalPersonService(
     }
 
     public async Task<PaginatedList<LegalPersonInfoResponse>> GetAllPaginatedAsync(
-        GetPaginatedLegalPeopleQuery query, 
+        GetPaginatedLegalPeopleQuery query,
         CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
@@ -641,11 +641,12 @@ public class LegalPersonService(
 
         var newStatus = request.NewStatus;
 
+        bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
+                                       currentUserService.IsInRole(Roles.Coordinator) ||
+                                       currentUserService.IsInRole(Roles.SuperAdmin);
+
         if (!currentUserService.IsInRole(Roles.SuperAdmin))
         {
-            bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
-                                        currentUserService.IsInRole(Roles.Coordinator);
-
             bool requiresPermissionCheck = true;
 
             if (isAdminOrCoordinator && (oldStatus == VerificationStatus.Approved || oldStatus == VerificationStatus.Rejected)
@@ -677,9 +678,16 @@ public class LegalPersonService(
 
                 }
             }
-
-            VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
         }
+        else
+        {
+            if (newStatus == VerificationStatus.None)
+            {
+                throw new InvalidOperationException("Cannot set status to None.");
+            }
+        }
+
+        VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
 
         await verificationStatusHistoryService.LogStatusChangeAsync(
             legalPerson.Id,

@@ -361,11 +361,12 @@ public partial class PersonService
 
         var newStatus = request.NewStatus;
 
+        bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
+                               currentUserService.IsInRole(Roles.Coordinator) ||
+                               currentUserService.IsInRole(Roles.SuperAdmin);
+
         if (!currentUserService.IsInRole(Roles.SuperAdmin))
         {
-            bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
-                                        currentUserService.IsInRole(Roles.Coordinator);
-
             bool requiresPermissionCheck = true;
 
             if (isAdminOrCoordinator && (oldStatus == VerificationStatus.Approved || oldStatus == VerificationStatus.Rejected)
@@ -407,9 +408,16 @@ public partial class PersonService
 
                 }
             }
-
-            VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
         }
+        else 
+        {
+            if (oldStatus == VerificationStatus.None || newStatus == VerificationStatus.None)
+            {
+                throw new InvalidOperationException("Cannot set status to None or change from None.");
+            }
+        }
+
+        VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
 
         await verificationStatusHistoryService.LogStatusChangeAsync(
             person.Id,

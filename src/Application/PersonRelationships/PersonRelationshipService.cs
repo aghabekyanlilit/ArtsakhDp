@@ -225,65 +225,62 @@ public class PersonRelationshipService(
     {
         var langCode = query.Language.ToCode();
 
-        var peopleQueryable =
-             from person in context.People
-             join user in context.Users on person.Id equals user.PersonId into personUsers
-             from user in personUsers.DefaultIfEmpty()
-             where context.PersonRelationships
-                 .Any(r => r.FromPersonId == person.Id)
-             select new { person, user };
-
-        peopleQueryable = peopleQueryable.AsNoTracking();
+        var peopleQueryable = context.People
+            .AsNoTracking()
+            .Where(p => p.User != null)
+            .Include(p => p.User)
+            .Include(p => p.PersonTranslations)
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
             peopleQueryable = peopleQueryable
-                .Where(p => p.user != null && p.user.UserName!.Contains(query.PhoneNumber));
+                .Where(p => p.User != null && p.User.UserName!.Contains(query.PhoneNumber));
 
         if (!string.IsNullOrWhiteSpace(query.Email))
             peopleQueryable = peopleQueryable
-                .Where(p => p.user != null && p.user.Email!.Contains(query.Email));
+                .Where(p => p.User != null && p.User.Email!.Contains(query.Email));
 
         if (!string.IsNullOrWhiteSpace(query.SocialCard))
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.SocialCard.Contains(query.SocialCard));
+                .Where(p => p.SocialCard.Contains(query.SocialCard));
 
         if (query.IdentityDocumentType.HasValue)
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.IdentityDocumentType == query.IdentityDocumentType);
+                .Where(p => p.IdentityDocumentType == query.IdentityDocumentType);
 
         if (!string.IsNullOrWhiteSpace(query.IdentityDocumentNumber))
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.IdentityDocumentNumber!.Contains(query.IdentityDocumentNumber));
+                .Where(p => p.IdentityDocumentNumber!.Contains(query.IdentityDocumentNumber));
 
         if (DateTime.TryParse(query.BirthdateStart, out var startDate))
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.Birthdate >= startDate.Date);
+                .Where(p => p.Birthdate >= startDate.Date);
 
         if (DateTime.TryParse(query.BirthdateEnd, out var endDate))
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.Birthdate <= endDate.Date);
+                .Where(p => p.Birthdate <= endDate.Date);
 
         if (query.RepublicId.HasValue)
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.RegistrationAddress.RepublicId == query.RepublicId);
+                .Where(p => p.RegistrationAddress.RepublicId == query.RepublicId);
 
         if (query.ProvinceId.HasValue)
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.RegistrationAddress.ProvinceId == query.ProvinceId);
+                .Where(p => p.RegistrationAddress.ProvinceId == query.ProvinceId);
 
         if (query.CommunityId.HasValue)
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.RegistrationAddress.CommunityId == query.CommunityId);
+                .Where(p => p.RegistrationAddress.CommunityId == query.CommunityId);
 
         if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+                .Where(p => p.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
 
         if (!string.IsNullOrWhiteSpace(query.FirstName))
         {
             var lower = query.FirstName.Trim().ToLower();
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.PersonTranslations
+                .Where(p => p.PersonTranslations
                     .Any(t => t.FirstName.Trim().ToLower().Contains(lower)));
         }
 
@@ -291,7 +288,7 @@ public class PersonRelationshipService(
         {
             var lower = query.LastName.Trim().ToLower();
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.PersonTranslations
+                .Where(p => p.PersonTranslations
                     .Any(t => t.LastName.Trim().ToLower().Contains(lower)));
         }
 
@@ -299,44 +296,44 @@ public class PersonRelationshipService(
         {
             var lower = query.MiddleName.Trim().ToLower();
             peopleQueryable = peopleQueryable
-                .Where(p => p.person.PersonTranslations
+                .Where(p => p.PersonTranslations
                     .Any(t => t.MiddleName.Trim().ToLower().Contains(lower)));
         }
 
         var projectedQuery = peopleQueryable
             .Select(p => new
             {
-                PersonId = p.person.Id,
-                PhoneNumber = p.user != null ? p.user.UserName : null,
-                Email = p.user != null ? p.user.Email : null,
-                p.person.SocialCard,
-                p.person.IdentityDocumentType,
-                p.person.IdentityDocumentNumber,
-                p.person.Birthdate,
-                PersonTranslations = p.person.PersonTranslations.ToList(),
+                PersonId = p.Id,
+                PhoneNumber = p.User != null ? p.User.UserName : null,
+                Email = p.User != null ? p.User.Email : null,
+                p.SocialCard,
+                p.IdentityDocumentType,
+                p.IdentityDocumentNumber,
+                p.Birthdate,
+                PersonTranslations = p.PersonTranslations.ToList(),
                 RegistrationAddress = new
                 {
-                    RepublicName = p.person.RegistrationAddress!.Republic != null
-                        ? p.person.RegistrationAddress.Republic.RepublicContents
+                    RepublicName = p.RegistrationAddress!.Republic != null
+                        ? p.RegistrationAddress.Republic.RepublicContents
                             .Where(rc => rc.Language == query.Language)
                             .Select(rc => rc.Name)
                             .FirstOrDefault()
                         : null,
-                    ProvinceName = p.person.RegistrationAddress.Province != null
-                        ? p.person.RegistrationAddress.Province.ProvinceContents
+                    ProvinceName = p.RegistrationAddress.Province != null
+                        ? p.RegistrationAddress.Province.ProvinceContents
                             .Where(pc => pc.Language == query.Language)
                             .Select(pc => pc.Name)
                             .FirstOrDefault()
                         : null,
-                    CommunityName = p.person.RegistrationAddress.Community != null
-                        ? p.person.RegistrationAddress.Community.CommunityContents
+                    CommunityName = p.RegistrationAddress.Community != null
+                        ? p.RegistrationAddress.Community.CommunityContents
                             .Where(cc => cc.Language == query.Language)
                             .Select(cc => cc.Name)
                             .FirstOrDefault()
                         : null,
-                    p.person.RegistrationAddress.StreetAndNumber
+                    p.RegistrationAddress.StreetAndNumber
                 },
-                CreatedAt = p.person.Created,
+                CreatedAt = p.Created,
             });
 
         var people = await projectedQuery
