@@ -1,24 +1,27 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application._Common.Models;
+﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses;
 using ArtsakhApp.Domain.Common;
-using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.Domain.Constants;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
-public class PersonRelationshipsController(IPersonRelationshipService personRelationshipService, IFileMetadataService fileMetadataService) : ApiControllerBase
+[Authorize]
+public class PersonRelationshipsController(
+    IPersonRelationshipService personRelationshipService, 
+    IFileMetadataService fileMetadataService) : ApiControllerBase
 {
     [HttpPost("family-member/attach")]
     [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Result>> AttachFamilyMember(
-         [FromBody] AttachFamilyMemberRequest request, CancellationToken cancellationToken)
+         [FromBody] AttachFamilyMemberRequest request, 
+         CancellationToken cancellationToken)
     {
         var result = await personRelationshipService.AttachFamilyMemberAsync(request, cancellationToken);
         return Ok(result);
@@ -81,6 +84,7 @@ public class PersonRelationshipsController(IPersonRelationshipService personRela
         return NoContent();
     }
 
+    [Authorize(Policy = Policies.EmployeeOnly)]
     [HttpGet("family-heads")]
     public async Task<ActionResult<PaginatedList<FamilyHeadResponse>>> GetFamilyHeads(
         [FromQuery] GetFamilyHeadsByFilterQuery query,

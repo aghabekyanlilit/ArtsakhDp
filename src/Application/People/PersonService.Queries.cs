@@ -207,6 +207,17 @@ public partial class PersonService
         var id = query.PersonId ?? currentUserService.PersonId
             ?? throw new ArgumentNullException(nameof(query.PersonId), "PersonId cannot be null.");
 
+        if (!currentUserService.IsEmployee() && query.PersonId == null && id != currentUserService.PersonId)
+            throw new UnauthorizedAccessException("Access denied.");
+
+        if (currentUserService.IsEmployee())
+        {
+            await permissionCheckerService.EnsureHasPermissionAsync(
+                InformationType.Person,
+                ActionType.Edit,
+                cancellationToken);
+        }
+
         if (query.PersonId == null && query.Language == null)
         {
             var user = await context.Users

@@ -63,4 +63,6 @@ public static class ValidationMessage
     public const string RepublicDeactivated = "RepublicDeactivated";
     public const string ProvinceDeactivated = "ProvinceDeactivated";
     public const string CommunityDeactivated = "CommunityDeactivated";
+    public const string CommentNotAllowed = "CommentNotAllowed";
+    public const string InvalidLength = "InvalidLength";
 }

@@ -38,6 +38,17 @@ public static class DependencyInjection
         builder.Services.AddSingleton(TimeProvider.System);
 
         builder.Services.AddAuthorization(options =>
-            options.AddPolicy(Policies.CanPurge, policy => policy.RequireRole(Roles.Admin)));
+        {
+            options.AddPolicy(Policies.CanPurge, policy =>
+                policy.RequireRole(Roles.Admin));
+
+            options.AddPolicy(Policies.EmployeeOnly, policy =>
+                policy.RequireRole(
+                    Roles.SuperAdmin,
+                    Roles.Admin,
+                    Roles.Coordinator,
+                    Roles.Operator,
+                    Roles.Secretary));
+        });
     }
 }

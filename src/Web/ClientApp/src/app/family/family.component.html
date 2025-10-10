@@ -42,7 +42,7 @@
                 {{ 'family.relationshipTypes.' + RelationshipType[member.relationshipType] | translate }}
                 <button mat-icon-button class="small-icon-button"
                         color="primary"
-                        (click)="updateRelationshipType(member)">
+                        (click)="updateRelationshipType(member)" [disabled]="isCustomer && family().head.verificationStatus != VerificationStatus.Approved">
                   <span class="material-symbols-outlined">person_edit</span>
                 </button>
               </div>

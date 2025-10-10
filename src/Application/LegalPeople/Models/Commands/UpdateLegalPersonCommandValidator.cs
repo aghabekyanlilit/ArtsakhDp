@@ -19,7 +19,7 @@ public class UpdateLegalPersonCommandValidator : AbstractValidator<UpdateLegalPe
             .MaximumLength(200).WithMessage($"{ValidationMessage.MaxLengthPrefix}200");
 
         RuleFor(x => x.TaxNumber)
-           .MaximumLength(8).WithMessage($"{ValidationMessage.MaxLengthPrefix}8")
+           .Length(8).WithMessage(ValidationMessage.InvalidLength)
            .MustAsync(BeUniqueTaxNumber)
                 .When(x => !string.IsNullOrWhiteSpace(x.TaxNumber))
            .WithMessage(ValidationMessage.ShouldBeUnique);

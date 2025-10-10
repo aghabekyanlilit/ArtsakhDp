@@ -2931,32 +2931,28 @@
                     "nullable": true
                   },
                   "Specific.IsWillingToReturnToHomeland": {
-                    "type": "boolean",
-                    "nullable": true
+                    "type": "boolean"
                   },
                   "Specific.ReturnToHomelandComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "Specific.NeedsFinancialAssistance": {
-                    "type": "boolean",
-                    "nullable": true
+                    "type": "boolean"
                   },
                   "Specific.FinancialAssistanceNeedComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "Specific.IsWillingToProvideFinancialAssistance": {
-                    "type": "boolean",
-                    "nullable": true
+                    "type": "boolean"
                   },
                   "Specific.FinancialAssistanceOfferComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "Specific.HasPropertyInArtsakh": {
-                    "type": "boolean",
-                    "nullable": true
+                    "type": "boolean"
                   },
                   "files": {
                     "type": "array",
@@ -2982,7 +2978,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People": {
@@ -3169,32 +3170,28 @@
                     "nullable": true
                   },
                   "Specific.IsWillingToReturnToHomeland": {
-                    "type": "boolean",
-                    "nullable": true
+                    "type": "boolean"
                   },
                   "Specific.ReturnToHomelandComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "Specific.NeedsFinancialAssistance": {
-                    "type": "boolean",
-                    "nullable": true
+                    "type": "boolean"
                   },
                   "Specific.FinancialAssistanceNeedComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "Specific.IsWillingToProvideFinancialAssistance": {
-                    "type": "boolean",
-                    "nullable": true
+                    "type": "boolean"
                   },
                   "Specific.FinancialAssistanceOfferComment": {
                     "type": "string",
                     "nullable": true
                   },
                   "Specific.HasPropertyInArtsakh": {
-                    "type": "boolean",
-                    "nullable": true
+                    "type": "boolean"
                   },
                   "files": {
                     "type": "array",
@@ -3220,7 +3217,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       },
       "get": {
         "tags": [
@@ -3263,7 +3265,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People/family-member-details": {
@@ -3472,7 +3479,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People/names": {
@@ -3504,7 +3516,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People/by-social-card": {
@@ -3550,7 +3567,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People/verification-status": {
@@ -3583,7 +3605,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People/{personId}/translations": {
@@ -3630,7 +3657,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       },
       "get": {
         "tags": [
@@ -3660,7 +3692,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People/by-filter": {
@@ -3885,7 +3922,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People/for-notifications": {
@@ -4067,7 +4109,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People/non-local-citizens": {
@@ -4248,7 +4295,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People/merge": {
@@ -4281,7 +4333,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/People/form-data": {
@@ -4326,7 +4383,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/PersonFiles": {
@@ -4401,7 +4463,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/PersonRelationships/family-member": {
@@ -4613,7 +4680,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -4832,7 +4904,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       },
       "get": {
         "tags": [
@@ -4871,7 +4948,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/PersonRelationships/family-members": {
@@ -4894,7 +4976,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/PersonRelationships/relationship-type": {
@@ -4927,7 +5014,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/PersonRelationships/family-heads": {
@@ -5108,7 +5200,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/PersonRelationships": {
@@ -5140,7 +5237,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/ProfilePhoto": {

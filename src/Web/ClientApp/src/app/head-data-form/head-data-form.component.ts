@@ -146,13 +146,13 @@ export class HeadDataFormComponent implements OnInit {
         healthCondition: [data?.healthCondition],
         dependentsCount: [data?.dependentsCount],
         tribeName: [data?.tribeName, Validators.required],
-        isWillingToReturnToHomeland: [data?.isWillingToReturnToHomeland],
+        isWillingToReturnToHomeland: [data?.isWillingToReturnToHomeland ?? false],
         returnToHomelandComment: [data?.returnToHomelandComment],
-        needsFinancialAssistance: [data?.needsFinancialAssistance],
+        needsFinancialAssistance: [data?.needsFinancialAssistance ?? false],
         financialAssistanceNeedComment: [data?.financialAssistanceNeedComment],
-        isWillingToProvideFinancialAssistance: [data?.isWillingToProvideFinancialAssistance],
+        isWillingToProvideFinancialAssistance: [data?.isWillingToProvideFinancialAssistance ?? false],
         financialAssistanceOfferComment: [data?.financialAssistanceOfferComment],
-        hasPropertyInArtsakh: [data?.hasPropertyInArtsakh]
+        hasPropertyInArtsakh: [data?.hasPropertyInArtsakh ?? false]
       },
       {validators: this.dateRangeValidator}
     );
@@ -213,6 +213,15 @@ export class HeadDataFormComponent implements OnInit {
     }
 
     let request$: any;
+
+    const isWillingToReturnToHomeland = this.formGroup.get('isWillingToReturnToHomeland').value;
+    const needsFinancialAssistance = this.formGroup.get('needsFinancialAssistance').value;
+    const isWillingToProvideFinancialAssistance = this.formGroup.get('isWillingToProvideFinancialAssistance').value;
+
+    const returnToHomelandComment = isWillingToReturnToHomeland ? this.formGroup.get('returnToHomelandComment').value : null;
+    const financialAssistanceNeedComment = needsFinancialAssistance ? this.formGroup.get('financialAssistanceNeedComment').value : null;
+    const financialAssistanceOfferComment = isWillingToProvideFinancialAssistance ? this.formGroup.get('financialAssistanceOfferComment').value : null;
+
     if (!this.hasVerificationProgress) {
       request$ = this.#person.people_CompleteProfile(
         this.formGroup.get('identityDocumentType').value,
@@ -245,12 +254,12 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('healthCondition').value,
         this.formGroup.get('dependentsCount').value,
         this.formGroup.get('tribeName').value,
-        this.formGroup.get('isWillingToReturnToHomeland').value,
-        this.formGroup.get('returnToHomelandComment').value,
-        this.formGroup.get('needsFinancialAssistance').value,
-        this.formGroup.get('financialAssistanceNeedComment').value,
-        this.formGroup.get('isWillingToProvideFinancialAssistance').value,
-        this.formGroup.get('financialAssistanceOfferComment').value,
+        isWillingToReturnToHomeland,
+        returnToHomelandComment,
+        needsFinancialAssistance,
+        financialAssistanceNeedComment,
+        isWillingToProvideFinancialAssistance,
+        financialAssistanceOfferComment,
         this.formGroup.get('hasPropertyInArtsakh').value,
         this.files
       );
@@ -294,12 +303,12 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('healthCondition').value,
         this.formGroup.get('dependentsCount').value,
         this.formGroup.get('tribeName').value,
-        this.formGroup.get('isWillingToReturnToHomeland').value,
-        this.formGroup.get('returnToHomelandComment').value,
-        this.formGroup.get('needsFinancialAssistance').value,
-        this.formGroup.get('financialAssistanceNeedComment').value,
-        this.formGroup.get('isWillingToProvideFinancialAssistance').value,
-        this.formGroup.get('financialAssistanceOfferComment').value,
+        isWillingToReturnToHomeland,
+        returnToHomelandComment,
+        needsFinancialAssistance,
+        financialAssistanceNeedComment,
+        isWillingToProvideFinancialAssistance,
+        financialAssistanceOfferComment,
         this.formGroup.get('hasPropertyInArtsakh').value,
         this.files
       );

@@ -13,5 +13,20 @@ public class PersonSpecificExtraInfoValidator : AbstractValidator<PersonSpecific
 
         RuleFor(x => x.FinancialAssistanceOfferComment)
             .MaximumLength(500).WithMessage($"{ValidationMessage.MaxLengthPrefix}500");
+
+        RuleFor(x => x.ReturnToHomelandComment)
+           .Null()
+           .When(x => !x.IsWillingToReturnToHomeland)
+           .WithMessage(ValidationMessage.CommentNotAllowed);
+
+        RuleFor(x => x.FinancialAssistanceNeedComment)
+            .Null()
+            .When(x => !x.NeedsFinancialAssistance)
+            .WithMessage(ValidationMessage.CommentNotAllowed);
+
+        RuleFor(x => x.FinancialAssistanceOfferComment)
+            .Null()
+            .When(x => !x.IsWillingToProvideFinancialAssistance)
+            .WithMessage(ValidationMessage.CommentNotAllowed);
     }
 }

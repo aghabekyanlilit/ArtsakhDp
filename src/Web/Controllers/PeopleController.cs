@@ -16,10 +16,12 @@ using ArtsakhApp.Application.People.Models.Responses.Base;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Enums;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize]
 public class PeopleController(
     IPersonService personService,
     IFileMetadataService fileMetadataService,
