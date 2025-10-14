@@ -31,6 +31,14 @@ public class PersonRelationshipService(
 
     public async Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {
+        var currentFamilyCount = await context.PersonRelationships
+            .CountAsync(r => r.FromPersonId == CurrentPersonId, cancellationToken);
+
+        if (currentFamilyCount >= ConstantVariables.MaxFamilyMembersPerUser)
+        {
+            return AppErrors.PersonRelationshipErrors.MaxFamilyMembersReached;
+        }
+
         await ValidateCurrentPersonForFamilyMemberAsync(familyMemberId: request.PersonId, cancellationToken: cancellationToken);
 
         var personExists = await context.People
@@ -62,6 +70,14 @@ public class PersonRelationshipService(
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
+        var currentFamilyCount = await context.PersonRelationships
+           .CountAsync(r => r.FromPersonId == CurrentPersonId, cancellationToken);
+
+        if (currentFamilyCount >= ConstantVariables.MaxFamilyMembersPerUser)
+        {
+            return AppErrors.PersonRelationshipErrors.MaxFamilyMembersReached;
+        }
+
         await ValidateCurrentPersonForFamilyMemberAsync(
             request.Person.Basic.SocialCard, 
             cancellationToken: cancellationToken);
@@ -409,6 +425,7 @@ public class PersonRelationshipService(
              .Where(r => r.FromPersonId == personId && r.ToPerson != null)
              .Select(r => new
              {
+                 r.Id,
                  r.RelationshipType,
                  Person = r.ToPerson,
                  Language = r.Language.ToString().ToLower(),
@@ -418,6 +435,7 @@ public class PersonRelationshipService(
              .OrderByDescending(x => x.Person.Created)
              .Select(x => new
              {
+                 x.Id,
                  x.RelationshipType,
                  x.Person,
                  x.Language,
@@ -453,9 +471,9 @@ public class PersonRelationshipService(
                     .FirstOrDefault()
                     ?? x.Person.PersonTranslations.Select(t => t.LastName).FirstOrDefault()
                     ?? string.Empty,
-
                 Birthdate = x.Person.Birthdate,
                 VerificationStatus = x.Person.VerificationStatus,
+                PersonRelationshipId = x.Id,
                 RelationshipType = x.RelationshipType,
                 NotEditableReason = x.NotEditableReason,
                 IsEditable = x.NotEditableReason == NotEditableReason.None
@@ -510,6 +528,16 @@ public class PersonRelationshipService(
             Address = request.Address,
             Common = request.Common,
         };
+    }
+
+    public async Task DeletePersonRelationshipAsync(Guid personRelationshipId, CancellationToken cancellationToken)
+    {
+        var relationship = await context.PersonRelationships
+            .FirstOrDefaultAsync(r => r.Id == personRelationshipId, cancellationToken)
+            ?? throw new NotFoundException(nameof(PersonRelationship), personRelationshipId);
+
+        context.PersonRelationships.Remove(relationship);
+        await context.SaveChangesAsync(cancellationToken);
     }
 }
 

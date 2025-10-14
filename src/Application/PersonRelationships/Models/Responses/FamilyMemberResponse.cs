@@ -4,6 +4,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.PersonRelationships.Models.Responses;
 public class FamilyMemberResponse : FamilyMemberBaseResponse
 {
+    public Guid PersonRelationshipId { get; set; }
     public RelationshipType RelationshipType { get; set; }
     public bool IsEditable { get; set; }
     public NotEditableReason NotEditableReason { get; set; }

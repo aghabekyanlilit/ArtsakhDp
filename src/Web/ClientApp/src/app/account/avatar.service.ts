@@ -57,6 +57,7 @@ export class AvatarService {
       ).subscribe();
     }
   }
+
   loadProfilePhoto() {
     this.#http.get<FileMetadataResponse>('/api/ProfilePhoto').pipe(
       switchMap(metadata => {

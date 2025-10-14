@@ -5245,6 +5245,48 @@
         ]
       }
     },
+    "/api/PersonRelationships/{personRelationshipId}": {
+      "delete": {
+        "tags": [
+          "PersonRelationships"
+        ],
+        "operationId": "PersonRelationships_DeletePersonRelationship",
+        "parameters": [
+          {
+            "name": "personRelationshipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": [
+              "Coordinator",
+              "Admin",
+              "SuperAdmin"
+            ]
+          }
+        ]
+      }
+    },
     "/api/ProfilePhoto": {
       "get": {
         "tags": [
@@ -6972,12 +7014,7 @@
             "additionalProperties": false,
             "properties": {
               "value": {
-                "nullable": true,
-                "oneOf": [
-                  {
-                    "$ref": "#/components/schemas/CoOwnerResponse"
-                  }
-                ]
+                "$ref": "#/components/schemas/CoOwnerResponse"
               }
             }
           }
@@ -8823,6 +8860,10 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "personRelationshipId": {
+                "type": "string",
+                "format": "guid"
+              },
               "relationshipType": {
                 "$ref": "#/components/schemas/RelationshipType"
               },

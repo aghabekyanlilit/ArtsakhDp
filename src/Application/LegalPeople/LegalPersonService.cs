@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
@@ -203,6 +204,13 @@ public class LegalPersonService(
 
     private async Task HandleCoOwnershipsAsync(LegalPerson legalPerson, List<CoOwnerWithPercentage> coOwners, CancellationToken cancellationToken)
     {
+        var existingCount = await context.AssetCoOwnerships
+            .CountAsync(x => x.AssetId == legalPerson.Id && x.AssetType == AssetType.Building, cancellationToken);
+
+        var total = existingCount + coOwners.Count;
+        if (total > ConstantVariables.MaxCoOwnersPerAsset)
+            throw new RestApiResponseException($"You can attach up to {ConstantVariables.MaxCoOwnersPerAsset} co-owners to a co-owner.");
+
         var createAssetCoOwnershipRequest = new UpsertAssetCoOwnershipWithPercentageCommand
         {
             AssetId = legalPerson.Id,

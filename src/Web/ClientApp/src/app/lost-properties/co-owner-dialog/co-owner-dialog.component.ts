@@ -132,18 +132,9 @@ export class CoOwnerDialogComponent implements OnInit {
         this.isLoading.set(false);
 
         if (res.failed) {
-          if (res.error.code == 'NOT_FOUND') {
-            this.buildCreateCoOwnerForm();
-            this.patchSSNAndBirthdate();
-            this.stepper.selected.completed = true;
-            this.stepper.next();
-          }
-          else {
-            this.#snackbar.error(this.#translate.instant(`serverErrors.${res.error.code}`));
-          }
+          this.#snackbar.error(this.#translate.instant(`serverErrors.${res.error.code}`));
 
           this.searchedCoOwner.set(null);
-
           return;
         }
 
@@ -154,6 +145,9 @@ export class CoOwnerDialogComponent implements OnInit {
           this.searchedCoOwner.set(null);
           return;
         }
+
+        this.buildCreateCoOwnerForm();
+        this.patchSSNAndBirthdate();
 
         this.coOwners.set([...this.coOwners(), coOwner]);
         this.searchedCoOwner.set(coOwner);
