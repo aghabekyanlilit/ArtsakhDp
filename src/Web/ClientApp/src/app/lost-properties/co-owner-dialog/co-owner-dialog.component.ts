@@ -1,4 +1,14 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, Signal, signal, ViewChild} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  input, model,
+  OnInit,
+  Signal,
+  signal,
+  ViewChild
+} from '@angular/core';
 import {MatButtonModule} from "@angular/material/button";
 import {AsyncPipe, formatDate, NgIf, NgTemplateOutlet} from "@angular/common";
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
@@ -32,6 +42,11 @@ import {MatStep, MatStepLabel, MatStepper} from "@angular/material/stepper";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatSelect} from "@angular/material/select";
 import {ServerErrorHandlerService} from "../../core/services/server-error-handler.service";
+
+export class CoOwnerDialogData{
+  isLegal: boolean = false;
+  coOwners: CoOwnerResponse[]
+}
 
 @Component({
   selector: 'app-co-owner-dialog',
@@ -69,7 +84,7 @@ import {ServerErrorHandlerService} from "../../core/services/server-error-handle
 export class CoOwnerDialogComponent implements OnInit {
   private dialogRef = inject(MatDialogRef<CoOwnerDialogComponent>);
   private destroyRef = inject(DestroyRef);
-  readonly data = inject<any>(MAT_DIALOG_DATA);
+  readonly data = inject<CoOwnerDialogData>(MAT_DIALOG_DATA);
   private lostPropertiesService = inject(LostPropertiesService);
   private serverErrorHandler = inject(ServerErrorHandlerService);
   private dialog = inject(MatDialog);
@@ -79,7 +94,6 @@ export class CoOwnerDialogComponent implements OnInit {
   form: FormGroup;
   createCoOwnerForm: FormGroup;
   isLoading = signal(false);
-  coOwners = signal<CoOwnerResponse[]>([]);
   searchedCoOwner = signal<CoOwnerResponse | null>(null);
   //for birthdate picker
   readonly maxDate = new Date();
@@ -93,21 +107,6 @@ export class CoOwnerDialogComponent implements OnInit {
     })
 
     this.subscribeToNotCitizenChanges()
-  }
-
-  createCoOwner(){
-    this.dialog.open(CreateCoOwnerDialogComponent, {
-      data: this.form.value,
-      autoFocus: false,
-      minWidth: '60vw'
-    }).afterClosed().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      filter(res => !!res),
-      tap(res=>{
-        this.form.reset()
-        this.coOwners.set([...this.coOwners(), res])
-      })
-    ).subscribe();
   }
 
   submit(){
@@ -139,17 +138,17 @@ export class CoOwnerDialogComponent implements OnInit {
         }
 
         const coOwner = res.value;
-        const alreadyAdded = this.coOwners().some(c => c.id === coOwner.id);
+        const alreadyAdded = this.data.coOwners.some(c => c.id === coOwner.id);
 
         if (alreadyAdded) {
           this.searchedCoOwner.set(null);
+          this.#snackbar.error(this.#translate.instant(`serverErrors.PERSON_ALREADY_ATTACHED`));
           return;
         }
 
         this.buildCreateCoOwnerForm();
         this.patchSSNAndBirthdate();
 
-        this.coOwners.set([...this.coOwners(), coOwner]);
         this.searchedCoOwner.set(coOwner);
         this.stepper.selected.completed = true;
         this.stepper.next();
@@ -157,12 +156,7 @@ export class CoOwnerDialogComponent implements OnInit {
     ).subscribe()
   }
 
-  deleteCoOwner(idToRemove: string){
-    this.coOwners.set(this.coOwners().filter(x => x.id !== idToRemove));
-  }
-
   submitSecondStage(): void {
-    console.log("aaaaaaaaa", this.searchedCoOwner());
     this.dialogRef.close(this.searchedCoOwner());
   }
 

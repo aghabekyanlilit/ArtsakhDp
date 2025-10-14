@@ -56,7 +56,7 @@
     <mat-step>
       <ng-template matStepLabel>{{ 'family.search.step2' | translate }}</ng-template>
       @if(searchedCoOwner()){
-        <app-co-owner [coOwner]="searchedCoOwner()" [isLegal]="data?.isLegal" (deleted)="deleteCoOwner($event)">
+        <app-co-owner [coOwner]="searchedCoOwner()" [isLegal]="data?.isLegal">
         </app-co-owner>
         <div class="flex-column-center" style="margin-top: 25px">
           <button mat-flat-button class="bg-gradient" (click)="submitSecondStage()">
@@ -110,15 +110,3 @@
 <div *ngIf="isLoading()" class="mat-spinner-container">
   <app-loader></app-loader>
 </div>
-
-<!--<div class="flex-column gap-20">-->
-<!--  @if(searchedCoOwner() === false){-->
-<!--    <div class="flex-column-center gap-20">-->
-<!--      <div *ngIf="coOwnerErrorMessage()">{{ coOwnerErrorMessage() }}</div>-->
-<!--      <button type="button" mat-button (click)="createCoOwner()"><mat-icon>add</mat-icon>Add</button>-->
-<!--    </div>-->
-<!--  }-->
-<!--  @for(cOwner of coOwners(); track cOwner.id){-->
-<!--    <app-co-owner [coOwner]="cOwner" [isLegal]="data?.isLegal" (deleted)="deleteCoOwner($event)"></app-co-owner>-->
-<!--  }-->
-<!--</div>-->

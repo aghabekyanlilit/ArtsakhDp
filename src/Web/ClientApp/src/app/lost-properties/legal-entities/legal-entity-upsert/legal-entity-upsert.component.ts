@@ -166,7 +166,7 @@ export class LegalEntityUpsertComponent implements OnInit {
       autoFocus: false,
       minWidth: '80vw',
       disableClose: true,
-      data: { isLegal: true }
+      data: { isLegal: true, coOwners: this.coOwners() }
     }).afterClosed().pipe(
       takeUntilDestroyed(this.destroyRef),
       filter(res => !!res),

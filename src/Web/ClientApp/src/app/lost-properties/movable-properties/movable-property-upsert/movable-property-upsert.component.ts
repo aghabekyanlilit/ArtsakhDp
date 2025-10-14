@@ -161,7 +161,8 @@ export class MovablePropertyUpsertComponent implements OnInit {
     this.dialog.open(CoOwnerDialogComponent, {
       autoFocus: false,
       minWidth: '80vw',
-      disableClose: true
+      disableClose: true,
+      data: { coOwners: this.coOwners() }
     }).afterClosed().pipe(
       takeUntilDestroyed(this.destroyRef),
       filter(res => !!res),
