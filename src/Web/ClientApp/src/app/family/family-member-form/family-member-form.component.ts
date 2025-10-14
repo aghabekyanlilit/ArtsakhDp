@@ -439,6 +439,7 @@ export class FamilyMemberFormComponent implements OnInit {
     this.searchMemberForm.get('notCitizen').valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(value => {
+        this.searchResultUser.set(null);
         if(value){
           this.searchMemberForm.get('socialCard').reset()
           this.searchMemberForm.get('socialCard').disable()

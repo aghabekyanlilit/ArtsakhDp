@@ -212,6 +212,7 @@ export class CoOwnerDialogComponent implements OnInit {
     this.form.get('notCitizen').valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(value => {
+        this.searchedCoOwner.set(null);
         if(value){
           this.form.get('socialCard').reset()
           this.form.get('socialCard').disable()
