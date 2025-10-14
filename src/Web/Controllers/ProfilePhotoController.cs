@@ -8,9 +8,9 @@ namespace ArtsakhApp.Web.Controllers;
 public class ProfilePhotoController(IProfilePhotoService profilePhotoService) : ApiControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<FileMetadataResponse>> Get(CancellationToken cancellationToken)
+    public async Task<ActionResult<FileMetadataResponse>> Get()
      {
-        var result = await profilePhotoService.GetProfilePhotoAsync(cancellationToken);
+        var result = await profilePhotoService.GetProfilePhotoAsync();
         return Ok(result);
     }
 

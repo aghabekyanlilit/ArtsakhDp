@@ -10,11 +10,11 @@ public class ProfilePhotoService(
     IFileMetadataService fileMetadataService,
     ICurrentUserService currentUserService) : IProfilePhotoService
 {
-    public async Task<FileMetadataResponse?> GetProfilePhotoAsync(CancellationToken cancellationToken)
+    public async Task<FileMetadataResponse?> GetProfilePhotoAsync()
     {
         var user = await context.Users
          .Include(u => u.ProfilePhoto)
-         .FirstOrDefaultAsync(u => u.Id == currentUserService.Id, cancellationToken);
+         .FirstOrDefaultAsync(u => u.Id == currentUserService.Id);
 
         if (user?.ProfilePhoto == null)
             return null;

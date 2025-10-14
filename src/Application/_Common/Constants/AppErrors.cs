@@ -15,6 +15,32 @@ public static class AppErrors
             "UserIdRequired",
             "User ID is required."
         );
+
+        public static readonly ResultError TemporarilyBlocked = new(
+            "USER_TEMPORARILY_BLOCKED",
+            "Your account is temporarily blocked due to multiple failed attempts."
+        );
+
+        public static ResultError CreateTemporarilyBlockedError(TimeSpan remaining)
+        {
+            var minutes = remaining.Minutes;
+            var seconds = remaining.Seconds;
+
+            var message = minutes > 0
+                ? $"Your account is locked for {minutes} minute(s)."
+                : $"Your account is locked for {seconds} second(s).";
+
+            return new ResultError(
+                TemporarilyBlocked.Code,
+                message,
+                new Dictionary<string, object>
+                {
+                    ["blockedUntilMinutes"] = minutes,
+                    ["blockedUntilSeconds"] = seconds,
+                    ["blockedUntilUtc"] = DateTime.UtcNow.Add(remaining)
+                }
+            );
+        }
     }
 
     public static class PersonErrors
@@ -126,6 +152,11 @@ public static class AppErrors
         public static readonly ResultError AlreadyAttached = new(
             "PERSON_ALREADY_ATTACHED",
             "This person is already attached as a family member."
+        );
+
+        public static readonly ResultError MaxFamilyMembersReached = new(
+           "MAX_FAMILY_MEMBERS_REACHED",
+           "You have reached the maximum allowed number of family members."
         );
     }
 }

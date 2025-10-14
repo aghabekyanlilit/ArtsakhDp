@@ -4891,6 +4891,7 @@ export interface IPersonRelationshipsClient {
     personRelationships_UpdateRelationshipType(request: UpdateRelationshipTypeCommand): Observable<FileResponse>;
     personRelationships_GetFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse>;
     personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FamilyPageResponse>;
+    personRelationships_DeletePersonRelationship(personRelationshipId: string): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -5546,6 +5547,61 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             result200 = FamilyPageResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    personRelationships_DeletePersonRelationship(personRelationshipId: string): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/PersonRelationships/{personRelationshipId}";
+        if (personRelationshipId === undefined || personRelationshipId === null)
+            throw new Error("The parameter 'personRelationshipId' must be defined.");
+        url_ = url_.replace("{personRelationshipId}", encodeURIComponent("" + personRelationshipId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPersonRelationships_DeletePersonRelationship(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPersonRelationships_DeletePersonRelationship(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processPersonRelationships_DeletePersonRelationship(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -8653,7 +8709,7 @@ export interface IResult {
 }
 
 export class ResultOfCoOwnerResponse extends Result implements IResultOfCoOwnerResponse {
-    value?: CoOwnerResponse | undefined;
+    value?: CoOwnerResponse;
 
     constructor(data?: IResultOfCoOwnerResponse) {
         super(data);
@@ -8682,7 +8738,7 @@ export class ResultOfCoOwnerResponse extends Result implements IResultOfCoOwnerR
 }
 
 export interface IResultOfCoOwnerResponse extends IResult {
-    value?: CoOwnerResponse | undefined;
+    value?: CoOwnerResponse;
 }
 
 export class ResultError implements IResultError {
@@ -11756,6 +11812,7 @@ export interface IFamilyMemberBaseResponse {
 }
 
 export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IFamilyMemberResponse {
+    personRelationshipId?: string;
     relationshipType?: RelationshipType;
     isEditable?: boolean;
     notEditableReason?: NotEditableReason;
@@ -11767,6 +11824,7 @@ export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IF
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
+            this.personRelationshipId = _data["personRelationshipId"];
             this.relationshipType = _data["relationshipType"];
             this.isEditable = _data["isEditable"];
             this.notEditableReason = _data["notEditableReason"];
@@ -11782,6 +11840,7 @@ export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IF
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["personRelationshipId"] = this.personRelationshipId;
         data["relationshipType"] = this.relationshipType;
         data["isEditable"] = this.isEditable;
         data["notEditableReason"] = this.notEditableReason;
@@ -11791,6 +11850,7 @@ export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IF
 }
 
 export interface IFamilyMemberResponse extends IFamilyMemberBaseResponse {
+    personRelationshipId?: string;
     relationshipType?: RelationshipType;
     isEditable?: boolean;
     notEditableReason?: NotEditableReason;

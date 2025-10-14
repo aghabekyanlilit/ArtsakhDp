@@ -100,4 +100,12 @@ public class PersonRelationshipsController(
         var familyPage = await personRelationshipService.GetFamilyPageAsync(id, cancellationToken);
         return Ok(familyPage);
     }
+
+    [Authorize(Roles = $"{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
+    [HttpDelete("{personRelationshipId:guid}")]
+    public async Task<IActionResult> DeletePersonRelationship(Guid personRelationshipId, CancellationToken cancellationToken)
+    {
+        await personRelationshipService.DeletePersonRelationshipAsync(personRelationshipId, cancellationToken);
+        return NoContent();
+    }
 }

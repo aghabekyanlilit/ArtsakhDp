@@ -27,4 +27,6 @@ public interface IPersonRelationshipService
     Task<FamilyPageResponse> GetFamilyPageAsync(
         Guid? id, 
         CancellationToken cancellationToken);
+
+    Task DeletePersonRelationshipAsync(Guid personRelationshipId, CancellationToken cancellationToken);
 }

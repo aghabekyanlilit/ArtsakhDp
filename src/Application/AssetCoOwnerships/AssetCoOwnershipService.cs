@@ -1,6 +1,9 @@
-﻿using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Application.DbContexts;
+﻿using System.Reflection.Metadata;
+using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Domain.Entities;
 
 namespace ArtsakhApp.Application.AssetCoOwnerships;
 public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOwnershipService
@@ -65,6 +68,10 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
         var toRemove = existingOwnerships
             .Where(x => !updatedPersonIds.Contains(x.PersonId))
             .ToList();
+
+        var totalAfterUpdate = existingOwnerships.Count - toRemove.Count + coOwnerIds.Count(id => !existingOwnerships.Any(e => e.PersonId == id));
+        if (totalAfterUpdate > ConstantVariables.MaxCoOwnersPerAsset)
+            throw new RestApiResponseException($"You can attach up to {ConstantVariables.MaxCoOwnersPerAsset} co-owners to this asset.");
 
         if (toRemove.Count != 0)
             context.AssetCoOwnerships.RemoveRange(toRemove);

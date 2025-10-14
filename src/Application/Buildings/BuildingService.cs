@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
@@ -204,6 +205,13 @@ public class BuildingService(
 
     private async Task HandleCoOwnershipsAsync(Building building, List<Guid> coOwnerIds, CancellationToken cancellationToken)
     {
+        var existingCount = await context.AssetCoOwnerships
+         .CountAsync(x => x.AssetId == building.Id && x.AssetType == AssetType.Building, cancellationToken);
+
+        var total = existingCount + coOwnerIds.Count;
+        if (total > ConstantVariables.MaxCoOwnersPerAsset)
+            throw new RestApiResponseException($"You can attach up to {ConstantVariables.MaxCoOwnersPerAsset} co-owners to a building.");
+
         var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipCommand
         {
             AssetId = building.Id,
@@ -245,6 +253,10 @@ public class BuildingService(
 
         var toAdd = newCoOwnerIds.Except(existingCoOwnerIds).ToList();
         var toRemove = existingCoOwnerIds.Except(newCoOwnerIds).ToList();
+
+        var totalAfterChange = existingCoOwnerIds.Count - toRemove.Count + toAdd.Count;
+        if (totalAfterChange > ConstantVariables.MaxCoOwnersPerAsset)
+            throw new RestApiResponseException($"You can attach up to {ConstantVariables.MaxCoOwnersPerAsset} co-owners to a building.");
 
         if (toRemove.Count > 0)
         {

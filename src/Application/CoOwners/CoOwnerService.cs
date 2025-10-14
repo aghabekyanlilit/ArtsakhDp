@@ -127,7 +127,7 @@ public class CoOwnerService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<Result<CoOwnerResponse>> GetCoOwnerBySocialCardAsync(
+    public async Task<Result<CoOwnerResponse?>> GetCoOwnerBySocialCardAsync(
         GetPersonByIdentityQuery request, 
         CancellationToken cancellationToken)
     {
@@ -151,7 +151,7 @@ public class CoOwnerService(
                 return AppErrors.PersonErrors.InvalidSSN;
             }
 
-            return AppErrors.PersonErrors.NotFound;
+            return Result<CoOwnerResponse?>.Success(null);
         }
 
         if (DateTime.TryParse(request.Birthdate, out var birthdate))
@@ -164,7 +164,7 @@ public class CoOwnerService(
         var fullName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName) + " " +
                           NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName));
 
-        return Result<CoOwnerResponse>.Success(
+        return Result<CoOwnerResponse?>.Success(
            new CoOwnerResponse
            {
                Id = person.Id,
