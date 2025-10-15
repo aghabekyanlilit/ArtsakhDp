@@ -138,7 +138,7 @@ export class CoOwnerDialogComponent implements OnInit {
         }
 
         const coOwner = res.value;
-        const alreadyAdded = this.data.coOwners.some(c => c.id === coOwner.id);
+        const alreadyAdded = this.data.coOwners.some(c => c.id === coOwner?.id);
 
         if (alreadyAdded) {
           this.searchedCoOwner.set(null);
