@@ -1,5 +1,4 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Commands;
@@ -7,7 +6,6 @@ using ArtsakhApp.Application.People.Models.Commands.Create;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
-using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -353,82 +351,11 @@ public partial class PersonService
 
     public async Task ChangeVerificationStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken)
     {
-        var person = await context.People
-            .FirstOrDefaultAsync(u => u.Id == request.EntityId, cancellationToken)
-             ?? throw new NotFoundException(nameof(Person), request.EntityId);
-
-        var oldStatus = person.VerificationStatus;
-
-        var newStatus = request.NewStatus;
-
-        bool isAdminOrCoordinator = currentUserService.IsInRole(Roles.Admin) ||
-                               currentUserService.IsInRole(Roles.Coordinator) ||
-                               currentUserService.IsInRole(Roles.SuperAdmin);
-
-        if (!currentUserService.IsInRole(Roles.SuperAdmin))
-        {
-            bool requiresPermissionCheck = true;
-
-            if (isAdminOrCoordinator && (oldStatus == VerificationStatus.Approved || oldStatus == VerificationStatus.Rejected)
-                && (int)newStatus < (int)oldStatus)
-            {
-                requiresPermissionCheck = false;
-            }
-
-            if (requiresPermissionCheck)
-            {
-                if (newStatus == VerificationStatus.Rejected)
-                {
-                    if (oldStatus == VerificationStatus.Pending)
-                        throw new RestApiResponseException("You cannot reject directly from Pending status.");
-
-                    if (oldStatus == VerificationStatus.Approved && isAdminOrCoordinator)
-                    {
-                        await permissionCheckerService.EnsureHasPermissionAsync(
-                            InformationType.Person,
-                            ActionType.Reject,
-                            cancellationToken);
-                    }
-                    else
-                    {
-                        await permissionCheckerService.EnsureHasAllPermissionsAsync(
-                            InformationType.Person,
-                            new[] { oldStatus.ToRequiredActionType(), ActionType.Reject },
-                            cancellationToken);
-                    }
-                }
-                else
-                {
-                    var requiredActionType = oldStatus.GetRequiredActionType(newStatus);
-
-                    await permissionCheckerService.EnsureHasPermissionAsync(
-                        InformationType.Person,
-                        requiredActionType,
-                        cancellationToken);
-
-                }
-            }
-        }
-        else 
-        {
-            if (oldStatus == VerificationStatus.None || newStatus == VerificationStatus.None)
-            {
-                throw new InvalidOperationException("Cannot set status to None or change from None.");
-            }
-        }
-
-        VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
-
-        await verificationStatusHistoryService.LogStatusChangeAsync(
-            person.Id,
-            VerificationEntityType.Person,
-            oldStatus,
-            request.NewStatus,
-            request.Comment,
-            cancellationToken);
-
-        person.VerificationStatus = request.NewStatus;
-        await context.SaveChangesAsync(cancellationToken);
+        await verificationManager.ChangeStatusAsync<Person>(
+          request,
+          InformationType.Person,
+          VerificationEntityType.Person,
+          cancellationToken);
     }
 
     public async Task UpsertPersonTranslationsAsync(

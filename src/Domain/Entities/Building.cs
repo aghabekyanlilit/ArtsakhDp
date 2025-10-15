@@ -1,5 +1,7 @@
-﻿namespace ArtsakhApp.Domain.Entities;
-public class Building : BaseAuditableEntity
+﻿using ArtsakhApp.Domain._Common.Interfaces;
+
+namespace ArtsakhApp.Domain.Entities;
+public class Building : BaseAuditableEntity, IVerifiableEntity
 {
     public string Code { get; set; }
     public BuildingType BuildingType { get; set; }

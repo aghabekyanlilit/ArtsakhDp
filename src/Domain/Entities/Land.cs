@@ -1,5 +1,7 @@
-﻿namespace ArtsakhApp.Domain.Entities;
-public class Land : BaseAuditableEntity
+﻿using ArtsakhApp.Domain._Common.Interfaces;
+
+namespace ArtsakhApp.Domain.Entities;
+public class Land : BaseAuditableEntity, IVerifiableEntity
 {
     public string Code { get; set; }
     public LandType LandType { get; set; }

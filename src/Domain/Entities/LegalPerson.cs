@@ -1,5 +1,7 @@
-﻿namespace ArtsakhApp.Domain.Entities;
-public class LegalPerson : BaseAuditableEntity
+﻿using ArtsakhApp.Domain._Common.Interfaces;
+
+namespace ArtsakhApp.Domain.Entities;
+public class LegalPerson : BaseAuditableEntity, IVerifiableEntity
 {
     public string Code { get; set; }
     public string Name { get; set; }

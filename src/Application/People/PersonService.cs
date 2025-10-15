@@ -7,7 +7,6 @@ using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Application.PersonMergeHistories;
-using ArtsakhApp.Application.VerificationStatusHistories;
 
 namespace ArtsakhApp.Application.People;
 public partial class PersonService(
@@ -18,6 +17,6 @@ public partial class PersonService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService,
-    IVerificationStatusHistoryService  verificationStatusHistoryService,
+    IVerificationManager  verificationManager,
     IPersonMergeHistoryService personMergeHistoryService,
     ICodeGenerator codeGenerator) : IPersonService;

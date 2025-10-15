@@ -1,5 +1,7 @@
-﻿namespace ArtsakhApp.Domain.Entities;
-public class Person : BaseAuditableEntity
+﻿using ArtsakhApp.Domain._Common.Interfaces;
+
+namespace ArtsakhApp.Domain.Entities;
+public class Person : BaseAuditableEntity, IVerifiableEntity
 {
     public bool IsLocalCitizen { get; set; }
     public string SocialCard { get; set; }
