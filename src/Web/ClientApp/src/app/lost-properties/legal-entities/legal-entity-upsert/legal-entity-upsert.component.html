@@ -33,6 +33,9 @@
         <mat-error *ngIf="formGroup.get('ownershipPercentage').hasError('required')">
           {{ 'validationMessages.required' | translate }}
         </mat-error>
+        <mat-error *ngIf="formGroup.get('ownershipPercentage').hasError('serverError')">
+          {{ 'validationMessages.' + formGroup.get('ownershipPercentage').getError('serverError') | translate }}
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'lostProperties.lastYearTurnover' | translate }}</mat-label>
@@ -82,6 +85,9 @@
       @for(cOwner of coOwners(); track cOwner.id){
         <app-co-owner [coOwner]="cOwner" [isLegal]="true" (deleted)="deleteCoOwner($event)"></app-co-owner>
       }
+      <mat-error *ngIf="formGroup.get('coOwners').hasError('serverError')">
+        {{ 'validationMessages.' + formGroup.get('coOwners').getError('serverError') | translate }}
+      </mat-error>
       <div>
         <button mat-button type="button" (click)="addCoOwner()">
           <mat-icon class="material-icons-outlined">person_add</mat-icon>

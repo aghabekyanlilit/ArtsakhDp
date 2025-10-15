@@ -26,6 +26,7 @@ import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.comp
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 
 @Component({
   selector: 'app-legal-entity-upsert',
@@ -63,6 +64,7 @@ export class LegalEntityUpsertComponent implements OnInit {
   readonly route = inject(ActivatedRoute);
   readonly lostPropertiesService = inject(LostPropertiesService);
   private router = inject(Router);
+  private serverErrorHandler = inject(ServerErrorHandlerService);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   organizationTypeEnum = OrganizationType;
@@ -106,6 +108,7 @@ export class LegalEntityUpsertComponent implements OnInit {
       hasRegistryExtractFiles: new FormControl(false, Validators.required),
       assetsValue: new FormControl(null, Validators.required),
       businessEstimatedValue: new FormControl(null),
+      coOwners: new FormControl(),
       address: new FormGroup({
         id: new FormControl(),
         republicId: new FormControl('', Validators.required),
@@ -153,7 +156,10 @@ export class LegalEntityUpsertComponent implements OnInit {
         this.router.navigate([this.id ? '../../' : '../'], { relativeTo: this.route });
       }),
       finalize(() => this.isLoading.set(false)),
-      catchError(res => throwError(() => res.errors))
+      catchError(res => {
+        this.serverErrorHandler.handleServerError(res, this.formGroup)
+        return throwError(() => res)
+      })
     ).subscribe();
   }
 
