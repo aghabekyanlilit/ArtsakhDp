@@ -556,7 +556,9 @@
     "EmailAlreadyExists": "This email is already registered",
     "PhoneAlreadyExists": "This phone number is already registered",
     "SocialCardExists": "This social card is already registered",
-    "InvalidEmailFormat": "Invalid email format"
+    "InvalidEmailFormat": "Invalid email format",
+    "OwnershipPercentageRange": "Wrong ownership percentage range",
+    "CoOwnersPercentageExceeded": "Co-owners percentage exceeded"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Entered data are incorrect",

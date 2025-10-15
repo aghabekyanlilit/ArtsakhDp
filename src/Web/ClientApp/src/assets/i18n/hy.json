@@ -556,7 +556,9 @@
     "EmailAlreadyExists": "Այս էլ. փոստը արդեն գրանցված է",
     "PhoneAlreadyExists": "Այս հեռախոսահամարը արդեն գրանցված է",
     "SocialCardExists": "Այս սոցիալական քարտը արդեն գրանցված է",
-    "InvalidEmailFormat": "Էլ. փոստի ձևաչափը սխալ է"
+    "InvalidEmailFormat": "Էլ. փոստի ձևաչափը սխալ է",
+    "OwnershipPercentageRange": "Սխալ սեփականության տոկոսային միջակայք",
+    "CoOwnersPercentageExceeded": "Համատիրապետողների տոկոսը գերազանցվել է"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Մուտքագրված տվյալները սխալ են",

@@ -96,6 +96,10 @@
             <mat-label>{{ 'lostProperties.socialCard' | translate }}</mat-label>
             <input type="text" matInput formControlName="socialCard">
           </mat-form-field>
+          <mat-form-field *ngIf="data.isLegal" appearance="outline" subscriptSizing="dynamic" class="w-49">
+            <mat-label>{{ 'lostProperties.ownershipPercentage' | translate }}</mat-label>
+            <input matInput type="number" formControlName="ownershipPercentage">
+          </mat-form-field>
           <div class="flex-column-center w-100" style="margin-top: 25px">
             <button mat-flat-button class="bg-gradient" (click)="submitCoOwnerCreate()">
               {{ 'confirm' | translate }}

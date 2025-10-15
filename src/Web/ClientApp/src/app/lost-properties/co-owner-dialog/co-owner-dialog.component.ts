@@ -138,7 +138,7 @@ export class CoOwnerDialogComponent implements OnInit {
         }
 
         const coOwner = res.value;
-        const alreadyAdded = this.data.coOwners.some(c => c.id === coOwner.id);
+        const alreadyAdded = this.data.coOwners.some(c => c.id === coOwner?.id);
 
         if (alreadyAdded) {
           this.searchedCoOwner.set(null);
@@ -185,7 +185,12 @@ export class CoOwnerDialogComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
         this.dialogRef.close(new CoOwnerResponse(
-          { id: res, socialCard: command.basic.socialCard, fullName: command.basic.name.firstName + " " + command.basic.name.lastName }
+          {
+            id: res,
+            socialCard: command.basic.socialCard,
+            fullName: command.basic.name.firstName + " " + command.basic.name.lastName,
+            ownershipPercentage: this.createCoOwnerForm.get('ownershipPercentage')?.value
+          }
         ));
       }),
       catchError(res => {
@@ -228,6 +233,7 @@ export class CoOwnerDialogComponent implements OnInit {
       middleName: new FormControl('', Validators.required),
       birthdate: new FormControl('', Validators.required),
       language: new FormControl('', Validators.required),
+      ownershipPercentage: new FormControl(),
       socialCard: new FormControl('',
         [Validators.required, Validators.maxLength(10), Validators.minLength(10)]),
     })

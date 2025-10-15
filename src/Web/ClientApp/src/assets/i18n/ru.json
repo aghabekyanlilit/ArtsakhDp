@@ -566,7 +566,9 @@
     "EmailAlreadyExists": "Этот адрес электронной почты уже зарегистрирован",
     "PhoneAlreadyExists": "Этот номер телефона уже зарегистрирован",
     "SocialCardExists": "Эта социальная карта уже зарегистрирована",
-    "InvalidEmailFormat": "Неверный формат электронной почты"
+    "InvalidEmailFormat": "Неверный формат электронной почты",
+    "OwnershipPercentageRange": "Неправильный диапазон процентов владения",
+    "CoOwnersPercentageExceeded": "Превышен процент совладельцев"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Введённые данные неверны",
