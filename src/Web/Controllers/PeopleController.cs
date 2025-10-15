@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Attributes;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.CurrentUsers;
@@ -13,6 +14,7 @@ using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses.Base;
+using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Enums;
 using FluentValidation;
@@ -26,7 +28,8 @@ public class PeopleController(
     IPersonService personService,
     IFileMetadataService fileMetadataService,
     IApplicationDbContext context,
-    ICurrentUserService currentUserService) : ApiControllerBase
+    ICurrentUserService currentUserService,
+    IPersonFileService personFileService) : ApiControllerBase
 {
     [HttpPost("complete-profile")]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -41,6 +44,9 @@ public class PeopleController(
         {
             return BadRequest("Current user does not have an associated person profile.");
         }
+
+        if (files == null || files.Count == 0)
+            throw new RestApiResponseException("At least one file must be attached.");
 
         var personDetailsRequest = new PersonDetailsCommand
         {
@@ -69,6 +75,16 @@ public class PeopleController(
             return BadRequest("Current user does not have an associated person profile.");
         }
 
+        var existingFiles = await personFileService.GetPersonFilesAsync(
+            (Guid)personId,
+            cancellationToken);
+
+        var hasExistingFiles = existingFiles?.Any() == true;
+        var hasNewFiles = files != null && files.Any();
+
+        if (!hasExistingFiles && !hasNewFiles)
+            throw new RestApiResponseException("At least one file must be attached.");
+
         IValidator<PersonDetailsCommand> validator = new PersonDetailsCommandValidator(context, excludePersonId: personId);
 
         var validationResult = await validator.ValidateAsync(personDetailsRequest, cancellationToken);
@@ -78,7 +94,7 @@ public class PeopleController(
             return BadRequest(ValidationErrorFormatter.Format(validationResult));
         }
 
-        return await HandlePersonUpdateAsync(personId.Value, personDetailsRequest, files, cancellationToken);
+        return await HandlePersonUpdateAsync(personId.Value, personDetailsRequest, files ?? [], cancellationToken);
     }
 
     [HttpPut("family-member-details")]
@@ -90,6 +106,16 @@ public class PeopleController(
        List<IFormFile> files,
        CancellationToken cancellationToken)
     {
+        var existingFiles = await personFileService.GetPersonFilesAsync(
+          id,
+          cancellationToken);
+
+        var hasExistingFiles = existingFiles?.Any() == true;
+        var hasNewFiles = files != null && files.Any();
+
+        if (!hasExistingFiles && !hasNewFiles)
+            throw new RestApiResponseException("At least one file must be attached.");
+
         IValidator<UpsertFamilyMemberCommand> validator = new UpsertFamilyMemberCommandValidator(context, excludePersonId: id);
 
         var validationResult = await validator.ValidateAsync(request, cancellationToken);
@@ -107,7 +133,7 @@ public class PeopleController(
             Common = request.Common,
         };
 
-        return await HandlePersonUpdateAsync(id, personDetailsRequest, files, cancellationToken);
+        return await HandlePersonUpdateAsync(id, personDetailsRequest, files ?? [], cancellationToken);
     }
 
     [HttpPut("names")]

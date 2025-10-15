@@ -70,4 +70,16 @@ public class PersonFileService(
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<List<PersonFile>> GetPersonFilesAsync(
+        Guid personId,
+        CancellationToken cancellationToken)
+    {
+        var fileMetadataList = await context.PersonFiles
+            .Where(pf => pf.PersonId == personId)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
+        return fileMetadataList;
+    }
 }
