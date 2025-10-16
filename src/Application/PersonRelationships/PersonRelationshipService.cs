@@ -34,7 +34,7 @@ public class PersonRelationshipService(
         var currentFamilyCount = await context.PersonRelationships
             .CountAsync(r => r.FromPersonId == CurrentPersonId, cancellationToken);
 
-        if (currentFamilyCount >= ConstantVariables.MaxFamilyMembersPerUser)
+        if (currentFamilyCount > ConstantVariables.MaxFamilyMembersPerUser)
         {
             return AppErrors.PersonRelationshipErrors.MaxFamilyMembersReached;
         }
@@ -73,7 +73,7 @@ public class PersonRelationshipService(
         var currentFamilyCount = await context.PersonRelationships
            .CountAsync(r => r.FromPersonId == CurrentPersonId, cancellationToken);
 
-        if (currentFamilyCount >= ConstantVariables.MaxFamilyMembersPerUser)
+        if (currentFamilyCount > ConstantVariables.MaxFamilyMembersPerUser)
         {
             return AppErrors.PersonRelationshipErrors.MaxFamilyMembersReached;
         }

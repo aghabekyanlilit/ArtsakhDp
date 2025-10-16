@@ -4,6 +4,7 @@ using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.AssetCoOwnerships;
 public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOwnershipService
@@ -29,6 +30,9 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
             return;
 
         var coOwnerIds = request.CoOwners.Select(x => x.CoOwnerId).Distinct().ToList();
+
+        await ValidateAndCheckCoOwnersAsync(request.AssetId, request.AssetType, coOwnerIds, cancellationToken);
+
         var coOwners = await GetCoOwnersAsync(coOwnerIds, cancellationToken);
 
         //var totalOwnership = request.CoOwners.Sum(x => x.OwnershipPercentage);
@@ -52,7 +56,52 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task UpdateAssetCoOwnershipsWithPercentagesAsync(UpsertAssetCoOwnershipWithPercentageCommand request, CancellationToken cancellationToken)
+    public async Task UpdateCoOwnersAsync(
+        Guid assetId,
+        List<Guid> newCoOwnerIds,
+        AssetType assetType,
+        CancellationToken cancellationToken)
+    {
+        var existingCoOwnerIds = await context.AssetCoOwnerships
+            .Where(x => x.AssetId == assetId && x.AssetType == assetType)
+            .Select(x => x.PersonId)
+            .ToListAsync(cancellationToken);
+
+        var toAdd = newCoOwnerIds.Except(existingCoOwnerIds).ToList();
+        var toRemove = existingCoOwnerIds.Except(newCoOwnerIds).ToList();
+
+        var totalAfterChange = existingCoOwnerIds.Count - toRemove.Count + toAdd.Count;
+        if (totalAfterChange > ConstantVariables.MaxCoOwnersPerAsset)
+            throw new RestApiResponseException(
+                $"You can attach up to {ConstantVariables.MaxCoOwnersPerAsset} co-owners to a {assetType.ToString().ToLower()}.");
+
+        if (toRemove.Count > 0)
+        {
+            var deleteRequest = new DeleteAssetCoOwnershipCommand
+            {
+                AssetId = assetId,
+                AssetType = assetType,
+                CoOwnerIds = toRemove
+            };
+            await DeleteAssetCoOwnershipsAsync(deleteRequest, cancellationToken);
+        }
+
+        if (toAdd.Count > 0)
+        {
+            var createRequest = new CreateAssetCoOwnershipCommand
+            {
+                AssetId = assetId,
+                AssetType = assetType,
+                CoOwnerIds = toAdd
+            };
+
+            await CreateAssetCoOwnershipsAsync(createRequest, cancellationToken);
+        }
+    }
+
+    public async Task UpdateAssetCoOwnershipsWithPercentagesAsync(
+        UpsertAssetCoOwnershipWithPercentageCommand request, 
+        CancellationToken cancellationToken)
     {
         var existingOwnerships = await context.AssetCoOwnerships
             .Where(x => x.AssetId == request.AssetId && x.AssetType == request.AssetType)
@@ -131,5 +180,26 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
             .AsNoTracking()
             .Where(x => coOwnerIds.Contains(x.Id))
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task ValidateAndCheckCoOwnersAsync(
+        Guid assetId,
+        AssetType assetType,
+        List<Guid> coOwnerIds,
+        CancellationToken cancellationToken)
+    {
+        if (coOwnerIds == null || coOwnerIds.Count == 0)
+            return;
+
+        var existingCount = await context.AssetCoOwnerships
+            .CountAsync(x => x.AssetId == assetId && x.AssetType == assetType, cancellationToken);
+
+        var total = existingCount + coOwnerIds.Count;
+
+        if (total > ConstantVariables.MaxCoOwnersPerAsset)
+        {
+            throw new RestApiResponseException(
+                $"You can attach up to {ConstantVariables.MaxCoOwnersPerAsset} co-owners to an asset.");
+        }
     }
 }

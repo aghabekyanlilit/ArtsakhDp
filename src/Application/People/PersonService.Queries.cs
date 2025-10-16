@@ -3,12 +3,12 @@ using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses.Base;
+using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -79,6 +79,20 @@ public partial class PersonService
 
         if (personId == null)
             throw new NotFoundException(nameof(Person));
+
+        if (currentUserService.IsCustomer())
+        {
+            var isSelf = personId == currentUserService.PersonId;
+
+            if (!isSelf)
+            {
+                var isRelated = await context.PersonRelationships
+                    .AnyAsync(p => p.FromPersonId == currentUserService.PersonId && p.ToPersonId == personId, cancellationToken);
+
+                if (!isRelated)
+                    throw new ForbiddenAccessException();
+            }
+        }
 
         var personData = await context.People
             .AsNoTracking()

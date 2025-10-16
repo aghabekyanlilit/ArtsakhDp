@@ -1,5 +1,7 @@
-﻿using ArtsakhApp.Application._Common.Models;
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Application.PersonRelationships.Models.Queries;
@@ -14,7 +16,8 @@ namespace ArtsakhApp.Web.Controllers;
 [Authorize]
 public class PersonRelationshipsController(
     IPersonRelationshipService personRelationshipService, 
-    IFileMetadataService fileMetadataService) : ApiControllerBase
+    IFileMetadataService fileMetadataService,
+    IPersonFileService personFileService) : ApiControllerBase
 {
     [HttpPost("family-member/attach")]
     [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
@@ -35,6 +38,9 @@ public class PersonRelationshipsController(
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
+        if (files == null || files.Count == 0)
+            throw new RestApiResponseException("At least one file must be attached.");
+
         var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
 
         var result = await personRelationshipService.AddFamilyMemberAsync(request, fileMetadataRequests, cancellationToken);
@@ -49,7 +55,17 @@ public class PersonRelationshipsController(
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+        var existingFiles = await personFileService.GetPersonFilesAsync(
+            request.ToPersonId,
+            cancellationToken);
+
+        var hasExistingFiles = existingFiles?.Any() == true;
+        var hasNewFiles = files != null && files.Any();
+
+        if (!hasExistingFiles && !hasNewFiles)
+            throw new RestApiResponseException("At least one file must be attached.");
+
+        var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files ?? []);
 
         var result = await personRelationshipService.UpdateFamilyMemberAsync(
             request,

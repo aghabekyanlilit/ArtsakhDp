@@ -85,5 +85,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<ICodeGenerator, CodeGenerator>();
         builder.Services.AddScoped<IPersonMergeHistoryService, PersonMergeHistoryService>();
         builder.Services.AddScoped<ICoOwnerService, CoOwnerService>();
+        builder.Services.AddScoped<IVerificationManager, VerificationManager>();
     }
 }

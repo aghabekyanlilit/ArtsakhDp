@@ -1,5 +1,7 @@
-﻿namespace ArtsakhApp.Domain.Entities;
-public class MovableProperty : BaseAuditableEntity
+﻿using ArtsakhApp.Domain._Common.Interfaces;
+
+namespace ArtsakhApp.Domain.Entities;
+public class MovableProperty : BaseAuditableEntity, IVerifiableEntity
 {
     public string Code { get; set; }
     public MovablePropertyType Type { get; set; }

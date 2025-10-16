@@ -22,4 +22,15 @@ public interface IPermissionCheckerService
        InformationType informationType,
        ActionType[] requiredActionTypes,
        CancellationToken cancellationToken);
+
+    Task EnsureCanEditAssetAsync(
+        Guid? entityPersonId,
+        Guid? entityLegalPersonId,
+        VerificationStatus verificationStatus,
+        InformationType informationType,
+        CancellationToken cancellationToken);
+
+    Task EnsureCanAddAssetAsync(
+       Guid? legalPersonId,
+       CancellationToken cancellationToken);
 }
