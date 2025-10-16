@@ -2,7 +2,9 @@
   <mat-card appearance="outlined">
     <mat-card-content>
       <mat-card-header>
-        <mat-card-subtitle>{{ 'family.head' | translate }}</mat-card-subtitle>
+        <mat-card-subtitle>{{ 'family.head' | translate }}
+          | {{ 'people.stages.' + VerificationStatus[family().head.verificationStatus] | translate }}
+        </mat-card-subtitle>
         <mat-card-title>
           <span>{{ family().head.firstName }} {{ family().head.lastName }}</span>
           <mat-divider vertical></mat-divider>
@@ -39,7 +41,8 @@
           <mat-card-header>
             <mat-card-subtitle>
               <div class="flex-row gap-5">
-                {{ 'family.relationshipTypes.' + RelationshipType[member.relationshipType] | translate }}
+                {{ 'family.relationshipTypes.' + RelationshipType[member.relationshipType] | translate }} |
+                {{ 'people.stages.' + VerificationStatus[family().head.verificationStatus] | translate }}
                 <button mat-icon-button class="small-icon-button"
                         color="primary"
                         (click)="updateRelationshipType(member)" [disabled]="isCustomer && family().head.verificationStatus != VerificationStatus.Approved">
