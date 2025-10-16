@@ -42,6 +42,8 @@ import {MatStep, MatStepLabel, MatStepper} from "@angular/material/stepper";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatSelect} from "@angular/material/select";
 import {ServerErrorHandlerService} from "../../core/services/server-error-handler.service";
+import {LanguageSupportService} from "../../core/services/language-support.service";
+import {LanguageValidatorService} from "../../core/services/language-validator.service";
 
 export class CoOwnerDialogData{
   isLegal: boolean = false;
@@ -88,6 +90,7 @@ export class CoOwnerDialogComponent implements OnInit {
   private lostPropertiesService = inject(LostPropertiesService);
   private serverErrorHandler = inject(ServerErrorHandlerService);
   private dialog = inject(MatDialog);
+  private languageValidator = inject(LanguageValidatorService);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
   @ViewChild(MatStepper) stepper!: MatStepper;
@@ -115,6 +118,7 @@ export class CoOwnerDialogComponent implements OnInit {
 
     if(!!this.form.get('notCitizen').value){
       this.buildCreateCoOwnerForm();
+      this.subscribeToLanguageChanges();
       this.patchSSNAndBirthdate();
       this.stepper.selected.completed = true;
       this.stepper.next();
@@ -146,8 +150,11 @@ export class CoOwnerDialogComponent implements OnInit {
           return;
         }
 
-        this.buildCreateCoOwnerForm();
-        this.patchSSNAndBirthdate();
+        if(!coOwner){
+          this.buildCreateCoOwnerForm();
+          this.subscribeToLanguageChanges();
+          this.patchSSNAndBirthdate();
+        }
 
         this.searchedCoOwner.set(coOwner);
         this.stepper.selected.completed = true;
@@ -237,6 +244,20 @@ export class CoOwnerDialogComponent implements OnInit {
       socialCard: new FormControl('',
         [Validators.required, Validators.maxLength(10), Validators.minLength(10)]),
     })
+  }
+
+  subscribeToLanguageChanges(){
+    this.createCoOwnerForm.get('language').valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        this.createCoOwnerForm.get('firstName').setValidators([
+          Validators.required, this.languageValidator.getPattern(res)]);
+        this.createCoOwnerForm.get('lastName').setValidators([
+          Validators.required, this.languageValidator.getPattern(res)]);
+        this.createCoOwnerForm.get('middleName').setValidators([
+          Validators.required, this.languageValidator.getPattern(res)]);
+      })
+    ).subscribe()
   }
 
   patchSSNAndBirthdate(){
