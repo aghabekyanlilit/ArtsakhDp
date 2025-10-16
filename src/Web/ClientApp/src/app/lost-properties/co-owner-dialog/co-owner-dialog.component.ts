@@ -250,6 +250,10 @@ export class CoOwnerDialogComponent implements OnInit {
     this.createCoOwnerForm.get('language').valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
+        this.createCoOwnerForm.get('firstName').reset()
+        this.createCoOwnerForm.get('lastName').reset()
+        this.createCoOwnerForm.get('middleName').reset()
+
         this.createCoOwnerForm.get('firstName').setValidators([
           Validators.required, this.languageValidator.getPattern(res)]);
         this.createCoOwnerForm.get('lastName').setValidators([
