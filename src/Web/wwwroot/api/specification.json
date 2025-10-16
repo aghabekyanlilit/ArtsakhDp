@@ -3222,54 +3222,6 @@
             "JWT": []
           }
         ]
-      },
-      "get": {
-        "tags": [
-          "People"
-        ],
-        "operationId": "People_GetById",
-        "parameters": [
-          {
-            "name": "personId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
-            },
-            "x-position": 1
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "nullable": true,
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/Language"
-                }
-              ]
-            },
-            "x-position": 2
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonDetailResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
       }
     },
     "/api/People/family-member-details": {
@@ -3523,57 +3475,6 @@
         ]
       }
     },
-    "/api/People/by-social-card": {
-      "get": {
-        "tags": [
-          "People"
-        ],
-        "operationId": "People_GetBySocialCard",
-        "parameters": [
-          {
-            "name": "Language",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Language"
-            },
-            "x-position": 1
-          },
-          {
-            "name": "SocialCard",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 2
-          },
-          {
-            "name": "Birthdate",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 3
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResultOfPersonSearchMinimalResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
-      }
-    },
     "/api/People/verification-status": {
       "put": {
         "tags": [
@@ -3612,81 +3513,32 @@
         ]
       }
     },
-    "/api/People/{personId}/translations": {
+    "/api/People/merge": {
       "post": {
         "tags": [
           "People"
         ],
-        "operationId": "People_UpsertPersonTranslations",
-        "parameters": [
-          {
-            "name": "personId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
+        "operationId": "People_MergePeople",
         "requestBody": {
-          "x-name": "translations",
+          "x-name": "request",
           "content": {
             "application/json": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/PersonTranslationDto"
-                }
+                "$ref": "#/components/schemas/MergePeopleCommand"
               }
             }
           },
           "required": true,
-          "x-position": 2
+          "x-position": 1
         },
-        "responses": {
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
-      },
-      "get": {
-        "tags": [
-          "People"
-        ],
-        "operationId": "People_GetPersonTranslations",
-        "parameters": [
-          {
-            "name": "personId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
         "responses": {
           "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonTranslationsResponse"
+                  "type": "string",
+                  "format": "guid"
                 }
               }
             }
@@ -3699,12 +3551,62 @@
         ]
       }
     },
-    "/api/People/by-filter": {
+    "/api/People/form-data": {
       "get": {
         "tags": [
           "People"
         ],
-        "operationId": "People_GetPeopleByFilter",
+        "operationId": "People_GetPersonFormDataById",
+        "parameters": [
+          {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                }
+              ]
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDetailBaseResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/PeopleQuery/by-filter": {
+      "get": {
+        "tags": [
+          "PeopleQuery"
+        ],
+        "operationId": "PeopleQuery_GetPeopleByFilter",
         "parameters": [
           {
             "name": "Status",
@@ -3929,12 +3831,12 @@
         ]
       }
     },
-    "/api/People/for-notifications": {
+    "/api/PeopleQuery/for-notifications": {
       "get": {
         "tags": [
-          "People"
+          "PeopleQuery"
         ],
-        "operationId": "People_GetPeopleForNotification",
+        "operationId": "PeopleQuery_GetPeopleForNotification",
         "parameters": [
           {
             "name": "Language",
@@ -4116,12 +4018,12 @@
         ]
       }
     },
-    "/api/People/non-local-citizens": {
+    "/api/PeopleQuery/non-local-citizens": {
       "get": {
         "tags": [
-          "People"
+          "PeopleQuery"
         ],
-        "operationId": "People_GetNonLocalCitizens",
+        "operationId": "PeopleQuery_GetNonLocalCitizens",
         "parameters": [
           {
             "name": "Language",
@@ -4302,32 +4204,45 @@
         ]
       }
     },
-    "/api/People/merge": {
-      "post": {
+    "/api/PeopleQuery/by-social-card": {
+      "get": {
         "tags": [
-          "People"
+          "PeopleQuery"
         ],
-        "operationId": "People_MergePeople",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MergePeopleCommand"
-              }
-            }
+        "operationId": "PeopleQuery_GetBySocialCard",
+        "parameters": [
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
           },
-          "required": true,
-          "x-position": 1
-        },
+          {
+            "name": "SocialCard",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "Birthdate",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 3
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "guid"
+                  "$ref": "#/components/schemas/ResultOfPersonSearchMinimalResponse"
                 }
               }
             }
@@ -4340,15 +4255,15 @@
         ]
       }
     },
-    "/api/People/form-data": {
+    "/api/PeopleQuery": {
       "get": {
         "tags": [
-          "People"
+          "PeopleQuery"
         ],
-        "operationId": "People_GetPersonFormDataById",
+        "operationId": "PeopleQuery_GetById",
         "parameters": [
           {
-            "name": "PersonId",
+            "name": "personId",
             "in": "query",
             "schema": {
               "type": "string",
@@ -4358,7 +4273,7 @@
             "x-position": 1
           },
           {
-            "name": "Language",
+            "name": "language",
             "in": "query",
             "schema": {
               "nullable": true,
@@ -4377,7 +4292,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonDetailBaseResponse"
+                  "$ref": "#/components/schemas/PersonDetailResponse"
                 }
               }
             }
@@ -6114,6 +6029,93 @@
             }
           }
         }
+      }
+    },
+    "/api/Translations/{personId}/translations": {
+      "post": {
+        "tags": [
+          "Translations"
+        ],
+        "operationId": "Translations_UpsertPersonTranslations",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "translations",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PersonTranslationDto"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Translations"
+        ],
+        "operationId": "Translations_GetPersonTranslations",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonTranslationsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/VerificationCodes/request-phone-change-code": {
@@ -8274,83 +8276,17 @@
           }
         }
       },
-      "ResultOfPersonSearchMinimalResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Result"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "value": {
-                "$ref": "#/components/schemas/PersonSearchMinimalResponse"
-              }
-            }
-          }
-        ]
-      },
-      "PersonSearchMinimalResponse": {
+      "MergePeopleCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "id": {
+          "firstPersonId": {
             "type": "string",
             "format": "guid"
           },
-          "fullName": {
-            "type": "string"
-          },
-          "birthdate": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "PersonDetailResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/PersonDetailBaseResponse"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "profilePhoto": {
-                "nullable": true,
-                "oneOf": [
-                  {
-                    "$ref": "#/components/schemas/FileMetadataResponse"
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      },
-      "FileMetadataResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
+          "secondPersonId": {
             "type": "string",
             "format": "guid"
-          },
-          "filename": {
-            "type": "string"
-          },
-          "path": {
-            "type": "string"
-          },
-          "extenstion": {
-            "type": "string"
-          },
-          "fileSize": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "copyPath": {
-            "type": "string"
           }
         }
       },
@@ -8528,6 +8464,32 @@
           2
         ]
       },
+      "FileMetadataResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "extenstion": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "copyPath": {
+            "type": "string"
+          }
+        }
+      },
       "PersonTranslationResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -8543,39 +8505,6 @@
           },
           "middleName": {
             "type": "string"
-          }
-        }
-      },
-      "PersonTranslationDto": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "language": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "middleName": {
-            "type": "string"
-          }
-        }
-      },
-      "PersonTranslationsResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "preferredLanguage": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "translations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PersonTranslationResponse"
-            }
           }
         }
       },
@@ -8783,19 +8712,59 @@
           2
         ]
       },
-      "MergePeopleCommand": {
+      "ResultOfPersonSearchMinimalResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Result"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "$ref": "#/components/schemas/PersonSearchMinimalResponse"
+              }
+            }
+          }
+        ]
+      },
+      "PersonSearchMinimalResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "firstPersonId": {
+          "id": {
             "type": "string",
             "format": "guid"
           },
-          "secondPersonId": {
+          "fullName": {
+            "type": "string"
+          },
+          "birthdate": {
             "type": "string",
-            "format": "guid"
+            "format": "date-time"
           }
         }
+      },
+      "PersonDetailResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PersonDetailBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "profilePhoto": {
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/FileMetadataResponse"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "DeletePersonFileCommand": {
         "type": "object",
@@ -9314,6 +9283,39 @@
           },
           "body": {
             "type": "string"
+          }
+        }
+      },
+      "PersonTranslationDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": "string"
+          }
+        }
+      },
+      "PersonTranslationsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "preferredLanguage": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonTranslationResponse"
+            }
           }
         }
       },

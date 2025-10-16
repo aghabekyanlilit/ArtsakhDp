@@ -1,7 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {
   CreateNotificationByFilterRequest, Gender, NotificationsClient,
-  PeopleClient, VerificationStatus} from "../web-api-client";
+  PeopleQueryClient, VerificationStatus} from "../web-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {SnackbarService} from "../core/services/snackbar.service";
 import {catchError, tap} from "rxjs/operators";
@@ -31,13 +31,13 @@ export class GetReceiversQuery{
 })
 export class GroupNotificationsService {
   #languageService = inject(LanguageSupportService);
-  #people = inject(PeopleClient);
+  #peopleQuery = inject(PeopleQueryClient);
   #snackbar = inject(SnackbarService);
   #notifications = inject(NotificationsClient);
   #translate = inject(TranslateService);
 
-  getReceivers(query: GetReceiversQuery){
-    return this.#people.people_GetPeopleForNotification(this.#languageService.currentLanguageEnum, query.birthdateStart,
+  getReceivers(query: GetReceiversQuery) {
+    return this.#peopleQuery.peopleQuery_GetPeopleForNotification(this.#languageService.currentLanguageEnum, query.birthdateStart,
       query.birthdateEnd, query.gender, query.status, query.registrationAddressRepublicId,
       query.registrationAddressProvinceId, query.registrationAddressCommunityId, query.residentialAddressRepublicId,
       query.residentialAddressProvinceId, query.residentialAddressCommunityId, query.birthplaceRepublicId,

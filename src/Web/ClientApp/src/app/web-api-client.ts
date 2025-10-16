@@ -3656,16 +3656,9 @@ export class NotificationsClient implements INotificationsClient {
 export interface IPeopleClient {
     people_CompleteProfile(identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     people_UpdatePerson(id: string | null | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void>;
-    people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     people_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     people_UpdateLanguageNames(request: UpdatePersonNameCommand): Observable<void>;
-    people_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
-    people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<void>;
-    people_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
-    people_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
-    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
-    people_GetNonLocalCitizens(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNonLocalCitizenResponse>;
     people_MergePeople(request: MergePeopleCommand): Observable<string>;
     people_GetPersonFormDataById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailBaseResponse>;
 }
@@ -3973,58 +3966,6 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse> {
-        let url_ = this.baseUrl + "/api/People?";
-        if (personId !== undefined && personId !== null)
-            url_ += "personId=" + encodeURIComponent("" + personId) + "&";
-        if (language !== undefined && language !== null)
-            url_ += "language=" + encodeURIComponent("" + language) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_GetById(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPeople_GetById(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<PersonDetailResponse>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<PersonDetailResponse>;
-        }));
-    }
-
-    protected processPeople_GetById(response: HttpResponseBase): Observable<PersonDetailResponse> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PersonDetailResponse.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
     people_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/People/family-member-details?";
         if (id === null)
@@ -4210,66 +4151,6 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse> {
-        let url_ = this.baseUrl + "/api/People/by-social-card?";
-        if (language === null)
-            throw new Error("The parameter 'language' cannot be null.");
-        else if (language !== undefined)
-            url_ += "Language=" + encodeURIComponent("" + language) + "&";
-        if (socialCard === null)
-            throw new Error("The parameter 'socialCard' cannot be null.");
-        else if (socialCard !== undefined)
-            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
-        if (birthdate === null)
-            throw new Error("The parameter 'birthdate' cannot be null.");
-        else if (birthdate !== undefined)
-            url_ += "Birthdate=" + encodeURIComponent("" + birthdate) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_GetBySocialCard(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPeople_GetBySocialCard(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<ResultOfPersonSearchMinimalResponse>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<ResultOfPersonSearchMinimalResponse>;
-        }));
-    }
-
-    protected processPeople_GetBySocialCard(response: HttpResponseBase): Observable<ResultOfPersonSearchMinimalResponse> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = ResultOfPersonSearchMinimalResponse.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/People/verification-status";
         url_ = url_.replace(/[?&]$/, "");
@@ -4318,381 +4199,6 @@ export class PeopleClient implements IPeopleClient {
                 fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
             }
             return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    people_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<void> {
-        let url_ = this.baseUrl + "/api/People/{personId}/translations";
-        if (personId === undefined || personId === null)
-            throw new Error("The parameter 'personId' must be defined.");
-        url_ = url_.replace("{personId}", encodeURIComponent("" + personId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(translations);
-
-        let options_ : any = {
-            body: content_,
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Content-Type": "application/json",
-            })
-        };
-
-        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_UpsertPersonTranslations(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPeople_UpsertPersonTranslations(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<void>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<void>;
-        }));
-    }
-
-    protected processPeople_UpsertPersonTranslations(response: HttpResponseBase): Observable<void> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 400) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = ErrorResponse.fromJS(resultData400);
-            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    people_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse> {
-        let url_ = this.baseUrl + "/api/People/{personId}/translations";
-        if (personId === undefined || personId === null)
-            throw new Error("The parameter 'personId' must be defined.");
-        url_ = url_.replace("{personId}", encodeURIComponent("" + personId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_GetPersonTranslations(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPeople_GetPersonTranslations(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<PersonTranslationsResponse>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<PersonTranslationsResponse>;
-        }));
-    }
-
-    protected processPeople_GetPersonTranslations(response: HttpResponseBase): Observable<PersonTranslationsResponse> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PersonTranslationsResponse.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    people_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse> {
-        let url_ = this.baseUrl + "/api/People/by-filter?";
-        if (status !== undefined && status !== null)
-            url_ += "Status=" + encodeURIComponent("" + status) + "&";
-        if (language !== undefined && language !== null)
-            url_ += "Language=" + encodeURIComponent("" + language) + "&";
-        if (showBaseOnly !== undefined && showBaseOnly !== null)
-            url_ += "ShowBaseOnly=" + encodeURIComponent("" + showBaseOnly) + "&";
-        if (firstName !== undefined && firstName !== null)
-            url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
-        if (lastName !== undefined && lastName !== null)
-            url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
-        if (middleName !== undefined && middleName !== null)
-            url_ += "MiddleName=" + encodeURIComponent("" + middleName) + "&";
-        if (phoneNumber !== undefined && phoneNumber !== null)
-            url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
-        if (email !== undefined && email !== null)
-            url_ += "Email=" + encodeURIComponent("" + email) + "&";
-        if (socialCard !== undefined && socialCard !== null)
-            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
-        if (identityDocumentType !== undefined && identityDocumentType !== null)
-            url_ += "IdentityDocumentType=" + encodeURIComponent("" + identityDocumentType) + "&";
-        if (identityDocumentNumber !== undefined && identityDocumentNumber !== null)
-            url_ += "IdentityDocumentNumber=" + encodeURIComponent("" + identityDocumentNumber) + "&";
-        if (birthdateStart !== undefined && birthdateStart !== null)
-            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
-        if (birthdateEnd !== undefined && birthdateEnd !== null)
-            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
-        if (republicId !== undefined && republicId !== null)
-            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
-        if (provinceId !== undefined && provinceId !== null)
-            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
-        if (communityId !== undefined && communityId !== null)
-            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
-        if (streetAndNumber !== undefined && streetAndNumber !== null)
-            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
-        if (isDisabled === null)
-            throw new Error("The parameter 'isDisabled' cannot be null.");
-        else if (isDisabled !== undefined)
-            url_ += "IsDisabled=" + encodeURIComponent("" + isDisabled) + "&";
-        if (isUser !== undefined && isUser !== null)
-            url_ += "IsUser=" + encodeURIComponent("" + isUser) + "&";
-        if (pageNumber === null)
-            throw new Error("The parameter 'pageNumber' cannot be null.");
-        else if (pageNumber !== undefined)
-            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
-        if (pageSize === null)
-            throw new Error("The parameter 'pageSize' cannot be null.");
-        else if (pageSize !== undefined)
-            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_GetPeopleByFilter(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPeople_GetPeopleByFilter(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<PaginatedListOfPersonResponse>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<PaginatedListOfPersonResponse>;
-        }));
-    }
-
-    protected processPeople_GetPeopleByFilter(response: HttpResponseBase): Observable<PaginatedListOfPersonResponse> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PaginatedListOfPersonResponse.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    people_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
-        let url_ = this.baseUrl + "/api/People/for-notifications?";
-        if (language === null)
-            throw new Error("The parameter 'language' cannot be null.");
-        else if (language !== undefined)
-            url_ += "Language=" + encodeURIComponent("" + language) + "&";
-        if (birthdateStart !== undefined && birthdateStart !== null)
-            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
-        if (birthdateEnd !== undefined && birthdateEnd !== null)
-            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
-        if (gender !== undefined && gender !== null)
-            url_ += "Gender=" + encodeURIComponent("" + gender) + "&";
-        if (status !== undefined && status !== null)
-            url_ += "Status=" + encodeURIComponent("" + status) + "&";
-        if (registrationAddressRepublicId !== undefined && registrationAddressRepublicId !== null)
-            url_ += "RegistrationAddressRepublicId=" + encodeURIComponent("" + registrationAddressRepublicId) + "&";
-        if (registrationAddressProvinceId !== undefined && registrationAddressProvinceId !== null)
-            url_ += "RegistrationAddressProvinceId=" + encodeURIComponent("" + registrationAddressProvinceId) + "&";
-        if (registrationAddressCommunityId !== undefined && registrationAddressCommunityId !== null)
-            url_ += "RegistrationAddressCommunityId=" + encodeURIComponent("" + registrationAddressCommunityId) + "&";
-        if (residentialAddressRepublicId !== undefined && residentialAddressRepublicId !== null)
-            url_ += "ResidentialAddressRepublicId=" + encodeURIComponent("" + residentialAddressRepublicId) + "&";
-        if (residentialAddressProvinceId !== undefined && residentialAddressProvinceId !== null)
-            url_ += "ResidentialAddressProvinceId=" + encodeURIComponent("" + residentialAddressProvinceId) + "&";
-        if (residentialAddressCommunityId !== undefined && residentialAddressCommunityId !== null)
-            url_ += "ResidentialAddressCommunityId=" + encodeURIComponent("" + residentialAddressCommunityId) + "&";
-        if (birthplaceRepublicId !== undefined && birthplaceRepublicId !== null)
-            url_ += "BirthplaceRepublicId=" + encodeURIComponent("" + birthplaceRepublicId) + "&";
-        if (birthplaceProvinceId !== undefined && birthplaceProvinceId !== null)
-            url_ += "BirthplaceProvinceId=" + encodeURIComponent("" + birthplaceProvinceId) + "&";
-        if (birthplaceCommunityId !== undefined && birthplaceCommunityId !== null)
-            url_ += "BirthplaceCommunityId=" + encodeURIComponent("" + birthplaceCommunityId) + "&";
-        if (pageNumber === null)
-            throw new Error("The parameter 'pageNumber' cannot be null.");
-        else if (pageNumber !== undefined)
-            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
-        if (pageSize === null)
-            throw new Error("The parameter 'pageSize' cannot be null.");
-        else if (pageSize !== undefined)
-            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_GetPeopleForNotification(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPeople_GetPeopleForNotification(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<PaginatedListOfPersonForNotificationResponse>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<PaginatedListOfPersonForNotificationResponse>;
-        }));
-    }
-
-    protected processPeople_GetPeopleForNotification(response: HttpResponseBase): Observable<PaginatedListOfPersonForNotificationResponse> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PaginatedListOfPersonForNotificationResponse.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    people_GetNonLocalCitizens(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNonLocalCitizenResponse> {
-        let url_ = this.baseUrl + "/api/People/non-local-citizens?";
-        if (language === null)
-            throw new Error("The parameter 'language' cannot be null.");
-        else if (language !== undefined)
-            url_ += "Language=" + encodeURIComponent("" + language) + "&";
-        if (firstName !== undefined && firstName !== null)
-            url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
-        if (lastName !== undefined && lastName !== null)
-            url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
-        if (middleName !== undefined && middleName !== null)
-            url_ += "MiddleName=" + encodeURIComponent("" + middleName) + "&";
-        if (phoneNumber !== undefined && phoneNumber !== null)
-            url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
-        if (email !== undefined && email !== null)
-            url_ += "Email=" + encodeURIComponent("" + email) + "&";
-        if (socialCard !== undefined && socialCard !== null)
-            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
-        if (identityDocumentType !== undefined && identityDocumentType !== null)
-            url_ += "IdentityDocumentType=" + encodeURIComponent("" + identityDocumentType) + "&";
-        if (identityDocumentNumber !== undefined && identityDocumentNumber !== null)
-            url_ += "IdentityDocumentNumber=" + encodeURIComponent("" + identityDocumentNumber) + "&";
-        if (birthdateStart !== undefined && birthdateStart !== null)
-            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
-        if (birthdateEnd !== undefined && birthdateEnd !== null)
-            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
-        if (republicId !== undefined && republicId !== null)
-            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
-        if (provinceId !== undefined && provinceId !== null)
-            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
-        if (communityId !== undefined && communityId !== null)
-            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
-        if (streetAndNumber !== undefined && streetAndNumber !== null)
-            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
-        if (pageNumber === null)
-            throw new Error("The parameter 'pageNumber' cannot be null.");
-        else if (pageNumber !== undefined)
-            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
-        if (pageSize === null)
-            throw new Error("The parameter 'pageSize' cannot be null.");
-        else if (pageSize !== undefined)
-            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_GetNonLocalCitizens(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPeople_GetNonLocalCitizens(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<PaginatedListOfNonLocalCitizenResponse>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<PaginatedListOfNonLocalCitizenResponse>;
-        }));
-    }
-
-    protected processPeople_GetNonLocalCitizens(response: HttpResponseBase): Observable<PaginatedListOfNonLocalCitizenResponse> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = PaginatedListOfNonLocalCitizenResponse.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -4796,6 +4302,410 @@ export class PeopleClient implements IPeopleClient {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PersonDetailBaseResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface IPeopleQueryClient {
+    peopleQuery_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
+    peopleQuery_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
+    peopleQuery_GetNonLocalCitizens(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNonLocalCitizenResponse>;
+    peopleQuery_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
+    peopleQuery_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class PeopleQueryClient implements IPeopleQueryClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    peopleQuery_GetPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse> {
+        let url_ = this.baseUrl + "/api/PeopleQuery/by-filter?";
+        if (status !== undefined && status !== null)
+            url_ += "Status=" + encodeURIComponent("" + status) + "&";
+        if (language !== undefined && language !== null)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (showBaseOnly !== undefined && showBaseOnly !== null)
+            url_ += "ShowBaseOnly=" + encodeURIComponent("" + showBaseOnly) + "&";
+        if (firstName !== undefined && firstName !== null)
+            url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
+        if (lastName !== undefined && lastName !== null)
+            url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
+        if (middleName !== undefined && middleName !== null)
+            url_ += "MiddleName=" + encodeURIComponent("" + middleName) + "&";
+        if (phoneNumber !== undefined && phoneNumber !== null)
+            url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
+        if (email !== undefined && email !== null)
+            url_ += "Email=" + encodeURIComponent("" + email) + "&";
+        if (socialCard !== undefined && socialCard !== null)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (identityDocumentType !== undefined && identityDocumentType !== null)
+            url_ += "IdentityDocumentType=" + encodeURIComponent("" + identityDocumentType) + "&";
+        if (identityDocumentNumber !== undefined && identityDocumentNumber !== null)
+            url_ += "IdentityDocumentNumber=" + encodeURIComponent("" + identityDocumentNumber) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (isDisabled === null)
+            throw new Error("The parameter 'isDisabled' cannot be null.");
+        else if (isDisabled !== undefined)
+            url_ += "IsDisabled=" + encodeURIComponent("" + isDisabled) + "&";
+        if (isUser !== undefined && isUser !== null)
+            url_ += "IsUser=" + encodeURIComponent("" + isUser) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleQuery_GetPeopleByFilter(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleQuery_GetPeopleByFilter(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfPersonResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfPersonResponse>;
+        }));
+    }
+
+    protected processPeopleQuery_GetPeopleByFilter(response: HttpResponseBase): Observable<PaginatedListOfPersonResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfPersonResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    peopleQuery_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse> {
+        let url_ = this.baseUrl + "/api/PeopleQuery/for-notifications?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (gender !== undefined && gender !== null)
+            url_ += "Gender=" + encodeURIComponent("" + gender) + "&";
+        if (status !== undefined && status !== null)
+            url_ += "Status=" + encodeURIComponent("" + status) + "&";
+        if (registrationAddressRepublicId !== undefined && registrationAddressRepublicId !== null)
+            url_ += "RegistrationAddressRepublicId=" + encodeURIComponent("" + registrationAddressRepublicId) + "&";
+        if (registrationAddressProvinceId !== undefined && registrationAddressProvinceId !== null)
+            url_ += "RegistrationAddressProvinceId=" + encodeURIComponent("" + registrationAddressProvinceId) + "&";
+        if (registrationAddressCommunityId !== undefined && registrationAddressCommunityId !== null)
+            url_ += "RegistrationAddressCommunityId=" + encodeURIComponent("" + registrationAddressCommunityId) + "&";
+        if (residentialAddressRepublicId !== undefined && residentialAddressRepublicId !== null)
+            url_ += "ResidentialAddressRepublicId=" + encodeURIComponent("" + residentialAddressRepublicId) + "&";
+        if (residentialAddressProvinceId !== undefined && residentialAddressProvinceId !== null)
+            url_ += "ResidentialAddressProvinceId=" + encodeURIComponent("" + residentialAddressProvinceId) + "&";
+        if (residentialAddressCommunityId !== undefined && residentialAddressCommunityId !== null)
+            url_ += "ResidentialAddressCommunityId=" + encodeURIComponent("" + residentialAddressCommunityId) + "&";
+        if (birthplaceRepublicId !== undefined && birthplaceRepublicId !== null)
+            url_ += "BirthplaceRepublicId=" + encodeURIComponent("" + birthplaceRepublicId) + "&";
+        if (birthplaceProvinceId !== undefined && birthplaceProvinceId !== null)
+            url_ += "BirthplaceProvinceId=" + encodeURIComponent("" + birthplaceProvinceId) + "&";
+        if (birthplaceCommunityId !== undefined && birthplaceCommunityId !== null)
+            url_ += "BirthplaceCommunityId=" + encodeURIComponent("" + birthplaceCommunityId) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleQuery_GetPeopleForNotification(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleQuery_GetPeopleForNotification(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfPersonForNotificationResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfPersonForNotificationResponse>;
+        }));
+    }
+
+    protected processPeopleQuery_GetPeopleForNotification(response: HttpResponseBase): Observable<PaginatedListOfPersonForNotificationResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfPersonForNotificationResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    peopleQuery_GetNonLocalCitizens(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNonLocalCitizenResponse> {
+        let url_ = this.baseUrl + "/api/PeopleQuery/non-local-citizens?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (firstName !== undefined && firstName !== null)
+            url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
+        if (lastName !== undefined && lastName !== null)
+            url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
+        if (middleName !== undefined && middleName !== null)
+            url_ += "MiddleName=" + encodeURIComponent("" + middleName) + "&";
+        if (phoneNumber !== undefined && phoneNumber !== null)
+            url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
+        if (email !== undefined && email !== null)
+            url_ += "Email=" + encodeURIComponent("" + email) + "&";
+        if (socialCard !== undefined && socialCard !== null)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (identityDocumentType !== undefined && identityDocumentType !== null)
+            url_ += "IdentityDocumentType=" + encodeURIComponent("" + identityDocumentType) + "&";
+        if (identityDocumentNumber !== undefined && identityDocumentNumber !== null)
+            url_ += "IdentityDocumentNumber=" + encodeURIComponent("" + identityDocumentNumber) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleQuery_GetNonLocalCitizens(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleQuery_GetNonLocalCitizens(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfNonLocalCitizenResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfNonLocalCitizenResponse>;
+        }));
+    }
+
+    protected processPeopleQuery_GetNonLocalCitizens(response: HttpResponseBase): Observable<PaginatedListOfNonLocalCitizenResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfNonLocalCitizenResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    peopleQuery_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse> {
+        let url_ = this.baseUrl + "/api/PeopleQuery/by-social-card?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (socialCard === null)
+            throw new Error("The parameter 'socialCard' cannot be null.");
+        else if (socialCard !== undefined)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (birthdate === null)
+            throw new Error("The parameter 'birthdate' cannot be null.");
+        else if (birthdate !== undefined)
+            url_ += "Birthdate=" + encodeURIComponent("" + birthdate) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleQuery_GetBySocialCard(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleQuery_GetBySocialCard(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ResultOfPersonSearchMinimalResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ResultOfPersonSearchMinimalResponse>;
+        }));
+    }
+
+    protected processPeopleQuery_GetBySocialCard(response: HttpResponseBase): Observable<ResultOfPersonSearchMinimalResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ResultOfPersonSearchMinimalResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    peopleQuery_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse> {
+        let url_ = this.baseUrl + "/api/PeopleQuery?";
+        if (personId !== undefined && personId !== null)
+            url_ += "personId=" + encodeURIComponent("" + personId) + "&";
+        if (language !== undefined && language !== null)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleQuery_GetById(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleQuery_GetById(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PersonDetailResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PersonDetailResponse>;
+        }));
+    }
+
+    protected processPeopleQuery_GetById(response: HttpResponseBase): Observable<PersonDetailResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PersonDetailResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -6934,6 +6844,130 @@ export class TechnicalNotificationsClient implements ITechnicalNotificationsClie
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PaginatedListOfRepublicResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface ITranslationsClient {
+    translations_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<void>;
+    translations_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class TranslationsClient implements ITranslationsClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    translations_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<void> {
+        let url_ = this.baseUrl + "/api/Translations/{personId}/translations";
+        if (personId === undefined || personId === null)
+            throw new Error("The parameter 'personId' must be defined.");
+        url_ = url_.replace("{personId}", encodeURIComponent("" + personId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(translations);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processTranslations_UpsertPersonTranslations(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processTranslations_UpsertPersonTranslations(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processTranslations_UpsertPersonTranslations(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    translations_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse> {
+        let url_ = this.baseUrl + "/api/Translations/{personId}/translations";
+        if (personId === undefined || personId === null)
+            throw new Error("The parameter 'personId' must be defined.");
+        url_ = url_.replace("{personId}", encodeURIComponent("" + personId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processTranslations_GetPersonTranslations(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processTranslations_GetPersonTranslations(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PersonTranslationsResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PersonTranslationsResponse>;
+        }));
+    }
+
+    protected processTranslations_GetPersonTranslations(response: HttpResponseBase): Observable<PersonTranslationsResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PersonTranslationsResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -10815,45 +10849,11 @@ export interface IUpdatePersonNameCommand {
     name?: PersonNameInfo;
 }
 
-export class ResultOfPersonSearchMinimalResponse extends Result implements IResultOfPersonSearchMinimalResponse {
-    value?: PersonSearchMinimalResponse;
+export class MergePeopleCommand implements IMergePeopleCommand {
+    firstPersonId?: string;
+    secondPersonId?: string;
 
-    constructor(data?: IResultOfPersonSearchMinimalResponse) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
-            this.value = _data["value"] ? PersonSearchMinimalResponse.fromJS(_data["value"]) : <any>undefined;
-        }
-    }
-
-    static override fromJS(data: any): ResultOfPersonSearchMinimalResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new ResultOfPersonSearchMinimalResponse();
-        result.init(data);
-        return result;
-    }
-
-    override toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["value"] = this.value ? this.value.toJSON() : <any>undefined;
-        super.toJSON(data);
-        return data;
-    }
-}
-
-export interface IResultOfPersonSearchMinimalResponse extends IResult {
-    value?: PersonSearchMinimalResponse;
-}
-
-export class PersonSearchMinimalResponse implements IPersonSearchMinimalResponse {
-    id?: string;
-    fullName?: string;
-    birthdate?: Date;
-
-    constructor(data?: IPersonSearchMinimalResponse) {
+    constructor(data?: IMergePeopleCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -10864,32 +10864,29 @@ export class PersonSearchMinimalResponse implements IPersonSearchMinimalResponse
 
     init(_data?: any) {
         if (_data) {
-            this.id = _data["id"];
-            this.fullName = _data["fullName"];
-            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.firstPersonId = _data["firstPersonId"];
+            this.secondPersonId = _data["secondPersonId"];
         }
     }
 
-    static fromJS(data: any): PersonSearchMinimalResponse {
+    static fromJS(data: any): MergePeopleCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new PersonSearchMinimalResponse();
+        let result = new MergePeopleCommand();
         result.init(data);
         return result;
     }
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["fullName"] = this.fullName;
-        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["firstPersonId"] = this.firstPersonId;
+        data["secondPersonId"] = this.secondPersonId;
         return data;
     }
 }
 
-export interface IPersonSearchMinimalResponse {
-    id?: string;
-    fullName?: string;
-    birthdate?: Date;
+export interface IMergePeopleCommand {
+    firstPersonId?: string;
+    secondPersonId?: string;
 }
 
 export class PersonDetailBaseResponse implements IPersonDetailBaseResponse {
@@ -11080,37 +11077,9 @@ export interface IPersonDetailBaseResponse {
     personTranslations?: PersonTranslationResponse[];
 }
 
-export class PersonDetailResponse extends PersonDetailBaseResponse implements IPersonDetailResponse {
-    profilePhoto?: FileMetadataResponse | undefined;
-
-    constructor(data?: IPersonDetailResponse) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
-            this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
-        }
-    }
-
-    static override fromJS(data: any): PersonDetailResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new PersonDetailResponse();
-        result.init(data);
-        return result;
-    }
-
-    override toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
-        super.toJSON(data);
-        return data;
-    }
-}
-
-export interface IPersonDetailResponse extends IPersonDetailBaseResponse {
-    profilePhoto?: FileMetadataResponse | undefined;
+export enum IdentityDocumentType {
+    Passport = 1,
+    BirthCertificate = 2,
 }
 
 export class FileMetadataResponse implements IFileMetadataResponse {
@@ -11169,11 +11138,6 @@ export interface IFileMetadataResponse {
     copyPath?: string;
 }
 
-export enum IdentityDocumentType {
-    Passport = 1,
-    BirthCertificate = 2,
-}
-
 export class PersonTranslationResponse implements IPersonTranslationResponse {
     language?: Language;
     firstName?: string;
@@ -11220,102 +11184,6 @@ export interface IPersonTranslationResponse {
     firstName?: string;
     lastName?: string;
     middleName?: string;
-}
-
-export class PersonTranslationDto implements IPersonTranslationDto {
-    language?: Language;
-    firstName?: string;
-    lastName?: string;
-    middleName?: string;
-
-    constructor(data?: IPersonTranslationDto) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.language = _data["language"];
-            this.firstName = _data["firstName"];
-            this.lastName = _data["lastName"];
-            this.middleName = _data["middleName"];
-        }
-    }
-
-    static fromJS(data: any): PersonTranslationDto {
-        data = typeof data === 'object' ? data : {};
-        let result = new PersonTranslationDto();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["language"] = this.language;
-        data["firstName"] = this.firstName;
-        data["lastName"] = this.lastName;
-        data["middleName"] = this.middleName;
-        return data;
-    }
-}
-
-export interface IPersonTranslationDto {
-    language?: Language;
-    firstName?: string;
-    lastName?: string;
-    middleName?: string;
-}
-
-export class PersonTranslationsResponse implements IPersonTranslationsResponse {
-    preferredLanguage?: Language;
-    translations?: PersonTranslationResponse[];
-
-    constructor(data?: IPersonTranslationsResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.preferredLanguage = _data["preferredLanguage"];
-            if (Array.isArray(_data["translations"])) {
-                this.translations = [] as any;
-                for (let item of _data["translations"])
-                    this.translations!.push(PersonTranslationResponse.fromJS(item));
-            }
-        }
-    }
-
-    static fromJS(data: any): PersonTranslationsResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new PersonTranslationsResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["preferredLanguage"] = this.preferredLanguage;
-        if (Array.isArray(this.translations)) {
-            data["translations"] = [];
-            for (let item of this.translations)
-                data["translations"].push(item.toJSON());
-        }
-        return data;
-    }
-}
-
-export interface IPersonTranslationsResponse {
-    preferredLanguage?: Language;
-    translations?: PersonTranslationResponse[];
 }
 
 export class PaginatedListOfPersonResponse implements IPaginatedListOfPersonResponse {
@@ -11624,11 +11492,45 @@ export enum PersonType {
     User = 2,
 }
 
-export class MergePeopleCommand implements IMergePeopleCommand {
-    firstPersonId?: string;
-    secondPersonId?: string;
+export class ResultOfPersonSearchMinimalResponse extends Result implements IResultOfPersonSearchMinimalResponse {
+    value?: PersonSearchMinimalResponse;
 
-    constructor(data?: IMergePeopleCommand) {
+    constructor(data?: IResultOfPersonSearchMinimalResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.value = _data["value"] ? PersonSearchMinimalResponse.fromJS(_data["value"]) : <any>undefined;
+        }
+    }
+
+    static override fromJS(data: any): ResultOfPersonSearchMinimalResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResultOfPersonSearchMinimalResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["value"] = this.value ? this.value.toJSON() : <any>undefined;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IResultOfPersonSearchMinimalResponse extends IResult {
+    value?: PersonSearchMinimalResponse;
+}
+
+export class PersonSearchMinimalResponse implements IPersonSearchMinimalResponse {
+    id?: string;
+    fullName?: string;
+    birthdate?: Date;
+
+    constructor(data?: IPersonSearchMinimalResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -11639,29 +11541,65 @@ export class MergePeopleCommand implements IMergePeopleCommand {
 
     init(_data?: any) {
         if (_data) {
-            this.firstPersonId = _data["firstPersonId"];
-            this.secondPersonId = _data["secondPersonId"];
+            this.id = _data["id"];
+            this.fullName = _data["fullName"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
         }
     }
 
-    static fromJS(data: any): MergePeopleCommand {
+    static fromJS(data: any): PersonSearchMinimalResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new MergePeopleCommand();
+        let result = new PersonSearchMinimalResponse();
         result.init(data);
         return result;
     }
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["firstPersonId"] = this.firstPersonId;
-        data["secondPersonId"] = this.secondPersonId;
+        data["id"] = this.id;
+        data["fullName"] = this.fullName;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
         return data;
     }
 }
 
-export interface IMergePeopleCommand {
-    firstPersonId?: string;
-    secondPersonId?: string;
+export interface IPersonSearchMinimalResponse {
+    id?: string;
+    fullName?: string;
+    birthdate?: Date;
+}
+
+export class PersonDetailResponse extends PersonDetailBaseResponse implements IPersonDetailResponse {
+    profilePhoto?: FileMetadataResponse | undefined;
+
+    constructor(data?: IPersonDetailResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
+        }
+    }
+
+    static override fromJS(data: any): PersonDetailResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonDetailResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IPersonDetailResponse extends IPersonDetailBaseResponse {
+    profilePhoto?: FileMetadataResponse | undefined;
 }
 
 export class DeletePersonFileCommand implements IDeletePersonFileCommand {
@@ -12744,6 +12682,102 @@ export class UpdateTechnicalNotificationRequest implements IUpdateTechnicalNotif
 export interface IUpdateTechnicalNotificationRequest {
     title?: string;
     body?: string;
+}
+
+export class PersonTranslationDto implements IPersonTranslationDto {
+    language?: Language;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
+
+    constructor(data?: IPersonTranslationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.language = _data["language"];
+            this.firstName = _data["firstName"];
+            this.lastName = _data["lastName"];
+            this.middleName = _data["middleName"];
+        }
+    }
+
+    static fromJS(data: any): PersonTranslationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonTranslationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["language"] = this.language;
+        data["firstName"] = this.firstName;
+        data["lastName"] = this.lastName;
+        data["middleName"] = this.middleName;
+        return data;
+    }
+}
+
+export interface IPersonTranslationDto {
+    language?: Language;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
+}
+
+export class PersonTranslationsResponse implements IPersonTranslationsResponse {
+    preferredLanguage?: Language;
+    translations?: PersonTranslationResponse[];
+
+    constructor(data?: IPersonTranslationsResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.preferredLanguage = _data["preferredLanguage"];
+            if (Array.isArray(_data["translations"])) {
+                this.translations = [] as any;
+                for (let item of _data["translations"])
+                    this.translations!.push(PersonTranslationResponse.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): PersonTranslationsResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonTranslationsResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["preferredLanguage"] = this.preferredLanguage;
+        if (Array.isArray(this.translations)) {
+            data["translations"] = [];
+            for (let item of this.translations)
+                data["translations"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IPersonTranslationsResponse {
+    preferredLanguage?: Language;
+    translations?: PersonTranslationResponse[];
 }
 
 export class RequestPhoneChangeVerificationCommand implements IRequestPhoneChangeVerificationCommand {
