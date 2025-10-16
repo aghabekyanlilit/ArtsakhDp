@@ -1,0 +1,60 @@
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Models.Queries;
+using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ArtsakhApp.Web.Controllers;
+
+[Authorize]
+public class PeopleQueryController(
+    IPersonService personService) : ApiControllerBase
+{
+    [HttpGet("by-filter")]
+    public async Task<ActionResult<PaginatedList<PersonResponse>>> GetPeopleByFilter(
+    [FromQuery] GetPeopleByFilterQuery query,
+    CancellationToken cancellationToken)
+    {
+        var result = await personService.GetPeopleByFilterAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("for-notifications")]
+    public async Task<ActionResult<PaginatedList<PersonForNotificationResponse>>> GetPeopleForNotification(
+        [FromQuery] GetPeopleForNotificationQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await personService.GetPeopleForNotificationAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("non-local-citizens")]
+    public async Task<ActionResult<PaginatedList<NonLocalCitizenResponse>>> GetNonLocalCitizens(
+       [FromQuery] GetNonLocalCitizensQuery query,
+       CancellationToken cancellationToken)
+    {
+        var result = await personService.GetNonLocalCitizensAsync(query, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("by-social-card")]
+    public async Task<Result<PersonSearchMinimalResponse?>> GetBySocialCard(
+       [FromQuery] GetPersonByIdentityQuery request, CancellationToken cancellationToken)
+    {
+        var person = await personService.GetBySocialCardAsync(request, cancellationToken);
+        return person;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<PersonDetailResponse>> GetById(
+     [FromQuery] Guid? personId,
+     [FromQuery] Language? language,
+     CancellationToken cancellationToken)
+    {
+        var person = await personService.GetPersonDetailByIdAsync(personId, language, cancellationToken);
+        return Ok(person);
+    }
+}

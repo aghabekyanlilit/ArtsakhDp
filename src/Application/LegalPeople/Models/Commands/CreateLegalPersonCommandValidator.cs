@@ -38,7 +38,9 @@ public class CreateLegalPersonCommandValidator : AbstractValidator<CreateLegalPe
             .SetValidator(new UpsertAddressCommandValidator(_context));
 
         RuleFor(x => x.OwnershipPercentage)
-            .InclusiveBetween(0, 100).WithMessage(ValidationMessage.OwnershipPercentageRange);
+            .GreaterThan(0)
+            .LessThanOrEqualTo(100)
+            .WithMessage(ValidationMessage.OwnershipPercentageRange);
 
         RuleFor(x => x.LastYearTurnover)
             .GreaterThanOrEqualTo(0).When(x => x.LastYearTurnover.HasValue)

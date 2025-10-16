@@ -3,8 +3,10 @@ import {
   ChangeVerificationStatusCommand,
   Language,
   PeopleClient,
+  PeopleQueryClient,
   PersonRelationshipsClient,
-  PersonTranslationDto
+  PersonTranslationDto,
+  TranslationsClient
 } from "../../web-api-client";
 import {CustomersResponse} from "../../resolvers/people/people.resolver";
 import {LanguageSupportService} from '../../core/services/language-support.service';
@@ -19,13 +21,15 @@ import {TranslateService} from "@ngx-translate/core";
 export class PeopleService {
 
   #people = inject(PeopleClient);
+  #peopleQuery = inject(PeopleQueryClient);
+  #translations = inject(TranslationsClient);
   #personRelationships = inject(PersonRelationshipsClient);
   #language = inject(LanguageSupportService);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
 
   getPeople(query: CustomersResponse) {
-    return this.#people.people_GetPeopleByFilter(
+    return this.#peopleQuery.peopleQuery_GetPeopleByFilter(
       query.status,
       null,
       null,
@@ -50,7 +54,7 @@ export class PeopleService {
   }
 
   getPersonDetails(personId: string) {
-    return this.#people.people_GetById(personId, this.#language.currentLanguageEnum);
+    return this.#peopleQuery.peopleQuery_GetById(personId, this.#language.currentLanguageEnum);
   }
 
   getPersonFormData(personId?: string | null) {
@@ -59,15 +63,15 @@ export class PeopleService {
   }
 
   getPersonTranslations(personId: string) {
-    return this.#people.people_GetPersonTranslations(personId);
+    return this.#translations.translations_GetPersonTranslations(personId);
   }
 
   getBySocialCard(language: Language, socialCard: string, birthdate: string) {
-    return this.#people.people_GetBySocialCard(language, socialCard, birthdate)
+    return this.#peopleQuery.peopleQuery_GetBySocialCard(language, socialCard, birthdate)
   }
 
   translatePersonalData(personId: string, translations: PersonTranslationDto[]) {
-    return this.#people.people_UpsertPersonTranslations(personId, translations).pipe(
+    return this.#translations.translations_UpsertPersonTranslations(personId, translations).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.translationsSucceeded'))),
       catchError(res => {
         if (!res.errors)

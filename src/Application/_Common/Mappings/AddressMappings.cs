@@ -1,21 +1,17 @@
-﻿using ArtsakhApp.Application.Addresses.Models.Responses;
+﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application._Common.Helpers;
-public static class AddressMappingHelper
+namespace ArtsakhApp.Application._Common.Mappings;
+public static class AddressMappings
 {
-    public static AddressResponse? MapProjectedAddress(
-        dynamic address,
-        string langCode)
+    public static AddressResponse? MapProjectedAddress(dynamic address, string langCode)
     {
-        if (address == null)
-            return null;
+        if (address == null) return null;
 
-        string GetLocalized(
-            IEnumerable<dynamic>? contents)
+        string GetLocalized(IEnumerable<dynamic>? contents)
         {
-            if (contents == null || !contents.Any())
-                return string.Empty;
+            if (contents == null || !contents.Any()) return string.Empty;
 
             var exact = contents.FirstOrDefault(c =>
                 string.Equals(((Language)c.Language).ToCode(), langCode, StringComparison.OrdinalIgnoreCase));
@@ -32,3 +28,4 @@ public static class AddressMappingHelper
         };
     }
 }
+

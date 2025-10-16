@@ -208,9 +208,9 @@ public partial class PersonService
             resolvedLanguage);
 
         response.ProfilePhoto = profilePhoto;
-        response.RegistrationAddressResponse = AddressMappingHelper.MapProjectedAddress(registrationAddress!, langCode);
-        response.ResidentialAddressResponse = AddressMappingHelper.MapProjectedAddress(residentialAddress!, langCode);
-        response.BirthplaceResponse = AddressMappingHelper.MapProjectedAddress(birthplaceAddress!, langCode);
+        response.RegistrationAddressResponse = AddressMappings.MapProjectedAddress(registrationAddress!, langCode);
+        response.ResidentialAddressResponse = AddressMappings.MapProjectedAddress(residentialAddress!, langCode);
+        response.BirthplaceResponse = AddressMappings.MapProjectedAddress(birthplaceAddress!, langCode);
         return response;
     }
 
