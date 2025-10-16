@@ -122,10 +122,16 @@ public class PermissionCheckerService(
             return;
 
         if (currentPersonId != null &&
-            verificationStatus is VerificationStatus.None or VerificationStatus.Pending &&
+            verificationStatus is VerificationStatus.None or VerificationStatus.Pending or VerificationStatus.Approved &&
             (entityPersonId == currentPersonId || entityLegalPersonId == currentPersonId))
         {
-            return;
+            var ownerVerificationStatus = await context.People
+               .Where(p => p.Id == entityPersonId || p.Id == entityLegalPersonId)
+               .Select(p => p.VerificationStatus)
+               .FirstOrDefaultAsync(cancellationToken);
+
+            if (ownerVerificationStatus == VerificationStatus.Approved)
+                return;
         }
 
         await EnsureHasPermissionAsync(
@@ -150,20 +156,15 @@ public class PermissionCheckerService(
                 .FirstOrDefaultAsync(x => x.Id == legalPersonId.Value, cancellationToken)
                 ?? throw new NotFoundException(nameof(LegalPerson));
 
-            if (legalPerson.VerificationStatus != VerificationStatus.Approved)
-                throw new RestApiResponseException("LegalPerson is not approved.");
-
             if (legalPerson.PersonId != currentPersonId)
                 throw new RestApiResponseException("You do not have permission to add assets for this LegalPerson.");
         }
-        else
-        {
-            var personExists = await context.People
-                .AsNoTracking()
-                .AnyAsync(x => x.Id == currentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
 
-            if (!personExists)
-                throw new RestApiResponseException("Person is not approved.");
-        }
+        var personExists = await context.People
+            .AsNoTracking()
+            .AnyAsync(x => x.Id == currentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+
+        if (!personExists)
+            throw new RestApiResponseException("Person is not approved.");
     }
 }
