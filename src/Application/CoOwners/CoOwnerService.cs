@@ -9,7 +9,6 @@ using ArtsakhApp.Application.CoOwners.Models.Commands.Update;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Queries;
-using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -19,7 +18,7 @@ public class CoOwnerService(
     ICodeGenerator codeGenerator,
     ICurrentUserService currentUserService) : ICoOwnerService
 {
-    public async Task<Guid> CreateCoOwnerAsync(CreateCoOwnerCommand request, CancellationToken cancellationToken)
+    public async Task<CoOwnerResponse> CreateCoOwnerAsync(CreateCoOwnerCommand request, CancellationToken cancellationToken)
     {
         var basic = request.Basic;
         var lang = LanguageHelper.ToCode(basic.Name.Language);
@@ -59,7 +58,13 @@ public class CoOwnerService(
         await context.People.AddAsync(person, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        return person.Id;
+        return new CoOwnerResponse
+        {
+            Id = person.Id,
+            SocialCard = person.SocialCard,
+            FullName = $"{basic.Name.FirstName} {basic.Name.LastName}".Trim(),
+            Birthdate = person.Birthdate
+        };
     }
 
     public async Task UpdateCoOwnerAsync(UpdateCoOwnerCommand request, CancellationToken cancellationToken)
