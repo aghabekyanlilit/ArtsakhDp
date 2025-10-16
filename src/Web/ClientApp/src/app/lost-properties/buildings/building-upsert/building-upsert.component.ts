@@ -8,11 +8,11 @@ import {AddressFormComponent} from "../../../shared/address-form/address-form.co
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect, MatSelectModule} from "@angular/material/select";
 import {
-  BuildingType,
-  CoOwnerResponse,
-  CreateBuildingCommand, CreateLandCommand,
-  RepublicFilter,
-  UpdateBuildingCommand, UpdateLandCommand, UpsertAddressCommand
+    BuildingType,
+    CoOwnerResponse,
+    CreateBuildingCommand, CreateLandCommand,
+    RepublicFilter,
+    UpdateBuildingCommand, UpdateLandCommand, UpsertAddressCommand, VerificationStatus
 } from "../../../web-api-client";
 import {MatButtonModule} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
@@ -29,6 +29,7 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {OidcSecurityService} from "angular-auth-oidc-client";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
+import {MatTooltip} from "@angular/material/tooltip";
 
 @Component({
   selector: 'app-building-upsert',
@@ -47,7 +48,8 @@ import {ServerErrorHandlerService} from "../../../core/services/server-error-han
     MatCheckbox,
     CoOwnerComponent,
     MatProgressSpinner,
-    LoaderComponent
+    LoaderComponent,
+    MatTooltip
   ],
   templateUrl: './building-upsert.component.html',
   styleUrl: './building-upsert.component.css'
@@ -181,4 +183,5 @@ export class BuildingUpsertComponent implements OnInit {
   }
 
   protected readonly RepublicFilter = RepublicFilter;
+    protected readonly VerificationStatus = VerificationStatus;
 }

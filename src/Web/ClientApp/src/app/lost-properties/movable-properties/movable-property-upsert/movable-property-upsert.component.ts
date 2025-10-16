@@ -29,33 +29,35 @@ import {CoOwnerComponent} from "../../co-owner/co-owner.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
+import {MatTooltip} from "@angular/material/tooltip";
 
 @Component({
   selector: 'app-movable-property-upsert',
   standalone: true,
-    imports: [
-        AddressFormComponent,
-        MatButton,
-        MatCheckbox,
-        MatFormField,
-        MatIcon,
-        MatInput,
-        MatLabel,
-        MatOption,
-        MatSelect,
-        NgForOf,
-        NgIf,
-        ReactiveFormsModule,
-        TranslatePipe,
-        MatDatepicker,
-        MatDatepickerInput,
-        MatDatepickerToggle,
-        MatSuffix,
-        CoOwnerComponent,
-        MatProgressSpinner,
-        MatError,
-        LoaderComponent
-    ],
+  imports: [
+    AddressFormComponent,
+    MatButton,
+    MatCheckbox,
+    MatFormField,
+    MatIcon,
+    MatInput,
+    MatLabel,
+    MatOption,
+    MatSelect,
+    NgForOf,
+    NgIf,
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatDatepicker,
+    MatDatepickerInput,
+    MatDatepickerToggle,
+    MatSuffix,
+    CoOwnerComponent,
+    MatProgressSpinner,
+    MatError,
+    LoaderComponent,
+    MatTooltip
+  ],
   templateUrl: './movable-property-upsert.component.html',
   styleUrl: './movable-property-upsert.component.css'
 })

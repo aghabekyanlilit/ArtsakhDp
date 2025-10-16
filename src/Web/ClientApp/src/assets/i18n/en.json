@@ -229,6 +229,7 @@
     "area": "Area",
     "registrationAddress": "Registration Address",
     "coOwnersData": "Co-owners Data (if any)",
+    "coOwnersLength": "The number of co-owners for a lost property cannot exceed 10",
     "addCoOwner": "Add Co-owner",
     "isCertificateAvailable": "Availability of Ownership Registration Certificate Information",
     "landCreateTitle": "Uploading Information about Lost Land Plots",

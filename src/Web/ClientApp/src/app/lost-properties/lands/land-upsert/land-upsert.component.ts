@@ -27,6 +27,7 @@ import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.comp
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
+import {MatTooltip} from "@angular/material/tooltip";
 
 @Component({
   selector: 'app-land-upsert',
@@ -48,7 +49,8 @@ import {ServerErrorHandlerService} from "../../../core/services/server-error-han
     CoOwnerComponent,
     MatProgressSpinner,
     MatError,
-    LoaderComponent
+    LoaderComponent,
+    MatTooltip
   ],
   templateUrl: './land-upsert.component.html',
   styleUrl: './land-upsert.component.css'

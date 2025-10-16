@@ -40,11 +40,14 @@
       @for(cOwner of coOwners(); track cOwner.id){
         <app-co-owner [coOwner]="cOwner" [isLegal]="false" (deleted)="deleteCoOwner($event)"></app-co-owner>
       }
-      <div>
-        <button mat-button type="button" (click)="addCoOwner()">
-          <mat-icon class="material-icons-outlined">person_add</mat-icon>
-          {{ 'lostProperties.addCoOwner' | translate }}
-        </button>
+      <div class="flex-column">
+        <div [matTooltip]="'lostProperties.coOwnersLength' | translate" style="width: fit-content"
+             [matTooltipDisabled]="coOwners().length < 10">
+          <button mat-button type="button" (click)="addCoOwner()" [disabled]="coOwners().length == 10">
+            <mat-icon class="material-icons-outlined">person_add</mat-icon>
+            {{ 'lostProperties.addCoOwner' | translate }}
+          </button>
+        </div>
       </div>
     </section>
     <section class="flex-column gap-16">

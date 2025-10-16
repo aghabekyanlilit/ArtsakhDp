@@ -88,11 +88,14 @@
       <mat-error *ngIf="formGroup.get('coOwners').hasError('serverError')">
         {{ 'validationMessages.' + formGroup.get('coOwners').getError('serverError') | translate }}
       </mat-error>
-      <div>
-        <button mat-button type="button" (click)="addCoOwner()">
-          <mat-icon class="material-icons-outlined">person_add</mat-icon>
-          {{ 'lostProperties.addCoOwner' | translate }}
-        </button>
+      <div class="flex-column">
+        <div [matTooltip]="'lostProperties.coOwnersLength' | translate" style="width: fit-content"
+             [matTooltipDisabled]="coOwners().length < 10">
+          <button mat-button type="button" (click)="addCoOwner()" [disabled]="coOwners().length == 10">
+            <mat-icon class="material-icons-outlined">person_add</mat-icon>
+            {{ 'lostProperties.addCoOwner' | translate }}
+          </button>
+        </div>
       </div>
     </section>
     <section class="flex-column gap-16">

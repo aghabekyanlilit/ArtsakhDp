@@ -27,6 +27,7 @@ import {CoOwnerComponent} from "../../co-owner/co-owner.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
+import {MatTooltip} from "@angular/material/tooltip";
 
 @Component({
   selector: 'app-legal-entity-upsert',
@@ -53,7 +54,8 @@ import {ServerErrorHandlerService} from "../../../core/services/server-error-han
     CoOwnerComponent,
     MatProgressSpinner,
     MatError,
-    LoaderComponent
+    LoaderComponent,
+    MatTooltip
   ],
   templateUrl: './legal-entity-upsert.component.html',
   styleUrl: './legal-entity-upsert.component.css'
