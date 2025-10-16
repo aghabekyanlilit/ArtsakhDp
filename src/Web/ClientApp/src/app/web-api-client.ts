@@ -1353,7 +1353,7 @@ export class CommunitiesClient implements ICommunitiesClient {
 }
 
 export interface ICoOwnersClient {
-    coOwners_CreateCoOwner(request: CreateCoOwnerCommand): Observable<string>;
+    coOwners_CreateCoOwner(request: CreateCoOwnerCommand): Observable<CoOwnerResponse>;
     coOwners_UpdateCoOwner(request: UpdateCoOwnerCommand): Observable<void>;
     coOwners_GetCoOwnerBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfCoOwnerResponse>;
 }
@@ -1371,7 +1371,7 @@ export class CoOwnersClient implements ICoOwnersClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    coOwners_CreateCoOwner(request: CreateCoOwnerCommand): Observable<string> {
+    coOwners_CreateCoOwner(request: CreateCoOwnerCommand): Observable<CoOwnerResponse> {
         let url_ = this.baseUrl + "/api/CoOwners";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -1394,14 +1394,14 @@ export class CoOwnersClient implements ICoOwnersClient {
                 try {
                     return this.processCoOwners_CreateCoOwner(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<string>;
+                    return _observableThrow(e) as any as Observable<CoOwnerResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<string>;
+                return _observableThrow(response_) as any as Observable<CoOwnerResponse>;
         }));
     }
 
-    protected processCoOwners_CreateCoOwner(response: HttpResponseBase): Observable<string> {
+    protected processCoOwners_CreateCoOwner(response: HttpResponseBase): Observable<CoOwnerResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1412,8 +1412,7 @@ export class CoOwnersClient implements ICoOwnersClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-                result200 = resultData200 !== undefined ? resultData200 : <any>null;
-    
+            result200 = CoOwnerResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status === 400) {

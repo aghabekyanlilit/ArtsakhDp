@@ -12,7 +12,7 @@ namespace ArtsakhApp.Web.Controllers;
 public class CoOwnersController(ICoOwnerService coOwnerService) : ApiControllerBase
 {
     [HttpPost]
-    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(CoOwnerResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<CoOwnerResponse>> CreateCoOwner(
         [FromBody] CreateCoOwnerCommand request, 

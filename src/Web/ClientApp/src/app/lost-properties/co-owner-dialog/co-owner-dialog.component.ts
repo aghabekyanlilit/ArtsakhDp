@@ -30,10 +30,9 @@ import {
 import {MatDatepickerModule} from "@angular/material/datepicker";
 import {provideNativeDateAdapter} from "@angular/material/core";
 import {MatIcon} from "@angular/material/icon";
-import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {catchError, filter, switchMap, tap} from "rxjs/operators";
-import {Observable, throwError} from "rxjs";
-import {CreateCoOwnerDialogComponent} from "../create-co-owner-dialog/create-co-owner-dialog.component";
+import {throwError} from "rxjs";
 import {LoaderComponent} from "../../shared/loader/loader.component";
 import { SnackbarService } from "../../core/services/snackbar.service";
 import {MatCard, MatCardContent} from "@angular/material/card";
@@ -42,7 +41,6 @@ import {MatStep, MatStepLabel, MatStepper} from "@angular/material/stepper";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatSelect} from "@angular/material/select";
 import {ServerErrorHandlerService} from "../../core/services/server-error-handler.service";
-import {LanguageSupportService} from "../../core/services/language-support.service";
 import {LanguageValidatorService} from "../../core/services/language-validator.service";
 
 export class CoOwnerDialogData{
@@ -191,14 +189,7 @@ export class CoOwnerDialogComponent implements OnInit {
     this.lostPropertiesService.createCoOwner(command).pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
-        this.dialogRef.close(new CoOwnerResponse(
-          {
-            id: res,
-            socialCard: command.basic.socialCard,
-            fullName: command.basic.name.firstName + " " + command.basic.name.lastName,
-            ownershipPercentage: this.createCoOwnerForm.get('ownershipPercentage')?.value
-          }
-        ));
+        this.dialogRef.close(res);
       }),
       catchError(res => {
         this.isLoading.set(false);
