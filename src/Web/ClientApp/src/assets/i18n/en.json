@@ -559,7 +559,8 @@
     "SocialCardExists": "This social card is already registered",
     "InvalidEmailFormat": "Invalid email format",
     "OwnershipPercentageRange": "Wrong ownership percentage range",
-    "CoOwnersPercentageExceeded": "Co-owners percentage exceeded"
+    "CoOwnersPercentageExceeded": "Co-owners percentage exceeded",
+    "CoOwnersShouldBeEmptyIfFullOwnership": "Co-owners should be empty if full ownership"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Entered data are incorrect",

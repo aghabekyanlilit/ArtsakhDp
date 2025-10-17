@@ -30,8 +30,13 @@ export class CoOwnerComponent{
   readonly isLegal = input<boolean>(false);
   readonly isEditable = input<boolean>(true);
   deleted = output<string>();
+  percentageChanged = output();
 
   emitDelete(){
     this.deleted.emit(this.coOwner().id);
+  }
+
+  percentageChange(){
+    this.percentageChanged.emit();
   }
 }
