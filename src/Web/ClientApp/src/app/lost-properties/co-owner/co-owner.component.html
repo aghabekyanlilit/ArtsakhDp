@@ -17,7 +17,7 @@
   <div class="co-actions" *ngIf="isEditable()">
     <mat-form-field *ngIf="isLegal()" appearance="outline" subscriptSizing="dynamic" class="ownership-percentage-input">
       <mat-label>{{ 'lostProperties.ownershipPercentage' | translate }}</mat-label>
-      <input matInput type="number" [(ngModel)]="coOwner().ownershipPercentage">
+      <input matInput type="number" max="100" [(ngModel)]="coOwner().ownershipPercentage" (change)="percentageChange()">
     </mat-form-field>
     <button mat-icon-button type="button" (click)="emitDelete()">
       <mat-icon>close</mat-icon>

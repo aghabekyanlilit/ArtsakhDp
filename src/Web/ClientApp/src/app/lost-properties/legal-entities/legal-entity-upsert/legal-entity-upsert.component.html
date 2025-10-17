@@ -83,10 +83,13 @@
     <section class="flex-column gap-16">
       <div class="mat-title-medium">{{ 'lostProperties.coOwnersData' | translate }}</div>
       @for(cOwner of coOwners(); track cOwner.id){
-        <app-co-owner [coOwner]="cOwner" [isLegal]="true" (deleted)="deleteCoOwner($event)"></app-co-owner>
+        <app-co-owner [coOwner]="cOwner" [isLegal]="true"
+                      (deleted)="deleteCoOwner($event)" (percentageChanged)="percentageChanged()"></app-co-owner>
       }
       <mat-error *ngIf="formGroup.get('coOwners').hasError('serverError')">
-        {{ 'validationMessages.' + formGroup.get('coOwners').getError('serverError') | translate }}
+        @for(error of formGroup.get('coOwners').getError('serverError'); track error){
+          {{ 'validationMessages.' + error | translate }}
+        }
       </mat-error>
       <div class="flex-column">
         <div [matTooltip]="'lostProperties.coOwnersLength' | translate" style="width: fit-content"

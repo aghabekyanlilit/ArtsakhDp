@@ -559,7 +559,8 @@
     "SocialCardExists": "Այս սոցիալական քարտը արդեն գրանցված է",
     "InvalidEmailFormat": "Էլ. փոստի ձևաչափը սխալ է",
     "OwnershipPercentageRange": "Սխալ սեփականության տոկոսային միջակայք",
-    "CoOwnersPercentageExceeded": "Համատիրապետողների տոկոսը գերազանցվել է"
+    "CoOwnersPercentageExceeded": "Համատիրապետողների տոկոսը գերազանցվել է",
+    "CoOwnersShouldBeEmptyIfFullOwnership": "Եթե ամբողջական սեփականություն է, համասեփականատերերի դաշտը պետք է դատարկ լինի"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Մուտքագրված տվյալները սխալ են",

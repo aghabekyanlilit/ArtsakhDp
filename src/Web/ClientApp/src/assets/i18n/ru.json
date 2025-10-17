@@ -569,7 +569,8 @@
     "SocialCardExists": "Эта социальная карта уже зарегистрирована",
     "InvalidEmailFormat": "Неверный формат электронной почты",
     "OwnershipPercentageRange": "Неправильный диапазон процентов владения",
-    "CoOwnersPercentageExceeded": "Превышен процент совладельцев"
+    "CoOwnersPercentageExceeded": "Превышен процент совладельцев",
+    "CoOwnersShouldBeEmptyIfFullOwnership": "Если полная собственность, поле совладельцев должно быть пустым"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Введённые данные неверны",

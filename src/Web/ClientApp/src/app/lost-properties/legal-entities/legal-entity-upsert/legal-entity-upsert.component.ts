@@ -9,7 +9,7 @@ import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import {NgForOf, NgIf} from "@angular/common";
-import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {
     CoOwnerResponse, CoOwnerWithPercentage, CreateBuildingCommand, CreateLegalPersonCommand,
@@ -77,6 +77,7 @@ export class LegalEntityUpsertComponent implements OnInit {
 
   ngOnInit(): void {
     this.buildForm()
+    this.subscribeToPercentageChanges();
     this.route.params.pipe(
       takeUntilDestroyed(this.destroyRef),
       map(params => params["id"]),
@@ -189,5 +190,20 @@ export class LegalEntityUpsertComponent implements OnInit {
     this.coOwners.set(this.coOwners().filter(x => x.id !== idToRemove));
   }
 
-    protected readonly RepublicFilter = RepublicFilter;
+  protected readonly RepublicFilter = RepublicFilter;
+
+  subscribeToPercentageChanges(){
+    this.formGroup.get('ownershipPercentage').valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        this.formGroup.get('coOwners').clearValidators()
+        this.formGroup.get('coOwners').updateValueAndValidity()
+      })
+    ).subscribe()
+  }
+
+  percentageChanged(){
+    this.formGroup.get('coOwners').clearValidators()
+    this.formGroup.get('coOwners').updateValueAndValidity()
+  }
 }
