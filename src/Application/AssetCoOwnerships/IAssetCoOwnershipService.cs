@@ -29,4 +29,7 @@ public interface IAssetCoOwnershipService
        AssetType assetType,
        List<Guid> coOwnerIds,
        CancellationToken cancellationToken);
+    Task RemoveCoOwnerAsync(
+        RemoveCoOwnerCommand request, 
+        CancellationToken cancellationToken);
 }

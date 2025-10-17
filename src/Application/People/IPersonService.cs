@@ -40,4 +40,6 @@ public interface IPersonService
          GetNonLocalCitizensQuery query,
          CancellationToken cancellationToken);
     Task<Guid> MergePeopleAsync(MergePeopleCommand request, CancellationToken cancellationToken);
+
+    Task DeleteIfOrphanAsync(Guid personId, CancellationToken cancellationToken);
 }

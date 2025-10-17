@@ -19,6 +19,7 @@ public class PersonRelationshipsController(
     IFileMetadataService fileMetadataService,
     IPersonFileService personFileService) : ApiControllerBase
 {
+    [Authorize(Roles = $"{Roles.User},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpPost("family-member/attach")]
     [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -30,6 +31,7 @@ public class PersonRelationshipsController(
         return Ok(result);
     }
 
+    [Authorize(Roles = $"{Roles.User}, {Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpPost("family-member")]
     [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]

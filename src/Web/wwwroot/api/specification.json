@@ -72,6 +72,41 @@
         }
       }
     },
+    "/api/AssetCoOwnerships": {
+      "delete": {
+        "tags": [
+          "AssetCoOwnerships"
+        ],
+        "operationId": "AssetCoOwnerships_RemoveCoOwner",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveCoOwnerCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Audits/log": {
       "get": {
         "tags": [
@@ -4380,7 +4415,12 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "User",
+              "Coordinator",
+              "Admin",
+              "SuperAdmin"
+            ]
           }
         ]
       }
@@ -4397,6 +4437,11 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "OwnerPersonId": {
+                    "type": "string",
+                    "format": "guid",
+                    "nullable": true
+                  },
                   "Person.Basic.Name.Language": {
                     "type": "string",
                     "nullable": true
@@ -4597,7 +4642,12 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "User",
+              " Coordinator",
+              "Admin",
+              "SuperAdmin"
+            ]
           }
         ]
       },
@@ -6326,6 +6376,48 @@
           }
         }
       },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "RemoveCoOwnerCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "assetType": {
+            "$ref": "#/components/schemas/AssetType"
+          },
+          "coOwnerId": {
+            "type": "string",
+            "format": "guid"
+          }
+        }
+      },
       "PaginatedListOfAuditResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -6382,30 +6474,6 @@
           "newValues": {
             "type": "string",
             "nullable": true
-          }
-        }
-      },
-      "ErrorResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "statusCode": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "message": {
-            "type": "string",
-            "nullable": true
-          },
-          "errors": {
-            "type": "object",
-            "nullable": true,
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
           }
         }
       },
@@ -8785,6 +8853,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "ownerPersonId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "personId": {
             "type": "string",
             "format": "guid"

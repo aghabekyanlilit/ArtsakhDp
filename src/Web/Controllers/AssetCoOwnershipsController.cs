@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
+using ArtsakhApp.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -18,6 +19,17 @@ public class AssetCoOwnershipsController(IAssetCoOwnershipService assetCoOwnersh
     public async Task<IActionResult> DeleteAssetCoOwnership(Guid id, CancellationToken cancellationToken)
     {
         await assetCoOwnershipService.DeleteAssetCoOwnershipAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RemoveCoOwner(
+       [FromBody] RemoveCoOwnerCommand request,
+       CancellationToken cancellationToken)
+    {
+        await assetCoOwnershipService.RemoveCoOwnerAsync(request, cancellationToken);
         return NoContent();
     }
 }

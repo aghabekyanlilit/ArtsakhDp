@@ -1,13 +1,13 @@
-﻿using System.Reflection.Metadata;
-using ArtsakhApp.Application._Common.Constants;
+﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.AssetCoOwnerships;
-public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOwnershipService
+public class AssetCoOwnershipService(IApplicationDbContext context, IPersonService personService) : IAssetCoOwnershipService
 {
     public async Task CreateAssetCoOwnershipsAsync(CreateAssetCoOwnershipCommand request, CancellationToken cancellationToken)
     {
@@ -201,5 +201,24 @@ public class AssetCoOwnershipService(IApplicationDbContext context) : IAssetCoOw
             throw new RestApiResponseException(
                 $"You can attach up to {ConstantVariables.MaxCoOwnersPerAsset} co-owners to an asset.");
         }
+    }
+
+    public async Task RemoveCoOwnerAsync(RemoveCoOwnerCommand request, CancellationToken cancellationToken)
+    {
+        if (request.AssetId != null)
+        {
+            var coOwnership = await context.AssetCoOwnerships
+               .FirstOrDefaultAsync(x => x.AssetId == request.AssetId &&
+               x.AssetType == request.AssetType &&
+               x.PersonId == request.CoOwnerId, cancellationToken);
+
+            if (coOwnership != null)
+            {
+                context.AssetCoOwnerships.Remove(coOwnership);
+                await context.SaveChangesAsync(cancellationToken);
+            }
+        }
+
+        await personService.DeleteIfOrphanAsync(request.CoOwnerId, cancellationToken);
     }
 }

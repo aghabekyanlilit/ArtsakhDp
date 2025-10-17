@@ -31,15 +31,20 @@ public class PersonRelationshipService(
 
     public async Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken)
     {
+        var ownerPersonId = request.OwnerPersonId ?? CurrentPersonId;
+
         var currentFamilyCount = await context.PersonRelationships
-            .CountAsync(r => r.FromPersonId == CurrentPersonId, cancellationToken);
+            .CountAsync(r => r.FromPersonId == ownerPersonId, cancellationToken);
 
         if (currentFamilyCount > ConstantVariables.MaxFamilyMembersPerUser)
         {
             return AppErrors.PersonRelationshipErrors.MaxFamilyMembersReached;
         }
 
-        await ValidateCurrentPersonForFamilyMemberAsync(familyMemberId: request.PersonId, cancellationToken: cancellationToken);
+        await ValidateOwnerPersonForFamilyMemberAsync(
+            familyMemberId: request.PersonId, 
+            ownerPersonId: request.OwnerPersonId, 
+            cancellationToken: cancellationToken);
 
         var personExists = await context.People
             .AnyAsync(p => p.Id == request.PersonId, cancellationToken);
@@ -51,14 +56,14 @@ public class PersonRelationshipService(
 
         var alreadyAttached = await context.PersonRelationships
            .AnyAsync(r =>
-               r.FromPersonId == CurrentPersonId &&
+               r.FromPersonId == ownerPersonId &&
                r.ToPersonId == request.PersonId,
                cancellationToken);
 
         if (alreadyAttached)
             return AppErrors.PersonRelationshipErrors.AlreadyAttached;
 
-        var relationship = CreatePersonRelationship(request.PersonId, request.RelationshipType, request.Language);
+        var relationship = CreatePersonRelationship(ownerPersonId, request.PersonId, request.RelationshipType, request.Language);
         context.PersonRelationships.Add(relationship);
         await context.SaveChangesAsync(cancellationToken);
 
@@ -70,15 +75,17 @@ public class PersonRelationshipService(
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
+        var ownerPersonId = request.OwnerPersonId ?? CurrentPersonId;
+
         var currentFamilyCount = await context.PersonRelationships
-           .CountAsync(r => r.FromPersonId == CurrentPersonId, cancellationToken);
+           .CountAsync(r => r.FromPersonId == ownerPersonId, cancellationToken);
 
         if (currentFamilyCount > ConstantVariables.MaxFamilyMembersPerUser)
         {
             return AppErrors.PersonRelationshipErrors.MaxFamilyMembersReached;
         }
 
-        await ValidateCurrentPersonForFamilyMemberAsync(
+        await ValidateOwnerPersonForFamilyMemberAsync(
             request.Person.Basic.SocialCard, 
             cancellationToken: cancellationToken);
 
@@ -87,6 +94,7 @@ public class PersonRelationshipService(
         var familyMemberId = await personService.CreateFamilyMemberAsync(personRequest, createFileRequests, cancellationToken);
 
         var relationship = CreatePersonRelationship(
+            ownerPersonId,
             familyMemberId, 
             request.RelationshipType, 
             request.Person.Basic.Name.Language);
@@ -104,7 +112,7 @@ public class PersonRelationshipService(
         CancellationToken cancellationToken)
     {
         if (currentUserService.IsInRole(Roles.User)) {
-            await ValidateCurrentPersonForFamilyMemberAsync(request.PersonRequest.Basic.SocialCard, cancellationToken: cancellationToken);
+            await ValidateOwnerPersonForFamilyMemberAsync(request.PersonRequest.Basic.SocialCard, cancellationToken: cancellationToken);
         }
 
         var fromPersonId = request.FromPersonId ?? CurrentPersonId;
@@ -169,11 +177,11 @@ public class PersonRelationshipService(
         return familyMembers;
     }
 
-    private PersonRelationship CreatePersonRelationship(Guid toPersonId, RelationshipType relationshipType, Language language)
+    private PersonRelationship CreatePersonRelationship(Guid fromPersonId, Guid toPersonId, RelationshipType relationshipType, Language language)
     {
         return new PersonRelationship
         {
-            FromPersonId = CurrentPersonId,
+            FromPersonId = fromPersonId,
             ToPersonId = toPersonId,
             RelationshipType = relationshipType,
             Language = language,
@@ -212,7 +220,7 @@ public class PersonRelationshipService(
     {
         if (currentUserService.IsInRole(Roles.User))
         {
-            await ValidateCurrentPersonForFamilyMemberAsync(cancellationToken: cancellationToken);
+            await ValidateOwnerPersonForFamilyMemberAsync(cancellationToken: cancellationToken);
         }
 
         else
@@ -497,27 +505,33 @@ public class PersonRelationshipService(
         };
     }
 
-    private async Task ValidateCurrentPersonForFamilyMemberAsync(
+    private async Task ValidateOwnerPersonForFamilyMemberAsync(
         string? familyMemberSocialCard = null, 
         Guid? familyMemberId = null, 
+        Guid? ownerPersonId = null,
         CancellationToken cancellationToken = default)
     {
-        var currentPerson = await context.People
-            .Where(p => p.Id == CurrentPersonId)
+        var personId = ownerPersonId ?? CurrentPersonId;
+
+        var owner = await context.People
+            .Where(p => p.Id == personId)
             .Select(p => new { p.VerificationStatus, p.SocialCard })
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (currentPerson == null)
-            throw new RestApiResponseException("Current user not found.");
+        if (owner == null)
+            throw new RestApiResponseException("Owner not found.");
 
-        if (currentPerson.VerificationStatus != VerificationStatus.Approved)
-            throw new RestApiResponseException("Your profile must be approved before managing family members.");
+        if (currentUserService.IsCustomer())
+        {
+            if (owner.VerificationStatus != VerificationStatus.Approved)
+                throw new RestApiResponseException("The owner's profile must be approved before managing family members.");
+        }
 
-        if (!string.IsNullOrWhiteSpace(familyMemberSocialCard) && familyMemberSocialCard == currentPerson.SocialCard)
-            throw new RestApiResponseException("You cannot add yourself as a family member.");
+        if (!string.IsNullOrWhiteSpace(familyMemberSocialCard) && familyMemberSocialCard == owner.SocialCard)
+            throw new RestApiResponseException("A person cannot be added as their own family member.");
 
-        if (familyMemberId.HasValue && familyMemberId.Value == CurrentPersonId)
-            throw new RestApiResponseException("You cannot attach yourself as a family member.");
+        if (familyMemberId.HasValue && familyMemberId.Value == personId)
+            throw new RestApiResponseException("A person cannot be attached as their own family member.");
     }
     private static PersonDetailsCommand MapToPersonDetails(UpsertFamilyMemberCommand request)
     {
