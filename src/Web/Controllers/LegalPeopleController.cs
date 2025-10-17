@@ -91,11 +91,11 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<LegalPersonResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
     {
-        var building = await legalPersonService.GetByIdAsync(id, language, cancellationToken);
-        if (building == null)
+        var legalPerson = await legalPersonService.GetByIdAsync(id, language, cancellationToken);
+        if (legalPerson == null)
             return NotFound();
 
-        return Ok(building);
+        return Ok(legalPerson);
     }
 
     [HttpGet]

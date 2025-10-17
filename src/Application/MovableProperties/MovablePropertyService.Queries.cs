@@ -13,6 +13,8 @@ public partial class MovablePropertyService
 {
     public async Task<MovablePropertyResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
+        await permissionCheckerService.EnsureCanViewAssetAsync(id, AssetType.MovableProperty, cancellationToken);
+
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var langCode = LanguageHelper.ToCode(language);
 

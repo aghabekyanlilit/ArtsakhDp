@@ -14,6 +14,8 @@ public partial class BuildingService
 {
     public async Task<BuildingResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
+        await permissionCheckerService.EnsureCanViewAssetAsync(id, AssetType.Building, cancellationToken);
+
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var langCode = LanguageHelper.ToCode(language);
 

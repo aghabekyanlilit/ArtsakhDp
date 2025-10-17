@@ -14,6 +14,8 @@ public partial class LandService
 {
     public async Task<LandResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
+        await permissionCheckerService.EnsureCanViewAssetAsync(id, AssetType.Land, cancellationToken);
+
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
 
         var langCode = LanguageHelper.ToCode(language);

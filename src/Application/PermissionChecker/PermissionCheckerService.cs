@@ -167,4 +167,69 @@ public class PermissionCheckerService(
         if (!personExists)
             throw new RestApiResponseException("Person is not approved.");
     }
+
+    public async Task EnsureCanViewAssetAsync(Guid assetId, AssetType assetType, CancellationToken cancellationToken)
+    {
+        if (currentUserService.IsEmployee())
+            return;
+
+        var currentPersonId = currentUserService.PersonId;
+        if (currentPersonId == null)
+            throw new ForbiddenAccessException();
+
+        bool hasAccess = assetType switch
+        {
+            AssetType.Building => await context.Buildings
+                .AsNoTracking()
+                .Where(b => b.Id == assetId)
+                .Select(b =>
+                    b.PersonId == currentPersonId ||
+                    (b.LegalPerson != null && b.LegalPerson.PersonId == currentPersonId) ||
+                    context.AssetCoOwnerships.Any(co =>
+                        co.AssetId == b.Id &&
+                        co.AssetType == AssetType.Building &&
+                        co.PersonId == currentPersonId))
+                .FirstOrDefaultAsync(cancellationToken),
+
+            AssetType.Land => await context.Lands
+                .AsNoTracking()
+                .Where(l => l.Id == assetId)
+                .Select(l =>
+                    l.PersonId == currentPersonId ||
+                    (l.LegalPerson != null && l.LegalPerson.PersonId == currentPersonId) ||
+                    context.AssetCoOwnerships.Any(co =>
+                        co.AssetId == l.Id &&
+                        co.AssetType == AssetType.Land &&
+                        co.PersonId == currentPersonId))
+                .FirstOrDefaultAsync(cancellationToken),
+
+            AssetType.MovableProperty => await context.MovableProperties
+                .AsNoTracking()
+                .Where(mp => mp.Id == assetId)
+                .Select(mp =>
+                    mp.PersonId == currentPersonId ||
+                    (mp.LegalPerson != null && mp.LegalPerson.PersonId == currentPersonId) ||
+                    context.AssetCoOwnerships.Any(co =>
+                        co.AssetId == mp.Id &&
+                        co.AssetType == AssetType.MovableProperty &&
+                        co.PersonId == currentPersonId))
+                .FirstOrDefaultAsync(cancellationToken),
+
+            AssetType.LegalPerson => await context.LegalPeople
+                .AsNoTracking()
+                .Where(lp => lp.Id == assetId)
+                .Select(lp =>
+                    lp.PersonId == currentPersonId ||
+                    context.AssetCoOwnerships.Any(co =>
+                        co.AssetId == lp.Id &&
+                        co.AssetType == AssetType.LegalPerson &&
+                        co.PersonId == currentPersonId))
+                .FirstOrDefaultAsync(cancellationToken),
+
+            _ => false
+        };
+
+        if (!hasAccess)
+            throw new ForbiddenAccessException();
+    }
 }

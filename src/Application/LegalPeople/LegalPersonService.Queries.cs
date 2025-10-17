@@ -14,6 +14,8 @@ public partial class LegalPersonService
 {
     public async Task<LegalPersonResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
+        await permissionCheckerService.EnsureCanViewAssetAsync(id, AssetType.LegalPerson, cancellationToken);
+
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var langCode = LanguageHelper.ToCode(language);
 
