@@ -188,6 +188,8 @@ export class LegalEntityUpsertComponent implements OnInit {
 
   deleteCoOwner(idToRemove: string){
     this.coOwners.set(this.coOwners().filter(x => x.id !== idToRemove));
+    this.formGroup.get('coOwners').clearValidators()
+    this.formGroup.get('coOwners').updateValueAndValidity()
   }
 
   protected readonly RepublicFilter = RepublicFilter;
