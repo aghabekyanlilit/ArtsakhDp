@@ -1123,6 +1123,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("MergedByUserId");
+
                     b.HasIndex("MergedPersonId");
 
                     b.HasIndex("RetainedPersonId");
@@ -2234,17 +2236,25 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonMergeHistory", b =>
                 {
+                    b.HasOne("ArtsakhApp.Domain.Entities.User", "MergedByUser")
+                        .WithMany()
+                        .HasForeignKey("MergedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("ArtsakhApp.Domain.Entities.Person", "MergedPerson")
                         .WithMany()
                         .HasForeignKey("MergedPersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("ArtsakhApp.Domain.Entities.Person", "RetainedPerson")
                         .WithMany()
                         .HasForeignKey("RetainedPersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("MergedByUser");
 
                     b.Navigation("MergedPerson");
 

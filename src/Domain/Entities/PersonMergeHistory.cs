@@ -10,4 +10,5 @@ public class PersonMergeHistory
 
     public DateTime MergedAt { get; set; }
     public string MergedByUserId { get; set; }
+    public User MergedByUser { get; set; }
 }

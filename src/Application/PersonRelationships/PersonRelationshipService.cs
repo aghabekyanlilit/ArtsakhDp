@@ -447,6 +447,7 @@ public class PersonRelationshipService(
                  x.RelationshipType,
                  x.Person,
                  x.Language,
+                 x.IsRegisteredUser,
                  NotEditableReason = canEditOwnMembers
                 ? (
                     x.IsRegisteredUser
@@ -484,7 +485,8 @@ public class PersonRelationshipService(
                 PersonRelationshipId = x.Id,
                 RelationshipType = x.RelationshipType,
                 NotEditableReason = x.NotEditableReason,
-                IsEditable = x.NotEditableReason == NotEditableReason.None
+                IsEditable = x.NotEditableReason == NotEditableReason.None,
+                IsRegisteredUser = x.IsRegisteredUser
             })
             .ToListAsync(cancellationToken);
 

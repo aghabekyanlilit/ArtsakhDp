@@ -4847,6 +4847,84 @@ export class PersonFilesClient implements IPersonFilesClient {
     }
 }
 
+export interface IPersonMergeHistoriesClient {
+    personMergeHistories_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonMergeHistoryResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class PersonMergeHistoriesClient implements IPersonMergeHistoriesClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    personMergeHistories_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonMergeHistoryResponse> {
+        let url_ = this.baseUrl + "/api/PersonMergeHistories?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPersonMergeHistories_GetPaginated(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPersonMergeHistories_GetPaginated(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfPersonMergeHistoryResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfPersonMergeHistoryResponse>;
+        }));
+    }
+
+    protected processPersonMergeHistories_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfPersonMergeHistoryResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfPersonMergeHistoryResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
 export interface IPersonRelationshipsClient {
     personRelationships_AttachFamilyMember(request: AttachFamilyMemberRequest): Observable<Result>;
     personRelationships_AddFamilyMember(ownerPersonId: string | null | undefined, person_Basic_Name_Language: string | null | undefined, person_Basic_Name_FirstName: string | null | undefined, person_Basic_Name_LastName: string | null | undefined, person_Basic_Name_MiddleName: string | null | undefined, person_Basic_IsLocalCitizen: boolean | undefined, person_Basic_SocialCard: string | null | undefined, person_Basic_Birthdate: string | null | undefined, person_Identity_IdentityDocumentType: string | null | undefined, person_Identity_IdentityDocumentNumber: string | null | undefined, person_Identity_DocumentIssueDate: string | null | undefined, person_Identity_DocumentExpiryDate: string | null | undefined, person_Identity_DocumentIssuer: string | null | undefined, person_Identity_Gender: string | null | undefined, person_Address_AddressMatches: boolean | undefined, person_Address_RegistrationAddress_Id: string | null | undefined, person_Address_RegistrationAddress_RepublicId: string | null | undefined, person_Address_RegistrationAddress_ProvinceId: string | null | undefined, person_Address_RegistrationAddress_CommunityId: string | null | undefined, person_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, person_Address_ResidentialAddress_Id: string | null | undefined, person_Address_ResidentialAddress_RepublicId: string | null | undefined, person_Address_ResidentialAddress_ProvinceId: string | null | undefined, person_Address_ResidentialAddress_CommunityId: string | null | undefined, person_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, person_Address_Birthplace_Id: string | null | undefined, person_Address_Birthplace_RepublicId: string | null | undefined, person_Address_Birthplace_ProvinceId: string | null | undefined, person_Address_Birthplace_CommunityId: string | null | undefined, person_Address_Birthplace_StreetAndNumber: string | null | undefined, person_Common_Education: string | null | undefined, person_Common_Degree: string | null | undefined, person_Common_Profession: string | null | undefined, person_Common_Occupation: string | null | undefined, person_Common_StudyInstitution: string | null | undefined, person_Common_HealthCondition: string | null | undefined, person_Common_DependentsCount: number | null | undefined, person_Common_TribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
@@ -11744,6 +11822,134 @@ export interface IDeletePersonFileCommand {
     fileMetadataId?: string;
 }
 
+export class PaginatedListOfPersonMergeHistoryResponse implements IPaginatedListOfPersonMergeHistoryResponse {
+    items?: PersonMergeHistoryResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfPersonMergeHistoryResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(PersonMergeHistoryResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfPersonMergeHistoryResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfPersonMergeHistoryResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfPersonMergeHistoryResponse {
+    items?: PersonMergeHistoryResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
+    id?: string;
+    mergedPersonId?: string;
+    mergedPersonFullName?: string;
+    retainedPersonId?: string;
+    retainedPersonFullName?: string;
+    mergedAt?: Date;
+    mergedByUserId?: string;
+    mergedByUserName?: string;
+
+    constructor(data?: IPersonMergeHistoryResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.mergedPersonId = _data["mergedPersonId"];
+            this.mergedPersonFullName = _data["mergedPersonFullName"];
+            this.retainedPersonId = _data["retainedPersonId"];
+            this.retainedPersonFullName = _data["retainedPersonFullName"];
+            this.mergedAt = _data["mergedAt"] ? new Date(_data["mergedAt"].toString()) : <any>undefined;
+            this.mergedByUserId = _data["mergedByUserId"];
+            this.mergedByUserName = _data["mergedByUserName"];
+        }
+    }
+
+    static fromJS(data: any): PersonMergeHistoryResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonMergeHistoryResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["mergedPersonId"] = this.mergedPersonId;
+        data["mergedPersonFullName"] = this.mergedPersonFullName;
+        data["retainedPersonId"] = this.retainedPersonId;
+        data["retainedPersonFullName"] = this.retainedPersonFullName;
+        data["mergedAt"] = this.mergedAt ? this.mergedAt.toISOString() : <any>undefined;
+        data["mergedByUserId"] = this.mergedByUserId;
+        data["mergedByUserName"] = this.mergedByUserName;
+        return data;
+    }
+}
+
+export interface IPersonMergeHistoryResponse {
+    id?: string;
+    mergedPersonId?: string;
+    mergedPersonFullName?: string;
+    retainedPersonId?: string;
+    retainedPersonFullName?: string;
+    mergedAt?: Date;
+    mergedByUserId?: string;
+    mergedByUserName?: string;
+}
+
 export class AttachFamilyMemberRequest implements IAttachFamilyMemberRequest {
     ownerPersonId?: string | undefined;
     personId?: string;
@@ -11859,6 +12065,7 @@ export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IF
     relationshipType?: RelationshipType;
     isEditable?: boolean;
     notEditableReason?: NotEditableReason;
+    isRegisteredUser?: boolean;
 
     constructor(data?: IFamilyMemberResponse) {
         super(data);
@@ -11871,6 +12078,7 @@ export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IF
             this.relationshipType = _data["relationshipType"];
             this.isEditable = _data["isEditable"];
             this.notEditableReason = _data["notEditableReason"];
+            this.isRegisteredUser = _data["isRegisteredUser"];
         }
     }
 
@@ -11887,6 +12095,7 @@ export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IF
         data["relationshipType"] = this.relationshipType;
         data["isEditable"] = this.isEditable;
         data["notEditableReason"] = this.notEditableReason;
+        data["isRegisteredUser"] = this.isRegisteredUser;
         super.toJSON(data);
         return data;
     }
@@ -11897,6 +12106,7 @@ export interface IFamilyMemberResponse extends IFamilyMemberBaseResponse {
     relationshipType?: RelationshipType;
     isEditable?: boolean;
     notEditableReason?: NotEditableReason;
+    isRegisteredUser?: boolean;
 }
 
 export enum NotEditableReason {

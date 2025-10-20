@@ -15,6 +15,7 @@ using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses.Base;
 using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain.Constants;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -125,6 +126,7 @@ public class PeopleController(
         return NoContent();
     }
 
+    [Authorize(Policy = Policies.EmployeeOnly)]
     [HttpPost("merge")]
     public async Task<ActionResult<Guid>> MergePeople(
         [FromBody] MergePeopleCommand request,

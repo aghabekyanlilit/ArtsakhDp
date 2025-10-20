@@ -8,6 +8,7 @@ public class FamilyMemberResponse : FamilyMemberBaseResponse
     public RelationshipType RelationshipType { get; set; }
     public bool IsEditable { get; set; }
     public NotEditableReason NotEditableReason { get; set; }
+    public bool IsRegisteredUser { get; set; }
 }
 
 public enum NotEditableReason

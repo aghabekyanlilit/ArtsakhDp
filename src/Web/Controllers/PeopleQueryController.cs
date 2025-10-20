@@ -2,6 +2,7 @@
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +31,7 @@ public class PeopleQueryController(
         return Ok(result);
     }
 
+    [Authorize(Policy = Policies.EmployeeOnly)]
     [HttpGet("non-local-citizens")]
     public async Task<ActionResult<PaginatedList<NonLocalCitizenResponse>>> GetNonLocalCitizens(
        [FromQuery] GetNonLocalCitizensQuery query,

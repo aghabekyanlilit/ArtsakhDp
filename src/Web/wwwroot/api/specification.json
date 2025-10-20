@@ -4373,6 +4373,59 @@
         }
       }
     },
+    "/api/PersonMergeHistories": {
+      "get": {
+        "tags": [
+          "PersonMergeHistories"
+        ],
+        "operationId": "PersonMergeHistories_GetPaginated",
+        "parameters": [
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedListOfPersonMergeHistoryResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/PersonRelationships/family-member/attach": {
       "post": {
         "tags": [
@@ -8849,6 +8902,70 @@
           }
         }
       },
+      "PaginatedListOfPersonMergeHistoryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonMergeHistoryResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PersonMergeHistoryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "mergedPersonId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "mergedPersonFullName": {
+            "type": "string"
+          },
+          "retainedPersonId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "retainedPersonFullName": {
+            "type": "string"
+          },
+          "mergedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mergedByUserId": {
+            "type": "string"
+          },
+          "mergedByUserName": {
+            "type": "string"
+          }
+        }
+      },
       "AttachFamilyMemberRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -8913,6 +9030,9 @@
               },
               "notEditableReason": {
                 "$ref": "#/components/schemas/NotEditableReason"
+              },
+              "isRegisteredUser": {
+                "type": "boolean"
               }
             }
           }
