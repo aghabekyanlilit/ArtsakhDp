@@ -7,7 +7,7 @@ import {MatFormFieldModule, MatSuffix} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatRadioButton, MatRadioGroup} from "@angular/material/radio";
 import {MatSelectModule} from "@angular/material/select";
-import {DatePipe, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
+import {DatePipe, Location, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
 import {
   FormBuilder, FormControl,
   FormGroup,
@@ -95,6 +95,7 @@ export class FamilyMemberFormComponent implements OnInit {
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
   #languageValidator = inject(LanguageValidatorService);
+  #location = inject(Location);
 
   private destroyRef = inject(DestroyRef);
   relationshipTypes = Object.keys(RelationshipType).filter(key => !isNaN(Number(key)));
@@ -224,7 +225,7 @@ export class FamilyMemberFormComponent implements OnInit {
 
     const isLocalCitizen = !this.searchMemberForm.get('notCitizen')?.value;
     this.#personRelationships.personRelationships_AddFamilyMember(
-      null,
+      this.#activatedRoute.snapshot.queryParamMap.get('fromPersonId') ?? null,
       this.formGroup.get('language').value,
       this.formGroup.get('firstName').value,
       this.formGroup.get('lastName').value,
@@ -268,7 +269,7 @@ export class FamilyMemberFormComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       tap(_ => {
         this.#snackbar.success(this.#translate.instant('messages.familyMemberCreateSucceeded'))
-        this.#router.navigate(['../'], { relativeTo: this.#activatedRoute })
+        return this.#location.back()
       }),
       catchError(res => {
         if (!res.errors)
@@ -405,16 +406,14 @@ export class FamilyMemberFormComponent implements OnInit {
     req.personId = this.searchResultUser().id;
     req.language = this.currentLanguage;
     req.relationshipType = this.attachMemberForm.get('relationshipType').value;
+    req.ownerPersonId = this.#activatedRoute.snapshot.queryParamMap.get('fromPersonId') ?? null;
 
     this.#personRelationships.personRelationships_AttachFamilyMember(req).pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
         this.isLoading.set(false);
         this.#snackbar.success(this.#translate.instant('messages.familyMemberCreateSucceeded'))
-      }),
-      concatMap(_ => {
-        this.#router.navigated = false;
-        return this.#router.navigate(['family'], {queryParams: this.#activatedRoute.snapshot.queryParams});
+        this.#location.back()
       }),
       catchError(err => {
         this.isLoading.set(false);

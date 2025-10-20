@@ -24,10 +24,13 @@
 
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'family.family' | translate }}</div>
-    @if (family().members.length > 0 && isCustomer) {
-      <div [matTooltip]="'familyMember.notEditableReasons.UserIsNotApproved' | translate"
-           [matTooltipDisabled]="family().head.verificationStatus == VerificationStatus.Approved">
-        <button mat-stroked-button (click)="addFamilyMember()" [disabled]="family().head.verificationStatus != VerificationStatus.Approved">
+    @if (family().members.length > 0) {
+      <div [matTooltip]="isCustomer ? ('familyMember.notEditableReasons.UserIsNotApproved' | translate)
+                          : ('familyMember.notEditableReasons.PermissionDenied' | translate)"
+           [matTooltipDisabled]="isCustomer ? family().head.verificationStatus == VerificationStatus.Approved : isAdmin">
+        <button mat-stroked-button (click)="addFamilyMember()"
+                [disabled]="isCustomer ? family().head.verificationStatus !== VerificationStatus.Approved
+                              : !isAdmin">
           {{ 'family.addFamilyMember' | translate }}
           <mat-icon class="material-icons-outlined">person_add</mat-icon>
         </button>
@@ -75,10 +78,12 @@
     <div class="flex-column-center gap-20">
       <img src="assets/images/fam.svg" height="250"/>
       <div class="mat-body-large">{{ 'family.noFamilyMembersYet' | translate }}</div>
-      <div [matTooltip]="'familyMember.notEditableReasons.UserIsNotApproved' | translate"
-           [matTooltipDisabled]="family().head.verificationStatus == VerificationStatus.Approved">
+      <div [matTooltip]="isCustomer ? ('familyMember.notEditableReasons.UserIsNotApproved' | translate)
+                          : ('familyMember.notEditableReasons.PermissionDenied' | translate)"
+           [matTooltipDisabled]="isCustomer ? family().head.verificationStatus == VerificationStatus.Approved : isAdmin">
         <button mat-stroked-button (click)="addFamilyMember()"
-                [disabled]="family().head.verificationStatus !== VerificationStatus.Approved">
+                [disabled]="isCustomer ? family().head.verificationStatus !== VerificationStatus.Approved
+                              : !isAdmin">
           {{ 'family.addFamilyMember' | translate }}
           <mat-icon class="material-icons-outlined">person_add</mat-icon>
         </button>
