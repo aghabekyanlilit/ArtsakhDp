@@ -16,7 +16,7 @@ import {UsersClient} from "../auth-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {filter, finalize, of, Subject} from "rxjs";
 import {LoaderComponent} from "../shared/loader/loader.component";
-import {DatePipe, NgForOf, NgIf} from "@angular/common";
+import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
 import {MatTooltip} from "@angular/material/tooltip";
 import {MatDialog} from "@angular/material/dialog";
 import {
@@ -26,13 +26,14 @@ import {catchError, switchMap, tap} from "rxjs/operators";
 import {SnackbarService} from "../core/services/snackbar.service";
 import {UserStateService} from "../core/services/user-state.service";
 import { HasPermissionDirective } from '../core/directives/permissions/has-permission.directive';
+import {VerificationStatusComponent} from "../shared/verification-status/verification-status.component";
 
 @Component({
   selector: 'app-family',
   standalone: true,
   imports: [
     MatCardModule, MatButtonModule, TranslateModule, MatDivider, MatIcon, DatePipe, LoaderComponent, MatTooltip, NgIf, NgForOf,
-    HasPermissionDirective
+    HasPermissionDirective, VerificationStatusComponent, NgClass
   ],
   templateUrl: './family.component.html',
   styleUrl: './family.component.css'
@@ -56,7 +57,6 @@ export class FamilyComponent implements OnInit{
   get isCustomer() {
     return this.user()?.roles.includes('User');
   }
-
   get isAdmin(){
     return this.user()?.roles.includes('Admin') || this.user()?.roles.includes('SuperAdmin')
       || this.user()?.roles.includes('Coordinator');

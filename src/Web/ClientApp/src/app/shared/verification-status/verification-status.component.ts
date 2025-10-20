@@ -14,8 +14,7 @@ import {VerificationStatus} from "../../web-api-client";
   styleUrl: './verification-status.component.css'
 })
 export class VerificationStatusComponent {
-
+  readonly propertyName = input<string | null>('people');
   readonly status = input<VerificationStatus | null>(null);
-
   protected readonly VerificationStatus = VerificationStatus;
 }
