@@ -1,14 +1,14 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
-using ArtsakhApp.Application.People.Models.Commands.Merge;
+using ArtsakhApp.Application.PersonMerge.Models.Commands;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.People;
-public partial class PersonService : IPersonService
+namespace ArtsakhApp.Application.PersonMerge;
+public partial class PersonMergeService 
 {
     public async Task<Guid> MergePeopleAsync(MergePeopleCommand request, CancellationToken cancellationToken)
-    { 
+    {
         var personA = await context.People
             .Include(p => p.User)
             .Include(p => p.PersonTranslations)
@@ -76,7 +76,7 @@ public partial class PersonService : IPersonService
 
         mergedPerson.MergedToPersonId = retainedPerson.Id;
 
-        await personMergeHistoryService.CreateAsync(mergedPerson.Id, retainedPerson.Id, cancellationToken);
+        await CreateAsync(mergedPerson.Id, retainedPerson.Id, cancellationToken);
 
         await context.SaveChangesAsync(cancellationToken);
 
@@ -203,5 +203,21 @@ public partial class PersonService : IPersonService
 
         retained.VerificationStatus = merged.VerificationStatus;
     }
-}
 
+    public async Task CreateAsync(
+      Guid mergedPersonId,
+      Guid retainedPersonId,
+      CancellationToken cancellationToken)
+    {
+        var history = new PersonMergeHistory
+        {
+            MergedPersonId = mergedPersonId,
+            RetainedPersonId = retainedPersonId,
+            MergedAt = DateTime.UtcNow,
+            MergedByUserId = currentUserService.Id!
+        };
+
+        await context.PersonMergeHistories.AddAsync(history, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+}

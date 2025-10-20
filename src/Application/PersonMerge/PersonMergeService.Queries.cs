@@ -1,36 +1,12 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.CurrentUsers;
-using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.PersonMergeHistories.Models.Queries;
-using ArtsakhApp.Application.PersonMergeHistories.Models.Responses;
-using ArtsakhApp.Application.VerificationStatusHistories.Models.Responses;
-using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.Application.PersonMerge.Models.Queries;
+using ArtsakhApp.Application.PersonMerge.Models.Responses;
 
-namespace ArtsakhApp.Application.PersonMergeHistories;
-public class PersonMergeHistoryService(
-    IApplicationDbContext context,
-    ICurrentUserService currentUserService) : IPersonMergeHistoryService
+namespace ArtsakhApp.Application.PersonMerge;
+public partial class PersonMergeService
 {
-    public async Task CreateAsync(
-       Guid mergedPersonId,
-       Guid retainedPersonId,
-       CancellationToken cancellationToken)
-    {
-        var history = new PersonMergeHistory
-        {
-            MergedPersonId = mergedPersonId,
-            RetainedPersonId = retainedPersonId,
-            MergedAt = DateTime.UtcNow,
-            MergedByUserId = currentUserService.Id!
-        };
-
-        await context.PersonMergeHistories.AddAsync(history, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
-    }
-
     public async Task<PaginatedList<PersonMergeHistoryResponse>> GetPaginatedAsync(
        GetPersonMergeHistoriesQuery query,
        CancellationToken cancellationToken)

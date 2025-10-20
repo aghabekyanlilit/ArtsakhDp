@@ -3548,44 +3548,6 @@
         ]
       }
     },
-    "/api/People/merge": {
-      "post": {
-        "tags": [
-          "People"
-        ],
-        "operationId": "People_MergePeople",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MergePeopleCommand"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string",
-                  "format": "guid"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
-      }
-    },
     "/api/People/form-data": {
       "get": {
         "tags": [
@@ -4373,12 +4335,50 @@
         }
       }
     },
-    "/api/PersonMergeHistories": {
+    "/api/PersonMerge/merge": {
+      "post": {
+        "tags": [
+          "PersonMerge"
+        ],
+        "operationId": "PersonMerge_MergePeople",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergePeopleCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/PersonMerge": {
       "get": {
         "tags": [
-          "PersonMergeHistories"
+          "PersonMerge"
         ],
-        "operationId": "PersonMergeHistories_GetPaginated",
+        "operationId": "PersonMerge_GetPaginated",
         "parameters": [
           {
             "name": "Language",
@@ -8397,20 +8397,6 @@
           }
         }
       },
-      "MergePeopleCommand": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "firstPersonId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "secondPersonId": {
-            "type": "string",
-            "format": "guid"
-          }
-        }
-      },
       "PersonDetailBaseResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -8897,6 +8883,20 @@
             "nullable": true
           },
           "fileMetadataId": {
+            "type": "string",
+            "format": "guid"
+          }
+        }
+      },
+      "MergePeopleCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "firstPersonId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "secondPersonId": {
             "type": "string",
             "format": "guid"
           }

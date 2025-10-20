@@ -1,7 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People.Models.Commands.Create;
-using ArtsakhApp.Application.People.Models.Commands.Merge;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
@@ -39,7 +38,6 @@ public interface IPersonService
     Task<PaginatedList<NonLocalCitizenResponse>> GetNonLocalCitizensAsync(
          GetNonLocalCitizensQuery query,
          CancellationToken cancellationToken);
-    Task<Guid> MergePeopleAsync(MergePeopleCommand request, CancellationToken cancellationToken);
 
     Task DeleteIfOrphanAsync(Guid personId, CancellationToken cancellationToken);
 }
