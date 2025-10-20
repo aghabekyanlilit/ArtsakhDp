@@ -7,3 +7,7 @@ mat-card {
 mat-card:hover {
   background: var(--mdc-outlined-card-container-color);
 }
+
+.hidden {
+  visibility: hidden;
+}
