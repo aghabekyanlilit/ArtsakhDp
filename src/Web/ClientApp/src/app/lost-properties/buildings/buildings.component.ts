@@ -14,6 +14,7 @@ import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 import { BuildingCardComponent } from "../../shared/lost-property-cards/building-card/building-card.component";
 import { LostPropertiesService } from "../lost-properties.service";
 import { UserStateService } from '../../core/services/user-state.service';
+import {ActionType, InformationType} from "../../auth-api-client";
 
 @Component({
   selector: 'app-buildings',
@@ -55,8 +56,9 @@ export class BuildingsComponent implements OnInit{
       }
     }
   }
-  get isCustomer() {
-    return this.user()?.roles.includes('User');
+
+  get isApprovedCustomer() {
+    return this.user()?.roles.includes('User') && this.user()?.verificationStatus == VerificationStatus.Approved;
   }
 
   addBuilding() {

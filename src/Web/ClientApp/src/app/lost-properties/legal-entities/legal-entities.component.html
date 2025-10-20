@@ -1,7 +1,7 @@
 <div class="main-container">
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'lostProperties.legalEntities' | translate }}</div>
-    @if (legalEntities().length > 0) {
+    @if (legalEntities().length > 0 && isApprovedCustomer) {
       <button mat-stroked-button (click)="addLegalEntity()">
         {{ 'lostProperties.addLegalEntity' | translate }}
         <mat-icon class="material-icons-outlined">add</mat-icon>
@@ -12,16 +12,19 @@
     @if (legalEntities().length > 0) {
       @for (legalEntity of legalEntities(); track legalEntity.id) {
       <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
-                             [edit]="legalEntity.verificationStatus == VerificationStatus.Pending && isCustomer">
+                             [edit]="isApprovedCustomer && (legalEntity.verificationStatus == VerificationStatus.Pending
+                              || legalEntity.verificationStatus == VerificationStatus.Approved)">
       </app-legal-entity-card>
-  
+
       }
     } @else {
-    <app-empty-view [imageUrl]="'assets/images/legal-entities.svg'"
-                    [text]="'lostProperties.noLegalEntitiesYet'"
-                    [buttonText]="'lostProperties.addLegalEntity'"
-                    [buttonIcon]="'add'"
-                    (buttonClick)="addLegalEntity()">
+    <app-empty-view
+      [withButton]="isApprovedCustomer"
+      [imageUrl]="'assets/images/legal-entities.svg'"
+      [text]="'lostProperties.noLegalEntitiesYet'"
+      [buttonText]="'lostProperties.addLegalEntity'"
+      [buttonIcon]="'add'"
+      (buttonClick)="addLegalEntity()">
     </app-empty-view>
     }
   </div>

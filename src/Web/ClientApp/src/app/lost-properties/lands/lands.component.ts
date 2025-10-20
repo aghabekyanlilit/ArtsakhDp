@@ -52,8 +52,9 @@ export class LandsComponent implements OnInit{
       ).subscribe();
     }
   }
-  get isCustomer() {
-    return this.user()?.roles.includes('User');
+
+  get isApprovedCustomer() {
+    return this.user()?.roles.includes('User') && this.user()?.verificationStatus == VerificationStatus.Approved;
   }
 
   addLandPlot() {
