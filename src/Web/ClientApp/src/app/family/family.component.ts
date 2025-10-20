@@ -57,6 +57,11 @@ export class FamilyComponent implements OnInit{
     return this.user()?.roles.includes('User');
   }
 
+  get isAdmin(){
+    return this.user()?.roles.includes('Admin') || this.user()?.roles.includes('SuperAdmin')
+      || this.user()?.roles.includes('Coordinator');
+  }
+
   protected readonly family = toSignal(
     this.refreshFamilyMembers$.pipe(
       tap(_ => this.isLoading.set(true)),
@@ -72,7 +77,16 @@ export class FamilyComponent implements OnInit{
   );
 
   addFamilyMember() {
-    this.#router.navigate(['family-member-form'], {relativeTo: this.#activatedRoute});
+    if (this.isCustomer) {
+      this.#router.navigate(['family-member-form'], {relativeTo: this.#activatedRoute});
+    }
+    else{
+      const fromPersonId = this.id();
+
+      this.#router.navigate(['family/family-member-form'], {
+        queryParams: { fromPersonId }
+      });
+    }
   }
 
   navigateToHeadDataForm() {
@@ -100,7 +114,7 @@ export class FamilyComponent implements OnInit{
       const fromPersonId = this.id();
 
       this.#router.navigate(['family', toPersonId, 'update'], {
-        queryParams: { fromPersonId }  
+        queryParams: { fromPersonId }
       });
     }
   }

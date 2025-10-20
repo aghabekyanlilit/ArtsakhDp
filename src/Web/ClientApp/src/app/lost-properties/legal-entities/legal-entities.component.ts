@@ -56,8 +56,8 @@ export class LegalEntitiesComponent implements OnInit{
     this.router.navigate(['new'], { relativeTo: this.activatedRoute });
   }
 
-  get isCustomer() {
-    return this.user()?.roles.includes('User');
+  get isApprovedCustomer() {
+    return this.user()?.roles.includes('User') && this.user()?.verificationStatus == VerificationStatus.Approved;
   }
 
   protected readonly VerificationStatus = VerificationStatus;

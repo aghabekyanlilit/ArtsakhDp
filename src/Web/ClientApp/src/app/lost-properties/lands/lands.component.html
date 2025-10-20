@@ -3,7 +3,7 @@
     @if (!legalPersonId) {
       <div class="mat-headline-large m-0">{{ 'lostProperties.landPlots' | translate }}</div>
     }
-    @if (landPlots.length > 0 && isCustomer) {
+    @if (landPlots.length > 0 && isApprovedCustomer) {
     <button mat-stroked-button (click)="addLandPlot()">
       {{ 'lostProperties.addLandPlot' | translate }}
       <mat-icon class="material-icons-outlined">add</mat-icon>
@@ -13,11 +13,14 @@
   <div class="flex-row-wrap flex-row-center gap-30">
     @if (landPlots.length > 0) {
       @for (land of landPlots; track land.id) {
-        <app-land-card [land]="land" class="w-100" [edit]="land.verificationStatus == VerificationStatus.Pending && isCustomer">
+        <app-land-card [land]="land" class="w-100"
+                       [edit]="isApprovedCustomer && (land.verificationStatus == VerificationStatus.Pending
+                          || land.verificationStatus == VerificationStatus.Approved)">
         </app-land-card>
       }
     } @else {
       <app-empty-view
+        [withButton]="isApprovedCustomer"
         [imageUrl]="'assets/images/lands.svg'"
         [text]="'lostProperties.noLandPlotsYet'"
         [buttonText]="'lostProperties.addLandPlot'"

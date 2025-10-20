@@ -3,7 +3,7 @@
     @if (!legalPersonId) {
     <div class="mat-headline-large m-0">{{ 'lostProperties.buildings' | translate }}</div>
     }
-    @if (buildings().length > 0 && isCustomer) {
+    @if (buildings().length > 0 && isApprovedCustomer) {
     <button mat-stroked-button (click)="addBuilding()">
       {{ 'lostProperties.addBuilding' | translate }}
       <mat-icon class="material-icons-outlined">add</mat-icon>
@@ -14,11 +14,13 @@
     @if (buildings().length > 0) {
       @for (building of buildings(); track building.id) {
         <app-building-card class="w-100" [building]="building"
-                           [edit]="building.verificationStatus == VerificationStatus.Pending && isCustomer">
+                           [edit]="isApprovedCustomer && (building.verificationStatus == VerificationStatus.Pending
+                              || building.verificationStatus == VerificationStatus.Approved)">
         </app-building-card>
       }
     } @else {
       <app-empty-view
+        [withButton]="isApprovedCustomer"
         [imageUrl]="'assets/images/buildings.svg'"
         [text]="'lostProperties.noBuildingsYet'"
         [buttonText]="'lostProperties.addBuilding'"

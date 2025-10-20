@@ -1,30 +1,16 @@
-<div class="main-container">
+<div class="main-container" [class.hidden]="isLoading()">
   <div class="mat-headline-large m-0">{{ 'lostProperties.lostProperties' | translate }}</div>
   <div class="flex-row-wrap flex-row-center gap-30">
-    <mat-card appearance="outlined" (click)="navigate(AssetType.Building)">
-      <img mat-card-image src="assets/images/buildings.svg" width="300">
+    <mat-card appearance="outlined" *ngFor="let property of cards; let i = index" (click)="navigate(property.type)">
+      <img mat-card-image [src]="property.imgSrc" (load)="onLoad()" width="300">
       <mat-card-content>
-        <div class="mat-headline-small">{{ 'lostProperties.buildings' | translate }}</div>
-      </mat-card-content>
-    </mat-card>
-    <mat-card appearance="outlined" (click)="navigate(AssetType.Land)">
-      <img mat-card-image src="assets/images/lands.svg" width="300">
-      <mat-card-content>
-        <div class="mat-headline-small">{{ 'lostProperties.landPlots' | translate }}</div>
-      </mat-card-content>
-    </mat-card>
-    <mat-card appearance="outlined" (click)="navigate(AssetType.MovableProperty)">
-      <img mat-card-image src="assets/images/movable-property.svg" width="300">
-      <mat-card-content>
-        <div class="mat-headline-small">{{ 'lostProperties.movableProperty' | translate }}</div>
-      </mat-card-content>
-    </mat-card>
-    <mat-card appearance="outlined" (click)="navigate(AssetType.LegalPerson)">
-      <img mat-card-image src="assets/images/legal-entities.svg" width="300">
-      <mat-card-content>
-        <div class="mat-headline-small">{{ 'lostProperties.legalEntities' | translate }}</div>
+        <div class="mat-headline-small">{{ property.name | translate }}</div>
       </mat-card-content>
     </mat-card>
   </div>
+</div>
+
+<div *ngIf="isLoading()" class="mat-spinner-container">
+  <app-loader></app-loader>
 </div>
 
