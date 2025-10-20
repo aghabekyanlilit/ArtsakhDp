@@ -12,6 +12,7 @@
   font-weight: 500;
   line-height: 20px;
   white-space: nowrap;
+  width: fit-content;
 }
 
 .progress-status mat-icon{

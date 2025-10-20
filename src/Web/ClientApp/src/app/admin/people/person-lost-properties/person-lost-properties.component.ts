@@ -73,7 +73,7 @@ export class PersonLostPropertiesComponent implements OnInit {
     if (!user) return false;
     return user.permissions.some(
       p => p.actionTypes.includes(ActionType.Edit) && p.informationType === type
-    );
+    ) || user.roles.includes('SuperAdmin');
   }
 
   onTabChange(event: MatTabChangeEvent) {

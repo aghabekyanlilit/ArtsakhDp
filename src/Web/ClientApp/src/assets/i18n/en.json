@@ -397,6 +397,8 @@
     "inactiveUsers": "Deactivated users",
     "translateData": "Translate data",
     "statusHistory": "Status change history",
+    "authorized": "Authorized",
+    "unauthorized": "Unauthorized",
     "stages": {
       "All": "All",
       "None": "Incomplete data",

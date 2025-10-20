@@ -4,7 +4,7 @@ import {MatMiniFabButton} from "@angular/material/button";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
-import { LegalPersonResponse, OrganizationType, VerificationStatus } from "../../../web-api-client";
+import {CoOwnerResponse, LegalPersonResponse, OrganizationType, VerificationStatus} from "../../../web-api-client";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatTabsModule, MatTabChangeEvent } from '@angular/material/tabs';
@@ -13,6 +13,7 @@ import { BuildingsComponent } from "../../../lost-properties/buildings/buildings
 import { LandsComponent } from "../../../lost-properties/lands/lands.component";
 import { MovablePropertiesComponent } from '../../../lost-properties/movable-properties/movable-properties.component';
 import {DatePipe, NgIf} from "@angular/common";
+import {VerificationStatusComponent} from "../../verification-status/verification-status.component";
 
 @Component({
   selector: 'app-legal-entity-card',
@@ -33,7 +34,8 @@ import {DatePipe, NgIf} from "@angular/common";
     EmptyViewComponent,
     BuildingsComponent,
     LandsComponent,
-    MovablePropertiesComponent
+    MovablePropertiesComponent,
+    VerificationStatusComponent
   ],
   templateUrl: './legal-entity-card.component.html',
   styleUrl: './legal-entity-card.component.css'
@@ -50,6 +52,17 @@ export class LegalEntityCardComponent {
 
   propertiesPanelOpened = false;
   activeTabIndex = 0;
+
+  ownerAsCoOwner: CoOwnerResponse;
+
+  ngOnInit(){
+    this.ownerAsCoOwner = {
+      id: 'owner',
+      fullName: this.legalEntity.ownerFullName,
+      socialCard: this.legalEntity.ownerSocialCard,
+      ownershipPercentage: this.legalEntity.ownershipPercentage
+    } as CoOwnerResponse;
+  }
 
   navigateToEdit(id: string) {
     this.isAdmin ?

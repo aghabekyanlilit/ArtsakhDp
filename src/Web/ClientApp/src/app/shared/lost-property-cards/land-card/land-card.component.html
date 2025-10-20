@@ -12,10 +12,12 @@
     </mat-card-title>
     <div class="flex-column gap-10">
       @if (isAdmin) {
-      <div class="flex-row gap-10" *ngIf="isAdmin">
-        <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
-        <div class="mat-body-large">{{ land.code || '-' }}</div>
-      </div>
+        <app-verification-status [status]="land.verificationStatus" [propertyName]="'lostProperties'">
+        </app-verification-status>
+        <div class="flex-row gap-10" *ngIf="isAdmin">
+          <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
+          <div class="mat-body-large">{{ land.code || '-' }}</div>
+        </div>
       }
       <div class="flex-row gap-10">
         <mat-icon color="primary">tag</mat-icon>
@@ -32,6 +34,11 @@
           {{ land.address.communityName }}, {{ land.address.streetAndNumber }}
         </div>
       </div>
+      <div class="flex-row-start gap-10 property-data-numbers">
+        <mat-icon color="primary" class="material-icons-outlined">person</mat-icon>
+        {{ 'lostProperties.owner' | translate }}
+      </div>
+      <app-co-owner [coOwner]="ownerAsCoOwner" [isEditable]="false"></app-co-owner>
       <div class="flex-row-wrap gap-20">
         <div class="flex-column gap-10 flex-auto">
           <div class="flex-row gap-10">

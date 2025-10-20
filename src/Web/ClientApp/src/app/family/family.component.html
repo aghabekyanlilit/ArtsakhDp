@@ -2,14 +2,15 @@
   <mat-card appearance="outlined">
     <mat-card-content>
       <mat-card-header>
-        <mat-card-subtitle>{{ 'family.head' | translate }}
-          | {{ 'people.stages.' + VerificationStatus[family().head.verificationStatus] | translate }}
-        </mat-card-subtitle>
+        <mat-card-subtitle>{{ 'family.head' | translate }}</mat-card-subtitle>
         <mat-card-title>
           <span>{{ family().head.firstName }} {{ family().head.lastName }}</span>
           <mat-divider vertical></mat-divider>
           <span>{{ family().head.birthdate | date: 'dd/MM/yyyy' }}</span>
         </mat-card-title>
+        <mat-card-subtitle class="member-status" *ngIf="!isCustomer">
+          <app-verification-status [status]="family().head.verificationStatus"></app-verification-status>
+        </mat-card-subtitle>
       </mat-card-header>
       <mat-card-actions align="end">
         <button mat-button (click)="navigateToHeadDataForm()">{{ 'edit' | translate }}
@@ -44,8 +45,7 @@
           <mat-card-header>
             <mat-card-subtitle>
               <div class="flex-row gap-5">
-                {{ 'family.relationshipTypes.' + RelationshipType[member.relationshipType] | translate }} |
-                {{ 'people.stages.' + VerificationStatus[family().head.verificationStatus] | translate }}
+                {{ 'family.relationshipTypes.' + RelationshipType[member.relationshipType] | translate }}
                 <button mat-icon-button class="small-icon-button"
                         color="primary"
                         (click)="updateRelationshipType(member)" [disabled]="isCustomer && family().head.verificationStatus != VerificationStatus.Approved">
@@ -58,6 +58,13 @@
               <mat-divider vertical></mat-divider>
               <span class="mat-title-medium">{{ member.birthdate | date: 'dd/MM/yyyy' }}</span>
             </mat-card-title>
+            <mat-card-subtitle class="member-status" *ngIf="!isCustomer">
+              <app-verification-status [status]="member.verificationStatus"></app-verification-status>
+              <div [ngClass]="member.isRegisteredUser ? 'auth-status authorized' : 'auth-status unauthorized'">
+                <mat-icon class="material-symbols-outlined">account_box</mat-icon>
+                <span>{{ (member.isRegisteredUser ? 'people.authorized' : 'people.unauthorized') | translate }}</span>
+              </div>
+            </mat-card-subtitle>
           </mat-card-header>
           <mat-card-actions align="end">
             <div [matTooltip]="('familyMember.notEditableReasons.' + NotEditableReason[member.notEditableReason]) | translate" [matTooltipDisabled]="member.isEditable">

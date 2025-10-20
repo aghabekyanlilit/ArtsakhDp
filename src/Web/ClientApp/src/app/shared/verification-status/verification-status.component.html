@@ -2,27 +2,27 @@
   @switch (status()) {
     @case (VerificationStatus.Rejected) {
       <mat-icon class="material-symbols-outlined">cancel</mat-icon>
-      <span>{{ 'people.stages.' + VerificationStatus[VerificationStatus.Rejected] | translate }}</span>
+      <span>{{ propertyName() + '.stages.' + VerificationStatus[VerificationStatus.Rejected] | translate }}</span>
     }
     @case (VerificationStatus.Approved) {
       <mat-icon class="material-symbols-outlined">check_circle</mat-icon>
-      <span>{{ 'people.stages.' + VerificationStatus[VerificationStatus.Approved] | translate }}</span>
+      <span>{{ propertyName() + '.stages.' + VerificationStatus[VerificationStatus.Approved] | translate }}</span>
     }
     @case (VerificationStatus.UnderReview) {
       <mat-icon class="material-symbols-outlined">rule</mat-icon>
-      <span>{{ 'people.stages.' + VerificationStatus[VerificationStatus.UnderReview] | translate }}</span>
+      <span>{{ propertyName() + '.stages.' + VerificationStatus[VerificationStatus.UnderReview] | translate }}</span>
     }
     @case (VerificationStatus.InProgress) {
       <mat-icon class="material-symbols-outlined">autorenew</mat-icon>
-      <span>{{ 'people.stages.' + VerificationStatus[VerificationStatus.InProgress] | translate }}</span>
+      <span>{{ propertyName() + '.stages.' + VerificationStatus[VerificationStatus.InProgress] | translate }}</span>
     }
     @case (VerificationStatus.Pending) {
       <mat-icon class="material-symbols-outlined">inbox</mat-icon>
-      <span>{{ 'people.stages.' + VerificationStatus[VerificationStatus.Pending] | translate }}</span>
+      <span>{{ propertyName() + '.stages.' + VerificationStatus[VerificationStatus.Pending] | translate }}</span>
     }
     @case (VerificationStatus.None) {
       <mat-icon class="material-symbols-outlined">hourglass</mat-icon>
-      <span>{{ 'people.stages.' + VerificationStatus[VerificationStatus.None] | translate }}</span>
+      <span>{{ propertyName() + '.stages.' + VerificationStatus[VerificationStatus.None] | translate }}</span>
     }
   }
 </div>
