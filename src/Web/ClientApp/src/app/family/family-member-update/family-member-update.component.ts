@@ -100,6 +100,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
   readonly maxDate = new Date();
 
   ngOnInit(): void {
+    this.buildForm();
     this.#route.data.pipe(
       takeUntil(this._onDestroy),
       take(1),
@@ -107,7 +108,10 @@ export class FamilyMemberUpdateComponent implements OnInit {
       tap((data: FamilyMemberDetailResponse) => {
         this.personFiles = data.personFiles;
         this.selectedLanguage = this.#languageService.convertEnumToString(data.language);
-        this.buildForm(data);
+        this.formGroup.patchValue(data);
+        this.formGroup.get('registrationAddress').patchValue(data.registrationAddressResponse);
+        this.formGroup.get('residentialAddress').patchValue(data.residentialAddressResponse);
+        this.formGroup.get('birthplace').patchValue(data.birthplaceResponse);
       }),
       finalize(() => this.isLoading.set(false)),
       catchError(err => {
@@ -138,9 +142,9 @@ export class FamilyMemberUpdateComponent implements OnInit {
 
   buildForm(data?: FamilyMemberDetailResponse): any {
     this.formGroup = this.#fb.group({
-        language: [data.language, Validators.required],
-        relationshipType: [data.relationshipType, Validators.required],
-        firstName: [data?.firstName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        language: ['', Validators.required],
+        relationshipType: ['', Validators.required],
+        firstName: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         lastName: [data?.lastName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         middleName: [data?.middleName, [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         tribeName: [data?.tribeName, Validators.required],
@@ -243,11 +247,11 @@ export class FamilyMemberUpdateComponent implements OnInit {
       }
     });
     //registration address validation
-    const addressMatchesControl = this.formGroup.get('addressMatches');
-    const registrationAddressGroup = this.formGroup.get('registrationAddress') as FormGroup;
+    const addressMatchesControl = this.formGroup?.get('addressMatches');
+    const registrationAddressGroup = this.formGroup?.get('registrationAddress') as FormGroup;
 
     const toggleValidators = (addressMatches: boolean) => {
-      Object.entries(registrationAddressGroup.controls).forEach(([key, control]) => {
+      Object.entries(registrationAddressGroup?.controls).forEach(([key, control]) => {
         if (!this.originalValidatorsMap.has(key)) {
           this.originalValidatorsMap.set(key, control.validator ?? null);
         }
@@ -355,7 +359,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
         this.#serverErrorHandler.handleServerError(res, this.formGroup);
         this.#snackbar.error(res.message || this.#translate.instant('messages.updateFailed'));
         return EMPTY;
-          
+
       })
     ).subscribe();
   }
