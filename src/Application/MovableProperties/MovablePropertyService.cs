@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
@@ -15,7 +16,8 @@ public partial class MovablePropertyService(
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService,
     ICodeGenerator codeGenerator, 
-    IVerificationManager verificationManager) : IMovablePropertyService
+    IVerificationManager verificationManager,
+    IActionHistoryService actionHistoryService) : IMovablePropertyService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 }

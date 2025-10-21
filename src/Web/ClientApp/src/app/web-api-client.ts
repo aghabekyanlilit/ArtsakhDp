@@ -15,6 +15,84 @@ import { HttpClient, HttpHeaders, HttpResponse, HttpResponseBase } from '@angula
 
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
 
+export interface IActionHistoriesClient {
+    actionHistories_GetPaginated(entityType: EntityType | null | undefined, eventType: HistoryEventType | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfActionHistoryResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class ActionHistoriesClient implements IActionHistoriesClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    actionHistories_GetPaginated(entityType: EntityType | null | undefined, eventType: HistoryEventType | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfActionHistoryResponse> {
+        let url_ = this.baseUrl + "/api/ActionHistories?";
+        if (entityType !== undefined && entityType !== null)
+            url_ += "EntityType=" + encodeURIComponent("" + entityType) + "&";
+        if (eventType !== undefined && eventType !== null)
+            url_ += "EventType=" + encodeURIComponent("" + eventType) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processActionHistories_GetPaginated(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processActionHistories_GetPaginated(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfActionHistoryResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfActionHistoryResponse>;
+        }));
+    }
+
+    protected processActionHistories_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfActionHistoryResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfActionHistoryResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
 export interface IAssetCoOwnershipsClient {
     assetCoOwnerships_UpdateAssetCoOwnershipsWithPercentages(request: UpsertAssetCoOwnershipWithPercentageCommand): Observable<FileResponse>;
     assetCoOwnerships_DeleteAssetCoOwnership(id: string): Observable<FileResponse>;
@@ -7383,6 +7461,172 @@ export class VerificationStatusHistoriesClient implements IVerificationStatusHis
         }
         return _observableOf(null as any);
     }
+}
+
+export class PaginatedListOfActionHistoryResponse implements IPaginatedListOfActionHistoryResponse {
+    items?: ActionHistoryResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfActionHistoryResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(ActionHistoryResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfActionHistoryResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfActionHistoryResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfActionHistoryResponse {
+    items?: ActionHistoryResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class ActionHistoryResponse implements IActionHistoryResponse {
+    id?: string;
+    entityId?: string;
+    entityType?: EntityType;
+    eventType?: HistoryEventType;
+    targetDisplayName?: string | undefined;
+    comment?: string | undefined;
+    performedByUserId?: string | undefined;
+    performedByRole?: string | undefined;
+    performedAt?: Date;
+
+    constructor(data?: IActionHistoryResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.entityId = _data["entityId"];
+            this.entityType = _data["entityType"];
+            this.eventType = _data["eventType"];
+            this.targetDisplayName = _data["targetDisplayName"];
+            this.comment = _data["comment"];
+            this.performedByUserId = _data["performedByUserId"];
+            this.performedByRole = _data["performedByRole"];
+            this.performedAt = _data["performedAt"] ? new Date(_data["performedAt"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): ActionHistoryResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ActionHistoryResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["entityId"] = this.entityId;
+        data["entityType"] = this.entityType;
+        data["eventType"] = this.eventType;
+        data["targetDisplayName"] = this.targetDisplayName;
+        data["comment"] = this.comment;
+        data["performedByUserId"] = this.performedByUserId;
+        data["performedByRole"] = this.performedByRole;
+        data["performedAt"] = this.performedAt ? this.performedAt.toISOString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IActionHistoryResponse {
+    id?: string;
+    entityId?: string;
+    entityType?: EntityType;
+    eventType?: HistoryEventType;
+    targetDisplayName?: string | undefined;
+    comment?: string | undefined;
+    performedByUserId?: string | undefined;
+    performedByRole?: string | undefined;
+    performedAt?: Date;
+}
+
+export enum EntityType {
+    None = 0,
+    Employee = 1,
+    Person = 2,
+    FamilyMember = 3,
+    PersonRelationship = 4,
+    Building = 5,
+    Land = 6,
+    MovableProperty = 7,
+    LegalPerson = 8,
+    CoOwner = 9,
+    User = 10,
+}
+
+export enum HistoryEventType {
+    None = 0,
+    Create = 1,
+    Attach = 2,
+    Update = 3,
+    Delete = 4,
+    PhoneChange = 5,
+    EmailChange = 6,
+    PasswordChange = 7,
+    PasswordForgotReset = 8,
+    PasswordAdminReset = 9,
+    Submitted = 10,
+    Process = 11,
+    Review = 12,
+    Approve = 13,
+    Reject = 14,
+    Deactivate = 15,
+    Reactivate = 16,
 }
 
 export class UpsertAssetCoOwnershipWithPercentageCommand implements IUpsertAssetCoOwnershipWithPercentageCommand {

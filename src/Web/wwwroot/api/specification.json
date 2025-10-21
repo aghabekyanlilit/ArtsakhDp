@@ -6,6 +6,72 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/ActionHistories": {
+      "get": {
+        "tags": [
+          "ActionHistories"
+        ],
+        "operationId": "ActionHistories_GetPaginated",
+        "parameters": [
+          {
+            "name": "EntityType",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/EntityType"
+                }
+              ]
+            },
+            "x-position": 1
+          },
+          {
+            "name": "EventType",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/HistoryEventType"
+                }
+              ]
+            },
+            "x-position": 2
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 3
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedListOfActionHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/AssetCoOwnerships/update-co-ownerships": {
       "post": {
         "tags": [
@@ -6380,6 +6446,148 @@
   },
   "components": {
     "schemas": {
+      "PaginatedListOfActionHistoryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActionHistoryResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ActionHistoryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "entityType": {
+            "$ref": "#/components/schemas/EntityType"
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/HistoryEventType"
+          },
+          "targetDisplayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "performedByUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "performedByRole": {
+            "type": "string",
+            "nullable": true
+          },
+          "performedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "EntityType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "Employee",
+          "Person",
+          "FamilyMember",
+          "PersonRelationship",
+          "Building",
+          "Land",
+          "MovableProperty",
+          "LegalPerson",
+          "CoOwner",
+          "User"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "HistoryEventType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "Create",
+          "Attach",
+          "Update",
+          "Delete",
+          "PhoneChange",
+          "EmailChange",
+          "PasswordChange",
+          "PasswordForgotReset",
+          "PasswordAdminReset",
+          "Submitted",
+          "Process",
+          "Review",
+          "Approve",
+          "Reject",
+          "Deactivate",
+          "Reactivate"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
       "UpsertAssetCoOwnershipWithPercentageCommand": {
         "type": "object",
         "additionalProperties": false,

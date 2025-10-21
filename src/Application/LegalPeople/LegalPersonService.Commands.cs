@@ -61,6 +61,15 @@ public partial class LegalPersonService
             }
 
             await context.CommitTransactionAsync();
+
+            await actionHistoryService.CreateAsync(
+               entityId: legalPerson.Id,
+               entityType: EntityType.LegalPerson,
+               eventType: HistoryEventType.Create,
+               targetDisplayName: legalPerson.Code,
+               cancellationToken: cancellationToken
+            );
+
             return legalPerson.Id;
         }
         catch (Exception ex)
@@ -105,6 +114,14 @@ public partial class LegalPersonService
             }
 
             await context.CommitTransactionAsync();
+
+            await actionHistoryService.CreateAsync(
+               entityId: legalPerson.Id,
+               entityType: EntityType.LegalPerson,
+               eventType: HistoryEventType.Update,
+               targetDisplayName: legalPerson.Code,
+               cancellationToken: cancellationToken
+            );
         }
         catch (Exception ex)
         {

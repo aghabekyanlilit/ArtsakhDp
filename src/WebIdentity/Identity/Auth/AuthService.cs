@@ -1,13 +1,16 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity.Identity.Auth.Models.Commands;
 using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.WebIdentity.Identity.Auth;
 
 public class AuthService(
-    UserManager<User> userManager) : IAuthService
+    UserManager<User> userManager,
+    IActionHistoryService actionHistoryService) : IAuthService
 {
     public async Task ChangePasswordAsync(ChangePasswordCommand request, CancellationToken cancellationToken)
     {
@@ -22,6 +25,15 @@ public class AuthService(
         }
 
         await userManager.UpdateSecurityStampAsync(user);
+
+        await actionHistoryService.CreateAsync(
+            entityId: Guid.Parse(user.Id),
+            entityType: EntityType.User,
+            eventType: HistoryEventType.PasswordChange,
+            targetDisplayName: user.UserName,
+            comment: "User changed their password",
+            cancellationToken: cancellationToken
+        );
     }
 
     public async Task ChangeForgottenPasswordAsync(ChangeForgottenPasswordCommand request, CancellationToken cancellationToken)
@@ -51,6 +63,15 @@ public class AuthService(
         await userManager.ResetAccessFailedCountAsync(user);
         await userManager.SetLockoutEndDateAsync(user, null);
         await userManager.UpdateSecurityStampAsync(user);
+
+        await actionHistoryService.CreateAsync(
+            entityId: Guid.Parse(user.Id),
+            entityType: EntityType.User,
+            eventType: HistoryEventType.PasswordForgotReset,
+            targetDisplayName: user.UserName,
+            comment: "User reset forgotten password via SMS verification",
+            cancellationToken: cancellationToken
+        );
     }
 
     public async Task ResetPasswordAsync(ResetPasswordCommand request, CancellationToken cancellationToken)
@@ -73,5 +94,14 @@ public class AuthService(
             var errors = string.Join(", ", result.Errors.Select(e => e.Description));
             throw new RestApiResponseException(errors);
         }
+
+        await actionHistoryService.CreateAsync(
+            entityId: Guid.Parse(user.Id),
+            entityType: EntityType.User,
+            eventType: HistoryEventType.PasswordAdminReset,
+            targetDisplayName: user.UserName,
+            comment: $"Password reset by employee",
+            cancellationToken: cancellationToken
+        );
     }
 }

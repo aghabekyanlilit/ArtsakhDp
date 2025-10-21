@@ -18,7 +18,8 @@ public partial class BuildingService(
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService,
     ICodeGenerator codeGenerator,
-    IVerificationManager verificationManager) : IBuildingService
+    IVerificationManager verificationManager,
+    IActionHistoryService actionHistoryService) : IBuildingService
 {
     private Guid CurrentPersonId => currentUserService.PersonId ?? throw new NotFoundException(nameof(Person));
 }

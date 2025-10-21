@@ -12,7 +12,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.People;
 public partial class PersonService
 {
-    public void UpdateBasicInfo(
+    public async void UpdateBasicInfo(
         Person person, 
         PersonBasicCommand request, 
         CancellationToken cancellationToken)
@@ -47,9 +47,17 @@ public partial class PersonService
         }
 
         context.People.Update(person);
+
+        await actionHistoryService.CreateAsync(
+            entityId: person.Id,
+            entityType: EntityType.Person,
+            eventType: HistoryEventType.Update,
+            comment: "PERSON_UPDATED",
+            targetDisplayName: person.SocialCard,
+            cancellationToken: cancellationToken);
     }
 
-    public async Task UpdatePersonAsync(
+    public async Task<string> UpdatePersonAsync(
         UpdatePersonCommand request, 
         CancellationToken cancellationToken)
     {
@@ -70,6 +78,7 @@ public partial class PersonService
                 .FirstOrDefaultAsync(u => u.PersonId == request.Id, cancellationToken);
 
             var canEdit = false;
+            var isFamilyMemberEdit = false;
 
             if (user != null && user.Id == currentUserService.Id)
             {
@@ -90,6 +99,8 @@ public partial class PersonService
             else if (user == null && person.CreatedBy == currentUserService.Id)
             {
                 canEdit = true;
+                isFamilyMemberEdit = true;
+
                 var createdBy = await context.People
                     .FirstOrDefaultAsync(u => u.Id == currentUserService.PersonId, cancellationToken)
                     ?? throw new NotFoundException(nameof(Person), request.Id!);
@@ -220,6 +231,7 @@ public partial class PersonService
 
             await context.SaveChangesAsync(cancellationToken);
 
+
             //if (request.DeletedFileMetadataIds?.Count > 0)
             //{
             //    var deleteRequest = new DeletePersonFilesCommand
@@ -240,6 +252,19 @@ public partial class PersonService
             }
 
             await context.CommitTransactionAsync();
+
+            if (!isFamilyMemberEdit)
+            {
+                await actionHistoryService.CreateAsync(
+                  entityId: person.Id,
+                  entityType: EntityType.Person,
+                  eventType: HistoryEventType.Update,
+                  comment: "PERSON_UPDATED",
+                  targetDisplayName: person.SocialCard,
+                  cancellationToken: cancellationToken);
+            }
+
+            return person.SocialCard;
         }
         catch (Exception ex)
         {

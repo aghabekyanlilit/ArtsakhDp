@@ -47,6 +47,15 @@ public partial class LandService
             }
 
             await context.CommitTransactionAsync();
+
+            await actionHistoryService.CreateAsync(
+                entityId: land.Id,
+                entityType: EntityType.Land,
+                eventType: HistoryEventType.Create,
+                targetDisplayName: land.Code,
+                cancellationToken: cancellationToken
+            );
+
             return land.Id;
         }
         catch (Exception ex)
@@ -90,6 +99,14 @@ public partial class LandService
             }
 
             await context.CommitTransactionAsync();
+
+            await actionHistoryService.CreateAsync(
+               entityId: land.Id,
+               entityType: EntityType.Land,
+               eventType: HistoryEventType.Update,
+               targetDisplayName: land.Code,
+               cancellationToken: cancellationToken
+           );
         }
         catch (Exception ex)
         {

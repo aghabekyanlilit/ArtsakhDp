@@ -50,6 +50,15 @@ public partial class MovablePropertyService
             }
 
             await context.CommitTransactionAsync();
+
+            await actionHistoryService.CreateAsync(
+               entityId: movableProperty.Id,
+               entityType: EntityType.MovableProperty,
+               eventType: HistoryEventType.Create,
+               targetDisplayName: movableProperty.Code,
+               cancellationToken: cancellationToken
+            );
+
             return movableProperty.Id;
         }
         catch (Exception ex)
@@ -88,6 +97,14 @@ public partial class MovablePropertyService
             }
 
             await context.CommitTransactionAsync();
+
+            await actionHistoryService.CreateAsync(
+               entityId: movableProperty.Id,
+               entityType: EntityType.MovableProperty,
+               eventType: HistoryEventType.Update,
+               targetDisplayName: movableProperty.Code,
+               cancellationToken: cancellationToken
+            );
         }
         catch (Exception ex)
         {

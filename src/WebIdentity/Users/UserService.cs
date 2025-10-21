@@ -1,20 +1,19 @@
-﻿using ArtsakhApp.Domain.Entities;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using ArtsakhApp.Application.People;
-using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
+﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.WebIdentity.Users.Models.Commands;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
-using ArtsakhApp.Application.TimeProvider;
-using ArtsakhApp.Application.People.Models.Commands.Shared;
-using ArtsakhApp.Domain.Constants;
-using OpenIddict.Abstractions;
-using ArtsakhApp.WebIdentity._Common.Helpers;
-using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.TimeProvider;
+using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.WebIdentity._Common.Helpers;
+using ArtsakhApp.WebIdentity.Users.Models.Commands;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using OpenIddict.Abstractions;
 
 namespace ArtsakhApp.WebIdentity.Users;
 
@@ -22,24 +21,25 @@ public class UserService : IUserService
 {
     private readonly UserManager<User> _userManager;
     private readonly ICurrentUserService _currentUserService;
-    private readonly IPersonService _personService;
     private readonly VerificationCodeSetting _verificationCodeSetting;
     private readonly IDateTime _dateTime;
     private readonly IOpenIddictTokenManager _tokenManager;
+    private readonly IActionHistoryService _actionHistoryService;
+
     public UserService(
         UserManager<User> userManager,
         ICurrentUserService currentUserService,
-        IPersonService personService,
         IApplicationSettings settings,
         IDateTime dateTime,
-        IOpenIddictTokenManager tokenManager)
+        IOpenIddictTokenManager tokenManager,
+        IActionHistoryService actionHistoryService)
     {
         _userManager = userManager;
         _currentUserService = currentUserService;
-        _personService = personService;
         _verificationCodeSetting = settings.VerificationCodeSetting;
         _dateTime = dateTime;
         _tokenManager = tokenManager;
+        _actionHistoryService = actionHistoryService;
     }
 
     public async Task ChangePhoneNumberAsync(ChangePhoneNumberCommand request, CancellationToken cancellationToken)
@@ -60,6 +60,15 @@ public class UserService : IUserService
         user.UserName = $"{request.CountryCode}{request.NewPhoneNumber.Replace(" ", "")}";
 
         await _userManager.UpdateAsync(user);
+
+        await _actionHistoryService.CreateAsync(
+             entityId: Guid.Parse(user.Id),
+             entityType: EntityType.User,
+             eventType: HistoryEventType.PhoneChange,
+             targetDisplayName: phoneNumber,
+             comment: "Customer changed phone number",
+             cancellationToken: cancellationToken
+        );
     }
 
     public async Task ChangeEmailAsync(ChangeEmailCommand request, CancellationToken cancellationToken)
@@ -76,6 +85,15 @@ public class UserService : IUserService
         user.Email = request.NewEmail;
 
         await _userManager.UpdateAsync(user);
+
+        await _actionHistoryService.CreateAsync(
+            entityId: Guid.Parse(user.Id),
+            entityType: EntityType.User,
+            eventType: HistoryEventType.EmailChange,
+            targetDisplayName: request.NewEmail,
+            comment: "Customer changed email",
+            cancellationToken: cancellationToken
+        );
     }
 
     private void EnsureContactChangeLimit(User user, ContactType type)
@@ -135,6 +153,15 @@ public class UserService : IUserService
 
         await _userManager.UpdateAsync(user);
         await _userManager.UpdateSecurityStampAsync(user);
+
+        await _actionHistoryService.CreateAsync(
+            entityId: Guid.Parse(user.Id),
+            entityType: EntityType.User,
+            eventType: HistoryEventType.Deactivate, 
+            targetDisplayName: user.UserName,
+            comment: "User account deactivated",
+            cancellationToken: cancellationToken
+        );
     }
 
     public async Task RestoreUserAsync(string userId, CancellationToken cancellationToken)
@@ -153,6 +180,15 @@ public class UserService : IUserService
         await _userManager.ResetAccessFailedCountAsync(user);
         await _userManager.UpdateAsync(user);
         await _userManager.UpdateSecurityStampAsync(user);
+
+        await _actionHistoryService.CreateAsync(
+           entityId: Guid.Parse(user.Id),
+           entityType: EntityType.User,
+           eventType: HistoryEventType.Reactivate,
+           targetDisplayName: user.UserName,
+           comment: "User account reactivated",
+           cancellationToken: cancellationToken
+       );
     }
 
     private async Task LockoutUserAsync(User user)

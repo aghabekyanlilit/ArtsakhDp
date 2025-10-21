@@ -3,6 +3,7 @@ using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Create;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Update;
@@ -16,7 +17,8 @@ namespace ArtsakhApp.Application.CoOwners;
 public class CoOwnerService(
     IApplicationDbContext context,
     ICodeGenerator codeGenerator,
-    ICurrentUserService currentUserService) : ICoOwnerService
+    ICurrentUserService currentUserService,
+    IActionHistoryService actionHistoryService) : ICoOwnerService
 {
     public async Task<CoOwnerResponse> CreateCoOwnerAsync(CreateCoOwnerCommand request, CancellationToken cancellationToken)
     {
@@ -57,6 +59,14 @@ public class CoOwnerService(
 
         await context.People.AddAsync(person, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
+
+        await actionHistoryService.CreateAsync(
+               entityId: person.Id,
+               entityType: EntityType.CoOwner,
+               eventType: HistoryEventType.Create,
+               targetDisplayName: person.SocialCard,
+               cancellationToken: cancellationToken
+        );
 
         return new CoOwnerResponse
         {
@@ -130,6 +140,14 @@ public class CoOwnerService(
         }
 
         await context.SaveChangesAsync(cancellationToken);
+
+        await actionHistoryService.CreateAsync(
+               entityId: person.Id,
+               entityType: EntityType.CoOwner,
+               eventType: HistoryEventType.Update,
+               targetDisplayName: person.SocialCard,
+               cancellationToken: cancellationToken
+        );
     }
 
     public async Task<Result<CoOwnerResponse?>> GetCoOwnerBySocialCardAsync(
