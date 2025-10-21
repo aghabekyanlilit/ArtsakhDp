@@ -141,31 +141,53 @@ public class PermissionCheckerService(
     }
 
     public async Task EnsureCanAddAssetAsync(
-        Guid? legalPersonId,
-        CancellationToken cancellationToken)
+       Guid? ownerPersonId,
+       Guid? legalPersonId,
+       CancellationToken cancellationToken)
     {
         var currentPersonId = currentUserService.PersonId;
 
-        if (currentUserService.IsInRole(Roles.SuperAdmin))
-            return;
-
-        if (legalPersonId.HasValue)
+        if (currentUserService.IsCustomer())
         {
-            var legalPerson = await context.LegalPeople
+            if (legalPersonId.HasValue)
+            {
+                var legalPersonExists = await context.LegalPeople
+                    .AsNoTracking()
+                    .AnyAsync(x => x.Id == legalPersonId.Value && x.PersonId == currentPersonId, cancellationToken);
+
+                if (!legalPersonExists)
+                    throw new RestApiResponseException("You do not have permission to add assets for this LegalPerson.");
+            }
+
+            var personApproved = await context.People
                 .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.Id == legalPersonId.Value, cancellationToken)
-                ?? throw new NotFoundException(nameof(LegalPerson));
+                .AnyAsync(x => x.Id == currentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
 
-            if (legalPerson.PersonId != currentPersonId)
-                throw new RestApiResponseException("You do not have permission to add assets for this LegalPerson.");
+            if (!personApproved)
+                throw new RestApiResponseException("Person is not approved.");
         }
+        else
+        {
+            if (ownerPersonId.HasValue)
+            {
+                var personExists = await context.People
+                    .AsNoTracking()
+                    .AnyAsync(x => x.Id == ownerPersonId.Value, cancellationToken);
 
-        var personExists = await context.People
-            .AsNoTracking()
-            .AnyAsync(x => x.Id == currentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+                if (!personExists)
+                    throw new NotFoundException(nameof(Person));
+            }
 
-        if (!personExists)
-            throw new RestApiResponseException("Person is not approved.");
+            if (legalPersonId.HasValue)
+            {
+                var legalPersonExists = await context.LegalPeople
+                    .AsNoTracking()
+                    .AnyAsync(x => x.Id == legalPersonId.Value, cancellationToken);
+
+                if (!legalPersonExists)
+                    throw new NotFoundException(nameof(LegalPerson));
+            }
+        }
     }
 
     public async Task EnsureCanViewAssetAsync(Guid assetId, AssetType assetType, CancellationToken cancellationToken)

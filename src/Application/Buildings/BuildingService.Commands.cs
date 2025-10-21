@@ -1,5 +1,4 @@
-﻿using System;
-using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Commands;
@@ -15,13 +14,15 @@ public partial class BuildingService
         {
             await context.BeginTransactionAsync();
 
-            await permissionCheckerService.EnsureCanAddAssetAsync(request.LegalPersonId, cancellationToken);
+            await permissionCheckerService.EnsureCanAddAssetAsync(request.OwnerPersonId, request.LegalPersonId, cancellationToken);
+
+            var ownerPersonId = request.OwnerPersonId ?? CurrentPersonId;
 
             var addressId = await addressService.UpsertAddressAsync(request.RegistrationAddress, cancellationToken);
 
             var building = new Building
             {
-                PersonId = request.LegalPersonId is null ? CurrentPersonId : null,
+                PersonId = request.LegalPersonId is null ? ownerPersonId : null,
                 LegalPersonId = request.LegalPersonId,
                 BuildingType = request.BuildingType,
                 Area = request.Area,
@@ -47,15 +48,16 @@ public partial class BuildingService
                 await assetCoOwnershipService.CreateAssetCoOwnershipsAsync(createAssetCoOwnershipRequest, cancellationToken);
             }
 
-            //await actionHistoryService.CreateAsync(
-            //    entityId: building.Id,
-            //    entityType: EntityType.Building,
-            //    eventType: HistoryEventType.Create,
-            //    targetDisplayName: building.CertificateNumber,
-            //    cancellationToken: cancellationToken
-            //);
-
             await context.CommitTransactionAsync();
+
+            await actionHistoryService.CreateAsync(
+                entityId: building.Id,
+                entityType: EntityType.Building,
+                eventType: HistoryEventType.Create,
+                targetDisplayName: building.Code,
+                cancellationToken: cancellationToken
+            );
+
             return building.Id;
         }
         catch (Exception ex)
@@ -99,6 +101,14 @@ public partial class BuildingService
             }
 
             await context.CommitTransactionAsync();
+
+            await actionHistoryService.CreateAsync(
+              entityId: building.Id,
+              entityType: EntityType.Building,
+              eventType: HistoryEventType.Update,
+              targetDisplayName: building.Code,
+              cancellationToken: cancellationToken
+            );
         }
         catch (Exception ex)
         {

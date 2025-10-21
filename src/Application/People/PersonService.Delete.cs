@@ -1,4 +1,6 @@
-﻿namespace ArtsakhApp.Application.People;
+﻿using ArtsakhApp.Domain.Enums;
+
+namespace ArtsakhApp.Application.People;
 public partial class PersonService
 {
     public async Task DeleteIfOrphanAsync(Guid personId, CancellationToken cancellationToken)
@@ -19,8 +21,18 @@ public partial class PersonService
 
         if (!hasOtherRelations)
         {
+            var socialCard = person.SocialCard;
+
             context.People.Remove(person);
             await context.SaveChangesAsync(cancellationToken);
+
+            await actionHistoryService.CreateAsync(
+                   entityId: personId,
+                   entityType: EntityType.Person,
+                   eventType: HistoryEventType.Delete,
+                   targetDisplayName: socialCard,
+                   cancellationToken: cancellationToken
+            );
         }
     }
 }

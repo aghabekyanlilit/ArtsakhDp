@@ -80,6 +80,24 @@ public partial class PersonMergeService
 
         await context.SaveChangesAsync(cancellationToken);
 
+        await actionHistoryService.CreateAsync(
+            entityId: mergedPerson.Id,
+            entityType: EntityType.Person,
+            eventType: HistoryEventType.Update,
+            targetDisplayName: mergedPerson.SocialCard,
+            comment: $"Merged into person {mergedPerson.SocialCard}",
+            cancellationToken: cancellationToken
+        );
+
+        await actionHistoryService.CreateAsync(
+            entityId: retainedPerson.Id,
+            entityType: EntityType.Person,
+            eventType: HistoryEventType.Update, 
+            targetDisplayName: retainedPerson.SocialCard,
+            comment: $"Received merge from person {retainedPerson.SocialCard}",
+            cancellationToken: cancellationToken
+        );
+
         return retainedPerson.Id;
     }
 

@@ -4,6 +4,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Lands.Models.Commands;
 public class CreateLandCommand 
 {
+    public Guid? OwnerPersonId { get; set; }
     public Guid? LegalPersonId { get; set; }
     public LandType LandType { get; set; }
     public decimal Area { get; set; }

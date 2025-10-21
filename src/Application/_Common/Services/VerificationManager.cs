@@ -3,12 +3,14 @@ using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.VerificationStatusHistories;
 using ArtsakhApp.Domain._Common.Interfaces;
 using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application._Common.Services;
@@ -18,17 +20,20 @@ public class VerificationManager : IVerificationManager
     private readonly ICurrentUserService _currentUser;
     private readonly IPermissionCheckerService _permissionChecker;
     private readonly IVerificationStatusHistoryService _historyService;
+    private readonly IActionHistoryService _actionHistoryService;
 
     public VerificationManager(
         IApplicationDbContext context,
         ICurrentUserService currentUser,
         IPermissionCheckerService permissionChecker,
-        IVerificationStatusHistoryService historyService)
+        IVerificationStatusHistoryService historyService,
+        IActionHistoryService actionHistoryService)
     {
         _context = context;
         _currentUser = currentUser;
         _permissionChecker = permissionChecker;
         _historyService = historyService;
+        _actionHistoryService = actionHistoryService;
     }
 
     public async Task<Result> ChangeStatusAsync<TEntity>(
@@ -51,23 +56,54 @@ public class VerificationManager : IVerificationManager
             || _currentUser.IsInRole(Roles.Coordinator)
             || _currentUser.IsInRole(Roles.SuperAdmin);
 
+        await EnsurePermissionCheckAsync(oldStatus, newStatus, infoType, isAdminOrCoordinator, cancellationToken);
+
+        VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
+
+        await _historyService.LogStatusChangeAsync(
+            entity.Id,
+            verificationType,
+            oldStatus,
+            newStatus,
+            request.Comment,
+            cancellationToken);
+
+        entity.VerificationStatus = newStatus;
+        await _context.SaveChangesAsync(cancellationToken);
+
+        var targetDisplayName = GetTargetDisplayName(entity);
+
+        await _actionHistoryService.CreateAsync(
+            entityId: entity.Id,
+            entityType: verificationType.ToEntityType(),
+            eventType: newStatus.ToHistoryEventType(),
+            targetDisplayName: targetDisplayName,
+            comment: request.Comment,
+            cancellationToken: cancellationToken
+        );
+
+        return Result.Success();
+    }
+
+    private async Task EnsurePermissionCheckAsync(
+        VerificationStatus oldStatus,
+        VerificationStatus newStatus,
+        InformationType infoType,
+        bool isAdminOrCoordinator,
+        CancellationToken cancellationToken)
+    {
         if (!_currentUser.IsInRole(Roles.SuperAdmin))
         {
-            bool requiresPermissionCheck = true;
-
-            if (isAdminOrCoordinator &&
+            bool requiresPermission = !(isAdminOrCoordinator &&
                 (oldStatus == VerificationStatus.Approved || oldStatus == VerificationStatus.Rejected) &&
-                (int)newStatus < (int)oldStatus)
-            {
-                requiresPermissionCheck = false;
-            }
+                (int)newStatus < (int)oldStatus);
 
-            if (requiresPermissionCheck)
+            if (requiresPermission)
             {
                 if (newStatus == VerificationStatus.Rejected)
                 {
                     if (oldStatus == VerificationStatus.Pending)
-                        throw new RestApiResponseException("You cannot reject directly from Pending status.");
+                        throw new RestApiResponseException("Cannot reject directly from Pending status.");
 
                     await _permissionChecker.EnsureHasAllPermissionsAsync(
                         infoType,
@@ -84,25 +120,21 @@ public class VerificationManager : IVerificationManager
         else
         {
             if (oldStatus == VerificationStatus.None || newStatus == VerificationStatus.None)
-            {
                 throw new InvalidOperationException("Cannot set status to None or change from None.");
-            }
         }
+    }
 
-        VerificationStatusHelper.ValidateStatusTransition(oldStatus, newStatus, isAdminOrCoordinator);
-
-        await _historyService.LogStatusChangeAsync(
-            entity.Id,
-            verificationType,
-            oldStatus,
-            newStatus,
-            request.Comment,
-            cancellationToken);
-
-        entity.VerificationStatus = newStatus;
-        await _context.SaveChangesAsync(cancellationToken);
-
-        return Result.Success();
+    private string? GetTargetDisplayName<TEntity>(TEntity entity) where TEntity : class
+    {
+        return entity switch
+        {
+            Building b => b.Code,
+            Land l => l.Code,
+            MovableProperty mp => mp.Code,
+            LegalPerson lp => lp.Code,
+            Person p => p.SocialCard,
+            _ => entity.GetType().Name + " " + (entity as IVerifiableEntity)?.Id
+        };
     }
 }
 

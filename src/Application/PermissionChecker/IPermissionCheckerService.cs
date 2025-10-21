@@ -31,6 +31,7 @@ public interface IPermissionCheckerService
         CancellationToken cancellationToken);
 
     Task EnsureCanAddAssetAsync(
+       Guid? ownerPersonId,
        Guid? legalPersonId,
        CancellationToken cancellationToken);
 

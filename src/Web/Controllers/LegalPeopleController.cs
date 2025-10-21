@@ -4,13 +4,16 @@ using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
 using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
 public class LegalPeopleController(ILegalPersonService legalPersonService) : ApiControllerBase
 {
+    [Authorize(Roles = $"{Roles.Customer},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpPost]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]

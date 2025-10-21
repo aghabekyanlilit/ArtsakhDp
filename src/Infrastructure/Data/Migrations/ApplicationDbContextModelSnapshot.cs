@@ -44,11 +44,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("PerformedByRole")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("PerformedByUserId")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("TargetDisplayName")

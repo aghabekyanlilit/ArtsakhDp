@@ -4,7 +4,9 @@ using ArtsakhApp.Application.Buildings.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
 using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -12,6 +14,7 @@ namespace ArtsakhApp.Web.Controllers;
 //[Authorize]
 public class BuildingsController(IBuildingService buildingService) : ApiControllerBase
 {
+    [Authorize(Roles = $"{Roles.Customer},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpPost]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]

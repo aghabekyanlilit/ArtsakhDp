@@ -8,8 +8,8 @@ public class ActionHistory
     public string? Comment { get; set; }
     public string? TargetDisplayName { get; set; }
 
-    public string PerformedByUserId { get; set; }
-    public string PerformedByRole { get; set; }
+    public string? PerformedByUserId { get; set; }
+    public string? PerformedByRole { get; set; }
 
     public DateTime PerformedAt { get; set; } = DateTime.UtcNow;
 }

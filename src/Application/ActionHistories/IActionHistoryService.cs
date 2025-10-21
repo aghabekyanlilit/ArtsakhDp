@@ -1,4 +1,7 @@
-﻿using ArtsakhApp.Domain.Enums;
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.ActionHistories.Models.Queries;
+using ArtsakhApp.Application.ActionHistories.Models.Responses;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.ActionHistories;
 public interface IActionHistoryService
@@ -10,4 +13,8 @@ public interface IActionHistoryService
         string? comment = null,
         string? targetDisplayName = null,
         CancellationToken cancellationToken = default);
+
+    Task<PaginatedList<ActionHistoryResponse>> GetPaginatedAsync(
+        GetActionHistoriesQuery query, 
+        CancellationToken cancellationToken);
 }

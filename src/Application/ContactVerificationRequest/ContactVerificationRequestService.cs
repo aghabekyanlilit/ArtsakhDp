@@ -35,7 +35,9 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
         _verificationCodeSetting = settings.VerificationCodeSetting;
     }
 
-    public async Task<Result<SmsResponse>> RequestPhoneChangeVerificationAsync(RequestPhoneChangeVerificationCommand request, CancellationToken cancellationToken)
+    public async Task<Result<SmsResponse>> RequestPhoneChangeVerificationAsync(
+        RequestPhoneChangeVerificationCommand request, 
+        CancellationToken cancellationToken)
     {
         var userId = _currentUserService.Id;
         if (string.IsNullOrWhiteSpace(userId))
@@ -67,7 +69,9 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
             cancellationToken);
     }
 
-    public async Task<Result<SmsResponse>> RequestEmailChangeVerificationAsync(RequestEmailChangeVerificationCommand request, CancellationToken cancellationToken)
+    public async Task<Result<SmsResponse>> RequestEmailChangeVerificationAsync(
+        RequestEmailChangeVerificationCommand request, 
+        CancellationToken cancellationToken)
     {
         var userId = _currentUserService.Id;
         if (string.IsNullOrWhiteSpace(userId))

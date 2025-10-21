@@ -9,7 +9,6 @@ public interface ICoOwnerService
 {
     Task<CoOwnerResponse> CreateCoOwnerAsync(CreateCoOwnerCommand request, CancellationToken cancellationToken);
     Task UpdateCoOwnerAsync(UpdateCoOwnerCommand request, CancellationToken cancellationToken);
-
     Task<Result<CoOwnerResponse?>> GetCoOwnerBySocialCardAsync(
         GetPersonByIdentityQuery request, 
         CancellationToken cancellationToken);

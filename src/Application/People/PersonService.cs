@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
@@ -16,5 +17,6 @@ public partial class PersonService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IPermissionCheckerService permissionCheckerService,
-    IVerificationManager  verificationManager,
-    ICodeGenerator codeGenerator) : IPersonService;
+    IVerificationManager verificationManager,
+    ICodeGenerator codeGenerator,
+    IActionHistoryService actionHistoryService) : IPersonService;

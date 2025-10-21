@@ -14,13 +14,15 @@ public partial class MovablePropertyService
         {
             await context.BeginTransactionAsync();
 
-            await permissionCheckerService.EnsureCanAddAssetAsync(request.LegalPersonId, cancellationToken);
+            await permissionCheckerService.EnsureCanAddAssetAsync(request.OwnerPersonId, request.LegalPersonId, cancellationToken);
+
+            var ownerPersonId = request.OwnerPersonId ?? CurrentPersonId;
 
             var releaseDate = DateTime.TryParse(request.ReleaseDate, out var dt) ? dt : (DateTime?)null;
 
             var movableProperty = new MovableProperty
             {
-                PersonId = request.LegalPersonId is null ? CurrentPersonId : null,
+                PersonId = request.LegalPersonId is null ? ownerPersonId : null,
                 LegalPersonId = request.LegalPersonId,
                 Type = request.Type,
                 Brand = request.Brand,
@@ -50,6 +52,15 @@ public partial class MovablePropertyService
             }
 
             await context.CommitTransactionAsync();
+
+            await actionHistoryService.CreateAsync(
+               entityId: movableProperty.Id,
+               entityType: EntityType.MovableProperty,
+               eventType: HistoryEventType.Create,
+               targetDisplayName: movableProperty.Code,
+               cancellationToken: cancellationToken
+            );
+
             return movableProperty.Id;
         }
         catch (Exception ex)
@@ -88,6 +99,14 @@ public partial class MovablePropertyService
             }
 
             await context.CommitTransactionAsync();
+
+            await actionHistoryService.CreateAsync(
+               entityId: movableProperty.Id,
+               entityType: EntityType.MovableProperty,
+               eventType: HistoryEventType.Update,
+               targetDisplayName: movableProperty.Code,
+               cancellationToken: cancellationToken
+            );
         }
         catch (Exception ex)
         {

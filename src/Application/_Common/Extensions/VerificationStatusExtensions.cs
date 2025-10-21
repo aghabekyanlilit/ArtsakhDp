@@ -22,4 +22,17 @@ public static class VerificationStatusExtensions
            ? newStatus.ToRequiredActionType()
            : oldStatus.ToRequiredActionType();
     }
+
+    public static HistoryEventType ToHistoryEventType(this VerificationStatus status)
+    {
+        return status switch
+        {
+            VerificationStatus.Pending => HistoryEventType.Submitted,
+            VerificationStatus.InProgress => HistoryEventType.Process,
+            VerificationStatus.UnderReview => HistoryEventType.Review,
+            VerificationStatus.Approved => HistoryEventType.Approve,
+            VerificationStatus.Rejected => HistoryEventType.Reject,
+            _ => HistoryEventType.Update
+        };
+    }
 }

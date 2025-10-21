@@ -15,11 +15,11 @@ public interface IPersonService
 {
     //creation
     Task<Guid> StartPersonProfileAsync(PersonBasicCommand request, CancellationToken cancellationToken); // phase 1
-    Task<Guid> CreateFamilyMemberAsync(UpsertFamilyMemberCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken);
+    Task<(Guid PersonId, string DisplayName)> CreateFamilyMemberAsync(UpsertFamilyMemberCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken);
 
     //update
     void UpdateBasicInfo(Person person, PersonBasicCommand request, CancellationToken cancellationToken);
-    Task UpdatePersonAsync(UpdatePersonCommand request, CancellationToken cancellationToken);
+    Task<string> UpdatePersonAsync(UpdatePersonCommand request, CancellationToken cancellationToken);
     Task UpdateLanguageNamesAsync(UpdatePersonNameCommand request, CancellationToken cancellationToken);
     Task ChangeVerificationStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
     Task UpsertPersonTranslationsAsync(UpsertPersonTranslationsCommand request, CancellationToken cancellationToken);

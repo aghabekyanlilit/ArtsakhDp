@@ -2,8 +2,10 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity._Common.Helpers;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions.Models.Queries;
@@ -18,7 +20,8 @@ namespace ArtsakhApp.WebIdentity.Employees;
 public class EmployeeService(
     UserManager<User> userManager,
     IApplicationDbContext context,
-    IEmployeePermissionService employeePermissionService) : IEmployeeService
+    IEmployeePermissionService employeePermissionService,
+    IActionHistoryService actionHistoryService) : IEmployeeService
 {
     public async Task UpdateEmployeeAsync(UpdateEmployeeCommand request, CancellationToken cancellationToken)
     {
@@ -91,6 +94,14 @@ public class EmployeeService(
         }
 
         await context.CommitTransactionAsync();
+
+        await actionHistoryService.CreateAsync(
+            entityId: Guid.Parse(user.Id),
+            entityType: EntityType.User,
+            eventType: HistoryEventType.Update,
+            targetDisplayName: user.UserName,
+            cancellationToken: cancellationToken
+        );
     }
 
     public async Task<List<EmployeePermissionResponse>> GetPermissionsByEmployeeIdAsync(string userId, CancellationToken cancellationToken)

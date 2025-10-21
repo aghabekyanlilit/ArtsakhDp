@@ -61,10 +61,18 @@ public partial class PersonService
 
         await context.People.AddAsync(person, cancellationToken);
 
+        await actionHistoryService.CreateAsync(
+           entityId: person.Id,
+           entityType: EntityType.Person,
+           eventType: HistoryEventType.Create,
+           comment: "PERSON_CREATED",
+           targetDisplayName: person.SocialCard,
+           cancellationToken: cancellationToken);
+
         return person.Id;
     }
 
-    public async Task<Guid> CreateFamilyMemberAsync(
+    public async Task<(Guid PersonId, string DisplayName)> CreateFamilyMemberAsync(
         UpsertFamilyMemberCommand request, 
         List<CreateFileMetadataCommand> createFileMetadataRequests, 
         CancellationToken cancellationToken)
@@ -170,7 +178,7 @@ public partial class PersonService
 
             await context.CommitTransactionAsync();
 
-            return person.Id;
+            return (person.Id, person.SocialCard);
         }
         catch (Exception ex)
         {

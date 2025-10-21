@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application.DbContexts;
+﻿using ArtsakhApp.Application.ActionHistories;
+using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
@@ -14,7 +15,8 @@ public class RegistrationService(
     IPersonService personService,
     IApplicationDbContext context,
     UserManager<User> userManager,
-    IEmployeePermissionService employeePermissionService) : IRegistrationService
+    IEmployeePermissionService employeePermissionService,
+    IActionHistoryService actionHistoryService) : IRegistrationService
 {
     public async Task<string> RegisterAsync(RegistrationCommand request, CancellationToken cancellationToken)
     {
@@ -47,6 +49,14 @@ public class RegistrationService(
         await userManager.SetTwoFactorEnabledAsync(user, true);
 
         await context.CommitTransactionAsync();
+
+        await actionHistoryService.CreateAsync(
+               entityId: Guid.Parse(user.Id),
+               entityType: EntityType.User,
+               eventType: HistoryEventType.Create,
+               targetDisplayName: user.UserName,
+               cancellationToken: cancellationToken
+        );
 
         return user.Id;
     }
@@ -86,6 +96,14 @@ public class RegistrationService(
         await userManager.SetTwoFactorEnabledAsync(user, true);
 
         await context.CommitTransactionAsync();
+
+        await actionHistoryService.CreateAsync(
+               entityId: Guid.Parse(user.Id),
+               entityType: EntityType.User,
+               eventType: HistoryEventType.Create,
+               targetDisplayName: user.UserName,
+               cancellationToken: cancellationToken
+        );
 
         return user.Id;
     }

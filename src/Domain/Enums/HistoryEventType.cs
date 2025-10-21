@@ -7,10 +7,15 @@ public enum HistoryEventType
     Update,  
     Delete,
     PhoneChange,                 
-    EmailChange,                
-    PasswordReset,
+    EmailChange,
+    PasswordChange,       
+    PasswordForgotReset,  
+    PasswordAdminReset,     
+    Submitted,
     Process,
     Review,
     Approve,
-    Reject
+    Reject,
+    Deactivate,
+    Reactivate
 }
