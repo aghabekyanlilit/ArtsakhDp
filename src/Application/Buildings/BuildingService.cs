@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.CurrentUsers;

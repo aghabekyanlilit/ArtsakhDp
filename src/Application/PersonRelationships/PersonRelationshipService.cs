@@ -111,7 +111,7 @@ public class PersonRelationshipService(
         List<CreateFileMetadataCommand> createFileRequests,
         CancellationToken cancellationToken)
     {
-        if (currentUserService.IsInRole(Roles.User)) {
+        if (currentUserService.IsInRole(Roles.Customer)) {
             await ValidateOwnerPersonForFamilyMemberAsync(request.PersonRequest.Basic.SocialCard, cancellationToken: cancellationToken);
         }
 
@@ -218,7 +218,7 @@ public class PersonRelationshipService(
         UpdateRelationshipTypeCommand request,
         CancellationToken cancellationToken)
     {
-        if (currentUserService.IsInRole(Roles.User))
+        if (currentUserService.IsInRole(Roles.Customer))
         {
             await ValidateOwnerPersonForFamilyMemberAsync(cancellationToken: cancellationToken);
         }
@@ -335,6 +335,7 @@ public class PersonRelationshipService(
                 p.IdentityDocumentNumber,
                 p.Birthdate,
                 PersonTranslations = p.PersonTranslations.ToList(),
+                p.VerificationStatus,
                 RegistrationAddress = new
                 {
                     RepublicName = p.RegistrationAddress!.Republic != null
@@ -358,6 +359,7 @@ public class PersonRelationshipService(
                     p.RegistrationAddress.StreetAndNumber
                 },
                 CreatedAt = p.Created,
+                FamilyMembersCount = p.RelationshipsFrom.Count(),
             });
 
         var people = await projectedQuery
@@ -381,6 +383,7 @@ public class PersonRelationshipService(
                 IdentityDocumentType = p.IdentityDocumentType,
                 IdentityDocumentNumber = p.IdentityDocumentNumber,
                 Birthdate = p.Birthdate,
+                VerificationStatus = p.VerificationStatus,
                 RegistrationAddressResponse = new AddressResponse
                 {
                     RepublicName = p.RegistrationAddress.RepublicName ?? "",
@@ -388,6 +391,7 @@ public class PersonRelationshipService(
                     CommunityName = p.RegistrationAddress.CommunityName ?? "",
                     StreetAndNumber = p.RegistrationAddress.StreetAndNumber
                 },
+                FamilyMembersCount = p.FamilyMembersCount
             };
         }).ToList();
 

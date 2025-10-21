@@ -40,7 +40,7 @@ public class RegistrationService(
             request.Name.Language, 
             cancellationToken);
 
-        await AssignRoleAsync(user, Roles.User);
+        await AssignRoleAsync(user, Roles.Customer);
 
         user.HasAcceptedTerms = request.HasAcceptedTerms;
 

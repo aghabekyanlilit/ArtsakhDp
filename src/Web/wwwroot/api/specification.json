@@ -4469,7 +4469,7 @@
         "security": [
           {
             "JWT": [
-              "User",
+              "Customer",
               "Coordinator",
               "Admin",
               "SuperAdmin"
@@ -4696,7 +4696,7 @@
         "security": [
           {
             "JWT": [
-              "User",
+              "Customer",
               " Coordinator",
               "Admin",
               "SuperAdmin"
@@ -9192,6 +9192,13 @@
                 "$ref": "#/components/schemas/AddressResponse"
               }
             ]
+          },
+          "familyMembersCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
           }
         }
       },

@@ -12269,6 +12269,8 @@ export class FamilyHeadResponse implements IFamilyHeadResponse {
     email?: string | undefined;
     phoneNumber?: string | undefined;
     registrationAddressResponse?: AddressResponse | undefined;
+    familyMembersCount?: number;
+    verificationStatus?: VerificationStatus;
 
     constructor(data?: IFamilyHeadResponse) {
         if (data) {
@@ -12290,6 +12292,8 @@ export class FamilyHeadResponse implements IFamilyHeadResponse {
             this.email = _data["email"];
             this.phoneNumber = _data["phoneNumber"];
             this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
+            this.familyMembersCount = _data["familyMembersCount"];
+            this.verificationStatus = _data["verificationStatus"];
         }
     }
 
@@ -12311,6 +12315,8 @@ export class FamilyHeadResponse implements IFamilyHeadResponse {
         data["email"] = this.email;
         data["phoneNumber"] = this.phoneNumber;
         data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
+        data["familyMembersCount"] = this.familyMembersCount;
+        data["verificationStatus"] = this.verificationStatus;
         return data;
     }
 }
@@ -12325,6 +12331,8 @@ export interface IFamilyHeadResponse {
     email?: string | undefined;
     phoneNumber?: string | undefined;
     registrationAddressResponse?: AddressResponse | undefined;
+    familyMembersCount?: number;
+    verificationStatus?: VerificationStatus;
 }
 
 export class FamilyPageResponse implements IFamilyPageResponse {
