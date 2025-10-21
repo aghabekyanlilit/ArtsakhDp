@@ -12,7 +12,7 @@ import {
   NotEditableReason
 } from "../web-api-client";
 import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
-import {UsersClient} from "../auth-api-client";
+import {ActionType, InformationType, UsersClient} from "../auth-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {filter, finalize, of, Subject} from "rxjs";
 import {LoaderComponent} from "../shared/loader/loader.component";
@@ -60,6 +60,11 @@ export class FamilyComponent implements OnInit{
   get isAdmin(){
     return this.user()?.roles.includes('Admin') || this.user()?.roles.includes('SuperAdmin')
       || this.user()?.roles.includes('Coordinator');
+  }
+
+  get hasEditPermission(){
+    return this.user()?.permissions.some(p => p.informationType == InformationType.Person
+      && p.actionTypes.includes(ActionType.Edit))
   }
 
   protected readonly family = toSignal(
