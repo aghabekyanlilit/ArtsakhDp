@@ -155,6 +155,7 @@
     "head": "Главный",
     "family": "Семья",
     "addFamilyMember": "Добавить члена семьи",
+    "familyMembersCount": "Количество членов семьи",
     "noFamilyMembersYet": "Вы пока не добавили ни одного члена семьи.",
     "relateToFamily": "Отметить как члена семьи",
     "memberAttachDialogSubtitle": "Чтобы установить семейную связь с '{{fullName}}', выберите степень родства и подтвердите свой выбор.",

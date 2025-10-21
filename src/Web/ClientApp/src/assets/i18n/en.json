@@ -153,6 +153,7 @@
     "head": "Head",
     "family": "Family",
     "addFamilyMember": "Add Family Member",
+    "familyMembersCount": "Family members count",
     "noFamilyMembersYet": "You haven't added any family members yet.",
     "relateToFamily": "Mark as a family member",
     "memberAttachDialogSubtitle": "To establish a family connection with '{{fullName}}', choose the relationship type and confirm your selection.",

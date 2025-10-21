@@ -153,6 +153,7 @@
     "head": "Գլխավոր",
     "family": "Ընտանիք",
     "addFamilyMember": "Ավելացնել ընտանիքի անդամ",
+    "familyMembersCount": "Ընտանիքի անդամների քանակ",
     "noFamilyMembersYet": "Դուք դեռևս չեք ավելացրել ընտանիքի անդամներին",
     "relateToFamily": "Նշել որպես ընտանիքի անդամ",
     "memberAttachDialogSubtitle": "'{{fullName}}'-ին ձեր ընտանիքում ավելացնելու համար ընտրեք ազգակցական կապը և հաստատեք։",

@@ -31,13 +31,14 @@ import {
   MatEndDate,
   MatStartDate
 } from "@angular/material/datepicker";
+import {VerificationStatusComponent} from "../../shared/verification-status/verification-status.component";
 
 @Component({
   selector: 'app-family',
   standalone: true,
   imports: [MatTableModule, AddressFormComponent, FormsModule, MatButton, MatDrawer, MatDrawerContainer, MatFormField,
     MatIcon, MatIconButton, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, MatTab, MatTabGroup, MatTabLabel, NgIf,
-    NgTemplateOutlet, NgxIntlTelInputModule, ReactiveFormsModule, TranslatePipe, MatPaginator, MatTooltip, MatDateRangeInput, MatDateRangePicker, MatDatepickerToggle, MatEndDate, MatStartDate, NgForOf, RouterLink, DatePipe],
+    NgTemplateOutlet, NgxIntlTelInputModule, ReactiveFormsModule, TranslatePipe, MatPaginator, MatTooltip, MatDateRangeInput, MatDateRangePicker, MatDatepickerToggle, MatEndDate, MatStartDate, NgForOf, RouterLink, DatePipe, VerificationStatusComponent],
   templateUrl: './family.component.html',
   styleUrl: './family.component.css'
 })
@@ -49,7 +50,7 @@ export class FamilyComponent implements OnInit{
   protected readonly identityDocumentType = IdentityDocumentType;
   identityDocumentTypes = Object.keys(IdentityDocumentType).filter(key => !isNaN(Number(key)));
   displayedColumns = ['fullName', 'socialCard', 'identityDocumentNumber', 'birthdate', 'registrationAddress',
-    'phoneNumber', 'email', 'actions'];
+    'phoneNumber', 'email', 'verificationStatus', 'familyMembersCount', 'actions'];
   dataSource = new MatTableDataSource<FamilyHeadResponse>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
