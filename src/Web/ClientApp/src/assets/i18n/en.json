@@ -563,7 +563,8 @@
     "InvalidEmailFormat": "Invalid email format",
     "OwnershipPercentageRange": "Wrong ownership percentage range",
     "CoOwnersPercentageExceeded": "Co-owners percentage exceeded",
-    "CoOwnersShouldBeEmptyIfFullOwnership": "Co-owners should be empty if full ownership"
+    "CoOwnersShouldBeEmptyIfFullOwnership": "Co-owners should be empty if full ownership",
+    "customerEditAccess": "Editing is not allowed while the status is In Progress, Under Review, or Rejected"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Entered data are incorrect",

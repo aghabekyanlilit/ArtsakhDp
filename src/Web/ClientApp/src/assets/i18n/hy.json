@@ -563,7 +563,8 @@
     "InvalidEmailFormat": "Էլ. փոստի ձևաչափը սխալ է",
     "OwnershipPercentageRange": "Սխալ սեփականության տոկոսային միջակայք",
     "CoOwnersPercentageExceeded": "Համատիրապետողների տոկոսը գերազանցվել է",
-    "CoOwnersShouldBeEmptyIfFullOwnership": "Եթե ամբողջական սեփականություն է, համասեփականատերերի դաշտը պետք է դատարկ լինի"
+    "CoOwnersShouldBeEmptyIfFullOwnership": "Եթե ամբողջական սեփականություն է, համասեփականատերերի դաշտը պետք է դատարկ լինի",
+    "customerEditAccess": "Խմբագրումը հնարավոր չէ, քանի որ կարգավիճակը ընթացքի մեջ է, ստուգման փուլում կամ մերժված է"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Մուտքագրված տվյալները սխալ են",
