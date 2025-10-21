@@ -363,7 +363,17 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": [
+              "Customer",
+              "Coordinator",
+              "Admin",
+              "SuperAdmin"
+            ]
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -1298,7 +1308,17 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": [
+              "Customer",
+              "Coordinator",
+              "Admin",
+              "SuperAdmin"
+            ]
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -1726,7 +1746,17 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": [
+              "Customer",
+              "Coordinator",
+              "Admin",
+              "SuperAdmin"
+            ]
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -2180,7 +2210,17 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": [
+              "Customer",
+              "Coordinator",
+              "Admin",
+              "SuperAdmin"
+            ]
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -6742,6 +6782,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "ownerPersonId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "legalPersonId": {
             "type": "string",
             "format": "guid",
@@ -7392,6 +7437,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "ownerPersonId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "legalPersonId": {
             "type": "string",
             "format": "guid",
@@ -7617,6 +7667,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "ownerPersonId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "legalPersonId": {
             "type": "string",
             "format": "guid",
@@ -7922,6 +7977,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "ownerPersonId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
           "legalPersonId": {
             "type": "string",
             "format": "guid",

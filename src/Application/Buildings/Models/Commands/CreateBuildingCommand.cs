@@ -4,6 +4,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Buildings.Models.Commands;
 public class CreateBuildingCommand
 {
+    public Guid? OwnerPersonId { get; set; }
     public Guid? LegalPersonId { get; set; }
     public BuildingType BuildingType { get; set; }
     public decimal Area { get; set; }

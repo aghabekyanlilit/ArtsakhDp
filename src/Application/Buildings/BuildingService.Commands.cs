@@ -14,13 +14,15 @@ public partial class BuildingService
         {
             await context.BeginTransactionAsync();
 
-            await permissionCheckerService.EnsureCanAddAssetAsync(request.LegalPersonId, cancellationToken);
+            await permissionCheckerService.EnsureCanAddAssetAsync(request.OwnerPersonId, request.LegalPersonId, cancellationToken);
+
+            var ownerPersonId = request.OwnerPersonId ?? CurrentPersonId;
 
             var addressId = await addressService.UpsertAddressAsync(request.RegistrationAddress, cancellationToken);
 
             var building = new Building
             {
-                PersonId = request.LegalPersonId is null ? CurrentPersonId : null,
+                PersonId = request.LegalPersonId is null ? ownerPersonId : null,
                 LegalPersonId = request.LegalPersonId,
                 BuildingType = request.BuildingType,
                 Area = request.Area,

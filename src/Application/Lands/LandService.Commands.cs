@@ -14,13 +14,15 @@ public partial class LandService
         {
             await context.BeginTransactionAsync();
 
-            await permissionCheckerService.EnsureCanAddAssetAsync(request.LegalPersonId, cancellationToken);
+            await permissionCheckerService.EnsureCanAddAssetAsync(request.OwnerPersonId, request.LegalPersonId, cancellationToken);
+
+            var ownerPersonId = request.OwnerPersonId ?? CurrentPersonId;
 
             var addressId = await addressService.UpsertAddressAsync(request.Address, cancellationToken);
 
             var land = new Land
             {
-                PersonId = request.LegalPersonId is null ? CurrentPersonId : null,
+                PersonId = request.LegalPersonId is null ? ownerPersonId : null,
                 LegalPersonId = request.LegalPersonId,
                 LandType = request.LandType,
                 Area = request.Area,

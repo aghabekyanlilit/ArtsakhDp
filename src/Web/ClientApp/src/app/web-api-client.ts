@@ -7949,6 +7949,7 @@ export interface IAuditResponse {
 }
 
 export class CreateBuildingCommand implements ICreateBuildingCommand {
+    ownerPersonId?: string | undefined;
     legalPersonId?: string | undefined;
     buildingType?: BuildingType;
     area?: number;
@@ -7968,6 +7969,7 @@ export class CreateBuildingCommand implements ICreateBuildingCommand {
 
     init(_data?: any) {
         if (_data) {
+            this.ownerPersonId = _data["ownerPersonId"];
             this.legalPersonId = _data["legalPersonId"];
             this.buildingType = _data["buildingType"];
             this.area = _data["area"];
@@ -7991,6 +7993,7 @@ export class CreateBuildingCommand implements ICreateBuildingCommand {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["ownerPersonId"] = this.ownerPersonId;
         data["legalPersonId"] = this.legalPersonId;
         data["buildingType"] = this.buildingType;
         data["area"] = this.area;
@@ -8007,6 +8010,7 @@ export class CreateBuildingCommand implements ICreateBuildingCommand {
 }
 
 export interface ICreateBuildingCommand {
+    ownerPersonId?: string | undefined;
     legalPersonId?: string | undefined;
     buildingType?: BuildingType;
     area?: number;
@@ -9255,6 +9259,7 @@ export interface IResultError {
 }
 
 export class CreateLandCommand implements ICreateLandCommand {
+    ownerPersonId?: string | undefined;
     legalPersonId?: string | undefined;
     landType?: LandType;
     area?: number;
@@ -9274,6 +9279,7 @@ export class CreateLandCommand implements ICreateLandCommand {
 
     init(_data?: any) {
         if (_data) {
+            this.ownerPersonId = _data["ownerPersonId"];
             this.legalPersonId = _data["legalPersonId"];
             this.landType = _data["landType"];
             this.area = _data["area"];
@@ -9297,6 +9303,7 @@ export class CreateLandCommand implements ICreateLandCommand {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["ownerPersonId"] = this.ownerPersonId;
         data["legalPersonId"] = this.legalPersonId;
         data["landType"] = this.landType;
         data["area"] = this.area;
@@ -9313,6 +9320,7 @@ export class CreateLandCommand implements ICreateLandCommand {
 }
 
 export interface ICreateLandCommand {
+    ownerPersonId?: string | undefined;
     legalPersonId?: string | undefined;
     landType?: LandType;
     area?: number;
@@ -9649,6 +9657,7 @@ export interface ICoOwnedLandResponse extends ILandResponse {
 }
 
 export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
+    ownerPersonId?: string | undefined;
     legalPersonId?: string | undefined;
     name?: string;
     taxNumber?: string | undefined;
@@ -9675,6 +9684,7 @@ export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
 
     init(_data?: any) {
         if (_data) {
+            this.ownerPersonId = _data["ownerPersonId"];
             this.legalPersonId = _data["legalPersonId"];
             this.name = _data["name"];
             this.taxNumber = _data["taxNumber"];
@@ -9705,6 +9715,7 @@ export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["ownerPersonId"] = this.ownerPersonId;
         data["legalPersonId"] = this.legalPersonId;
         data["name"] = this.name;
         data["taxNumber"] = this.taxNumber;
@@ -9728,6 +9739,7 @@ export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
 }
 
 export interface ICreateLegalPersonCommand {
+    ownerPersonId?: string | undefined;
     legalPersonId?: string | undefined;
     name?: string;
     taxNumber?: string | undefined;
@@ -10124,6 +10136,7 @@ export interface ICoOwnedLegalPersonResponse extends ILegalPersonResponse {
 }
 
 export class CreateMovablePropertyCommand implements ICreateMovablePropertyCommand {
+    ownerPersonId?: string | undefined;
     legalPersonId?: string | undefined;
     type?: MovablePropertyType;
     brand?: string;
@@ -10146,6 +10159,7 @@ export class CreateMovablePropertyCommand implements ICreateMovablePropertyComma
 
     init(_data?: any) {
         if (_data) {
+            this.ownerPersonId = _data["ownerPersonId"];
             this.legalPersonId = _data["legalPersonId"];
             this.type = _data["type"];
             this.brand = _data["brand"];
@@ -10172,6 +10186,7 @@ export class CreateMovablePropertyCommand implements ICreateMovablePropertyComma
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["ownerPersonId"] = this.ownerPersonId;
         data["legalPersonId"] = this.legalPersonId;
         data["type"] = this.type;
         data["brand"] = this.brand;
@@ -10191,6 +10206,7 @@ export class CreateMovablePropertyCommand implements ICreateMovablePropertyComma
 }
 
 export interface ICreateMovablePropertyCommand {
+    ownerPersonId?: string | undefined;
     legalPersonId?: string | undefined;
     type?: MovablePropertyType;
     brand?: string;

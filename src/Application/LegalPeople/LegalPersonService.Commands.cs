@@ -14,9 +14,16 @@ public partial class LegalPersonService
         {
             await context.BeginTransactionAsync();
 
+            var personIdToCheck = currentUserService.IsCustomer() ? CurrentPersonId : request.OwnerPersonId;
+
+            if (!personIdToCheck.HasValue)
+                throw new InvalidOperationException("Owner person ID must be specified.");
+
             var personExists = await context.People
-                 .AsNoTracking()
-                 .AnyAsync(x => x.Id == CurrentPersonId && x.VerificationStatus == VerificationStatus.Approved, cancellationToken);
+                .AsNoTracking()
+                .AnyAsync(x => x.Id == personIdToCheck &&
+                               (currentUserService.IsCustomer() ? x.VerificationStatus == VerificationStatus.Approved : true),
+                          cancellationToken);
 
             if (!personExists)
                 throw new RestApiResponseException("Person is not approved.");
@@ -26,7 +33,7 @@ public partial class LegalPersonService
 
             var legalPerson = new LegalPerson
             {
-                PersonId = CurrentPersonId,
+                PersonId = personIdToCheck.Value,
                 Name = request.Name,
                 TaxNumber = request.TaxNumber,
                 OrganizationType = request.OrganizationType,
