@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {EMPTY, finalize, Subject, take, takeUntil} from "rxjs";
 import {catchError, map, tap} from "rxjs/operators";
 import {ActivatedRoute, Router} from "@angular/router";
@@ -38,6 +38,7 @@ import {SnackbarService} from "../../../core/services/snackbar.service";
 import {WhiteSpaceValidatorService} from "../../../core/services/white-space-validator.service";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 import { ValidationPatterns } from '../../../core/constants/validation-patterns';
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
   selector: 'app-employee-update',
@@ -70,13 +71,11 @@ import { ValidationPatterns } from '../../../core/constants/validation-patterns'
 })
 export class EmployeeUpdateComponent implements OnInit {
   #activatedRoute = inject(ActivatedRoute);
-
-  private _onDestroy$ = new Subject<void>();
+  private destroyRef = inject(DestroyRef);
   isLoading = signal(false); // Declare as a signal
   userId = signal('');
   dataPermissions = signal<any[]>([]);
   formGroup: FormGroup;
-  private _onDestroy = new Subject<void>();
 
   #fb = inject(FormBuilder);
 
@@ -105,7 +104,7 @@ export class EmployeeUpdateComponent implements OnInit {
   ngOnInit() {
     this.isLoading.set(true);
     this.#activatedRoute.data.pipe(
-      takeUntil(this._onDestroy$),
+      takeUntilDestroyed(this.destroyRef),
       take(1),
       map(x => x.data),
       tap(data => {
@@ -131,16 +130,7 @@ export class EmployeeUpdateComponent implements OnInit {
       this.permissions!.updateValueAndValidity();
     });
 
-    this.formGroup.get('language')?.valueChanges.subscribe(() => {
-      this.formGroup.get('firstName')?.setValidators(this.basicValidations);
-      this.formGroup.get('firstName')?.updateValueAndValidity();
-
-      this.formGroup.get('lastName')?.setValidators(this.basicValidations);
-      this.formGroup.get('lastName')?.updateValueAndValidity();
-
-      this.formGroup.get('middleName')?.setValidators(this.basicValidations);
-      this.formGroup.get('middleName')?.updateValueAndValidity();
-    });
+    this.subscribeToLanguageChanges();
   }
 
   buildForm(data?: any): any {
@@ -230,7 +220,7 @@ export class EmployeeUpdateComponent implements OnInit {
     });
 
     this.#employees.update(command).pipe(
-      takeUntil(this._onDestroy),
+      takeUntilDestroyed(this.destroyRef),
       tap(x => {
         this.#snackbar.success(this.#translate.instant('messages.employeeUpdateSucceeded'));
         this.#router.navigate(['../../'], {relativeTo: this.#activatedRoute})
@@ -290,6 +280,21 @@ export class EmployeeUpdateComponent implements OnInit {
 
   removeAction(index: number) {
     this.permissions.removeAt(index); // Remove field from the array
+  }
+
+  subscribeToLanguageChanges() {
+    this.formGroup.get('language').valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        this.formGroup.get('firstName').reset()
+        this.formGroup.get('lastName').reset()
+        this.formGroup.get('middleName').reset()
+
+        this.formGroup.get('firstName').setValidators(this.basicValidations);
+        this.formGroup.get('lastName').setValidators(this.basicValidations);
+        this.formGroup.get('middleName').setValidators(this.basicValidations);
+      })
+    ).subscribe()
   }
 
   protected readonly Role = Role;

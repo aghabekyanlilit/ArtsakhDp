@@ -67,6 +67,12 @@ export class FamilyComponent implements OnInit{
       && p.actionTypes.includes(ActionType.Edit))
   }
 
+  get hasCustomerEditPermission(){
+    return this.user()?.verificationStatus != VerificationStatus.Rejected
+      && this.user()?.verificationStatus != VerificationStatus.InProgress
+      && this.user()?.verificationStatus != VerificationStatus.UnderReview
+  }
+
   protected readonly family = toSignal(
     this.refreshFamilyMembers$.pipe(
       tap(_ => this.isLoading.set(true)),

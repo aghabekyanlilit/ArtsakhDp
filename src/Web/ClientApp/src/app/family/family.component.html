@@ -13,10 +13,19 @@
         </mat-card-subtitle>
       </mat-card-header>
       <mat-card-actions align="end">
-        @if(hasEditPermission){
+        @if(!isCustomer && hasEditPermission){
           <button mat-button (click)="navigateToHeadDataForm()">{{ 'edit' | translate }}
             <mat-icon class="material-icons-outlined">edit</mat-icon>
           </button>
+        }
+        @if(isCustomer){
+          <div [matTooltip]="'validationMessages.customerEditAccess' | translate"
+               [matTooltipDisabled]="hasCustomerEditPermission">
+            <button mat-button (click)="navigateToHeadDataForm()" [disabled]="!hasCustomerEditPermission">
+              {{ 'edit' | translate }}
+              <mat-icon class="material-icons-outlined">edit</mat-icon>
+            </button>
+          </div>
         }
         <button mat-button (click)="viewDetails(id())">{{ 'details' | translate }}
           <mat-icon class="material-icons-outlined">info</mat-icon>

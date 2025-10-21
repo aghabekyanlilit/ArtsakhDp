@@ -136,25 +136,7 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup?.get('documentIssuer').updateValueAndValidity();
     });
 
-    this.formGroup.get('language')?.valueChanges.pipe(
-      takeUntilDestroyed(this.destroyRef),
-    ).subscribe(() => {
-      this.formGroup.get('firstName')?.setValidators([
-        this.#languageValidator.getPattern(this.formGroup.get('language').value)
-      ]);
-      this.formGroup.get('firstName')?.updateValueAndValidity();
-
-      this.formGroup.get('lastName')?.setValidators([
-        this.#languageValidator.getPattern(this.formGroup.get('language').value)
-      ]);
-      this.formGroup.get('lastName')?.updateValueAndValidity();
-
-      this.formGroup.get('middleName')?.setValidators([
-        this.#languageValidator.getPattern(this.formGroup.get('language').value)
-      ]);
-      this.formGroup.get('middleName')?.updateValueAndValidity();
-    });
-
+    this.subscribeToLanguageChanges();
     this.subscribeToNotCitizenChanges();
     this.setupConditionalValidators();
   }
@@ -456,6 +438,24 @@ export class FamilyMemberFormComponent implements OnInit {
           this.searchMemberForm.get('birthdate').addValidators(Validators.required)
           this.searchMemberForm.get('birthdate').updateValueAndValidity()
         }
+      })
+    ).subscribe()
+  }
+
+  subscribeToLanguageChanges(){
+    this.formGroup.get('language').valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        this.formGroup.get('firstName').reset()
+        this.formGroup.get('lastName').reset()
+        this.formGroup.get('middleName').reset()
+
+        this.formGroup.get('firstName').setValidators([
+          Validators.required, this.#languageValidator.getPattern(res)]);
+        this.formGroup.get('lastName').setValidators([
+          Validators.required, this.#languageValidator.getPattern(res)]);
+        this.formGroup.get('middleName').setValidators([
+          Validators.required, this.#languageValidator.getPattern(res)]);
       })
     ).subscribe()
   }

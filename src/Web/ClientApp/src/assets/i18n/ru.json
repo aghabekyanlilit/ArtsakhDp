@@ -573,7 +573,8 @@
     "InvalidEmailFormat": "Неверный формат электронной почты",
     "OwnershipPercentageRange": "Неправильный диапазон процентов владения",
     "CoOwnersPercentageExceeded": "Превышен процент совладельцев",
-    "CoOwnersShouldBeEmptyIfFullOwnership": "Если полная собственность, поле совладельцев должно быть пустым"
+    "CoOwnersShouldBeEmptyIfFullOwnership": "Если полная собственность, поле совладельцев должно быть пустым",
+    "customerEditAccess": "Редактирование недоступно, так как статус — В процессе, На проверке или Отклонено",
   },
   "serverErrors": {
     "DATA_MISMATCH": "Введённые данные неверны",

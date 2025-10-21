@@ -14,7 +14,7 @@
     [separateDialCode]="separateDialCode"
     [numberFormat]="PhoneNumberFormat.National"
     [formControl]="formControl"></ngx-intl-tel-input>
-  <mat-error *ngIf="control.hasError('required')" class="mat-body-small error">
+  <mat-error *ngIf="control.hasError('required') && control.touched" class="mat-body-small error">
     {{ 'validationMessages.required' | translate }}
   </mat-error>
   <mat-error *ngIf="control.hasError('serverError')" class="mat-body-small error">

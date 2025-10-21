@@ -129,6 +129,7 @@ export class CoOwnerDialogComponent implements OnInit {
     let birthdate = formatDate(this.form.get('birthdate').value, 'yyyy-MM-dd', 'hy-AM');
 
     this.lostPropertiesService.getCoOwnerBySSN(ssn, birthdate).pipe(
+      takeUntilDestroyed(this.destroyRef),
       tap(res => {
         this.isLoading.set(false);
 
