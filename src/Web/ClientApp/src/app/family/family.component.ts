@@ -55,7 +55,7 @@ export class FamilyComponent implements OnInit{
   }
 
   get isCustomer() {
-    return this.user()?.roles.includes('User');
+    return this.user()?.roles.includes('Customer');
   }
   get isAdmin(){
     return this.user()?.roles.includes('Admin') || this.user()?.roles.includes('SuperAdmin')

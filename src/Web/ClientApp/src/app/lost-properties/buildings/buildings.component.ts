@@ -58,7 +58,7 @@ export class BuildingsComponent implements OnInit{
   }
 
   get isApprovedCustomer() {
-    return this.user()?.roles.includes('User') && this.user()?.verificationStatus == VerificationStatus.Approved;
+    return this.user()?.roles.includes('Customer') && this.user()?.verificationStatus == VerificationStatus.Approved;
   }
 
   addBuilding() {

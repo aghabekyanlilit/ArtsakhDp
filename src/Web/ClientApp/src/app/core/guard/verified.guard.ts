@@ -37,7 +37,7 @@ export class VerifiedGuard implements CanActivate {
         const needsHeadDataForm = (
           userData.verificationStatus == VerificationStatus.None &&
           userData.roles.length === 1 &&
-          userData.roles.includes('User')
+          userData.roles.includes('Customer')
         );
 
         if (needsHeadDataForm && state.url !== '/head-data-form') {

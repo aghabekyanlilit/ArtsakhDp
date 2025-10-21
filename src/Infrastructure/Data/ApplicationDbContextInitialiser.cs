@@ -102,13 +102,14 @@ public class ApplicationDbContextInitialiser
     private async Task SeedRolesAsync()
     {
         await RenameViewerRoleAsync();
+        await RenameUserRoleAsync();
 
         var allRoles = new[]
         {
             Roles.Admin,
             Roles.Coordinator,
             Roles.Operator,
-            Roles.User,
+            Roles.Customer,
             Roles.Secretary
         };
 
@@ -128,6 +129,22 @@ public class ApplicationDbContextInitialiser
         {
             viewerRole.Name = Roles.Secretary;
             viewerRole.NormalizedName = Roles.Secretary.ToUpper();
+
+            var result = await _roleManager.UpdateAsync(viewerRole);
+            if (!result.Succeeded)
+            {
+                throw new Exception("Failed to rename role: " + string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
+        }
+    }
+
+    private async Task RenameUserRoleAsync()
+    {
+        var viewerRole = await _roleManager.FindByNameAsync("User");
+        if (viewerRole != null)
+        {
+            viewerRole.Name = Roles.Customer;
+            viewerRole.NormalizedName = Roles.Customer.ToUpper();
 
             var result = await _roleManager.UpdateAsync(viewerRole);
             if (!result.Succeeded)

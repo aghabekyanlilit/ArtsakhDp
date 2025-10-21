@@ -2,6 +2,7 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Services;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.Addresses;
 using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.Audits;
@@ -86,5 +87,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<IPersonMergeService, PersonMergeService>();
         builder.Services.AddScoped<ICoOwnerService, CoOwnerService>();
         builder.Services.AddScoped<IVerificationManager, VerificationManager>();
+        builder.Services.AddScoped<IActionHistoryService, ActionHistoryService>();
     }
 }

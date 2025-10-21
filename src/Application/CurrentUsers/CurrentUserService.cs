@@ -41,7 +41,7 @@ public class CurrentUserService : ICurrentUserService
         return value ?? false;
     }
 
-    private IEnumerable<string> GetUserRoles()
+    public IEnumerable<string> GetUserRoles()
     {
         return _httpContextAccessor.HttpContext?.User?.Claims
                    .Where(c => c.Type == Claims.Role)

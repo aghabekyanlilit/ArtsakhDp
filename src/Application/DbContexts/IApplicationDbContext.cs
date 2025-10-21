@@ -42,6 +42,7 @@ public interface IApplicationDbContext
     DbSet<VerificationStatusHistory> VerificationStatusHistories { get; }
     DbSet<EmployeeProfile> EmployeeProfiles { get; }
     DbSet<PersonMergeHistory> PersonMergeHistories { get; }
+    DbSet<ActionHistory> ActionHistories { get; }
     DbSet<T> Set<T>() where T : class;
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();

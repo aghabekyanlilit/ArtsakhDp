@@ -81,7 +81,7 @@ export class NavMenuComponent implements OnInit {
   }
 
   get isCustomer() {
-    return this.user()?.roles.includes('User');
+    return this.user()?.roles.includes('Customer');
   }
 
   get isSuperAdmin() {
