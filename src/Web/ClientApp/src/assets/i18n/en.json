@@ -115,6 +115,9 @@
     "translateDataTitle": "Translate Data",
     "status": "Status",
     "reason": "The reason of deactivation",
+    "hasAccount": "Account",
+    "authorized": "Authorized",
+    "unauthorized": "Unauthorized",
     "statusHistory": {
       "datetime": "Date",
       "previousStatus": "Previous Status",
@@ -397,8 +400,6 @@
     "inactiveUsers": "Deactivated users",
     "translateData": "Translate data",
     "statusHistory": "Status change history",
-    "authorized": "Authorized",
-    "unauthorized": "Unauthorized",
     "stages": {
       "All": "All",
       "None": "Incomplete data",

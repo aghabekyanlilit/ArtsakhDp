@@ -46,3 +46,34 @@ table {
 .icon-flip{
   transform: scaleX(-1)
 }
+
+.auth-status{
+  border-radius: 5px;
+  padding: 0 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.auth-status mat-icon{
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.authorized{
+  background-color: rgba(244, 252, 239, 1) !important;
+  border: 1px solid rgba(217, 230, 212, 1) !important;
+  color: rgba(0, 78, 26, 1) !important;
+}
+
+.unauthorized{
+  background-color: rgba(255, 255, 255, 1);
+  border: 1px solid rgba(255, 218, 214, 1);
+  color: rgba(186, 26, 26, 1);
+}

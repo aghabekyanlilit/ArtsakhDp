@@ -116,6 +116,9 @@
     "translateDataTitle": "Перевести данные",
     "status": "Статус",
     "disableReason": "Причина деактивации",
+    "hasAccount": "Аккаунт",
+    "authorized": "Авторизован",
+    "unauthorized": "Неавторизован",
     "statusHistory": {
       "datetime": "Дата",
       "previousStatus": "Предыдущий статус",
@@ -399,8 +402,6 @@
     "inactiveUsers": "Деактивированные пользователи",
     "translateData": "Перевести данные",
     "statusHistory": "Хронология переходов по статусам",
-    "authorized": "Авторизован",
-    "unauthorized": "Неавторизован",
     "stages": {
       "All": "Все данные",
       "None": "Неполные данные",
