@@ -12,7 +12,7 @@ import {MatMenuModule} from "@angular/material/menu";
 import {MatPaginator, MatPaginatorModule, PageEvent} from "@angular/material/paginator";
 import {MatSelectModule} from "@angular/material/select";
 import {MatTabsModule} from "@angular/material/tabs";
-import {DatePipe, NgIf, NgTemplateOutlet} from "@angular/common";
+import {DatePipe, NgClass, NgIf, NgTemplateOutlet} from "@angular/common";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
@@ -69,7 +69,8 @@ export interface StatusTab {
     MatDatepickerToggle,
     RouterLink,
     HasPermissionDirective,
-    NgIf
+    NgIf,
+    NgClass
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css'
@@ -93,6 +94,7 @@ export class PeopleComponent implements OnInit {
     {def: "registrationAddress", visible: true},
     {def: "email", visible: true},
     {def: "isPreverified", visible: true},
+    {def: "hasAccount", visible: true},
     {def: "actions", visible: true}
   ];
 

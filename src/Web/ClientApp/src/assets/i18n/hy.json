@@ -115,6 +115,9 @@
     "translateDataTitle": "Թարգմանել տվյալները",
     "status": "Կարգավիճակ",
     "reason": "Ապաակտիվացման պատճառը",
+    "hasAccount": "Հաշիվ",
+    "authorized": "Գրանցված",
+    "unauthorized": "Ոչ գրանցված",
     "statusHistory": {
       "datetime": "Ամսաթիվ",
       "previousStatus": "Նախորդ կարգավիճակ",
@@ -397,8 +400,6 @@
     "inactiveUsers": "Ապաակտիվացված օգտատերեր",
     "translateData": "Թարգմանել տվյալները",
     "statusHistory": "Կարգավիճակի փոփոխման պատմություն",
-    "authorized": "Գրանցված",
-    "unauthorized": "Ոչ գրանցված",
     "stages": {
       "All": "Բոլորը",
       "None": "Անավարտ տվյալներ",

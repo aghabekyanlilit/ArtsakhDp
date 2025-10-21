@@ -62,7 +62,7 @@
               <app-verification-status [status]="member.verificationStatus"></app-verification-status>
               <div [ngClass]="member.isRegisteredUser ? 'auth-status authorized' : 'auth-status unauthorized'">
                 <mat-icon class="material-symbols-outlined">account_box</mat-icon>
-                <span>{{ (member.isRegisteredUser ? 'people.authorized' : 'people.unauthorized') | translate }}</span>
+                <span>{{ (member.isRegisteredUser ? 'person.authorized' : 'person.unauthorized') | translate }}</span>
               </div>
             </mat-card-subtitle>
           </mat-card-header>

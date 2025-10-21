@@ -181,6 +181,16 @@
       <td mat-cell *matCellDef="let element">{{ element.email }}</td>
     </ng-container>
 
+    <ng-container matColumnDef="hasAccount">
+      <th mat-header-cell *matHeaderCellDef>{{ 'person.hasAccount' | translate }}</th>
+      <td mat-cell *matCellDef="let element">
+        <div [ngClass]="element.isUser ? 'auth-status authorized' : 'auth-status unauthorized'">
+          <mat-icon class="material-symbols-outlined">account_box</mat-icon>
+          <span>{{ (element.isUser ? 'person.authorized' : 'person.unauthorized') | translate }}</span>
+        </div>
+      </td>
+    </ng-container>
+
     <!-- Is Pre-Verified Column -->
     <ng-container matColumnDef="isPreverified">
       <th mat-header-cell *matHeaderCellDef>{{ 'person.isPreverified' | translate }}</th>
