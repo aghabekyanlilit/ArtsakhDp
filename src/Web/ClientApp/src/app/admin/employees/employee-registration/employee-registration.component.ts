@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal, ViewEncapsulation} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, signal, ViewEncapsulation} from '@angular/core';
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {
   FormArray,
@@ -39,6 +39,7 @@ import {LanguageSupportService} from "../../../core/services/language-support.se
 import {WhiteSpaceValidatorService} from "../../../core/services/white-space-validator.service";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 import { ValidationPatterns } from '../../../core/constants/validation-patterns';
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
   selector: 'app-employee-registration',
@@ -73,7 +74,7 @@ import { ValidationPatterns } from '../../../core/constants/validation-patterns'
 })
 export class EmployeeRegistrationComponent implements OnInit {
   formGroup: FormGroup;
-  private _onDestroy = new Subject<void>();
+  private destroyRef = inject(DestroyRef);
   #activatedRoute = inject(ActivatedRoute);
   #fb = inject(FormBuilder);
   #employees = inject(EmployeesService);
@@ -121,16 +122,7 @@ export class EmployeeRegistrationComponent implements OnInit {
       this.permissions!.updateValueAndValidity();
     });
 
-    this.formGroup.get('language')?.valueChanges.subscribe(() => {
-      this.formGroup.get('firstName')?.setValidators(this.basicValidations);
-      this.formGroup.get('firstName')?.updateValueAndValidity();
-
-      this.formGroup.get('lastName')?.setValidators(this.basicValidations);
-      this.formGroup.get('lastName')?.updateValueAndValidity();
-
-      this.formGroup.get('middleName')?.setValidators(this.basicValidations);
-      this.formGroup.get('middleName')?.updateValueAndValidity();
-    });
+    this.subscribeToLanguageChanges()
   }
 
   buildForm(data?: any): any {
@@ -248,7 +240,7 @@ export class EmployeeRegistrationComponent implements OnInit {
 
     const request$: any = this.#employees.create(command);
     request$.pipe(
-      takeUntil(this._onDestroy),
+      takeUntilDestroyed(this.destroyRef),
       tap(() => {
         this.#snackbar.success(this.#translate.instant('messages.employeeRegistrationSucceeded'));
         this.#router.navigate(['../'], {relativeTo: this.#activatedRoute})
@@ -280,6 +272,21 @@ export class EmployeeRegistrationComponent implements OnInit {
       .map(control => control.get('informationType')?.value)
       .filter(value => value !== null && value !== undefined);
     return selectedTypes.length < this.informationTypes.length;
+  }
+
+  subscribeToLanguageChanges() {
+    this.formGroup.get('language').valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        this.formGroup.get('firstName').reset()
+        this.formGroup.get('lastName').reset()
+        this.formGroup.get('middleName').reset()
+
+        this.formGroup.get('firstName').setValidators(this.basicValidations);
+        this.formGroup.get('lastName').setValidators(this.basicValidations);
+        this.formGroup.get('middleName').setValidators(this.basicValidations);
+      })
+    ).subscribe()
   }
 
   protected readonly Role = Role;
