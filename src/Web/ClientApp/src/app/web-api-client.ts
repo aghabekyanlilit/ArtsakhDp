@@ -3715,7 +3715,6 @@ export interface IPeopleClient {
     people_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_TribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     people_UpdateLanguageNames(request: UpdatePersonNameCommand): Observable<void>;
     people_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
-    people_MergePeople(request: MergePeopleCommand): Observable<string>;
     people_GetPersonFormDataById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailBaseResponse>;
 }
 
@@ -4263,59 +4262,6 @@ export class PeopleClient implements IPeopleClient {
         return _observableOf(null as any);
     }
 
-    people_MergePeople(request: MergePeopleCommand): Observable<string> {
-        let url_ = this.baseUrl + "/api/People/merge";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(request);
-
-        let options_ : any = {
-            body: content_,
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPeople_MergePeople(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPeople_MergePeople(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<string>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<string>;
-        }));
-    }
-
-    protected processPeople_MergePeople(response: HttpResponseBase): Observable<string> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-                result200 = resultData200 !== undefined ? resultData200 : <any>null;
-    
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
     people_GetPersonFormDataById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailBaseResponse> {
         let url_ = this.baseUrl + "/api/People/form-data?";
         if (personId !== undefined && personId !== null)
@@ -4847,14 +4793,15 @@ export class PersonFilesClient implements IPersonFilesClient {
     }
 }
 
-export interface IPersonMergeHistoriesClient {
-    personMergeHistories_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonMergeHistoryResponse>;
+export interface IPersonMergeClient {
+    personMerge_MergePeople(request: MergePeopleCommand): Observable<string>;
+    personMerge_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonMergeHistoryResponse>;
 }
 
 @Injectable({
     providedIn: 'root'
 })
-export class PersonMergeHistoriesClient implements IPersonMergeHistoriesClient {
+export class PersonMergeClient implements IPersonMergeClient {
     private http: HttpClient;
     private baseUrl: string;
     protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
@@ -4864,8 +4811,61 @@ export class PersonMergeHistoriesClient implements IPersonMergeHistoriesClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    personMergeHistories_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonMergeHistoryResponse> {
-        let url_ = this.baseUrl + "/api/PersonMergeHistories?";
+    personMerge_MergePeople(request: MergePeopleCommand): Observable<string> {
+        let url_ = this.baseUrl + "/api/PersonMerge/merge";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPersonMerge_MergePeople(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPersonMerge_MergePeople(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processPersonMerge_MergePeople(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    personMerge_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonMergeHistoryResponse> {
+        let url_ = this.baseUrl + "/api/PersonMerge?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
@@ -4889,11 +4889,11 @@ export class PersonMergeHistoriesClient implements IPersonMergeHistoriesClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPersonMergeHistories_GetPaginated(response_);
+            return this.processPersonMerge_GetPaginated(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processPersonMergeHistories_GetPaginated(response_ as any);
+                    return this.processPersonMerge_GetPaginated(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<PaginatedListOfPersonMergeHistoryResponse>;
                 }
@@ -4902,7 +4902,7 @@ export class PersonMergeHistoriesClient implements IPersonMergeHistoriesClient {
         }));
     }
 
-    protected processPersonMergeHistories_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfPersonMergeHistoryResponse> {
+    protected processPersonMerge_GetPaginated(response: HttpResponseBase): Observable<PaginatedListOfPersonMergeHistoryResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -11029,46 +11029,6 @@ export interface IUpdatePersonNameCommand {
     name?: PersonNameInfo;
 }
 
-export class MergePeopleCommand implements IMergePeopleCommand {
-    firstPersonId?: string;
-    secondPersonId?: string;
-
-    constructor(data?: IMergePeopleCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.firstPersonId = _data["firstPersonId"];
-            this.secondPersonId = _data["secondPersonId"];
-        }
-    }
-
-    static fromJS(data: any): MergePeopleCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new MergePeopleCommand();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["firstPersonId"] = this.firstPersonId;
-        data["secondPersonId"] = this.secondPersonId;
-        return data;
-    }
-}
-
-export interface IMergePeopleCommand {
-    firstPersonId?: string;
-    secondPersonId?: string;
-}
-
 export class PersonDetailBaseResponse implements IPersonDetailBaseResponse {
     language?: Language;
     firstName?: string;
@@ -11820,6 +11780,46 @@ export class DeletePersonFileCommand implements IDeletePersonFileCommand {
 export interface IDeletePersonFileCommand {
     personId?: string | undefined;
     fileMetadataId?: string;
+}
+
+export class MergePeopleCommand implements IMergePeopleCommand {
+    firstPersonId?: string;
+    secondPersonId?: string;
+
+    constructor(data?: IMergePeopleCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.firstPersonId = _data["firstPersonId"];
+            this.secondPersonId = _data["secondPersonId"];
+        }
+    }
+
+    static fromJS(data: any): MergePeopleCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new MergePeopleCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["firstPersonId"] = this.firstPersonId;
+        data["secondPersonId"] = this.secondPersonId;
+        return data;
+    }
+}
+
+export interface IMergePeopleCommand {
+    firstPersonId?: string;
+    secondPersonId?: string;
 }
 
 export class PaginatedListOfPersonMergeHistoryResponse implements IPaginatedListOfPersonMergeHistoryResponse {

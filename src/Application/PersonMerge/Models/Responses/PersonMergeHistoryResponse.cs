@@ -1,4 +1,4 @@
-﻿namespace ArtsakhApp.Application.PersonMergeHistories.Models.Responses;
+﻿namespace ArtsakhApp.Application.PersonMerge.Models.Responses;
 public class PersonMergeHistoryResponse
 {
     public Guid Id { get; set; }

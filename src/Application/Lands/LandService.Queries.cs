@@ -453,6 +453,7 @@ public partial class LandService
                 l.HasCertificateFiles,
                 l.VerificationStatus,
                 l.Person.PersonTranslations,
+                l.Person.SocialCard,
                 l.Code,
                 Address = new
                 {
@@ -494,6 +495,7 @@ public partial class LandService
             },
             OwnerFullName = TranslationHelper.GetLocalizedValue(l.PersonTranslations, langCode, t => t.FirstName) + " " +
                             TranslationHelper.GetLocalizedValue(l.PersonTranslations, langCode, t => t.LastName),
+            OwnerSocialCard = l.SocialCard,
             CoOwners = [.. l.CoOwners.Select(co => new CoOwnerResponse
            {
                Id = co.PersonId,

@@ -509,6 +509,7 @@ public partial class LegalPersonService
                 b.HasRegistryExtractFiles,
                 b.VerificationStatus,
                 b.Person.PersonTranslations,
+                b.Person.SocialCard,
                 b.Code,
                 Address = new
                 {
@@ -566,6 +567,7 @@ public partial class LegalPersonService
             },
             OwnerFullName = TranslationHelper.GetLocalizedValue(b.PersonTranslations, langCode, t => t.FirstName) + " " +
                             TranslationHelper.GetLocalizedValue(b.PersonTranslations, langCode, t => t.LastName),
+            OwnerSocialCard = b.SocialCard,
             CoOwners = [.. b.CoOwners.Select(co => new CoOwnerResponse
             {
                 Id = co.PersonId,

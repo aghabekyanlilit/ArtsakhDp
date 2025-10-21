@@ -7,7 +7,6 @@ using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.People;
-using ArtsakhApp.Application.People.Models.Commands.Merge;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using ArtsakhApp.Application.People.Models.Commands.Update;
@@ -15,7 +14,6 @@ using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses.Base;
 using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Domain.Common;
-using ArtsakhApp.Domain.Constants;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -124,16 +122,6 @@ public class PeopleController(
     {
         await personService.ChangeVerificationStatusAsync(request, cancellationToken);
         return NoContent();
-    }
-
-    [Authorize(Policy = Policies.EmployeeOnly)]
-    [HttpPost("merge")]
-    public async Task<ActionResult<Guid>> MergePeople(
-        [FromBody] MergePeopleCommand request,
-        CancellationToken cancellationToken)
-    {
-        var mergedPersonId = await personService.MergePeopleAsync(request, cancellationToken);
-        return Ok(mergedPersonId);
     }
 
     private async Task<IActionResult> HandlePersonUpdateAsync(

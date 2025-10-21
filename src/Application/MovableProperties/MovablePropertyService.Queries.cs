@@ -402,6 +402,7 @@ public partial class MovablePropertyService
                 b.HasTechnicalPassportFiles,
                 b.VerificationStatus,
                 b.Person.PersonTranslations,
+                b.Person.SocialCard,
                 b.Code,
                 CoOwners = context.AssetCoOwnerships
                     .Where(a => a.AssetId == b.Id && a.AssetType == AssetType.MovableProperty)
@@ -431,6 +432,7 @@ public partial class MovablePropertyService
             Code = b.Code,
             OwnerFullName = TranslationHelper.GetLocalizedValue(b.PersonTranslations, langCode, t => t.FirstName) + " " +
                             TranslationHelper.GetLocalizedValue(b.PersonTranslations, langCode, t => t.LastName),
+            OwnerSocialCard = b.SocialCard,
             CoOwners = [.. b.CoOwners.Select(co => new CoOwnerResponse
             {
                 Id = co.PersonId,
