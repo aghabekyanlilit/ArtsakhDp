@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.ActionHistories;
@@ -21,7 +22,8 @@ public class EmployeeService(
     UserManager<User> userManager,
     IApplicationDbContext context,
     IEmployeePermissionService employeePermissionService,
-    IActionHistoryService actionHistoryService) : IEmployeeService
+    IActionHistoryService actionHistoryService,
+    IUserTokenService userTokenService) : IEmployeeService
 {
     public async Task UpdateEmployeeAsync(UpdateEmployeeCommand request, CancellationToken cancellationToken)
     {
@@ -38,8 +40,9 @@ public class EmployeeService(
         if (user.DisableDate != null)
             throw new RestApiResponseException("Cannot edit data of a deactivated employee.");
 
-        user.PreferredLanguage = request.Name.Language;
+        bool sensitiveDataChanged = false;
 
+        user.PreferredLanguage = request.Name.Language;
         user.EmployeeProfile.FirstName = request.Name.FirstName;
         user.EmployeeProfile.LastName = request.Name.LastName;
         user.EmployeeProfile.MiddleName = request.Name.MiddleName;
@@ -53,6 +56,7 @@ public class EmployeeService(
             user.PhoneNumberConfirmed = false;
             user.UserName = newUserName;
             user.SmsVerificationAttempts = 0;
+            sensitiveDataChanged = true;
         }
 
         if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
@@ -60,6 +64,7 @@ public class EmployeeService(
             user.Email = request.Email;
             user.EmailConfirmed = false;
             user.EmailVerificationAttempts = 0;
+            sensitiveDataChanged = true;
         }
 
         var currentRoles = await userManager.GetRolesAsync(user);
@@ -78,22 +83,38 @@ public class EmployeeService(
                 var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
                 throw new RestApiResponseException(errors);
             }
+
+            sensitiveDataChanged = true;
         }
 
         var existingPermissions = await context.EmployeePermissions
             .Where(p => p.EmployeeProfileId == user.EmployeeProfile.Id)
             .ToListAsync(cancellationToken);
 
-        context.EmployeePermissions.RemoveRange(existingPermissions);
+        var newPermissions = employeePermissionService.CreatePermissions(request.Permissions, user.EmployeeProfile.Id);
 
-        if (request.Permissions?.Count > 0)
+        bool permissionsChanged = !existingPermissions
+            .Select(p => new { p.InformationType, p.ActionType })
+            .OrderBy(p => p.InformationType).ThenBy(p => p.ActionType)
+            .SequenceEqual(
+                newPermissions.Select(p => new { p.InformationType, p.ActionType })
+                              .OrderBy(p => p.InformationType).ThenBy(p => p.ActionType)
+            );
+
+        if (permissionsChanged)
         {
-            employeePermissionService.ValidatePermissions(request.Permissions);
-            var newPermissions = employeePermissionService.CreatePermissions(request.Permissions, user.EmployeeProfile.Id);
+            context.EmployeePermissions.RemoveRange(existingPermissions);
             context.EmployeePermissions.AddRange(newPermissions);
+            sensitiveDataChanged = true;
         }
 
         await context.CommitTransactionAsync();
+
+        if (sensitiveDataChanged)
+        {
+            await userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
+            await userManager.UpdateSecurityStampAsync(user);
+        }
 
         await actionHistoryService.CreateAsync(
             entityId: Guid.Parse(user.Id),

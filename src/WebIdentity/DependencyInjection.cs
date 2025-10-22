@@ -1,6 +1,8 @@
 ﻿using System.Reflection;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Filters;
+using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure.Data;
@@ -65,6 +67,12 @@ public static class DependencyInjection
             .AddDefaultTokenProviders()
             .AddDefaultUI();
 
+        builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+        {
+            // enables immediate logout, after updating the user's stat.
+            options.ValidationInterval = TimeSpan.Zero;
+        });
+
         builder.Services.AddQuartz(options =>
         {
             options.UseSimpleTypeLoader();
@@ -80,6 +88,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IAccountVerificationService, AccountVerificationService>();
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+        builder.Services.AddScoped<IUserTokenService, UserTokenService>();
 
         builder.Services.AddOpenIddict()
             .AddCore(options =>

@@ -1,5 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.ActionHistories;
@@ -25,6 +27,7 @@ public class UserService : IUserService
     private readonly IDateTime _dateTime;
     private readonly IOpenIddictTokenManager _tokenManager;
     private readonly IActionHistoryService _actionHistoryService;
+    private readonly IUserTokenService _userTokenService;
 
     public UserService(
         UserManager<User> userManager,
@@ -32,7 +35,8 @@ public class UserService : IUserService
         IApplicationSettings settings,
         IDateTime dateTime,
         IOpenIddictTokenManager tokenManager,
-        IActionHistoryService actionHistoryService)
+        IActionHistoryService actionHistoryService,
+        IUserTokenService userTokenService)
     {
         _userManager = userManager;
         _currentUserService = currentUserService;
@@ -40,6 +44,7 @@ public class UserService : IUserService
         _dateTime = dateTime;
         _tokenManager = tokenManager;
         _actionHistoryService = actionHistoryService;
+        _userTokenService = userTokenService;
     }
 
     public async Task ChangePhoneNumberAsync(ChangePhoneNumberCommand request, CancellationToken cancellationToken)
@@ -59,6 +64,7 @@ public class UserService : IUserService
         user.PhoneNumber = request.NewPhoneNumber;
         user.UserName = $"{request.CountryCode}{request.NewPhoneNumber.Replace(" ", "")}";
 
+        await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
         await _userManager.UpdateAsync(user);
 
         await _actionHistoryService.CreateAsync(
@@ -84,6 +90,7 @@ public class UserService : IUserService
 
         user.Email = request.NewEmail;
 
+        await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
         await _userManager.UpdateAsync(user);
 
         await _actionHistoryService.CreateAsync(
@@ -149,7 +156,7 @@ public class UserService : IUserService
         user.DisableReason = request.Reason;
 
         await LockoutUserAsync(user);
-        await RevokeUserTokensAsync(user.Id, cancellationToken);
+        await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
 
         await _userManager.UpdateAsync(user);
         await _userManager.UpdateSecurityStampAsync(user);
@@ -195,14 +202,5 @@ public class UserService : IUserService
     {
         await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
         await _userManager.ResetAccessFailedCountAsync(user);
-    }
-
-    private async Task RevokeUserTokensAsync(string userId, CancellationToken cancellationToken)
-    {
-        var tokens = await _tokenManager.FindBySubjectAsync(userId, cancellationToken).ToListAsync();
-        foreach (var token in tokens)
-        {
-            await _tokenManager.TryRevokeAsync(token, cancellationToken);
-        }
     }
 }

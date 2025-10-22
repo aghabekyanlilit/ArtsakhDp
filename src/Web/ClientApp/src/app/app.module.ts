@@ -25,6 +25,7 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "./shared/loader/loader.component";
 import {UserService} from "./admin/user/user.service";
 import {firstValueFrom} from "rxjs";
+import { environment } from '../environments/environment';
 
 registerLocaleData(localeHy, 'hy-AM');
 
@@ -55,7 +56,7 @@ export function initializeLanguageService(languageService: LanguageSupportServic
         }),
         AuthModule.forRoot({
             config: {
-                authority: "https://localhost:6001",
+                authority: environment.auth_url,
                 redirectUrl: window.location.origin,
                 postLogoutRedirectUri: window.location.origin,
                 clientId: 'client_web',
@@ -96,7 +97,7 @@ export function initializeLanguageService(languageService: LanguageSupportServic
           deps: [HttpClient],
         }
       })),
-    {provide: IDENTITY_API_BASE_URL, useValue: 'https://localhost:6001'}
+    { provide: IDENTITY_API_BASE_URL, useValue: environment.auth_url }
   ]
 })
 export class AppModule {

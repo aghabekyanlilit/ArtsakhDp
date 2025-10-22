@@ -158,6 +158,11 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
                     return Redirect(_configuration["Urls:CustomerUrl"]!);
                 }
 
+                if (Uri.TryCreate(returnUrl, UriKind.Absolute, out var parsedUrl))
+                {
+                    return Redirect(returnUrl);
+                }
+
                 return LocalRedirect(returnUrl);
             }
 

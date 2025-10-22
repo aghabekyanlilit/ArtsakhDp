@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
@@ -10,7 +11,8 @@ namespace ArtsakhApp.WebIdentity.Identity.Auth;
 
 public class AuthService(
     UserManager<User> userManager,
-    IActionHistoryService actionHistoryService) : IAuthService
+    IActionHistoryService actionHistoryService,
+    IUserTokenService userTokenService) : IAuthService
 {
     public async Task ChangePasswordAsync(ChangePasswordCommand request, CancellationToken cancellationToken)
     {
@@ -24,6 +26,7 @@ public class AuthService(
             throw new RestApiResponseException(ErrorMessage.PasswordChangeFailed);
         }
 
+        await userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
         await userManager.UpdateSecurityStampAsync(user);
 
         await actionHistoryService.CreateAsync(
@@ -88,6 +91,7 @@ public class AuthService(
 
         await userManager.ResetAccessFailedCountAsync(user);
         await userManager.SetLockoutEndDateAsync(user, null);
+        await userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
 
         if (!result.Succeeded)
         {

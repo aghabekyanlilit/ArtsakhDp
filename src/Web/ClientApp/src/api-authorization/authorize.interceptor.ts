@@ -3,6 +3,7 @@ import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse
 import { Observable, throwError } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { environment } from '../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -11,9 +12,8 @@ export class AuthorizeInterceptor implements HttpInterceptor {
   loginUrl: string;
 
   constructor(
-    private securityService: OidcSecurityService,
-    @Inject('BASE_URL') baseUrl: string) {
-    this.loginUrl = `${baseUrl}Identity/Account/Login`;
+    private securityService: OidcSecurityService) {
+    this.loginUrl = `${environment.auth_url}/Identity/Account/Login`;
   }
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
@@ -24,15 +24,20 @@ export class AuthorizeInterceptor implements HttpInterceptor {
         return next.handle(authRequest).pipe(
           catchError((error: HttpErrorResponse) => {
             if (error.status === 401 || error.status === 403) {
-              console.warn('Unauthorized, redirecting to login...');
-              window.location.href = `${this.loginUrl}?ReturnUrl=${window.location.pathname}`;
+              this.securityService.logoffAndRevokeTokens().subscribe(() => {
+                const returnUrl = encodeURIComponent(window.location.href);
+                console.warn('Unauthorized, redirecting to login...');
+                window.location.href = `${this.loginUrl}?ReturnUrl=${returnUrl}`;
+              });
             }
             return throwError(() => error);
           }),
           map((event: HttpEvent<any>) => {
             if (event instanceof HttpResponse && event.url?.startsWith(this.loginUrl)) {
+              const returnUrl = encodeURIComponent(window.location.href);
+
               console.warn('Redirect response detected, forcing login redirect...');
-              window.location.href = `${this.loginUrl}?ReturnUrl=${window.location.pathname}`;
+              window.location.href = `${this.loginUrl}?ReturnUrl=${returnUrl}`;
             }
             return event;
           })
