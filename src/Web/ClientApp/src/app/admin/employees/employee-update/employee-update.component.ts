@@ -122,8 +122,11 @@ export class EmployeeUpdateComponent implements OnInit {
         this.permissions.clear();
         this.permissions!.clearValidators();
       } else {
-        if (this.permissions.length === 0 && this.oldPermissions.length) {
-          this.oldPermissions.forEach(ctrl => this.permissions.push(ctrl));
+        if (this.permissions.length === 0) {
+          if(this.oldPermissions.length)
+            this.oldPermissions.forEach(ctrl => this.permissions.push(ctrl));
+          else
+            this.permissions.push(this.buildPermissionGroup())
         }
         this.permissions!.setValidators([Validators.required]);
       }
@@ -180,10 +183,10 @@ export class EmployeeUpdateComponent implements OnInit {
     return this.formGroup.get('permissions') as FormArray;
   }
 
-  buildPermissionGroup(p: any): FormGroup {
+  buildPermissionGroup(p?: any): FormGroup {
     return this.#fb.group({
-      informationType: [p.informationType, Validators.required],
-      actionTypes: [p.actionTypes, Validators.required]
+      informationType: [p?.informationType, Validators.required],
+      actionTypes: [p?.actionTypes, Validators.required]
     });
   }
 
