@@ -4398,7 +4398,7 @@ export interface IPeopleQueryClient {
     peopleQuery_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
     peopleQuery_GetNonLocalCitizens(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNonLocalCitizenResponse>;
     peopleQuery_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
-    peopleQuery_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
+    peopleQuery_GetById(fromPersonId: string | null | undefined, personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
 }
 
 @Injectable({
@@ -4744,8 +4744,10 @@ export class PeopleQueryClient implements IPeopleQueryClient {
         return _observableOf(null as any);
     }
 
-    peopleQuery_GetById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse> {
+    peopleQuery_GetById(fromPersonId: string | null | undefined, personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse> {
         let url_ = this.baseUrl + "/api/PeopleQuery?";
+        if (fromPersonId !== undefined && fromPersonId !== null)
+            url_ += "fromPersonId=" + encodeURIComponent("" + fromPersonId) + "&";
         if (personId !== undefined && personId !== null)
             url_ += "personId=" + encodeURIComponent("" + personId) + "&";
         if (language !== undefined && language !== null)
@@ -11971,6 +11973,7 @@ export interface IPersonSearchMinimalResponse {
 
 export class PersonDetailResponse extends PersonDetailBaseResponse implements IPersonDetailResponse {
     profilePhoto?: FileMetadataResponse | undefined;
+    relationshipType?: RelationshipType | undefined;
 
     constructor(data?: IPersonDetailResponse) {
         super(data);
@@ -11980,6 +11983,7 @@ export class PersonDetailResponse extends PersonDetailBaseResponse implements IP
         super.init(_data);
         if (_data) {
             this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
+            this.relationshipType = _data["relationshipType"];
         }
     }
 
@@ -11993,6 +11997,7 @@ export class PersonDetailResponse extends PersonDetailBaseResponse implements IP
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
+        data["relationshipType"] = this.relationshipType;
         super.toJSON(data);
         return data;
     }
@@ -12000,6 +12005,17 @@ export class PersonDetailResponse extends PersonDetailBaseResponse implements IP
 
 export interface IPersonDetailResponse extends IPersonDetailBaseResponse {
     profilePhoto?: FileMetadataResponse | undefined;
+    relationshipType?: RelationshipType | undefined;
+}
+
+export enum RelationshipType {
+    Parent = 1,
+    Child = 2,
+    Sibling = 3,
+    Spouse = 4,
+    Relative = 5,
+    Guardian = 6,
+    Other = 7,
 }
 
 export class DeletePersonFileCommand implements IDeletePersonFileCommand {
@@ -12256,16 +12272,6 @@ export interface IAttachFamilyMemberRequest {
     personId?: string;
     relationshipType?: RelationshipType;
     language?: Language;
-}
-
-export enum RelationshipType {
-    Parent = 1,
-    Child = 2,
-    Sibling = 3,
-    Spouse = 4,
-    Relative = 5,
-    Guardian = 6,
-    Other = 7,
 }
 
 export class FamilyMemberBaseResponse implements IFamilyMemberBaseResponse {

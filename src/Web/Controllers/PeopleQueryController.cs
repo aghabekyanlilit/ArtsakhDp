@@ -52,11 +52,12 @@ public class PeopleQueryController(
 
     [HttpGet]
     public async Task<ActionResult<PersonDetailResponse>> GetById(
-     [FromQuery] Guid? personId,
-     [FromQuery] Language? language,
-     CancellationToken cancellationToken)
+         [FromQuery] Guid? fromPersonId,
+         [FromQuery] Guid? personId,
+         [FromQuery] Language? language,
+         CancellationToken cancellationToken)
     {
-        var person = await personService.GetPersonDetailByIdAsync(personId, language, cancellationToken);
+        var person = await personService.GetPersonDetailByIdAsync(fromPersonId, personId, language, cancellationToken);
         return Ok(person);
     }
 }

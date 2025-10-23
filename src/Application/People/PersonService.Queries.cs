@@ -70,14 +70,18 @@ public partial class PersonService
     }
 
     public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(
+       Guid? fromPersonId,
        Guid? personId,
        Language? lang,
        CancellationToken cancellationToken)
     {
+        fromPersonId ??= currentUserService.PersonId;
         personId ??= currentUserService.PersonId;
 
         if (personId == null)
             throw new NotFoundException(nameof(Person));
+
+        RelationshipType? relationshipType = null;
 
         if (currentUserService.IsCustomer())
         {
@@ -85,12 +89,27 @@ public partial class PersonService
 
             if (!isSelf)
             {
-                var isRelated = await context.PersonRelationships
-                    .AnyAsync(p => p.FromPersonId == currentUserService.PersonId && p.ToPersonId == personId, cancellationToken);
+                var relationship = await context.PersonRelationships
+                .AsNoTracking()
+                .Where(p => p.FromPersonId == fromPersonId && p.ToPersonId == personId)
+                .Select(p => new { p.RelationshipType })
+                .FirstOrDefaultAsync(cancellationToken) 
+                ?? throw new NotFoundException(nameof(PersonRelationship));
 
-                if (!isRelated)
-                    throw new ForbiddenAccessException();
+                relationshipType = relationship.RelationshipType;
             }
+        }
+
+        else if (fromPersonId != null)
+        {
+            var relationship = await context.PersonRelationships
+               .AsNoTracking()
+               .Where(p => p.FromPersonId == fromPersonId && p.ToPersonId == personId)
+               .Select(p => new { p.RelationshipType })
+               .FirstOrDefaultAsync(cancellationToken)
+               ?? throw new NotFoundException(nameof(PersonRelationship));
+
+            relationshipType = relationship.RelationshipType;
         }
 
         var personData = await context.People
@@ -210,6 +229,8 @@ public partial class PersonService
         response.RegistrationAddressResponse = AddressMappings.MapProjectedAddress(registrationAddress!, langCode);
         response.ResidentialAddressResponse = AddressMappings.MapProjectedAddress(residentialAddress!, langCode);
         response.BirthplaceResponse = AddressMappings.MapProjectedAddress(birthplaceAddress!, langCode);
+        response.RelationshipType = relationshipType;
+
         return response;
     }
 

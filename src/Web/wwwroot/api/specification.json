@@ -4366,7 +4366,7 @@
         "operationId": "PeopleQuery_GetById",
         "parameters": [
           {
-            "name": "personId",
+            "name": "fromPersonId",
             "in": "query",
             "schema": {
               "type": "string",
@@ -4374,6 +4374,16 @@
               "nullable": true
             },
             "x-position": 1
+          },
+          {
+            "name": "personId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 2
           },
           {
             "name": "language",
@@ -4386,7 +4396,7 @@
                 }
               ]
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -9136,9 +9146,39 @@
                     "$ref": "#/components/schemas/FileMetadataResponse"
                   }
                 ]
+              },
+              "relationshipType": {
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/RelationshipType"
+                  }
+                ]
               }
             }
           }
+        ]
+      },
+      "RelationshipType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Parent",
+          "Child",
+          "Sibling",
+          "Spouse",
+          "Relative",
+          "Guardian",
+          "Other"
+        ],
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
         ]
       },
       "DeletePersonFileCommand": {
@@ -9254,28 +9294,6 @@
             "$ref": "#/components/schemas/Language"
           }
         }
-      },
-      "RelationshipType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Parent",
-          "Child",
-          "Sibling",
-          "Spouse",
-          "Relative",
-          "Guardian",
-          "Other"
-        ],
-        "enum": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ]
       },
       "FamilyMemberResponse": {
         "allOf": [

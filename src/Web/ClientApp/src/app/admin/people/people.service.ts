@@ -53,8 +53,8 @@ export class PeopleService {
       query.pageSize);
   }
 
-  getPersonDetails(personId: string) {
-    return this.#peopleQuery.peopleQuery_GetById(personId, this.#language.currentLanguageEnum);
+  getPersonDetails(personId?: string, fromPersonId?: string) {
+    return this.#peopleQuery.peopleQuery_GetById(fromPersonId, personId, this.#language.currentLanguageEnum);
   }
 
   getPersonFormData(personId?: string | null) {
