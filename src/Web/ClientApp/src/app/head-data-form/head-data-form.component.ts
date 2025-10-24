@@ -124,13 +124,6 @@ export class HeadDataFormComponent implements OnInit {
         documentIssuer: ['', Validators.required],
         gender: ['', Validators.required],
         addressMatches: [''],
-        registrationAddress: this.#fb.group({
-          id: [''],
-          republicId: ['', Validators.required],
-          provinceId: ['', Validators.required],
-          communityId: ['', Validators.required],
-          streetAndNumber: [''],
-        }),
         residentialAddress: this.#fb.group({
           id: [''],
           republicId: ['', Validators.required],
@@ -166,7 +159,7 @@ export class HeadDataFormComponent implements OnInit {
   }
 
   get registrationAddress(): FormGroup {
-    return this.formGroup.get('registrationAddress') as FormGroup;
+    return this.formGroup?.get('registrationAddress') as FormGroup;
   }
 
   get residentialAddress(): FormGroup {
@@ -175,6 +168,16 @@ export class HeadDataFormComponent implements OnInit {
 
   get birthplace(): FormGroup {
     return this.formGroup.get('birthplace') as FormGroup;
+  }
+
+  buildRegistrationAddressForm(){
+    return this.#fb.group({
+      id: [''],
+      republicId: ['', Validators.required],
+      provinceId: ['', Validators.required],
+      communityId: ['', Validators.required],
+      streetAndNumber: [''],
+    })
   }
 
   dateRangeValidator(group: any): ValidationErrors | null {
@@ -355,29 +358,19 @@ export class HeadDataFormComponent implements OnInit {
       });
     }
 
-    const addressMatchesControl = this.formGroup.get('addressMatches');
-    const registrationAddressGroup = this.formGroup.get('registrationAddress') as FormGroup;
-
-    const toggleValidators = (addressMatches: boolean) => {
-      Object.entries(registrationAddressGroup.controls).forEach(([key, control]) => {
-        if (!this.originalValidatorsMap.has(key)) {
-          this.originalValidatorsMap.set(key, control.validator ?? null);
+    this.formGroup.get('addressMatches').valueChanges.pipe(
+      takeUntil(this._onDestroy),
+      tap(res => {
+        if(res){
+          if(!!this.formGroup.get('registrationAddress')){
+            this.formGroup.removeControl('registrationAddress')
+          }
         }
-        if (addressMatches) {
-          control.reset();
-          control.clearValidators();
-        } else {
-          const originalValidator = this.originalValidatorsMap.get(key);
-          control.setValidators(originalValidator);
+        else{
+          this.formGroup.addControl('registrationAddress', this.buildRegistrationAddressForm())
         }
-        control.updateValueAndValidity();
-      });
-    }
-    // Initial state
-    toggleValidators(addressMatchesControl?.value);
-
-    // Subscribe to changes
-    addressMatchesControl?.valueChanges.subscribe(toggleValidators);
+      })
+    ).subscribe()
   }
 
   deleteFile(id: string){
@@ -433,9 +426,13 @@ export class HeadDataFormComponent implements OnInit {
     this.formGroup.patchValue(data);
     this.formGroup.get('isWillingToReturnToHomeland').patchValue(data.isWillingToReturnToHomeland ?? false)
     this.formGroup.get('isWillingToProvideFinancialAssistance').patchValue(data.isWillingToProvideFinancialAssistance ?? false)
-    this.formGroup.get('registrationAddress').patchValue(data.registrationAddressResponse);
     this.formGroup.get('residentialAddress').patchValue(data.residentialAddressResponse);
     this.formGroup.get('birthplace').patchValue(data.birthplaceResponse);
+
+    if(!data.addressMatches){
+      this.formGroup.addControl('registrationAddress', this.buildRegistrationAddressForm())
+      this.formGroup.get('registrationAddress').patchValue(data.registrationAddressResponse);
+    }
   }
 
   protected readonly IdentityDocumentType = IdentityDocumentType;
