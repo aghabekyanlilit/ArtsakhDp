@@ -9,7 +9,7 @@ import {AddressFormComponent} from "../shared/address-form/address-form.componen
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatButton} from "@angular/material/button";
 import {
-  FormBuilder,
+  FormBuilder, FormControl,
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
@@ -89,6 +89,7 @@ export class HeadDataFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.buildForm();
+    this.subscribeToDocumentTypeChanges();
     this.#route.queryParams
       .pipe(
         takeUntil(this._onDestroy),
@@ -120,8 +121,6 @@ export class HeadDataFormComponent implements OnInit {
         identityDocumentType: [IdentityDocumentType.Passport, Validators.required],
         identityDocumentNumber: ['', Validators.required],
         documentIssueDate: ['', Validators.required],
-        documentExpiryDate: ['', Validators.required],
-        documentIssuer: ['', Validators.required],
         gender: ['', Validators.required],
         addressMatches: [''],
         residentialAddress: this.#fb.group({
@@ -205,9 +204,9 @@ export class HeadDataFormComponent implements OnInit {
 
 
   onSubmit() {
-    if (this.formGroup.invalid || this.files.length === 0) {
+    if (this.formGroup.invalid || (this.files.length === 0 && this.personFiles.length === 0)) {
       this.formGroup.markAllAsTouched();
-      this.filesAreRequiredError = this.files.length === 0;
+      this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
       return;
     }
 
@@ -226,8 +225,8 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('identityDocumentType').value,
         this.formGroup.get('identityDocumentNumber').value,
         this.formGroup.get('documentIssueDate').value?.toISOString(),
-        this.formGroup.get('documentExpiryDate').value?.toISOString(),
-        this.formGroup.get('documentIssuer').value,
+        this.formGroup.get('documentExpiryDate')?.value?.toISOString(),
+        this.formGroup.get('documentIssuer')?.value,
         this.formGroup.get('gender').value,
         this.formGroup.get('addressMatches').value,
         null,
@@ -275,8 +274,8 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('identityDocumentType').value,
         this.formGroup.get('identityDocumentNumber').value,
         this.formGroup.get('documentIssueDate').value?.toISOString(),
-        this.formGroup.get('documentExpiryDate').value?.toISOString(),
-        this.formGroup.get('documentIssuer').value,
+        this.formGroup.get('documentExpiryDate')?.value?.toISOString(),
+        this.formGroup.get('documentIssuer')?.value,
         this.formGroup.get('gender').value,
         this.formGroup.get('addressMatches').value,
         this.formGroup.get('registrationAddress')?.get('id')?.value,
@@ -339,7 +338,7 @@ export class HeadDataFormComponent implements OnInit {
 
   handleFiles(files: FileParameter[]) {
     this.files = files;
-    this.filesAreRequiredError = this.files.length === 0;
+    this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
   }
 
   originalValidatorsMap = new Map<string, ValidatorFn | ValidatorFn[] | null>();
@@ -435,6 +434,22 @@ export class HeadDataFormComponent implements OnInit {
       this.formGroup.addControl('registrationAddress', this.buildRegistrationAddressForm())
       this.formGroup.get('registrationAddress').patchValue(data.registrationAddressResponse);
     }
+  }
+
+  subscribeToDocumentTypeChanges(){
+    this.formGroup.get('identityDocumentType').valueChanges.pipe(
+      takeUntil(this._onDestroy),
+      tap(res => {
+        if(res == IdentityDocumentType.BirthCertificate){
+          this.formGroup.removeControl('documentIssuer')
+          this.formGroup.removeControl('documentExpiryDate')
+        }
+        else{
+          this.formGroup.addControl('documentIssuer', new FormControl('', Validators.required))
+          this.formGroup.addControl('documentExpiryDate', new FormControl('', Validators.required))
+        }
+      })
+    ).subscribe()
   }
 
   protected readonly IdentityDocumentType = IdentityDocumentType;

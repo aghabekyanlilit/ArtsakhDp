@@ -64,7 +64,7 @@ export class FamilyComponent implements OnInit{
 
   get hasEditPermission(){
     return this.user()?.permissions.some(p => p.informationType == InformationType.Person
-      && p.actionTypes.includes(ActionType.Edit))
+      && p.actionTypes.includes(ActionType.Edit)) || this.user()?.roles.includes('SuperAdmin')
   }
 
   get hasCustomerEditPermission(){

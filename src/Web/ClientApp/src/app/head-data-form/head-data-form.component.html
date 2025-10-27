@@ -120,25 +120,27 @@
           {{'validationMessages.issueDateAfterExpiry' | translate}}
         </mat-error>
       </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>{{ 'person.documentExpiryDate' | translate }}</mat-label>
-        <input matInput [matDatepicker]="picker2" formControlName="documentExpiryDate">
-        <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
-        <mat-datepicker #picker2></mat-datepicker>
-        <mat-error *ngIf="formGroup.get('documentExpiryDate').hasError('required')">
-          {{ 'validationMessages.required' | translate }}
-        </mat-error>
-        <mat-error *ngIf="formGroup.get('documentExpiryDate')?.hasError('toBeforeFrom')">
-          {{'validationMessages.expiryDateBeforeIssue' | translate}}
-        </mat-error>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>{{ 'person.documentIssuer' | translate }}</mat-label>
-        <input matInput placeholder="" formControlName="documentIssuer">
-        <mat-error *ngIf="formGroup.get('documentIssuer').hasError('required')">
-          {{ 'validationMessages.required' | translate }}
-        </mat-error>
-      </mat-form-field>
+      @if (formGroup.get('identityDocumentType')?.value == IdentityDocumentType.Passport) {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'person.documentExpiryDate' | translate }}</mat-label>
+          <input matInput [matDatepicker]="picker2" formControlName="documentExpiryDate">
+          <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
+          <mat-datepicker #picker2></mat-datepicker>
+          <mat-error *ngIf="formGroup.get('documentExpiryDate').hasError('required')">
+            {{ 'validationMessages.required' | translate }}
+          </mat-error>
+          <mat-error *ngIf="formGroup.get('documentExpiryDate')?.hasError('toBeforeFrom')">
+            {{'validationMessages.expiryDateBeforeIssue' | translate}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'person.documentIssuer' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="documentIssuer">
+          <mat-error *ngIf="formGroup.get('documentIssuer').hasError('required')">
+            {{ 'validationMessages.required' | translate }}
+          </mat-error>
+        </mat-form-field>
+      }
       <mat-form-field appearance="outline">
         <mat-label>{{ 'person.gender' | translate }}</mat-label>
         <mat-select formControlName="gender">
