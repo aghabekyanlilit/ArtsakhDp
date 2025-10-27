@@ -7,6 +7,7 @@ using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses.Base;
+using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -40,4 +41,5 @@ public interface IPersonService
          CancellationToken cancellationToken);
 
     Task DeleteIfOrphanAsync(Guid personId, CancellationToken cancellationToken);
+    Task<MemoryStream?> ExportPeopleByFilterAsync(GetPeopleByFilterQuery query, CancellationToken cancellationToken);
 }

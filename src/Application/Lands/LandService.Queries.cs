@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exports;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -8,6 +9,7 @@ using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.Lands.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using OfficeOpenXml;
 
 namespace ArtsakhApp.Application.Lands;
 public partial class LandService
@@ -136,42 +138,7 @@ public partial class LandService
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
 
-        var landsQueryable = context.Lands
-           .AsNoTracking()
-           .Include(l => l.Person)
-                .ThenInclude(p => p.PersonTranslations)
-           .Include(b => b.LegalPerson)
-           .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(query.Code))
-            landsQueryable = landsQueryable.Where(u => u.Code!.Contains(query.Code));
-
-        if (!string.IsNullOrWhiteSpace(query.CertificateNumber))
-            landsQueryable = landsQueryable.Where(u => u.CertificateNumber!.Contains(query.CertificateNumber));
-
-        if (query.MinArea.HasValue)
-            landsQueryable = landsQueryable.Where(x => x.Area >= query.MinArea.Value);
-
-        if (query.MaxArea.HasValue)
-            landsQueryable = landsQueryable.Where(x => x.Area <= query.MaxArea.Value);
-
-        if (query.LandType.HasValue)
-            landsQueryable = landsQueryable.Where(u => u.LandType == query.LandType.Value);
-
-        if (query.RepublicId.HasValue)
-            landsQueryable = landsQueryable.Where(u => u.Address.RepublicId == query.RepublicId);
-
-        if (query.ProvinceId.HasValue)
-            landsQueryable = landsQueryable.Where(u => u.Address.ProvinceId == query.ProvinceId);
-
-        if (query.CommunityId.HasValue)
-            landsQueryable = landsQueryable.Where(u => u.Address.CommunityId == query.CommunityId);
-
-        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
-            landsQueryable = landsQueryable.Where(u => u.Address.StreetAndNumber.Contains(query.StreetAndNumber));
-
-        if (query.VerificationStatus != VerificationStatus.None)
-            landsQueryable = landsQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
+        var landsQueryable = BuildLandsQuery(query);
 
         var assetType = AssetType.Land;
 
@@ -507,5 +474,141 @@ public partial class LandService
         }).ToList();
 
         return result;
+    }
+
+
+    public async Task<MemoryStream?> ExportLandsAsync(GetPaginatedLandsQuery query, CancellationToken cancellationToken)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
+
+        var assetType = AssetType.Land;
+
+        var landsQueryable = BuildLandsQuery(query);
+
+        var landsList = await landsQueryable
+            .OrderByDescending(b => b.Created)
+            .Select(x => new
+            {
+                Land = x,
+                Address = new AddressResponse
+                {
+                    Id = x.Address.Id,
+                    RepublicName = x.Address.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault(),
+                    ProvinceName = x.Address.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+                    CommunityName = x.Address.Community.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
+                    StreetAndNumber = x.Address.StreetAndNumber
+                },
+                CoOwners = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == x.Id && a.AssetType == assetType)
+                    .OrderBy(a => a.Created)
+                    .Select(a => a.Person.SocialCard)
+                    .ToList(),
+            })
+            .AsNoTracking().ToListAsync(cancellationToken);
+
+        if (landsList == null || landsList.Count == 0)
+        {
+            return null;
+        }
+
+        ExcelPackage excelPackage = new ExcelPackage();
+
+        var worksheet = excelPackage.Workbook.Worksheets.Add("sheet");
+        var headers = ExportHeadersProvider.GetHeaders(ExportType.Lands, query.Language);
+        for (int i = 0; i < headers.Count; i++)
+        {
+            worksheet.Cells[1, i + 1].Value = headers[i];
+        }
+
+        int Y = 2;
+        int x = 1;
+
+        foreach (var item in landsList)
+        {
+            var ownerFullName = item.Land.LegalPerson != null ? item.Land.LegalPerson.Name
+                            : TranslationHelper.GetLocalizedValue(item.Land.Person.PersonTranslations, langCode, t => t.FirstName)
+                            + " " +
+                            TranslationHelper.GetLocalizedValue(item.Land.Person.PersonTranslations, langCode, t => t.LastName);
+
+            worksheet.Cells[Y, 1].Value = x;
+            worksheet.Cells[Y, 2].Value = item.Land.Code;
+            worksheet.Cells[Y, 3].Value = item.Land.LandType;
+            worksheet.Cells[Y, 4].Value = item.Land.CertificateNumber;
+            worksheet.Cells[Y, 5].Value = item.Land.Area;
+
+            worksheet.Cells[Y, 6].Value = AddressHelper.FormatFullAddress(item.Address);
+
+            worksheet.Cells[Y, 7].Value = ownerFullName;
+            worksheet.Cells[Y, 8].Value = string.Join(", ", item.CoOwners);
+            worksheet.Cells[Y, 9].Value = item.Land.VerificationStatus.ToLocalizedString(query.Language);
+
+            Y++;
+            x++;
+        }
+
+        worksheet.Row(1).Style.Font.Bold = true;
+        worksheet.Cells.Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+        worksheet.Cells.Style.VerticalAlignment = OfficeOpenXml.Style.ExcelVerticalAlignment.Center;
+        worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+        worksheet.Cells["E1"].AutoFitColumns(10, 100);
+        worksheet.Cells["F1"].AutoFitColumns(10, 100);
+
+        MemoryStream stream = new MemoryStream();
+        excelPackage.SaveAs(stream);
+        stream.Position = 0;
+        return stream;
+    }
+
+    private IQueryable<Land> BuildLandsQuery(GetPaginatedLandsQuery query)
+    {
+        var landsQueryable = context.Lands
+         .AsNoTracking()
+         .Include(l => l.Person)
+              .ThenInclude(p => p.PersonTranslations)
+         .Include(b => b.LegalPerson)
+         .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.Code))
+            landsQueryable = landsQueryable.Where(u => u.Code!.Contains(query.Code));
+
+        if (!string.IsNullOrWhiteSpace(query.CertificateNumber))
+            landsQueryable = landsQueryable.Where(u => u.CertificateNumber!.Contains(query.CertificateNumber));
+
+        if (query.MinArea.HasValue)
+            landsQueryable = landsQueryable.Where(x => x.Area >= query.MinArea.Value);
+
+        if (query.MaxArea.HasValue)
+            landsQueryable = landsQueryable.Where(x => x.Area <= query.MaxArea.Value);
+
+        if (query.LandType.HasValue)
+            landsQueryable = landsQueryable.Where(u => u.LandType == query.LandType.Value);
+
+        if (query.RepublicId.HasValue)
+            landsQueryable = landsQueryable.Where(u => u.Address.RepublicId == query.RepublicId);
+
+        if (query.ProvinceId.HasValue)
+            landsQueryable = landsQueryable.Where(u => u.Address.ProvinceId == query.ProvinceId);
+
+        if (query.CommunityId.HasValue)
+            landsQueryable = landsQueryable.Where(u => u.Address.CommunityId == query.CommunityId);
+
+        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
+            landsQueryable = landsQueryable.Where(u => u.Address.StreetAndNumber.Contains(query.StreetAndNumber));
+
+        if (query.VerificationStatus != VerificationStatus.None)
+            landsQueryable = landsQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
+
+        return landsQueryable;
     }
 }

@@ -2,6 +2,7 @@
 using ArtsakhApp.Application.Buildings.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
+using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Buildings;
@@ -23,4 +24,6 @@ public interface IBuildingService
     Task<List<BuildingResponse>> GetFamilyBuildingsAsync(
         GetFamilyBuildingsQuery query, 
         CancellationToken cancellationToken);
+
+    Task<MemoryStream?> ExportBuildingsAsync(GetPaginatedBuildingsQuery query, CancellationToken cancellationToken);
 }

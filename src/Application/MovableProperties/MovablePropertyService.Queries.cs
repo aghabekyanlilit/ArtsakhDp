@@ -1,12 +1,16 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exports;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
+using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using OfficeOpenXml;
 
 namespace ArtsakhApp.Application.MovableProperties;
 public partial class MovablePropertyService
@@ -101,39 +105,7 @@ public partial class MovablePropertyService
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var langCode = LanguageHelper.ToCode(query.Language);
 
-        var movablePropertiesQueryable = context.MovableProperties
-          .AsNoTracking()
-          .Include(mp => mp.Person)
-              .ThenInclude(p => p.PersonTranslations)
-          .Include(b => b.LegalPerson)
-          .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(query.Code))
-            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Code!.Contains(query.Code));
-
-        if (!string.IsNullOrWhiteSpace(query.Brand))
-            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Brand!.Contains(query.Brand));
-
-        if (!string.IsNullOrWhiteSpace(query.BodyType))
-            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.BodyType!.Contains(query.BodyType));
-
-        if (DateTime.TryParse(query.ReleaseDateStart, out var startDate))
-            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.ReleaseDate >= startDate.Date);
-
-        if (DateTime.TryParse(query.ReleaseDateEnd, out var endDate))
-            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.ReleaseDate <= endDate.Date);
-
-        if (!string.IsNullOrWhiteSpace(query.VinCode))
-            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.VinCode!.Contains(query.VinCode));
-
-        if (!string.IsNullOrWhiteSpace(query.RegistrationNumber))
-            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.RegistrationNumber!.Contains(query.RegistrationNumber));
-
-        if (query.Type.HasValue)
-            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Type == query.Type);
-
-        if (query.VerificationStatus != VerificationStatus.None)
-            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
+        var movablePropertiesQueryable = BuildMovablePropertiesQuery(query);
 
         var assetType = AssetType.MovableProperty;
 
@@ -444,5 +416,122 @@ public partial class MovablePropertyService
         }).ToList();
 
         return result;
+    }
+
+    public async Task<MemoryStream?> ExportMovablePropertiesAsync(GetPaginatedMovablePropertiesQuery query, CancellationToken cancellationToken)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
+
+        var assetType = AssetType.MovableProperty;
+
+        var movablePropertiesQueryable = BuildMovablePropertiesQuery(query);
+
+        var movablePropertiesList = await movablePropertiesQueryable
+            .OrderByDescending(b => b.Created)
+            .Select(x => new
+            {
+                MovableProperty = x,
+                CoOwners = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == x.Id && a.AssetType == assetType)
+                    .OrderBy(a => a.Created)
+                    .Select(a => a.Person.SocialCard)
+                    .ToList(),
+            })
+            .AsNoTracking().ToListAsync(cancellationToken);
+
+        if (movablePropertiesList == null || movablePropertiesList.Count == 0)
+        {
+            return null;
+        }
+
+        ExcelPackage excelPackage = new ExcelPackage();
+
+        var worksheet = excelPackage.Workbook.Worksheets.Add("sheet");
+        var headers = ExportHeadersProvider.GetHeaders(ExportType.MovableProperties, query.Language);
+        for (int i = 0; i < headers.Count; i++)
+        {
+            worksheet.Cells[1, i + 1].Value = headers[i];
+        }
+
+        int Y = 2;
+        int x = 1;
+
+        foreach (var item in movablePropertiesList)
+        {
+            var ownerFullName = item.MovableProperty.LegalPerson != null ? item.MovableProperty.LegalPerson.Name
+                            : TranslationHelper.GetLocalizedValue(item.MovableProperty.Person.PersonTranslations, langCode, t => t.FirstName)
+                            + " " +
+                            TranslationHelper.GetLocalizedValue(item.MovableProperty.Person.PersonTranslations, langCode, t => t.LastName);
+
+            worksheet.Cells[Y, 1].Value = x;
+            worksheet.Cells[Y, 2].Value = item.MovableProperty.Code;
+            worksheet.Cells[Y, 3].Value = item.MovableProperty.Type;
+            worksheet.Cells[Y, 4].Value = item.MovableProperty.RegistrationNumber;
+            worksheet.Cells[Y, 5].Value = item.MovableProperty.Brand;
+
+            worksheet.Cells[Y, 6].Value = item.MovableProperty.BodyType;
+
+            worksheet.Cells[Y, 7].Value = item.MovableProperty.ReleaseDate;
+            worksheet.Cells[Y, 8].Value = item.MovableProperty.VinCode;
+            worksheet.Cells[Y, 9].Value = ownerFullName;
+            worksheet.Cells[Y, 10].Value = string.Join(", ", item.CoOwners);
+            worksheet.Cells[Y, 11].Value = item.MovableProperty.VerificationStatus.ToLocalizedString(query.Language);
+
+            Y++;
+            x++;
+        }
+
+        worksheet.Row(1).Style.Font.Bold = true;
+        worksheet.Cells.Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+        worksheet.Cells.Style.VerticalAlignment = OfficeOpenXml.Style.ExcelVerticalAlignment.Center;
+        worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+        worksheet.Cells["E1"].AutoFitColumns(10, 100);
+        worksheet.Cells["F1"].AutoFitColumns(10, 100);
+
+        MemoryStream stream = new MemoryStream();
+        excelPackage.SaveAs(stream);
+        stream.Position = 0;
+        return stream;
+    }
+
+    private IQueryable<MovableProperty> BuildMovablePropertiesQuery(GetPaginatedMovablePropertiesQuery query)
+    {
+        var movablePropertiesQueryable = context.MovableProperties
+            .AsNoTracking()
+            .Include(mp => mp.Person)
+                .ThenInclude(p => p.PersonTranslations)
+            .Include(b => b.LegalPerson)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.Code))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Code!.Contains(query.Code));
+
+        if (!string.IsNullOrWhiteSpace(query.Brand))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Brand!.Contains(query.Brand));
+
+        if (!string.IsNullOrWhiteSpace(query.BodyType))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.BodyType!.Contains(query.BodyType));
+
+        if (DateTime.TryParse(query.ReleaseDateStart, out var startDate))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.ReleaseDate >= startDate.Date);
+
+        if (DateTime.TryParse(query.ReleaseDateEnd, out var endDate))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.ReleaseDate <= endDate.Date);
+
+        if (!string.IsNullOrWhiteSpace(query.VinCode))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.VinCode!.Contains(query.VinCode));
+
+        if (!string.IsNullOrWhiteSpace(query.RegistrationNumber))
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.RegistrationNumber!.Contains(query.RegistrationNumber));
+
+        if (query.Type.HasValue)
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.Type == query.Type);
+
+        if (query.VerificationStatus != VerificationStatus.None)
+            movablePropertiesQueryable = movablePropertiesQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
+
+        return movablePropertiesQueryable;
     }
 }

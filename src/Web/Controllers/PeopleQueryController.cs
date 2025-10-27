@@ -2,6 +2,8 @@
 using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Application.PersonRelationships;
+using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -59,5 +61,20 @@ public class PeopleQueryController(
     {
         var person = await personService.GetPersonDetailByIdAsync(fromPersonId, personId, language, cancellationToken);
         return Ok(person);
+    }
+
+
+    [HttpGet("export")]
+    public async Task<ActionResult> ExportPeopleByFilter([FromQuery] GetPeopleByFilterQuery query, CancellationToken cancellationToken)
+    {
+        var stream = await personService.ExportPeopleByFilterAsync(query, cancellationToken);
+
+        if (stream == null)
+        {
+            return NoContent();
+        }
+        string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        var fileName = string.Concat(DateTime.Now.ToString(), ".xlsx");
+        return File(stream, contentType, fileName);
     }
 }

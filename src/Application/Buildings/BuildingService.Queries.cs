@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exports;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -6,8 +7,10 @@ using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
+using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using OfficeOpenXml;
 
 namespace ArtsakhApp.Application.Buildings;
 public partial class BuildingService
@@ -128,42 +131,7 @@ public partial class BuildingService
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
 
-        var buildingsQueryable = context.Buildings
-            .AsNoTracking()
-            .Include(b => b.Person)
-                .ThenInclude(p => p.PersonTranslations)
-            .Include(b => b.LegalPerson)
-            .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(query.Code))
-            buildingsQueryable = buildingsQueryable.Where(u => u.Code!.Contains(query.Code));
-
-        if (!string.IsNullOrWhiteSpace(query.CertificateNumber))
-            buildingsQueryable = buildingsQueryable.Where(u => u.CertificateNumber!.Contains(query.CertificateNumber));
-
-        if (query.MinArea.HasValue)
-            buildingsQueryable = buildingsQueryable.Where(x => x.Area >= query.MinArea.Value);
-
-        if (query.MaxArea.HasValue)
-            buildingsQueryable = buildingsQueryable.Where(x => x.Area <= query.MaxArea.Value);
-
-        if (query.BuildingType.HasValue)
-            buildingsQueryable = buildingsQueryable.Where(u => u.BuildingType == query.BuildingType.Value);
-
-        if (query.RepublicId.HasValue)
-            buildingsQueryable = buildingsQueryable.Where(u => u.RegistrationAddress.RepublicId == query.RepublicId);
-
-        if (query.ProvinceId.HasValue)
-            buildingsQueryable = buildingsQueryable.Where(u => u.RegistrationAddress.ProvinceId == query.ProvinceId);
-
-        if (query.CommunityId.HasValue)
-            buildingsQueryable = buildingsQueryable.Where(u => u.RegistrationAddress.CommunityId == query.CommunityId);
-
-        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
-            buildingsQueryable = buildingsQueryable.Where(u => u.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
-
-        if (query.VerificationStatus != VerificationStatus.None)
-            buildingsQueryable = buildingsQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
+        var buildingsQueryable = BuildBuildingsQuery(query);
 
         var assetType = AssetType.Building;
 
@@ -547,4 +515,139 @@ public partial class BuildingService
 
         return result;
     }
-}
+
+    public async Task<MemoryStream?> ExportBuildingsAsync(GetPaginatedBuildingsQuery query, CancellationToken cancellationToken)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        var language = query.Language;
+        var langCode = LanguageHelper.ToCode(language);
+
+        var assetType = AssetType.Building;
+
+        var buildingsQueryable = BuildBuildingsQuery(query);
+
+        var buildingsList = await buildingsQueryable
+            .OrderByDescending(b => b.Created)
+            .Select(x => new
+            {
+                Building = x,
+                Address = new AddressResponse
+                {
+                    Id = x.RegistrationAddress.Id,
+                    RepublicName = x.RegistrationAddress.Republic.RepublicContents
+                        .Where(r => r.Language == language)
+                        .Select(r => r.Name)
+                        .FirstOrDefault(),
+                    ProvinceName = x.RegistrationAddress.Province.ProvinceContents
+                        .Where(p => p.Language == language)
+                        .Select(p => p.Name)
+                        .FirstOrDefault(),
+                    CommunityName = x.RegistrationAddress.Community.CommunityContents
+                        .Where(c => c.Language == language)
+                        .Select(c => c.Name)
+                        .FirstOrDefault(),
+                    StreetAndNumber = x.RegistrationAddress.StreetAndNumber
+                },
+                CoOwners = context.AssetCoOwnerships
+                    .Where(a => a.AssetId == x.Id && a.AssetType == assetType)
+                    .OrderBy(a => a.Created)
+                    .Select(a => a.Person.SocialCard)
+                    .ToList(),
+            })
+            .AsNoTracking().OrderByDescending(p => p.Building.Created).ToListAsync(cancellationToken);
+
+        if (buildingsList == null || buildingsList.Count == 0)
+        {
+            return null;
+        }
+
+        ExcelPackage excelPackage = new ExcelPackage();
+
+        var worksheet = excelPackage.Workbook.Worksheets.Add("sheet");
+        var headers = ExportHeadersProvider.GetHeaders(ExportType.Buildings, query.Language);
+        for (int i = 0; i < headers.Count; i++)
+        {
+            worksheet.Cells[1, i + 1].Value = headers[i];
+        }
+
+        int Y = 2;
+        int x = 1;
+
+        foreach (var item in buildingsList)
+        {
+            var ownerFullName = item.Building.LegalPerson != null ? item.Building.LegalPerson.Name
+                            : TranslationHelper.GetLocalizedValue(item.Building.Person.PersonTranslations, langCode, t => t.FirstName)
+                            + " " +
+                            TranslationHelper.GetLocalizedValue(item.Building.Person.PersonTranslations, langCode, t => t.LastName);
+
+            worksheet.Cells[Y, 1].Value = x;
+            worksheet.Cells[Y, 2].Value = item.Building.Code;
+            worksheet.Cells[Y, 3].Value = item.Building.BuildingType;
+            worksheet.Cells[Y, 4].Value = item.Building.CertificateNumber;
+            worksheet.Cells[Y, 5].Value = item.Building.Area;
+
+            worksheet.Cells[Y, 6].Value = AddressHelper.FormatFullAddress(item.Address);
+
+            worksheet.Cells[Y, 7].Value = ownerFullName;
+            worksheet.Cells[Y, 8].Value = string.Join(", ", item.CoOwners);
+            worksheet.Cells[Y, 9].Value = item.Building.VerificationStatus.ToLocalizedString(query.Language);
+
+            Y++;
+            x++;
+        }
+
+        worksheet.Row(1).Style.Font.Bold = true;
+        worksheet.Cells.Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+        worksheet.Cells.Style.VerticalAlignment = OfficeOpenXml.Style.ExcelVerticalAlignment.Center;
+        worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+        worksheet.Cells["E1"].AutoFitColumns(10, 100);
+        worksheet.Cells["F1"].AutoFitColumns(10, 100);
+
+        MemoryStream stream = new MemoryStream();
+        excelPackage.SaveAs(stream);
+        stream.Position = 0;
+        return stream;
+    }
+
+    private IQueryable<Building> BuildBuildingsQuery(GetPaginatedBuildingsQuery query)
+    {
+        var buildingsQueryable = context.Buildings
+            .AsNoTracking()
+            .Include(b => b.Person)
+                .ThenInclude(p => p.PersonTranslations)
+            .Include(b => b.LegalPerson)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.Code))
+            buildingsQueryable = buildingsQueryable.Where(u => u.Code!.Contains(query.Code));
+
+        if (!string.IsNullOrWhiteSpace(query.CertificateNumber))
+            buildingsQueryable = buildingsQueryable.Where(u => u.CertificateNumber!.Contains(query.CertificateNumber));
+
+        if (query.MinArea.HasValue)
+            buildingsQueryable = buildingsQueryable.Where(x => x.Area >= query.MinArea.Value);
+
+        if (query.MaxArea.HasValue)
+            buildingsQueryable = buildingsQueryable.Where(x => x.Area <= query.MaxArea.Value);
+
+        if (query.BuildingType.HasValue)
+            buildingsQueryable = buildingsQueryable.Where(u => u.BuildingType == query.BuildingType.Value);
+
+        if (query.RepublicId.HasValue)
+            buildingsQueryable = buildingsQueryable.Where(u => u.RegistrationAddress.RepublicId == query.RepublicId);
+
+        if (query.ProvinceId.HasValue)
+            buildingsQueryable = buildingsQueryable.Where(u => u.RegistrationAddress.ProvinceId == query.ProvinceId);
+
+        if (query.CommunityId.HasValue)
+            buildingsQueryable = buildingsQueryable.Where(u => u.RegistrationAddress.CommunityId == query.CommunityId);
+
+        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
+            buildingsQueryable = buildingsQueryable.Where(u => u.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+
+        if (query.VerificationStatus != VerificationStatus.None)
+            buildingsQueryable = buildingsQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);
+
+        return buildingsQueryable;
+    }
+ }

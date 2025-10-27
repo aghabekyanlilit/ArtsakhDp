@@ -3,6 +3,8 @@ using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Buildings.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
+using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
@@ -124,5 +126,19 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         var result = await buildingService.GetFamilyBuildingsAsync(query, cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpGet("export")]
+    public async Task<ActionResult> ExportBuildingsByFilter([FromQuery] GetPaginatedBuildingsQuery query, CancellationToken cancellationToken)
+    {
+        var stream = await buildingService.ExportBuildingsAsync(query, cancellationToken);
+
+        if (stream == null)
+        {
+            return NoContent();
+        }
+        string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        var fileName = string.Concat(DateTime.Now.ToString(), ".xlsx");
+        return File(stream, contentType, fileName);
     }
 }

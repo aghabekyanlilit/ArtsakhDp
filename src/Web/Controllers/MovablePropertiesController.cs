@@ -1,4 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Lands;
+using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.MovableProperties;
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
@@ -129,5 +131,19 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
         var result = await movablePropertyService.GetFamilyMovablePropertiesAsync(query, cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpGet("export")]
+    public async Task<ActionResult> ExportMovablePropertiesByFilter([FromQuery] GetPaginatedMovablePropertiesQuery query, CancellationToken cancellationToken)
+    {
+        var stream = await movablePropertyService.ExportMovablePropertiesAsync(query, cancellationToken);
+
+        if (stream == null)
+        {
+            return NoContent();
+        }
+        string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        var fileName = string.Concat(DateTime.Now.ToString(), ".xlsx");
+        return File(stream, contentType, fileName);
     }
 }

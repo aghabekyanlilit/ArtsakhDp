@@ -3,6 +3,8 @@ using ArtsakhApp.Application.LegalPeople;
 using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
+using ArtsakhApp.Application.MovableProperties;
+using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
@@ -149,5 +151,19 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
         var result = await legalPersonService.GetFamilyLegalPeopleAsync(query, cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpGet("export")]
+    public async Task<ActionResult> ExportLegalPeopleByFilter([FromQuery] GetPaginatedLegalPeopleQuery query, CancellationToken cancellationToken)
+    {
+        var stream = await legalPersonService.ExportLegalPeopleAsync(query, cancellationToken);
+
+        if (stream == null)
+        {
+            return NoContent();
+        }
+        string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        var fileName = string.Concat(DateTime.Now.ToString(), ".xlsx");
+        return File(stream, contentType, fileName);
     }
 }

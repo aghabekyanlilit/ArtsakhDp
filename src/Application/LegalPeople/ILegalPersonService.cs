@@ -2,6 +2,7 @@
 using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
+using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.LegalPeople;
@@ -24,6 +25,8 @@ public interface ILegalPersonService
     Task<List<LegalPersonResponse>> GetFamilyLegalPeopleAsync(
         GetFamilyLegalPeopleQuery query,
         CancellationToken cancellationToken);
+
+    Task<MemoryStream?> ExportLegalPeopleAsync(GetPaginatedLegalPeopleQuery query, CancellationToken cancellationToken);
 }
 
 
