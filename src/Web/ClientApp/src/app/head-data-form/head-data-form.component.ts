@@ -205,10 +205,9 @@ export class HeadDataFormComponent implements OnInit {
 
 
   onSubmit() {
-    if (this.formGroup.invalid) {
+    if (this.formGroup.invalid || this.files.length === 0) {
       this.formGroup.markAllAsTouched();
-      if (this.files.length === 0)
-        this.filesAreRequiredError = true;
+      this.filesAreRequiredError = this.files.length === 0;
       return;
     }
 
@@ -340,6 +339,7 @@ export class HeadDataFormComponent implements OnInit {
 
   handleFiles(files: FileParameter[]) {
     this.files = files;
+    this.filesAreRequiredError = this.files.length === 0;
   }
 
   originalValidatorsMap = new Map<string, ValidatorFn | ValidatorFn[] | null>();
@@ -424,6 +424,8 @@ export class HeadDataFormComponent implements OnInit {
 
   patchFormValues(data: PersonDetailResponse){
     this.formGroup.patchValue(data);
+    this.formGroup.get('hasPropertyInArtsakh').patchValue(data.hasPropertyInArtsakh ?? false)
+    this.formGroup.get('needsFinancialAssistance').patchValue(data.needsFinancialAssistance ?? false)
     this.formGroup.get('isWillingToReturnToHomeland').patchValue(data.isWillingToReturnToHomeland ?? false)
     this.formGroup.get('isWillingToProvideFinancialAssistance').patchValue(data.isWillingToProvideFinancialAssistance ?? false)
     this.formGroup.get('residentialAddress').patchValue(data.residentialAddressResponse);
