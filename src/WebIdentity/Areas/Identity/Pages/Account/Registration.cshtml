@@ -188,7 +188,7 @@
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const countryCode = '@Html.Raw(Model.RegistrationModel?.CountryCode ?? "")';
-        const phone = '@Model.RegistrationModel?.PhoneNumber ?? ""';
+        const phone = '@(Model.RegistrationModel?.PhoneNumber != "" ? Model.RegistrationModel?.PhoneNumber : "")';
 
         if (countryCode && phone) {
             iti.setNumber(countryCode + phone);
