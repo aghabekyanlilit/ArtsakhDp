@@ -259,7 +259,7 @@ public partial class PersonService
         {
             var user = await context.Users
                .AsNoTracking()
-               .FirstOrDefaultAsync(u => u.PersonId == query.PersonId, cancellationToken);
+               .FirstOrDefaultAsync(u => u.PersonId == id, cancellationToken);
 
             query.Language = user?.PreferredLanguage;
         }
