@@ -78,7 +78,7 @@
             </mat-card-subtitle>
           </mat-card-header>
           <mat-card-actions align="end">
-            @if(hasEditPermission){
+            @if(hasEditPermission || isCustomer){
               <div [matTooltip]="('familyMember.notEditableReasons.' + NotEditableReason[member.notEditableReason]) | translate" [matTooltipDisabled]="member.isEditable">
                 <button mat-button (click)="updateFamilyMember(member.id)"
                         [disabled]="!member.isEditable">
