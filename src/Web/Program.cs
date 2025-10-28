@@ -3,6 +3,7 @@ using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Middleware;
 using ArtsakhApp.Web;
+using OfficeOpenXml;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +33,7 @@ builder.Services.AddCors(options =>
     });
 });
 
+ExcelPackage.License.SetNonCommercialOrganization("ArtsakhAppProject");
 
 var app = builder.Build();
 

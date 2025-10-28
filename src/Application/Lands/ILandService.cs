@@ -25,5 +25,7 @@ public interface ILandService
     Task<List<LandResponse>> GetFamilyLandsAsync(
         GetFamilyLandsQuery query, 
         CancellationToken cancellationToken);
+
+    Task<MemoryStream?> ExportLandsAsync(GetPaginatedLandsQuery query, CancellationToken cancellationToken);
 }
 

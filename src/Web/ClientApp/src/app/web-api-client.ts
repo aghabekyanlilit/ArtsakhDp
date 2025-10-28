@@ -485,6 +485,7 @@ export interface IBuildingsClient {
     buildings_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     buildings_GetCoOwnedBuildings(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedBuildingResponse[]>;
     buildings_GetFamilyBuildings(headPersonId: string | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
+    buildings_ExportBuildingsByFilter(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -983,6 +984,92 @@ export class BuildingsClient implements IBuildingsClient {
             }
             return _observableOf(result200);
             }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    buildings_ExportBuildingsByFilter(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Buildings/export?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (code !== undefined && code !== null)
+            url_ += "Code=" + encodeURIComponent("" + code) + "&";
+        if (certificateNumber !== undefined && certificateNumber !== null)
+            url_ += "CertificateNumber=" + encodeURIComponent("" + certificateNumber) + "&";
+        if (minArea !== undefined && minArea !== null)
+            url_ += "MinArea=" + encodeURIComponent("" + minArea) + "&";
+        if (maxArea !== undefined && maxArea !== null)
+            url_ += "MaxArea=" + encodeURIComponent("" + maxArea) + "&";
+        if (buildingType !== undefined && buildingType !== null)
+            url_ += "BuildingType=" + encodeURIComponent("" + buildingType) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (verificationStatus === null)
+            throw new Error("The parameter 'verificationStatus' cannot be null.");
+        else if (verificationStatus !== undefined)
+            url_ += "VerificationStatus=" + encodeURIComponent("" + verificationStatus) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processBuildings_ExportBuildingsByFilter(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processBuildings_ExportBuildingsByFilter(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processBuildings_ExportBuildingsByFilter(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1814,6 +1901,7 @@ export interface ILandsClient {
     lands_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     lands_GetCoOwnedLands(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLandResponse[]>;
     lands_GetFamilyLands(headPersonId: string | undefined, language: Language | undefined): Observable<LandResponse[]>;
+    lands_ExportLandsByFilter(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -2319,6 +2407,92 @@ export class LandsClient implements ILandsClient {
         }
         return _observableOf(null as any);
     }
+
+    lands_ExportLandsByFilter(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Lands/export?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (code !== undefined && code !== null)
+            url_ += "Code=" + encodeURIComponent("" + code) + "&";
+        if (certificateNumber !== undefined && certificateNumber !== null)
+            url_ += "CertificateNumber=" + encodeURIComponent("" + certificateNumber) + "&";
+        if (minArea !== undefined && minArea !== null)
+            url_ += "MinArea=" + encodeURIComponent("" + minArea) + "&";
+        if (maxArea !== undefined && maxArea !== null)
+            url_ += "MaxArea=" + encodeURIComponent("" + maxArea) + "&";
+        if (landType !== undefined && landType !== null)
+            url_ += "LandType=" + encodeURIComponent("" + landType) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (verificationStatus === null)
+            throw new Error("The parameter 'verificationStatus' cannot be null.");
+        else if (verificationStatus !== undefined)
+            url_ += "VerificationStatus=" + encodeURIComponent("" + verificationStatus) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLands_ExportLandsByFilter(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLands_ExportLandsByFilter(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processLands_ExportLandsByFilter(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export interface ILegalPeopleClient {
@@ -2330,6 +2504,7 @@ export interface ILegalPeopleClient {
     legalPeople_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     legalPeople_GetCoOwnedLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLegalPersonResponse[]>;
     legalPeople_GetFamilyLegalPeople(headPersonId: string | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
+    legalPeople_ExportLegalPeopleByFilter(language: Language | undefined, code: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -2841,6 +3016,100 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         }
         return _observableOf(null as any);
     }
+
+    legalPeople_ExportLegalPeopleByFilter(language: Language | undefined, code: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/LegalPeople/export?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (code !== undefined && code !== null)
+            url_ += "Code=" + encodeURIComponent("" + code) + "&";
+        if (name !== undefined && name !== null)
+            url_ += "Name=" + encodeURIComponent("" + name) + "&";
+        if (taxNumber !== undefined && taxNumber !== null)
+            url_ += "TaxNumber=" + encodeURIComponent("" + taxNumber) + "&";
+        if (organizationType !== undefined && organizationType !== null)
+            url_ += "OrganizationType=" + encodeURIComponent("" + organizationType) + "&";
+        if (registrationNumber !== undefined && registrationNumber !== null)
+            url_ += "RegistrationNumber=" + encodeURIComponent("" + registrationNumber) + "&";
+        if (registrationDateStart !== undefined && registrationDateStart !== null)
+            url_ += "RegistrationDateStart=" + encodeURIComponent("" + registrationDateStart) + "&";
+        if (registrationDateEnd !== undefined && registrationDateEnd !== null)
+            url_ += "RegistrationDateEnd=" + encodeURIComponent("" + registrationDateEnd) + "&";
+        if (minOwnershipPercentage !== undefined && minOwnershipPercentage !== null)
+            url_ += "MinOwnershipPercentage=" + encodeURIComponent("" + minOwnershipPercentage) + "&";
+        if (maxOwnershipPercentage !== undefined && maxOwnershipPercentage !== null)
+            url_ += "MaxOwnershipPercentage=" + encodeURIComponent("" + maxOwnershipPercentage) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (verificationStatus === null)
+            throw new Error("The parameter 'verificationStatus' cannot be null.");
+        else if (verificationStatus !== undefined)
+            url_ += "VerificationStatus=" + encodeURIComponent("" + verificationStatus) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processLegalPeople_ExportLegalPeopleByFilter(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processLegalPeople_ExportLegalPeopleByFilter(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processLegalPeople_ExportLegalPeopleByFilter(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export interface IMovablePropertiesClient {
@@ -2852,6 +3121,7 @@ export interface IMovablePropertiesClient {
     movableProperties_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     movableProperties_GetCoOwnedMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedMovablePropertyResponse[]>;
     movableProperties_GetFamilyMovableProperties(headPersonId: string | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
+    movableProperties_ExportMovablePropertiesByFilter(language: Language | undefined, code: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -3348,6 +3618,90 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
             }
             return _observableOf(result200);
             }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    movableProperties_ExportMovablePropertiesByFilter(language: Language | undefined, code: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/MovableProperties/export?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (code !== undefined && code !== null)
+            url_ += "Code=" + encodeURIComponent("" + code) + "&";
+        if (brand !== undefined && brand !== null)
+            url_ += "Brand=" + encodeURIComponent("" + brand) + "&";
+        if (bodyType !== undefined && bodyType !== null)
+            url_ += "BodyType=" + encodeURIComponent("" + bodyType) + "&";
+        if (releaseDateStart !== undefined && releaseDateStart !== null)
+            url_ += "ReleaseDateStart=" + encodeURIComponent("" + releaseDateStart) + "&";
+        if (releaseDateEnd !== undefined && releaseDateEnd !== null)
+            url_ += "ReleaseDateEnd=" + encodeURIComponent("" + releaseDateEnd) + "&";
+        if (vinCode !== undefined && vinCode !== null)
+            url_ += "VinCode=" + encodeURIComponent("" + vinCode) + "&";
+        if (registrationNumber !== undefined && registrationNumber !== null)
+            url_ += "RegistrationNumber=" + encodeURIComponent("" + registrationNumber) + "&";
+        if (type !== undefined && type !== null)
+            url_ += "Type=" + encodeURIComponent("" + type) + "&";
+        if (verificationStatus === null)
+            throw new Error("The parameter 'verificationStatus' cannot be null.");
+        else if (verificationStatus !== undefined)
+            url_ += "VerificationStatus=" + encodeURIComponent("" + verificationStatus) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMovableProperties_ExportMovablePropertiesByFilter(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMovableProperties_ExportMovablePropertiesByFilter(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processMovableProperties_ExportMovablePropertiesByFilter(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -4399,6 +4753,7 @@ export interface IPeopleQueryClient {
     peopleQuery_GetNonLocalCitizens(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNonLocalCitizenResponse>;
     peopleQuery_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
     peopleQuery_GetById(fromPersonId: string | null | undefined, personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
+    peopleQuery_ExportPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -4797,6 +5152,106 @@ export class PeopleQueryClient implements IPeopleQueryClient {
         }
         return _observableOf(null as any);
     }
+
+    peopleQuery_ExportPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/PeopleQuery/export?";
+        if (status !== undefined && status !== null)
+            url_ += "Status=" + encodeURIComponent("" + status) + "&";
+        if (language !== undefined && language !== null)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (showBaseOnly !== undefined && showBaseOnly !== null)
+            url_ += "ShowBaseOnly=" + encodeURIComponent("" + showBaseOnly) + "&";
+        if (firstName !== undefined && firstName !== null)
+            url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
+        if (lastName !== undefined && lastName !== null)
+            url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
+        if (middleName !== undefined && middleName !== null)
+            url_ += "MiddleName=" + encodeURIComponent("" + middleName) + "&";
+        if (phoneNumber !== undefined && phoneNumber !== null)
+            url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
+        if (email !== undefined && email !== null)
+            url_ += "Email=" + encodeURIComponent("" + email) + "&";
+        if (socialCard !== undefined && socialCard !== null)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (identityDocumentType !== undefined && identityDocumentType !== null)
+            url_ += "IdentityDocumentType=" + encodeURIComponent("" + identityDocumentType) + "&";
+        if (identityDocumentNumber !== undefined && identityDocumentNumber !== null)
+            url_ += "IdentityDocumentNumber=" + encodeURIComponent("" + identityDocumentNumber) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (isDisabled === null)
+            throw new Error("The parameter 'isDisabled' cannot be null.");
+        else if (isDisabled !== undefined)
+            url_ += "IsDisabled=" + encodeURIComponent("" + isDisabled) + "&";
+        if (isUser !== undefined && isUser !== null)
+            url_ += "IsUser=" + encodeURIComponent("" + isUser) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleQuery_ExportPeopleByFilter(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleQuery_ExportPeopleByFilter(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processPeopleQuery_ExportPeopleByFilter(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export interface IPersonFilesClient {
@@ -5015,6 +5470,7 @@ export interface IPersonRelationshipsClient {
     personRelationships_GetFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse>;
     personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FamilyPageResponse>;
     personRelationships_DeletePersonRelationship(personRelationshipId: string): Observable<FileResponse>;
+    personRelationships_ExportFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -5710,6 +6166,98 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
     }
 
     protected processPersonRelationships_DeletePersonRelationship(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    personRelationships_ExportFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/PersonRelationships/export?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (firstName !== undefined && firstName !== null)
+            url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
+        if (lastName !== undefined && lastName !== null)
+            url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
+        if (middleName !== undefined && middleName !== null)
+            url_ += "MiddleName=" + encodeURIComponent("" + middleName) + "&";
+        if (phoneNumber !== undefined && phoneNumber !== null)
+            url_ += "PhoneNumber=" + encodeURIComponent("" + phoneNumber) + "&";
+        if (email !== undefined && email !== null)
+            url_ += "Email=" + encodeURIComponent("" + email) + "&";
+        if (socialCard !== undefined && socialCard !== null)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (identityDocumentType !== undefined && identityDocumentType !== null)
+            url_ += "IdentityDocumentType=" + encodeURIComponent("" + identityDocumentType) + "&";
+        if (identityDocumentNumber !== undefined && identityDocumentNumber !== null)
+            url_ += "IdentityDocumentNumber=" + encodeURIComponent("" + identityDocumentNumber) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (republicId !== undefined && republicId !== null)
+            url_ += "RepublicId=" + encodeURIComponent("" + republicId) + "&";
+        if (provinceId !== undefined && provinceId !== null)
+            url_ += "ProvinceId=" + encodeURIComponent("" + provinceId) + "&";
+        if (communityId !== undefined && communityId !== null)
+            url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
+        if (streetAndNumber !== undefined && streetAndNumber !== null)
+            url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPersonRelationships_ExportFamilyHeads(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPersonRelationships_ExportFamilyHeads(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processPersonRelationships_ExportFamilyHeads(response: HttpResponseBase): Observable<FileResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :

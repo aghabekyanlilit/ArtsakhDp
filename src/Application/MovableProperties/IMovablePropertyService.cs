@@ -1,4 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
@@ -25,6 +26,8 @@ public interface IMovablePropertyService
     Task<List<MovablePropertyResponse>> GetFamilyMovablePropertiesAsync(
         GetFamilyMovablePropertiesQuery query,
         CancellationToken cancellationToken);
+
+    Task<MemoryStream?> ExportMovablePropertiesAsync(GetPaginatedMovablePropertiesQuery query, CancellationToken cancellationToken);
 }
 
 

@@ -1,4 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Buildings;
+using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Lands;
 using ArtsakhApp.Application.Lands.Models.Commands;
 using ArtsakhApp.Application.Lands.Models.Queries;
@@ -119,5 +121,19 @@ public class LandsController(ILandService landService) : ApiControllerBase
         var result = await landService.GetFamilyLandsAsync(query, cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpGet("export")]
+    public async Task<ActionResult> ExportLandsByFilter([FromQuery] GetPaginatedLandsQuery query, CancellationToken cancellationToken)
+    {
+        var stream = await landService.ExportLandsAsync(query, cancellationToken);
+
+        if (stream == null)
+        {
+            return NoContent();
+        }
+        string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        var fileName = string.Concat(DateTime.Now.ToString(), ".xlsx");
+        return File(stream, contentType, fileName);
     }
 }

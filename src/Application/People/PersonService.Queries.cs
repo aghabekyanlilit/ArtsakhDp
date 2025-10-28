@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exports;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -8,8 +9,10 @@ using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses.Base;
+using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using OfficeOpenXml;
 
 namespace ArtsakhApp.Application.People;
 public partial class PersonService
@@ -423,99 +426,7 @@ public partial class PersonService
        GetPeopleByFilterQuery query,
        CancellationToken cancellationToken)
     {
-        var peopleQueryable = context.People
-           .AsNoTracking()
-           .Where(p => (query.IsDisabled
-                                        ? (p.User != null && p.User.DisableDate != null)
-                                        : (p.User == null || p.User.DisableDate == null))
-                                    && !(p.User == null && !p.RelationshipsTo.Any() && p.AssetCoOwnerships.Any())
-                                    && p.MergedToPersonId == null)
-           .AsQueryable();
-
-        if (query.Status.HasValue)
-            peopleQueryable = peopleQueryable
-                .Where(p => p.VerificationStatus == query.Status.Value);
-
-        if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
-            peopleQueryable = peopleQueryable
-                .Where(p => p.User != null && p.User.UserName!.Contains(query.PhoneNumber));
-
-        if (!string.IsNullOrWhiteSpace(query.Email))
-            peopleQueryable = peopleQueryable
-                .Where(p => p.User != null && p.User.Email!.Contains(query.Email));
-
-        if (!string.IsNullOrWhiteSpace(query.SocialCard))
-            peopleQueryable = peopleQueryable
-                .Where(p => p.SocialCard.Contains(query.SocialCard));
-
-        if (query.IdentityDocumentType.HasValue)
-            peopleQueryable = peopleQueryable
-                .Where(p => p.IdentityDocumentType == query.IdentityDocumentType);
-
-        if (!string.IsNullOrWhiteSpace(query.IdentityDocumentNumber))
-            peopleQueryable = peopleQueryable
-                .Where(p => p.IdentityDocumentNumber!.Contains(query.IdentityDocumentNumber));
-
-        if (DateTime.TryParse(query.BirthdateStart, out var startDate))
-            peopleQueryable = peopleQueryable
-                .Where(p => p.Birthdate >= startDate.Date);
-
-        if (DateTime.TryParse(query.BirthdateEnd, out var endDate))
-            peopleQueryable = peopleQueryable
-                .Where(p => p.Birthdate <= endDate.Date);
-
-        if (query.RepublicId.HasValue)
-            peopleQueryable = peopleQueryable
-                .Where(p => p.RegistrationAddress.RepublicId == query.RepublicId);
-
-        if (query.ProvinceId.HasValue)
-            peopleQueryable = peopleQueryable
-                .Where(p => p.RegistrationAddress.ProvinceId == query.ProvinceId);
-
-        if (query.CommunityId.HasValue)
-            peopleQueryable = peopleQueryable
-                .Where(p => p.RegistrationAddress.CommunityId == query.CommunityId);
-
-        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
-            peopleQueryable = peopleQueryable
-                .Where(p => p.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
-
-        if (!string.IsNullOrWhiteSpace(query.FirstName))
-        {
-            var lower = query.FirstName.Trim().ToLower();
-            peopleQueryable = peopleQueryable
-                .Where(p => p.PersonTranslations
-                    .Any(t => t.FirstName.Trim().ToLower().Contains(lower)));
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.LastName))
-        {
-            var lower = query.LastName.Trim().ToLower();
-            peopleQueryable = peopleQueryable
-                .Where(p => p.PersonTranslations
-                    .Any(t => t.LastName.Trim().ToLower().Contains(lower)));
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.MiddleName))
-        {
-            var lower = query.MiddleName.Trim().ToLower();
-            peopleQueryable = peopleQueryable
-                .Where(p => p.PersonTranslations
-                    .Any(t => t.MiddleName.Trim().ToLower().Contains(lower)));
-        }
-
-        if (query.IsUser.HasValue)
-        {
-            peopleQueryable = query.IsUser.Value ? peopleQueryable.Where(p => p.User != null) : peopleQueryable.Where(p => p.User == null);
-        }
-
-        if (query.Language.HasValue)
-        {
-            if (query.ShowBaseOnly == true)
-                peopleQueryable = peopleQueryable.Where(p => p.User != null && p.User.PreferredLanguage == query.Language);
-            else
-                peopleQueryable = peopleQueryable.Where(p => p.PersonTranslations.Any(t => t.Language == LanguageHelper.ToCode((Language)query.Language)));
-        }
+        var peopleQueryable = BuildPeopleFilterQuery(query);
 
         var projectedQuery = peopleQueryable
             .Select(p => new
@@ -1004,6 +915,188 @@ public partial class PersonService
             query.PageNumber,
             query.PageSize
         );
+    }
+
+    public async Task<MemoryStream?> ExportPeopleByFilterAsync(GetPeopleByFilterQuery query, CancellationToken cancellationToken)
+    {
+        var langCode = (query.Language ?? Language.Hy).ToCode();
+        var peopleQueryable = BuildPeopleFilterQuery(query);
+
+        var peopleList = await peopleQueryable
+            .Select(p => new
+            {
+                IsUser = p.User != null,
+                UserId = p.User != null ? p.User.Id : string.Empty,
+                PersonId = p.Id,
+                PhoneNumber = p.User != null ? p.User.UserName : null,
+                Email = p.User != null ? p.User.Email : null,
+                p.User,
+                p.SocialCard,
+                p.IsPreverified,
+                p.IdentityDocumentType,
+                p.IdentityDocumentNumber,
+                p.Birthdate,
+                p.VerificationStatus,
+                p.PersonTranslations,
+                RegistrationAddress = new AddressResponse
+                {
+                    RepublicName = p.RegistrationAddress!.Republic != null
+                        ? p.RegistrationAddress.Republic.RepublicContents
+                            .Where(rc => rc.Language == query.Language)
+                            .Select(rc => rc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    ProvinceName = p.RegistrationAddress.Province != null
+                        ? p.RegistrationAddress.Province.ProvinceContents
+                            .Where(pc => pc.Language == query.Language)
+                            .Select(pc => pc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    CommunityName = p.RegistrationAddress.Community != null
+                        ? p.RegistrationAddress.Community.CommunityContents
+                            .Where(cc => cc.Language == query.Language)
+                            .Select(cc => cc.Name)
+                            .FirstOrDefault()
+                        : null,
+                    StreetAndNumber = p.RegistrationAddress.StreetAndNumber
+                },
+                CreatedAt = p.Created,
+                DisableDate = p.User != null ? p.User.DisableDate : null,
+                DisableReason = p.User != null ? p.User.DisableReason : null
+            }).OrderByDescending(p => p.CreatedAt).ToListAsync(cancellationToken);
+
+        if (peopleList == null || peopleList.Count == 0)
+        {
+            return null;
+        }
+
+        ExcelPackage excelPackage = new ExcelPackage();
+
+        var worksheet = excelPackage.Workbook.Worksheets.Add("sheet");
+        var headers = ExportHeadersProvider.GetHeaders(ExportType.People, query.Language ?? Language.Hy);
+        for (int i = 0; i < headers.Count; i++)
+        {
+            worksheet.Cells[1, i + 1].Value = headers[i];
+        }
+
+        int Y = 2;
+        int x = 1;
+
+        foreach (var item in peopleList)
+        {
+            var firstName = TranslationHelper.GetLocalizedValue(item.PersonTranslations, langCode, t => t.FirstName);
+            var lastName = TranslationHelper.GetLocalizedValue(item.PersonTranslations, langCode, t => t.LastName);
+            var middleName = TranslationHelper.GetLocalizedValue(item.PersonTranslations, langCode, t => t.MiddleName);
+            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+
+            worksheet.Cells[Y, 1].Value = x;
+            worksheet.Cells[Y, 2].Value = fullName;
+            worksheet.Cells[Y, 3].Value = item.SocialCard;
+            worksheet.Cells[Y, 4].Value = item.IdentityDocumentNumber;
+            worksheet.Cells[Y, 5].Value = item.Birthdate.ToString("dd/MM/yyyy");
+
+            worksheet.Cells[Y, 6].Value = AddressHelper.FormatFullAddress(item.RegistrationAddress);
+
+            worksheet.Cells[Y, 7].Value = item.Email;
+            worksheet.Cells[Y, 8].Value = item.IsPreverified;
+            worksheet.Cells[Y, 9].Value = item.IsUser;
+
+            Y++;
+            x++;
+        }
+
+        worksheet.Row(1).Style.Font.Bold = true;
+        worksheet.Cells.Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+        worksheet.Cells.Style.VerticalAlignment = OfficeOpenXml.Style.ExcelVerticalAlignment.Center;
+        worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+        worksheet.Cells["E1"].AutoFitColumns(10, 100);
+        worksheet.Cells["F1"].AutoFitColumns(10, 100);
+
+        MemoryStream stream = new MemoryStream();
+        excelPackage.SaveAs(stream);
+        stream.Position = 0;
+        return stream;
+    }
+
+    private IQueryable<Person> BuildPeopleFilterQuery(GetPeopleByFilterQuery query)
+    {
+        var peopleQueryable = context.People
+            .AsNoTracking()
+            .Where(p => (query.IsDisabled
+                            ? (p.User != null && p.User.DisableDate != null)
+                            : (p.User == null || p.User.DisableDate == null))
+                        && !(p.User == null && !p.RelationshipsTo.Any() && p.AssetCoOwnerships.Any())
+                        && p.MergedToPersonId == null)
+            .AsQueryable();
+
+        if (query.Status.HasValue)
+            peopleQueryable = peopleQueryable.Where(p => p.VerificationStatus == query.Status.Value);
+
+        if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
+            peopleQueryable = peopleQueryable.Where(p => p.User != null && p.User.UserName!.Contains(query.PhoneNumber));
+
+        if (!string.IsNullOrWhiteSpace(query.Email))
+            peopleQueryable = peopleQueryable.Where(p => p.User != null && p.User.Email!.Contains(query.Email));
+
+        if (!string.IsNullOrWhiteSpace(query.SocialCard))
+            peopleQueryable = peopleQueryable.Where(p => p.SocialCard.Contains(query.SocialCard));
+
+        if (query.IdentityDocumentType.HasValue)
+            peopleQueryable = peopleQueryable.Where(p => p.IdentityDocumentType == query.IdentityDocumentType);
+
+        if (!string.IsNullOrWhiteSpace(query.IdentityDocumentNumber))
+            peopleQueryable = peopleQueryable.Where(p => p.IdentityDocumentNumber!.Contains(query.IdentityDocumentNumber));
+
+        if (DateTime.TryParse(query.BirthdateStart, out var startDate))
+            peopleQueryable = peopleQueryable.Where(p => p.Birthdate >= startDate.Date);
+
+        if (DateTime.TryParse(query.BirthdateEnd, out var endDate))
+            peopleQueryable = peopleQueryable.Where(p => p.Birthdate <= endDate.Date);
+
+        if (query.RepublicId.HasValue)
+            peopleQueryable = peopleQueryable.Where(p => p.RegistrationAddress.RepublicId == query.RepublicId);
+
+        if (query.ProvinceId.HasValue)
+            peopleQueryable = peopleQueryable.Where(p => p.RegistrationAddress.ProvinceId == query.ProvinceId);
+
+        if (query.CommunityId.HasValue)
+            peopleQueryable = peopleQueryable.Where(p => p.RegistrationAddress.CommunityId == query.CommunityId);
+
+        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
+            peopleQueryable = peopleQueryable.Where(p => p.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+
+        if (!string.IsNullOrWhiteSpace(query.FirstName))
+        {
+            var lower = query.FirstName.Trim().ToLower();
+            peopleQueryable = peopleQueryable.Where(p => p.PersonTranslations.Any(t => t.FirstName.Trim().ToLower().Contains(lower)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.LastName))
+        {
+            var lower = query.LastName.Trim().ToLower();
+            peopleQueryable = peopleQueryable.Where(p => p.PersonTranslations.Any(t => t.LastName.Trim().ToLower().Contains(lower)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.MiddleName))
+        {
+            var lower = query.MiddleName.Trim().ToLower();
+            peopleQueryable = peopleQueryable.Where(p => p.PersonTranslations.Any(t => t.MiddleName.Trim().ToLower().Contains(lower)));
+        }
+
+        if (query.IsUser.HasValue)
+            peopleQueryable = query.IsUser.Value
+                ? peopleQueryable.Where(p => p.User != null)
+                : peopleQueryable.Where(p => p.User == null);
+
+        if (query.Language.HasValue)
+        {
+            if (query.ShowBaseOnly == true)
+                peopleQueryable = peopleQueryable.Where(p => p.User != null && p.User.PreferredLanguage == query.Language);
+            else
+                peopleQueryable = peopleQueryable.Where(p => p.PersonTranslations.Any(t => t.Language == LanguageHelper.ToCode((Language)query.Language)));
+        }
+
+        return peopleQueryable;
     }
 }
 

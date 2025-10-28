@@ -29,4 +29,6 @@ public interface IPersonRelationshipService
         CancellationToken cancellationToken);
 
     Task DeletePersonRelationshipAsync(Guid personRelationshipId, CancellationToken cancellationToken);
+
+    Task<MemoryStream?> ExportFamilyHeadsAsync(GetFamilyHeadsByFilterQuery query, CancellationToken cancellationToken);
 }
