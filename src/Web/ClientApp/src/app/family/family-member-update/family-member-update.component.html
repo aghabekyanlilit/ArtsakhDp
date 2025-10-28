@@ -121,7 +121,7 @@
             {{ 'validationMessages.issueDateAfterExpiry' | translate }}
           </mat-error>
         </mat-form-field>
-        @if (formGroup.get('identityDocumentType')?.value !== IdentityDocumentType.BirthCertificate) {
+        @if (formGroup.get('identityDocumentType')?.value == IdentityDocumentType.Passport) {
           <mat-form-field appearance="outline" [@fadeInOut]>
             <mat-label>{{ 'person.documentExpiryDate' | translate }}</mat-label>
             <input matInput [matDatepicker]="picker2" formControlName="documentExpiryDate">
