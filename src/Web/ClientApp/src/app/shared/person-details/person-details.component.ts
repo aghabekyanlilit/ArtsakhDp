@@ -8,7 +8,7 @@ import {MatIcon} from "@angular/material/icon";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {FileViewComponent} from "../file-view/file-view.component";
 import {PeopleService} from "../../admin/people/people.service";
-import {Gender} from "../../web-api-client";
+import {Gender, RelationshipType} from "../../web-api-client";
 import {MatButton} from "@angular/material/button";
 import {map, tap} from "rxjs/operators";
 import {HttpClient} from "@angular/common/http";
@@ -70,4 +70,5 @@ export class PersonDetailsComponent {
     });
   }
   protected readonly Gender = Gender;
+  protected readonly RelationshipType = RelationshipType;
 }
