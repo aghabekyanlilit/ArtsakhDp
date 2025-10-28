@@ -12,11 +12,6 @@ export class UserStateService {
 
   setUser(user: UserInfoResponse | null) {
     this._user.set(user);
-
-    if (user?.preferredLanguage) {
-      const langString = this.languageService.convertEnumToString(user?.preferredLanguage);
-      this.languageService.currentLanguage = langString;
-    }
   }
 
   updateName(firstName: string, lastName: string) {

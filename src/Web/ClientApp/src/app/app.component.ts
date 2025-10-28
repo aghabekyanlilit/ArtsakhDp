@@ -4,6 +4,7 @@ import {NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Route
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {filter, map, tap} from "rxjs/operators";
 import {UserService} from "./admin/user/user.service";
+import {LanguageSupportService} from "./core/services/language-support.service";
 
 @Component({
   selector: 'app-root',
@@ -16,10 +17,16 @@ export class AppComponent implements OnInit{
   private readonly router = inject(Router);
   private readonly users = inject(UserService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly languageService = inject(LanguageSupportService);
 
   ngOnInit() {
     this.users.getUser().pipe(
       takeUntilDestroyed(this.destroyRef),
+      tap(user => {
+        if (!localStorage.getItem('selectedLanguage') && user?.preferredLanguage) {
+          this.languageService.currentLanguage = this.languageService.convertEnumToString(user?.preferredLanguage);
+        }
+      })
     ).subscribe()
 
     this.router.events.pipe(

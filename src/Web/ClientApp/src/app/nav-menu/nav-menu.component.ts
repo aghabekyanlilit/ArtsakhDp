@@ -40,17 +40,8 @@ export class NavMenuComponent implements OnInit {
   #avatar = inject(AvatarService);
   imageUrl = this.#avatar.imageUrl;
   #user = inject(UsersClient);
- 
+
   user = this.#userService.user;
-
-  private syncPreferredLanguage = effect(() => {
-    const u = this.user();
-    if (!u?.preferredLanguage) return;
-
-    const langString = this.#languageService.convertEnumToString(u.preferredLanguage);
-    this.selectedLanguage = langString;
-    this.#languageService.currentLanguage = langString;
-  });
 
   ngOnInit() {
     this.#avatar.loadProfilePhoto();

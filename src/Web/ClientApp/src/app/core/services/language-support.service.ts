@@ -29,7 +29,6 @@ export class LanguageSupportService {
   };
 
   constructor(private translateService: TranslateService) {
-    this.initLanguage();
     this.registerLocaleData(this.currentLanguage);
   }
 
