@@ -1,5 +1,4 @@
-﻿using System.IO;
-using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.PersonFiles;
@@ -140,5 +139,14 @@ public class PersonRelationshipsController(
         string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
         var fileName = string.Concat(DateTime.Now.ToString(), ".xlsx");
         return File(stream, contentType, fileName);
+    }
+
+    [HttpGet("participations")]
+    public async Task<ActionResult<List<FamilyParticipationResponse>>> GetPersonFamilyParticipations(
+        [FromQuery] Guid? id,
+        CancellationToken cancellationToken)
+    {
+        var result = await personRelationshipService.GetPersonFamilyParticipationsAsync(id, cancellationToken);
+        return Ok(result);
     }
 }

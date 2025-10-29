@@ -6717,6 +6717,46 @@
         ]
       }
     },
+    "/api/PersonRelationships/participations": {
+      "get": {
+        "tags": [
+          "PersonRelationships"
+        ],
+        "operationId": "PersonRelationships_GetPersonFamilyParticipations",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FamilyParticipationResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/ProfilePhoto": {
       "get": {
         "tags": [
@@ -10892,6 +10932,22 @@
             "items": {
               "$ref": "#/components/schemas/FamilyMemberResponse"
             }
+          }
+        }
+      },
+      "FamilyParticipationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "headFullName": {
+            "type": "string"
+          },
+          "relationshipType": {
+            "$ref": "#/components/schemas/RelationshipType"
           }
         }
       },

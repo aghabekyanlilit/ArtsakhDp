@@ -5625,6 +5625,7 @@ export interface IPersonRelationshipsClient {
     personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FamilyPageResponse>;
     personRelationships_DeletePersonRelationship(personRelationshipId: string): Observable<FileResponse>;
     personRelationships_ExportFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | null | undefined, minFamilyMembersCount: number | null | undefined, maxFamilyMembersCount: number | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
+    personRelationships_GetPersonFamilyParticipations(id: string | null | undefined): Observable<FamilyParticipationResponse[]>;
 }
 
 @Injectable({
@@ -6441,6 +6442,63 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
                 fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
             }
             return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    personRelationships_GetPersonFamilyParticipations(id: string | null | undefined): Observable<FamilyParticipationResponse[]> {
+        let url_ = this.baseUrl + "/api/PersonRelationships/participations?";
+        if (id !== undefined && id !== null)
+            url_ += "id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPersonRelationships_GetPersonFamilyParticipations(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPersonRelationships_GetPersonFamilyParticipations(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FamilyParticipationResponse[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FamilyParticipationResponse[]>;
+        }));
+    }
+
+    protected processPersonRelationships_GetPersonFamilyParticipations(response: HttpResponseBase): Observable<FamilyParticipationResponse[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(FamilyParticipationResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -13557,6 +13615,50 @@ export class FamilyPageResponse implements IFamilyPageResponse {
 export interface IFamilyPageResponse {
     head?: FamilyMemberBaseResponse;
     members?: FamilyMemberResponse[];
+}
+
+export class FamilyParticipationResponse implements IFamilyParticipationResponse {
+    headId?: string;
+    headFullName?: string;
+    relationshipType?: RelationshipType;
+
+    constructor(data?: IFamilyParticipationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.headId = _data["headId"];
+            this.headFullName = _data["headFullName"];
+            this.relationshipType = _data["relationshipType"];
+        }
+    }
+
+    static fromJS(data: any): FamilyParticipationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new FamilyParticipationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["headId"] = this.headId;
+        data["headFullName"] = this.headFullName;
+        data["relationshipType"] = this.relationshipType;
+        return data;
+    }
+}
+
+export interface IFamilyParticipationResponse {
+    headId?: string;
+    headFullName?: string;
+    relationshipType?: RelationshipType;
 }
 
 export class CreateProvinceCommand implements ICreateProvinceCommand {
