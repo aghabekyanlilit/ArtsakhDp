@@ -77,4 +77,13 @@ public class PeopleQueryController(
         var fileName = string.Concat(DateTime.Now.ToString(), ".xlsx");
         return File(stream, contentType, fileName);
     }
+
+    [HttpGet("orphaned")]
+    public async Task<ActionResult<PaginatedList<OrphanedPersonResponse>>> GetOrphanedPeople(
+        [FromQuery] GetOrphanedPeopleQuery query, 
+        CancellationToken cancellationToken)
+    {
+        var result = await personService.GetOrphanedPeopleAsync(query, cancellationToken);
+        return Ok(result);
+    }
 }

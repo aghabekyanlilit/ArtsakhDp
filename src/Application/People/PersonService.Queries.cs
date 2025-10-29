@@ -18,7 +18,7 @@ namespace ArtsakhApp.Application.People;
 public partial class PersonService
 {
     public async Task<Result<PersonSearchMinimalResponse?>> GetBySocialCardAsync(
-        GetPersonByIdentityQuery request, 
+        GetPersonByIdentityQuery request,
         CancellationToken cancellationToken)
     {
         var person = await context.People
@@ -96,7 +96,7 @@ public partial class PersonService
                 .AsNoTracking()
                 .Where(p => p.FromPersonId == fromPersonId && p.ToPersonId == personId)
                 .Select(p => new { p.RelationshipType })
-                .FirstOrDefaultAsync(cancellationToken) 
+                .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException(nameof(PersonRelationship));
 
                 relationshipType = relationship.RelationshipType;
@@ -377,13 +377,13 @@ public partial class PersonService
         return address == null
             ? null
             : new AddressResponse
-        {
-            Id = addressId ?? Guid.Empty,
-            RepublicId = address.RepublicId,
-            ProvinceId = address.ProvinceId,
-            CommunityId = address.CommunityId,
-            StreetAndNumber = address.StreetAndNumber
-        };
+            {
+                Id = addressId ?? Guid.Empty,
+                RepublicId = address.RepublicId,
+                ProvinceId = address.ProvinceId,
+                CommunityId = address.CommunityId,
+                StreetAndNumber = address.StreetAndNumber
+            };
     }
 
     public async Task<PersonTranslationsResponse> GetPersonTranslationsAsync(Guid personId, CancellationToken cancellationToken)
@@ -391,7 +391,7 @@ public partial class PersonService
         var person = await context.People
             .AsNoTracking()
             .Include(p => p.PersonTranslations)
-            .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken) 
+            .FirstOrDefaultAsync(p => p.Id == personId, cancellationToken)
             ?? throw new NotFoundException(nameof(Person), personId);
 
         var user = await context.Users
@@ -542,7 +542,7 @@ public partial class PersonService
     }
 
     public async Task<PaginatedList<PersonForNotificationResponse>> GetPeopleForNotificationAsync(
-        GetPeopleForNotificationQuery query, 
+        GetPeopleForNotificationQuery query,
         CancellationToken cancellationToken)
     {
         var langCode = query.Language.ToCode();
@@ -698,9 +698,9 @@ public partial class PersonService
 
         return string.Join(" ", parts);
     }
-    
-     public IQueryable<Person> GetUsersForNotification(GetPeopleForNotificationQuery query)
-     {
+
+    public IQueryable<Person> GetUsersForNotification(GetPeopleForNotificationQuery query)
+    {
         var customersQueryable = context.People
             .AsNoTracking()
             .Where(p => p.User != null && p.User.DisableDate == null)
@@ -862,7 +862,7 @@ public partial class PersonService
                              .Select(cc => cc.Name)
                              .FirstOrDefault()
                          : null,
-                     p.RegistrationAddress.StreetAndNumber
+                    p.RegistrationAddress.StreetAndNumber
                 },
                 CreatedAt = p.Created
             });
@@ -1097,6 +1097,96 @@ public partial class PersonService
         }
 
         return peopleQueryable;
+    }
+
+    public async Task<PaginatedList<OrphanedPersonResponse>> GetOrphanedPeopleAsync(
+        GetOrphanedPeopleQuery query, 
+        CancellationToken cancellationToken)
+    {
+        var langCode = query.Language.ToCode();
+
+        var peopleQueryable = context.People
+            .AsNoTracking()
+            .Where(p => p.User == null 
+                && !p.RelationshipsTo.Any()
+                && !p.RelationshipsFrom.Any()
+                && !p.AssetCoOwnerships.Any())
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.SocialCard))
+            peopleQueryable = peopleQueryable
+                .Where(p => p.SocialCard.Contains(query.SocialCard));
+
+        if (DateTime.TryParse(query.BirthdateStart, out var startDate))
+            peopleQueryable = peopleQueryable
+                .Where(p => p.Birthdate >= startDate.Date);
+
+        if (DateTime.TryParse(query.BirthdateEnd, out var endDate))
+            peopleQueryable = peopleQueryable
+                .Where(p => p.Birthdate <= endDate.Date);
+
+        if (!string.IsNullOrWhiteSpace(query.FirstName))
+        {
+            var lower = query.FirstName.Trim().ToLower();
+            peopleQueryable = peopleQueryable
+                .Where(p => p.PersonTranslations
+                    .Any(t => t.FirstName.Trim().ToLower().Contains(lower)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.LastName))
+        {
+            var lower = query.LastName.Trim().ToLower();
+            peopleQueryable = peopleQueryable
+                .Where(p => p.PersonTranslations
+                    .Any(t => t.LastName.Trim().ToLower().Contains(lower)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.MiddleName))
+        {
+            var lower = query.MiddleName.Trim().ToLower();
+            peopleQueryable = peopleQueryable
+                .Where(p => p.PersonTranslations
+                    .Any(t => t.MiddleName.Trim().ToLower().Contains(lower)));
+        }
+
+        var projectedQuery = peopleQueryable
+            .Select(p => new
+            {
+                PersonId = p.Id,
+                p.SocialCard,
+                p.Birthdate,
+                p.VerificationStatus,
+                PersonTranslations = p.PersonTranslations.ToList(),
+                CreatedAt = p.Created
+            });
+
+        var people = await projectedQuery
+            .OrderByDescending(p => p.CreatedAt)
+            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+
+        var orphanedPeople = people.Items.Select(p =>
+        {
+            var firstName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName);
+            var lastName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName);
+            var middleName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName);
+            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+
+            return new OrphanedPersonResponse
+            {
+                PersonId = p.PersonId,
+                FullName = fullName,
+                SocialCard = p.SocialCard,
+                Birthdate = p.Birthdate,
+                VerificationStatus = p.VerificationStatus,
+            };
+        }).ToList();
+
+        return new PaginatedList<OrphanedPersonResponse>(
+            orphanedPeople,
+            people.TotalCount,
+            query.PageNumber,
+            query.PageSize
+        );
     }
 }
 

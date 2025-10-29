@@ -3,14 +3,14 @@ public class PersonMergeHistoryResponse
 {
     public Guid Id { get; set; }
 
-    public Guid MergedPersonId { get; set; }
     public string MergedPersonFullName { get; set; }
+    public string MergedPersonSocialCard { get; set; }
 
-    public Guid RetainedPersonId { get; set; }
     public string RetainedPersonFullName { get; set; }
+    public string RetainedPersonSocialCard { get; set; }
 
     public DateTime MergedAt { get; set; }
 
-    public string MergedByUserId { get; set; }
     public string MergedByUserName { get; set; }
+    public string MergedByUserEmail { get; set; }
 }

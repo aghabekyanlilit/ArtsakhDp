@@ -19,13 +19,13 @@ public partial class PersonMergeService
             .Select(h => new
             {
                 h.Id,
-                h.MergedPersonId,
                 MergedPersonTranslations = h.MergedPerson.PersonTranslations,
-                h.RetainedPersonId,
+                MergedPersonSocialCard = h.MergedPerson.SocialCard,
                 RetainedPersonTranslations = h.RetainedPerson.PersonTranslations,
+                RetainedPersonSocialCard = h.RetainedPerson.SocialCard,
                 h.MergedAt,
-                h.MergedByUserId,
-                MergedByUserName = h.MergedByUser.UserName
+                MergedByUserName = h.MergedByUser.UserName,
+                MergedByUserEmail = h.MergedByUser.Email
             });
 
         var mergeHistories = await queryable
@@ -44,13 +44,13 @@ public partial class PersonMergeService
             return new PersonMergeHistoryResponse
             {
                 Id = h.Id,
-                MergedPersonId = h.MergedPersonId,
                 MergedPersonFullName = mergedFullName,
-                RetainedPersonId = h.RetainedPersonId,
+                MergedPersonSocialCard = h.MergedPersonSocialCard,
                 RetainedPersonFullName = retainedFullName,
+                RetainedPersonSocialCard = h.RetainedPersonSocialCard,
                 MergedAt = h.MergedAt,
-                MergedByUserId = h.MergedByUserId,
                 MergedByUserName = h.MergedByUserName!,
+                MergedByUserEmail = h.MergedByUserEmail!
             };
         }).ToList();
 

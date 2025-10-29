@@ -4835,6 +4835,7 @@ export interface IPeopleQueryClient {
     peopleQuery_GetBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
     peopleQuery_GetById(fromPersonId: string | null | undefined, personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     peopleQuery_ExportPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
+    peopleQuery_GetOrphanedPeople(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfOrphanedPersonResponse>;
 }
 
 @Injectable({
@@ -5326,6 +5327,78 @@ export class PeopleQueryClient implements IPeopleQueryClient {
                 fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
             }
             return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    peopleQuery_GetOrphanedPeople(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfOrphanedPersonResponse> {
+        let url_ = this.baseUrl + "/api/PeopleQuery/orphaned?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (firstName !== undefined && firstName !== null)
+            url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
+        if (lastName !== undefined && lastName !== null)
+            url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
+        if (middleName !== undefined && middleName !== null)
+            url_ += "MiddleName=" + encodeURIComponent("" + middleName) + "&";
+        if (socialCard !== undefined && socialCard !== null)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleQuery_GetOrphanedPeople(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleQuery_GetOrphanedPeople(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfOrphanedPersonResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfOrphanedPersonResponse>;
+        }));
+    }
+
+    protected processPeopleQuery_GetOrphanedPeople(response: HttpResponseBase): Observable<PaginatedListOfOrphanedPersonResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfOrphanedPersonResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -12739,6 +12812,122 @@ export enum RelationshipType {
     Other = 7,
 }
 
+export class PaginatedListOfOrphanedPersonResponse implements IPaginatedListOfOrphanedPersonResponse {
+    items?: OrphanedPersonResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfOrphanedPersonResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(OrphanedPersonResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfOrphanedPersonResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfOrphanedPersonResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfOrphanedPersonResponse {
+    items?: OrphanedPersonResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class OrphanedPersonResponse implements IOrphanedPersonResponse {
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    birthdate?: Date | undefined;
+    verificationStatus?: VerificationStatus;
+
+    constructor(data?: IOrphanedPersonResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.personId = _data["personId"];
+            this.fullName = _data["fullName"];
+            this.socialCard = _data["socialCard"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.verificationStatus = _data["verificationStatus"];
+        }
+    }
+
+    static fromJS(data: any): OrphanedPersonResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrphanedPersonResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["personId"] = this.personId;
+        data["fullName"] = this.fullName;
+        data["socialCard"] = this.socialCard;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["verificationStatus"] = this.verificationStatus;
+        return data;
+    }
+}
+
+export interface IOrphanedPersonResponse {
+    personId?: string;
+    fullName?: string;
+    socialCard?: string | undefined;
+    birthdate?: Date | undefined;
+    verificationStatus?: VerificationStatus;
+}
+
 export class DeletePersonFileCommand implements IDeletePersonFileCommand {
     personId?: string | undefined;
     fileMetadataId?: string;
@@ -12885,13 +13074,13 @@ export interface IPaginatedListOfPersonMergeHistoryResponse {
 
 export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
     id?: string;
-    mergedPersonId?: string;
     mergedPersonFullName?: string;
-    retainedPersonId?: string;
+    mergedPersonSocialCard?: string;
     retainedPersonFullName?: string;
+    retainedPersonSocialCard?: string;
     mergedAt?: Date;
-    mergedByUserId?: string;
     mergedByUserName?: string;
+    mergedByUserEmail?: string;
 
     constructor(data?: IPersonMergeHistoryResponse) {
         if (data) {
@@ -12905,13 +13094,13 @@ export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
-            this.mergedPersonId = _data["mergedPersonId"];
             this.mergedPersonFullName = _data["mergedPersonFullName"];
-            this.retainedPersonId = _data["retainedPersonId"];
+            this.mergedPersonSocialCard = _data["mergedPersonSocialCard"];
             this.retainedPersonFullName = _data["retainedPersonFullName"];
+            this.retainedPersonSocialCard = _data["retainedPersonSocialCard"];
             this.mergedAt = _data["mergedAt"] ? new Date(_data["mergedAt"].toString()) : <any>undefined;
-            this.mergedByUserId = _data["mergedByUserId"];
             this.mergedByUserName = _data["mergedByUserName"];
+            this.mergedByUserEmail = _data["mergedByUserEmail"];
         }
     }
 
@@ -12925,26 +13114,26 @@ export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["mergedPersonId"] = this.mergedPersonId;
         data["mergedPersonFullName"] = this.mergedPersonFullName;
-        data["retainedPersonId"] = this.retainedPersonId;
+        data["mergedPersonSocialCard"] = this.mergedPersonSocialCard;
         data["retainedPersonFullName"] = this.retainedPersonFullName;
+        data["retainedPersonSocialCard"] = this.retainedPersonSocialCard;
         data["mergedAt"] = this.mergedAt ? this.mergedAt.toISOString() : <any>undefined;
-        data["mergedByUserId"] = this.mergedByUserId;
         data["mergedByUserName"] = this.mergedByUserName;
+        data["mergedByUserEmail"] = this.mergedByUserEmail;
         return data;
     }
 }
 
 export interface IPersonMergeHistoryResponse {
     id?: string;
-    mergedPersonId?: string;
     mergedPersonFullName?: string;
-    retainedPersonId?: string;
+    mergedPersonSocialCard?: string;
     retainedPersonFullName?: string;
+    retainedPersonSocialCard?: string;
     mergedAt?: Date;
-    mergedByUserId?: string;
     mergedByUserName?: string;
+    mergedByUserEmail?: string;
 }
 
 export class AttachFamilyMemberRequest implements IAttachFamilyMemberRequest {

@@ -42,4 +42,7 @@ public interface IPersonService
 
     Task DeleteIfOrphanAsync(Guid personId, CancellationToken cancellationToken);
     Task<MemoryStream?> ExportPeopleByFilterAsync(GetPeopleByFilterQuery query, CancellationToken cancellationToken);
+    Task<PaginatedList<OrphanedPersonResponse>> GetOrphanedPeopleAsync(
+            GetOrphanedPeopleQuery query,
+            CancellationToken cancellationToken);
 }

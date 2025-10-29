@@ -74,6 +74,13 @@ public partial class PersonMergeService
         if (shouldCopyData)
             CopyPersonalData(retainedPerson, mergedPerson);
 
+        if (!retainedPerson.IsLocalCitizen && mergedPerson.IsLocalCitizen)
+        {
+            retainedPerson.IsLocalCitizen = mergedPerson.IsLocalCitizen;
+            retainedPerson.SocialCard = mergedPerson.SocialCard;
+            retainedPerson.IsPreverified = mergedPerson.IsPreverified;
+        }
+
         mergedPerson.MergedToPersonId = retainedPerson.Id;
 
         await CreateAsync(mergedPerson.Id, retainedPerson.Id, cancellationToken);
