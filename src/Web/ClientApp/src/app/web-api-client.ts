@@ -483,7 +483,7 @@ export interface IBuildingsClient {
     buildings_GetById(id: string, language: Language | undefined): Observable<BuildingResponse>;
     buildings_GetUserBuildings(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
-    buildings_GetCoOwnedBuildings(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedBuildingResponse[]>;
+    buildings_GetCoOwnedBuildings(personId: string | undefined, language: Language | undefined): Observable<CoOwnedBuildingResponse[]>;
     buildings_GetFamilyBuildings(headPersonId: string | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_ExportBuildingsByFilter(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
@@ -868,9 +868,11 @@ export class BuildingsClient implements IBuildingsClient {
         return _observableOf(null as any);
     }
 
-    buildings_GetCoOwnedBuildings(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedBuildingResponse[]> {
+    buildings_GetCoOwnedBuildings(personId: string | undefined, language: Language | undefined): Observable<CoOwnedBuildingResponse[]> {
         let url_ = this.baseUrl + "/api/Buildings/co-owned?";
-        if (personId !== undefined && personId !== null)
+        if (personId === null)
+            throw new Error("The parameter 'personId' cannot be null.");
+        else if (personId !== undefined)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -1576,6 +1578,7 @@ export class CommunitiesClient implements ICommunitiesClient {
 export interface ICoOwnersClient {
     coOwners_CreateCoOwner(request: CreateCoOwnerCommand): Observable<CoOwnerResponse>;
     coOwners_UpdateCoOwner(request: UpdateCoOwnerCommand): Observable<void>;
+    coOwners_GetCoOwners(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCoOwnerResponse>;
     coOwners_GetCoOwnerBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfCoOwnerResponse>;
 }
 
@@ -1693,6 +1696,78 @@ export class CoOwnersClient implements ICoOwnersClient {
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result400 = ErrorResponse.fromJS(resultData400);
             return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    coOwners_GetCoOwners(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCoOwnerResponse> {
+        let url_ = this.baseUrl + "/api/CoOwners?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (firstName !== undefined && firstName !== null)
+            url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
+        if (lastName !== undefined && lastName !== null)
+            url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
+        if (middleName !== undefined && middleName !== null)
+            url_ += "MiddleName=" + encodeURIComponent("" + middleName) + "&";
+        if (socialCard !== undefined && socialCard !== null)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (birthdateStart !== undefined && birthdateStart !== null)
+            url_ += "BirthdateStart=" + encodeURIComponent("" + birthdateStart) + "&";
+        if (birthdateEnd !== undefined && birthdateEnd !== null)
+            url_ += "BirthdateEnd=" + encodeURIComponent("" + birthdateEnd) + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCoOwners_GetCoOwners(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCoOwners_GetCoOwners(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfCoOwnerResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfCoOwnerResponse>;
+        }));
+    }
+
+    protected processCoOwners_GetCoOwners(response: HttpResponseBase): Observable<PaginatedListOfCoOwnerResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfCoOwnerResponse.fromJS(resultData200);
+            return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -1899,7 +1974,7 @@ export interface ILandsClient {
     lands_GetById(id: string, language: Language | undefined): Observable<LandResponse>;
     lands_GetUserLands(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]>;
     lands_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
-    lands_GetCoOwnedLands(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLandResponse[]>;
+    lands_GetCoOwnedLands(personId: string | undefined, language: Language | undefined): Observable<CoOwnedLandResponse[]>;
     lands_GetFamilyLands(headPersonId: string | undefined, language: Language | undefined): Observable<LandResponse[]>;
     lands_ExportLandsByFilter(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
@@ -2284,9 +2359,11 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_GetCoOwnedLands(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLandResponse[]> {
+    lands_GetCoOwnedLands(personId: string | undefined, language: Language | undefined): Observable<CoOwnedLandResponse[]> {
         let url_ = this.baseUrl + "/api/Lands/co-owned?";
-        if (personId !== undefined && personId !== null)
+        if (personId === null)
+            throw new Error("The parameter 'personId' cannot be null.");
+        else if (personId !== undefined)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -2502,7 +2579,7 @@ export interface ILegalPeopleClient {
     legalPeople_GetById(id: string, language: Language | undefined): Observable<LegalPersonResponse>;
     legalPeople_GetUserLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
     legalPeople_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
-    legalPeople_GetCoOwnedLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLegalPersonResponse[]>;
+    legalPeople_GetCoOwnedLegalPeople(personId: string | undefined, language: Language | undefined): Observable<CoOwnedLegalPersonResponse[]>;
     legalPeople_GetFamilyLegalPeople(headPersonId: string | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
     legalPeople_ExportLegalPeopleByFilter(language: Language | undefined, code: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
@@ -2893,9 +2970,11 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         return _observableOf(null as any);
     }
 
-    legalPeople_GetCoOwnedLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedLegalPersonResponse[]> {
+    legalPeople_GetCoOwnedLegalPeople(personId: string | undefined, language: Language | undefined): Observable<CoOwnedLegalPersonResponse[]> {
         let url_ = this.baseUrl + "/api/LegalPeople/co-owned?";
-        if (personId !== undefined && personId !== null)
+        if (personId === null)
+            throw new Error("The parameter 'personId' cannot be null.");
+        else if (personId !== undefined)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -3119,7 +3198,7 @@ export interface IMovablePropertiesClient {
     movableProperties_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse>;
     movableProperties_GetUserMovableProperties(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
-    movableProperties_GetCoOwnedMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedMovablePropertyResponse[]>;
+    movableProperties_GetCoOwnedMovableProperties(personId: string | undefined, language: Language | undefined): Observable<CoOwnedMovablePropertyResponse[]>;
     movableProperties_GetFamilyMovableProperties(headPersonId: string | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_ExportMovablePropertiesByFilter(language: Language | undefined, code: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
@@ -3502,9 +3581,11 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         return _observableOf(null as any);
     }
 
-    movableProperties_GetCoOwnedMovableProperties(personId: string | null | undefined, language: Language | undefined): Observable<CoOwnedMovablePropertyResponse[]> {
+    movableProperties_GetCoOwnedMovableProperties(personId: string | undefined, language: Language | undefined): Observable<CoOwnedMovablePropertyResponse[]> {
         let url_ = this.baseUrl + "/api/MovableProperties/co-owned?";
-        if (personId !== undefined && personId !== null)
+        if (personId === null)
+            throw new Error("The parameter 'personId' cannot be null.");
+        else if (personId !== undefined)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -5467,10 +5548,10 @@ export interface IPersonRelationshipsClient {
     personRelationships_GetFamilyMemberDetailById(fromPersonId: string | null | undefined, toPersonId: string | undefined): Observable<FamilyMemberDetailResponse>;
     personRelationships_GetFamilyMembers(): Observable<FamilyMemberResponse[]>;
     personRelationships_UpdateRelationshipType(request: UpdateRelationshipTypeCommand): Observable<FileResponse>;
-    personRelationships_GetFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse>;
+    personRelationships_GetFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | null | undefined, minFamilyMembersCount: number | null | undefined, maxFamilyMembersCount: number | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse>;
     personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FamilyPageResponse>;
     personRelationships_DeletePersonRelationship(personRelationshipId: string): Observable<FileResponse>;
-    personRelationships_ExportFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
+    personRelationships_ExportFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | null | undefined, minFamilyMembersCount: number | null | undefined, maxFamilyMembersCount: number | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -5998,7 +6079,7 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
         return _observableOf(null as any);
     }
 
-    personRelationships_GetFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse> {
+    personRelationships_GetFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | null | undefined, minFamilyMembersCount: number | null | undefined, maxFamilyMembersCount: number | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse> {
         let url_ = this.baseUrl + "/api/PersonRelationships/family-heads?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -6032,6 +6113,12 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
         if (streetAndNumber !== undefined && streetAndNumber !== null)
             url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (verificationStatus !== undefined && verificationStatus !== null)
+            url_ += "VerificationStatus=" + encodeURIComponent("" + verificationStatus) + "&";
+        if (minFamilyMembersCount !== undefined && minFamilyMembersCount !== null)
+            url_ += "MinFamilyMembersCount=" + encodeURIComponent("" + minFamilyMembersCount) + "&";
+        if (maxFamilyMembersCount !== undefined && maxFamilyMembersCount !== null)
+            url_ += "MaxFamilyMembersCount=" + encodeURIComponent("" + maxFamilyMembersCount) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -6191,7 +6278,7 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
         return _observableOf(null as any);
     }
 
-    personRelationships_ExportFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+    personRelationships_ExportFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | null | undefined, minFamilyMembersCount: number | null | undefined, maxFamilyMembersCount: number | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/PersonRelationships/export?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -6225,6 +6312,12 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             url_ += "CommunityId=" + encodeURIComponent("" + communityId) + "&";
         if (streetAndNumber !== undefined && streetAndNumber !== null)
             url_ += "StreetAndNumber=" + encodeURIComponent("" + streetAndNumber) + "&";
+        if (verificationStatus !== undefined && verificationStatus !== null)
+            url_ += "VerificationStatus=" + encodeURIComponent("" + verificationStatus) + "&";
+        if (minFamilyMembersCount !== undefined && minFamilyMembersCount !== null)
+            url_ += "MinFamilyMembersCount=" + encodeURIComponent("" + minFamilyMembersCount) + "&";
+        if (maxFamilyMembersCount !== undefined && maxFamilyMembersCount !== null)
+            url_ += "MaxFamilyMembersCount=" + encodeURIComponent("" + maxFamilyMembersCount) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -8770,6 +8863,7 @@ export interface IBuildingBaseResponse {
 
 export class BuildingResponse extends BuildingBaseResponse implements IBuildingResponse {
     coOwners?: CoOwnerResponse[];
+    isAttached?: boolean;
 
     constructor(data?: IBuildingResponse) {
         super(data);
@@ -8783,6 +8877,7 @@ export class BuildingResponse extends BuildingBaseResponse implements IBuildingR
                 for (let item of _data["coOwners"])
                     this.coOwners!.push(CoOwnerResponse.fromJS(item));
             }
+            this.isAttached = _data["isAttached"];
         }
     }
 
@@ -8800,6 +8895,7 @@ export class BuildingResponse extends BuildingBaseResponse implements IBuildingR
             for (let item of this.coOwners)
                 data["coOwners"].push(item.toJSON());
         }
+        data["isAttached"] = this.isAttached;
         super.toJSON(data);
         return data;
     }
@@ -8807,6 +8903,7 @@ export class BuildingResponse extends BuildingBaseResponse implements IBuildingR
 
 export interface IBuildingResponse extends IBuildingBaseResponse {
     coOwners?: CoOwnerResponse[];
+    isAttached?: boolean;
 }
 
 export class CoOwnerResponse implements ICoOwnerResponse {
@@ -9808,6 +9905,70 @@ export interface IResultError {
     metadata?: { [key: string]: any; } | undefined;
 }
 
+export class PaginatedListOfCoOwnerResponse implements IPaginatedListOfCoOwnerResponse {
+    items?: CoOwnerResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfCoOwnerResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(CoOwnerResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfCoOwnerResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfCoOwnerResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfCoOwnerResponse {
+    items?: CoOwnerResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
 export class CreateLandCommand implements ICreateLandCommand {
     ownerPersonId?: string | undefined;
     legalPersonId?: string | undefined;
@@ -10033,6 +10194,7 @@ export interface ILandBaseResponse {
 
 export class LandResponse extends LandBaseResponse implements ILandResponse {
     coOwners?: CoOwnerResponse[];
+    isAttached?: boolean;
 
     constructor(data?: ILandResponse) {
         super(data);
@@ -10046,6 +10208,7 @@ export class LandResponse extends LandBaseResponse implements ILandResponse {
                 for (let item of _data["coOwners"])
                     this.coOwners!.push(CoOwnerResponse.fromJS(item));
             }
+            this.isAttached = _data["isAttached"];
         }
     }
 
@@ -10063,6 +10226,7 @@ export class LandResponse extends LandBaseResponse implements ILandResponse {
             for (let item of this.coOwners)
                 data["coOwners"].push(item.toJSON());
         }
+        data["isAttached"] = this.isAttached;
         super.toJSON(data);
         return data;
     }
@@ -10070,6 +10234,7 @@ export class LandResponse extends LandBaseResponse implements ILandResponse {
 
 export interface ILandResponse extends ILandBaseResponse {
     coOwners?: CoOwnerResponse[];
+    isAttached?: boolean;
 }
 
 export class PaginatedListOfLandInfoResponse implements IPaginatedListOfLandInfoResponse {
@@ -10512,6 +10677,7 @@ export interface ILegalPersonBaseResponse {
 
 export class LegalPersonResponse extends LegalPersonBaseResponse implements ILegalPersonResponse {
     coOwners?: CoOwnerResponse[];
+    isAttached?: boolean;
 
     constructor(data?: ILegalPersonResponse) {
         super(data);
@@ -10525,6 +10691,7 @@ export class LegalPersonResponse extends LegalPersonBaseResponse implements ILeg
                 for (let item of _data["coOwners"])
                     this.coOwners!.push(CoOwnerResponse.fromJS(item));
             }
+            this.isAttached = _data["isAttached"];
         }
     }
 
@@ -10542,6 +10709,7 @@ export class LegalPersonResponse extends LegalPersonBaseResponse implements ILeg
             for (let item of this.coOwners)
                 data["coOwners"].push(item.toJSON());
         }
+        data["isAttached"] = this.isAttached;
         super.toJSON(data);
         return data;
     }
@@ -10549,6 +10717,7 @@ export class LegalPersonResponse extends LegalPersonBaseResponse implements ILeg
 
 export interface ILegalPersonResponse extends ILegalPersonBaseResponse {
     coOwners?: CoOwnerResponse[];
+    isAttached?: boolean;
 }
 
 export class PaginatedListOfLegalPersonInfoResponse implements IPaginatedListOfLegalPersonInfoResponse {
@@ -10943,6 +11112,7 @@ export interface IMovablePropertyBaseResponse {
 
 export class MovablePropertyResponse extends MovablePropertyBaseResponse implements IMovablePropertyResponse {
     coOwners?: CoOwnerResponse[];
+    isAttached?: boolean;
 
     constructor(data?: IMovablePropertyResponse) {
         super(data);
@@ -10956,6 +11126,7 @@ export class MovablePropertyResponse extends MovablePropertyBaseResponse impleme
                 for (let item of _data["coOwners"])
                     this.coOwners!.push(CoOwnerResponse.fromJS(item));
             }
+            this.isAttached = _data["isAttached"];
         }
     }
 
@@ -10973,6 +11144,7 @@ export class MovablePropertyResponse extends MovablePropertyBaseResponse impleme
             for (let item of this.coOwners)
                 data["coOwners"].push(item.toJSON());
         }
+        data["isAttached"] = this.isAttached;
         super.toJSON(data);
         return data;
     }
@@ -10980,6 +11152,7 @@ export class MovablePropertyResponse extends MovablePropertyBaseResponse impleme
 
 export interface IMovablePropertyResponse extends IMovablePropertyBaseResponse {
     coOwners?: CoOwnerResponse[];
+    isAttached?: boolean;
 }
 
 export class PaginatedListOfMovablePropertyInfoResponse implements IPaginatedListOfMovablePropertyInfoResponse {

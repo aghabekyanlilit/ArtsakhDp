@@ -38,7 +38,7 @@ public class UpdateLegalPersonCommandValidator : AbstractValidator<UpdateLegalPe
 
         RuleFor(x => x.Address)
             .NotNull().WithMessage(ValidationMessage.NotNull)
-            .SetValidator(new UpsertAddressCommandValidator(_context));
+            .SetValidator(new UpsertAddressCommandValidator(_context, onlyArtsakhAllowed: true));
 
         RuleFor(x => x.OwnershipPercentage)
             .GreaterThan(0)

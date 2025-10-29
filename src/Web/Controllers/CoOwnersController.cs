@@ -3,6 +3,7 @@ using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.CoOwners;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Create;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Update;
+using ArtsakhApp.Application.CoOwners.Models.Queries;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
@@ -41,5 +42,14 @@ public class CoOwnersController(ICoOwnerService coOwnerService) : ApiControllerB
     {
         var result = await coOwnerService.GetCoOwnerBySocialCardAsync(request, cancellationToken);
         return result;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<PaginatedList<CoOwnerResponse>>> GetCoOwners(
+       [FromQuery] GetCoOwnersQuery query,
+       CancellationToken cancellationToken)
+    {
+        var result = await coOwnerService.GetCoOwnersAsync(query, cancellationToken);
+        return Ok(result);
     }
 }

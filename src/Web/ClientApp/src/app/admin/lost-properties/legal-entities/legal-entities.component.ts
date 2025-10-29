@@ -7,6 +7,7 @@ import {
   BuildingInfoResponse,
   LandInfoResponse, LegalPersonInfoResponse, OrganizationType,
   PaginatedListOfLegalPersonInfoResponse,
+  RepublicFilter,
   VerificationStatus
 } from "../../../web-api-client";
 import {
@@ -357,4 +358,5 @@ export class LegalEntitiesComponent implements OnInit{
 
   protected readonly getActionType = getActionType;
   protected readonly InformationType = InformationType;
+  protected readonly RepublicFilter = RepublicFilter;
 }

@@ -32,6 +32,6 @@ export class FamilyService {
     return this.#personRelationships.personRelationships_GetFamilyHeads(this.#languageService.currentLanguageEnum,
       query.firstname, query.lastname, query.middleName, query.phoneNumber, query.email, query.socialCard,
       query.identityDocumentType, query.identityDocumentNumber, query.birthdateStart, query.birthdateEnd,
-      query.republicId, query.provinceId, query.communityId, query.streetAndNumber, query.pageNumber, query.pageSize);
+      query.republicId, query.provinceId, query.communityId, query.streetAndNumber, null, null, null, query.pageNumber, query.pageSize);
   }
 }

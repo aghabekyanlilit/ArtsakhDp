@@ -189,7 +189,9 @@ public partial class LegalPersonService
 
         var legalPeopleData = await context.LegalPeople
             .AsNoTracking()
-            .Where(b => b.PersonId == currentPersonId)
+            .Where(b => b.PersonId == currentPersonId
+                || context.AssetCoOwnerships
+                .Any(a => a.AssetId == b.Id && a.PersonId == currentPersonId && a.AssetType == AssetType.LegalPerson))
             .OrderByDescending(b => b.Created)
             .Select(b => new
             {
@@ -246,7 +248,10 @@ public partial class LegalPersonService
                         a.Person.SocialCard,
                         a.Person.PersonTranslations,
                         a.Person.Birthdate
-                    }).ToList()
+                    }).ToList(),
+                IsAttached = b.PersonId != currentPersonId
+                        && context.AssetCoOwnerships
+                            .Any(a => a.AssetId == b.Id && a.PersonId == currentPersonId && a.AssetType == AssetType.LegalPerson)
             })
             .ToListAsync(cancellationToken);
 
@@ -283,7 +288,8 @@ public partial class LegalPersonService
                 SocialCard = co.SocialCard,
                 OwnershipPercentage = co.OwnershipPercentage,
                 Birthdate = co.Birthdate
-            })]
+            })],
+            IsAttached = b.IsAttached
         }).ToList();
 
         return result;
@@ -296,7 +302,7 @@ public partial class LegalPersonService
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
-        var personId = query.PersonId ?? CurrentPersonId;
+        var personId = query.PersonId;
 
         var coOwnedLegalIds = await context.AssetCoOwnerships
             .AsNoTracking()
@@ -671,16 +677,16 @@ public partial class LegalPersonService
             legalPeopleQueryable = legalPeopleQueryable.Where(x => x.OwnershipPercentage <= query.MaxOwnershipPercentage.Value);
 
         if (query.RepublicId.HasValue)
-            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Person.RegistrationAddress.RepublicId == query.RepublicId);
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Address.RepublicId == query.RepublicId);
 
         if (query.ProvinceId.HasValue)
-            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Person.RegistrationAddress.ProvinceId == query.ProvinceId);
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Address.ProvinceId == query.ProvinceId);
 
         if (query.CommunityId.HasValue)
-            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Person.RegistrationAddress.CommunityId == query.CommunityId);
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Address.CommunityId == query.CommunityId);
 
         if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
-            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Person.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+            legalPeopleQueryable = legalPeopleQueryable.Where(u => u.Address.StreetAndNumber.Contains(query.StreetAndNumber));
 
         if (query.VerificationStatus != VerificationStatus.None)
             legalPeopleQueryable = legalPeopleQueryable.Where(u => u.VerificationStatus == query.VerificationStatus);

@@ -7,10 +7,12 @@ public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressComm
 {
     private readonly IApplicationDbContext _context;
     private readonly bool _isResidential;
-    public UpsertAddressCommandValidator(IApplicationDbContext context, bool isResidential = false)
+    private readonly bool _onlyArtsakhAllowed;
+    public UpsertAddressCommandValidator(IApplicationDbContext context, bool isResidential = false, bool onlyArtsakhAllowed = false)
     {
         _context = context;
         _isResidential = isResidential;
+        _onlyArtsakhAllowed = onlyArtsakhAllowed;
 
         RuleFor(x => x.RepublicId)
             .NotNull().WithMessage(ValidationMessage.NotEmpty)
@@ -24,6 +26,13 @@ public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressComm
             RuleFor(x => x.RepublicId)
                 .MustAsync(NotBeArtsakhRepublic)
                 .WithMessage("Artsakh cannot be selected as a residential address.");
+        });
+
+        When(_ => _onlyArtsakhAllowed, () =>
+        {
+            RuleFor(x => x.RepublicId)
+                .MustAsync(IsArtsakhRepublic)
+                .WithMessage("Only the Artsakh Republic can be selected for this type of address.");
         });
 
         WhenAsync(IsHomelandRepublic, () =>
@@ -162,5 +171,17 @@ public class UpsertAddressCommandValidator : AbstractValidator<UpsertAddressComm
             .FirstOrDefaultAsync(ct);
 
         return republicType != RepublicType.Artsakh;
+    }
+
+    private async Task<bool> IsArtsakhRepublic(Guid? republicId, CancellationToken ct)
+    {
+        if (republicId == null) return false;
+
+        var republicType = await _context.Republics
+            .Where(r => r.Id == republicId)
+            .Select(r => r.RepublicType)
+            .FirstOrDefaultAsync(ct);
+
+        return republicType == RepublicType.Artsakh;
     }
 }

@@ -688,8 +688,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid",
-              "nullable": true
+              "format": "guid"
             },
             "x-position": 1
           },
@@ -1302,6 +1301,106 @@
             }
           }
         }
+      },
+      "get": {
+        "tags": [
+          "CoOwners"
+        ],
+        "operationId": "CoOwners_GetCoOwners",
+        "parameters": [
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "FirstName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "LastName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "MiddleName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "SocialCard",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "BirthdateStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "BirthdateEnd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 8
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 9
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedListOfCoOwnerResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/CoOwners/by-social-card": {
@@ -1780,8 +1879,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid",
-              "nullable": true
+              "format": "guid"
             },
             "x-position": 1
           },
@@ -2391,8 +2489,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid",
-              "nullable": true
+              "format": "guid"
             },
             "x-position": 1
           },
@@ -2998,8 +3095,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid",
-              "nullable": true
+              "format": "guid"
             },
             "x-position": 1
           },
@@ -6145,13 +6241,46 @@
             "x-position": 15
           },
           {
+            "name": "VerificationStatus",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/VerificationStatus"
+                }
+              ]
+            },
+            "x-position": 16
+          },
+          {
+            "name": "MinFamilyMembersCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 17
+          },
+          {
+            "name": "MaxFamilyMembersCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 18
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 16
+            "x-position": 19
           },
           {
             "name": "PageSize",
@@ -6160,7 +6289,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 17
+            "x-position": 20
           }
         ],
         "responses": {
@@ -6410,13 +6539,46 @@
             "x-position": 15
           },
           {
+            "name": "VerificationStatus",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/VerificationStatus"
+                }
+              ]
+            },
+            "x-position": 16
+          },
+          {
+            "name": "MinFamilyMembersCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 17
+          },
+          {
+            "name": "MaxFamilyMembersCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 18
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 16
+            "x-position": 19
           },
           {
             "name": "PageSize",
@@ -6425,7 +6587,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 17
+            "x-position": 20
           }
         ],
         "responses": {
@@ -7948,6 +8110,9 @@
                 "items": {
                   "$ref": "#/components/schemas/CoOwnerResponse"
                 }
+              },
+              "isAttached": {
+                "type": "boolean"
               }
             }
           }
@@ -8471,6 +8636,36 @@
           }
         }
       },
+      "PaginatedListOfCoOwnerResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoOwnerResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
       "CreateLandCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -8583,6 +8778,9 @@
                 "items": {
                   "$ref": "#/components/schemas/CoOwnerResponse"
                 }
+              },
+              "isAttached": {
+                "type": "boolean"
               }
             }
           }
@@ -8863,6 +9061,9 @@
                 "items": {
                   "$ref": "#/components/schemas/CoOwnerResponse"
                 }
+              },
+              "isAttached": {
+                "type": "boolean"
               }
             }
           }
@@ -9137,6 +9338,9 @@
                 "items": {
                   "$ref": "#/components/schemas/CoOwnerResponse"
                 }
+              },
+              "isAttached": {
+                "type": "boolean"
               }
             }
           }

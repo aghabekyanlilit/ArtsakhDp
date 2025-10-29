@@ -132,7 +132,9 @@ public partial class LandService
         return landResponse;
     }
 
-    public async Task<PaginatedList<LandInfoResponse>> GetAllPaginatedAsync(GetPaginatedLandsQuery query, CancellationToken cancellationToken)
+    public async Task<PaginatedList<LandInfoResponse>> GetAllPaginatedAsync(
+        GetPaginatedLandsQuery query, 
+        CancellationToken cancellationToken)
     {
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
@@ -208,16 +210,19 @@ public partial class LandService
 
         var landsQuery = context.Lands.AsNoTracking();
 
+        var personId = query.LegalPersonId.HasValue ? (Guid?)null : (query.PersonId ?? CurrentPersonId);
+
         if (query.LegalPersonId.HasValue)
         {
             landsQuery = landsQuery.Where(b => b.LegalPersonId == query.LegalPersonId.Value);
         }
         else
         {
-            var personId = query.PersonId ?? CurrentPersonId;
-
             landsQuery = landsQuery.Where(b =>
-                b.PersonId == personId);
+                 b.PersonId == personId
+                 || context.AssetCoOwnerships
+                     .Any(a => a.AssetId == b.Id && a.PersonId == personId && a.AssetType == AssetType.Land)
+             );
         }
 
         var lands = await landsQuery
@@ -249,7 +254,12 @@ public partial class LandService
                         a.Person.SocialCard,
                         a.Person.PersonTranslations,
                         a.Person.Birthdate
-                    }).ToList()
+                    }).ToList(),
+                IsAttached = query.LegalPersonId.HasValue
+                    ? false
+                    : (l.PersonId != personId
+                        && context.AssetCoOwnerships
+                            .Any(a => a.AssetId == l.Id && a.PersonId == personId && a.AssetType == AssetType.Land))
             })
             .ToListAsync(cancellationToken);
 
@@ -279,7 +289,8 @@ public partial class LandService
                SocialCard = co.SocialCard,
                OwnershipPercentage = co.OwnershipPercentage,
                Birthdate = co.Birthdate
-           })]
+           })],
+            IsAttached = l.IsAttached
         }).ToList();
 
         return result;
@@ -291,7 +302,7 @@ public partial class LandService
     {
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
-        var personId = query.PersonId ?? CurrentPersonId;
+        var personId = query.PersonId;
 
         var coOwnedLandIds = await context.AssetCoOwnerships
             .AsNoTracking()

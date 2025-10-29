@@ -124,4 +124,6 @@ export class AddressFormComponent implements OnInit {
       })
     ).subscribe();
   }
+
+  protected readonly RepublicFilter = RepublicFilter;
 }

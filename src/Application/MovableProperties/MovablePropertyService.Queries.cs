@@ -160,16 +160,19 @@ public partial class MovablePropertyService
 
         var movablePropertiesQuery = context.MovableProperties.AsNoTracking();
 
+        var personId = query.LegalPersonId.HasValue ? (Guid?)null : (query.PersonId ?? CurrentPersonId);
+
         if (query.LegalPersonId.HasValue)
         {
             movablePropertiesQuery = movablePropertiesQuery.Where(b => b.LegalPersonId == query.LegalPersonId.Value);
         }
         else
         {
-            var personId = query.PersonId ?? CurrentPersonId;
-
             movablePropertiesQuery = movablePropertiesQuery.Where(b =>
-                b.PersonId == personId);
+                 b.PersonId == personId
+                 || context.AssetCoOwnerships
+                     .Any(a => a.AssetId == b.Id && a.PersonId == personId && a.AssetType == AssetType.MovableProperty)
+             );
         }
 
         var movables = await movablePropertiesQuery
@@ -197,7 +200,12 @@ public partial class MovablePropertyService
                         a.Person.SocialCard,
                         a.Person.PersonTranslations,
                         a.Person.Birthdate
-                    }).ToList()
+                    }).ToList(),
+                IsAttached = query.LegalPersonId.HasValue
+                    ? false
+                    : (b.PersonId != personId
+                        && context.AssetCoOwnerships
+                            .Any(a => a.AssetId == b.Id && a.PersonId == personId && a.AssetType == AssetType.MovableProperty))
             })
             .ToListAsync(cancellationToken);
 
@@ -223,7 +231,8 @@ public partial class MovablePropertyService
                 SocialCard = co.SocialCard,
                 OwnershipPercentage = co.OwnershipPercentage,
                 Birthdate = co.Birthdate
-            })]
+            })],
+            IsAttached = b.IsAttached
         }).ToList();
 
         return result;
@@ -236,7 +245,7 @@ public partial class MovablePropertyService
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
-        var personId = query.PersonId ?? CurrentPersonId;
+        var personId = query.PersonId;
 
         var coOwnedMovableIds = await context.AssetCoOwnerships
             .AsNoTracking()

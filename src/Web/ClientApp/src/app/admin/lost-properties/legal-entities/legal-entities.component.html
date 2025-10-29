@@ -49,7 +49,7 @@
           <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-date-range-picker #picker></mat-date-range-picker>
         </mat-form-field>
-        <app-address-form class="w-100" [formGroup]="address" [columnStyle]="true"></app-address-form>
+        <app-address-form class="w-100" [formGroup]="address" [columnStyle]="true" [republicFilter]="RepublicFilter.OnlyArtsakh"></app-address-form>
         <button mat-button (click)="clearFilters()">{{ 'filters.clearAll' | translate }}</button>
       </form>
     </div>

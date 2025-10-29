@@ -9,6 +9,7 @@ import {
   BuildingInfoResponse,
   LandInfoResponse,
   LandType, PaginatedListOfLandInfoResponse,
+  RepublicFilter,
   VerificationStatus
 } from "../../../web-api-client";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
@@ -308,4 +309,5 @@ export class LandsComponent implements OnInit{
 
   protected readonly getActionType = getActionType;
   protected readonly InformationType = InformationType;
+  protected readonly RepublicFilter = RepublicFilter;
 }

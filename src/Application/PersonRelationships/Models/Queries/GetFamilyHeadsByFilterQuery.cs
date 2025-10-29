@@ -19,4 +19,7 @@ public class GetFamilyHeadsByFilterQuery : PaginatedQuery
     public Guid? ProvinceId { get; set; }
     public Guid? CommunityId { get; set; }
     public string? StreetAndNumber { get; set; }
+    public VerificationStatus? VerificationStatus { get; set; }
+    public int? MinFamilyMembersCount { get; set; }
+    public int? MaxFamilyMembersCount { get; set; }
 }

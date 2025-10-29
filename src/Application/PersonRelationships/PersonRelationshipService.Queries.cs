@@ -243,6 +243,22 @@ public partial class PersonRelationshipService
                     .Any(t => t.MiddleName.Trim().ToLower().Contains(lower)));
         }
 
+        if (query.VerificationStatus.HasValue)
+            peopleQueryable = peopleQueryable
+                   .Where(p => p.VerificationStatus == query.VerificationStatus);
+
+        if (query.MinFamilyMembersCount.HasValue)
+        {
+            peopleQueryable = peopleQueryable
+                .Where(p => p.RelationshipsFrom.Count() >= query.MinFamilyMembersCount.Value);
+        }
+
+        if (query.MaxFamilyMembersCount.HasValue)
+        {
+            peopleQueryable = peopleQueryable
+                .Where(p => p.RelationshipsFrom.Count() <= query.MaxFamilyMembersCount.Value);
+        }
+
         return peopleQueryable;
     }
 

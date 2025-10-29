@@ -26,7 +26,7 @@ public class CreateBuildingCommandValidator : AbstractValidator<CreateBuildingCo
 
         RuleFor(x => x.RegistrationAddress)
             .NotNull().WithMessage(ValidationMessage.NotNull)
-            .SetValidator(new UpsertAddressCommandValidator(_context));
+            .SetValidator(new UpsertAddressCommandValidator(_context, onlyArtsakhAllowed: true));
 
         RuleFor(x => x.CoOwnerIds)
             .Must(ids => ids == null || ids.Count == 0 || ids.Distinct().Count() == ids.Count)

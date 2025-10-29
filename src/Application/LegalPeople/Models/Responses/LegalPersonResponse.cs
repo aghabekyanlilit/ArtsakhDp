@@ -7,4 +7,5 @@ public class LegalPersonResponse : LegalPersonBaseResponse
    // public List<FileMetadataResponse> RegistrationCertificatesFiles { get; set; }
    // public List<FileMetadataResponse> RegistryExtractsFiles { get; set; }
     public List<CoOwnerResponse> CoOwners { get; set; }
+    public bool IsAttached { get; set; }
 }

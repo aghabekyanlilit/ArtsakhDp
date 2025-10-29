@@ -201,16 +201,19 @@ public partial class BuildingService
 
         var buildingsQuery = context.Buildings.AsNoTracking();
 
+        var personId = query.LegalPersonId.HasValue ? (Guid?)null : (query.PersonId ?? CurrentPersonId);
+
         if (query.LegalPersonId.HasValue)
         {
             buildingsQuery = buildingsQuery.Where(b => b.LegalPersonId == query.LegalPersonId.Value);
         }
         else
         {
-            var personId = query.PersonId ?? CurrentPersonId;
-
             buildingsQuery = buildingsQuery.Where(b =>
-                b.PersonId == personId);
+                 b.PersonId == personId
+                 || context.AssetCoOwnerships
+                     .Any(a => a.AssetId == b.Id && a.PersonId == personId && a.AssetType == AssetType.Building)
+             );
         }
 
         var buildings = await buildingsQuery
@@ -224,7 +227,12 @@ public partial class BuildingService
                 b.HasCertificateFiles,
                 b.RegistrationAddressId,
                 b.VerificationStatus,
-                b.Code
+                b.Code,
+                IsAttached = query.LegalPersonId.HasValue
+                    ? false
+                    : (b.PersonId != personId
+                        && context.AssetCoOwnerships
+                            .Any(a => a.AssetId == b.Id && a.PersonId == personId && a.AssetType == AssetType.Building))
             })
             .ToListAsync(cancellationToken);
 
@@ -302,7 +310,8 @@ public partial class BuildingService
                     ProvinceName = address.ProvinceName,
                     CommunityName = address.CommunityName
                 },
-                CoOwners = coOwnersGrouped.TryGetValue(b.Id, out List<CoOwnerResponse>? value) ? value : []
+                CoOwners = coOwnersGrouped.TryGetValue(b.Id, out List<CoOwnerResponse>? value) ? value : [],
+                IsAttached = b.IsAttached
             };
         }).ToList();
 
@@ -316,7 +325,7 @@ public partial class BuildingService
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);
 
-        var personId = query.PersonId ?? CurrentPersonId;
+        var personId = query.PersonId;
 
         var coOwnedBuildingIds = await context.AssetCoOwnerships
             .AsNoTracking()

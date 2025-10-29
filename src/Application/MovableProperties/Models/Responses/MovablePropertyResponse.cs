@@ -7,4 +7,5 @@ public class MovablePropertyResponse : MovablePropertyBaseResponse
     //public List<FileMetadataResponse> TechnicalPassportFiles { get; set; }
     //public List<FileMetadataResponse> OwnershipDocumentFiles { get; set; }
     public List<CoOwnerResponse> CoOwners { get; set; }
+    public bool IsAttached { get; set; }
 }

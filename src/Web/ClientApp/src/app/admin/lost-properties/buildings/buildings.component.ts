@@ -12,6 +12,7 @@ import {
   BuildingInfoResponse,
   BuildingType,
   PaginatedListOfBuildingInfoResponse,
+  RepublicFilter,
   VerificationStatus
 } from "../../../web-api-client";
 import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
@@ -309,4 +310,5 @@ export class BuildingsComponent implements OnInit {
   }
 
   protected readonly getActionType = getActionType;
+  protected readonly RepublicFilter = RepublicFilter;
 }

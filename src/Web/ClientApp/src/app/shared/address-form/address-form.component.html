@@ -1,6 +1,7 @@
 <div class="address-form" [formGroup]="formGroup"
      [ngClass]="columnStyle ? 'flex-column' : 'flex-row-wrap gap-20'">
-  <mat-form-field appearance="outline">
+  <mat-form-field appearance="outline"
+                  *ngIf="republicFilter !== RepublicFilter.OnlyArtsakh">
     <mat-label>{{ 'address.republic' | translate }}</mat-label>
     <mat-select formControlName="republicId">
       <mat-option *ngFor="let republic of republics" [value]="republic.id">

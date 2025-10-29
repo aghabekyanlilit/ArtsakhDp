@@ -26,7 +26,7 @@ public class CreateLandCommandValidator : AbstractValidator<CreateLandCommand>
 
         RuleFor(x => x.Address)
             .NotNull().WithMessage(ValidationMessage.NotNull)
-            .SetValidator(new UpsertAddressCommandValidator(_context));
+            .SetValidator(new UpsertAddressCommandValidator(_context, onlyArtsakhAllowed: true));
 
         RuleFor(x => x.CoOwnerIds)
             .Must(ids => ids == null || ids.Count == 0 || ids.Distinct().Count() == ids.Count)
