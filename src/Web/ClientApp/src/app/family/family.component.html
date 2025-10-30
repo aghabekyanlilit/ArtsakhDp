@@ -110,6 +110,30 @@
       </div>
     </div>
   }
+
+  @if(participantsInOtherFamilies().length != 0){
+    <div>
+      <div class="mat-headline-large color-surface-variant">
+        {{ 'family.participation' | translate }}
+      </div>
+      <div class="flex-row-wrap gap-20">
+        @for(participant of participantsInOtherFamilies(); track participant.headId){
+          <div class="participant-item">
+            <img src="assets/images/default-avatar-male.svg" width="34" height="34" />
+            <div>
+              <div class="mat-title-medium">{{ participant.headFullName }}</div>
+              <div class="mat-body-medium">
+                {{ "family.markMember" | translate }}
+                <span style="font-weight: 700">
+                "{{ 'family.relationshipTypes.' + RelationshipType[participant.relationshipType] | translate }}"
+              </span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
 </div>
 
 <div class="spinner" *ngIf="isLoading()">

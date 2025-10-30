@@ -159,6 +159,8 @@
     "memberAttachDialogSubtitle": "'{{fullName}}'-ին ձեր ընտանիքում ավելացնելու համար ընտրեք ազգակցական կապը և հաստատեք։",
     "memberIsNotEditable": "Այս օգտատերը արդեն ունի հաշիվ, այդ պատճառով նրա տվյալները այստեղ հնարավոր չէ փոփոխել։",
     "updateFamilyMemberRelationshipType": "Ընտանեկան կապի փոփոխում",
+    "participation": "Մասնակցություն այլ օգտատերերի ընտանիքներում",
+    "markMember": "Նշել է Ձեզ որպես",
     "memberDataForm": {
       "createTitle": "Ընտանիքի անդամի ավելացում",
       "editTitle": "Ընտանիքի անդամի տվյալների թարմացում",
