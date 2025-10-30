@@ -4,6 +4,8 @@ using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.CoOwners;
 using ArtsakhApp.Application.LandFiles;
 using ArtsakhApp.Application.Lands;
+using ArtsakhApp.Application.LegalPeople;
+using ArtsakhApp.Application.LegalPersonFiles;
 using ArtsakhApp.Application.MovableProperties;
 using ArtsakhApp.Application.MovablePropertyFiles;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +26,10 @@ public static class LostPropertyServiceRegistration
         // Movable property services
         services.AddScoped<IMovablePropertyService, MovablePropertyService>();
         services.AddScoped<IMovablePropertyFileService, MovablePropertyFileService>();
+
+        // Legal people services
+        services.AddScoped<ILegalPersonService, LegalPersonService>();
+        services.AddScoped<ILegalPersonFileService, LegalPersonFileService>();
 
         // Asset co-ownership services
         services.AddScoped<IAssetCoOwnershipService, AssetCoOwnershipService>();
