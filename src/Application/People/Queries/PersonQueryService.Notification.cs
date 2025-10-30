@@ -10,8 +10,8 @@ namespace ArtsakhApp.Application.People.Queries;
 public partial class PersonQueryService
 {
     public async Task<PaginatedList<PersonForNotificationResponse>> GetPeopleForNotificationAsync(
-    GetPeopleForNotificationQuery query,
-    CancellationToken cancellationToken)
+        GetPeopleForNotificationQuery query,
+        CancellationToken cancellationToken)
     {
         var langCode = query.Language.ToCode();
         var customersQueryable = GetUsersForNotification(query);

@@ -13,10 +13,10 @@ namespace ArtsakhApp.Application.People.Queries;
 public partial class PersonQueryService
 {
     public async Task<PersonDetailResponse> GetPersonDetailByIdAsync(
-      Guid? fromPersonId,
-      Guid? personId,
-      Language? lang,
-      CancellationToken cancellationToken)
+        Guid? fromPersonId,
+        Guid? personId,
+        Language? lang,
+        CancellationToken cancellationToken)
     {
         fromPersonId ??= currentUserService.PersonId;
         personId ??= currentUserService.PersonId;
@@ -176,7 +176,6 @@ public partial class PersonQueryService
 
         return response;
     }
-
 
     public async Task<PersonDetailBaseResponse> GetPersonFormDataByIdAsync(
         GetPersonDetailBaseByIdQuery query,

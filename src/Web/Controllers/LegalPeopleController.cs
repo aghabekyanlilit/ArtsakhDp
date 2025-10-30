@@ -3,8 +3,6 @@ using ArtsakhApp.Application.LegalPeople;
 using ArtsakhApp.Application.LegalPeople.Models.Commands;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
-using ArtsakhApp.Application.MovableProperties;
-using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
@@ -108,7 +106,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
         [FromQuery] GetPaginatedLegalPeopleQuery query,
         CancellationToken cancellationToken)
     {
-        var result = await legalPersonService.GetAllPaginatedAsync(query, cancellationToken);
+        var result = await legalPersonService.GetPaginatedAsync(query, cancellationToken);
 
         return Ok(result);
     }

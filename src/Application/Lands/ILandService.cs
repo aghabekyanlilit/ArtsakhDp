@@ -9,15 +9,16 @@ public interface ILandService
 {
     Task<Guid> CreateAsync(CreateLandCommand request, CancellationToken cancellationToken);
     Task UpdateAsync(UpdateLandCommand request, CancellationToken cancellationToken);
+    Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
+
+    //queries
     Task<LandResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
-    Task<PaginatedList<LandInfoResponse>> GetAllPaginatedAsync(
+    Task<PaginatedList<LandInfoResponse>> GetPaginatedAsync(
         GetPaginatedLandsQuery query,
         CancellationToken cancellationToken);
     Task<List<LandResponse>> GetUserLandsAsync(
         GetUserLandsQuery query,
         CancellationToken cancellationToken);
-    Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
-
     Task<List<CoOwnedLandResponse>> GetCoOwnedLandsAsync(
       GetCoOwnedLandsQuery query,
       CancellationToken cancellationToken);

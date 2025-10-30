@@ -10,8 +10,8 @@ namespace ArtsakhApp.Application.People.Queries;
 public partial class PersonQueryService
 {
     public async Task<PaginatedList<PersonResponse>> GetPeopleByFilterAsync(
-       GetPeopleByFilterQuery query,
-       CancellationToken cancellationToken)
+        GetPeopleByFilterQuery query,
+        CancellationToken cancellationToken)
     {
         var peopleQueryable = BuildPeopleFilterQuery(query);
 

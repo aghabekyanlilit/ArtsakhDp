@@ -19,5 +19,7 @@ public interface IPersonCommandService
     Task UpdateLanguageNamesAsync(UpdatePersonNameCommand request, CancellationToken cancellationToken);
     Task ChangeVerificationStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
     Task UpsertPersonTranslationsAsync(UpsertPersonTranslationsCommand request, CancellationToken cancellationToken);
+
+    //delete
     Task DeleteIfOrphanAsync(Guid personId, CancellationToken cancellationToken);
 }

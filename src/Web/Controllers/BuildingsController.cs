@@ -3,8 +3,6 @@ using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Buildings.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
-using ArtsakhApp.Application.People;
-using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Domain.Common;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
@@ -83,7 +81,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         [FromQuery] GetPaginatedBuildingsQuery query,
         CancellationToken cancellationToken)
     {
-        var result = await buildingService.GetAllPaginatedAsync(query, cancellationToken);
+        var result = await buildingService.GetPaginatedAsync(query, cancellationToken);
 
         return Ok(result);
     }

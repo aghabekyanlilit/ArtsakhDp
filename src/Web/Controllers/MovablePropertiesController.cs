@@ -1,6 +1,4 @@
 ﻿using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.Lands;
-using ArtsakhApp.Application.Lands.Models.Queries;
 using ArtsakhApp.Application.MovableProperties;
 using ArtsakhApp.Application.MovableProperties.Models.Commands;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
@@ -88,7 +86,7 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
         [FromQuery] GetPaginatedMovablePropertiesQuery query,
         CancellationToken cancellationToken)
     {
-        var result = await movablePropertyService.GetAllPaginatedAsync(query, cancellationToken);
+        var result = await movablePropertyService.GetPaginatedAsync(query, cancellationToken);
 
         return Ok(result);
     }

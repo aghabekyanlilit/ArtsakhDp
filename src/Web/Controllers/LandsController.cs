@@ -1,6 +1,4 @@
 ﻿using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.Buildings;
-using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Lands;
 using ArtsakhApp.Application.Lands.Models.Commands;
 using ArtsakhApp.Application.Lands.Models.Queries;
@@ -78,7 +76,7 @@ public class LandsController(ILandService landService) : ApiControllerBase
         [FromQuery] GetPaginatedLandsQuery query,
         CancellationToken cancellationToken)
     {
-        var result = await landService.GetAllPaginatedAsync(query, cancellationToken);
+        var result = await landService.GetPaginatedAsync(query, cancellationToken);
 
         return Ok(result);
     }
