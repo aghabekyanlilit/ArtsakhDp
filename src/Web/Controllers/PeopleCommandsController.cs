@@ -6,12 +6,11 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Commands;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using ArtsakhApp.Application.People.Models.Commands.Update;
-using ArtsakhApp.Application.People.Models.Queries;
-using ArtsakhApp.Application.People.Models.Responses.Base;
+using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Domain.Common;
 using FluentValidation;
@@ -21,8 +20,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace ArtsakhApp.Web.Controllers;
 
 [Authorize]
-public class PeopleController(
-    IPersonService personService,
+public class PeopleCommandsController(
+    IPersonCommandService personCommandService,
     IFileMetadataService fileMetadataService,
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
@@ -110,7 +109,7 @@ public class PeopleController(
         if (request == null)
             return BadRequest("Request body is required.");
 
-        await personService.UpdateLanguageNamesAsync(request, cancellationToken);
+        await personCommandService.UpdateLanguageNamesAsync(request, cancellationToken);
 
         return NoContent();
     }
@@ -120,7 +119,7 @@ public class PeopleController(
         [FromBody] ChangeVerificationStatusCommand request,
         CancellationToken cancellationToken)
     {
-        await personService.ChangeVerificationStatusAsync(request, cancellationToken);
+        await personCommandService.ChangeVerificationStatusAsync(request, cancellationToken);
         return NoContent();
     }
 
@@ -139,18 +138,9 @@ public class PeopleController(
             CreateFileMetadataRequests = createFileRequests,
         };
 
-        await personService.UpdatePersonAsync(personUpdateRequest, cancellationToken);
+        await personCommandService.UpdatePersonAsync(personUpdateRequest, cancellationToken);
 
         return NoContent();
-    }
-
-    [HttpGet("form-data")]
-    public async Task<ActionResult<PersonDetailBaseResponse>> GetPersonFormDataById(
-         [FromQuery] GetPersonDetailBaseByIdQuery query,
-         CancellationToken cancellationToken)
-    {
-        var result = await personService.GetPersonFormDataByIdAsync(query, cancellationToken);
-        return Ok(result);
     }
 
     private async Task EnsureAtLeastOneFileAsync(Guid personId, List<IFormFile> files, CancellationToken cancellationToken)
@@ -176,5 +166,23 @@ public class PeopleController(
 
         var personDetails = mapToPersonDetails(request);
         return await HandlePersonUpdateAsync(personId, personDetails, files ?? new List<IFormFile>(), cancellationToken);
+    }
+
+    [HttpPost("{personId:guid}/translations")]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UpsertPersonTranslations(
+     Guid personId,
+     [FromBody] List<PersonTranslationDto> translations,
+     CancellationToken cancellationToken)
+    {
+        var command = new UpsertPersonTranslationsCommand
+        {
+            PersonId = personId,
+            Translations = translations
+        };
+
+        await personCommandService.UpsertPersonTranslationsAsync(command, cancellationToken);
+
+        return NoContent();
     }
 }

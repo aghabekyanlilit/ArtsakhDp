@@ -3632,12 +3632,12 @@
         }
       }
     },
-    "/api/People/complete-profile": {
+    "/api/PeopleCommands/complete-profile": {
       "post": {
         "tags": [
-          "People"
+          "PeopleCommands"
         ],
-        "operationId": "People_CompleteProfile",
+        "operationId": "PeopleCommands_CompleteProfile",
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -3832,12 +3832,12 @@
         ]
       }
     },
-    "/api/People": {
+    "/api/PeopleCommands": {
       "put": {
         "tags": [
-          "People"
+          "PeopleCommands"
         ],
-        "operationId": "People_UpdatePerson",
+        "operationId": "PeopleCommands_UpdatePerson",
         "parameters": [
           {
             "name": "id",
@@ -4071,12 +4071,12 @@
         ]
       }
     },
-    "/api/People/family-member-details": {
+    "/api/PeopleCommands/family-member-details": {
       "put": {
         "tags": [
-          "People"
+          "PeopleCommands"
         ],
-        "operationId": "People_UpdateFamilyMemberDetails",
+        "operationId": "PeopleCommands_UpdateFamilyMemberDetails",
         "parameters": [
           {
             "name": "id",
@@ -4285,12 +4285,12 @@
         ]
       }
     },
-    "/api/People/names": {
+    "/api/PeopleCommands/names": {
       "put": {
         "tags": [
-          "People"
+          "PeopleCommands"
         ],
-        "operationId": "People_UpdateLanguageNames",
+        "operationId": "PeopleCommands_UpdateLanguageNames",
         "requestBody": {
           "x-name": "request",
           "content": {
@@ -4322,12 +4322,12 @@
         ]
       }
     },
-    "/api/People/verification-status": {
+    "/api/PeopleCommands/verification-status": {
       "put": {
         "tags": [
-          "People"
+          "PeopleCommands"
         ],
-        "operationId": "People_ChangeVerificationStatus",
+        "operationId": "PeopleCommands_ChangeVerificationStatus",
         "requestBody": {
           "x-name": "request",
           "content": {
@@ -4360,44 +4360,46 @@
         ]
       }
     },
-    "/api/People/form-data": {
-      "get": {
+    "/api/PeopleCommands/{personId}/translations": {
+      "post": {
         "tags": [
-          "People"
+          "PeopleCommands"
         ],
-        "operationId": "People_GetPersonFormDataById",
+        "operationId": "PeopleCommands_UpsertPersonTranslations",
         "parameters": [
           {
-            "name": "PersonId",
-            "in": "query",
+            "name": "personId",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "string",
-              "format": "guid",
-              "nullable": true
+              "format": "guid"
             },
             "x-position": 1
-          },
-          {
-            "name": "Language",
-            "in": "query",
-            "schema": {
-              "nullable": true,
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/Language"
-                }
-              ]
-            },
-            "x-position": 2
           }
         ],
+        "requestBody": {
+          "x-name": "translations",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PersonTranslationDto"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
         "responses": {
-          "200": {
+          "400": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonDetailBaseResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -4410,12 +4412,12 @@
         ]
       }
     },
-    "/api/PeopleQuery/by-filter": {
+    "/api/PeopleQueries/by-filter": {
       "get": {
         "tags": [
-          "PeopleQuery"
+          "PeopleQueries"
         ],
-        "operationId": "PeopleQuery_GetPeopleByFilter",
+        "operationId": "PeopleQueries_GetPeopleByFilter",
         "parameters": [
           {
             "name": "Status",
@@ -4640,12 +4642,62 @@
         ]
       }
     },
-    "/api/PeopleQuery/for-notifications": {
+    "/api/PeopleQueries/form-data": {
       "get": {
         "tags": [
-          "PeopleQuery"
+          "PeopleQueries"
         ],
-        "operationId": "PeopleQuery_GetPeopleForNotification",
+        "operationId": "PeopleQueries_GetPersonFormDataById",
+        "parameters": [
+          {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                }
+              ]
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDetailBaseResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/PeopleQueries/for-notifications": {
+      "get": {
+        "tags": [
+          "PeopleQueries"
+        ],
+        "operationId": "PeopleQueries_GetPeopleForNotification",
         "parameters": [
           {
             "name": "Language",
@@ -4827,198 +4879,12 @@
         ]
       }
     },
-    "/api/PeopleQuery/non-local-citizens": {
+    "/api/PeopleQueries/by-identity": {
       "get": {
         "tags": [
-          "PeopleQuery"
+          "PeopleQueries"
         ],
-        "operationId": "PeopleQuery_GetNonLocalCitizens",
-        "parameters": [
-          {
-            "name": "Language",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Language"
-            },
-            "x-position": 1
-          },
-          {
-            "name": "FirstName",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 2
-          },
-          {
-            "name": "LastName",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 3
-          },
-          {
-            "name": "MiddleName",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 4
-          },
-          {
-            "name": "PhoneNumber",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 5
-          },
-          {
-            "name": "Email",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 6
-          },
-          {
-            "name": "SocialCard",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 7
-          },
-          {
-            "name": "IdentityDocumentType",
-            "in": "query",
-            "schema": {
-              "nullable": true,
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/IdentityDocumentType"
-                }
-              ]
-            },
-            "x-position": 8
-          },
-          {
-            "name": "IdentityDocumentNumber",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 9
-          },
-          {
-            "name": "BirthdateStart",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 10
-          },
-          {
-            "name": "BirthdateEnd",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 11
-          },
-          {
-            "name": "RepublicId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
-            },
-            "x-position": 12
-          },
-          {
-            "name": "ProvinceId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
-            },
-            "x-position": 13
-          },
-          {
-            "name": "CommunityId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
-            },
-            "x-position": 14
-          },
-          {
-            "name": "StreetAndNumber",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 15
-          },
-          {
-            "name": "PageNumber",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 16
-          },
-          {
-            "name": "PageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 17
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedListOfNonLocalCitizenResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
-      }
-    },
-    "/api/PeopleQuery/by-social-card": {
-      "get": {
-        "tags": [
-          "PeopleQuery"
-        ],
-        "operationId": "PeopleQuery_GetBySocialCard",
+        "operationId": "PeopleQueries_GetByIdentity",
         "parameters": [
           {
             "name": "Language",
@@ -5064,12 +4930,12 @@
         ]
       }
     },
-    "/api/PeopleQuery": {
+    "/api/PeopleQueries": {
       "get": {
         "tags": [
-          "PeopleQuery"
+          "PeopleQueries"
         ],
-        "operationId": "PeopleQuery_GetById",
+        "operationId": "PeopleQueries_GetById",
         "parameters": [
           {
             "name": "fromPersonId",
@@ -5124,12 +4990,12 @@
         ]
       }
     },
-    "/api/PeopleQuery/export": {
+    "/api/PeopleQueries/export": {
       "get": {
         "tags": [
-          "PeopleQuery"
+          "PeopleQueries"
         ],
-        "operationId": "PeopleQuery_ExportPeopleByFilter",
+        "operationId": "PeopleQueries_ExportPeopleByFilter",
         "parameters": [
           {
             "name": "Status",
@@ -5355,12 +5221,12 @@
         ]
       }
     },
-    "/api/PeopleQuery/orphaned": {
+    "/api/PeopleQueries/orphaned": {
       "get": {
         "tags": [
-          "PeopleQuery"
+          "PeopleQueries"
         ],
-        "operationId": "PeopleQuery_GetOrphanedPeople",
+        "operationId": "PeopleQueries_GetOrphanedPeople",
         "parameters": [
           {
             "name": "Language",
@@ -5450,6 +5316,86 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaginatedListOfOrphanedPersonResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/PeopleQueries/{personId}/translations": {
+      "get": {
+        "tags": [
+          "PeopleQueries"
+        ],
+        "operationId": "PeopleQueries_GetPersonTranslations",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonTranslationsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/PeopleQueries/by-social-card": {
+      "get": {
+        "tags": [
+          "PeopleQueries"
+        ],
+        "operationId": "PeopleQueries_GetBySocialCard",
+        "parameters": [
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "SocialCard",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultOfPersonSearchMinimalResponse"
                 }
               }
             }
@@ -7585,93 +7531,6 @@
             }
           }
         }
-      }
-    },
-    "/api/Translations/{personId}/translations": {
-      "post": {
-        "tags": [
-          "Translations"
-        ],
-        "operationId": "Translations_UpsertPersonTranslations",
-        "parameters": [
-          {
-            "name": "personId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
-        "requestBody": {
-          "x-name": "translations",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/PersonTranslationDto"
-                }
-              }
-            }
-          },
-          "required": true,
-          "x-position": 2
-        },
-        "responses": {
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
-      },
-      "get": {
-        "tags": [
-          "Translations"
-        ],
-        "operationId": "Translations_GetPersonTranslations",
-        "parameters": [
-          {
-            "name": "personId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonTranslationsResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
       }
     },
     "/api/VerificationCodes/request-phone-change-code": {
@@ -10054,6 +9913,137 @@
           }
         }
       },
+      "PersonTranslationDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": "string"
+          }
+        }
+      },
+      "PaginatedListOfPersonResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PersonResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "personId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "socialCard": {
+            "type": "string",
+            "nullable": true
+          },
+          "isPreverified": {
+            "type": "boolean"
+          },
+          "identityDocumentType": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IdentityDocumentType"
+              }
+            ]
+          },
+          "identityDocumentNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthdate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrationAddressResponse": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "disableDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "disableReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "isUser": {
+            "type": "boolean"
+          }
+        }
+      },
+      "IdentityDocumentType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Passport",
+          "BirthCertificate"
+        ],
+        "enum": [
+          1,
+          2
+        ]
+      },
       "PersonDetailBaseResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -10216,18 +10206,6 @@
           }
         }
       },
-      "IdentityDocumentType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Passport",
-          "BirthCertificate"
-        ],
-        "enum": [
-          1,
-          2
-        ]
-      },
       "FileMetadataResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -10271,210 +10249,6 @@
             "type": "string"
           }
         }
-      },
-      "PaginatedListOfPersonResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PersonResponse"
-            }
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          }
-        }
-      },
-      "PersonResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "userId": {
-            "type": "string"
-          },
-          "personId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "socialCard": {
-            "type": "string",
-            "nullable": true
-          },
-          "isPreverified": {
-            "type": "boolean"
-          },
-          "identityDocumentType": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/IdentityDocumentType"
-              }
-            ]
-          },
-          "identityDocumentNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "birthdate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "phoneNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "registrationAddressResponse": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AddressResponse"
-              }
-            ]
-          },
-          "status": {
-            "$ref": "#/components/schemas/VerificationStatus"
-          },
-          "disableDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "disableReason": {
-            "type": "string",
-            "nullable": true
-          },
-          "isUser": {
-            "type": "boolean"
-          }
-        }
-      },
-      "PaginatedListOfNonLocalCitizenResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NonLocalCitizenResponse"
-            }
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          }
-        }
-      },
-      "NonLocalCitizenResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "personId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "socialCard": {
-            "type": "string",
-            "nullable": true
-          },
-          "isPreverified": {
-            "type": "boolean"
-          },
-          "identityDocumentType": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/IdentityDocumentType"
-              }
-            ]
-          },
-          "identityDocumentNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "birthdate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "phoneNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "registrationAddressResponse": {
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AddressResponse"
-              }
-            ]
-          },
-          "status": {
-            "$ref": "#/components/schemas/VerificationStatus"
-          },
-          "personType": {
-            "$ref": "#/components/schemas/PersonType"
-          }
-        }
-      },
-      "PersonType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "FamilyMember",
-          "CoOwner",
-          "User"
-        ],
-        "enum": [
-          0,
-          1,
-          2
-        ]
       },
       "ResultOfPersonSearchMinimalResponse": {
         "allOf": [
@@ -10612,6 +10386,21 @@
           },
           "verificationStatus": {
             "$ref": "#/components/schemas/VerificationStatus"
+          }
+        }
+      },
+      "PersonTranslationsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "preferredLanguage": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonTranslationResponse"
+            }
           }
         }
       },
@@ -11217,39 +11006,6 @@
           },
           "body": {
             "type": "string"
-          }
-        }
-      },
-      "PersonTranslationDto": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "language": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "middleName": {
-            "type": "string"
-          }
-        }
-      },
-      "PersonTranslationsResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "preferredLanguage": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "translations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PersonTranslationResponse"
-            }
           }
         }
       },

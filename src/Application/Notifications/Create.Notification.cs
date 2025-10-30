@@ -12,7 +12,7 @@ public partial class NotificationService
     public async Task<Guid> CreateByFilterAsync(CreateNotificationByFilterRequest request,
         CancellationToken cancellationToken)
     {
-        var users = personService.GetUsersForNotification(request.Query);
+        var users = personQueryService.GetUsersForNotification(request.Query);
 
         var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
 

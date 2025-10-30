@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Reflection;
-using ArtsakhApp.Application;
 using ArtsakhApp.Application._Common.Extensions;
+using ArtsakhApp.Application.DependencyInjection;
 using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.WebIdentity;

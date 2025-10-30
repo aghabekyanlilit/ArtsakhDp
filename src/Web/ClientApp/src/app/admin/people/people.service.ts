@@ -2,11 +2,10 @@ import {inject, Injectable} from '@angular/core';
 import {
   ChangeVerificationStatusCommand,
   Language,
-  PeopleClient,
-  PeopleQueryClient,
+  PeopleCommandsClient,
+  PeopleQueriesClient,
   PersonRelationshipsClient,
   PersonTranslationDto,
-  TranslationsClient
 } from "../../web-api-client";
 import {CustomersResponse} from "../../resolvers/people/people.resolver";
 import {LanguageSupportService} from '../../core/services/language-support.service';
@@ -20,16 +19,15 @@ import {TranslateService} from "@ngx-translate/core";
 })
 export class PeopleService {
 
-  #people = inject(PeopleClient);
-  #peopleQuery = inject(PeopleQueryClient);
-  #translations = inject(TranslationsClient);
+  #peopleCommands = inject(PeopleCommandsClient);
+  #peopleQueries = inject(PeopleQueriesClient);
   #personRelationships = inject(PersonRelationshipsClient);
   #language = inject(LanguageSupportService);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
 
   getPeople(query: CustomersResponse) {
-    return this.#peopleQuery.peopleQuery_GetPeopleByFilter(
+    return this.#peopleQueries.peopleQueries_GetPeopleByFilter(
       query.status,
       null,
       null,
@@ -54,24 +52,24 @@ export class PeopleService {
   }
 
   getPersonDetails(personId?: string, fromPersonId?: string) {
-    return this.#peopleQuery.peopleQuery_GetById(fromPersonId, personId, this.#language.currentLanguageEnum);
+    return this.#peopleQueries.peopleQueries_GetById(fromPersonId, personId, this.#language.currentLanguageEnum);
   }
 
   getPersonFormData(personId?: string | null) {
     const language = personId ? this.#language.currentLanguageEnum : null;
-    return this.#people.people_GetPersonFormDataById(personId, language);
+    return this.#peopleQueries.peopleQueries_GetPersonFormDataById(personId, language);
   }
 
   getPersonTranslations(personId: string) {
-    return this.#translations.translations_GetPersonTranslations(personId);
+    return this.#peopleQueries.peopleQueries_GetPersonTranslations(personId);
   }
 
-  getBySocialCard(language: Language, socialCard: string, birthdate: string) {
-    return this.#peopleQuery.peopleQuery_GetBySocialCard(language, socialCard, birthdate)
+  getByIdentity(language: Language, socialCard: string, birthdate: string) {
+    return this.#peopleQueries.peopleQueries_GetByIdentity(language, socialCard, birthdate)
   }
 
   translatePersonalData(personId: string, translations: PersonTranslationDto[]) {
-    return this.#translations.translations_UpsertPersonTranslations(personId, translations).pipe(
+    return this.#peopleCommands.peopleCommands_UpsertPersonTranslations(personId, translations).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.translationsSucceeded'))),
       catchError(res => {
         if (!res.errors)
@@ -86,7 +84,7 @@ export class PeopleService {
   }
 
   changeVerificationStatus(cmd: ChangeVerificationStatusCommand) {
-    return this.#people.people_ChangeVerificationStatus(cmd).pipe(
+    return this.#peopleCommands.peopleCommands_ChangeVerificationStatus(cmd).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.statusChangeSucceeded'))),
       catchError(res => {
         if(!res.errors)

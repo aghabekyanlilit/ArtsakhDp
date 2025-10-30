@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Commands;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
@@ -12,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ArtsakhApp.WebIdentity.Identity.Registration;
 
 public class RegistrationService(
-    IPersonService personService,
+    IPersonCommandService personCommandService,
     IApplicationDbContext context,
     UserManager<User> userManager,
     IEmployeePermissionService employeePermissionService,
@@ -22,7 +23,7 @@ public class RegistrationService(
     {
         await context.BeginTransactionAsync();
 
-        var personId = await personService.StartPersonProfileAsync(request, cancellationToken);
+        var personId = await personCommandService.StartPersonProfileAsync(request, cancellationToken);
 
         var existingUser = await context.Users
            .Where(u => u.PersonId == personId)

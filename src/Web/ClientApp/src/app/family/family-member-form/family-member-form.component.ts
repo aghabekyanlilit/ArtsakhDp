@@ -342,7 +342,7 @@ export class FamilyMemberFormComponent implements OnInit {
 
     this.isLoading.set(true);
 
-    this.#people.getBySocialCard(this.currentLanguage, this.searchMemberForm.get('socialCard').value,
+    this.#people.getByIdentity(this.currentLanguage, this.searchMemberForm.get('socialCard').value,
       this.searchMemberForm.get('birthdate').value.toISOString()).pipe(
         takeUntilDestroyed(this.destroyRef),
         tap(res => {

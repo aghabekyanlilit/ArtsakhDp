@@ -1,0 +1,101 @@
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.People.Models.Queries;
+using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses.Base;
+using ArtsakhApp.Application.People.Queries;
+using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ArtsakhApp.Web.Controllers;
+
+[Authorize]
+public class PeopleQueriesController(
+    IPersonQueryService personQueryService) : ApiControllerBase
+{
+    [HttpGet("by-filter")]
+    public async Task<ActionResult<PaginatedList<PersonResponse>>> GetPeopleByFilter(
+    [FromQuery] GetPeopleByFilterQuery query,
+    CancellationToken cancellationToken)
+    {
+        var result = await personQueryService.GetPeopleByFilterAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("form-data")]
+    public async Task<ActionResult<PersonDetailBaseResponse>> GetPersonFormDataById(
+        [FromQuery] GetPersonDetailBaseByIdQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await personQueryService.GetPersonFormDataByIdAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("for-notifications")]
+    public async Task<ActionResult<PaginatedList<PersonForNotificationResponse>>> GetPeopleForNotification(
+        [FromQuery] GetPeopleForNotificationQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await personQueryService.GetPeopleForNotificationAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("by-identity")]
+    public async Task<Result<PersonSearchMinimalResponse?>> GetByIdentity(
+       [FromQuery] GetPersonByIdentityQuery request, CancellationToken cancellationToken)
+    {
+        var person = await personQueryService.GetByIdentityAsync(request, cancellationToken);
+        return person;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<PersonDetailResponse>> GetById(
+         [FromQuery] Guid? fromPersonId,
+         [FromQuery] Guid? personId,
+         [FromQuery] Language? language,
+         CancellationToken cancellationToken)
+    {
+        var person = await personQueryService.GetPersonDetailByIdAsync(fromPersonId, personId, language, cancellationToken);
+        return Ok(person);
+    }
+
+    [HttpGet("export")]
+    public async Task<ActionResult> ExportPeopleByFilter([FromQuery] GetPeopleByFilterQuery query, CancellationToken cancellationToken)
+    {
+        var stream = await personQueryService.ExportPeopleByFilterAsync(query, cancellationToken);
+
+        if (stream == null)
+        {
+            return NoContent();
+        }
+        string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        var fileName = string.Concat(DateTime.Now.ToString(), ".xlsx");
+        return File(stream, contentType, fileName);
+    }
+
+    [HttpGet("orphaned")]
+    public async Task<ActionResult<PaginatedList<OrphanedPersonResponse>>> GetOrphanedPeople(
+        [FromQuery] GetOrphanedPeopleQuery query, 
+        CancellationToken cancellationToken)
+    {
+        var result = await personQueryService.GetOrphanedPeopleAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("{personId:guid}/translations")]
+    public async Task<ActionResult<PersonTranslationsResponse>> GetPersonTranslations(
+       Guid personId,
+       CancellationToken cancellationToken)
+    {
+        var translations = await personQueryService.GetPersonTranslationsAsync(personId, cancellationToken);
+        return Ok(translations);
+    }
+
+    [HttpGet("by-social-card")]
+    public async Task<Result<PersonSearchMinimalResponse?>> GetBySocialCard(
+      [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
+    {
+        var person = await personQueryService.GetBySocialCardAsync(request, cancellationToken);
+        return person;
+    }
+}

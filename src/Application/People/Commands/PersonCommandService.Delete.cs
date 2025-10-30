@@ -1,7 +1,7 @@
 ﻿using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.People;
-public partial class PersonService
+namespace ArtsakhApp.Application.People.Commands;
+public partial class PersonCommandService
 {
     public async Task DeleteIfOrphanAsync(Guid personId, CancellationToken cancellationToken)
     {
@@ -16,6 +16,7 @@ public partial class PersonService
 
         var hasOtherRelations =
             (person.User != null) ||
+            person.RelationshipsFrom.Count != 0 ||
             person.RelationshipsTo.Count != 0 ||
             person.AssetCoOwnerships.Count != 0;
 

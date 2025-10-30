@@ -3,11 +3,12 @@ using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People;
+using ArtsakhApp.Application.People.Commands;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.AssetCoOwnerships;
-public class AssetCoOwnershipService(IApplicationDbContext context, IPersonService personService) : IAssetCoOwnershipService
+public class AssetCoOwnershipService(IApplicationDbContext context, IPersonCommandService personCommandService) : IAssetCoOwnershipService
 {
     public async Task CreateAssetCoOwnershipsAsync(CreateAssetCoOwnershipCommand request, CancellationToken cancellationToken)
     {
@@ -219,6 +220,6 @@ public class AssetCoOwnershipService(IApplicationDbContext context, IPersonServi
             }
         }
 
-        await personService.DeleteIfOrphanAsync(request.CoOwnerId, cancellationToken);
+        await personCommandService.DeleteIfOrphanAsync(request.CoOwnerId, cancellationToken);
     }
 }

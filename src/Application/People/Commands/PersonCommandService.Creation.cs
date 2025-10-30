@@ -7,12 +7,12 @@ using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.People;
-public partial class PersonService
+namespace ArtsakhApp.Application.People.Commands;
+public partial class PersonCommandService
 {
     public async Task<Guid> StartPersonProfileAsync(
-        PersonBasicCommand request, 
-        CancellationToken cancellationToken)
+       PersonBasicCommand request,
+       CancellationToken cancellationToken)
     {
         var lang = LanguageHelper.ToCode(request.Name.Language);
         var birthdate = DateTime.TryParse(request.Birthdate, out var dt) ? dt : (DateTime?)null;
@@ -73,8 +73,8 @@ public partial class PersonService
     }
 
     public async Task<(Guid PersonId, string DisplayName)> CreateFamilyMemberAsync(
-        UpsertFamilyMemberCommand request, 
-        List<CreateFileMetadataCommand> createFileMetadataRequests, 
+        UpsertFamilyMemberCommand request,
+        List<CreateFileMetadataCommand> createFileMetadataRequests,
         CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();

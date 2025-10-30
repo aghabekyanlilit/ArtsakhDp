@@ -70,7 +70,7 @@ public partial class PersonRelationshipService
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException(nameof(PersonRelationship), request.ToPersonId);
 
-        var baseDetails = await personService.GetPersonFormDataByIdAsync(new GetPersonDetailBaseByIdQuery
+        var baseDetails = await personQueryService.GetPersonFormDataByIdAsync(new GetPersonDetailBaseByIdQuery
         {
             PersonId = request.ToPersonId,
             Language = relationship.Language

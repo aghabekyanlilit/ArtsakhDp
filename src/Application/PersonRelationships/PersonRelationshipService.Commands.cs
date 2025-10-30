@@ -78,7 +78,7 @@ public partial class PersonRelationshipService
 
         var personRequest = request.Person;
 
-        var (familyMemberId, displayName) = await personService.CreateFamilyMemberAsync(personRequest, createFileRequests, cancellationToken);
+        var (familyMemberId, displayName) = await personCommandService.CreateFamilyMemberAsync(personRequest, createFileRequests, cancellationToken);
 
         var relationship = CreatePersonRelationship(
             ownerPersonId,
@@ -124,7 +124,7 @@ public partial class PersonRelationshipService
             CreateFileMetadataRequests = createFileRequests,
         };
 
-        var socialCard = await personService.UpdatePersonAsync(updateRequest, cancellationToken);
+        var socialCard = await personCommandService.UpdatePersonAsync(updateRequest, cancellationToken);
 
         relationship.RelationshipType = request.RelationshipType;
         relationship.Language = request.PersonRequest.Basic.Name.Language;

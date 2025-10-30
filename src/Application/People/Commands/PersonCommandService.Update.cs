@@ -9,12 +9,12 @@ using ArtsakhApp.Application.PersonFiles.Models.Commands;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.People;
-public partial class PersonService
+namespace ArtsakhApp.Application.People.Commands;
+public partial class PersonCommandService
 {
     public async void UpdateBasicInfo(
-        Person person, 
-        PersonBasicCommand request, 
+        Person person,
+        PersonBasicCommand request,
         CancellationToken cancellationToken)
     {
         var lang = LanguageHelper.ToCode(request.Name.Language);
@@ -58,7 +58,7 @@ public partial class PersonService
     }
 
     public async Task<string> UpdatePersonAsync(
-        UpdatePersonCommand request, 
+        UpdatePersonCommand request,
         CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
@@ -131,7 +131,7 @@ public partial class PersonService
             }
 
             await context.BeginTransactionAsync();
-            
+
             var personRequest = request.PersonDetailsRequest;
 
             if (personRequest.Basic != null)
@@ -140,8 +140,8 @@ public partial class PersonService
                 var translation = person.PersonTranslations.FirstOrDefault(t => t.Language == lang);
 
                 await EnsureValidSocialCardAsync(
-                    person, 
-                    personRequest.Basic.IsLocalCitizen, 
+                    person,
+                    personRequest.Basic.IsLocalCitizen,
                     personRequest.Basic.SocialCard, cancellationToken);
 
                 if (translation == null)
@@ -191,7 +191,7 @@ public partial class PersonService
                 person.FinancialAssistanceOfferComment = personRequest.Specific.FinancialAssistanceOfferComment;
                 person.HasPropertyInArtsakh = personRequest.Specific.HasPropertyInArtsakh;
             }
-   
+
             person.AddressMatches = personRequest.Address.AddressMatches;
             person.TribeName = personRequest.Common.TribeName;
             person.VerificationStatus = VerificationStatus.Pending;
@@ -338,9 +338,9 @@ public partial class PersonService
     }
 
     private async Task EnsureValidSocialCardAsync(
-        Person person, 
-        bool isLocalCitizen, 
-        string socialCard, 
+        Person person,
+        bool isLocalCitizen,
+        string socialCard,
         CancellationToken cancellationToken)
     {
         //if (!string.Equals(person.SocialCard, socialCard, StringComparison.Ordinal))
@@ -394,7 +394,7 @@ public partial class PersonService
 
         var person = await context.People
             .Include(p => p.PersonTranslations)
-            .FirstOrDefaultAsync(p => p.Id == request.PersonId, cancellationToken) 
+            .FirstOrDefaultAsync(p => p.Id == request.PersonId, cancellationToken)
             ?? throw new NotFoundException(nameof(Person), request.PersonId);
 
         if (person.VerificationStatus != VerificationStatus.InProgress &&

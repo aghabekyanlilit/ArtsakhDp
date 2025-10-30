@@ -1,5 +1,5 @@
-using ArtsakhApp.Application;
 using ArtsakhApp.Application._Common.Extensions;
+using ArtsakhApp.Application.DependencyInjection;
 using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Middleware;
 using ArtsakhApp.Web;

@@ -4,7 +4,7 @@ import {
   CoOwnersClient,
   CreateBuildingCommand, CreateLandCommand, CreateLegalPersonCommand, CreateMovablePropertyCommand,
   LandsClient, LegalPeopleClient, MovablePropertiesClient,
-  PeopleClient, CreateCoOwnerCommand,
+  CreateCoOwnerCommand,
   UpdateBuildingCommand, UpdateLandCommand, UpdateLegalPersonCommand, UpdateMovablePropertyCommand
 } from "../web-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
@@ -17,7 +17,6 @@ import {TranslateService} from "@ngx-translate/core";
   providedIn: 'root'
 })
 export class LostPropertiesService {
-  #people = inject(PeopleClient);
   #coOwner = inject(CoOwnersClient);
   #buildings = inject(BuildingsClient);
   #lands = inject(LandsClient);

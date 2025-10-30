@@ -31,12 +31,12 @@ import {
   FileParameter,
   Gender,
   IdentityDocumentType,
-  PeopleClient,
   PersonFilesClient,
   RepublicFilter,
   PersonDetailResponse,
   VerificationStatus,
-  Language
+  Language,
+  PeopleCommandsClient
 } from "../web-api-client";
 import {FileSelectorComponent} from "../shared/file-selector/file-selector.component";
 import {FileViewComponent} from "../shared/file-view/file-view.component";
@@ -63,7 +63,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 export class HeadDataFormComponent implements OnInit {
 
   formGroup: FormGroup;
-  #person = inject(PeopleClient);
+  #peopleCommands = inject(PeopleCommandsClient);
   #personFile = inject(PersonFilesClient);
   #fb = inject(FormBuilder);
   #translate = inject(TranslateService);
@@ -221,7 +221,7 @@ export class HeadDataFormComponent implements OnInit {
     const financialAssistanceOfferComment = isWillingToProvideFinancialAssistance ? this.formGroup.get('financialAssistanceOfferComment').value : null;
 
     if (!this.hasVerificationProgress) {
-      request$ = this.#person.people_CompleteProfile(
+      request$ = this.#peopleCommands.peopleCommands_CompleteProfile(
         this.formGroup.get('identityDocumentType').value,
         this.formGroup.get('identityDocumentNumber').value,
         this.formGroup.get('documentIssueDate').value?.toISOString(),
@@ -262,7 +262,7 @@ export class HeadDataFormComponent implements OnInit {
         this.files
       );
     } else {
-      request$ = this.#person.people_UpdatePerson(
+      request$ = this.#peopleCommands.peopleCommands_UpdatePerson(
         this.personId(),
         this.formGroup.get('language')?.value,
         this.formGroup.get('firstName')?.value,
