@@ -159,6 +159,8 @@
     "memberAttachDialogSubtitle": "To establish a family connection with '{{fullName}}', choose the relationship type and confirm your selection.",
     "memberIsNotEditable": "This member has an existing account; therefore, their information cannot be edited through this form.",
     "updateFamilyMemberRelationshipType": "Update relationship type",
+    "participation": "Participating in other users' families",
+    "markMember": "Marked you as",
     "memberDataForm": {
       "createTitle": "Add family member",
       "editTitle": "Update family member data",

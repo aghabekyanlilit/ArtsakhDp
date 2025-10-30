@@ -9,31 +9,28 @@ import {
   PersonRelationshipsClient,
   RelationshipType,
   VerificationStatus,
-  NotEditableReason
+  NotEditableReason, FamilyParticipationResponse, FamilyPageResponse
 } from "../web-api-client";
-import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
-import {ActionType, InformationType, UsersClient} from "../auth-api-client";
-import {LanguageSupportService} from "../core/services/language-support.service";
-import {filter, finalize, of, Subject} from "rxjs";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {ActionType, InformationType} from "../auth-api-client";
+import {concatMap, filter, finalize, of, Subject} from "rxjs";
 import {LoaderComponent} from "../shared/loader/loader.component";
-import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
+import {AsyncPipe, DatePipe, NgClass, NgIf} from "@angular/common";
 import {MatTooltip} from "@angular/material/tooltip";
 import {MatDialog} from "@angular/material/dialog";
 import {
   UpdateRelationshipTypeDialogComponent
 } from "./update-relationship-type-dialog/update-relationship-type-dialog.component";
-import {catchError, switchMap, tap} from "rxjs/operators";
+import {catchError, tap} from "rxjs/operators";
 import {SnackbarService} from "../core/services/snackbar.service";
 import {UserStateService} from "../core/services/user-state.service";
-import { HasPermissionDirective } from '../core/directives/permissions/has-permission.directive';
 import {VerificationStatusComponent} from "../shared/verification-status/verification-status.component";
 
 @Component({
   selector: 'app-family',
   standalone: true,
   imports: [
-    MatCardModule, MatButtonModule, TranslateModule, MatDivider, MatIcon, DatePipe, LoaderComponent, MatTooltip, NgIf, NgForOf,
-    HasPermissionDirective, VerificationStatusComponent, NgClass
+    MatCardModule, MatButtonModule, TranslateModule, MatDivider, MatIcon, DatePipe, LoaderComponent, MatTooltip, NgIf, VerificationStatusComponent, NgClass, AsyncPipe
   ],
   templateUrl: './family.component.html',
   styleUrl: './family.component.css'
@@ -49,9 +46,27 @@ export class FamilyComponent implements OnInit{
   readonly refreshFamilyMembers$ = new Subject<void>();
   id = input<string>();
   user = inject(UserStateService).user;
+  family = signal<FamilyPageResponse>(null);
+  participantsInOtherFamilies = signal<FamilyParticipationResponse[]>([]);
 
   ngOnInit(){
-    this.refreshFamilyMembers$.next();
+    this.#personRelationships.personRelationships_GetFamilyPage(this.id() ?? null).pipe(
+      takeUntilDestroyed(this.#destroy),
+      tap(res => {
+        this.family.set(res)
+      }),
+      concatMap(() =>
+        this.#personRelationships.personRelationships_GetPersonFamilyParticipations(this.id() ?? null)),
+      tap(res => {
+        this.participantsInOtherFamilies.set(res);
+        this.isLoading.set(false);
+      }),
+      catchError(error => {
+        this.isLoading.set(false);
+        this.#snackbar.error(error.code);
+        return of(null);
+      })
+    ).subscribe()
   }
 
   get isCustomer() {
@@ -72,20 +87,6 @@ export class FamilyComponent implements OnInit{
       && this.user()?.verificationStatus != VerificationStatus.InProgress
       && this.user()?.verificationStatus != VerificationStatus.UnderReview
   }
-
-  protected readonly family = toSignal(
-    this.refreshFamilyMembers$.pipe(
-      tap(_ => this.isLoading.set(true)),
-      switchMap(() =>
-        this.#personRelationships.personRelationships_GetFamilyPage(this.id() ?? null).pipe(
-        catchError(error => {
-          this.#snackbar.error(error.code);
-          return of(null);
-        }),
-        finalize(() => this.isLoading.set(false)),
-      )),
-    ), {initialValue: null}
-  );
 
   addFamilyMember() {
     if (this.isCustomer) {
