@@ -29,11 +29,13 @@ public partial class PersonMergeService
             .FirstOrDefaultAsync(p => p.Id == request.SecondPersonId, cancellationToken)
             ?? throw new NotFoundException(nameof(Person), request.SecondPersonId);
 
-        if (personA.MergedToPersonId.HasValue)
-            throw new RestApiResponseException($"Person {personA.Id} is already merged into another person (ID: {personA.MergedToPersonId}).");
-
-        if (personB.MergedToPersonId.HasValue)
-            throw new RestApiResponseException($"Person {personB.Id} is already merged into another person (ID: {personB.MergedToPersonId}).");
+        if (personA.MergedToPersonId.HasValue ||
+            await context.People.AnyAsync(p => p.MergedToPersonId == personA.Id, cancellationToken) ||
+            personB.MergedToPersonId.HasValue ||
+            await context.People.AnyAsync(p => p.MergedToPersonId == personB.Id, cancellationToken))
+        {
+            throw new RestApiResponseException("MERGE_CONFLICT_DETECTED");
+        }
 
         var (retainedPerson, mergedPerson, shouldCopyData) = ChooseRetainedPerson(personA, personB);
 
