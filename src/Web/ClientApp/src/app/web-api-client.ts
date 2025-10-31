@@ -7566,6 +7566,72 @@ export class RepublicsClient implements IRepublicsClient {
     }
 }
 
+export interface IStatisticsClient {
+    statistics_GetStatistics(): Observable<StatisticsResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class StatisticsClient implements IStatisticsClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    statistics_GetStatistics(): Observable<StatisticsResponse> {
+        let url_ = this.baseUrl + "/api/Statistics";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processStatistics_GetStatistics(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processStatistics_GetStatistics(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<StatisticsResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<StatisticsResponse>;
+        }));
+    }
+
+    protected processStatistics_GetStatistics(response: HttpResponseBase): Observable<StatisticsResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = StatisticsResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
 export interface ITechnicalNotificationsClient {
     technicalNotifications_Create(request: CreateTechnicalNotificationRequest): Observable<string>;
     technicalNotifications_DeleteDELETE(id: string): Observable<FileResponse>;
@@ -14033,6 +14099,58 @@ export enum RepublicFilter {
     All = 0,
     ExcludeArtsakh = 1,
     OnlyArtsakh = 2,
+}
+
+export class StatisticsResponse implements IStatisticsResponse {
+    peopleCount?: number;
+    buildingsCount?: number;
+    landsCount?: number;
+    movablePropertiesCount?: number;
+    legalPeopleCount?: number;
+
+    constructor(data?: IStatisticsResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.peopleCount = _data["peopleCount"];
+            this.buildingsCount = _data["buildingsCount"];
+            this.landsCount = _data["landsCount"];
+            this.movablePropertiesCount = _data["movablePropertiesCount"];
+            this.legalPeopleCount = _data["legalPeopleCount"];
+        }
+    }
+
+    static fromJS(data: any): StatisticsResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new StatisticsResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["peopleCount"] = this.peopleCount;
+        data["buildingsCount"] = this.buildingsCount;
+        data["landsCount"] = this.landsCount;
+        data["movablePropertiesCount"] = this.movablePropertiesCount;
+        data["legalPeopleCount"] = this.legalPeopleCount;
+        return data;
+    }
+}
+
+export interface IStatisticsResponse {
+    peopleCount?: number;
+    buildingsCount?: number;
+    landsCount?: number;
+    movablePropertiesCount?: number;
+    legalPeopleCount?: number;
 }
 
 export class CreateTechnicalNotificationRequest implements ICreateTechnicalNotificationRequest {

@@ -69,7 +69,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/AssetCoOwnerships/update-co-ownerships": {
@@ -247,7 +252,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/Audits/table-names": {
@@ -270,7 +280,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/Audits/download": {
@@ -320,7 +335,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
       }
     },
     "/api/Buildings": {
@@ -7326,6 +7346,31 @@
         }
       }
     },
+    "/api/Statistics": {
+      "get": {
+        "tags": [
+          "Statistics"
+        ],
+        "operationId": "Statistics_GetStatistics",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatisticsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/TechnicalNotifications": {
       "post": {
         "tags": [
@@ -10950,6 +10995,32 @@
           1,
           2
         ]
+      },
+      "StatisticsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "peopleCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "buildingsCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "landsCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "movablePropertiesCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "legalPeopleCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "CreateTechnicalNotificationRequest": {
         "type": "object",

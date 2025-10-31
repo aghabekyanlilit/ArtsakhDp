@@ -2,10 +2,13 @@
 using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.ActionHistories.Models.Queries;
 using ArtsakhApp.Application.ActionHistories.Models.Responses;
+using ArtsakhApp.Domain.Constants;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize(Policy = Policies.EmployeeOnly)]
 public class ActionHistoriesController(IActionHistoryService actionHistoryService) : ApiControllerBase
 {
     [HttpGet]
