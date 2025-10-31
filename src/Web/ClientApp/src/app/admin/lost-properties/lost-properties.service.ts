@@ -177,18 +177,18 @@ export class LostPropertiesService {
   }
   //#endregion
 
-  //#region data-for-admin
-  getCoOwnedBuildingsAdmin(personId: string){
+  //#region data-family-properties
+  getFamilyBuildings(personId: string){
     return this.#buildings.buildings_GetFamilyBuildings(personId, this.#languageService.currentLanguageEnum);
   }
-  getCoOwnedLandsAdmin(personId: string){
+  getFamilyLands(personId: string){
     return this.#lands.lands_GetFamilyLands(personId, this.#languageService.currentLanguageEnum);
   }
-  getCoOwnedMovablePropertiesAdmin(personId: string){
+  getFamilyMovableProperties(personId: string){
     return this.#movableProperties
       .movableProperties_GetFamilyMovableProperties(personId, this.#languageService.currentLanguageEnum);
   }
-  getCoOwnedLegalPeopleAdmin(personId: string){
+  getFamilyLegalPeople(personId: string){
     return this.#legalEntities.legalPeople_GetFamilyLegalPeople(personId, this.#languageService.currentLanguageEnum);
   }
   //#endregion

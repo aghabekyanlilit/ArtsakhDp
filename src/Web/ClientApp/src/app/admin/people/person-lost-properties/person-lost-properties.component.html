@@ -29,6 +29,17 @@
                             [imageUrl]="'assets/images/buildings.svg'"
                             [text]="'noDataYet'"></app-empty-view>
           }
+
+          @if(this.coOwnedBuildings.length != 0){
+            <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+            <div class="flex-column gap-20">
+              @for (building of coOwnedBuildings; track building.id) {
+                <app-building-card [building]="building" [isAdmin]="true"
+                                   [edit]="hasEditPermission(informationType.Building)">
+                </app-building-card>
+              }
+            </div>
+          }
         </div>
       </mat-tab>
       <mat-tab>
@@ -48,6 +59,16 @@
             <app-empty-view [withButton]="false"
                             [imageUrl]="'assets/images/lands.svg'"
                             [text]="'noDataYet'"></app-empty-view>
+          }
+
+          @if(this.coOwnedLands.length != 0){
+            <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+            <div class="flex-column gap-20">
+              @for (land of coOwnedLands; track land.id) {
+                <app-land-card [land]="land" [isAdmin]="true" [edit]="hasEditPermission(informationType.Land)">
+                </app-land-card>
+              }
+            </div>
           }
         </div>
       </mat-tab>
@@ -70,6 +91,17 @@
                             [imageUrl]="'assets/images/movable-property.svg'"
                             [text]="'noDataYet'"></app-empty-view>
           }
+
+          @if(this.coOwnedMovableProperties.length != 0){
+            <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+            <div class="flex-column gap-20">
+              @for (movableProperty of coOwnedMovableProperties; track movableProperty.id) {
+                <app-movable-property-card [movableProperty]="movableProperty" [isAdmin]="true"
+                                           [edit]="hasEditPermission(informationType.MovableProperty)">
+                </app-movable-property-card>
+              }
+            </div>
+          }
         </div>
       </mat-tab>
       <mat-tab>
@@ -86,51 +118,21 @@
                                      [edit]="hasEditPermission(informationType.LegalPerson)">
               </app-legal-entity-card>
             }
-           <!-- <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
-              <mat-tab>
-                <ng-template mat-tab-label>
-                  <div class="flex-row-center gap-10">
-                    <mat-icon class="example-tab-icon">domain</mat-icon>
-                    {{ 'lostProperties.buildings' | translate }}
-                  </div>
-                </ng-template>
-                <app-empty-view
-                  [imageUrl]="'assets/images/buildings.svg'"
-                  [text]="'noDataYet'"
-                  [withButton]="false">
-                </app-empty-view>
-              </mat-tab>
-              <mat-tab>
-                <ng-template mat-tab-label>
-                  <div class="flex-row-center gap-10">
-                    <mat-icon class="example-tab-icon">terrain</mat-icon>
-                    {{ 'lostProperties.landPlots' | translate }}
-                  </div>
-                </ng-template>
-                <app-empty-view
-                  [imageUrl]="'assets/images/lands.svg'"
-                  [text]="'noDataYet'"
-                  [withButton]="false">
-                </app-empty-view>
-              </mat-tab>
-              <mat-tab>
-                <ng-template mat-tab-label>
-                  <div class="flex-row-center gap-10">
-                    <mat-icon class="example-tab-icon">local_shipping</mat-icon>
-                    {{ 'lostProperties.movableProperty' | translate }}
-                  </div>
-                </ng-template>
-                <app-empty-view
-                  [imageUrl]="'assets/images/movable-property.svg'"
-                  [text]="'noDataYet'"
-                  [withButton]="false">
-                </app-empty-view>
-              </mat-tab>
-            </mat-tab-group>-->
           } @else {
             <app-empty-view [withButton]="false"
                             [imageUrl]="'assets/images/legal-entities.svg'"
                             [text]="'noDataYet'"></app-empty-view>
+          }
+
+          @if(this.coOwnedLegalEntities.length != 0){
+            <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+            <div class="flex-column gap-20">
+              @for (legalEntity of coOwnedLegalEntities; track legalEntity.id) {
+                <app-legal-entity-card [legalEntity]="legalEntity" [isAdmin]="true"
+                                       [edit]="hasEditPermission(informationType.LegalPerson)">
+                </app-legal-entity-card>
+              }
+            </div>
           }
         </div>
       </mat-tab>

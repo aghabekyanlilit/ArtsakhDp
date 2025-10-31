@@ -258,6 +258,7 @@
     "socialCard": "Social Services Number (SSN)",
     "changeStatus": "Change status",
     "code": "Code",
+    "attachedAsCoOwner": "Attached you as a co-owner",
     "stages": {
       "None": "All",
       "Pending": "New",

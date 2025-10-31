@@ -39,20 +39,24 @@ export class BuildingsComponent implements OnInit{
   @Input() legalPersonId?: string;
 
   buildings = signal<BuildingResponse[]>([]);
-
+  coOwnedBuildings = signal<BuildingResponse[]>([]);
   user = inject(UserStateService).user;
 
   ngOnInit() {
     if (this.legalPersonId) {
       this.lostPropertiesService.getUserBuildings(null, this.legalPersonId).pipe(
-        tap(res => this.buildings.set(res))
+        tap(res => {
+          this.buildings.set(res.filter(x => !x.isAttached));
+          this.coOwnedBuildings.set(res.filter(x => x.isAttached));
+        })
       ).subscribe();
     }
     else {
       const resolvedData = this.activatedRoute.snapshot.data['data'] as BuildingResponse[];
 
       if (resolvedData) {
-        this.buildings.set(resolvedData);
+        this.buildings.set(resolvedData.filter(x => !x.isAttached));
+        this.coOwnedBuildings.set(resolvedData.filter(x => x.isAttached));
       }
     }
   }

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, Input } from '@angular/core';
+import { Component, DestroyRef, inject, Input, signal } from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
 import {MatButtonModule} from "@angular/material/button";import {MovablePropertyResponse, MovablePropertyType,
@@ -13,6 +13,7 @@ import {
 } from "../../shared/lost-property-cards/movable-property-card/movable-property-card.component";
 import { LostPropertiesService } from "../lost-properties.service";
 import { UserStateService } from '../../core/services/user-state.service';
+import {LegalEntityCardComponent} from "../../shared/lost-property-cards/legal-entity-card/legal-entity-card.component";
 
 @Component({
   selector: 'app-movable-properties',
@@ -22,7 +23,8 @@ import { UserStateService } from '../../core/services/user-state.service';
     MatIcon,
     MatButtonModule,
     EmptyViewComponent,
-    MovablePropertyCardComponent
+    MovablePropertyCardComponent,
+    LegalEntityCardComponent
   ],
   templateUrl: './movable-properties.component.html',
   styleUrl: './movable-properties.component.css'
@@ -33,7 +35,8 @@ export class MovablePropertiesComponent {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly lostPropertiesService = inject(LostPropertiesService);
 
-  movableProperties: MovablePropertyResponse[] = [];
+  movableProperties = signal<MovablePropertyResponse[]>([]);
+  coOwnedMovableProperties = signal<MovablePropertyResponse[]>([]);
   protected readonly MovablePropertyType = MovablePropertyType;
   user = inject(UserStateService).user;
 
@@ -42,7 +45,10 @@ export class MovablePropertiesComponent {
   ngOnInit() {
     if (this.legalPersonId) {
       this.lostPropertiesService.getUserMovableProperties(null, this.legalPersonId).pipe(
-        tap(res => this.movableProperties = res)
+        tap(res => {
+          this.movableProperties.set(res.filter(x => !x.isAttached));
+          this.coOwnedMovableProperties.set(res.filter(x => x.isAttached));
+        })
       ).subscribe();
     }
     else {
@@ -50,7 +56,8 @@ export class MovablePropertiesComponent {
         takeUntilDestroyed(this.destroyRef),
         map((res: any) => res.data as MovablePropertyResponse[]),
         tap(res => {
-          this.movableProperties = res;
+          this.movableProperties.set(res.filter(x => !x.isAttached));
+          this.coOwnedMovableProperties.set(res.filter(x => x.isAttached));
         }),
       ).subscribe();
     }

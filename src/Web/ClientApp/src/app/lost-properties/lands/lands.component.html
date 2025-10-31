@@ -3,16 +3,16 @@
     @if (!legalPersonId) {
       <div class="mat-headline-large m-0">{{ 'lostProperties.landPlots' | translate }}</div>
     }
-    @if (landPlots.length > 0 && isApprovedCustomer) {
+    @if (landPlots().length > 0 && isApprovedCustomer) {
     <button mat-stroked-button (click)="addLandPlot()">
       {{ 'lostProperties.addLandPlot' | translate }}
       <mat-icon class="material-icons-outlined">add</mat-icon>
     </button>
     }
   </div>
-  <div class="flex-row-wrap flex-row-center gap-30">
-    @if (landPlots.length > 0) {
-      @for (land of landPlots; track land.id) {
+  <div class="flex-column gap-30">
+    @if (landPlots().length > 0) {
+      @for (land of landPlots(); track land.id) {
         <app-land-card [land]="land" class="w-100"
                        [edit]="isApprovedCustomer && (land.verificationStatus == VerificationStatus.Pending
                           || land.verificationStatus == VerificationStatus.Approved)">
@@ -27,6 +27,16 @@
         [buttonIcon]="'add'"
         (buttonClick)="addLandPlot()">
       </app-empty-view>
+    }
+
+    @if(this.coOwnedLandPlots().length > 0){
+      <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+      @for (land of coOwnedLandPlots(); track land.id) {
+        <app-land-card [land]="land" class="w-100"
+                       [edit]="isApprovedCustomer && (land.verificationStatus == VerificationStatus.Pending
+                          || land.verificationStatus == VerificationStatus.Approved)">
+        </app-land-card>
+      }
     }
   </div>
 </div>

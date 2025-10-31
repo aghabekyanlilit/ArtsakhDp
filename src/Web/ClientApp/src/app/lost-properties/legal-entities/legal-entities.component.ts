@@ -14,6 +14,7 @@ import {LegalEntityCardComponent} from "../../shared/lost-property-cards/legal-e
 import { CommonModule } from '@angular/common';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { UserStateService } from '../../core/services/user-state.service';
+import {LandCardComponent} from "../../shared/lost-property-cards/land-card/land-card.component";
 
 @Component({
   selector: 'app-legal-entities',
@@ -26,7 +27,8 @@ import { UserStateService } from '../../core/services/user-state.service';
     EmptyViewComponent,
     LegalEntityCardComponent,
     CommonModule,
-    MatExpansionModule
+    MatExpansionModule,
+    LandCardComponent
   ],
   templateUrl: './legal-entities.component.html',
   styleUrl: './legal-entities.component.css',
@@ -39,7 +41,7 @@ export class LegalEntitiesComponent implements OnInit{
   protected readonly MovablePropertyType = MovablePropertyType;
   protected readonly OrganizationType = OrganizationType;
   legalEntities = signal<LegalPersonResponse[]>([]);
-
+  coOwnedLegalEntities = signal<LegalPersonResponse[]>([]);
   user = inject(UserStateService).user;
 
   ngOnInit() {
@@ -47,7 +49,8 @@ export class LegalEntitiesComponent implements OnInit{
       takeUntilDestroyed(this.destroyRef),
       map((res: any) => res.data as LegalPersonResponse[]),
       tap(res=>{
-        this.legalEntities.set(res);
+        this.legalEntities.set(res.filter(x => !x.isAttached));
+        this.coOwnedLegalEntities.set(res.filter(x => x.isAttached));
       }),
     ).subscribe();
   }

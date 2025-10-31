@@ -22,7 +22,7 @@ export class LostPropertiesComponent {
     { imgSrc: "assets/images/buildings.svg", name: "lostProperties.buildings", type: AssetType.Building},
     { imgSrc: "assets/images/lands.svg", name: "lostProperties.landPlots", type: AssetType.Land},
     { imgSrc: "assets/images/movable-property.svg", name: "lostProperties.movableProperty", type: AssetType.MovableProperty},
-    { imgSrc: "assets/images/legal-entities.svg", name: "legalEntities", type: AssetType.LegalPerson},
+    { imgSrc: "assets/images/legal-entities.svg", name: "lostProperties.legalEntities", type: AssetType.LegalPerson},
   ]
 
   isLoading = signal<boolean>(true);

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, Input } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, Input, signal } from '@angular/core';
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";import {BuildingType, LandResponse, LandType, VerificationStatus} from "../../web-api-client";
@@ -9,6 +9,7 @@ import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 import {LandCardComponent} from "../../shared/lost-property-cards/land-card/land-card.component";
 import { LostPropertiesService } from "../lost-properties.service";
 import { UserStateService } from '../../core/services/user-state.service';
+import {BuildingCardComponent} from "../../shared/lost-property-cards/building-card/building-card.component";
 
 @Component({
   selector: 'app-lands',
@@ -18,7 +19,8 @@ import { UserStateService } from '../../core/services/user-state.service';
     MatIcon,
     TranslatePipe,
     EmptyViewComponent,
-    LandCardComponent
+    LandCardComponent,
+    BuildingCardComponent
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'
@@ -30,8 +32,8 @@ export class LandsComponent implements OnInit{
   private readonly lostPropertiesService = inject(LostPropertiesService);
   protected readonly BuildingType = BuildingType;
   protected readonly LandType = LandType;
-  landPlots: LandResponse[] = [];
-
+  landPlots = signal<LandResponse[]>([]);
+  coOwnedLandPlots = signal<LandResponse[]>([]);
   user = inject(UserStateService).user;
 
   @Input() legalPersonId?: string;
@@ -39,7 +41,10 @@ export class LandsComponent implements OnInit{
   ngOnInit() {
     if (this.legalPersonId) {
       this.lostPropertiesService.getUserLands(null, this.legalPersonId).pipe(
-        tap(res => this.landPlots = res)
+        tap(res => {
+          this.landPlots.set(res.filter(x => !x.isAttached));
+          this.coOwnedLandPlots.set(res.filter(x => x.isAttached));
+        })
       ).subscribe();
     }
     else {
@@ -47,7 +52,8 @@ export class LandsComponent implements OnInit{
         takeUntilDestroyed(this.destroyRef),
         map((res: any) => res.data as LandResponse[]),
         tap(res => {
-          this.landPlots = res;
+          this.landPlots.set(res.filter(x => !x.isAttached));
+          this.coOwnedLandPlots.set(res.filter(x => x.isAttached));
         }),
       ).subscribe();
     }

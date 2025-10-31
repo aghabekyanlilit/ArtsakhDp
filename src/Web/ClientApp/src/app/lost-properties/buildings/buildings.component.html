@@ -10,7 +10,7 @@
     </button>
     }
   </div>
-  <div class="flex-column flex-row-center gap-30">
+  <div class="flex-column gap-30">
     @if (buildings().length > 0) {
       @for (building of buildings(); track building.id) {
         <app-building-card class="w-100" [building]="building"
@@ -27,6 +27,16 @@
         [buttonIcon]="'add'"
         (buttonClick)="addBuilding()">
       </app-empty-view>
+    }
+
+    @if(this.coOwnedBuildings().length > 0){
+      <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+      @for (building of buildings(); track building.id) {
+        <app-building-card class="w-100" [building]="building"
+                           [edit]="isApprovedCustomer && (building.verificationStatus == VerificationStatus.Pending
+                              || building.verificationStatus == VerificationStatus.Approved)">
+        </app-building-card>
+      }
     }
   </div>
 </div>

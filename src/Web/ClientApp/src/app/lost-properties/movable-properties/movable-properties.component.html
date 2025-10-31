@@ -3,16 +3,16 @@
     @if (!legalPersonId) {
       <div class="mat-headline-large m-0">{{ 'lostProperties.movableProperty' | translate }}</div>
     }
-    @if (movableProperties.length > 0 && isApprovedCustomer) {
+    @if (movableProperties().length > 0 && isApprovedCustomer) {
     <button mat-stroked-button (click)="addMovableProperty()">
       {{ 'lostProperties.addMovableProperty' | translate }}
       <mat-icon class="material-icons-outlined">add</mat-icon>
     </button>
     }
   </div>
-  <div class="flex-row-wrap flex-row-center gap-30">
-    @if (movableProperties.length > 0) {
-      @for (movableProperty of movableProperties; track movableProperty.id) {
+  <div class="flex-column gap-30">
+    @if (movableProperties().length > 0) {
+      @for (movableProperty of movableProperties(); track movableProperty.id) {
         <app-movable-property-card [movableProperty]="movableProperty" class="w-100"
                                    [edit]="isApprovedCustomer && (movableProperty.verificationStatus == VerificationStatus.Pending
                               || movableProperty.verificationStatus == VerificationStatus.Approved)">
@@ -27,6 +27,16 @@
         [buttonIcon]="'add'"
         (buttonClick)="addMovableProperty()">
       </app-empty-view>
+    }
+
+    @if(this.coOwnedMovableProperties().length > 0){
+      <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+      @for (movableProperty of coOwnedMovableProperties(); track movableProperty.id) {
+        <app-movable-property-card [movableProperty]="movableProperty" class="w-100"
+                                   [edit]="isApprovedCustomer && (movableProperty.verificationStatus == VerificationStatus.Pending
+                              || movableProperty.verificationStatus == VerificationStatus.Approved)">
+        </app-movable-property-card>
+      }
     }
   </div>
 </div>

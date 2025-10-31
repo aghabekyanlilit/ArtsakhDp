@@ -8,14 +8,13 @@
       </button>
     }
   </div>
-  <div class="flex-row-wrap flex-row-center gap-30">
+  <div class="flex-column gap-30">
     @if (legalEntities().length > 0) {
       @for (legalEntity of legalEntities(); track legalEntity.id) {
-      <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
-                             [edit]="isApprovedCustomer && (legalEntity.verificationStatus == VerificationStatus.Pending
-                              || legalEntity.verificationStatus == VerificationStatus.Approved)">
-      </app-legal-entity-card>
-
+        <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
+                               [edit]="isApprovedCustomer && (legalEntity.verificationStatus == VerificationStatus.Pending
+                                || legalEntity.verificationStatus == VerificationStatus.Approved)">
+        </app-legal-entity-card>
       }
     } @else {
     <app-empty-view
@@ -26,6 +25,16 @@
       [buttonIcon]="'add'"
       (buttonClick)="addLegalEntity()">
     </app-empty-view>
+    }
+
+    @if(this.coOwnedLegalEntities().length > 0){
+      <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+      @for (legalEntity of coOwnedLegalEntities(); track legalEntity.id) {
+        <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
+                               [edit]="isApprovedCustomer && (legalEntity.verificationStatus == VerificationStatus.Pending
+                                || legalEntity.verificationStatus == VerificationStatus.Approved)">
+        </app-legal-entity-card>
+      }
     }
   </div>
 </div>

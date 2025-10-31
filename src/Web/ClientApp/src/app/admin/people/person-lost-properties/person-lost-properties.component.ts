@@ -4,14 +4,14 @@ import {TranslateModule} from "@ngx-translate/core";
 import {MatTab, MatTabChangeEvent, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
 import {
   BuildingResponse,
-  BuildingType,
+  BuildingType, CoOwnedBuildingResponse, CoOwnedLegalPersonResponse, CoOwnedMovablePropertyResponse,
   LandResponse,
   LegalPersonResponse,
   MovablePropertyResponse
 } from "../../../web-api-client";
 import {BuildingCardComponent} from "../../../shared/lost-property-cards/building-card/building-card.component";
 import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
-import {catchError, tap} from "rxjs/operators";
+import {catchError, concatMap, tap} from "rxjs/operators";
 import {ActivatedRoute} from "@angular/router";
 import {
   MovablePropertyCardComponent
@@ -21,7 +21,7 @@ import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.componen
 import {LostPropertiesService} from "../../lost-properties/lost-properties.service";
 import {LostPropertiesService as UserLPService} from "../../../lost-properties/lost-properties.service";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
-import {throwError} from "rxjs";
+import {filter, throwError} from "rxjs";
 import {
   LegalEntityCardComponent
 } from "../../../shared/lost-property-cards/legal-entity-card/legal-entity-card.component";
@@ -97,21 +97,25 @@ export class PersonLostPropertiesComponent implements OnInit {
   }
 
   buildings: BuildingResponse[] = [];
+  coOwnedBuildings: BuildingResponse[] = [];
   lands: LandResponse[] = [];
+  coOwnedLands: LandResponse[] = [];
   movableProperties: MovablePropertyResponse[] = [];
+  coOwnedMovableProperties: MovablePropertyResponse[] = [];
   legalEntities: LegalPersonResponse[] = [];
+  coOwnedLegalEntities: LegalPersonResponse[] = [];
 
   loadBuildings() {
     this.isLoading.set(true);
 
     const request = this.personIdFromAdmin()
-      ? this.#lp.getCoOwnedBuildingsAdmin(this.personIdFromAdmin())
-      :  this.#userLP.getUserBuildings(this.personId());
+      ? this.#lp.getFamilyBuildings(this.personIdFromAdmin()) : this.#userLP.getUserBuildings(this.personId());
 
     request.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(buildings => {
-        this.buildings = buildings;
+        this.buildings = buildings.filter(x => !x.isAttached);
+        this.coOwnedBuildings = buildings.filter(x => x.isAttached);
         this.isLoading.set(false);
       }),
       catchError(res => {
@@ -125,13 +129,13 @@ export class PersonLostPropertiesComponent implements OnInit {
     this.isLoading.set(true);
 
     const request = this.personIdFromAdmin()
-      ? this.#lp.getCoOwnedLandsAdmin(this.personIdFromAdmin())
-      :  this.#userLP.getUserLands(this.personId());
+      ? this.#lp.getFamilyLands(this.personIdFromAdmin()) : this.#userLP.getUserLands(this.personId());
 
     request.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(lands => {
-        this.lands = lands;
+        this.lands = lands.filter(x => !x.isAttached);
+        this.coOwnedLands = lands.filter(x => x.isAttached);
         this.isLoading.set(false);
       }),
       catchError(res => {
@@ -145,13 +149,14 @@ export class PersonLostPropertiesComponent implements OnInit {
     this.isLoading.set(true);
 
     const request = this.personIdFromAdmin()
-      ? this.#lp.getCoOwnedMovablePropertiesAdmin(this.personIdFromAdmin())
-      :  this.#userLP.getUserMovableProperties(this.personId());
+      ? this.#lp.getFamilyMovableProperties(this.personIdFromAdmin())
+      : this.#userLP.getUserMovableProperties(this.personId());
 
     request.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(movableProperties => {
-        this.movableProperties = movableProperties;
+        this.movableProperties = movableProperties.filter(x => !x.isAttached);
+        this.coOwnedMovableProperties = movableProperties.filter(x => x.isAttached);
         this.isLoading.set(false);
       }),
       catchError(res => {
@@ -165,13 +170,13 @@ export class PersonLostPropertiesComponent implements OnInit {
     this.isLoading.set(true);
 
     const request = this.personIdFromAdmin()
-      ? this.#lp.getCoOwnedLegalPeopleAdmin(this.personIdFromAdmin())
-      :  this.#userLP.getUserLegalEntities(this.personId());
+      ? this.#lp.getFamilyLegalPeople(this.personIdFromAdmin()) : this.#userLP.getUserLegalEntities(this.personId());
 
     request.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(legalEntities => {
-        this.legalEntities = legalEntities;
+        this.legalEntities = legalEntities.filter(x => !x.isAttached);
+        this.coOwnedLegalEntities = legalEntities.filter(x => x.isAttached);
         this.isLoading.set(false);
       }),
       catchError(res => {
