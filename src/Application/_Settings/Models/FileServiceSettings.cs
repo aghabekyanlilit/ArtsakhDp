@@ -2,6 +2,6 @@
 public class FileServiceSettings
 {
     public string? AzureBlobStorageConnectionString { get; set; }
-    public string? AzureContanierName { get; set; }
+    public string? AzureContainerName { get; set; }
 }
 

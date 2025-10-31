@@ -1,5 +1,5 @@
 ﻿using ArtsakhApp.Application.CurrentUsers;
-using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;

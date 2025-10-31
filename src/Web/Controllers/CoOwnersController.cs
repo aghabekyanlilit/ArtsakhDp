@@ -5,7 +5,7 @@ using ArtsakhApp.Application.CoOwners.Models.Commands.Create;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Update;
 using ArtsakhApp.Application.CoOwners.Models.Queries;
 using ArtsakhApp.Application.People.Models.Queries;
-using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain._Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;

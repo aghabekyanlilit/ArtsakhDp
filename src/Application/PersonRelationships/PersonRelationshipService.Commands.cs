@@ -12,7 +12,9 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.PersonRelationships;
 public partial class PersonRelationshipService
 {
-    public async Task<Result> AttachFamilyMemberAsync(AttachFamilyMemberRequest request, CancellationToken cancellationToken)
+    public async Task<Result> AttachFamilyMemberAsync(
+        AttachFamilyMemberRequest request, 
+        CancellationToken cancellationToken)
     {
         var ownerPersonId = request.OwnerPersonId ?? CurrentPersonId;
 
@@ -154,14 +156,13 @@ public partial class PersonRelationshipService
     }
 
     public async Task<Result> UpdateRelationshipTypeAsync(
-    UpdateRelationshipTypeCommand request,
-    CancellationToken cancellationToken)
+        UpdateRelationshipTypeCommand request,
+        CancellationToken cancellationToken)
     {
         if (currentUserService.IsInRole(Roles.Customer))
         {
             await ValidateOwnerPersonForFamilyMemberAsync(cancellationToken: cancellationToken);
         }
-
         else
         {
             await permissionCheckerService.EnsureHasPermissionAsync(

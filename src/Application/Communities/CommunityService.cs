@@ -6,11 +6,9 @@ using ArtsakhApp.Application.Communities.Models.Queries;
 using ArtsakhApp.Application.Communities.Models.Responses;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Communities;
-public class CommunityService(
-    IApplicationDbContext context) : ICommunityService
+public class CommunityService(IApplicationDbContext context) : ICommunityService
 {
     public async Task<Guid> CreateAsync(CreateCommunityCommand request, CancellationToken cancellationToken)
     {
@@ -36,7 +34,7 @@ public class CommunityService(
         var community = await context.Communities
            .Include(c => c.CommunityContents)
            .FirstOrDefaultAsync(c => c.Id == request.Id, cancellationToken)
-           ?? throw new NotFoundException(nameof(Community), request.Id);
+            ?? throw new NotFoundException(nameof(Community), request.Id);
 
         community.ProvinceId = request.ProvinceId;
         community.CommunityType = request.CommunityType;

@@ -6,11 +6,9 @@ using ArtsakhApp.Application.Provinces.Models.Commands;
 using ArtsakhApp.Application.Provinces.Models.Queries;
 using ArtsakhApp.Application.Provinces.Models.Responses;
 using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Provinces;
-public class ProvinceService(
-    IApplicationDbContext context) : IProvinceService
+public class ProvinceService(IApplicationDbContext context) : IProvinceService
 {
     public async Task<Guid> CreateAsync(CreateProvinceCommand request, CancellationToken cancellationToken)
     {

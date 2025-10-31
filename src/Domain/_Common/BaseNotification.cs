@@ -1,5 +1,3 @@
-using ArtsakhApp.Domain.Entities;
-
 namespace ArtsakhApp.Domain._Common;
 
 public class BaseNotification(string title, string? body = null) : BaseAuditableEntity

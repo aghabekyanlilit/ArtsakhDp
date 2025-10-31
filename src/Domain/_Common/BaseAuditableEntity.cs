@@ -1,4 +1,4 @@
-﻿namespace ArtsakhApp.Domain.Common;
+﻿namespace ArtsakhApp.Domain._Common;
 
 public abstract class BaseAuditableEntity : BaseEntity
 {

@@ -42,7 +42,10 @@ public class VerificationCodeService : IVerificationCodeService
         _currentUserService = currentUserService;
     }
 
-    public async Task<Result<DateTime>> CreateAsync(CreateVerificationCodeCommand request, User user, CancellationToken cancellationToken = default)
+    public async Task<Result<DateTime>> CreateAsync(
+        CreateVerificationCodeCommand request, 
+        User user, 
+        CancellationToken cancellationToken = default)
     {
         var verificationCode = await _context.VerificationCodes
                         .SingleOrDefaultAsync(x => x.UserId == user.Id &&

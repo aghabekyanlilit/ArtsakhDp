@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-
-namespace ArtsakhApp.Domain.Common;
+﻿namespace ArtsakhApp.Domain._Common;
 
 public abstract class BaseEntity
 {

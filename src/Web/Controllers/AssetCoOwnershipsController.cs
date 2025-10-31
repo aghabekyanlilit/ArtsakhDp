@@ -1,6 +1,6 @@
 ﻿using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
-using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain._Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;

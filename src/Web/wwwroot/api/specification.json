@@ -6079,34 +6079,6 @@
         ]
       }
     },
-    "/api/PersonRelationships/family-members": {
-      "get": {
-        "tags": [
-          "PersonRelationships"
-        ],
-        "operationId": "PersonRelationships_GetFamilyMembers",
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FamilyMemberResponse"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
-      }
-    },
     "/api/PersonRelationships/relationship-type": {
       "put": {
         "tags": [
@@ -10516,78 +10488,6 @@
           }
         }
       },
-      "FamilyMemberResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/FamilyMemberBaseResponse"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "personRelationshipId": {
-                "type": "string",
-                "format": "guid"
-              },
-              "relationshipType": {
-                "$ref": "#/components/schemas/RelationshipType"
-              },
-              "isEditable": {
-                "type": "boolean"
-              },
-              "notEditableReason": {
-                "$ref": "#/components/schemas/NotEditableReason"
-              },
-              "isRegisteredUser": {
-                "type": "boolean"
-              }
-            }
-          }
-        ]
-      },
-      "NotEditableReason": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "None",
-          "AlreadyRegistered",
-          "VerificationInProgress",
-          "VerificationUnderReview",
-          "NotCreatedByCurrentUser",
-          "PermissionDenied"
-        ],
-        "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5
-        ]
-      },
-      "FamilyMemberBaseResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "birthdate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "verificationStatus": {
-            "$ref": "#/components/schemas/VerificationStatus"
-          }
-        }
-      },
       "FamilyMemberDetailResponse": {
         "allOf": [
           {
@@ -10723,6 +10623,78 @@
             }
           }
         }
+      },
+      "FamilyMemberBaseResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "birthdate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          }
+        }
+      },
+      "FamilyMemberResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FamilyMemberBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "personRelationshipId": {
+                "type": "string",
+                "format": "guid"
+              },
+              "relationshipType": {
+                "$ref": "#/components/schemas/RelationshipType"
+              },
+              "isEditable": {
+                "type": "boolean"
+              },
+              "notEditableReason": {
+                "$ref": "#/components/schemas/NotEditableReason"
+              },
+              "isRegisteredUser": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "NotEditableReason": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "None",
+          "AlreadyRegistered",
+          "VerificationInProgress",
+          "VerificationUnderReview",
+          "NotCreatedByCurrentUser",
+          "PermissionDenied"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "FamilyParticipationResponse": {
         "type": "object",

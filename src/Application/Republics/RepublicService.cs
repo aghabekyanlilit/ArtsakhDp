@@ -7,11 +7,9 @@ using ArtsakhApp.Application.Republics.Models.Queries;
 using ArtsakhApp.Application.Republics.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using Azure.Core;
 
 namespace ArtsakhApp.Application.Republics;
-public class RepublicService(
-    IApplicationDbContext context) : IRepublicService
+public class RepublicService(IApplicationDbContext context) : IRepublicService
 {
     public async Task<Guid> CreateAsync(CreateRepublicCommand request, CancellationToken cancellationToken)
     {
@@ -80,8 +78,8 @@ public class RepublicService(
     }
 
     public async Task<PaginatedList<RepublicResponse>> GetAllPaginatedAsync(
-      GetPaginatedRepublicsQuery query,
-      CancellationToken cancellationToken)
+        GetPaginatedRepublicsQuery query,
+        CancellationToken cancellationToken)
     {
         return await context.Republics
             .AsNoTracking()

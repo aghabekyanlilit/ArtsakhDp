@@ -7,8 +7,7 @@ using ArtsakhApp.Application.DbContexts;
 using Newtonsoft.Json;
 
 namespace ArtsakhApp.Application.Audits;
-public class AuditService(
-    IApplicationDbContext context) : IAuditService
+public class AuditService(IApplicationDbContext context) : IAuditService
 {
     public async Task<PaginatedList<AuditResponse>> GetAuditLogAsync(GetAuditLogQuery request, CancellationToken cancellationToken)
     {
