@@ -29,6 +29,12 @@ public partial class PersonMergeService
             .FirstOrDefaultAsync(p => p.Id == request.SecondPersonId, cancellationToken)
             ?? throw new NotFoundException(nameof(Person), request.SecondPersonId);
 
+        if (personA.MergedToPersonId.HasValue)
+            throw new RestApiResponseException($"Person {personA.Id} is already merged into another person (ID: {personA.MergedToPersonId}).");
+
+        if (personB.MergedToPersonId.HasValue)
+            throw new RestApiResponseException($"Person {personB.Id} is already merged into another person (ID: {personB.MergedToPersonId}).");
+
         var (retainedPerson, mergedPerson, shouldCopyData) = ChooseRetainedPerson(personA, personB);
 
         mergedPerson.PersonFiles = await context.PersonFiles

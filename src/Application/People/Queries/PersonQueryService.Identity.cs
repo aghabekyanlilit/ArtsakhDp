@@ -69,7 +69,7 @@ public partial class PersonQueryService
         var person = await context.People
             .AsNoTracking()
             .Include(p => p.PersonTranslations)
-            .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
+            .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard && p.MergedToPersonId == null, cancellationToken);
 
         if (person is null)
             return Result<PersonSearchMinimalResponse?>.Success(null);

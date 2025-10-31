@@ -1,15 +1,17 @@
 ﻿using ArtsakhApp.Application.AssetCoOwnerships;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Domain._Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize]
 public class AssetCoOwnershipsController(IAssetCoOwnershipService assetCoOwnershipService) : ApiControllerBase
 {
     [HttpPost("update-co-ownerships")]
     public async Task<IActionResult> UpdateAssetCoOwnershipsWithPercentages(
-    [FromBody] UpsertAssetCoOwnershipWithPercentageCommand request, CancellationToken cancellationToken)
+        [FromBody] UpsertAssetCoOwnershipWithPercentageCommand request, CancellationToken cancellationToken)
     {
         await assetCoOwnershipService.UpdateAssetCoOwnershipsWithPercentagesAsync(request, cancellationToken);
         return NoContent();

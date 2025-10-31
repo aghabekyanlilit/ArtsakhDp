@@ -3,10 +3,12 @@ using ArtsakhApp.Application.Communities;
 using ArtsakhApp.Application.Communities.Models.Commands;
 using ArtsakhApp.Application.Communities.Models.Queries;
 using ArtsakhApp.Application.Communities.Models.Responses;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize]
 public class CommunitiesController(ICommunityService communityService) : ApiControllerBase
 {
     [HttpPost]

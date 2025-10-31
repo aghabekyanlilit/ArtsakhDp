@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
-//[Authorize]
+[Authorize]
 public class BuildingsController(IBuildingService buildingService) : ApiControllerBase
 {
     [Authorize(Roles = $"{Roles.Customer},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
@@ -76,6 +76,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         return Ok(building);
     }
 
+    [Authorize(Policy = Policies.EmployeeOnly)]
     [HttpGet]
     public async Task<ActionResult<PaginatedList<BuildingInfoResponse>>> GetPaginated(
         [FromQuery] GetPaginatedBuildingsQuery query,
@@ -96,6 +97,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         return Ok(result);
     }
 
+    [Authorize(Policy = Policies.EmployeeOnly)]
     [HttpPut("change-status")]
     public async Task<IActionResult> ChangeStatus([FromBody] ChangeVerificationStatusCommand command, CancellationToken cancellationToken)
     {
@@ -116,6 +118,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         return Ok(buildings);
     }
 
+    [Authorize(Policy = Policies.EmployeeOnly)]
     [HttpGet("family-buildings")]
     public async Task<ActionResult<List<BuildingResponse>>> GetFamilyBuildings(
         [FromQuery] GetFamilyBuildingsQuery query,
@@ -126,6 +129,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         return Ok(result);
     }
 
+    [Authorize(Policy = Policies.EmployeeOnly)]
     [HttpGet("export")]
     public async Task<ActionResult> ExportBuildingsByFilter([FromQuery] GetPaginatedBuildingsQuery query, CancellationToken cancellationToken)
     {

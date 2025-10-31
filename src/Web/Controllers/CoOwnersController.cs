@@ -6,10 +6,13 @@ using ArtsakhApp.Application.CoOwners.Models.Commands.Update;
 using ArtsakhApp.Application.CoOwners.Models.Queries;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Domain._Common;
+using ArtsakhApp.Domain.Constants;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize]
 public class CoOwnersController(ICoOwnerService coOwnerService) : ApiControllerBase
 {
     [HttpPost]
@@ -44,6 +47,7 @@ public class CoOwnersController(ICoOwnerService coOwnerService) : ApiControllerB
         return result;
     }
 
+    [Authorize(Policy = Policies.EmployeeOnly)]
     [HttpGet]
     public async Task<ActionResult<PaginatedList<CoOwnerResponse>>> GetCoOwners(
        [FromQuery] GetCoOwnersQuery query,
