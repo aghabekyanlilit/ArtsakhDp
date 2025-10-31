@@ -12,7 +12,7 @@ using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
 using ArtsakhApp.Application.PersonFiles;
-using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain._Common;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

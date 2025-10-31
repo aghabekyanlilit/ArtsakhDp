@@ -5694,7 +5694,6 @@ export interface IPersonRelationshipsClient {
     personRelationships_AddFamilyMember(ownerPersonId: string | null | undefined, person_Basic_Name_Language: string | null | undefined, person_Basic_Name_FirstName: string | null | undefined, person_Basic_Name_LastName: string | null | undefined, person_Basic_Name_MiddleName: string | null | undefined, person_Basic_IsLocalCitizen: boolean | undefined, person_Basic_SocialCard: string | null | undefined, person_Basic_Birthdate: string | null | undefined, person_Identity_IdentityDocumentType: string | null | undefined, person_Identity_IdentityDocumentNumber: string | null | undefined, person_Identity_DocumentIssueDate: string | null | undefined, person_Identity_DocumentExpiryDate: string | null | undefined, person_Identity_DocumentIssuer: string | null | undefined, person_Identity_Gender: string | null | undefined, person_Address_AddressMatches: boolean | undefined, person_Address_RegistrationAddress_Id: string | null | undefined, person_Address_RegistrationAddress_RepublicId: string | null | undefined, person_Address_RegistrationAddress_ProvinceId: string | null | undefined, person_Address_RegistrationAddress_CommunityId: string | null | undefined, person_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, person_Address_ResidentialAddress_Id: string | null | undefined, person_Address_ResidentialAddress_RepublicId: string | null | undefined, person_Address_ResidentialAddress_ProvinceId: string | null | undefined, person_Address_ResidentialAddress_CommunityId: string | null | undefined, person_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, person_Address_Birthplace_Id: string | null | undefined, person_Address_Birthplace_RepublicId: string | null | undefined, person_Address_Birthplace_ProvinceId: string | null | undefined, person_Address_Birthplace_CommunityId: string | null | undefined, person_Address_Birthplace_StreetAndNumber: string | null | undefined, person_Common_Education: string | null | undefined, person_Common_Degree: string | null | undefined, person_Common_Profession: string | null | undefined, person_Common_Occupation: string | null | undefined, person_Common_StudyInstitution: string | null | undefined, person_Common_HealthCondition: string | null | undefined, person_Common_DependentsCount: number | null | undefined, person_Common_TribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
     personRelationships_UpdateFamilyMemberRelationship(fromPersonId: string | null | undefined, toPersonId: string | undefined, personRequest_Basic_Name_Language: string | null | undefined, personRequest_Basic_Name_FirstName: string | null | undefined, personRequest_Basic_Name_LastName: string | null | undefined, personRequest_Basic_Name_MiddleName: string | null | undefined, personRequest_Basic_IsLocalCitizen: boolean | undefined, personRequest_Basic_SocialCard: string | null | undefined, personRequest_Basic_Birthdate: string | null | undefined, personRequest_Identity_IdentityDocumentType: string | null | undefined, personRequest_Identity_IdentityDocumentNumber: string | null | undefined, personRequest_Identity_DocumentIssueDate: string | null | undefined, personRequest_Identity_DocumentExpiryDate: string | null | undefined, personRequest_Identity_DocumentIssuer: string | null | undefined, personRequest_Identity_Gender: string | null | undefined, personRequest_Address_AddressMatches: boolean | undefined, personRequest_Address_RegistrationAddress_Id: string | null | undefined, personRequest_Address_RegistrationAddress_RepublicId: string | null | undefined, personRequest_Address_RegistrationAddress_ProvinceId: string | null | undefined, personRequest_Address_RegistrationAddress_CommunityId: string | null | undefined, personRequest_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, personRequest_Address_ResidentialAddress_Id: string | null | undefined, personRequest_Address_ResidentialAddress_RepublicId: string | null | undefined, personRequest_Address_ResidentialAddress_ProvinceId: string | null | undefined, personRequest_Address_ResidentialAddress_CommunityId: string | null | undefined, personRequest_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, personRequest_Address_Birthplace_Id: string | null | undefined, personRequest_Address_Birthplace_RepublicId: string | null | undefined, personRequest_Address_Birthplace_ProvinceId: string | null | undefined, personRequest_Address_Birthplace_CommunityId: string | null | undefined, personRequest_Address_Birthplace_StreetAndNumber: string | null | undefined, personRequest_Common_Education: string | null | undefined, personRequest_Common_Degree: string | null | undefined, personRequest_Common_Profession: string | null | undefined, personRequest_Common_Occupation: string | null | undefined, personRequest_Common_StudyInstitution: string | null | undefined, personRequest_Common_HealthCondition: string | null | undefined, personRequest_Common_DependentsCount: number | null | undefined, personRequest_Common_TribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
     personRelationships_GetFamilyMemberDetailById(fromPersonId: string | null | undefined, toPersonId: string | undefined): Observable<FamilyMemberDetailResponse>;
-    personRelationships_GetFamilyMembers(): Observable<FamilyMemberResponse[]>;
     personRelationships_UpdateRelationshipType(request: UpdateRelationshipTypeCommand): Observable<FileResponse>;
     personRelationships_GetFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | null | undefined, minFamilyMembersCount: number | null | undefined, maxFamilyMembersCount: number | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse>;
     personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FamilyPageResponse>;
@@ -6107,61 +6106,6 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = FamilyMemberDetailResponse.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    personRelationships_GetFamilyMembers(): Observable<FamilyMemberResponse[]> {
-        let url_ = this.baseUrl + "/api/PersonRelationships/family-members";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPersonRelationships_GetFamilyMembers(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processPersonRelationships_GetFamilyMembers(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<FamilyMemberResponse[]>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<FamilyMemberResponse[]>;
-        }));
-    }
-
-    protected processPersonRelationships_GetFamilyMembers(response: HttpResponseBase): Observable<FamilyMemberResponse[]> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            if (Array.isArray(resultData200)) {
-                result200 = [] as any;
-                for (let item of resultData200)
-                    result200!.push(FamilyMemberResponse.fromJS(item));
-            }
-            else {
-                result200 = <any>null;
-            }
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -7613,6 +7557,72 @@ export class RepublicsClient implements IRepublicsClient {
                 fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
             }
             return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface IStatisticsClient {
+    statistics_GetStatistics(): Observable<StatisticsResponse>;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class StatisticsClient implements IStatisticsClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    statistics_GetStatistics(): Observable<StatisticsResponse> {
+        let url_ = this.baseUrl + "/api/Statistics";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processStatistics_GetStatistics(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processStatistics_GetStatistics(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<StatisticsResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<StatisticsResponse>;
+        }));
+    }
+
+    protected processStatistics_GetStatistics(response: HttpResponseBase): Observable<StatisticsResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = StatisticsResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -13139,116 +13149,6 @@ export interface IAttachFamilyMemberRequest {
     language?: Language;
 }
 
-export class FamilyMemberBaseResponse implements IFamilyMemberBaseResponse {
-    id?: string;
-    firstName?: string;
-    lastName?: string;
-    birthdate?: Date;
-    verificationStatus?: VerificationStatus;
-
-    constructor(data?: IFamilyMemberBaseResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.firstName = _data["firstName"];
-            this.lastName = _data["lastName"];
-            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
-            this.verificationStatus = _data["verificationStatus"];
-        }
-    }
-
-    static fromJS(data: any): FamilyMemberBaseResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new FamilyMemberBaseResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["firstName"] = this.firstName;
-        data["lastName"] = this.lastName;
-        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
-        data["verificationStatus"] = this.verificationStatus;
-        return data;
-    }
-}
-
-export interface IFamilyMemberBaseResponse {
-    id?: string;
-    firstName?: string;
-    lastName?: string;
-    birthdate?: Date;
-    verificationStatus?: VerificationStatus;
-}
-
-export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IFamilyMemberResponse {
-    personRelationshipId?: string;
-    relationshipType?: RelationshipType;
-    isEditable?: boolean;
-    notEditableReason?: NotEditableReason;
-    isRegisteredUser?: boolean;
-
-    constructor(data?: IFamilyMemberResponse) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
-            this.personRelationshipId = _data["personRelationshipId"];
-            this.relationshipType = _data["relationshipType"];
-            this.isEditable = _data["isEditable"];
-            this.notEditableReason = _data["notEditableReason"];
-            this.isRegisteredUser = _data["isRegisteredUser"];
-        }
-    }
-
-    static override fromJS(data: any): FamilyMemberResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new FamilyMemberResponse();
-        result.init(data);
-        return result;
-    }
-
-    override toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["personRelationshipId"] = this.personRelationshipId;
-        data["relationshipType"] = this.relationshipType;
-        data["isEditable"] = this.isEditable;
-        data["notEditableReason"] = this.notEditableReason;
-        data["isRegisteredUser"] = this.isRegisteredUser;
-        super.toJSON(data);
-        return data;
-    }
-}
-
-export interface IFamilyMemberResponse extends IFamilyMemberBaseResponse {
-    personRelationshipId?: string;
-    relationshipType?: RelationshipType;
-    isEditable?: boolean;
-    notEditableReason?: NotEditableReason;
-    isRegisteredUser?: boolean;
-}
-
-export enum NotEditableReason {
-    None = 0,
-    AlreadyRegistered = 1,
-    VerificationInProgress = 2,
-    VerificationUnderReview = 3,
-    NotCreatedByCurrentUser = 4,
-    PermissionDenied = 5,
-}
-
 export class FamilyMemberDetailResponse extends PersonDetailBaseResponse implements IFamilyMemberDetailResponse {
     relationshipType?: RelationshipType;
 
@@ -13512,6 +13412,116 @@ export class FamilyPageResponse implements IFamilyPageResponse {
 export interface IFamilyPageResponse {
     head?: FamilyMemberBaseResponse;
     members?: FamilyMemberResponse[];
+}
+
+export class FamilyMemberBaseResponse implements IFamilyMemberBaseResponse {
+    id?: string;
+    firstName?: string;
+    lastName?: string;
+    birthdate?: Date;
+    verificationStatus?: VerificationStatus;
+
+    constructor(data?: IFamilyMemberBaseResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.firstName = _data["firstName"];
+            this.lastName = _data["lastName"];
+            this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.verificationStatus = _data["verificationStatus"];
+        }
+    }
+
+    static fromJS(data: any): FamilyMemberBaseResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new FamilyMemberBaseResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["firstName"] = this.firstName;
+        data["lastName"] = this.lastName;
+        data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["verificationStatus"] = this.verificationStatus;
+        return data;
+    }
+}
+
+export interface IFamilyMemberBaseResponse {
+    id?: string;
+    firstName?: string;
+    lastName?: string;
+    birthdate?: Date;
+    verificationStatus?: VerificationStatus;
+}
+
+export class FamilyMemberResponse extends FamilyMemberBaseResponse implements IFamilyMemberResponse {
+    personRelationshipId?: string;
+    relationshipType?: RelationshipType;
+    isEditable?: boolean;
+    notEditableReason?: NotEditableReason;
+    isRegisteredUser?: boolean;
+
+    constructor(data?: IFamilyMemberResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.personRelationshipId = _data["personRelationshipId"];
+            this.relationshipType = _data["relationshipType"];
+            this.isEditable = _data["isEditable"];
+            this.notEditableReason = _data["notEditableReason"];
+            this.isRegisteredUser = _data["isRegisteredUser"];
+        }
+    }
+
+    static override fromJS(data: any): FamilyMemberResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new FamilyMemberResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["personRelationshipId"] = this.personRelationshipId;
+        data["relationshipType"] = this.relationshipType;
+        data["isEditable"] = this.isEditable;
+        data["notEditableReason"] = this.notEditableReason;
+        data["isRegisteredUser"] = this.isRegisteredUser;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IFamilyMemberResponse extends IFamilyMemberBaseResponse {
+    personRelationshipId?: string;
+    relationshipType?: RelationshipType;
+    isEditable?: boolean;
+    notEditableReason?: NotEditableReason;
+    isRegisteredUser?: boolean;
+}
+
+export enum NotEditableReason {
+    None = 0,
+    AlreadyRegistered = 1,
+    VerificationInProgress = 2,
+    VerificationUnderReview = 3,
+    NotCreatedByCurrentUser = 4,
+    PermissionDenied = 5,
 }
 
 export class FamilyParticipationResponse implements IFamilyParticipationResponse {
@@ -14089,6 +14099,58 @@ export enum RepublicFilter {
     All = 0,
     ExcludeArtsakh = 1,
     OnlyArtsakh = 2,
+}
+
+export class StatisticsResponse implements IStatisticsResponse {
+    peopleCount?: number;
+    buildingsCount?: number;
+    landsCount?: number;
+    movablePropertiesCount?: number;
+    legalPeopleCount?: number;
+
+    constructor(data?: IStatisticsResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.peopleCount = _data["peopleCount"];
+            this.buildingsCount = _data["buildingsCount"];
+            this.landsCount = _data["landsCount"];
+            this.movablePropertiesCount = _data["movablePropertiesCount"];
+            this.legalPeopleCount = _data["legalPeopleCount"];
+        }
+    }
+
+    static fromJS(data: any): StatisticsResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new StatisticsResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["peopleCount"] = this.peopleCount;
+        data["buildingsCount"] = this.buildingsCount;
+        data["landsCount"] = this.landsCount;
+        data["movablePropertiesCount"] = this.movablePropertiesCount;
+        data["legalPeopleCount"] = this.legalPeopleCount;
+        return data;
+    }
+}
+
+export interface IStatisticsResponse {
+    peopleCount?: number;
+    buildingsCount?: number;
+    landsCount?: number;
+    movablePropertiesCount?: number;
+    legalPeopleCount?: number;
 }
 
 export class CreateTechnicalNotificationRequest implements ICreateTechnicalNotificationRequest {

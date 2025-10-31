@@ -2,7 +2,6 @@
 using ArtsakhApp.Application.Provinces.Models.Commands;
 using ArtsakhApp.Application.Provinces.Models.Queries;
 using ArtsakhApp.Application.Provinces.Models.Responses;
-using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Provinces;
 public interface IProvinceService

@@ -60,7 +60,7 @@ public class ApplicationSettings : IApplicationSettings
         FileServiceSettings = new FileServiceSettings
         {
             AzureBlobStorageConnectionString = configuration["FileServiceSettings:AzureBlobStorageConnectionString"],
-            AzureContanierName = configuration["FileServiceSettings:AzureContanierName"]
+            AzureContainerName = configuration["FileServiceSettings:AzureContainerName"]
         };
 
         EmployeeAccessSettings = new EmployeeAccessSettings

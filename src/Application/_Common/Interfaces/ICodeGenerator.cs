@@ -1,6 +1,4 @@
-﻿using ArtsakhApp.Application.DbContexts;
-
-namespace ArtsakhApp.Application._Common.Interfaces;
+﻿namespace ArtsakhApp.Application._Common.Interfaces;
 public interface ICodeGenerator
 {
     Task<string> GenerateNextCodeAsync<TEntity>()

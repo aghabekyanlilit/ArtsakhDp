@@ -17,9 +17,9 @@ public static class TranslationHelper
     }
 
     public static (Language? Language, string Value) GetTranslationWithLanguage(
-      IEnumerable<PersonTranslation>? translations,
-      Func<PersonTranslation, string?> selector,
-      bool getLast = false)
+        IEnumerable<PersonTranslation>? translations,
+        Func<PersonTranslation, string?> selector,
+        bool getLast = false)
     {
         if (translations == null || !translations.Any())
             return (null, string.Empty);

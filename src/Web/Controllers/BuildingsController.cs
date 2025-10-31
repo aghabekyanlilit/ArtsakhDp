@@ -3,7 +3,7 @@ using ArtsakhApp.Application.Buildings;
 using ArtsakhApp.Application.Buildings.Models.Commands;
 using ArtsakhApp.Application.Buildings.Models.Queries;
 using ArtsakhApp.Application.Buildings.Models.Responses;
-using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;

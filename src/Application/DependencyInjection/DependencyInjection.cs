@@ -8,6 +8,7 @@ using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.ProfilePhotos;
+using ArtsakhApp.Application.Statistics;
 using ArtsakhApp.Application.TimeProvider;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +33,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IAuditService, AuditService>();
         builder.Services.AddScoped<ICodeGenerator, CodeGenerator>();
         builder.Services.AddScoped<IActionHistoryService, ActionHistoryService>();
+        builder.Services.AddScoped<IStatisticsService, StatisticsService>();
 
         builder.Services.AddAddressServices();
         builder.Services.AddPersonServices();

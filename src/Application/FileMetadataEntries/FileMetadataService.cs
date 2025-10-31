@@ -65,7 +65,6 @@ public class FileMetadataService(
         }
     }
 
-
     public async Task<List<Guid>> CreateFileMetadataEntriesAsync(List<CreateFileMetadataCommand> requests, CancellationToken cancellationToken)
     {
         var fileBaseIds = new List<Guid>();

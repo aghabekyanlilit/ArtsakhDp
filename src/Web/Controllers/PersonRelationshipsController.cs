@@ -6,7 +6,7 @@ using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses;
-using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -74,13 +74,6 @@ public class PersonRelationshipsController(
             fileMetadataRequests,
             cancellationToken);
 
-        return Ok(result);
-    }
-
-    [HttpGet("family-members")]
-    public async Task<ActionResult<List<FamilyMemberResponse>>> GetFamilyMembers(CancellationToken cancellationToken)
-    {
-        var result = await personRelationshipService.GetFamilyMembersAsync(cancellationToken);
         return Ok(result);
     }
 

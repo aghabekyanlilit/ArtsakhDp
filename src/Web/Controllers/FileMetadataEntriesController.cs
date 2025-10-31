@@ -1,6 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain._Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;

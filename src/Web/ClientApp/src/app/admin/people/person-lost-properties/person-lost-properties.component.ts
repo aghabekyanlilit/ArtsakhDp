@@ -106,6 +106,7 @@ export class PersonLostPropertiesComponent implements OnInit {
   coOwnedLegalEntities: LegalPersonResponse[] = [];
 
   loadBuildings() {
+    console.log("aaaaaaaaaaaaaa");
     this.isLoading.set(true);
 
     const request = this.personIdFromAdmin()

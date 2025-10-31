@@ -2,11 +2,9 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.CoOwners.Models.Queries;
 using ArtsakhApp.Application.People.Models.Queries;
-using ArtsakhApp.Application.PersonRelationships.Models.Responses;
 
 namespace ArtsakhApp.Application.CoOwners;
 public partial class CoOwnerService

@@ -59,5 +59,4 @@ public partial class MovablePropertyService
 
         return new PaginatedList<MovablePropertyInfoResponse>(result, list.TotalCount, query.PageNumber, query.PageSize);
     }
-
 }

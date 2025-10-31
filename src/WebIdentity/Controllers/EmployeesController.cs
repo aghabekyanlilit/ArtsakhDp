@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Domain.Common;
+﻿using ArtsakhApp.Domain._Common;
 using ArtsakhApp.WebIdentity.Employees;
 using ArtsakhApp.WebIdentity.Identity.Registration;
 using Microsoft.AspNetCore.Mvc;

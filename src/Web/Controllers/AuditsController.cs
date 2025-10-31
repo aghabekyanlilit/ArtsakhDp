@@ -2,10 +2,13 @@
 using ArtsakhApp.Application.Audits;
 using ArtsakhApp.Application.Audits.Models.Queries;
 using ArtsakhApp.Application.Audits.Models.Responses;
+using ArtsakhApp.Domain.Constants;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize(Policy = Policies.EmployeeOnly)]
 public class AuditsController(IAuditService auditService) : ApiControllerBase
 {
     [HttpGet("log")]

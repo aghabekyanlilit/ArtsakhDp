@@ -8,7 +8,9 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Lands;
 public partial class LandService
 {
-    public async Task<List<LandResponse>> GetFamilyLandsAsync(GetFamilyLandsQuery query, CancellationToken cancellationToken)
+    public async Task<List<LandResponse>> GetFamilyLandsAsync(
+        GetFamilyLandsQuery query, 
+        CancellationToken cancellationToken)
     {
         var language = query.Language;
         var langCode = LanguageHelper.ToCode(language);

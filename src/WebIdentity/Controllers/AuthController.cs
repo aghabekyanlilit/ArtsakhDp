@@ -1,5 +1,5 @@
 ﻿using ArtsakhApp.Application.VerificationCodes.Models.Responses;
-using ArtsakhApp.Domain.Common;
+using ArtsakhApp.Domain._Common;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification.Models.Commands;
 using ArtsakhApp.WebIdentity.Identity.Auth;

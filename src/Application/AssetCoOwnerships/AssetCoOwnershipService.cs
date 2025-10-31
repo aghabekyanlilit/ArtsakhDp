@@ -2,13 +2,14 @@
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Commands;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.AssetCoOwnerships;
-public class AssetCoOwnershipService(IApplicationDbContext context, IPersonCommandService personCommandService) : IAssetCoOwnershipService
+public class AssetCoOwnershipService(
+    IApplicationDbContext context, 
+    IPersonCommandService personCommandService) : IAssetCoOwnershipService
 {
     public async Task CreateAssetCoOwnershipsAsync(CreateAssetCoOwnershipCommand request, CancellationToken cancellationToken)
     {
@@ -25,7 +26,9 @@ public class AssetCoOwnershipService(IApplicationDbContext context, IPersonComma
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task CreateAssetCoOwnershipsWithPercentagesAsync(UpsertAssetCoOwnershipWithPercentageCommand request, CancellationToken cancellationToken)
+    public async Task CreateAssetCoOwnershipsWithPercentagesAsync(
+        UpsertAssetCoOwnershipWithPercentageCommand request, 
+        CancellationToken cancellationToken)
     {
         if (request.CoOwners == null || request.CoOwners.Count == 0)
             return;
@@ -35,10 +38,6 @@ public class AssetCoOwnershipService(IApplicationDbContext context, IPersonComma
         await ValidateAndCheckCoOwnersAsync(request.AssetId, request.AssetType, coOwnerIds, cancellationToken);
 
         var coOwners = await GetCoOwnersAsync(coOwnerIds, cancellationToken);
-
-        //var totalOwnership = request.CoOwners.Sum(x => x.OwnershipPercentage);
-        //if (totalOwnership > 100m)
-        //    throw new InvalidOperationException("Total ownership percentage exceeds 100%.");
 
         var assetCoOwnerships = coOwners
             .Join(request.CoOwners,
