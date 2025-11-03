@@ -404,6 +404,15 @@
     "inactiveUsers": "Deactivated users",
     "translateData": "Translate data",
     "statusHistory": "Status change history",
+    "mergeData": {
+      "title": "Merge data",
+      "first": "First person",
+      "second": "Second person",
+      "submit": "Merge",
+      "searchResult": "Search result",
+      "noResult": "There is no user with such ssn",
+      "warning": "Before performing a merge, check that the data matches"
+    },
     "stages": {
       "All": "All",
       "None": "Incomplete data",
@@ -542,7 +551,9 @@
     "coOwnerCreateSuccess": "Co-owner created successfully",
     "coOwnerCreateFailed": "Failed to create co-owner",
     "fileDeleted": "File deleted successfully",
-    "fileDeleteFailed": "Failed to delete file"
+    "fileDeleteFailed": "Failed to delete file",
+    "peopleMergeSucceeded": "People merged successfully",
+    "peopleMergeFailed": "Failed to merge people"
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",
@@ -575,7 +586,8 @@
     "INVALID_SSN": "Entered SSN is not correct",
     "NOT_FOUND": "Unfortunately, there is no registered user matching your request",
     "PERSON_ALREADY_ATTACHED": "Person with the searched data is already attached",
-    "ShouldBeUnique": "A lost property with the provided information already exists"
+    "ShouldBeUnique": "A lost property with the provided information already exists",
+    "MERGE_CONFLICT_DETECTED": "Person already merged or data repeated"
   },
   "familyMember": {
     "notEditableReasons": {

@@ -8,7 +8,6 @@ import {StatusHistoryComponent} from "./status-history/status-history.component"
 import {statusHistoryResolver} from "../../resolvers/people/status-history/status-history.resolver";
 import {PersonLostPropertiesComponent} from "./person-lost-properties/person-lost-properties.component";
 
-
 @NgModule({
   declarations: [],
   imports: [
@@ -27,6 +26,11 @@ export const PEOPLE_ROUTES: Routes = [
     runGuardsAndResolvers: 'always',
   },
   {
+    path: 'merge-data',
+    loadComponent: () => import('./merge-data/merge-data.component')
+      .then(x => x.MergeDataComponent),
+  },
+  {
     path: ':personId',
     component: PersonDetailsComponent
   },
@@ -40,5 +44,5 @@ export const PEOPLE_ROUTES: Routes = [
     path: ':personId/lost-properties',
     component: PersonLostPropertiesComponent,
     runGuardsAndResolvers: 'always'
-  },
+  }
 ]

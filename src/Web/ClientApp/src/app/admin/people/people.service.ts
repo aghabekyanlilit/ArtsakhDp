@@ -1,9 +1,9 @@
 import {inject, Injectable} from '@angular/core';
 import {
   ChangeVerificationStatusCommand,
-  Language,
+  Language, MergePeopleCommand,
   PeopleCommandsClient,
-  PeopleQueriesClient,
+  PeopleQueriesClient, PersonMergeClient,
   PersonRelationshipsClient,
   PersonTranslationDto,
 } from "../../web-api-client";
@@ -21,10 +21,12 @@ export class PeopleService {
 
   #peopleCommands = inject(PeopleCommandsClient);
   #peopleQueries = inject(PeopleQueriesClient);
+  #personMerge = inject(PersonMergeClient);
   #personRelationships = inject(PersonRelationshipsClient);
   #language = inject(LanguageSupportService);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
+  #languageService = inject(LanguageSupportService);
 
   getPeople(query: CustomersResponse) {
     return this.#peopleQueries.peopleQueries_GetPeopleByFilter(
@@ -66,6 +68,22 @@ export class PeopleService {
 
   getByIdentity(language: Language, socialCard: string, birthdate: string) {
     return this.#peopleQueries.peopleQueries_GetByIdentity(language, socialCard, birthdate)
+  }
+
+  getBySSN(ssn: string){
+    return this.#peopleQueries.peopleQueries_GetBySocialCard(this.#languageService.currentLanguageEnum, ssn)
+  }
+
+  mergePeople(command: MergePeopleCommand){
+    return this.#personMerge.personMerge_MergePeople(command).pipe(
+      tap(_ => this.#snackbar.success(this.#translate.instant('messages.peopleMergeSucceeded'))),
+      catchError(res => {
+        if (!res.errors)
+          this.#snackbar.error(res.message ? `serverErrors.${res.message}`
+            : this.#translate.instant('messages.peopleMergeFailed'));
+        return throwError(() => res.errors)
+      })
+    );
   }
 
   translatePersonalData(personId: string, translations: PersonTranslationDto[]) {

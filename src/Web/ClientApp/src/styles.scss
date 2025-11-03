@@ -129,6 +129,20 @@ main.container {
   }
 }
 
+.align-items{
+  &-start{
+    align-content: flex-start;
+  }
+
+  &-center{
+    align-items: center;
+  }
+
+  &-end{
+    align-content: flex-end;
+  }
+}
+
 .flex-column {
   display: flex !important;
   flex-direction: column !important;
