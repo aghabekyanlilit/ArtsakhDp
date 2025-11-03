@@ -5530,7 +5530,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResultOfPersonSearchMinimalResponse"
+                  "$ref": "#/components/schemas/PersonSearchMinimalResponse"
                 }
               }
             }

@@ -92,10 +92,10 @@ public class PeopleQueriesController(
     }
 
     [HttpGet("by-social-card")]
-    public async Task<Result<PersonSearchMinimalResponse?>> GetBySocialCard(
+    public async Task<ActionResult<PersonSearchMinimalResponse?>> GetBySocialCard(
       [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
         var person = await personQueryService.GetBySocialCardAsync(request, cancellationToken);
-        return person;
+        return Ok(person);
     }
 }

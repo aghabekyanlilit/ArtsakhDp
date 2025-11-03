@@ -1,6 +1,5 @@
 ﻿using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Commands;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;

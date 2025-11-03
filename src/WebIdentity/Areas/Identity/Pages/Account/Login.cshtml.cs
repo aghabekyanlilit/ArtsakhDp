@@ -1,11 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using ArtsakhApp.Application._Common.Constants;
-using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.EmailSender;
-using ArtsakhApp.Application.EmailTemplates;
-using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.WebIdentity.Resources;
@@ -15,7 +12,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using ArtsakhAppErrorMessage = ArtsakhApp.Application._Common.Constants.ErrorMessage;
 
 namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
 {

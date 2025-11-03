@@ -10,7 +10,6 @@ using ArtsakhApp.WebIdentity.Identity.Registration;
 using ArtsakhApp.WebIdentity.Identity.Registration.Models.Commands;
 using ArtsakhApp.WebIdentity.Resources;
 using ArtsakhApp.WebIdentity.Services;
-using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;

@@ -4839,7 +4839,7 @@ export interface IPeopleQueriesClient {
     peopleQueries_ExportPeopleByFilter(status: VerificationStatus | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
     peopleQueries_GetOrphanedPeople(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfOrphanedPersonResponse>;
     peopleQueries_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
-    peopleQueries_GetBySocialCard(language: Language | undefined, socialCard: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
+    peopleQueries_GetBySocialCard(language: Language | undefined, socialCard: string | undefined): Observable<PersonSearchMinimalResponse>;
 }
 
 @Injectable({
@@ -5426,7 +5426,7 @@ export class PeopleQueriesClient implements IPeopleQueriesClient {
         return _observableOf(null as any);
     }
 
-    peopleQueries_GetBySocialCard(language: Language | undefined, socialCard: string | undefined): Observable<ResultOfPersonSearchMinimalResponse> {
+    peopleQueries_GetBySocialCard(language: Language | undefined, socialCard: string | undefined): Observable<PersonSearchMinimalResponse> {
         let url_ = this.baseUrl + "/api/PeopleQueries/by-social-card?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -5453,14 +5453,14 @@ export class PeopleQueriesClient implements IPeopleQueriesClient {
                 try {
                     return this.processPeopleQueries_GetBySocialCard(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<ResultOfPersonSearchMinimalResponse>;
+                    return _observableThrow(e) as any as Observable<PersonSearchMinimalResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<ResultOfPersonSearchMinimalResponse>;
+                return _observableThrow(response_) as any as Observable<PersonSearchMinimalResponse>;
         }));
     }
 
-    protected processPeopleQueries_GetBySocialCard(response: HttpResponseBase): Observable<ResultOfPersonSearchMinimalResponse> {
+    protected processPeopleQueries_GetBySocialCard(response: HttpResponseBase): Observable<PersonSearchMinimalResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -5471,7 +5471,7 @@ export class PeopleQueriesClient implements IPeopleQueriesClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = ResultOfPersonSearchMinimalResponse.fromJS(resultData200);
+            result200 = PersonSearchMinimalResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {

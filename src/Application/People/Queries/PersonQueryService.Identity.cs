@@ -62,7 +62,7 @@ public partial class PersonQueryService
             });
     }
 
-    public async Task<Result<PersonSearchMinimalResponse?>> GetBySocialCardAsync(
+    public async Task<PersonSearchMinimalResponse?> GetBySocialCardAsync(
         GetPersonBySocialCardQuery request,
         CancellationToken cancellationToken)
     {
@@ -72,7 +72,7 @@ public partial class PersonQueryService
             .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
 
         if (person is null)
-            return Result<PersonSearchMinimalResponse?>.Success(null);
+            return null;
 
         var langCode = LanguageHelper.ToCode(request.Language);
 
@@ -82,13 +82,12 @@ public partial class PersonQueryService
 
         var fullName = $"{lastName} {firstName} {middleName}".Trim();
 
-        return Result<PersonSearchMinimalResponse?>.Success(
-            new PersonSearchMinimalResponse
-            {
-                Id = person.Id,
-                FullName = fullName,
-                Birthdate = person.Birthdate
-            });
+        return new PersonSearchMinimalResponse
+        {
+            Id = person.Id,
+            FullName = fullName,
+            Birthdate = person.Birthdate
+        };
     }
 
     private static string MaskFullName(string? firstName, string? lastName, string? middleName)

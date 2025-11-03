@@ -238,9 +238,9 @@ public partial class PersonMergeService
     }
 
     public async Task CreateAsync(
-      Guid mergedPersonId,
-      Guid retainedPersonId,
-      CancellationToken cancellationToken)
+        Guid mergedPersonId,
+        Guid retainedPersonId,
+        CancellationToken cancellationToken)
     {
         var history = new PersonMergeHistory
         {

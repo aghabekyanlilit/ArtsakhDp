@@ -1,15 +1,11 @@
 using System.Globalization;
-using System.Reflection;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application.DependencyInjection;
 using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.WebIdentity;
-using ArtsakhApp.WebIdentity._Common.Helpers;
-using ArtsakhApp.WebIdentity.Resources;
 using ArtsakhApp.WebIdentity.Services;
 using Microsoft.AspNetCore.Localization;
-using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 

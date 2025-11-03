@@ -9,7 +9,7 @@ namespace ArtsakhApp.Application.People.Queries;
 public interface IPersonQueryService
 {
     //identity
-    Task<Result<PersonSearchMinimalResponse?>> GetBySocialCardAsync(
+    Task<PersonSearchMinimalResponse?> GetBySocialCardAsync(
       GetPersonBySocialCardQuery request,
       CancellationToken cancellationToken);
     Task<Result<PersonSearchMinimalResponse?>> GetByIdentityAsync(
