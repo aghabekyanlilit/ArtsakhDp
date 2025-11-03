@@ -21,20 +21,18 @@ namespace ArtsakhApp.WebIdentity.Employees;
 public class EmployeeService(
     UserManager<User> userManager,
     IApplicationDbContext context,
-    IEmployeePermissionService employeePermissionService,
     IActionHistoryService actionHistoryService,
     IUserTokenService userTokenService) : IEmployeeService
 {
     public async Task UpdateEmployeeAsync(UpdateEmployeeCommand request, CancellationToken cancellationToken)
     {
         await context.BeginTransactionAsync();
-
         var user = await userManager.Users
-            .Include(u => u.EmployeeProfile)
-            .FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken) 
-            ?? throw new NotFoundException(nameof(User));
+                    .Include(u => u.EmployeeProfile)
+                    .FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken)
+                    ?? throw new NotFoundException(nameof(User));
 
-        if (user.EmployeeProfile is null)
+        var employeeProfile = user.EmployeeProfile ??
             throw new RestApiResponseException("Employee profile not found.");
 
         if (user.DisableDate != null)
@@ -43,13 +41,12 @@ public class EmployeeService(
         bool sensitiveDataChanged = false;
 
         user.PreferredLanguage = request.Name.Language;
-        user.EmployeeProfile.FirstName = request.Name.FirstName;
-        user.EmployeeProfile.LastName = request.Name.LastName;
-        user.EmployeeProfile.MiddleName = request.Name.MiddleName;
+        employeeProfile.FirstName = request.Name.FirstName;
+        employeeProfile.LastName = request.Name.LastName;
+        employeeProfile.MiddleName = request.Name.MiddleName;
 
         var newUserName = $"{request.CountryCode}{request.PhoneNumber}";
-
-        if (!string.IsNullOrWhiteSpace(newUserName) && user.UserName != newUserName)
+        if (!string.Equals(user.UserName, newUserName, StringComparison.OrdinalIgnoreCase))
         {
             user.CountryCode = request.CountryCode;
             user.PhoneNumber = request.PhoneNumber;
@@ -59,7 +56,7 @@ public class EmployeeService(
             sensitiveDataChanged = true;
         }
 
-        if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
+        if (!string.Equals(user.Email, request.Email, StringComparison.OrdinalIgnoreCase))
         {
             user.Email = request.Email;
             user.EmailConfirmed = false;
@@ -67,47 +64,62 @@ public class EmployeeService(
             sensitiveDataChanged = true;
         }
 
-        var currentRoles = await userManager.GetRolesAsync(user);
-        var currentRole = currentRoles.FirstOrDefault();
-
+        var currentRole = (await userManager.GetRolesAsync(user)).FirstOrDefault();
         if (!string.Equals(currentRole, request.Role, StringComparison.OrdinalIgnoreCase))
         {
-            if (!string.IsNullOrEmpty(currentRole))
-            {
+            if (currentRole is not null)
                 await userManager.RemoveFromRoleAsync(user, currentRole);
-            }
 
             var roleResult = await userManager.AddToRoleAsync(user, request.Role);
             if (!roleResult.Succeeded)
-            {
-                var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
-                throw new RestApiResponseException(errors);
-            }
+                throw new RestApiResponseException(string.Join(", ", roleResult.Errors.Select(e => e.Description)));
 
             sensitiveDataChanged = true;
         }
 
         var existingPermissions = await context.EmployeePermissions
-            .Where(p => p.EmployeeProfileId == user.EmployeeProfile.Id)
+            .Where(p => p.EmployeeProfileId == employeeProfile.Id)
+            .Select(p => new { p.InformationType, p.ActionType })
             .ToListAsync(cancellationToken);
 
-        var newPermissions = employeePermissionService.CreatePermissions(request.Permissions, user.EmployeeProfile.Id);
+        var newPermissions = request.Permissions
+            .SelectMany(p => p.ActionTypes.Select(a => new { p.InformationType, ActionType = a }))
+            .ToList();
 
-        bool permissionsChanged = !existingPermissions
-            .Select(p => new { p.InformationType, p.ActionType })
-            .OrderBy(p => p.InformationType).ThenBy(p => p.ActionType)
-            .SequenceEqual(
-                newPermissions.Select(p => new { p.InformationType, p.ActionType })
-                              .OrderBy(p => p.InformationType).ThenBy(p => p.ActionType)
-            );
+        var toAdd = newPermissions.Except(existingPermissions).ToList();
+        var toRemove = existingPermissions.Except(newPermissions).ToList();
 
-        if (permissionsChanged)
+        if (toAdd.Any() || toRemove.Any())
         {
-            context.EmployeePermissions.RemoveRange(existingPermissions);
-            context.EmployeePermissions.AddRange(newPermissions);
+            var toRemoveLookup = toRemove
+                .Select(r => new { r.InformationType, r.ActionType })
+                .ToHashSet();
+
+            var removeEntities = await context.EmployeePermissions
+                .Where(p => p.EmployeeProfileId == employeeProfile.Id)
+                .ToListAsync(cancellationToken);
+
+            var toRemoveEntities = removeEntities
+                .Where(p => toRemoveLookup.Contains(new { p.InformationType, p.ActionType }))
+                .ToList();
+
+            if (toRemoveEntities.Count > 0)
+                context.EmployeePermissions.RemoveRange(toRemoveEntities);
+
+            foreach (var permission in toAdd)
+            {
+                context.EmployeePermissions.Add(new EmployeePermission
+                {
+                    EmployeeProfileId = employeeProfile.Id,
+                    InformationType = permission.InformationType,
+                    ActionType = permission.ActionType
+                });
+            }
+
             sensitiveDataChanged = true;
         }
 
+        await context.SaveChangesAsync(cancellationToken);
         await context.CommitTransactionAsync();
 
         if (sensitiveDataChanged)

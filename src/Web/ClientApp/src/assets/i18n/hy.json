@@ -11,7 +11,7 @@
   "disable": "Ապաակտիվացնել",
   "restore": "Ակտիվացնել",
   "disableReasonDescription": "Նշել ապաակտիվացման պատճառը",
-  "reason": "Ապաակտիվացման պատճառը",
+  "disableReason": "Ապաակտիվացման պատճառը",
   "lostProperty": "Կորցրած ունեցվածք",
   "noDataYet": "Դեռևս տվյալներ չկան",
   "navbar": {

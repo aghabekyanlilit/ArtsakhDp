@@ -55,7 +55,7 @@
             </mat-error>
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'employees.middlename' | translate }}</mat-label>
+            <mat-label>{{ 'employees.middleName' | translate }}</mat-label>
             <input matInput placeholder="" formControlName="middleName">
             <mat-error *ngIf="formGroup.get('middleName').hasError('required')">
               {{ 'validationMessages.required' | translate }}

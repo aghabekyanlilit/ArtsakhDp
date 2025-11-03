@@ -11,7 +11,7 @@
   "disable": "Disable",
   "restore": "Restore",
   "disableReasonDescription": "Provide explanation for deactivation:",
-  "reason": "The reason of deactivation",
+  "disableReason": "The reason of deactivation",
   "lostProperty": "Lost property",
   "noDataYet": "No data yet",
   "navbar": {
