@@ -78,9 +78,12 @@ export class PeopleService {
     return this.#personMerge.personMerge_MergePeople(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.peopleMergeSucceeded'))),
       catchError(res => {
-        if (!res.errors)
-          this.#snackbar.error(res.message ? `serverErrors.${res.message}`
-            : this.#translate.instant('messages.peopleMergeFailed'));
+        if (!res.errors) {
+          const messageKey = res.message ? `serverErrors.${res.message}` : 'messages.peopleMergeFailed';
+          const translatedMessage = this.#translate.instant(messageKey);
+
+          this.#snackbar.error(translatedMessage);
+        }
         return throwError(() => res.errors)
       })
     );

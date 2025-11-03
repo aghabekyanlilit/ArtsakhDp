@@ -3,6 +3,7 @@ using ArtsakhApp.Application.PersonMerge;
 using ArtsakhApp.Application.PersonMerge.Models.Commands;
 using ArtsakhApp.Application.PersonMerge.Models.Queries;
 using ArtsakhApp.Application.PersonMerge.Models.Responses;
+using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,6 +14,8 @@ public class PersonMergeController(IPersonMergeService personMergeService) : Api
 {
     [Authorize(Policy = Policies.EmployeeOnly)]
     [HttpPost("merge")]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> MergePeople(
        [FromBody] MergePeopleCommand request,
        CancellationToken cancellationToken)
