@@ -1,0 +1,102 @@
+<div class="p-20-40">
+  <div class="mat-headline-large">{{ 'people.mergeData.title' | translate }}</div>
+  <div class="md-container">
+    <div class="flex-row-between align-items-start">
+      <div class="md-item">
+        <div class="md-head">
+          <div class="mat-headline-small m-0">{{ 'people.mergeData.first' | translate }}</div>
+        </div>
+        <form [formGroup]="firstForm" (ngSubmit)="searchFirstPerson()" class="flex-column gap-20 p-30">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ 'family.memberDataForm.ssn' | translate }}</mat-label>
+            <input matInput formControlName="ssn">
+            <button type="submit" matSuffix mat-icon-button class="md-submit">
+              <mat-icon>search</mat-icon>
+            </button>
+            <mat-error *ngIf="firstForm.get('ssn')?.hasError('required')">
+              {{ 'validationMessages.required' | translate }}
+            </mat-error>
+          </mat-form-field>
+          @if(isFirstLoading()){
+            <div class="md-result align-items-center">
+              <app-loader></app-loader>
+            </div>
+          }
+          @else if(firstPersonResult()){
+            <div class="md-result">
+              <div class="flex-row-between">
+                <div class="mat-title-medium">{{ 'people.mergeData.searchResult' | translate }}:</div>
+                <button type="button" mat-icon-button (click)="removeFirstData()"><mat-icon>close</mat-icon></button>
+              </div>
+              <div class="flex-row gap-10">
+                <span class="mat-body-large md-grey">{{ 'person.fullname' | translate}}</span>
+                <span class="mat-title-medium">{{firstPersonResult().fullName}}</span>
+              </div>
+              <div class="flex-row gap-10">
+                <span class="mat-body-large md-grey">{{ 'person.birthDate' | translate}}</span>
+                <span class="mat-title-medium">{{firstPersonResult().birthdate | date: 'dd/MM/yyyy'}}</span>
+              </div>
+            </div>
+          }
+          @else if(!firstPersonResult() && isFirstSubmitted() && firstForm.get('ssn').value){
+            <div class="md-result">{{'people.mergeData.noResult' | translate}}</div>
+          }
+        </form>
+      </div>
+      <div class="md-item">
+        <div class="md-head">
+          <div class="mat-headline-small m-0">{{ 'people.mergeData.second' | translate }}</div>
+        </div>
+        <form [formGroup]="secondForm" (ngSubmit)="searchSecondPerson()" class="flex-column gap-20 p-30">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ 'family.memberDataForm.ssn' | translate }}</mat-label>
+            <input matInput formControlName="ssn">
+            <button matSuffix mat-icon-button class="md-submit">
+              <mat-icon>search</mat-icon>
+            </button>
+            <mat-error *ngIf="secondForm.get('ssn')?.hasError('required')">
+              {{ 'validationMessages.required' | translate }}
+            </mat-error>
+          </mat-form-field>
+          @if(isSecondLoading()){
+            <div class="md-result align-items-center">
+              <app-loader></app-loader>
+            </div>
+          }
+          @else if(secondPersonResult()){
+            <div class="md-result">
+              <div class="flex-row-between">
+                <div class="mat-title-medium">{{ 'people.mergeData.searchResult' | translate }}:</div>
+                <button type="button" mat-icon-button (click)="removeSecondData()"><mat-icon>close</mat-icon></button>
+              </div>
+              <div class="flex-row gap-10">
+                <span class="mat-body-large md-grey">{{ 'person.fullname' | translate}}</span>
+                <span class="mat-title-medium">{{secondPersonResult().fullName}}</span>
+              </div>
+              <div class="flex-row gap-10">
+                <span class="mat-body-large md-grey">{{ 'person.birthDate' | translate}}</span>
+                <span class="mat-title-medium">{{secondPersonResult().birthdate | date: 'dd/MM/yyyy'}}</span>
+              </div>
+            </div>
+          }
+          @else if(!secondPersonResult() && isSecondSubmitted() && secondForm.get('ssn').value){
+            <div class="md-result">{{'people.mergeData.noResult' | translate}}</div>
+          }
+        </form>
+      </div>
+    </div>
+    <div class="flex-row gap-10 p-20">
+      <mat-icon class="material-symbols-outlined">info</mat-icon>
+      <div>{{ 'people.mergeData.warning' | translate }}</div>
+    </div>
+    <div class="flex-row-center">
+      <button mat-flat-button class="bg-gradient" (click)="mergeData()">
+        {{ 'people.mergeData.submit' | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="spinner" *ngIf="isLoading()">
+  <app-loader></app-loader>
+</div>
