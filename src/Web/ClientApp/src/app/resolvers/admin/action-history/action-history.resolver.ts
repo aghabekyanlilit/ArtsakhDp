@@ -5,7 +5,7 @@ import {PaginatedListOfActionHistoryResponse} from "../../../web-api-client";
 
 export const actionHistoryResolver: ResolveFn<PaginatedListOfActionHistoryResponse> = (route, state) => {
   let query = new GetActionHistoryQuery();
-  query.eventType = route.queryParams['eventType'];
+  query.historyEventType = route.queryParams['historyEventType'];
   query.entityType = route.queryParams['entityType'];
   query.pageNumber= !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
   query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;

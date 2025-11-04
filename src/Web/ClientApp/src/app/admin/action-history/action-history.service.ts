@@ -4,7 +4,7 @@ import {LanguageSupportService} from "../../core/services/language-support.servi
 
 export class GetActionHistoryQuery{
   entityType: EntityType;
-  eventType: HistoryEventType;
+  historyEventType: HistoryEventType;
   pageNumber: number;
   pageSize: number;
 }
@@ -18,6 +18,6 @@ export class ActionHistoryService {
 
   getActionHistories(query: GetActionHistoryQuery){
     return this.actionHistories.actionHistories_GetPaginated(this.languageService.currentLanguageEnum,
-      query.entityType, query.eventType, query.pageNumber, query.pageSize);
+      query.entityType, query.historyEventType, query.pageNumber, query.pageSize);
   }
 }

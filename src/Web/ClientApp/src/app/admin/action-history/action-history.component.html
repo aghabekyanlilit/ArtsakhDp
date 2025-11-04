@@ -47,7 +47,7 @@
           <ng-container matColumnDef="eventType">
             <th mat-header-cell *matHeaderCellDef>{{ 'actionHistory.eventTypeTitle' | translate }}</th>
             <td mat-cell *matCellDef="let element">
-              {{ 'actionHistory.eventType.' + HistoryEventType[element.entityType] | translate}}
+              {{ 'actionHistory.eventType.' + HistoryEventType[element.eventType] | translate}}
             </td>
           </ng-container>
 
