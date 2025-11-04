@@ -24,7 +24,8 @@
     "people": "Люди",
     "accountSettings": "Настройки учетной записи",
     "language": "Язык",
-    "notifications": "Уведомления"
+    "notifications": "Уведомления",
+    "actionHistory": "История действий"
   },
   "breadcrumb": {
     "test": "Test"
@@ -387,7 +388,7 @@
     "Operator": "Оператор",
     "Secretary": "Секретарь",
     "SuperAdmin": "Суперадминистратор",
-    "User": "Пользователь"
+    "Customer": "Пользователь"
   },
   "languages": {
     "Hy": "Հայերեն",
@@ -487,6 +488,45 @@
       "movableProperty": "Отклонить движимое имущество",
       "legalEntity": "Отклонить юридическое лицо",
       "person": "Отклонить человека '{{fullName}}'"
+    }
+  },
+  "actionHistory": {
+    "entityTypeTitle": "Тип сущности",
+    "eventTypeTitle": "Тип события",
+    "targetDisplayName": "Код / Имя пользователя",
+    "performedBy": "Выполнено",
+    "performedAt": "Дата выполнения",
+    "entityType": {
+      "None": "Нет",
+      "Employee": "Сотрудник",
+      "Person": "Человек",
+      "FamilyMember": "Член семьи",
+      "PersonRelationship": "Семейная связь",
+      "Building": "Здание",
+      "Land": "Земельный участок",
+      "MovableProperty": "Движимое имущество",
+      "LegalPerson": "Юридическое лицо",
+      "CoOwner": "Совладелец",
+      "User": "Пользователь"
+    },
+    "eventType": {
+      "None": "Нет",
+      "Create": "Создать",
+      "Attach": "Прикрепить",
+      "Update": "Обновить",
+      "Delete": "Удалить",
+      "PhoneChange": "Изменение номера телефона",
+      "EmailChange": "Изменение электронной почты",
+      "PasswordChange": "Изменение пароля",
+      "PasswordForgotReset": "Сброс забытого пароля",
+      "PasswordAdminReset": "Сброс пароля администратором",
+      "Submitted": "Заявка подана",
+      "Process": "В процессе",
+      "Review": "Рассмотреть",
+      "Approve": "Одобрить",
+      "Reject": "Отклонить",
+      "Deactivate": "Деактивировать",
+      "Reactivate": "Реактивировать"
     }
   },
   "messages": {

@@ -24,7 +24,8 @@
     "people": "People",
     "accountSettings": "Account setttings",
     "language": "Language",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "actionHistory": "Action history"
   },
   "breadcrumb": {
     "test": "Test"
@@ -385,7 +386,7 @@
     "Operator": "Operator",
     "Secretary": "Secretary",
     "SuperAdmin": "SuperAdmin",
-    "User": "User"
+    "Customer": "User"
   },
   "languages": {
     "Hy": "Հայերեն",
@@ -477,6 +478,45 @@
       "movableProperty": "Reject movable property",
       "legalEntity": "Reject entity",
       "person": "Reject person '{{fullName}}'"
+    }
+  },
+  "actionHistory": {
+    "entityTypeTitle": "Entity type",
+    "eventTypeTitle": "Event type",
+    "targetDisplayName": "Code / Username",
+    "performedBy": "Performed by",
+    "performedAt": "Performed at",
+    "entityType": {
+      "None": "None",
+      "Employee": "Employee",
+      "Person": "Person",
+      "FamilyMember": "Family member",
+      "PersonRelationship": "Person relationship",
+      "Building": "Building",
+      "Land": "Land",
+      "MovableProperty": "Movable property",
+      "LegalPerson": "Legal person",
+      "CoOwner": "Co owner",
+      "User": "User"
+    },
+    "eventType": {
+      "None": "None",
+      "Create": "Create",
+      "Attach": "Attach",
+      "Update": "Update",
+      "Delete": "Delete",
+      "PhoneChange": "Phone change",
+      "EmailChange": "Email change",
+      "PasswordChange": "Password change",
+      "PasswordForgotReset": "Password forgot reset",
+      "PasswordAdminReset": "Password admin reset",
+      "Submitted": "Submitted",
+      "Process": "Process",
+      "Review": "Review",
+      "Approve": "Approve",
+      "Reject": "Reject",
+      "Deactivate": "Deactivate",
+      "Reactivate": "Reactivate"
     }
   },
   "messages": {

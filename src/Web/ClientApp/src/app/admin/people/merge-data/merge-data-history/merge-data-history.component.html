@@ -34,7 +34,7 @@
         <ng-container matColumnDef="modifierName">
           <th mat-header-cell *matHeaderCellDef>{{ 'people.mergeData.mergedBy' | translate }}</th>
           <td mat-cell *matCellDef="let element">
-            {{ 'roles.' + element.mergedByUserName | translate}}
+            {{ element.mergedByUserName }}
             <span class="mat-label-large color-blue">({{ element.mergedByUserEmail }})</span>
           </td>
         </ng-container>

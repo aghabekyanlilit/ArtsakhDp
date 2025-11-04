@@ -24,7 +24,8 @@
     "people": "Մարդիկ",
     "accountSettings": "Հաշվի կարգավորումներ",
     "language": "Լեզու",
-    "notifications": "Ծանուցումներ"
+    "notifications": "Ծանուցումներ",
+    "actionHistory": "Գործողությունների պատմություն"
   },
   "breadcrumb": {
     "test": "Test"
@@ -385,7 +386,7 @@
     "Operator": "Օպերատոր",
     "Secretary": "Քարտուղար",
     "SuperAdmin": "Սուպերադմին",
-    "User": "Սովորական օգտատեր"
+    "Customer": "Սովորական օգտատեր"
   },
   "languages": {
     "Hy": "Հայերեն",
@@ -477,6 +478,45 @@
       "movableProperty": "Մերժել շարժական գույքը",
       "legalEntity": "Մերժել իրավաբանական անձը",
       "person": "Մերժել անձը '{{fullName}}'"
+    }
+  },
+  "actionHistory": {
+    "entityTypeTitle": "Սուբյեկտի տեսակ",
+    "eventTypeTitle": "Իրադարձության տեսակ",
+    "targetDisplayName": "Կոդ / Օգտանուն",
+    "performedBy": "Կատարող",
+    "performedAt": "Կատարման ամսաթիվ",
+    "entityType": {
+      "None": "Չկա",
+      "Employee": "Աշխատակից",
+      "Person": "Անձ",
+      "FamilyMember": "Ընտանիքի անդամ",
+      "PersonRelationship": "Ընտանեկան կապ",
+      "Building": "Շինություն",
+      "Land": "Հողամաս",
+      "MovableProperty": "Շարժական գույք",
+      "LegalPerson": "Իրավաբանական անձ",
+      "CoOwner": "Համասեփականատեր",
+      "User": "Օգտատեր"
+    },
+    "eventType": {
+      "None": "Չկա",
+      "Create": "Ստեղծել",
+      "Attach": "Կցել",
+      "Update": "Թարմացնել",
+      "Delete": "Ջնջել",
+      "PhoneChange": "Հեռախոսահամարի փոփոխություն",
+      "EmailChange": "Էլ. փոստի փոփոխություն",
+      "PasswordChange": "Գաղտնաբառի փոփոխություն",
+      "PasswordForgotReset": "Մոռացված գաղտնաբառի վերականգնում",
+      "PasswordAdminReset": "Գաղտնաբառի վերականգնում ադմինիստրատորի կողմից",
+      "Submitted": "Հայտ ներկայացրած",
+      "Process": "Ընթացքում է",
+      "Review": "Վերանայել",
+      "Approve": "Հաստատել",
+      "Reject": "Մերժել",
+      "Deactivate": "Ապակտիվացնել",
+      "Reactivate": "Վերակտիվացնել"
     }
   },
   "messages": {

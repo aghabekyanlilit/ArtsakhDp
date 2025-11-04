@@ -1,0 +1,14 @@
+import { ResolveFn } from '@angular/router';
+import {inject} from "@angular/core";
+import {ActionHistoryService, GetActionHistoryQuery} from "../../../admin/action-history/action-history.service";
+import {PaginatedListOfActionHistoryResponse} from "../../../web-api-client";
+
+export const actionHistoryResolver: ResolveFn<PaginatedListOfActionHistoryResponse> = (route, state) => {
+  let query = new GetActionHistoryQuery();
+  query.eventType = route.queryParams['eventType'];
+  query.entityType = route.queryParams['entityType'];
+  query.pageNumber= !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
+  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;
+
+  return inject(ActionHistoryService).getActionHistories(query);
+};
