@@ -34,6 +34,7 @@ public static class DependencyInjection
         builder.Services.AddControllersWithViews(options =>
         {
             options.Filters.Add<FluentValidationFilter>();
+            options.Filters.Add<RequireBodyForFromBodyActionsFilter>();
         });
 
         builder.Services.AddCors(options =>

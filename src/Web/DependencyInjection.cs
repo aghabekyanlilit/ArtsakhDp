@@ -47,6 +47,7 @@ public static class DependencyInjection
         builder.Services.AddControllers(options =>
         {
             options.Filters.Add<FluentValidationFilter>();
+            options.Filters.Add<RequireBodyForFromBodyActionsFilter>();
         });
         builder.Services.AddHttpClient();
         builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
