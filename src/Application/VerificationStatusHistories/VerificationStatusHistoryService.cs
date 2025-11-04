@@ -41,9 +41,7 @@ public class VerificationStatusHistoryService(
     public async Task<PaginatedList<VerificationStatusHistoryResponse>> GetHistoryByEntityIdAsync(
         GetVerificationStatusHistoryByEntityIdQuery query,
         CancellationToken cancellationToken)
-    {
-        var langCode = LanguageHelper.ToCode(query.Language);
-    
+    {    
         var historiesQuery =
              from history in context.VerificationStatusHistories
              join user in context.Users on history.ChangedByUserId equals user.Id
@@ -56,15 +54,16 @@ public class VerificationStatusHistoryService(
                  history.Comment,
                  history.CreatedAt,
                  user.Email,
-                 UserTranslations = user.Person.PersonTranslations
+                 user.EmployeeProfile
              };
 
         var historiesPaged = await historiesQuery.PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
 
         var mappedItems = historiesPaged.Items.Select(history =>
         {
-            var changedByUserFullName = TranslationHelper.GetLocalizedValue(history.UserTranslations, langCode, t => t.FirstName) + " " +
-                                        TranslationHelper.GetLocalizedValue(history.UserTranslations, langCode, t => t.LastName);
+            var changedByUserFullName = history.EmployeeProfile is not null
+               ? $"{history.EmployeeProfile.FirstName} {history.EmployeeProfile.LastName}"
+               : "Superadmin";
 
             return new VerificationStatusHistoryResponse
             {

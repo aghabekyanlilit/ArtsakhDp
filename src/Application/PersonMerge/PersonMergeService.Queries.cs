@@ -24,8 +24,8 @@ public partial class PersonMergeService
                 RetainedPersonTranslations = h.RetainedPerson.PersonTranslations,
                 RetainedPersonSocialCard = h.RetainedPerson.SocialCard,
                 h.MergedAt,
-                MergedByUserName = h.MergedByUser.UserName,
-                MergedByUserEmail = h.MergedByUser.Email
+                MergedByUserProfile = h.MergedByUser.EmployeeProfile,
+                MergedByUserEmail = h.MergedByUser.Email,
             });
 
         var mergeHistories = await queryable
@@ -41,6 +41,10 @@ public partial class PersonMergeService
                 h.RetainedPersonTranslations, langCode, t => t.FirstName) + " " +
                 TranslationHelper.GetLocalizedValue(h.RetainedPersonTranslations, langCode, t => t.LastName);
 
+            var mergedByUser = h.MergedByUserProfile is not null
+                ? $"{h.MergedByUserProfile.FirstName} {h.MergedByUserProfile.LastName}"
+                : "Superadmin";
+
             return new PersonMergeHistoryResponse
             {
                 Id = h.Id,
@@ -49,7 +53,7 @@ public partial class PersonMergeService
                 RetainedPersonFullName = retainedFullName,
                 RetainedPersonSocialCard = h.RetainedPersonSocialCard,
                 MergedAt = h.MergedAt,
-                MergedByUserName = h.MergedByUserName!,
+                MergedByUser = mergedByUser!,
                 MergedByUserEmail = h.MergedByUserEmail!
             };
         }).ToList();

@@ -12,7 +12,6 @@ using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.WebIdentity.Users.Models.Commands;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using OpenIddict.Abstractions;
 
 namespace ArtsakhApp.WebIdentity.Users;
 
@@ -22,7 +21,6 @@ public class UserService : IUserService
     private readonly ICurrentUserService _currentUserService;
     private readonly VerificationCodeSetting _verificationCodeSetting;
     private readonly IDateTime _dateTime;
-    private readonly IOpenIddictTokenManager _tokenManager;
     private readonly IActionHistoryService _actionHistoryService;
     private readonly IUserTokenService _userTokenService;
 
@@ -31,7 +29,6 @@ public class UserService : IUserService
         ICurrentUserService currentUserService,
         IApplicationSettings settings,
         IDateTime dateTime,
-        IOpenIddictTokenManager tokenManager,
         IActionHistoryService actionHistoryService,
         IUserTokenService userTokenService)
     {
@@ -39,7 +36,6 @@ public class UserService : IUserService
         _currentUserService = currentUserService;
         _verificationCodeSetting = settings.VerificationCodeSetting;
         _dateTime = dateTime;
-        _tokenManager = tokenManager;
         _actionHistoryService = actionHistoryService;
         _userTokenService = userTokenService;
     }

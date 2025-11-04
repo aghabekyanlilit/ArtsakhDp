@@ -14,6 +14,14 @@
         "operationId": "ActionHistories_GetPaginated",
         "parameters": [
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          },
+          {
             "name": "EntityType",
             "in": "query",
             "schema": {
@@ -24,7 +32,7 @@
                 }
               ]
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "EventType",
@@ -37,7 +45,7 @@
                 }
               ]
             },
-            "x-position": 2
+            "x-position": 3
           },
           {
             "name": "PageNumber",
@@ -46,7 +54,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "PageSize",
@@ -55,7 +63,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 4
+            "x-position": 5
           }
         ],
         "responses": {
@@ -7791,21 +7799,13 @@
             "x-position": 1
           },
           {
-            "name": "Language",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Language"
-            },
-            "x-position": 2
-          },
-          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 3
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -7814,7 +7814,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 4
+            "x-position": 3
           }
         ],
         "responses": {
@@ -7872,10 +7872,6 @@
             "type": "string",
             "format": "guid"
           },
-          "entityId": {
-            "type": "string",
-            "format": "guid"
-          },
           "entityType": {
             "$ref": "#/components/schemas/EntityType"
           },
@@ -7890,13 +7886,15 @@
             "type": "string",
             "nullable": true
           },
-          "performedByUserId": {
-            "type": "string",
-            "nullable": true
-          },
           "performedByRole": {
             "type": "string",
             "nullable": true
+          },
+          "performedByUser": {
+            "type": "string"
+          },
+          "performedByUserEmail": {
+            "type": "string"
           },
           "performedAt": {
             "type": "string",
@@ -7974,6 +7972,20 @@
           14,
           15,
           16
+        ]
+      },
+      "Language": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Hy",
+          "Ru",
+          "En"
+        ],
+        "enum": [
+          1,
+          2,
+          3
         ]
       },
       "UpsertAssetCoOwnershipWithPercentageCommand": {
@@ -8395,20 +8407,6 @@
           3,
           4,
           5
-        ]
-      },
-      "Language": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Hy",
-          "Ru",
-          "En"
-        ],
-        "enum": [
-          1,
-          2,
-          3
         ]
       },
       "PaginatedListOfBuildingInfoResponse": {
@@ -10629,7 +10627,7 @@
             "type": "string",
             "format": "date-time"
           },
-          "mergedByUserName": {
+          "mergedByUser": {
             "type": "string"
           },
           "mergedByUserEmail": {

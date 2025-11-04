@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpResponse, HttpResponseBase } from '@angula
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
 
 export interface IActionHistoriesClient {
-    actionHistories_GetPaginated(entityType: EntityType | null | undefined, eventType: HistoryEventType | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfActionHistoryResponse>;
+    actionHistories_GetPaginated(language: Language | undefined, entityType: EntityType | null | undefined, eventType: HistoryEventType | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfActionHistoryResponse>;
 }
 
 @Injectable({
@@ -32,8 +32,12 @@ export class ActionHistoriesClient implements IActionHistoriesClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    actionHistories_GetPaginated(entityType: EntityType | null | undefined, eventType: HistoryEventType | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfActionHistoryResponse> {
+    actionHistories_GetPaginated(language: Language | undefined, entityType: EntityType | null | undefined, eventType: HistoryEventType | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfActionHistoryResponse> {
         let url_ = this.baseUrl + "/api/ActionHistories?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         if (entityType !== undefined && entityType !== null)
             url_ += "EntityType=" + encodeURIComponent("" + entityType) + "&";
         if (eventType !== undefined && eventType !== null)
@@ -8124,7 +8128,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
 }
 
 export interface IVerificationStatusHistoriesClient {
-    verificationStatusHistories_GetHistoryByEntityId(entityId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfVerificationStatusHistoryResponse>;
+    verificationStatusHistories_GetHistoryByEntityId(entityId: string | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfVerificationStatusHistoryResponse>;
 }
 
 @Injectable({
@@ -8140,16 +8144,12 @@ export class VerificationStatusHistoriesClient implements IVerificationStatusHis
         this.baseUrl = baseUrl ?? "";
     }
 
-    verificationStatusHistories_GetHistoryByEntityId(entityId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfVerificationStatusHistoryResponse> {
+    verificationStatusHistories_GetHistoryByEntityId(entityId: string | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfVerificationStatusHistoryResponse> {
         let url_ = this.baseUrl + "/api/VerificationStatusHistories?";
         if (entityId === null)
             throw new Error("The parameter 'entityId' cannot be null.");
         else if (entityId !== undefined)
             url_ += "EntityId=" + encodeURIComponent("" + entityId) + "&";
-        if (language === null)
-            throw new Error("The parameter 'language' cannot be null.");
-        else if (language !== undefined)
-            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -8271,13 +8271,13 @@ export interface IPaginatedListOfActionHistoryResponse {
 
 export class ActionHistoryResponse implements IActionHistoryResponse {
     id?: string;
-    entityId?: string;
     entityType?: EntityType;
     eventType?: HistoryEventType;
     targetDisplayName?: string | undefined;
     comment?: string | undefined;
-    performedByUserId?: string | undefined;
     performedByRole?: string | undefined;
+    performedByUser?: string;
+    performedByUserEmail?: string;
     performedAt?: Date;
 
     constructor(data?: IActionHistoryResponse) {
@@ -8292,13 +8292,13 @@ export class ActionHistoryResponse implements IActionHistoryResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
-            this.entityId = _data["entityId"];
             this.entityType = _data["entityType"];
             this.eventType = _data["eventType"];
             this.targetDisplayName = _data["targetDisplayName"];
             this.comment = _data["comment"];
-            this.performedByUserId = _data["performedByUserId"];
             this.performedByRole = _data["performedByRole"];
+            this.performedByUser = _data["performedByUser"];
+            this.performedByUserEmail = _data["performedByUserEmail"];
             this.performedAt = _data["performedAt"] ? new Date(_data["performedAt"].toString()) : <any>undefined;
         }
     }
@@ -8313,13 +8313,13 @@ export class ActionHistoryResponse implements IActionHistoryResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
-        data["entityId"] = this.entityId;
         data["entityType"] = this.entityType;
         data["eventType"] = this.eventType;
         data["targetDisplayName"] = this.targetDisplayName;
         data["comment"] = this.comment;
-        data["performedByUserId"] = this.performedByUserId;
         data["performedByRole"] = this.performedByRole;
+        data["performedByUser"] = this.performedByUser;
+        data["performedByUserEmail"] = this.performedByUserEmail;
         data["performedAt"] = this.performedAt ? this.performedAt.toISOString() : <any>undefined;
         return data;
     }
@@ -8327,13 +8327,13 @@ export class ActionHistoryResponse implements IActionHistoryResponse {
 
 export interface IActionHistoryResponse {
     id?: string;
-    entityId?: string;
     entityType?: EntityType;
     eventType?: HistoryEventType;
     targetDisplayName?: string | undefined;
     comment?: string | undefined;
-    performedByUserId?: string | undefined;
     performedByRole?: string | undefined;
+    performedByUser?: string;
+    performedByUserEmail?: string;
     performedAt?: Date;
 }
 
@@ -8369,6 +8369,12 @@ export enum HistoryEventType {
     Reject = 14,
     Deactivate = 15,
     Reactivate = 16,
+}
+
+export enum Language {
+    Hy = 1,
+    Ru = 2,
+    En = 3,
 }
 
 export class UpsertAssetCoOwnershipWithPercentageCommand implements IUpsertAssetCoOwnershipWithPercentageCommand {
@@ -9128,12 +9134,6 @@ export enum VerificationStatus {
     UnderReview = 3,
     Approved = 4,
     Rejected = 5,
-}
-
-export enum Language {
-    Hy = 1,
-    Ru = 2,
-    En = 3,
 }
 
 export class PaginatedListOfBuildingInfoResponse implements IPaginatedListOfBuildingInfoResponse {
@@ -13051,7 +13051,7 @@ export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
     retainedPersonFullName?: string;
     retainedPersonSocialCard?: string;
     mergedAt?: Date;
-    mergedByUserName?: string;
+    mergedByUser?: string;
     mergedByUserEmail?: string;
 
     constructor(data?: IPersonMergeHistoryResponse) {
@@ -13071,7 +13071,7 @@ export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
             this.retainedPersonFullName = _data["retainedPersonFullName"];
             this.retainedPersonSocialCard = _data["retainedPersonSocialCard"];
             this.mergedAt = _data["mergedAt"] ? new Date(_data["mergedAt"].toString()) : <any>undefined;
-            this.mergedByUserName = _data["mergedByUserName"];
+            this.mergedByUser = _data["mergedByUser"];
             this.mergedByUserEmail = _data["mergedByUserEmail"];
         }
     }
@@ -13091,7 +13091,7 @@ export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
         data["retainedPersonFullName"] = this.retainedPersonFullName;
         data["retainedPersonSocialCard"] = this.retainedPersonSocialCard;
         data["mergedAt"] = this.mergedAt ? this.mergedAt.toISOString() : <any>undefined;
-        data["mergedByUserName"] = this.mergedByUserName;
+        data["mergedByUser"] = this.mergedByUser;
         data["mergedByUserEmail"] = this.mergedByUserEmail;
         return data;
     }
@@ -13104,7 +13104,7 @@ export interface IPersonMergeHistoryResponse {
     retainedPersonFullName?: string;
     retainedPersonSocialCard?: string;
     mergedAt?: Date;
-    mergedByUserName?: string;
+    mergedByUser?: string;
     mergedByUserEmail?: string;
 }
 

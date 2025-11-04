@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Mappings;
+﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.ActionHistories.Models.Queries;
 using ArtsakhApp.Application.ActionHistories.Models.Responses;
@@ -43,7 +44,25 @@ public class ActionHistoryService(
         GetActionHistoriesQuery query,
         CancellationToken cancellationToken)
     {
-        var actionHistories = context.ActionHistories.AsNoTracking().AsQueryable();
+        var langCode = LanguageHelper.ToCode(query.Language);
+
+        var actionHistories =
+             from history in context.ActionHistories
+             join user in context.Users on history.PerformedByUserId equals user.Id
+             orderby history.PerformedAt descending
+             select new
+             {
+                 history.Id,
+                 history.EntityType,
+                 history.EventType,
+                 history.Comment,
+                 history.PerformedAt,
+                 history.PerformedByRole,
+                 history.TargetDisplayName,
+                 user.Email,
+                 user.EmployeeProfile,
+                 user.Person.PersonTranslations
+             };
 
         if (query.EntityType.HasValue)
             actionHistories = actionHistories.Where(a => a.EntityType == query.EntityType.Value);
@@ -51,20 +70,44 @@ public class ActionHistoryService(
         if (query.EventType.HasValue)
             actionHistories = actionHistories.Where(a => a.EventType == query.EventType.Value);
 
-        return await actionHistories
-            .OrderByDescending(a => a.PerformedAt)
-            .Select(a => new ActionHistoryResponse
+        var historiesPaged = await actionHistories.PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+
+        var mappedItems = historiesPaged.Items.Select(history =>
+        {
+            string performedByUserFullName;
+            if (history.EmployeeProfile != null)
             {
-                Id = a.Id,
-                EntityId = a.EntityId,
-                EntityType = a.EntityType,
-                EventType = a.EventType,
-                TargetDisplayName = a.TargetDisplayName,
-                Comment = a.Comment,
-                PerformedByUserId = a.PerformedByUserId,
-                PerformedByRole = a.PerformedByRole,
-                PerformedAt = a.PerformedAt
-            })
-            .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
+                performedByUserFullName = $"{history.EmployeeProfile.FirstName} {history.EmployeeProfile.LastName}";
+            }
+            else if (history.PersonTranslations != null && history.PersonTranslations.Any())
+            {
+                performedByUserFullName = $"{TranslationHelper.GetLocalizedValue(history.PersonTranslations, langCode, t => t.FirstName)} " +
+                                          $"{TranslationHelper.GetLocalizedValue(history.PersonTranslations, langCode, t => t.LastName)}";
+            }
+            else
+            {
+                performedByUserFullName = "Superadmin";
+            }
+
+            return new ActionHistoryResponse
+            {
+                Id = history.Id,
+                EntityType = history.EntityType,
+                EventType = history.EventType,
+                TargetDisplayName = history.TargetDisplayName,
+                Comment = history.Comment,
+                PerformedByRole = history.PerformedByRole,
+                PerformedByUser = performedByUserFullName,
+                PerformedByUserEmail = history.Email,
+                PerformedAt = history.PerformedAt
+            };
+        }).ToList();
+
+        return new PaginatedList<ActionHistoryResponse>(
+            mappedItems,
+            historiesPaged.TotalCount,
+            query.PageNumber,
+            query.PageSize
+        );
     }
 }
