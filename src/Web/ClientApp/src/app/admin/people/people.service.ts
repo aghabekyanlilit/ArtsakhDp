@@ -74,6 +74,10 @@ export class PeopleService {
     return this.#peopleQueries.peopleQueries_GetBySocialCard(this.#languageService.currentLanguageEnum, ssn)
   }
 
+  getMergeHistory(pageNumber: number, pageSize: number) {
+    return this.#personMerge.personMerge_GetPaginated(this.#languageService.currentLanguageEnum, pageNumber, pageSize)
+  }
+
   mergePeople(command: MergePeopleCommand){
     return this.#personMerge.personMerge_MergePeople(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.peopleMergeSucceeded'))),

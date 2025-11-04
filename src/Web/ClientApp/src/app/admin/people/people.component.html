@@ -95,10 +95,20 @@
           <mat-icon class="material-icons-outlined">lock_person</mat-icon>
           {{ 'people.inactiveUsers' | translate }}
         </button>
-        <button mat-stroked-button routerLink="merge-data">
+        <button mat-stroked-button [matMenuTriggerFor]="mergeMenu">
           <mat-icon class="material-icons-outlined">call_merge</mat-icon>
           {{ 'people.mergeData.title' | translate }}
         </button>
+        <mat-menu #mergeMenu="matMenu">
+          <button mat-menu-item routerLink="merge-data">
+            <mat-icon class="material-icons-outlined">call_merge</mat-icon>
+            {{ 'people.mergeData.title' | translate }}
+          </button>
+          <button mat-menu-item routerLink="merge-data/history">
+            <mat-icon class="material-icons-outlined">history</mat-icon>
+            {{ 'people.mergeData.history' | translate }}
+          </button>
+        </mat-menu>
       </div>
     </div>
     <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start"

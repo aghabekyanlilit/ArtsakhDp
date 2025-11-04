@@ -409,6 +409,9 @@
       "first": "First person",
       "second": "Second person",
       "submit": "Merge",
+      "history": "Merged data history",
+      "mergedAt": "Merged at",
+      "mergedBy": "Merged by",
       "searchResult": "Search result",
       "noResult": "There is no user with such ssn",
       "warning": "Before performing a merge, check that the data matches"

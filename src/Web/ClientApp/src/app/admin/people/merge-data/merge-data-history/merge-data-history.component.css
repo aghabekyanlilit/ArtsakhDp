@@ -1,0 +1,8 @@
+.table-container{
+  width: 100%;
+  overflow: auto;
+}
+
+.color-blue{
+  color: rgba(0, 69, 143, 1);
+}

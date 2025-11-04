@@ -12,6 +12,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {tap} from "rxjs/operators";
 import {MergePeopleCommand, PersonSearchMinimalResponse} from "../../../web-api-client";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
+import {RouterLink} from "@angular/router";
 
 @Component({
   selector: 'app-merge-data',
@@ -31,7 +32,8 @@ import {LoaderComponent} from "../../../shared/loader/loader.component";
     MatButton,
     NgIf,
     LoaderComponent,
-    DatePipe
+    DatePipe,
+    RouterLink
   ],
   templateUrl: './merge-data.component.html',
   styleUrl: './merge-data.component.css'

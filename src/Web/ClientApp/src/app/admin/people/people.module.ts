@@ -7,6 +7,7 @@ import {PersonDetailsComponent} from "../../shared/person-details/person-details
 import {StatusHistoryComponent} from "./status-history/status-history.component";
 import {statusHistoryResolver} from "../../resolvers/people/status-history/status-history.resolver";
 import {PersonLostPropertiesComponent} from "./person-lost-properties/person-lost-properties.component";
+import {mergeDataHistoryResolver} from "../../resolvers/admin/merge-data-history/merge-data-history.resolver";
 
 @NgModule({
   declarations: [],
@@ -29,6 +30,13 @@ export const PEOPLE_ROUTES: Routes = [
     path: 'merge-data',
     loadComponent: () => import('./merge-data/merge-data.component')
       .then(x => x.MergeDataComponent),
+  },
+  {
+    path: 'merge-data/history',
+    loadComponent: () => import('./merge-data/merge-data-history/merge-data-history.component')
+      .then(x => x.MergeDataHistoryComponent),
+    resolve: { paginatedList: mergeDataHistoryResolver },
+    runGuardsAndResolvers: 'always'
   },
   {
     path: ':personId',
