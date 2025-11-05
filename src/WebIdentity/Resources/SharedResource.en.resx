@@ -389,6 +389,9 @@
     <value>You have exceeded the maximum number of verification attempts.</value>
   </data>
   <data name="InvalidPasswordFormat" xml:space="preserve">
-    <value>Invalid password format.</value>
+    <value>Invalid password format</value>
+  </data>
+  <data name="InvalidPhoneNumber" xml:space="preserve">
+    <value>Invalid phone number</value>
   </data>
 </root>
