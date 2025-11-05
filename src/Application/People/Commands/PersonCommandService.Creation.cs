@@ -124,7 +124,8 @@ public partial class PersonCommandService
                 HealthCondition = request.Common.HealthCondition,
                 DependentsCount = request.Common.DependentsCount,
                 AddressMatches = request.Address.AddressMatches,
-                TribeName = request.Common.TribeName,
+                FatherTribeName = request.Common.FatherTribeName,
+                MotherTribeName = request.Common.MotherTribeName,
                 VerificationStatus = VerificationStatus.Pending,
                 PersonTranslations = new List<PersonTranslation>
                 {

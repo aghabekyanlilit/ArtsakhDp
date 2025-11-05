@@ -193,7 +193,8 @@ public partial class PersonCommandService
             }
 
             person.AddressMatches = personRequest.Address.AddressMatches;
-            person.TribeName = personRequest.Common.TribeName;
+            person.FatherTribeName = personRequest.Common.FatherTribeName;
+            person.MotherTribeName = personRequest.Common.MotherTribeName;
             person.VerificationStatus = VerificationStatus.Pending;
 
             Guid? resId = await UpsertOrDeleteAddressAsync(

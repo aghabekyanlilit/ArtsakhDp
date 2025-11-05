@@ -70,6 +70,37 @@ public class ActionHistoryService(
         if (query.EventType.HasValue)
             actionHistories = actionHistories.Where(a => a.EventType == query.EventType.Value);
 
+        if (!string.IsNullOrWhiteSpace(query.TargetDisplayName))
+        {
+            var targetName = query.TargetDisplayName.Trim().ToLower();
+            actionHistories = actionHistories
+                .Where(a => a.TargetDisplayName.ToLower().Contains(targetName));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.UserFirstName))
+        {
+            var firstName = query.UserFirstName.Trim().ToLower();
+            actionHistories = actionHistories.Where(a =>
+                (a.EmployeeProfile != null && a.EmployeeProfile.FirstName.ToLower().Contains(firstName)) ||
+                (a.PersonTranslations != null && a.PersonTranslations.Any(t => t.FirstName.ToLower().Contains(firstName)))
+            );
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.UserLastName))
+        {
+            var lastName = query.UserLastName.Trim().ToLower();
+            actionHistories = actionHistories.Where(a =>
+                (a.EmployeeProfile != null && a.EmployeeProfile.LastName.ToLower().Contains(lastName)) ||
+                (a.PersonTranslations != null && a.PersonTranslations.Any(t => t.LastName.ToLower().Contains(lastName)))
+            );
+        }
+
+        if (DateTime.TryParse(query.FromDate, out var fromDate))
+            actionHistories = actionHistories.Where(a => a.PerformedAt >= fromDate);
+
+        if (DateTime.TryParse(query.ToDate, out var toDate))
+            actionHistories = actionHistories.Where(a => a.PerformedAt <= toDate);
+
         var historiesPaged = await actionHistories.PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
 
         var mappedItems = historiesPaged.Items.Select(history =>

@@ -39,7 +39,8 @@ public class FamilyMemberDetailResponse : PersonDetailBaseResponse
         IsWillingToProvideFinancialAssistance = baseResponse.IsWillingToProvideFinancialAssistance;
         FinancialAssistanceOfferComment = baseResponse.FinancialAssistanceOfferComment;
         HasPropertyInArtsakh = baseResponse.HasPropertyInArtsakh;
-        TribeName = baseResponse.TribeName;
+        FatherTribeName = baseResponse.FatherTribeName;
+        MotherTribeName = baseResponse.MotherTribeName;
         VerificationStatus = baseResponse.VerificationStatus;
         PersonFiles = baseResponse.PersonFiles;
         PersonTranslations = baseResponse.PersonTranslations;

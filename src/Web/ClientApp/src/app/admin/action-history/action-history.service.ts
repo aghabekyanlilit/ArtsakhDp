@@ -18,6 +18,7 @@ export class ActionHistoryService {
 
   getActionHistories(query: GetActionHistoryQuery){
     return this.actionHistories.actionHistories_GetPaginated(this.languageService.currentLanguageEnum,
-      query.entityType, query.historyEventType, query.pageNumber, query.pageSize);
+      query.entityType, query.historyEventType,
+      null, null, null, null, null, query.pageNumber, query.pageSize);
   }
 }
