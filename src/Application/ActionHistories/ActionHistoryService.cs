@@ -95,6 +95,13 @@ public class ActionHistoryService(
             );
         }
 
+        if (!string.IsNullOrWhiteSpace(query.UserEmail))
+        {
+            var userEmail = query.UserEmail.Trim().ToLower();
+            actionHistories = actionHistories
+               .Where(a => a.Email.ToLower().Contains(userEmail));
+        }
+
         if (DateTime.TryParse(query.FromDate, out var fromDate))
             actionHistories = actionHistories.Where(a => a.PerformedAt >= fromDate);
 

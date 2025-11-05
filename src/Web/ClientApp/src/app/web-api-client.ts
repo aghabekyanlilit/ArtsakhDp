@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpResponse, HttpResponseBase } from '@angula
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
 
 export interface IActionHistoriesClient {
-    actionHistories_GetPaginated(language: Language | undefined, entityType: EntityType | null | undefined, eventType: HistoryEventType | null | undefined, targetDisplayName: string | null | undefined, userFirstName: string | null | undefined, userLastName: string | null | undefined, fromDate: string | null | undefined, toDate: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfActionHistoryResponse>;
+    actionHistories_GetPaginated(language: Language | undefined, entityType: EntityType | null | undefined, eventType: HistoryEventType | null | undefined, targetDisplayName: string | null | undefined, userFirstName: string | null | undefined, userLastName: string | null | undefined, userEmail: string | null | undefined, fromDate: string | null | undefined, toDate: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfActionHistoryResponse>;
 }
 
 @Injectable({
@@ -32,7 +32,7 @@ export class ActionHistoriesClient implements IActionHistoriesClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    actionHistories_GetPaginated(language: Language | undefined, entityType: EntityType | null | undefined, eventType: HistoryEventType | null | undefined, targetDisplayName: string | null | undefined, userFirstName: string | null | undefined, userLastName: string | null | undefined, fromDate: string | null | undefined, toDate: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfActionHistoryResponse> {
+    actionHistories_GetPaginated(language: Language | undefined, entityType: EntityType | null | undefined, eventType: HistoryEventType | null | undefined, targetDisplayName: string | null | undefined, userFirstName: string | null | undefined, userLastName: string | null | undefined, userEmail: string | null | undefined, fromDate: string | null | undefined, toDate: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfActionHistoryResponse> {
         let url_ = this.baseUrl + "/api/ActionHistories?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -48,6 +48,8 @@ export class ActionHistoriesClient implements IActionHistoriesClient {
             url_ += "UserFirstName=" + encodeURIComponent("" + userFirstName) + "&";
         if (userLastName !== undefined && userLastName !== null)
             url_ += "UserLastName=" + encodeURIComponent("" + userLastName) + "&";
+        if (userEmail !== undefined && userEmail !== null)
+            url_ += "UserEmail=" + encodeURIComponent("" + userEmail) + "&";
         if (fromDate !== undefined && fromDate !== null)
             url_ += "FromDate=" + encodeURIComponent("" + fromDate) + "&";
         if (toDate !== undefined && toDate !== null)

@@ -75,7 +75,7 @@
             "x-position": 6
           },
           {
-            "name": "FromDate",
+            "name": "UserEmail",
             "in": "query",
             "schema": {
               "type": "string",
@@ -84,7 +84,7 @@
             "x-position": 7
           },
           {
-            "name": "ToDate",
+            "name": "FromDate",
             "in": "query",
             "schema": {
               "type": "string",
@@ -93,13 +93,22 @@
             "x-position": 8
           },
           {
+            "name": "ToDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 9
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 9
+            "x-position": 10
           },
           {
             "name": "PageSize",
@@ -108,7 +117,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 10
+            "x-position": 11
           }
         ],
         "responses": {
