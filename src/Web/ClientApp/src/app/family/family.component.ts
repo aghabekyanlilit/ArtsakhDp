@@ -1,7 +1,7 @@
 import {Component, DestroyRef, inject, input, OnInit, signal} from '@angular/core';
 import {MatCardModule} from "@angular/material/card";
 import {MatButtonModule} from "@angular/material/button";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslateModule, TranslateService} from "@ngx-translate/core";
 import {MatDivider} from "@angular/material/divider";
 import {MatIcon} from "@angular/material/icon";
 import {ActivatedRoute, Router} from "@angular/router";
@@ -9,7 +9,7 @@ import {
   PersonRelationshipsClient,
   RelationshipType,
   VerificationStatus,
-  NotEditableReason, FamilyParticipationResponse, FamilyPageResponse
+  NotEditableReason, FamilyParticipationResponse, FamilyPageResponse, FamilyMemberResponse
 } from "../web-api-client";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {ActionType, InformationType} from "../auth-api-client";
@@ -21,10 +21,12 @@ import {MatDialog} from "@angular/material/dialog";
 import {
   UpdateRelationshipTypeDialogComponent
 } from "./update-relationship-type-dialog/update-relationship-type-dialog.component";
-import {catchError, tap} from "rxjs/operators";
+import {catchError, switchMap, tap} from "rxjs/operators";
 import {SnackbarService} from "../core/services/snackbar.service";
 import {UserStateService} from "../core/services/user-state.service";
 import {VerificationStatusComponent} from "../shared/verification-status/verification-status.component";
+import {ConfirmDialogComponent} from "../shared/confirm-dialog/confirm-dialog.component";
+import {Messages} from "../core/constants/messages";
 
 @Component({
   selector: 'app-family',
@@ -42,6 +44,7 @@ export class FamilyComponent implements OnInit{
   #destroy = inject(DestroyRef);
   #snackbar = inject(SnackbarService);
   #dialog = inject(MatDialog);
+  #translate = inject(TranslateService);
   isLoading = signal(true);
   readonly refreshFamilyMembers$ = new Subject<void>();
   id = input<string>();
@@ -145,6 +148,21 @@ export class FamilyComponent implements OnInit{
       filter(res => !!res),
       tap(_ => this.refreshFamilyMembers$.next()),
       finalize(() => this.isLoading.set(false))
+    ).subscribe();
+  }
+
+  deleteMember(member: FamilyMemberResponse){
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant('family.deleteWarningMessage',
+      {name: member.firstName + ' ' + member.lastName})
+
+    dialogRef.afterClosed().pipe(
+      takeUntilDestroyed(this.#destroy),
+      filter(res => !!res),
+      concatMap(() => this.#personRelationships.personRelationships_DeletePersonRelationship(member.personRelationshipId)),
+      tap(res => {
+        this.family().members = this.family().members.filter(m => m.id !== member.id);
+      })
     ).subscribe();
   }
 

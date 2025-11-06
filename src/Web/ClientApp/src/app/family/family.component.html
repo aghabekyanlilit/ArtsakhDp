@@ -87,7 +87,14 @@
                 </button>
               </div>
             }
-            <button mat-button (click)="viewDetails(member.id)">{{ 'details' | translate }}
+            @if(isAdmin){
+              <button mat-button (click)="deleteMember(member)">
+                {{ 'delete' | translate }}
+                <mat-icon class="material-icons-outlined">delete</mat-icon>
+              </button>
+            }
+            <button mat-button (click)="viewDetails(member.id)">
+              {{ 'details' | translate }}
               <mat-icon class="material-icons-outlined">info</mat-icon>
             </button>
           </mat-card-actions>

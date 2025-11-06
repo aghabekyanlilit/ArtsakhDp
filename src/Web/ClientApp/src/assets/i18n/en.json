@@ -3,6 +3,7 @@
   "saveChanges": "Save changes",
   "edit": "Edit",
   "details": "Details",
+  "delete": "Delete",
   "cancel": "Cancel",
   "confirm": "Confirm",
   "continue": "Continue",
@@ -22,10 +23,11 @@
     "login": "Log in",
     "employees": "Employees",
     "people": "People",
-    "accountSettings": "Account setttings",
+    "accountSettings": "Account settings",
     "language": "Language",
     "notifications": "Notifications",
-    "actionHistory": "Action history"
+    "actionHistory": "Action history",
+    "removedPeople": "Removed people"
   },
   "breadcrumb": {
     "test": "Test"
@@ -162,6 +164,7 @@
     "updateFamilyMemberRelationshipType": "Update relationship type",
     "participation": "Participating in other users' families",
     "markMember": "Marked you as",
+    "deleteWarningMessage": "Are you sure you want to delete member {{name}}?",
     "memberDataForm": {
       "createTitle": "Add family member",
       "editTitle": "Update family member data",

@@ -26,10 +26,11 @@
                 [routerLinkActiveOptions]="{ exact: false }">
               <a class="nav-link text-dark" [routerLink]="['admin/employees']">{{ 'navbar.employees' | translate }}</a>
             </li>
-            <li class="nav-item"
-                [routerLinkActive]="['link-active']"
-                [routerLinkActiveOptions]="{ exact: false }">
-              <a class="nav-link text-dark" [routerLink]="['admin/people']">{{ 'navbar.people' | translate }}</a>
+            <li class="nav-item" [class.link-active]="isPeopleActive" [matMenuTriggerFor]="peopleMenu">
+              <a class="nav-link text-dark">
+                {{ 'navbar.people' | translate }}
+                <mat-icon>expand_more</mat-icon>
+              </a>
             </li>
             <li class="nav-item"
                 [routerLinkActive]="['link-active']"
@@ -106,3 +107,12 @@
     </div>
   </nav>
 </header>
+
+<mat-menu #peopleMenu="matMenu">
+  <button mat-menu-item [routerLink]="['admin/people']">
+    {{ 'navbar.people' | translate }}
+  </button>
+  <button mat-menu-item [routerLink]="['admin/people/removed']">
+    {{ 'navbar.removedPeople' | translate }}
+  </button>
+</mat-menu>

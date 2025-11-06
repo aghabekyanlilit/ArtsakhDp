@@ -14,6 +14,17 @@ import {throwError} from "rxjs";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {TranslateService} from "@ngx-translate/core";
 
+export class GetRemovedPeopleQuery{
+  firstName: string;
+  lastName: string;
+  middleName: string;
+  socialCard: string;
+  birthdateStart: string;
+  birthdateEnd: string;
+  pageNumber: number;
+  pageSize: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -76,6 +87,12 @@ export class PeopleService {
 
   getMergeHistory(pageNumber: number, pageSize: number) {
     return this.#personMerge.personMerge_GetPaginated(this.#languageService.currentLanguageEnum, pageNumber, pageSize)
+  }
+
+  getRemovedPeople(query: GetRemovedPeopleQuery){
+    return this.#peopleQueries.peopleQueries_GetOrphanedPeople(this.#languageService.currentLanguageEnum,
+      query.firstName, query.lastName, query.middleName, query.socialCard, query.birthdateStart, query.birthdateEnd,
+      query.pageNumber, query.pageSize);
   }
 
   mergePeople(command: MergePeopleCommand){

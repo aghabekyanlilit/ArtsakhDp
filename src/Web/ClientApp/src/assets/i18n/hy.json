@@ -3,6 +3,7 @@
   "saveChanges": "Պահպանել փոփոխությունները",
   "edit": "Խմբագրել",
   "details": "Մանրամասներ",
+  "delete": "Ջնջել",
   "cancel": "Չեղարկել",
   "confirm": "Հաստատել",
   "continue": "Շարունակել",
@@ -25,7 +26,8 @@
     "accountSettings": "Հաշվի կարգավորումներ",
     "language": "Լեզու",
     "notifications": "Ծանուցումներ",
-    "actionHistory": "Գործողությունների պատմություն"
+    "actionHistory": "Գործողությունների պատմություն",
+    "removedPeople": "Հեռացված մարդիկ"
   },
   "breadcrumb": {
     "test": "Test"
@@ -162,6 +164,7 @@
     "updateFamilyMemberRelationshipType": "Ընտանեկան կապի փոփոխում",
     "participation": "Մասնակցություն այլ օգտատերերի ընտանիքներում",
     "markMember": "Նշել է Ձեզ որպես",
+    "deleteWarningMessage": "Վստա՞հ եք, որ ցանկանում եք ջնջել {{name}} օգտատիրոջը։",
     "memberDataForm": {
       "createTitle": "Ընտանիքի անդամի ավելացում",
       "editTitle": "Ընտանիքի անդամի տվյալների թարմացում",

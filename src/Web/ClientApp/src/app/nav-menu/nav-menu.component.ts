@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {OidcSecurityService} from "angular-auth-oidc-client";
 import { inject, effect } from '@angular/core';
 import {MatIcon} from "@angular/material/icon";
-import {RouterLink, RouterLinkActive} from "@angular/router";
+import {Router, RouterLink, RouterLinkActive} from "@angular/router";
 import {AsyncPipe, NgClass, NgIf} from "@angular/common";
 import {MatButtonModule} from "@angular/material/button";
 import {MatMenuModule} from "@angular/material/menu";
@@ -34,7 +34,7 @@ export class NavMenuComponent implements OnInit {
   oidcSecurityService = inject(OidcSecurityService);
   #userService = inject(UserStateService);
   #languageService = inject(LanguageSupportService);
-
+  #router = inject(Router);
   languages = this.#languageService.languagesToDisplay;
   selectedLanguage = this.#languageService.currentLanguage;
   #avatar = inject(AvatarService);
@@ -77,6 +77,10 @@ export class NavMenuComponent implements OnInit {
 
   get isSuperAdmin() {
     return this.user()?.roles.includes('SuperAdmin');
+  }
+
+  get isPeopleActive() {
+    return this.#router.url.startsWith('/admin/people');
   }
 
   protected readonly VerificationStatus = VerificationStatus;

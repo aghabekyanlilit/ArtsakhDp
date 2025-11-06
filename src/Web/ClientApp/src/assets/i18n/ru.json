@@ -3,6 +3,7 @@
   "saveChanges": "Сохранить изменения",
   "edit": "Редактировать",
   "details": "Подробности",
+  "delete": "Удалить",
   "cancel": "Отменить",
   "confirm": "Подтверждать",
   "continue": "Продолжать",
@@ -25,7 +26,8 @@
     "accountSettings": "Настройки учетной записи",
     "language": "Язык",
     "notifications": "Уведомления",
-    "actionHistory": "История действий"
+    "actionHistory": "История действий",
+    "removedPeople": "Удаленные люди"
   },
   "breadcrumb": {
     "test": "Test"
@@ -164,6 +166,7 @@
     "updateFamilyMemberRelationshipType": "Обновление типа родства члена семьи",
     "participation": "Участие в семьях других пользователей",
     "markMember": "Указал вас как",
+    "deleteWarningMessage": "Вы уверены, что хотите удалить пользователя {{name}}?",
     "memberDataForm": {
       "createTitle": "Добавление члена семьи",
       "editTitle": "Обновление данных члена семьи",
