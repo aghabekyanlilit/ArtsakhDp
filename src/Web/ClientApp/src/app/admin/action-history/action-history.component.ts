@@ -1,11 +1,12 @@
 import {Component, DestroyRef, inject, signal, ViewChild} from '@angular/core';
-import {DatePipe, NgForOf, NgIf} from "@angular/common";
+import {DatePipe, formatDate, NgForOf, NgIf} from "@angular/common";
 import {MatButton, MatIconButton} from "@angular/material/button";
 import {
   MatTableModule
 } from "@angular/material/table";
 import {
-    MatStartDate
+  MatDatepicker, MatDatepickerInput, MatDatepickerToggle,
+  MatStartDate
 } from "@angular/material/datepicker";
 import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
 import {MatError, MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
@@ -25,6 +26,8 @@ import {
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {GetRemovedPeopleQuery} from "../people/people.service";
+import {GetActionHistoryQuery} from "./action-history.service";
 
 @Component({
   selector: 'app-action-history',
@@ -49,7 +52,10 @@ import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
     NgIf,
     NgxIntlTelInputModule,
     ReactiveFormsModule,
-    TranslatePipe
+    TranslatePipe,
+    MatDatepicker,
+    MatDatepickerInput,
+    MatDatepickerToggle
   ],
   templateUrl: './action-history.component.html',
   styleUrl: './action-history.component.css'
@@ -72,26 +78,36 @@ export class ActionHistoryComponent {
   eventTypes = Object.keys(HistoryEventType).filter(key => !isNaN(Number(key)));
 
   ngOnInit() {
-    this.filterForm = new FormGroup({
-      entityType: new FormControl(),
-      historyEventType: new FormControl()
-    })
-
+    this.buildFilterForm();
     this.subscribeToFilter();
-
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfActionHistoryResponse),
       tap(data=>{
         this.isLoading.set(true);
         this.dataSource.set(data.items);
-        this.pageSize = this.activatedRoute.snapshot.queryParams['pageSize'] || 5;
+
+        const queryParams = this.activatedRoute.snapshot.queryParams;
+        this.patchQueryParams(Object.assign(new GetActionHistoryQuery(), queryParams))
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
         this.isLoading.set(false);
       }),
       finalize(() => this.isLoading.set(false))
     ).subscribe();
+  }
+
+  buildFilterForm(){
+    this.filterForm = new FormGroup({
+      entityType: new FormControl(),
+      historyEventType: new FormControl(),
+      targetDisplayName: new FormControl(),
+      userFirstName: new FormControl(),
+      userLastName: new FormControl(),
+      userEmail: new FormControl(),
+      fromDate: new FormControl(),
+      toDate: new FormControl()
+    })
   }
 
   onPageChange(event: PageEvent) {
@@ -117,6 +133,16 @@ export class ActionHistoryComponent {
       debounceTime(800),
       distinctUntilChanged(),
       tap(value=>{
+        if(!!this.filterForm.get('fromDate')?.value){
+          value.fromDate = formatDate(this.filterForm
+            .get('fromDate')?.value, 'yyyy-MM-dd', 'hy-AM');
+        }
+
+        if(!!this.filterForm.get('toDate')?.value){
+          value.toDate = formatDate(this.filterForm
+            .get('toDate')?.value, 'yyyy-MM-dd', 'hy-AM');
+        }
+
         this.router.navigate([], {
           relativeTo: this.activatedRoute,
           queryParams: value
@@ -128,6 +154,30 @@ export class ActionHistoryComponent {
 
   clearFilters() {
     this.filterForm.reset();
+  }
+
+  patchQueryParams(queryParams: GetActionHistoryQuery){
+    if(!!this.checkQueryParams(queryParams)){
+      this.filterForm.patchValue(queryParams, {emitEvent: false});
+      this.filterDrawerOpened.set(true);
+
+      if(queryParams.fromDate) {
+        this.filterForm.get('fromDate')
+          .patchValue(new Date(queryParams.fromDate), {emitEvent: false})
+      }
+
+      if(queryParams.toDate) {
+        this.filterForm.get('toDate')
+          .patchValue(new Date(queryParams.toDate), {emitEvent: false})
+      }
+    }
+
+    this.pageSize = queryParams['pageSize'] || 5;
+  }
+
+  checkQueryParams(query: GetActionHistoryQuery){
+    return !!query.entityType || !!query.historyEventType || !!query.userFirstName || !!query.userLastName
+      || !!query.userEmail || !!query.fromDate || !!query.toDate || !!query.targetDisplayName;
   }
 
   protected readonly EntityType = EntityType;

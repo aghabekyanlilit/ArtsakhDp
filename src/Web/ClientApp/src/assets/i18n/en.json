@@ -489,6 +489,11 @@
     "targetDisplayName": "Code / Username",
     "performedBy": "Performed by",
     "performedAt": "Performed at",
+    "userFirstName": "User's firstname",
+    "userLastname": "User's lastname",
+    "userEmail": "User's email",
+    "fromDate": "Date from",
+    "toDate": "Date to",
     "entityType": {
       "None": "None",
       "Employee": "Employee",

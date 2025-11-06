@@ -489,6 +489,11 @@
     "targetDisplayName": "Կոդ / Օգտանուն",
     "performedBy": "Կատարող",
     "performedAt": "Կատարման ամսաթիվ",
+    "userFirstName": "Օգտատիրոջ անունը",
+    "userLastname": "Օգտատիրոջ ազգանունը",
+    "userEmail": "Օգտատիրոջ էլ. հասցեն",
+    "fromDate": "Ամսաթիվը՝ սկսած",
+    "toDate": "Ամսաթիվը՝ մինչև",
     "entityType": {
       "None": "Չկա",
       "Employee": "Աշխատակից",

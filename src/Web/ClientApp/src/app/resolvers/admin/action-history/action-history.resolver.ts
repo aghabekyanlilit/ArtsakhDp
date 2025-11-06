@@ -7,6 +7,12 @@ export const actionHistoryResolver: ResolveFn<PaginatedListOfActionHistoryRespon
   let query = new GetActionHistoryQuery();
   query.historyEventType = route.queryParams['historyEventType'];
   query.entityType = route.queryParams['entityType'];
+  query.targetDisplayName = route.queryParams['targetDisplayName'];
+  query.userFirstName = route.queryParams['userFirstName'];
+  query.userLastName = route.queryParams['userLastName'];
+  query.userEmail = route.queryParams['userEmail'];
+  query.fromDate = route.queryParams['fromDate'];
+  query.toDate = route.queryParams['toDate'];
   query.pageNumber= !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
   query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;
 

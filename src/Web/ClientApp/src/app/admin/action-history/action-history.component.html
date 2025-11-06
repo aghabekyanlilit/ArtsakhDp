@@ -24,6 +24,34 @@
             </mat-option>
           </mat-select>
         </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'actionHistory.targetDisplayName' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="targetDisplayName"/>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'actionHistory.userFirstName' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="userFirstName"/>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'actionHistory.userLastName' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="userLastName"/>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'actionHistory.userEmail' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="userEmail"/>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'actionHistory.fromDate' | translate }}</mat-label>
+          <input matInput [matDatepicker]="fromDate" formControlName="fromDate">
+          <mat-datepicker-toggle matIconSuffix [for]="fromDate"></mat-datepicker-toggle>
+          <mat-datepicker #fromDate></mat-datepicker>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'actionHistory.toDate' | translate }}</mat-label>
+          <input matInput [matDatepicker]="toDate" formControlName="toDate">
+          <mat-datepicker-toggle matIconSuffix [for]="toDate"></mat-datepicker-toggle>
+          <mat-datepicker #toDate></mat-datepicker>
+        </mat-form-field>
         <button mat-button (click)="clearFilters()">{{ 'filters.clearAll' | translate }}</button>
       </form>
     </div>
@@ -58,7 +86,9 @@
 
           <ng-container matColumnDef="performedBy">
             <th mat-header-cell *matHeaderCellDef>{{ 'actionHistory.performedBy' | translate }}</th>
-            <td mat-cell *matCellDef="let element">{{ element.performedByUser}}</td>
+            <td mat-cell *matCellDef="let element">{{ element.performedByUser}}
+              <span class="mat-label-large color-blue">({{ element.performedByUserEmail }})</span>
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="performedByRole">
