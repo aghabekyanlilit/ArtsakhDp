@@ -3,11 +3,12 @@
   <form class="flex-column gap-20" [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
     <ng-container *ngIf="!hasVerificationProgress">
       <mat-form-field appearance="outline">
-        <mat-label>{{ 'person.tribeName' | translate }}</mat-label>
-        <input matInput placeholder="" formControlName="tribeName">
-        <mat-error *ngIf="formGroup.get('tribeName').hasError('required')">
-          {{ 'validationMessages.required' | translate }}
-        </mat-error>
+        <mat-label>{{ 'person.fatherTribeName' | translate }}</mat-label>
+        <input matInput placeholder="" formControlName="fatherTribeName">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'person.motherTribeName' | translate }}</mat-label>
+        <input matInput placeholder="" formControlName="motherTribeName">
       </mat-form-field>
     </ng-container>
     <div *ngIf="hasVerificationProgress">
@@ -57,11 +58,12 @@
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.tribeName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="tribeName">
-          <mat-error *ngIf="formGroup.get('tribeName').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
-          </mat-error>
+          <mat-label>{{ 'person.fatherTribeName' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="fatherTribeName">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'person.motherTribeName' | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="motherTribeName">
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.birthdate' | translate }}</mat-label>

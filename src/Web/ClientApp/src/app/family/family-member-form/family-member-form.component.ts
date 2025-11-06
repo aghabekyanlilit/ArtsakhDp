@@ -155,7 +155,8 @@ export class FamilyMemberFormComponent implements OnInit {
         firstName: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         lastName: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         middleName: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-        tribeName: ['', Validators.required],
+        fatherTribeName: [''],
+        motherTribeName: [''],
         birthdate: ['', Validators.required],
         isLocalCitizen: [false],
         socialCard: [''],
@@ -244,8 +245,8 @@ export class FamilyMemberFormComponent implements OnInit {
       this.formGroup.get('studyInstitution').value,
       this.formGroup.get('healthCondition').value,
       this.formGroup.get('dependentsCount').value,
-      this.formGroup.get('tribeName').value,
-      null,
+      this.formGroup.get('fatherTribeName').value,
+      this.formGroup.get('motherTribeName').value,
       this.formGroup.get('relationshipType').value,
       this.files
     ).pipe(
