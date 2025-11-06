@@ -292,7 +292,8 @@ public partial class PersonQueryService
             HasPropertyInArtsakh = person.HasPropertyInArtsakh,
             RegistrationAddressResponse = MapAddress(person.RegistrationAddress, person.RegistrationAddressId),
             VerificationStatus = person.VerificationStatus,
-            TribeName = person.TribeName,
+            FatherTribeName = person.FatherTribeName,
+            MotherTribeName = person.MotherTribeName,
             PersonFiles = files.Select(f => new FileMetadataResponse
             {
                 Id = f.Id,

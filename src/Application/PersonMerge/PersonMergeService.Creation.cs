@@ -231,8 +231,11 @@ public partial class PersonMergeService
         if (!retained.HasPropertyInArtsakh.HasValue && merged.HasPropertyInArtsakh.HasValue)
             retained.HasPropertyInArtsakh = merged.HasPropertyInArtsakh;
 
-        if (string.IsNullOrWhiteSpace(retained.TribeName) && !string.IsNullOrWhiteSpace(merged.TribeName))
-            retained.TribeName = merged.TribeName;
+        if (string.IsNullOrWhiteSpace(retained.FatherTribeName) && !string.IsNullOrWhiteSpace(merged.FatherTribeName))
+            retained.FatherTribeName = merged.FatherTribeName;
+
+        if (string.IsNullOrWhiteSpace(retained.MotherTribeName) && !string.IsNullOrWhiteSpace(merged.MotherTribeName))
+            retained.MotherTribeName = merged.MotherTribeName;
 
         retained.VerificationStatus = merged.VerificationStatus;
     }

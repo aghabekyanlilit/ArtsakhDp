@@ -387,4 +387,7 @@
   <data name="InvalidPasswordFormat" xml:space="preserve">
     <value />
   </data>
+  <data name="InvalidPhoneNumber" xml:space="preserve">
+    <value />
+  </data>
 </root>

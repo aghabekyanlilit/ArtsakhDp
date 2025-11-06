@@ -1007,6 +1007,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("Education")
                         .HasColumnType("text");
 
+                    b.Property<string>("FatherTribeName")
+                        .HasColumnType("text");
+
                     b.Property<string>("FinancialAssistanceNeedComment")
                         .HasColumnType("text");
 
@@ -1049,6 +1052,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<Guid?>("MergedToPersonId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("MotherTribeName")
+                        .HasColumnType("text");
+
                     b.Property<bool?>("NeedsFinancialAssistance")
                         .HasColumnType("boolean");
 
@@ -1074,9 +1080,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .IsFixedLength();
 
                     b.Property<string>("StudyInstitution")
-                        .HasColumnType("text");
-
-                    b.Property<string>("TribeName")
                         .HasColumnType("text");
 
                     b.Property<int>("VerificationStatus")

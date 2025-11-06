@@ -318,6 +318,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
       this.formGroup.get('healthCondition').value,
       this.formGroup.get('dependentsCount').value,
       this.formGroup.get('tribeName').value,
+      null,
       this.formGroup.get('relationshipType').value,
       this.files
     ).pipe(

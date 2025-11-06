@@ -86,7 +86,8 @@ export class PeopleService {
   }
 
   getMergeHistory(pageNumber: number, pageSize: number) {
-    return this.#personMerge.personMerge_GetPaginated(this.#languageService.currentLanguageEnum, pageNumber, pageSize)
+    return this.#personMerge.personMerge_GetPaginated(this.#languageService.currentLanguageEnum,
+      null, null, null, null, null, null, null, null, pageNumber, pageSize)
   }
 
   getRemovedPeople(query: GetRemovedPeopleQuery){

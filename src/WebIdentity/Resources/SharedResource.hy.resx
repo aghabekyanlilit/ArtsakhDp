@@ -388,4 +388,7 @@
   <data name="InvalidPasswordFormat" xml:space="preserve">
     <value>Գաղտնաբառի ձևաչափը սխալ է</value>
   </data>
+  <data name="InvalidPhoneNumber" xml:space="preserve">
+    <value>Անվավեր հեռախոսահամար</value>
+  </data>
 </root>

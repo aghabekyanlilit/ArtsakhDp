@@ -19,14 +19,67 @@ public partial class PersonMergeService
             .Select(h => new
             {
                 h.Id,
+                h.MergedPerson,
                 MergedPersonTranslations = h.MergedPerson.PersonTranslations,
                 MergedPersonSocialCard = h.MergedPerson.SocialCard,
+                h.RetainedPerson,
                 RetainedPersonTranslations = h.RetainedPerson.PersonTranslations,
                 RetainedPersonSocialCard = h.RetainedPerson.SocialCard,
                 h.MergedAt,
                 MergedByUserProfile = h.MergedByUser.EmployeeProfile,
                 MergedByUserEmail = h.MergedByUser.Email,
             });
+
+        if (DateTime.TryParse(query.FromDate, out var fromDate))
+            queryable = queryable.Where(h => h.MergedAt >= fromDate);
+
+        if (DateTime.TryParse(query.ToDate, out var toDate))
+            queryable = queryable.Where(h => h.MergedAt <= toDate);
+
+        if (!string.IsNullOrWhiteSpace(query.PersonFirstName))
+        {
+            var firstName = query.PersonFirstName.Trim().ToLower();
+            queryable = queryable.Where(h =>
+                h.MergedPerson.PersonTranslations.Any(t => t.FirstName.ToLower().Contains(firstName)) ||
+                h.RetainedPerson.PersonTranslations.Any(t => t.FirstName.ToLower().Contains(firstName))
+            );
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.PersonLastName))
+        {
+            var lastName = query.PersonLastName.Trim().ToLower();
+            queryable = queryable.Where(h =>
+                h.MergedPerson.PersonTranslations.Any(t => t.LastName.ToLower().Contains(lastName)) ||
+                h.RetainedPerson.PersonTranslations.Any(t => t.LastName.ToLower().Contains(lastName))
+            );
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.SocialCard))
+        {
+            var sc = query.SocialCard.Trim().ToLower();
+            queryable = queryable.Where(h =>
+                h.MergedPerson.SocialCard.ToLower().Contains(sc) ||
+                h.RetainedPerson.SocialCard.ToLower().Contains(sc)
+            );
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.UserFirstName))
+        {
+            var firstName = query.UserFirstName.Trim().ToLower();
+            queryable = queryable.Where(h => h.MergedByUserProfile != null && h.MergedByUserProfile.FirstName.ToLower().Contains(firstName));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.UserLastName))
+        {
+            var lastName = query.UserLastName.Trim().ToLower();
+            queryable = queryable.Where(h => h.MergedByUserProfile != null && h.MergedByUserProfile.LastName.ToLower().Contains(lastName));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.UserEmail))
+        {
+            var email = query.UserEmail.Trim().ToLower();
+            queryable = queryable.Where(h => h.MergedByUserEmail != null && h.MergedByUserEmail.ToLower().Contains(email));
+        }
 
         var mergeHistories = await queryable
             .PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);

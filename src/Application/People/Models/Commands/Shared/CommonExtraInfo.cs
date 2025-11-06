@@ -8,5 +8,6 @@ public class CommonExtraInfo
     public string? StudyInstitution { get; set; }
     public string? HealthCondition { get; set; }
     public int? DependentsCount { get; set; }
-    public string? TribeName { get; set; }
+    public string? FatherTribeName { get; set; }
+    public string? MotherTribeName { get; set; }
 }
