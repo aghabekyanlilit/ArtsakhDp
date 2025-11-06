@@ -25,6 +25,19 @@ export class GetRemovedPeopleQuery{
   pageSize: number;
 }
 
+export class GetMergeHistoryQuery{
+  socialCard: string;
+  personFirstName: string;
+  personLastName: string;
+  fromDate: string;
+  toDate: string;
+  userFirstName: string;
+  userLastName: string;
+  userEmail: string;
+  pageNumber: number;
+  pageSize: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -85,9 +98,10 @@ export class PeopleService {
     return this.#peopleQueries.peopleQueries_GetBySocialCard(this.#languageService.currentLanguageEnum, ssn)
   }
 
-  getMergeHistory(pageNumber: number, pageSize: number) {
-    return this.#personMerge.personMerge_GetPaginated(this.#languageService.currentLanguageEnum,
-      null, null, null, null, null, null, null, null, pageNumber, pageSize)
+  getMergeHistory(query: GetMergeHistoryQuery) {
+    return this.#personMerge.personMerge_GetPaginated(this.#languageService.currentLanguageEnum, query.socialCard,
+      query.personFirstName, query.personLastName, query.fromDate, query.toDate, query.userFirstName, query.userLastName,
+      query.userEmail, query.pageNumber, query.pageSize)
   }
 
   getRemovedPeople(query: GetRemovedPeopleQuery){

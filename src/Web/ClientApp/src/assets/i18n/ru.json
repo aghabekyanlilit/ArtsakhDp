@@ -499,9 +499,9 @@
     "targetDisplayName": "Код / Имя пользователя",
     "performedBy": "Выполнено",
     "performedAt": "Дата выполнения",
-    "userFirstName": "Имя пользователя",
-    "userLastname": "Фамилия пользователя",
-    "userEmail": "Электронная почта пользователя",
+    "userFirstName": "Имя сотрудника",
+    "userLastName": "Фамилия сотрудника",
+    "userEmail": "Электронная почта сотрудника",
     "fromDate": "Дата с",
     "toDate": "Дата по",
     "entityType": {

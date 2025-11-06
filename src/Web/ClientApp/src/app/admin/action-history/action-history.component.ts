@@ -9,7 +9,7 @@ import {
   MatStartDate
 } from "@angular/material/datepicker";
 import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
-import {MatError, MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
+import { MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/core";
@@ -26,7 +26,6 @@ import {
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
-import {GetRemovedPeopleQuery} from "../people/people.service";
 import {GetActionHistoryQuery} from "./action-history.service";
 
 @Component({
@@ -42,20 +41,16 @@ import {GetActionHistoryQuery} from "./action-history.service";
     MatIconButton,
     MatInput,
     MatLabel,
-    MatOption,
     MatPaginator,
-    MatSelect,
-    MatStartDate,
-    MatSuffix,
     MatTableModule,
-    NgForOf,
-    NgIf,
     NgxIntlTelInputModule,
     ReactiveFormsModule,
     TranslatePipe,
     MatDatepicker,
     MatDatepickerInput,
-    MatDatepickerToggle
+    MatDatepickerToggle,
+    MatSelect,
+    MatOption
   ],
   templateUrl: './action-history.component.html',
   styleUrl: './action-history.component.css'
