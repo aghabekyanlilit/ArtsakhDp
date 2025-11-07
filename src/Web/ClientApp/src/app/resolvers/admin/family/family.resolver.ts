@@ -19,6 +19,9 @@ export const familyResolver: ResolveFn<PaginatedListOfFamilyHeadResponse> = (rou
   query.provinceId = route.queryParams['provinceId'];
   query.communityId = route.queryParams['communityId'];
   query.streetAndNumber = route.queryParams['streetAndNumber'];
+  query.verificationStatus = route.queryParams['verificationStatus'];
+  query.minFamilyMembersCount = route.queryParams['minFamilyMembersCount'];
+  query.maxFamilyMembersCount = route.queryParams['maxFamilyMembersCount'];
   query.pageNumber= !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
   query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;
 

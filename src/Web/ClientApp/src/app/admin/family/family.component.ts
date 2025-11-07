@@ -3,7 +3,7 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {
   FamilyHeadResponse, IdentityDocumentType, OrganizationType,
-  PaginatedListOfFamilyHeadResponse
+  PaginatedListOfFamilyHeadResponse, VerificationStatus
 } from "../../web-api-client";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
@@ -53,6 +53,7 @@ export class FamilyComponent implements OnInit{
     'phoneNumber', 'email', 'verificationStatus', 'familyMembersCount', 'actions'];
   dataSource = new MatTableDataSource<FamilyHeadResponse>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
+  verificationStatuses = Object.keys(VerificationStatus).filter(key => !isNaN(Number(key)));
   filterForm: FormGroup;
   isLoading = false;
   length = 100;
@@ -99,6 +100,9 @@ export class FamilyComponent implements OnInit{
       identityDocumentNumber: new FormControl(),
       birthdateStart: new FormControl(),
       birthdateEnd: new FormControl(),
+      verificationStatus: new FormControl(),
+      minFamilyMembersCount: new FormControl(),
+      maxFamilyMembersCount: new FormControl(),
       address: new FormGroup({
         republicId: new FormControl(),
         provinceId: new FormControl(),
@@ -152,9 +156,9 @@ export class FamilyComponent implements OnInit{
   }
 
   checkQueryParams(query: GetFamilyHeadsQuery){
-    return !!query.firstname || !!query.lastname || !!query.middleName || !!query.phoneNumber || !!query.email
-      || !!query.socialCard || !!query.identityDocumentNumber || !!query.identityDocumentType
-      || !!query.birthdateStart || !!query.birthdateEnd;
+    return !!query.firstname || !!query.lastname || !!query.middleName || !!query.phoneNumber || !!query.birthdateEnd
+      || !!query.socialCard || !!query.identityDocumentNumber || !!query.identityDocumentType || !!query.birthdateStart
+      || !!query.email || !!query.verificationStatus || !!query.minFamilyMembersCount || !!query.maxFamilyMembersCount;
   }
 
   patchQueryParams(queryParams){
@@ -182,5 +186,10 @@ export class FamilyComponent implements OnInit{
     return this.filterForm.get('address') as FormGroup;
   }
 
+  focusField(event: Event) {
+    event.stopPropagation();
+  }
+
   protected readonly organizationType = OrganizationType;
+  protected readonly VerificationStatus = VerificationStatus;
 }
