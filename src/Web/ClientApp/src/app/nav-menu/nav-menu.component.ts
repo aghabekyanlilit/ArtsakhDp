@@ -64,6 +64,7 @@ export class NavMenuComponent implements OnInit {
   }
 
   logout() {
+    localStorage.setItem('logout', Date.now().toString());
     this.oidcSecurityService.logoff().subscribe();
   }
 
