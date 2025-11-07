@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
@@ -81,8 +82,27 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
             [Display(Name = "Remember me?")] public bool RememberMe { get; set; }
         }
 
-        public async Task OnGetAsync(string? returnUrl = null)
+        public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
         {
+            if (User?.Identity?.IsAuthenticated == true)
+            {
+                var defaultUrl = _configuration["Urls:CustomerUrl"] ?? "/";
+
+                if (!string.IsNullOrWhiteSpace(returnUrl))
+                {
+                    if (Uri.TryCreate(returnUrl, UriKind.Absolute, out var parsedUrl))
+                    {
+                        return Redirect(returnUrl);
+                    }
+                    else
+                    {
+                        return LocalRedirect(returnUrl);
+                    }
+                }
+
+                return Redirect(defaultUrl);
+            }
+
             if (!string.IsNullOrEmpty(ErrorMessage))
             {
                 ModelState.AddModelError("Input.Password", ErrorMessage);
@@ -96,6 +116,7 @@ namespace ArtsakhApp.WebIdentity.Areas.Identity.Pages.Account
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
             ReturnUrl = returnUrl;
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
