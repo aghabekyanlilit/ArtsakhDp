@@ -9,25 +9,22 @@ public partial class PersonMergeService
 {
     public async Task<Guid> MergePeopleAsync(MergePeopleCommand request, CancellationToken cancellationToken)
     {
-        var personA = await context.People
+        var people = await context.People
             .Include(p => p.User)
             .Include(p => p.PersonTranslations)
             .Include(p => p.AssetCoOwnerships)
             .Include(p => p.RelationshipsFrom)
             .Include(p => p.RelationshipsTo)
+            .Include(p => p.PersonFiles)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(p => p.Id == request.FirstPersonId, cancellationToken)
-            ?? throw new NotFoundException(nameof(Person), request.FirstPersonId);
+            .Where(p => p.Id == request.FirstPersonId || p.Id == request.SecondPersonId)
+            .ToListAsync(cancellationToken);
 
-        var personB = await context.People
-            .Include(p => p.User)
-            .Include(p => p.PersonTranslations)
-            .Include(p => p.AssetCoOwnerships)
-            .Include(p => p.RelationshipsFrom)
-            .Include(p => p.RelationshipsTo)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(p => p.Id == request.SecondPersonId, cancellationToken)
-            ?? throw new NotFoundException(nameof(Person), request.SecondPersonId);
+        if (people.Count != 2)
+            throw new NotFoundException(nameof(Person), request.FirstPersonId + " or " + request.SecondPersonId);
+
+        var personA = people.First(p => p.Id == request.FirstPersonId);
+        var personB = people.First(p => p.Id == request.SecondPersonId);
 
         if (personA.MergedToPersonId.HasValue ||
             await context.People.AnyAsync(p => p.MergedToPersonId == personA.Id, cancellationToken) ||
@@ -82,12 +79,24 @@ public partial class PersonMergeService
         if (shouldCopyData)
             CopyPersonalData(retainedPerson, mergedPerson);
 
-        //if (!retainedPerson.IsLocalCitizen && mergedPerson.IsLocalCitizen)
-        //{
-        //    retainedPerson.IsLocalCitizen = mergedPerson.IsLocalCitizen;
-        //    retainedPerson.SocialCard = mergedPerson.SocialCard;
-        //    retainedPerson.IsPreverified = mergedPerson.IsPreverified;
-        //}
+        if (!retainedPerson.IsLocalCitizen && mergedPerson.IsLocalCitizen)
+        {
+            var retainedSocialCard = retainedPerson.SocialCard;
+            var mergedSocialCard = mergedPerson.SocialCard;
+
+            var tempSocialCard = GenerateUniqueSocialCard();
+
+            mergedPerson.SocialCard = tempSocialCard;
+            await context.SaveChangesAsync(cancellationToken);
+
+            retainedPerson.IsLocalCitizen = true;
+            retainedPerson.SocialCard = mergedSocialCard;
+            retainedPerson.IsPreverified = mergedPerson.IsPreverified;
+
+            mergedPerson.IsLocalCitizen = false;
+            mergedPerson.SocialCard = retainedSocialCard;
+            mergedPerson.IsPreverified = false;
+        }
 
         mergedPerson.MergedToPersonId = retainedPerson.Id;
 
@@ -255,5 +264,18 @@ public partial class PersonMergeService
 
         await context.PersonMergeHistories.AddAsync(history, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private string GenerateUniqueSocialCard()
+    {
+        string card;
+        do
+        {
+            var letter = (char)('A' + Random.Shared.Next(0, 26));
+            card = letter + Random.Shared.NextInt64(100000000, 999999999).ToString();
+        }
+        while (context.People.Any(p => p.SocialCard == card));
+
+        return card;
     }
 }
