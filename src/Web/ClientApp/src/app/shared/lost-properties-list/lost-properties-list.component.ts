@@ -18,6 +18,8 @@ import {BuildingResponse, LandResponse, LegalPersonResponse, MovablePropertyResp
 import {catchError, tap} from "rxjs/operators";
 import {Observable, throwError} from "rxjs";
 import {UserStateService} from "../../core/services/user-state.service";
+import {Router} from "@angular/router";
+import {MatButton} from "@angular/material/button";
 
 @Component({
   selector: 'app-lost-properties-list',
@@ -33,7 +35,8 @@ import {UserStateService} from "../../core/services/user-state.service";
     MatTabGroup,
     MatTabLabel,
     MovablePropertyCardComponent,
-    TranslatePipe
+    TranslatePipe,
+    MatButton
   ],
   templateUrl: './lost-properties-list.component.html',
   styleUrl: './lost-properties-list.component.css'
@@ -42,6 +45,7 @@ export class LostPropertiesListComponent implements OnInit{
   readonly destroyRef = inject(DestroyRef);
   #lp = inject(LostPropertiesService);
   #userLP = inject(UserLPService);
+  #router = inject(Router);
   #userService = inject(UserStateService);
   selectedIndex = 0; // start on first tab
   isLoading = signal(true);
@@ -63,11 +67,16 @@ export class LostPropertiesListComponent implements OnInit{
     this.loadBuildings();
   }
 
+  get hasAddPermission(){
+    const user = this.#userService.user;
+    return user()?.roles.includes('SuperAdmin') || user()?.roles.includes('Admin')
+      || user()?.roles.includes('Coordinator');
+  }
+
   hasEditPermission(type: InformationType): boolean {
     const user = this.#userService.user;
-    if (!user()) return false;
 
-    return user().permissions
+    return user()?.permissions
       .some(p => p.actionTypes.includes(ActionType.Edit) && p.informationType === type)
         || user().roles.includes('SuperAdmin');
   }
@@ -202,5 +211,9 @@ export class LostPropertiesListComponent implements OnInit{
         return throwError(() => res.errors)
       })
     ).subscribe();
+  }
+
+  addProperty(type: string){
+    this.#router.navigate(['/lost-properties/' + type + '/new'], { queryParams: { ownerPersonId: this.personId() } });
   }
 }

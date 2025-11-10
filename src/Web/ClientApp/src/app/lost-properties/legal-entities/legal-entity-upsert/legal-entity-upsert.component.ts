@@ -74,10 +74,13 @@ export class LegalEntityUpsertComponent implements OnInit {
   protected readonly OrganizationType = OrganizationType;
   formGroup: FormGroup;
   id: string;
+  ownerPersonId?: string;
 
   ngOnInit(): void {
     this.buildForm()
     this.subscribeToPercentageChanges();
+    this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
+
     this.route.params.pipe(
       takeUntilDestroyed(this.destroyRef),
       map(params => params["id"]),
@@ -148,6 +151,8 @@ export class LegalEntityUpsertComponent implements OnInit {
       coOwner.ownershipPercentage = x.ownershipPercentage;
       return coOwner;
     });
+
+    command.ownerPersonId = this.ownerPersonId ?? null;
 
     const request$ = this.id
       ? this.lostPropertiesService.updateLegalEntity(command) as Observable<any>

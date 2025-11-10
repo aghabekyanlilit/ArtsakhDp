@@ -71,20 +71,13 @@ export class LandUpsertComponent implements OnInit {
   id: string;
 
   legalPersonId?: string;
+  ownerPersonId?: string;
 
   ngOnInit(): void {
     this.buildForm();
 
-    this.route.queryParams
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        tap(params => {
-          if (params['legalPersonId']) {
-            this.legalPersonId = params['legalPersonId'];
-          }
-        })
-      )
-      .subscribe();
+    this.legalPersonId = this.route.snapshot.queryParamMap.get('legalPersonId');
+    this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
 
     this.route.params.pipe(
       takeUntilDestroyed(this.destroyRef),
@@ -145,7 +138,7 @@ export class LandUpsertComponent implements OnInit {
         legalPersonId: this.legalPersonId
       });
 
-    console.log(command)
+    command.ownerPersonId = this.ownerPersonId ?? null;
 
     const request$ = this.id
       ? this.lostPropertiesService.updateLand(command) as Observable<any>

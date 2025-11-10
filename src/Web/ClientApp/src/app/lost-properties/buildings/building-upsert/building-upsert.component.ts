@@ -41,7 +41,6 @@ import {MatTooltip} from "@angular/material/tooltip";
     ReactiveFormsModule,
     TranslatePipe,
     AddressFormComponent,
-    NgFor,
     MatSelectModule,
     MatButtonModule,
     MatIcon,
@@ -70,20 +69,13 @@ export class BuildingUpsertComponent implements OnInit {
   id: string;
 
   legalPersonId?: string;
+  ownerPersonId?: string;
 
   ngOnInit(): void {
     this.buildForm();
 
-    this.route.queryParams
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        tap(params => {
-          if (params['legalPersonId']) {
-            this.legalPersonId = params['legalPersonId'];
-          }
-        })
-      )
-      .subscribe();
+    this.legalPersonId = this.route.snapshot.queryParamMap.get('legalPersonId');
+    this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
 
     this.route.params.pipe(
       takeUntilDestroyed(this.destroyRef),
@@ -143,6 +135,8 @@ export class BuildingUpsertComponent implements OnInit {
         registrationAddress: Object.assign(new UpsertAddressCommand(), this.formGroup.get('registrationAddress').value),
         legalPersonId: this.legalPersonId
       });
+
+    command.ownerPersonId = this.ownerPersonId ?? null;
 
     const request$ = this.id
       ? this.lostPropertiesService.updateBuilding(command) as Observable<any>

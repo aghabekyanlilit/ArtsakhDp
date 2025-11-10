@@ -19,13 +19,23 @@
         </ng-template>
         <div class="flex-column gap-20 p-20 border">
           @if (buildings.length > 0) {
+            @if(hasAddPermission){
+              <div class="flex-row-end">
+                <button mat-stroked-button (click)="addProperty('buildings')">
+                  {{ 'lostProperties.addBuilding' | translate }}
+                  <mat-icon class="material-icons-outlined">add</mat-icon>
+                </button>
+              </div>
+            }
             @for (building of buildings; track building.id) {
               <app-building-card [building]="building" [isAdmin]="true"
                                  [edit]="hasEditPermission(informationType.Building)">
               </app-building-card>
             }
           } @else {
-            <app-empty-view [withButton]="false"
+            <app-empty-view [withButton]="hasAddPermission"
+                            [buttonText]="'lostProperties.addBuilding'"
+                            (buttonClick)="addProperty('buildings')"
                             [imageUrl]="'assets/images/buildings.svg'"
                             [text]="'noDataYet'"></app-empty-view>
           }
@@ -51,12 +61,22 @@
         </ng-template>
         <div class="flex-column gap-20 p-20 border">
           @if (lands.length > 0) {
+            @if(hasAddPermission){
+              <div class="flex-row-end">
+                <button mat-stroked-button (click)="addProperty('lands')">
+                  {{ 'lostProperties.addLandPlot' | translate }}
+                  <mat-icon class="material-icons-outlined">add</mat-icon>
+                </button>
+              </div>
+            }
             @for (land of lands; track land.id) {
               <app-land-card [land]="land" [isAdmin]="true" [edit]="hasEditPermission(informationType.Land)">
               </app-land-card>
             }
           } @else {
-            <app-empty-view [withButton]="false"
+            <app-empty-view [withButton]="hasAddPermission"
+                            [buttonText]="'lostProperties.addLandPlot'"
+                            (buttonClick)="addProperty('lands')"
                             [imageUrl]="'assets/images/lands.svg'"
                             [text]="'noDataYet'"></app-empty-view>
           }
@@ -81,13 +101,23 @@
         </ng-template>
         <div class="flex-column gap-20 p-20 border">
           @if (movableProperties.length > 0) {
+            @if(hasAddPermission){
+              <div class="flex-row-end">
+                <button mat-stroked-button (click)="addProperty('movable-properties')">
+                  {{ 'lostProperties.addMovableProperty' | translate }}
+                  <mat-icon class="material-icons-outlined">add</mat-icon>
+                </button>
+              </div>
+            }
             @for (movableProperty of movableProperties; track movableProperty.id) {
               <app-movable-property-card [movableProperty]="movableProperty" [isAdmin]="true"
                                          [edit]="hasEditPermission(informationType.MovableProperty)">
               </app-movable-property-card>
             }
           } @else {
-            <app-empty-view [withButton]="false"
+            <app-empty-view [withButton]="hasAddPermission"
+                            [buttonText]="'lostProperties.addMovableProperty'"
+                            (buttonClick)="addProperty('movable-properties')"
                             [imageUrl]="'assets/images/movable-property.svg'"
                             [text]="'noDataYet'"></app-empty-view>
           }
@@ -113,13 +143,23 @@
         </ng-template>
         <div class="flex-column gap-20 p-20 border">
           @if (legalEntities.length > 0) {
+            @if(hasAddPermission){
+              <div class="flex-row-end">
+                <button mat-stroked-button (click)="addProperty('legal-entities')">
+                  {{ 'lostProperties.addLegalEntity' | translate }}
+                  <mat-icon class="material-icons-outlined">add</mat-icon>
+                </button>
+              </div>
+            }
             @for (legalEntity of legalEntities; track legalEntity.id) {
               <app-legal-entity-card [legalEntity]="legalEntity" [isAdmin]="true"
                                      [edit]="hasEditPermission(informationType.LegalPerson)">
               </app-legal-entity-card>
             }
           } @else {
-            <app-empty-view [withButton]="false"
+            <app-empty-view [withButton]="hasAddPermission"
+                            [buttonText]="'lostProperties.addLegalEntity'"
+                            (buttonClick)="addProperty('legal-entities')"
                             [imageUrl]="'assets/images/legal-entities.svg'"
                             [text]="'noDataYet'"></app-empty-view>
           }
