@@ -29,7 +29,8 @@
     "language": "Լեզու",
     "notifications": "Ծանուցումներ",
     "actionHistory": "Գործողությունների պատմություն",
-    "removedPeople": "Հեռացված մարդիկ"
+    "removedPeople": "Հեռացված մարդիկ",
+    "coOwners": "Համասեփականատերեր"
   },
   "breadcrumb": {
     "test": "Test"

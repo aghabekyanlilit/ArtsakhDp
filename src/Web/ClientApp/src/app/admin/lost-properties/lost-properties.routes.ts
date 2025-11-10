@@ -9,6 +9,7 @@ import {permissionGuard} from "../../core/guard/permission.guard";
 import {ActionType, InformationType} from "../../auth-api-client";
 import {statusHistoryResolver} from "../../resolvers/admin/lost-properties/status-history/status-history.resolver";
 import {LostPropertiesComponent} from "./lost-properties.component";
+import {coOwnersListResolver} from "../../resolvers/admin/lost-properties/co-owners-list/co-owners-list.resolver";
 
 export const lostPropertiesRoutes: Routes = [
   {
@@ -41,6 +42,17 @@ export const lostPropertiesRoutes: Routes = [
       },
       { path: '', redirectTo: 'buildings', pathMatch: 'full' },
     ]
+  },
+  {
+    path: 'co-owners',
+    loadComponent: () => import('./co-owners-list/co-owners-list.component')
+      .then(x => x.CoOwnersListComponent),
+    resolve: { paginatedList: coOwnersListResolver }
+  },
+  {
+    path: 'co-owners/:id',
+    loadComponent: () => import('./co-owners-list/co-owners-properties/co-owners-properties.component')
+      .then(x => x.CoOwnersPropertiesComponent),
   },
   {
     path: 'buildings/:id/edit',

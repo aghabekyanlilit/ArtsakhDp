@@ -29,7 +29,8 @@
     "language": "Language",
     "notifications": "Notifications",
     "actionHistory": "Action history",
-    "removedPeople": "Removed people"
+    "removedPeople": "Removed people",
+    "coOwners": "Co-owners"
   },
   "breadcrumb": {
     "test": "Test"

@@ -1,0 +1,166 @@
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {DatePipe, formatDate} from "@angular/common";
+import {MatButton, MatIconButton} from "@angular/material/button";
+import {MatTableModule} from "@angular/material/table";
+import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
+import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
+import {MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
+import {MatIcon} from "@angular/material/icon";
+import {MatInput} from "@angular/material/input";
+import {MatPaginator, PageEvent} from "@angular/material/paginator";
+import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
+import {FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
+import {TranslatePipe} from "@ngx-translate/core";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {
+  OrphanedPersonResponse,
+  PaginatedListOfCoOwnerResponse} from "../../../web-api-client";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {map, tap} from "rxjs/operators";
+import {GetCoOwnersListQuery} from "./co-owners-list.service";
+
+@Component({
+  selector: 'app-co-owners-list',
+  standalone: true,
+  imports: [
+    DatePipe,
+    MatButton,
+    MatDatepicker,
+    MatDatepickerInput,
+    MatDatepickerToggle,
+    MatDrawer,
+    MatDrawerContainer,
+    MatFormField,
+    MatIcon,
+    MatIconButton,
+    MatInput,
+    MatLabel,
+    MatPaginator,
+    MatSuffix,
+    MatTableModule,
+    NgxIntlTelInputModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+    RouterLink
+  ],
+  templateUrl: './co-owners-list.component.html',
+  styleUrl: './co-owners-list.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class CoOwnersListComponent implements OnInit{
+  private destroyRef = inject(DestroyRef);
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+  displayedColumns = ['fullName', 'ssn', 'birthDate', 'actions'];
+  dataSource = signal<OrphanedPersonResponse[]>([]);
+  @ViewChild(MatPaginator) paginator: MatPaginator;
+  filterForm: FormGroup;
+  filterDrawerOpened = signal<boolean>(false);
+  isLoading = signal<boolean>(false);
+  length = 100;
+  pageSize = 5;
+  pageIndex = 0;
+
+  ngOnInit() {
+    this.buildFilterForm();
+    this.subscribeToFilter();
+    this.activatedRoute.data.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      map((data: any) => data.paginatedList as PaginatedListOfCoOwnerResponse),
+      tap(data=>{
+        this.isLoading.set(true);
+        this.dataSource.set(data.items);
+
+        const queryParams = this.activatedRoute.snapshot.queryParams;
+        this.patchQueryParams(Object.assign(new GetCoOwnersListQuery(), queryParams))
+        this.pageIndex = data.pageNumber - 1;
+        this.length = data.totalCount;
+        this.isLoading.set(false);
+      }),
+      finalize(() => this.isLoading.set(false))
+    ).subscribe();
+  }
+
+  buildFilterForm(){
+    this.filterForm = new FormGroup({
+      firstName: new FormControl(),
+      lastName: new FormControl(),
+      middleName: new FormControl(),
+      socialCard: new FormControl(),
+      birthdateStart: new FormControl(),
+      birthdateEnd: new FormControl(),
+    })
+  }
+
+  onPageChange(event: PageEvent) {
+    this.isLoading.set(true);
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+
+    // Update query params
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        pageNumber: this.pageIndex + 1,
+        pageSize: this.pageSize
+      },
+      queryParamsHandling: 'merge'
+    });
+    this.isLoading.set(false);
+  }
+
+  subscribeToFilter(){
+    this.filterForm.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      debounceTime(800),
+      distinctUntilChanged(),
+      tap(value=>{
+
+        if(!!this.filterForm.get('birthdateStart')?.value){
+          value.birthdateStart = formatDate(this.filterForm
+            .get('birthdateStart')?.value, 'yyyy-MM-dd', 'hy-AM');
+        }
+
+        if(!!this.filterForm.get('birthdateEnd')?.value){
+          value.birthdateEnd = formatDate(this.filterForm
+            .get('birthdateEnd')?.value, 'yyyy-MM-dd', 'hy-AM');
+        }
+
+        this.router.navigate([], {
+          relativeTo: this.activatedRoute,
+          queryParams: value
+        })
+      }),
+      finalize(() => this.isLoading.set(false))
+    ).subscribe()
+  }
+
+  clearFilters() {
+    this.filterForm.reset();
+  }
+
+  patchQueryParams(queryParams: GetCoOwnersListQuery){
+    if(!!this.checkQueryParams(queryParams)){
+      this.filterForm.patchValue(queryParams, {emitEvent: false});
+      this.filterDrawerOpened.set(true);
+
+      if(queryParams.birthdateStart) {
+        this.filterForm.get('birthdateStart')
+          .patchValue(new Date(queryParams.birthdateStart), {emitEvent: false})
+      }
+
+      if(queryParams.birthdateEnd) {
+        this.filterForm.get('birthdateEnd')
+          .patchValue(new Date(queryParams.birthdateEnd), {emitEvent: false})
+      }
+    }
+
+    this.pageSize = queryParams['pageSize'] || 5;
+  }
+
+  checkQueryParams(query: GetCoOwnersListQuery){
+    return !!query.firstName || !!query.lastName || !!query.middleName || !!query.socialCard
+      || !!query.birthdateStart || query.birthdateEnd;
+  }
+}

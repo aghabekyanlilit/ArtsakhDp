@@ -29,7 +29,8 @@
     "language": "Язык",
     "notifications": "Уведомления",
     "actionHistory": "История действий",
-    "removedPeople": "Удаленные люди"
+    "removedPeople": "Удаленные люди",
+    "coOwners": "Совладельцы"
   },
   "breadcrumb": {
     "test": "Test"

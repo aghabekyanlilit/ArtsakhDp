@@ -37,9 +37,11 @@
                 [routerLinkActiveOptions]="{ exact: false }">
               <a class="nav-link text-dark" [routerLink]="['admin/family']">{{ 'navbar.family' | translate }}</a>
             </li>
-            <li class="nav-item" [routerLinkActive]="['link-active']">
-              <a class="nav-link text-dark"
-                 [routerLink]="['admin/lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
+            <li class="nav-item" [class.link-active]="isLostPropertyActive" [matMenuTriggerFor]="lostPropertyMenu">
+              <a class="nav-link text-dark">
+                {{ 'navbar.lostProperty' | translate }}
+                <mat-icon>expand_more</mat-icon>
+              </a>
             </li>
           }
           @if (isCustomer) {
@@ -114,5 +116,14 @@
   </button>
   <button mat-menu-item [routerLink]="['admin/people/removed']">
     {{ 'navbar.removedPeople' | translate }}
+  </button>
+</mat-menu>
+
+<mat-menu #lostPropertyMenu="matMenu">
+  <button mat-menu-item [routerLink]="['admin/lost-properties']">
+    {{ 'navbar.lostProperty' | translate }}
+  </button>
+  <button mat-menu-item [routerLink]="['admin/lost-properties/co-owners']">
+    {{ 'navbar.coOwners' | translate }}
   </button>
 </mat-menu>

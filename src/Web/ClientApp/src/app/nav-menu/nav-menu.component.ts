@@ -83,5 +83,9 @@ export class NavMenuComponent implements OnInit {
     return this.#router.url.startsWith('/admin/people');
   }
 
+  get isLostPropertyActive(){
+    return this.#router.url.startsWith('/admin/lost-properties');
+  }
+
   protected readonly VerificationStatus = VerificationStatus;
 }
