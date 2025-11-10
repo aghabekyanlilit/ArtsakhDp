@@ -116,6 +116,11 @@ public class Registration : PageModel
 
     public void OnGet()
     {
+        if (User?.Identity?.IsAuthenticated == true)
+        {
+            Response.Redirect(_configuration["Urls:CustomerUrl"] ?? "/");
+            return;
+        }
     }
 
     [BindProperty] public RegistrationModel RegistrationModel { get; set; }

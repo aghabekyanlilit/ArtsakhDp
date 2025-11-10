@@ -5,6 +5,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {filter, map, tap} from "rxjs/operators";
 import {UserService} from "./admin/user/user.service";
 import {LanguageSupportService} from "./core/services/language-support.service";
+import { OidcSecurityService } from "angular-auth-oidc-client";
 
 @Component({
   selector: 'app-root',
@@ -18,6 +19,15 @@ export class AppComponent implements OnInit{
   private readonly users = inject(UserService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly languageService = inject(LanguageSupportService);
+
+  constructor(private oidcSecurityService: OidcSecurityService) {
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'logout') {
+        this.oidcSecurityService.logoffLocal();
+        localStorage.removeItem('logout');
+      }
+    });
+  }
 
   ngOnInit() {
     this.users.getUser().pipe(
