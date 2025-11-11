@@ -112,7 +112,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
     }
 
     [HttpGet("user-legal-people")]
-    public async Task<ActionResult<List<LegalPersonResponse>>> GetUserLegalPeople(
+    public async Task<ActionResult<List<UserLegalPersonResponse>>> GetUserLegalPeople(
         [FromQuery] GetUserLegalPeopleQuery query,
         CancellationToken cancellationToken)
     {
@@ -129,7 +129,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
     }
 
     [HttpGet("co-owned")]
-    public async Task<ActionResult<List<CoOwnedLegalPersonResponse>>> GetCoOwnedLegalPeople(
+    public async Task<ActionResult<List<LegalPersonResponse>>> GetCoOwnedLegalPeople(
         [FromQuery] GetCoOwnedLegalPeopleQuery query,
         CancellationToken cancellationToken)
     {

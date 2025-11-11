@@ -7,7 +7,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.MovableProperties;
 public partial class MovablePropertyService
 {
-    public async Task<List<MovablePropertyResponse>> GetUserMovablePropertiesAsync(
+    public async Task<List<UserMovablePropertyResponse>> GetUserMovablePropertiesAsync(
         GetUserMovablePropertiesQuery query,
         CancellationToken cancellationToken)
     {
@@ -66,7 +66,7 @@ public partial class MovablePropertyService
             })
             .ToListAsync(cancellationToken);
 
-        var result = movables.Select(b => new MovablePropertyResponse
+        var result = movables.Select(b => new UserMovablePropertyResponse
         {
             Id = b.Id,
             Type = b.Type,
@@ -79,7 +79,7 @@ public partial class MovablePropertyService
             HasTechnicalPassportFiles = b.HasTechnicalPassportFiles,
             VerificationStatus = b.VerificationStatus,
             Code = b.Code,
-            CoOwners = [.. b.CoOwners.Select(co => new CoOwnerResponse
+            CoOwners = [.. b.CoOwners.Select(co => new OwnerResponse
             {
                 Id = co.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -87,7 +87,6 @@ public partial class MovablePropertyService
                    TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.MiddleName),
                 SocialCard = co.SocialCard,
                 OwnershipPercentage = co.OwnershipPercentage,
-                Birthdate = co.Birthdate
             })],
             IsAttached = b.IsAttached
         }).ToList();

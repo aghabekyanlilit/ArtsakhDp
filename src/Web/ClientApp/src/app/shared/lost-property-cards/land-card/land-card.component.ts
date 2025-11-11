@@ -1,5 +1,5 @@
 import {Component, inject, Input} from '@angular/core';
-import {CoOwnerResponse, LandResponse, LandType} from "../../../web-api-client";
+import {LandResponse, LandType} from "../../../web-api-client";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatCardModule} from "@angular/material/card";
 import {TranslateModule} from "@ngx-translate/core";
@@ -34,16 +34,6 @@ export class LandCardComponent {
 
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
-
-  ownerAsCoOwner: CoOwnerResponse;
-
-  ngOnInit(){
-    this.ownerAsCoOwner = {
-      id: 'owner',
-      fullName: this.land.ownerFullName,
-      socialCard: this.land.ownerSocialCard
-    } as CoOwnerResponse;
-  }
 
   navigateToEdit(id: string) {
     this.isAdmin ?

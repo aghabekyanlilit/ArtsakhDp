@@ -69,7 +69,7 @@ public partial class LegalPersonService
                .ThenInclude(p => p.PersonTranslations)
            .ToListAsync(cancellationToken);
 
-        var coOwners = coOwnersData.Select(a => new CoOwnerResponse
+        var coOwners = coOwnersData.Select(a => new OwnerResponse
         {
             Id = a.PersonId,
             FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -94,10 +94,13 @@ public partial class LegalPersonService
             HasCertificateFiles = legalPerson.HasCertificateFiles,
             HasRegistryExtractFiles = legalPerson.HasRegistryExtractFiles,
             VerificationStatus = legalPerson.VerificationStatus,
-            OwnerFullName = TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.FirstName)
-                        + " " +
-                        TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.LastName),
-            OwnerSocialCard = legalPerson.OwnerSocialCard,
+            Owner = new OwnerResponse
+            {
+                FullName = TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.FirstName)
+                            + " " +
+                           TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.LastName),
+                SocialCard = legalPerson.OwnerSocialCard
+            },
             CoOwners = coOwners,
         };
     }

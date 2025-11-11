@@ -109,8 +109,11 @@ public partial class LandService
                 ProvinceName = landData.Address.ProvinceName,
                 CommunityName = landData.Address.CommunityName
             },
-            OwnerFullName = ownerFullName,
-            OwnerSocialCard = ownerSocialCard,
+            Owner = new OwnerResponse
+            {
+                FullName = ownerFullName!,
+                SocialCard = ownerSocialCard!
+            },
             CoOwners = coOwners
             // Optional: uncomment when needed
             //Files = l.LandFiles.Select(f => new FileMetadataResponse

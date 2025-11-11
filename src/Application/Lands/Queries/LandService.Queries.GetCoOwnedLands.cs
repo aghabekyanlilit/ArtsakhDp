@@ -8,7 +8,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Lands;
 public partial class LandService
 {
-    public async Task<List<CoOwnedLandResponse>> GetCoOwnedLandsAsync(
+    public async Task<List<LandResponse>> GetCoOwnedLandsAsync(
         GetCoOwnedLandsQuery query,
         CancellationToken cancellationToken)
     {
@@ -87,7 +87,7 @@ public partial class LandService
                ? value.Where(co => co.Id != l.OwnerId).ToList()
                : [];
 
-           return new CoOwnedLandResponse
+           return new LandResponse
            {
                Id = l.Id,
                LandType = l.LandType,

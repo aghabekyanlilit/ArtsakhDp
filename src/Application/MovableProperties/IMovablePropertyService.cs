@@ -16,11 +16,11 @@ public interface IMovablePropertyService
     Task<PaginatedList<MovablePropertyInfoResponse>> GetPaginatedAsync(
         GetPaginatedMovablePropertiesQuery query,
         CancellationToken cancellationToken);
-    Task<List<MovablePropertyResponse>> GetUserMovablePropertiesAsync(
+    Task<List<UserMovablePropertyResponse>> GetUserMovablePropertiesAsync(
        GetUserMovablePropertiesQuery query,
        CancellationToken cancellationToken);
 
-    Task<List<CoOwnedMovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(
+    Task<List<MovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(
        GetCoOwnedMovablePropertiesQuery query,
        CancellationToken cancellationToken);
 

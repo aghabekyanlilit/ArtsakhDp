@@ -16,10 +16,10 @@ public interface ILandService
     Task<PaginatedList<LandInfoResponse>> GetPaginatedAsync(
         GetPaginatedLandsQuery query,
         CancellationToken cancellationToken);
-    Task<List<LandResponse>> GetUserLandsAsync(
+    Task<List<UserLandResponse>> GetUserLandsAsync(
         GetUserLandsQuery query,
         CancellationToken cancellationToken);
-    Task<List<CoOwnedLandResponse>> GetCoOwnedLandsAsync(
+    Task<List<LandResponse>> GetCoOwnedLandsAsync(
       GetCoOwnedLandsQuery query,
       CancellationToken cancellationToken);
 

@@ -8,7 +8,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Buildings;
 public partial class BuildingService
 {
-    public async Task<List<CoOwnedBuildingResponse>> GetCoOwnedBuildingsAsync(
+    public async Task<List<BuildingResponse>> GetCoOwnedBuildingsAsync(
         GetCoOwnedBuildingsQuery query, CancellationToken cancellationToken)
     {
         var language = query.Language;
@@ -87,7 +87,7 @@ public partial class BuildingService
             .GroupBy(c => c.AssetId)
             .ToDictionary(
                 g => g.Key,
-                g => g.Select(a => new CoOwnerResponse
+                g => g.Select(a => new OwnerResponse
                 {
                     Id = a.PersonId,
                     FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -101,7 +101,7 @@ public partial class BuildingService
         {
             var address = addresses.FirstOrDefault(a => a.Id == b.RegistrationAddressId);
 
-            return new CoOwnedBuildingResponse
+            return new BuildingResponse
             {
                 Id = b.Id,
                 BuildingType = b.BuildingType,

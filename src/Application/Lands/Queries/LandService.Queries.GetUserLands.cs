@@ -8,7 +8,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Lands;
 public partial class LandService
 {
-    public async Task<List<LandResponse>> GetUserLandsAsync(
+    public async Task<List<UserLandResponse>> GetUserLandsAsync(
       GetUserLandsQuery query,
       CancellationToken cancellationToken)
     {
@@ -71,7 +71,7 @@ public partial class LandService
             })
             .ToListAsync(cancellationToken);
 
-        var result = lands.Select(l => new LandResponse
+        var result = lands.Select(l => new UserLandResponse
         {
             Id = l.Id,
             LandType = l.LandType,
@@ -88,16 +88,15 @@ public partial class LandService
                 CommunityName = l.Address.CommunityContents.FirstOrDefault(c => c.Language == language)?.Name ?? "",
                 StreetAndNumber = l.Address.StreetAndNumber
             },
-            CoOwners = [.. l.CoOwners.Select(co => new CoOwnerResponse
-           {
+            CoOwners = [.. l.CoOwners.Select(co => new OwnerResponse
+            {
                Id = co.PersonId,
                FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +
                   TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName) + " " +
                   TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.MiddleName),
                SocialCard = co.SocialCard,
                OwnershipPercentage = co.OwnershipPercentage,
-               Birthdate = co.Birthdate
-           })],
+            })],
             IsAttached = l.IsAttached
         }).ToList();
 

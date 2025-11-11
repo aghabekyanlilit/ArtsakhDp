@@ -2,7 +2,7 @@ import {Component, input, model, OnInit, output} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
-import { CoOwnerResponse } from '../../web-api-client';
+import {OwnerResponse} from '../../web-api-client';
 import {NgIf} from "@angular/common";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
@@ -26,7 +26,7 @@ import {MatInput} from "@angular/material/input";
   styleUrl: './co-owner.component.css'
 })
 export class CoOwnerComponent{
-  readonly coOwner = model<CoOwnerResponse | null>(null);
+  readonly coOwner = model<OwnerResponse | null>(null);
   readonly isLegal = input<boolean>(false);
   readonly isEditable = input<boolean>(true);
   deleted = output<string>();

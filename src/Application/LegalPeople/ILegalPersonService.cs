@@ -16,10 +16,10 @@ public interface ILegalPersonService
     Task<PaginatedList<LegalPersonInfoResponse>> GetPaginatedAsync(
         GetPaginatedLegalPeopleQuery query,
         CancellationToken cancellationToken);
-    Task<List<LegalPersonResponse>> GetUserLegalPeopleAsync(
+    Task<List<UserLegalPersonResponse>> GetUserLegalPeopleAsync(
         GetUserLegalPeopleQuery query,
         CancellationToken cancellationToken);
-    Task<List<CoOwnedLegalPersonResponse>> GetCoOwnedLegalPeopleAsync(
+    Task<List<LegalPersonResponse>> GetCoOwnedLegalPeopleAsync(
         GetCoOwnedLegalPeopleQuery query,
         CancellationToken cancellationToken);
 

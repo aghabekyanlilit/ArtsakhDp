@@ -8,7 +8,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Buildings;
 public partial class BuildingService
 {
-    public async Task<List<BuildingResponse>> GetUserBuildingsAsync(
+    public async Task<List<UserBuildingResponse>> GetUserBuildingsAsync(
         GetUserBuildingsQuery query,
         CancellationToken cancellationToken)
     {
@@ -94,7 +94,7 @@ public partial class BuildingService
 
         var coOwnersGrouped = coOwnersRaw
             .GroupBy(c => c.AssetId)
-            .ToDictionary(g => g.Key, g => g.Select(a => new CoOwnerResponse
+            .ToDictionary(g => g.Key, g => g.Select(a => new OwnerResponse
             {
                 Id = a.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -102,14 +102,13 @@ public partial class BuildingService
                        TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.MiddleName),
                 SocialCard = a.SocialCard,
                 OwnershipPercentage = a.OwnershipPercentage,
-                Birthdate = a.Birthdate
             }).ToList());
 
         var result = buildings.Select(b =>
         {
             var address = addresses.FirstOrDefault(a => a.Id == b.RegistrationAddressId);
 
-            return new BuildingResponse
+            return new UserBuildingResponse
             {
                 Id = b.Id,
                 BuildingType = b.BuildingType,
@@ -126,7 +125,8 @@ public partial class BuildingService
                     ProvinceName = address.ProvinceName,
                     CommunityName = address.CommunityName
                 },
-                CoOwners = coOwnersGrouped.TryGetValue(b.Id, out List<CoOwnerResponse>? value) ? value : [],
+
+                CoOwners = coOwnersGrouped.TryGetValue(b.Id, out List<OwnerResponse>? value) ? value : [],
                 IsAttached = b.IsAttached
             };
         }).ToList();

@@ -63,7 +63,7 @@ public partial class BuildingService
                 .ThenInclude(p => p.PersonTranslations)
             .ToListAsync(cancellationToken);
 
-        var coOwners = coOwnersData.Select(a => new CoOwnerResponse
+        var coOwners = coOwnersData.Select(a => new OwnerResponse
         {
             Id = a.PersonId,
             FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -98,8 +98,11 @@ public partial class BuildingService
             CertificateNumber = buildingData.CertificateNumber,
             HasCertificateFiles = buildingData.HasCertificateFiles,
             VerificationStatus = buildingData.VerificationStatus,
-            OwnerFullName = ownerFullName,
-            OwnerSocialCard = ownerSocialCard,
+            Owner = new OwnerResponse
+            {
+                FullName = ownerFullName!,
+                SocialCard = ownerSocialCard!
+            },
             Address = new AddressResponse
             {
                 Id = buildingData.Address.Id,

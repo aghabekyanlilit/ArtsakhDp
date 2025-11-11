@@ -46,7 +46,7 @@ public partial class MovablePropertyService
                  .ThenInclude(p => p.PersonTranslations)
              .ToListAsync(cancellationToken);
 
-        var coOwners = coOwnersData.Select(a => new CoOwnerResponse
+        var coOwners = coOwnersData.Select(a => new OwnerResponse
         {
             Id = a.PersonId,
             FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -85,8 +85,11 @@ public partial class MovablePropertyService
             HasCertificateFiles = movableProperty.HasCertificateFiles,
             HasTechnicalPassportFiles = movableProperty.HasTechnicalPassportFiles,
             VerificationStatus = movableProperty.VerificationStatus,
-            OwnerFullName = ownerFullName,
-            OwnerSocialCard = ownerSocialCard,
+            Owner = new OwnerResponse
+            {
+                FullName = ownerFullName!,
+                SocialCard = ownerSocialCard!
+            },
             CoOwners = coOwners
         };
     }

@@ -16,10 +16,10 @@ public interface IBuildingService
     Task<PaginatedList<BuildingInfoResponse>> GetPaginatedAsync(
         GetPaginatedBuildingsQuery query,
         CancellationToken cancellationToken);
-    Task<List<BuildingResponse>> GetUserBuildingsAsync(
+    Task<List<UserBuildingResponse>> GetUserBuildingsAsync(
        GetUserBuildingsQuery query,
        CancellationToken cancellationToken);
-    Task<List<CoOwnedBuildingResponse>> GetCoOwnedBuildingsAsync(
+    Task<List<BuildingResponse>> GetCoOwnedBuildingsAsync(
         GetCoOwnedBuildingsQuery query,
         CancellationToken cancellationToken);
     Task<List<BuildingResponse>> GetFamilyBuildingsAsync(

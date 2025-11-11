@@ -8,7 +8,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.LegalPeople;
 public partial class LegalPersonService
 {
-    public async Task<List<CoOwnedLegalPersonResponse>> GetCoOwnedLegalPeopleAsync(
+    public async Task<List<LegalPersonResponse>> GetCoOwnedLegalPeopleAsync(
         GetCoOwnedLegalPeopleQuery query,
         CancellationToken cancellationToken)
     {
@@ -98,7 +98,7 @@ public partial class LegalPersonService
             .GroupBy(c => c.AssetId)
             .ToDictionary(
                 g => g.Key,
-                g => g.Select(a => new CoOwnerResponse
+                g => g.Select(a => new OwnerResponse
                 {
                     Id = a.PersonId,
                     FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -114,7 +114,7 @@ public partial class LegalPersonService
                 ? value.ToList()
                 : [];
 
-            return new CoOwnedLegalPersonResponse
+            return new LegalPersonResponse
             {
                 Id = b.Id,
                 Name = b.Name,
