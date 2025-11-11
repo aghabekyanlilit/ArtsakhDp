@@ -33,6 +33,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {getActionType} from "../lost-properties/change-status/getActionType";
 import {HasPermissionDirective} from "../../core/directives/permissions/has-permission.directive";
 import {ChangeStatusComponent} from "../lost-properties/change-status/change-status.component";
+import {VerificationStatusComponent} from "../../shared/verification-status/verification-status.component";
 
 export interface StatusTab {
   tab: number,
@@ -70,7 +71,8 @@ export interface StatusTab {
     RouterLink,
     HasPermissionDirective,
     NgIf,
-    NgClass
+    NgClass,
+    VerificationStatusComponent
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css'
@@ -95,6 +97,7 @@ export class PeopleComponent implements OnInit {
     {def: "email", visible: true},
     {def: "isPreverified", visible: true},
     {def: "hasAccount", visible: true},
+    {def: "verificationStatus", visible: false},
     {def: "actions", visible: true}
   ];
 
@@ -171,41 +174,15 @@ export class PeopleComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList),
       tap(data => {
+        const queryParams = this.#activatedRoute.snapshot.queryParams;
+        this.patchQueryParams(queryParams);
+
         if (!this.dataSource) {
           this.dataSource = new MatTableDataSource<any>(data.items);
         } else {
           this.dataSource.data = data.items;
         }
-        const queryParams = this.#activatedRoute.snapshot.queryParams;
-        let selectedTab = !!queryParams.status
-          ? this.statusTabs.find(x => x.status == queryParams.status).tab : 0;
-        this.selectedIndex.set(selectedTab);
-        let formValue = Object.assign(queryParams, new PersonResponse());
 
-        if (this.checkQueryParams(formValue)) {
-          this.filterDrawerOpened.set(true);
-        }
-        if (this.checkFilterForm()) {
-          const addressFields = ['republicId', 'provinceId', 'communityId', 'streetAndNumber'];
-
-          // Extract address-related fields
-          const address = {} as any;
-          const rest = {...queryParams};
-
-          for (const key of addressFields) {
-            if (key in queryParams) {
-              address[key] = queryParams[key];
-              delete rest[key];
-            }
-          }
-          this.filterForm.patchValue({
-            ...rest,
-            address: address
-          }, {emitEvent: false});
-          //  this.filterForm.patchValue(formValue, {emitEvent: false});
-        }
-
-        this.pageSize = queryParams['pageSize'] || 5;
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
       }),
@@ -369,6 +346,24 @@ export class PeopleComponent implements OnInit {
         return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
       })
     ).subscribe();
+  }
+
+  patchQueryParams(queryParams){
+    let selectedTab = !!queryParams.status
+      ? this.statusTabs.find(x => x.status == queryParams.status).tab : 0;
+    this.selectedIndex.set(selectedTab);
+    this.columnDefinitions.find(c => c.def == 'verificationStatus').visible = this.selectedIndex() == 0;
+
+    if(!!this.checkQueryParams(queryParams)){
+      const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
+      this.filterForm.patchValue({
+        ...rest,
+        address: { republicId, provinceId, communityId, streetAndNumber }
+      }, {emitEvent: false});
+      this.filterDrawerOpened.set(true);
+    }
+
+    this.pageSize = queryParams['pageSize'] || 5;
   }
 
   protected readonly VerificationStatus = VerificationStatus;
