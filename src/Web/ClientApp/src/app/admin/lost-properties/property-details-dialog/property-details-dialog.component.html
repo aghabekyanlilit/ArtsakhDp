@@ -32,7 +32,7 @@
     </span>
   </div>
   <ng-container *ngTemplateOutlet="owners; context: {
-    owner: ownerAsCoOwner,
+    owner: buildingData.owner,
     ownersData: buildingData.coOwners,
     isLegal: false
 }"></ng-container>
@@ -59,7 +59,7 @@
     </div>
   </div>
   <ng-container *ngTemplateOutlet="owners; context: {
-    owner: ownerAsCoOwner,
+    owner: movablePropertyData.owner,
     ownersData: movablePropertyData.coOwners,
     isLegal: false
 }"></ng-container>
@@ -100,7 +100,7 @@
     </div>
   </div>
   <ng-container *ngTemplateOutlet="owners; context: {
-    owner: ownerAsCoOwner,
+    owner: legalEntityData.owner,
     ownersData: legalEntityData.coOwners,
     isLegal: true
 }"></ng-container>

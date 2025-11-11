@@ -106,7 +106,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
     }
 
     [HttpGet("co-owned")]
-    public async Task<ActionResult<List<CoOwnedBuildingResponse>>> GetCoOwnedBuildings(
+    public async Task<ActionResult<List<BuildingResponse>>> GetCoOwnedBuildings(
        [FromQuery] GetCoOwnedBuildingsQuery query,
        CancellationToken cancellationToken)
     {
@@ -139,6 +139,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         {
             return NoContent();
         }
+
         string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
         var fileName = string.Concat(DateTime.Now.ToString(), ".xlsx");
         return File(stream, contentType, fileName);

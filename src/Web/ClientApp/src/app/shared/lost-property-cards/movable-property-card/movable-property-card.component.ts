@@ -1,5 +1,5 @@
 import {Component, inject, Input} from '@angular/core';
-import {CoOwnerResponse, MovablePropertyResponse, MovablePropertyType} from "../../../web-api-client";
+import {MovablePropertyResponse, MovablePropertyType} from "../../../web-api-client";
 import {CoOwnerComponent} from "../../../lost-properties/co-owner/co-owner.component";
 import {MatIcon} from "@angular/material/icon";
 import {MatCardModule} from "@angular/material/card";
@@ -35,16 +35,6 @@ export class MovablePropertyCardComponent {
 
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
-
-  ownerAsCoOwner: CoOwnerResponse;
-
-  ngOnInit(){
-    this.ownerAsCoOwner = {
-      id: 'owner',
-      fullName: this.movableProperty.ownerFullName,
-      socialCard: this.movableProperty.ownerSocialCard
-    } as CoOwnerResponse;
-  }
 
   navigateToEdit(id: string) {
     this.isAdmin ?

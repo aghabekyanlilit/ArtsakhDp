@@ -19,7 +19,7 @@ public interface ILandService
     Task<List<LandResponse>> GetUserLandsAsync(
         GetUserLandsQuery query,
         CancellationToken cancellationToken);
-    Task<List<CoOwnedLandResponse>> GetCoOwnedLandsAsync(
+    Task<List<LandResponse>> GetCoOwnedLandsAsync(
       GetCoOwnedLandsQuery query,
       CancellationToken cancellationToken);
 

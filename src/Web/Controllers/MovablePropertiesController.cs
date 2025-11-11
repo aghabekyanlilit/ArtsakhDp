@@ -109,7 +109,7 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
     }
 
     [HttpGet("co-owned")]
-    public async Task<ActionResult<List<CoOwnedMovablePropertyResponse>>> GetCoOwnedMovableProperties(
+    public async Task<ActionResult<List<MovablePropertyResponse>>> GetCoOwnedMovableProperties(
          [FromQuery] GetCoOwnedMovablePropertiesQuery query,
          CancellationToken cancellationToken)
     {

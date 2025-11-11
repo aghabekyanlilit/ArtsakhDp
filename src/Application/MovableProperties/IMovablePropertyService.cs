@@ -20,7 +20,7 @@ public interface IMovablePropertyService
        GetUserMovablePropertiesQuery query,
        CancellationToken cancellationToken);
 
-    Task<List<CoOwnedMovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(
+    Task<List<MovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(
        GetCoOwnedMovablePropertiesQuery query,
        CancellationToken cancellationToken);
 

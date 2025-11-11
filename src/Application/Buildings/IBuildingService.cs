@@ -19,7 +19,7 @@ public interface IBuildingService
     Task<List<BuildingResponse>> GetUserBuildingsAsync(
        GetUserBuildingsQuery query,
        CancellationToken cancellationToken);
-    Task<List<CoOwnedBuildingResponse>> GetCoOwnedBuildingsAsync(
+    Task<List<BuildingResponse>> GetCoOwnedBuildingsAsync(
         GetCoOwnedBuildingsQuery query,
         CancellationToken cancellationToken);
     Task<List<BuildingResponse>> GetFamilyBuildingsAsync(

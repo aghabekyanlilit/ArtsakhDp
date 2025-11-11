@@ -3,6 +3,7 @@ using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.LegalPeople.Models.Queries;
 using ArtsakhApp.Application.LegalPeople.Models.Responses;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.LegalPeople;
@@ -24,6 +25,7 @@ public partial class LegalPersonService
             .Select(b => new
             {
                 b.Id,
+                b.PersonId,
                 b.Name,
                 b.TaxNumber,
                 b.OrganizationType,
@@ -83,6 +85,28 @@ public partial class LegalPersonService
             })
             .ToListAsync(cancellationToken);
 
+        var ownerIds = legalPeopleData.Where(b => b.IsAttached).Select(b => b.PersonId).Distinct().ToList();
+        var owners = await context.People
+           .AsNoTracking()
+           .Where(p => ownerIds.Contains(p.Id))
+           .Select(p => new
+           {
+               p.Id,
+               p.SocialCard,
+               p.PersonTranslations
+           })
+           .ToDictionaryAsync(
+               p => p.Id,
+               p => new OwnerResponse
+               {
+                   Id = p.Id,
+                   FullName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName) + " " +
+                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName) + " " +
+                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName),
+                   SocialCard = p.SocialCard
+               },
+               cancellationToken);
+
         var result = legalPeopleData.Select(b => new LegalPersonResponse
         {
             Id = b.Id,
@@ -107,7 +131,10 @@ public partial class LegalPersonService
                 CommunityName = b.Address.CommunityName,
                 StreetAndNumber = b.Address.StreetAndNumber
             },
-            CoOwners = [.. b.CoOwners.Select(co => new CoOwnerResponse
+            Owner = b.IsAttached && owners.TryGetValue(b.PersonId, out var owner)
+             ? owner!
+             : null!,
+            CoOwners = [.. b.CoOwners.Select(co => new OwnerResponse
             {
                 Id = co.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -115,7 +142,6 @@ public partial class LegalPersonService
                    TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.MiddleName),
                 SocialCard = co.SocialCard,
                 OwnershipPercentage = co.OwnershipPercentage,
-                Birthdate = co.Birthdate
             })],
             IsAttached = b.IsAttached
         }).ToList();

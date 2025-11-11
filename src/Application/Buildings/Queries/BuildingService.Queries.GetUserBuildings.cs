@@ -37,6 +37,9 @@ public partial class BuildingService
             .Select(b => new
             {
                 b.Id,
+                PersonId = b.LegalPerson != null
+                    ? b.LegalPerson.PersonId
+                    : b.PersonId,
                 b.BuildingType,
                 b.Area,
                 b.CertificateNumber,
@@ -94,7 +97,7 @@ public partial class BuildingService
 
         var coOwnersGrouped = coOwnersRaw
             .GroupBy(c => c.AssetId)
-            .ToDictionary(g => g.Key, g => g.Select(a => new CoOwnerResponse
+            .ToDictionary(g => g.Key, g => g.Select(a => new OwnerResponse
             {
                 Id = a.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -102,8 +105,29 @@ public partial class BuildingService
                        TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.MiddleName),
                 SocialCard = a.SocialCard,
                 OwnershipPercentage = a.OwnershipPercentage,
-                Birthdate = a.Birthdate
             }).ToList());
+
+        var ownerIds = buildings.Where(b => b.IsAttached).Select(b => b.PersonId).Distinct().ToList();
+        var owners = await context.People
+           .AsNoTracking()
+           .Where(p => ownerIds.Contains(p.Id))
+           .Select(p => new
+           {
+               p.Id,
+               p.SocialCard,
+               p.PersonTranslations
+           })
+           .ToDictionaryAsync(
+               p => p.Id,
+               p => new OwnerResponse
+               {
+                   Id = p.Id,
+                   FullName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName) + " " +
+                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName) + " " +
+                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName),
+                   SocialCard = p.SocialCard
+               },
+               cancellationToken);
 
         var result = buildings.Select(b =>
         {
@@ -126,7 +150,10 @@ public partial class BuildingService
                     ProvinceName = address.ProvinceName,
                     CommunityName = address.CommunityName
                 },
-                CoOwners = coOwnersGrouped.TryGetValue(b.Id, out List<CoOwnerResponse>? value) ? value : [],
+                Owner = b.IsAttached && b.PersonId.HasValue && owners.TryGetValue(b.PersonId.Value, out var owner)
+                    ? owner!
+                    : null!,
+                CoOwners = coOwnersGrouped.TryGetValue(b.Id, out List<OwnerResponse>? value) ? value : [],
                 IsAttached = b.IsAttached
             };
         }).ToList();

@@ -64,7 +64,7 @@ public partial class LandService
                .ThenInclude(p => p.PersonTranslations)
            .ToListAsync(cancellationToken);
 
-        var coOwners = coOwnersData.Select(a => new CoOwnerResponse
+        var coOwners = coOwnersData.Select(a => new OwnerResponse
         {
             Id = a.PersonId,
             FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -109,8 +109,11 @@ public partial class LandService
                 ProvinceName = landData.Address.ProvinceName,
                 CommunityName = landData.Address.CommunityName
             },
-            OwnerFullName = ownerFullName,
-            OwnerSocialCard = ownerSocialCard,
+            Owner = new OwnerResponse
+            {
+                FullName = ownerFullName!,
+                SocialCard = ownerSocialCard!
+            },
             CoOwners = coOwners
             // Optional: uncomment when needed
             //Files = l.LandFiles.Select(f => new FileMetadataResponse

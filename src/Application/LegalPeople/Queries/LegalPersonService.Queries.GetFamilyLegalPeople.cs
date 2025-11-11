@@ -99,10 +99,13 @@ public partial class LegalPersonService
                 CommunityName = b.Address.CommunityName,
                 StreetAndNumber = b.Address.StreetAndNumber
             },
-            OwnerFullName = TranslationHelper.GetLocalizedValue(b.PersonTranslations, langCode, t => t.FirstName) + " " +
-                            TranslationHelper.GetLocalizedValue(b.PersonTranslations, langCode, t => t.LastName),
-            OwnerSocialCard = b.SocialCard,
-            CoOwners = [.. b.CoOwners.Select(co => new CoOwnerResponse
+            Owner = new OwnerResponse
+            {
+                FullName = TranslationHelper.GetLocalizedValue(b.PersonTranslations, langCode, t => t.FirstName) + " " +
+                           TranslationHelper.GetLocalizedValue(b.PersonTranslations, langCode, t => t.LastName),
+                SocialCard = b.SocialCard
+            },
+            CoOwners = [.. b.CoOwners.Select(co => new OwnerResponse
             {
                 Id = co.PersonId,
                 FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +

@@ -831,7 +831,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/CoOwnedBuildingResponse"
+                    "$ref": "#/components/schemas/BuildingResponse"
                   }
                 }
               }
@@ -2097,7 +2097,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/CoOwnedLandResponse"
+                    "$ref": "#/components/schemas/LandResponse"
                   }
                 }
               }
@@ -2707,7 +2707,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/CoOwnedLegalPersonResponse"
+                    "$ref": "#/components/schemas/LegalPersonResponse"
                   }
                 }
               }
@@ -3313,7 +3313,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/CoOwnedMovablePropertyResponse"
+                    "$ref": "#/components/schemas/MovablePropertyResponse"
                   }
                 }
               }
@@ -8411,10 +8411,13 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              },
               "coOwners": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/CoOwnerResponse"
+                  "$ref": "#/components/schemas/OwnerResponse"
                 }
               },
               "isAttached": {
@@ -8424,7 +8427,7 @@
           }
         ]
       },
-      "CoOwnerResponse": {
+      "OwnerResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -8442,10 +8445,6 @@
             "type": "number",
             "format": "decimal",
             "nullable": true
-          },
-          "birthdate": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
@@ -8481,14 +8480,6 @@
           },
           "verificationStatus": {
             "$ref": "#/components/schemas/VerificationStatus"
-          },
-          "ownerFullName": {
-            "type": "string",
-            "nullable": true
-          },
-          "ownerSocialCard": {
-            "type": "string",
-            "nullable": true
           },
           "code": {
             "type": "string"
@@ -8594,6 +8585,10 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "ownerFullName": {
+                "type": "string",
+                "nullable": true
+              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true
@@ -8620,38 +8615,6 @@
           "comment": {
             "type": "string",
             "nullable": true
-          }
-        }
-      },
-      "CoOwnedBuildingResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/BuildingResponse"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "owner": {
-                "$ref": "#/components/schemas/OwnerResponse"
-              }
-            }
-          }
-        ]
-      },
-      "OwnerResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "socialCard": {
-            "type": "string"
           }
         }
       },
@@ -8813,6 +8776,31 @@
             "items": {
               "$ref": "#/components/schemas/ContentRequest"
             }
+          }
+        }
+      },
+      "CoOwnerResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "socialCard": {
+            "type": "string"
+          },
+          "ownershipPercentage": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "birthdate": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -9065,10 +9053,13 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              },
               "coOwners": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/CoOwnerResponse"
+                  "$ref": "#/components/schemas/OwnerResponse"
                 }
               },
               "isAttached": {
@@ -9110,14 +9101,6 @@
           },
           "verificationStatus": {
             "$ref": "#/components/schemas/VerificationStatus"
-          },
-          "ownerFullName": {
-            "type": "string",
-            "nullable": true
-          },
-          "ownerSocialCard": {
-            "type": "string",
-            "nullable": true
           },
           "code": {
             "type": "string"
@@ -9163,6 +9146,10 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "ownerFullName": {
+                "type": "string",
+                "nullable": true
+              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true
@@ -9170,22 +9157,6 @@
               "additionalCoOwnerCount": {
                 "type": "integer",
                 "format": "int32"
-              }
-            }
-          }
-        ]
-      },
-      "CoOwnedLandResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/LandResponse"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "owner": {
-                "$ref": "#/components/schemas/OwnerResponse"
               }
             }
           }
@@ -9348,10 +9319,13 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              },
               "coOwners": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/CoOwnerResponse"
+                  "$ref": "#/components/schemas/OwnerResponse"
                 }
               },
               "isAttached": {
@@ -9424,14 +9398,6 @@
           "verificationStatus": {
             "$ref": "#/components/schemas/VerificationStatus"
           },
-          "ownerFullName": {
-            "type": "string",
-            "nullable": true
-          },
-          "ownerSocialCard": {
-            "type": "string",
-            "nullable": true
-          },
           "code": {
             "type": "string"
           }
@@ -9476,6 +9442,10 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "ownerFullName": {
+                "type": "string",
+                "nullable": true
+              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true
@@ -9483,22 +9453,6 @@
               "additionalCoOwnerCount": {
                 "type": "integer",
                 "format": "int32"
-              }
-            }
-          }
-        ]
-      },
-      "CoOwnedLegalPersonResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/LegalPersonResponse"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "owner": {
-                "$ref": "#/components/schemas/OwnerResponse"
               }
             }
           }
@@ -9625,10 +9579,13 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              },
               "coOwners": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/CoOwnerResponse"
+                  "$ref": "#/components/schemas/OwnerResponse"
                 }
               },
               "isAttached": {
@@ -9677,14 +9634,6 @@
           "verificationStatus": {
             "$ref": "#/components/schemas/VerificationStatus"
           },
-          "ownerFullName": {
-            "type": "string",
-            "nullable": true
-          },
-          "ownerSocialCard": {
-            "type": "string",
-            "nullable": true
-          },
           "code": {
             "type": "string"
           }
@@ -9729,6 +9678,10 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "ownerFullName": {
+                "type": "string",
+                "nullable": true
+              },
               "firstCoOwnerSocialCard": {
                 "type": "string",
                 "nullable": true
@@ -9736,22 +9689,6 @@
               "additionalCoOwnerCount": {
                 "type": "integer",
                 "format": "int32"
-              }
-            }
-          }
-        ]
-      },
-      "CoOwnedMovablePropertyResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/MovablePropertyResponse"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "owner": {
-                "$ref": "#/components/schemas/OwnerResponse"
               }
             }
           }

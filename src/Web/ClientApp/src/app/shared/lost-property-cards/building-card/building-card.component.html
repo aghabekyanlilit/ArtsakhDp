@@ -12,12 +12,12 @@
     </mat-card-title>
     <div class="flex-column gap-10">
       @if (isAdmin) {
-        <app-verification-status [status]="building.verificationStatus" [propertyName]="'lostProperties'">
-        </app-verification-status>
-        <div class="flex-row gap-10">
-          <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
-          <div class="mat-body-large">{{ building.code || '-' }}</div>
-        </div>
+      <app-verification-status [status]="building.verificationStatus" [propertyName]="'lostProperties'">
+      </app-verification-status>
+      <div class="flex-row gap-10">
+        <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
+        <div class="mat-body-large">{{ building.code || '-' }}</div>
+      </div>
       }
       <div class="flex-row gap-10">
         <mat-icon color="primary">tag</mat-icon>
@@ -34,25 +34,27 @@
           {{ building.address.communityName }}, {{ building.address.streetAndNumber }}
         </div>
       </div>
-      <div class="flex-row-start gap-10 property-data-numbers">
-        <mat-icon color="primary" class="material-icons-outlined">person</mat-icon>
-        {{ 'lostProperties.owner' | translate }}
-      </div>
-      <app-co-owner [coOwner]="ownerAsCoOwner" [isEditable]="false"></app-co-owner>
-      <div class="flex-row-wrap gap-20">
-        <div class="flex-column gap-10 flex-auto">
-          <div class="flex-row gap-10">
-            <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
-            <div class="mat-body-large">
-              {{ 'lostProperties.coOwners' | translate }}
-              ({{ building.coOwners.length }})
-            </div>
-          </div>
-          @for (coOwner of building.coOwners; track coOwner.id) {
-          <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
-          }
+      <ng-container *ngIf="building?.owner">
+        <div class="flex-row-start gap-10 property-data-numbers">
+          <mat-icon color="primary" class="material-icons-outlined">person</mat-icon>
+          {{ 'lostProperties.owner' | translate }}
         </div>
-      </div>
+        <app-co-owner [coOwner]="building.owner" [isEditable]="false"></app-co-owner>
+      </ng-container>
+        <div class="flex-row-wrap gap-20">
+          <div class="flex-column gap-10 flex-auto">
+            <div class="flex-row gap-10">
+              <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
+              <div class="mat-body-large">
+                {{ 'lostProperties.coOwners' | translate }}
+                ({{ building.coOwners.length }})
+              </div>
+            </div>
+            @for (coOwner of building.coOwners; track coOwner.id) {
+            <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
+            }
+          </div>
+        </div>
     </div>
   </mat-card-content>
 </mat-card>

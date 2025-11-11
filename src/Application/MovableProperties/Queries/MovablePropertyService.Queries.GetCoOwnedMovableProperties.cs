@@ -7,7 +7,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.MovableProperties;
 public partial class MovablePropertyService
 {
-    public async Task<List<CoOwnedMovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(
+    public async Task<List<MovablePropertyResponse>> GetCoOwnedMovablePropertiesAsync(
         GetCoOwnedMovablePropertiesQuery query,
         CancellationToken cancellationToken)
     {
@@ -79,7 +79,7 @@ public partial class MovablePropertyService
             .GroupBy(c => c.AssetId)
             .ToDictionary(
                 g => g.Key,
-                g => g.Select(a => new CoOwnerResponse
+                g => g.Select(a => new OwnerResponse
                 {
                     Id = a.PersonId,
                     FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
@@ -93,9 +93,9 @@ public partial class MovablePropertyService
         {
             var coOwners = coOwnersGrouped.TryGetValue(b.Id, out var value)
                 ? [.. value]
-                : new List<CoOwnerResponse>();
+                : new List<OwnerResponse>();
 
-            return new CoOwnedMovablePropertyResponse
+            return new MovablePropertyResponse
             {
                 Id = b.Id,
                 Type = b.Type,

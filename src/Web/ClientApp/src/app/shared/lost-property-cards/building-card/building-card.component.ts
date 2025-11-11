@@ -3,8 +3,6 @@ import {MatCardModule} from "@angular/material/card";
 import {
   BuildingResponse,
   BuildingType,
-  CoOwnerResponse,
-  LegalPersonResponse,
   VerificationStatus
 } from "../../../web-api-client";
 import {MatMiniFabButton} from "@angular/material/button";
@@ -14,7 +12,6 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {TranslatePipe} from "@ngx-translate/core";
 import {NgIf} from "@angular/common";
 import {VerificationStatusComponent} from "../../verification-status/verification-status.component";
-import {PropertyType} from "../../../admin/lost-properties/property-details-dialog/property-details-dialog.component";
 
 @Component({
   selector: 'app-building-card',
@@ -33,16 +30,6 @@ export class BuildingCardComponent {
 
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
-
-  ownerAsCoOwner: CoOwnerResponse;
-
-  ngOnInit(){
-    this.ownerAsCoOwner = {
-      id: 'owner',
-      fullName: this.building.ownerFullName,
-      socialCard: this.building.ownerSocialCard
-    } as CoOwnerResponse;
-  }
 
   navigateToEdit(id: string) {
     this.isAdmin ?

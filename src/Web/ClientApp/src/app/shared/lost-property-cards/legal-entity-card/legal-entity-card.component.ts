@@ -53,17 +53,6 @@ export class LegalEntityCardComponent {
   propertiesPanelOpened = false;
   activeTabIndex = 0;
 
-  ownerAsCoOwner: CoOwnerResponse;
-
-  ngOnInit(){
-    this.ownerAsCoOwner = {
-      id: 'owner',
-      fullName: this.legalEntity.ownerFullName,
-      socialCard: this.legalEntity.ownerSocialCard,
-      ownershipPercentage: this.legalEntity.ownershipPercentage
-    } as CoOwnerResponse;
-  }
-
   navigateToEdit(id: string) {
     this.isAdmin ?
       this.#router.navigate([`/admin/lost-properties/legal-entities/${id}/edit`], {relativeTo: this.#activatedRoute}) :
