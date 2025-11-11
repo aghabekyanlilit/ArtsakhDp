@@ -12,12 +12,12 @@ import {MatMenuModule} from "@angular/material/menu";
 import {MatPaginator, MatPaginatorModule, PageEvent} from "@angular/material/paginator";
 import {MatSelectModule} from "@angular/material/select";
 import {MatTabsModule} from "@angular/material/tabs";
-import {DatePipe, NgClass, NgIf, NgTemplateOutlet} from "@angular/common";
+import {DatePipe, NgClass, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {concatMap, debounceTime, filter, finalize} from "rxjs";
-import { IdentityDocumentType, PersonResponse, VerificationStatus} from "../../web-api-client";
+import {IdentityDocumentType, Language, PersonResponse, VerificationStatus} from "../../web-api-client";
 import {Role} from "../../core/enums/role.enum";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {map, tap} from "rxjs/operators";
@@ -34,6 +34,7 @@ import {getActionType} from "../lost-properties/change-status/getActionType";
 import {HasPermissionDirective} from "../../core/directives/permissions/has-permission.directive";
 import {ChangeStatusComponent} from "../lost-properties/change-status/change-status.component";
 import {VerificationStatusComponent} from "../../shared/verification-status/verification-status.component";
+import {CustomersResponse} from "../../resolvers/people/people.resolver";
 
 export interface StatusTab {
   tab: number,
@@ -72,7 +73,8 @@ export interface StatusTab {
     HasPermissionDirective,
     NgIf,
     NgClass,
-    VerificationStatusComponent
+    VerificationStatusComponent,
+    NgForOf
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css'
@@ -108,6 +110,7 @@ export class PeopleComponent implements OnInit {
   dataSource = new MatTableDataSource<PersonResponse>([]);
   selectedIndex = signal<number>(0);
   filterDrawerOpened = signal<boolean>(false);
+  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
 
   roles = Object.values(Role);
   statusTabs: StatusTab[] = [
@@ -193,16 +196,9 @@ export class PeopleComponent implements OnInit {
 
   checkQueryParams(query: any) {
     return !!query.firstName || !!query.lastName || !!query.middleName || !!query.email || !!query.phoneNumber
-      || !!query.socialCard || !!query.identityDocumentType || !!query.identityDocumentNumber
+      || !!query.socialCard || !!query.identityDocumentType || !!query.identityDocumentNumber || !!query.auth
       || !!query.birthdateStart || !!query.birthdateEnd || !!query.republicId || !!query.provinceId
-      || !!query.communityId || !!query.streetAndNumber;
-  }
-
-  checkFilterForm(): boolean {
-    return Object.keys(this.filterForm.controls).some(key => {
-      const control = this.filterForm.get(key);
-      return control?.value !== null && control?.value !== '';
-    });
+      || !!query.communityId || !!query.streetAndNumber || !!query.language || !!query.showBaseOnly;
   }
 
   subscribeToFilter() {
@@ -266,6 +262,9 @@ export class PeopleComponent implements OnInit {
       identityDocumentNumber: new FormControl(),
       birthdateStart: new FormControl(),
       birthdateEnd: new FormControl(),
+      language: new FormControl(),
+      auth: new FormControl(),
+      showBaseOnly: new FormControl(),
       address: new FormGroup({
         republicId: new FormControl(),
         provinceId: new FormControl(),
@@ -360,6 +359,12 @@ export class PeopleComponent implements OnInit {
         ...rest,
         address: { republicId, provinceId, communityId, streetAndNumber }
       }, {emitEvent: false});
+
+      this.filterForm.get('showBaseOnly')
+        .patchValue(queryParams.showBaseOnly ? queryParams.showBaseOnly == 'true' : null, {emitEvent: false});
+
+      this.filterForm.get('auth')
+        .patchValue(queryParams.auth ? queryParams.auth == 'true' : null, {emitEvent: false});
       this.filterDrawerOpened.set(true);
     }
 
@@ -370,4 +375,5 @@ export class PeopleComponent implements OnInit {
   protected readonly IdentityDocumentType = IdentityDocumentType;
   protected readonly getActionType = getActionType;
   protected readonly InformationType = InformationType;
+  protected readonly Language = Language;
 }

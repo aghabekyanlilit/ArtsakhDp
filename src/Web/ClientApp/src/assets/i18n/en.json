@@ -412,6 +412,7 @@
     "inactiveUsers": "Deactivated users",
     "translateData": "Translate data",
     "statusHistory": "Status change history",
+    "showBaseOnly": "Show base only",
     "mergeData": {
       "title": "Merge data",
       "first": "First person",

@@ -55,8 +55,8 @@ export class PeopleService {
   getPeople(query: CustomersResponse) {
     return this.#peopleQueries.peopleQueries_GetPeopleByFilter(
       query.status,
-      null,
-      null,
+      query.language,
+      query.showBaseOnly,
       query.firstName,
       query.lastName,
       query.middleName,

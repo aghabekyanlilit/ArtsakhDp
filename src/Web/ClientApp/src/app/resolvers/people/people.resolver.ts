@@ -5,35 +5,33 @@ import {Language} from "../../auth-api-client";
 import {PeopleService} from "../../admin/people/people.service";
 import {IdentityDocumentType, PaginatedListOfPersonResponse, VerificationStatus,} from "../../web-api-client";
 import { LanguageSupportService } from '../../core/services/language-support.service';
-export interface CustomersResponse {
-
-  status: VerificationStatus | null,
-  language: Language | undefined,
-  firstName: string,
-  lastName: string,
-  middleName: string,
-  phoneNumber: string,
-  email: string,
-  socialCard: string,
-  identityDocumentType: IdentityDocumentType,
-  identityDocumentNumber: string,
-  birthdateStart: string,
-  birthdateEnd: string,
-  republicId: string,
-  provinceId: string,
-  communityId: string,
-  streetAndNumber: string,
-  isDisabled: boolean,
-  isUser?: boolean,
-  pageNumber: number | undefined,
+export class CustomersResponse {
+  status: VerificationStatus;
+  language: Language | undefined;
+  firstName: string;
+  lastName: string;
+  middleName: string;
+  phoneNumber: string;
+  email: string;
+  socialCard: string;
+  identityDocumentType: IdentityDocumentType;
+  identityDocumentNumber: string;
+  birthdateStart: string;
+  birthdateEnd: string;
+  republicId: string;
+  provinceId: string;
+  communityId: string;
+  streetAndNumber: string;
+  isDisabled: boolean;
+  isUser?: boolean;
+  showBaseOnly: boolean;
+  pageNumber: number | undefined;
   pageSize: number | undefined
 }
 export const peopleResolver: ResolveFn<Observable<PaginatedListOfPersonResponse>> = (route, state) => {
-  const languageService = inject(LanguageSupportService);
-
   let query: CustomersResponse = {
     status: route.queryParams['status'],
-    language: languageService.currentLanguageEnum,
+    language: route.queryParams['language'],
     firstName: route.queryParams['firstName'],
     lastName: route.queryParams['lastName'],
     middleName: route.queryParams['middleName'],
@@ -49,7 +47,8 @@ export const peopleResolver: ResolveFn<Observable<PaginatedListOfPersonResponse>
     communityId: route.queryParams['communityId'],
     streetAndNumber: route.queryParams['streetAndNumber'],
     isDisabled: route.data['isDisabled'] ? route.data['isDisabled'] : false,
-    isUser: route.data['isUser'],
+    isUser: route.queryParams['auth'],
+    showBaseOnly: route.queryParams['showBaseOnly'],
     pageNumber: !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1,
     pageSize: !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5
   }

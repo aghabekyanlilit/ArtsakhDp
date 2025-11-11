@@ -60,6 +60,25 @@
           <mat-datepicker #birthdateEnd></mat-datepicker>
         </mat-form-field>
         <app-address-form [formGroup]="address" class="address"></app-address-form>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'person.hasAccount' | translate }}</mat-label>
+          <mat-select formControlName="auth">
+            <mat-option [value]="true">{{ 'person.authorized' | translate }}</mat-option>
+            <mat-option [value]="false">{{ 'person.unauthorized' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'person.language' | translate }}</mat-label>
+          <mat-select formControlName="language">
+            <mat-option *ngFor="let language of languages"
+                        [value]="Language[language]">
+              {{ 'languages.' + Language[language] | translate }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-checkbox formControlName="showBaseOnly" class="w-100">
+          {{ 'people.showBaseOnly' | translate }}
+        </mat-checkbox>
         <button mat-button (click)="clearFilters()">{{ 'filters.clearAll' | translate }}</button>
       </form>
     </div>
