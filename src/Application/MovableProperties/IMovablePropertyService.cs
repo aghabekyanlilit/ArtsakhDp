@@ -16,7 +16,7 @@ public interface IMovablePropertyService
     Task<PaginatedList<MovablePropertyInfoResponse>> GetPaginatedAsync(
         GetPaginatedMovablePropertiesQuery query,
         CancellationToken cancellationToken);
-    Task<List<UserMovablePropertyResponse>> GetUserMovablePropertiesAsync(
+    Task<List<MovablePropertyResponse>> GetUserMovablePropertiesAsync(
        GetUserMovablePropertiesQuery query,
        CancellationToken cancellationToken);
 

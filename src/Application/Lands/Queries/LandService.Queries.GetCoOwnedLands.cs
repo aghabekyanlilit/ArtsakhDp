@@ -71,7 +71,7 @@ public partial class LandService
             .GroupBy(c => c.AssetId)
             .ToDictionary(
                 g => g.Key,
-                g => g.Select(a => new CoOwnerResponse
+                g => g.Select(a => new OwnerResponse
                 {
                     Id = a.PersonId,
                     FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +

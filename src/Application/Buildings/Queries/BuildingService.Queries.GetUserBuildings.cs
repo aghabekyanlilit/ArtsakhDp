@@ -8,7 +8,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Buildings;
 public partial class BuildingService
 {
-    public async Task<List<UserBuildingResponse>> GetUserBuildingsAsync(
+    public async Task<List<BuildingResponse>> GetUserBuildingsAsync(
         GetUserBuildingsQuery query,
         CancellationToken cancellationToken)
     {
@@ -37,6 +37,9 @@ public partial class BuildingService
             .Select(b => new
             {
                 b.Id,
+                PersonId = b.LegalPerson != null
+                    ? b.LegalPerson.PersonId
+                    : b.PersonId,
                 b.BuildingType,
                 b.Area,
                 b.CertificateNumber,
@@ -104,11 +107,33 @@ public partial class BuildingService
                 OwnershipPercentage = a.OwnershipPercentage,
             }).ToList());
 
+        var ownerIds = buildings.Where(b => b.IsAttached).Select(b => b.PersonId).Distinct().ToList();
+        var owners = await context.People
+           .AsNoTracking()
+           .Where(p => ownerIds.Contains(p.Id))
+           .Select(p => new
+           {
+               p.Id,
+               p.SocialCard,
+               p.PersonTranslations
+           })
+           .ToDictionaryAsync(
+               p => p.Id,
+               p => new OwnerResponse
+               {
+                   Id = p.Id,
+                   FullName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName) + " " +
+                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName) + " " +
+                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName),
+                   SocialCard = p.SocialCard
+               },
+               cancellationToken);
+
         var result = buildings.Select(b =>
         {
             var address = addresses.FirstOrDefault(a => a.Id == b.RegistrationAddressId);
 
-            return new UserBuildingResponse
+            return new BuildingResponse
             {
                 Id = b.Id,
                 BuildingType = b.BuildingType,
@@ -125,7 +150,9 @@ public partial class BuildingService
                     ProvinceName = address.ProvinceName,
                     CommunityName = address.CommunityName
                 },
-
+                Owner = b.IsAttached && b.PersonId.HasValue && owners.TryGetValue(b.PersonId.Value, out var owner)
+                    ? owner!
+                    : null!,
                 CoOwners = coOwnersGrouped.TryGetValue(b.Id, out List<OwnerResponse>? value) ? value : [],
                 IsAttached = b.IsAttached
             };

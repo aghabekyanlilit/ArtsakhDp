@@ -112,7 +112,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
     }
 
     [HttpGet("user-legal-people")]
-    public async Task<ActionResult<List<UserLegalPersonResponse>>> GetUserLegalPeople(
+    public async Task<ActionResult<List<LegalPersonResponse>>> GetUserLegalPeople(
         [FromQuery] GetUserLegalPeopleQuery query,
         CancellationToken cancellationToken)
     {

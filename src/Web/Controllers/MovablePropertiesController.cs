@@ -92,7 +92,7 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
     }
 
     [HttpGet("user-movable-properties")]
-    public async Task<ActionResult<List<UserMovablePropertyResponse>>> GetUserMovableProperties(
+    public async Task<ActionResult<List<MovablePropertyResponse>>> GetUserMovableProperties(
     [FromQuery] GetUserMovablePropertiesQuery query,
     CancellationToken cancellationToken)
     {

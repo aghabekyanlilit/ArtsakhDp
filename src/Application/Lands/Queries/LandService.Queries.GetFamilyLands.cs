@@ -82,7 +82,7 @@ public partial class LandService
                            TranslationHelper.GetLocalizedValue(l.PersonTranslations, langCode, t => t.LastName),
                 SocialCard = l.SocialCard
             },
-            CoOwners = [.. l.CoOwners.Select(co => new CoOwnerResponse
+            CoOwners = [.. l.CoOwners.Select(co => new OwnerResponse
             {
                Id = co.PersonId,
                FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +

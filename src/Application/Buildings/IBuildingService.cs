@@ -16,7 +16,7 @@ public interface IBuildingService
     Task<PaginatedList<BuildingInfoResponse>> GetPaginatedAsync(
         GetPaginatedBuildingsQuery query,
         CancellationToken cancellationToken);
-    Task<List<UserBuildingResponse>> GetUserBuildingsAsync(
+    Task<List<BuildingResponse>> GetUserBuildingsAsync(
        GetUserBuildingsQuery query,
        CancellationToken cancellationToken);
     Task<List<BuildingResponse>> GetCoOwnedBuildingsAsync(

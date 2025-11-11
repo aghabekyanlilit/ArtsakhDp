@@ -64,7 +64,7 @@ public partial class LandService
                .ThenInclude(p => p.PersonTranslations)
            .ToListAsync(cancellationToken);
 
-        var coOwners = coOwnersData.Select(a => new CoOwnerResponse
+        var coOwners = coOwnersData.Select(a => new OwnerResponse
         {
             Id = a.PersonId,
             FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.FirstName) + " " +

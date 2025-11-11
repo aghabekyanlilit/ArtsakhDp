@@ -5,6 +5,6 @@ namespace ArtsakhApp.Application.Lands.Models.Responses;
 public class LandResponse : LandBaseResponse
 {
     public OwnerResponse Owner { get; set; }
-    public List<CoOwnerResponse> CoOwners { get; set; }
+    public List<OwnerResponse> CoOwners { get; set; }
     public bool IsAttached { get; set; }
 }

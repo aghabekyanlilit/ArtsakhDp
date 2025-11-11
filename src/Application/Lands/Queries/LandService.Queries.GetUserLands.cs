@@ -8,7 +8,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Lands;
 public partial class LandService
 {
-    public async Task<List<UserLandResponse>> GetUserLandsAsync(
+    public async Task<List<LandResponse>> GetUserLandsAsync(
       GetUserLandsQuery query,
       CancellationToken cancellationToken)
     {
@@ -38,6 +38,9 @@ public partial class LandService
             .Select(l => new
             {
                 l.Id,
+                PersonId = l.LegalPerson != null
+                    ? l.LegalPerson.PersonId
+                    : l.PersonId,
                 l.LandType,
                 l.Area,
                 l.CertificateNumber,
@@ -71,7 +74,29 @@ public partial class LandService
             })
             .ToListAsync(cancellationToken);
 
-        var result = lands.Select(l => new UserLandResponse
+        var ownerIds = lands.Where(b => b.IsAttached).Select(b => b.PersonId).Distinct().ToList();
+        var owners = await context.People
+           .AsNoTracking()
+           .Where(p => ownerIds.Contains(p.Id))
+           .Select(p => new
+           {
+               p.Id,
+               p.SocialCard,
+               p.PersonTranslations
+           })
+           .ToDictionaryAsync(
+               p => p.Id,
+               p => new OwnerResponse
+               {
+                   Id = p.Id,
+                   FullName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName) + " " +
+                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName) + " " +
+                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName),
+                   SocialCard = p.SocialCard
+               },
+               cancellationToken);
+
+        var result = lands.Select(l => new LandResponse
         {
             Id = l.Id,
             LandType = l.LandType,
@@ -88,6 +113,9 @@ public partial class LandService
                 CommunityName = l.Address.CommunityContents.FirstOrDefault(c => c.Language == language)?.Name ?? "",
                 StreetAndNumber = l.Address.StreetAndNumber
             },
+            Owner = l.IsAttached && l.PersonId.HasValue && owners.TryGetValue(l.PersonId.Value, out var owner)
+                    ? owner!
+                    : null!,
             CoOwners = [.. l.CoOwners.Select(co => new OwnerResponse
             {
                Id = co.PersonId,

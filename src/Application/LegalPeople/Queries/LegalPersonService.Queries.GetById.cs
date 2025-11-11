@@ -99,7 +99,8 @@ public partial class LegalPersonService
                 FullName = TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.FirstName)
                             + " " +
                            TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.LastName),
-                SocialCard = legalPerson.OwnerSocialCard
+                SocialCard = legalPerson.OwnerSocialCard,
+                OwnershipPercentage = legalPerson.OwnershipPercentage
             },
             CoOwners = coOwners,
         };

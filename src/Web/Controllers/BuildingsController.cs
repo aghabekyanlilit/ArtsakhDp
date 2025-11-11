@@ -88,7 +88,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
     }
 
     [HttpGet("user-buildings")]
-    public async Task<ActionResult<List<UserBuildingResponse>>> GetUserBuildings(
+    public async Task<ActionResult<List<BuildingResponse>>> GetUserBuildings(
       [FromQuery] GetUserBuildingsQuery query,
       CancellationToken cancellationToken)
     {

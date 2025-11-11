@@ -746,7 +746,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/UserBuildingResponse"
+                    "$ref": "#/components/schemas/BuildingResponse"
                   }
                 }
               }
@@ -2022,7 +2022,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/UserLandResponse"
+                    "$ref": "#/components/schemas/LandResponse"
                   }
                 }
               }
@@ -2632,7 +2632,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/UserLegalPersonResponse"
+                    "$ref": "#/components/schemas/LegalPersonResponse"
                   }
                 }
               }
@@ -3238,7 +3238,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/UserMovablePropertyResponse"
+                    "$ref": "#/components/schemas/MovablePropertyResponse"
                   }
                 }
               }
@@ -8601,28 +8601,6 @@
           }
         ]
       },
-      "UserBuildingResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/BuildingBaseResponse"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "coOwners": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/OwnerResponse"
-                }
-              },
-              "isAttached": {
-                "type": "boolean"
-              }
-            }
-          }
-        ]
-      },
       "ChangeVerificationStatusCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -9081,7 +9059,7 @@
               "coOwners": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/CoOwnerResponse"
+                  "$ref": "#/components/schemas/OwnerResponse"
                 }
               },
               "isAttached": {
@@ -9179,28 +9157,6 @@
               "additionalCoOwnerCount": {
                 "type": "integer",
                 "format": "int32"
-              }
-            }
-          }
-        ]
-      },
-      "UserLandResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/LandBaseResponse"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "coOwners": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/OwnerResponse"
-                }
-              },
-              "isAttached": {
-                "type": "boolean"
               }
             }
           }
@@ -9502,28 +9458,6 @@
           }
         ]
       },
-      "UserLegalPersonResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/LegalPersonBaseResponse"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "coOwners": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/OwnerResponse"
-                }
-              },
-              "isAttached": {
-                "type": "boolean"
-              }
-            }
-          }
-        ]
-      },
       "CreateMovablePropertyCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -9755,28 +9689,6 @@
               "additionalCoOwnerCount": {
                 "type": "integer",
                 "format": "int32"
-              }
-            }
-          }
-        ]
-      },
-      "UserMovablePropertyResponse": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/MovablePropertyBaseResponse"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "coOwners": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/OwnerResponse"
-                }
-              },
-              "isAttached": {
-                "type": "boolean"
               }
             }
           }

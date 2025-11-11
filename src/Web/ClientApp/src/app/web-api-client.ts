@@ -497,7 +497,7 @@ export interface IBuildingsClient {
     buildings_Update(request: UpdateBuildingCommand): Observable<void>;
     buildings_GetPaginated(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, buildingType: BuildingType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfBuildingInfoResponse>;
     buildings_GetById(id: string, language: Language | undefined): Observable<BuildingResponse>;
-    buildings_GetUserBuildings(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<UserBuildingResponse[]>;
+    buildings_GetUserBuildings(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     buildings_GetCoOwnedBuildings(personId: string | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
     buildings_GetFamilyBuildings(headPersonId: string | undefined, language: Language | undefined): Observable<BuildingResponse[]>;
@@ -765,7 +765,7 @@ export class BuildingsClient implements IBuildingsClient {
         return _observableOf(null as any);
     }
 
-    buildings_GetUserBuildings(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<UserBuildingResponse[]> {
+    buildings_GetUserBuildings(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<BuildingResponse[]> {
         let url_ = this.baseUrl + "/api/Buildings/user-buildings?";
         if (personId !== undefined && personId !== null)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
@@ -792,14 +792,14 @@ export class BuildingsClient implements IBuildingsClient {
                 try {
                     return this.processBuildings_GetUserBuildings(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<UserBuildingResponse[]>;
+                    return _observableThrow(e) as any as Observable<BuildingResponse[]>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<UserBuildingResponse[]>;
+                return _observableThrow(response_) as any as Observable<BuildingResponse[]>;
         }));
     }
 
-    protected processBuildings_GetUserBuildings(response: HttpResponseBase): Observable<UserBuildingResponse[]> {
+    protected processBuildings_GetUserBuildings(response: HttpResponseBase): Observable<BuildingResponse[]> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -813,7 +813,7 @@ export class BuildingsClient implements IBuildingsClient {
             if (Array.isArray(resultData200)) {
                 result200 = [] as any;
                 for (let item of resultData200)
-                    result200!.push(UserBuildingResponse.fromJS(item));
+                    result200!.push(BuildingResponse.fromJS(item));
             }
             else {
                 result200 = <any>null;
@@ -1988,7 +1988,7 @@ export interface ILandsClient {
     lands_Update(request: UpdateLandCommand): Observable<void>;
     lands_GetPaginated(language: Language | undefined, code: string | null | undefined, certificateNumber: string | null | undefined, minArea: number | null | undefined, maxArea: number | null | undefined, landType: LandType | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLandInfoResponse>;
     lands_GetById(id: string, language: Language | undefined): Observable<LandResponse>;
-    lands_GetUserLands(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<UserLandResponse[]>;
+    lands_GetUserLands(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]>;
     lands_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     lands_GetCoOwnedLands(personId: string | undefined, language: Language | undefined): Observable<LandResponse[]>;
     lands_GetFamilyLands(headPersonId: string | undefined, language: Language | undefined): Observable<LandResponse[]>;
@@ -2256,7 +2256,7 @@ export class LandsClient implements ILandsClient {
         return _observableOf(null as any);
     }
 
-    lands_GetUserLands(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<UserLandResponse[]> {
+    lands_GetUserLands(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<LandResponse[]> {
         let url_ = this.baseUrl + "/api/Lands/user-lands?";
         if (personId !== undefined && personId !== null)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
@@ -2283,14 +2283,14 @@ export class LandsClient implements ILandsClient {
                 try {
                     return this.processLands_GetUserLands(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<UserLandResponse[]>;
+                    return _observableThrow(e) as any as Observable<LandResponse[]>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<UserLandResponse[]>;
+                return _observableThrow(response_) as any as Observable<LandResponse[]>;
         }));
     }
 
-    protected processLands_GetUserLands(response: HttpResponseBase): Observable<UserLandResponse[]> {
+    protected processLands_GetUserLands(response: HttpResponseBase): Observable<LandResponse[]> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -2304,7 +2304,7 @@ export class LandsClient implements ILandsClient {
             if (Array.isArray(resultData200)) {
                 result200 = [] as any;
                 for (let item of resultData200)
-                    result200!.push(UserLandResponse.fromJS(item));
+                    result200!.push(LandResponse.fromJS(item));
             }
             else {
                 result200 = <any>null;
@@ -2593,7 +2593,7 @@ export interface ILegalPeopleClient {
     legalPeople_Update(request: UpdateLegalPersonCommand): Observable<void>;
     legalPeople_GetPaginated(language: Language | undefined, code: string | null | undefined, name: string | null | undefined, taxNumber: string | null | undefined, organizationType: OrganizationType | null | undefined, registrationNumber: string | null | undefined, registrationDateStart: string | null | undefined, registrationDateEnd: string | null | undefined, minOwnershipPercentage: number | null | undefined, maxOwnershipPercentage: number | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfLegalPersonInfoResponse>;
     legalPeople_GetById(id: string, language: Language | undefined): Observable<LegalPersonResponse>;
-    legalPeople_GetUserLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<UserLegalPersonResponse[]>;
+    legalPeople_GetUserLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
     legalPeople_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     legalPeople_GetCoOwnedLegalPeople(personId: string | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
     legalPeople_GetFamilyLegalPeople(headPersonId: string | undefined, language: Language | undefined): Observable<LegalPersonResponse[]>;
@@ -2869,7 +2869,7 @@ export class LegalPeopleClient implements ILegalPeopleClient {
         return _observableOf(null as any);
     }
 
-    legalPeople_GetUserLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<UserLegalPersonResponse[]> {
+    legalPeople_GetUserLegalPeople(personId: string | null | undefined, language: Language | undefined): Observable<LegalPersonResponse[]> {
         let url_ = this.baseUrl + "/api/LegalPeople/user-legal-people?";
         if (personId !== undefined && personId !== null)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
@@ -2894,14 +2894,14 @@ export class LegalPeopleClient implements ILegalPeopleClient {
                 try {
                     return this.processLegalPeople_GetUserLegalPeople(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<UserLegalPersonResponse[]>;
+                    return _observableThrow(e) as any as Observable<LegalPersonResponse[]>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<UserLegalPersonResponse[]>;
+                return _observableThrow(response_) as any as Observable<LegalPersonResponse[]>;
         }));
     }
 
-    protected processLegalPeople_GetUserLegalPeople(response: HttpResponseBase): Observable<UserLegalPersonResponse[]> {
+    protected processLegalPeople_GetUserLegalPeople(response: HttpResponseBase): Observable<LegalPersonResponse[]> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -2915,7 +2915,7 @@ export class LegalPeopleClient implements ILegalPeopleClient {
             if (Array.isArray(resultData200)) {
                 result200 = [] as any;
                 for (let item of resultData200)
-                    result200!.push(UserLegalPersonResponse.fromJS(item));
+                    result200!.push(LegalPersonResponse.fromJS(item));
             }
             else {
                 result200 = <any>null;
@@ -3212,7 +3212,7 @@ export interface IMovablePropertiesClient {
     movableProperties_Update(request: UpdateMovablePropertyCommand): Observable<void>;
     movableProperties_GetPaginated(language: Language | undefined, code: string | null | undefined, brand: string | null | undefined, bodyType: string | null | undefined, releaseDateStart: string | null | undefined, releaseDateEnd: string | null | undefined, vinCode: string | null | undefined, registrationNumber: string | null | undefined, type: MovablePropertyType | null | undefined, verificationStatus: VerificationStatus | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfMovablePropertyInfoResponse>;
     movableProperties_GetById(id: string, language: Language | undefined): Observable<MovablePropertyResponse>;
-    movableProperties_GetUserMovableProperties(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<UserMovablePropertyResponse[]>;
+    movableProperties_GetUserMovableProperties(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_ChangeStatus(command: ChangeVerificationStatusCommand): Observable<FileResponse>;
     movableProperties_GetCoOwnedMovableProperties(personId: string | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
     movableProperties_GetFamilyMovableProperties(headPersonId: string | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]>;
@@ -3478,7 +3478,7 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
         return _observableOf(null as any);
     }
 
-    movableProperties_GetUserMovableProperties(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<UserMovablePropertyResponse[]> {
+    movableProperties_GetUserMovableProperties(personId: string | null | undefined, legalPersonId: string | null | undefined, language: Language | undefined): Observable<MovablePropertyResponse[]> {
         let url_ = this.baseUrl + "/api/MovableProperties/user-movable-properties?";
         if (personId !== undefined && personId !== null)
             url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
@@ -3505,14 +3505,14 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
                 try {
                     return this.processMovableProperties_GetUserMovableProperties(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<UserMovablePropertyResponse[]>;
+                    return _observableThrow(e) as any as Observable<MovablePropertyResponse[]>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<UserMovablePropertyResponse[]>;
+                return _observableThrow(response_) as any as Observable<MovablePropertyResponse[]>;
         }));
     }
 
-    protected processMovableProperties_GetUserMovableProperties(response: HttpResponseBase): Observable<UserMovablePropertyResponse[]> {
+    protected processMovableProperties_GetUserMovableProperties(response: HttpResponseBase): Observable<MovablePropertyResponse[]> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -3526,7 +3526,7 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
             if (Array.isArray(resultData200)) {
                 result200 = [] as any;
                 for (let item of resultData200)
-                    result200!.push(UserMovablePropertyResponse.fromJS(item));
+                    result200!.push(MovablePropertyResponse.fromJS(item));
             }
             else {
                 result200 = <any>null;
@@ -9271,51 +9271,6 @@ export interface IBuildingInfoResponse extends IBuildingBaseResponse {
     additionalCoOwnerCount?: number;
 }
 
-export class UserBuildingResponse extends BuildingBaseResponse implements IUserBuildingResponse {
-    coOwners?: OwnerResponse[];
-    isAttached?: boolean;
-
-    constructor(data?: IUserBuildingResponse) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
-            if (Array.isArray(_data["coOwners"])) {
-                this.coOwners = [] as any;
-                for (let item of _data["coOwners"])
-                    this.coOwners!.push(OwnerResponse.fromJS(item));
-            }
-            this.isAttached = _data["isAttached"];
-        }
-    }
-
-    static override fromJS(data: any): UserBuildingResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new UserBuildingResponse();
-        result.init(data);
-        return result;
-    }
-
-    override toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.coOwners)) {
-            data["coOwners"] = [];
-            for (let item of this.coOwners)
-                data["coOwners"].push(item.toJSON());
-        }
-        data["isAttached"] = this.isAttached;
-        super.toJSON(data);
-        return data;
-    }
-}
-
-export interface IUserBuildingResponse extends IBuildingBaseResponse {
-    coOwners?: OwnerResponse[];
-    isAttached?: boolean;
-}
-
 export class ChangeVerificationStatusCommand implements IChangeVerificationStatusCommand {
     entityId?: string;
     newStatus?: VerificationStatus;
@@ -10339,7 +10294,7 @@ export interface ILandBaseResponse {
 
 export class LandResponse extends LandBaseResponse implements ILandResponse {
     owner?: OwnerResponse;
-    coOwners?: CoOwnerResponse[];
+    coOwners?: OwnerResponse[];
     isAttached?: boolean;
 
     constructor(data?: ILandResponse) {
@@ -10353,7 +10308,7 @@ export class LandResponse extends LandBaseResponse implements ILandResponse {
             if (Array.isArray(_data["coOwners"])) {
                 this.coOwners = [] as any;
                 for (let item of _data["coOwners"])
-                    this.coOwners!.push(CoOwnerResponse.fromJS(item));
+                    this.coOwners!.push(OwnerResponse.fromJS(item));
             }
             this.isAttached = _data["isAttached"];
         }
@@ -10382,7 +10337,7 @@ export class LandResponse extends LandBaseResponse implements ILandResponse {
 
 export interface ILandResponse extends ILandBaseResponse {
     owner?: OwnerResponse;
-    coOwners?: CoOwnerResponse[];
+    coOwners?: OwnerResponse[];
     isAttached?: boolean;
 }
 
@@ -10489,51 +10444,6 @@ export interface ILandInfoResponse extends ILandBaseResponse {
     ownerFullName?: string | undefined;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
-}
-
-export class UserLandResponse extends LandBaseResponse implements IUserLandResponse {
-    coOwners?: OwnerResponse[];
-    isAttached?: boolean;
-
-    constructor(data?: IUserLandResponse) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
-            if (Array.isArray(_data["coOwners"])) {
-                this.coOwners = [] as any;
-                for (let item of _data["coOwners"])
-                    this.coOwners!.push(OwnerResponse.fromJS(item));
-            }
-            this.isAttached = _data["isAttached"];
-        }
-    }
-
-    static override fromJS(data: any): UserLandResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new UserLandResponse();
-        result.init(data);
-        return result;
-    }
-
-    override toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.coOwners)) {
-            data["coOwners"] = [];
-            for (let item of this.coOwners)
-                data["coOwners"].push(item.toJSON());
-        }
-        data["isAttached"] = this.isAttached;
-        super.toJSON(data);
-        return data;
-    }
-}
-
-export interface IUserLandResponse extends ILandBaseResponse {
-    coOwners?: OwnerResponse[];
-    isAttached?: boolean;
 }
 
 export class CreateLegalPersonCommand implements ICreateLegalPersonCommand {
@@ -10986,51 +10896,6 @@ export interface ILegalPersonInfoResponse extends ILegalPersonBaseResponse {
     additionalCoOwnerCount?: number;
 }
 
-export class UserLegalPersonResponse extends LegalPersonBaseResponse implements IUserLegalPersonResponse {
-    coOwners?: OwnerResponse[];
-    isAttached?: boolean;
-
-    constructor(data?: IUserLegalPersonResponse) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
-            if (Array.isArray(_data["coOwners"])) {
-                this.coOwners = [] as any;
-                for (let item of _data["coOwners"])
-                    this.coOwners!.push(OwnerResponse.fromJS(item));
-            }
-            this.isAttached = _data["isAttached"];
-        }
-    }
-
-    static override fromJS(data: any): UserLegalPersonResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new UserLegalPersonResponse();
-        result.init(data);
-        return result;
-    }
-
-    override toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.coOwners)) {
-            data["coOwners"] = [];
-            for (let item of this.coOwners)
-                data["coOwners"].push(item.toJSON());
-        }
-        data["isAttached"] = this.isAttached;
-        super.toJSON(data);
-        return data;
-    }
-}
-
-export interface IUserLegalPersonResponse extends ILegalPersonBaseResponse {
-    coOwners?: OwnerResponse[];
-    isAttached?: boolean;
-}
-
 export class CreateMovablePropertyCommand implements ICreateMovablePropertyCommand {
     ownerPersonId?: string | undefined;
     legalPersonId?: string | undefined;
@@ -11431,51 +11296,6 @@ export interface IMovablePropertyInfoResponse extends IMovablePropertyBaseRespon
     ownerFullName?: string | undefined;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
-}
-
-export class UserMovablePropertyResponse extends MovablePropertyBaseResponse implements IUserMovablePropertyResponse {
-    coOwners?: OwnerResponse[];
-    isAttached?: boolean;
-
-    constructor(data?: IUserMovablePropertyResponse) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
-            if (Array.isArray(_data["coOwners"])) {
-                this.coOwners = [] as any;
-                for (let item of _data["coOwners"])
-                    this.coOwners!.push(OwnerResponse.fromJS(item));
-            }
-            this.isAttached = _data["isAttached"];
-        }
-    }
-
-    static override fromJS(data: any): UserMovablePropertyResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new UserMovablePropertyResponse();
-        result.init(data);
-        return result;
-    }
-
-    override toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.coOwners)) {
-            data["coOwners"] = [];
-            for (let item of this.coOwners)
-                data["coOwners"].push(item.toJSON());
-        }
-        data["isAttached"] = this.isAttached;
-        super.toJSON(data);
-        return data;
-    }
-}
-
-export interface IUserMovablePropertyResponse extends IMovablePropertyBaseResponse {
-    coOwners?: OwnerResponse[];
-    isAttached?: boolean;
 }
 
 export class CreateNotificationByFilterRequest implements ICreateNotificationByFilterRequest {

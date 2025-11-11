@@ -2,12 +2,13 @@
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.MovableProperties;
 public partial class MovablePropertyService
 {
-    public async Task<List<UserMovablePropertyResponse>> GetUserMovablePropertiesAsync(
+    public async Task<List<MovablePropertyResponse>> GetUserMovablePropertiesAsync(
         GetUserMovablePropertiesQuery query,
         CancellationToken cancellationToken)
     {
@@ -37,6 +38,9 @@ public partial class MovablePropertyService
             .Select(b => new
             {
                 b.Id,
+                PersonId = b.LegalPerson != null
+                  ? b.LegalPerson.PersonId
+                  : b.PersonId,
                 b.Type,
                 b.Brand,
                 b.BodyType,
@@ -66,7 +70,29 @@ public partial class MovablePropertyService
             })
             .ToListAsync(cancellationToken);
 
-        var result = movables.Select(b => new UserMovablePropertyResponse
+        var ownerIds = movables.Where(b => b.IsAttached).Select(b => b.PersonId).Distinct().ToList();
+        var owners = await context.People
+           .AsNoTracking()
+           .Where(p => ownerIds.Contains(p.Id))
+           .Select(p => new
+           {
+               p.Id,
+               p.SocialCard,
+               p.PersonTranslations
+           })
+           .ToDictionaryAsync(
+               p => p.Id,
+               p => new OwnerResponse
+               {
+                   Id = p.Id,
+                   FullName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName) + " " +
+                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName) + " " +
+                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName),
+                   SocialCard = p.SocialCard
+               },
+               cancellationToken);
+
+        var result = movables.Select(b => new MovablePropertyResponse
         {
             Id = b.Id,
             Type = b.Type,
@@ -79,6 +105,9 @@ public partial class MovablePropertyService
             HasTechnicalPassportFiles = b.HasTechnicalPassportFiles,
             VerificationStatus = b.VerificationStatus,
             Code = b.Code,
+            Owner = b.IsAttached && b.PersonId.HasValue && owners.TryGetValue(b.PersonId.Value, out var owner)
+                 ? owner!
+                 : null!,
             CoOwners = [.. b.CoOwners.Select(co => new OwnerResponse
             {
                 Id = co.PersonId,

@@ -82,7 +82,7 @@ public class LandsController(ILandService landService) : ApiControllerBase
     }
 
     [HttpGet("user-lands")]
-    public async Task<ActionResult<List<UserLandResponse>>> GetUserLands(
+    public async Task<ActionResult<List<LandResponse>>> GetUserLands(
     [FromQuery] GetUserLandsQuery query,
     CancellationToken cancellationToken)
     {
