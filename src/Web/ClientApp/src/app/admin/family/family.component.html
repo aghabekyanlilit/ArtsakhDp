@@ -78,10 +78,16 @@
     </div>
   </mat-drawer>
   <div class="families-container">
-    <button type="button" mat-stroked-button (click)="drawer.toggle()">
-      <mat-icon>filter_list</mat-icon>
-      {{ 'table.filters' | translate }}
-    </button>
+    <div class="flex-row-between w-100">
+      <button type="button" mat-stroked-button (click)="drawer.toggle()">
+        <mat-icon>filter_list</mat-icon>
+        {{ 'table.filters' | translate }}
+      </button>
+      <button mat-stroked-button (click)="export()">
+        <mat-icon class="material-icons-outlined">file_download</mat-icon>
+        {{ 'people.export' | translate }}
+      </button>
+    </div>
     <div class="w-100">
       <div class="table-container">
         <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 demo-table">
@@ -182,3 +188,7 @@
     </div>
   </div>
 </mat-drawer-container>
+
+<div *ngIf="isLoading()" class="mat-spinner-container">
+  <app-loader></app-loader>
+</div>

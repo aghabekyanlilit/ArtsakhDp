@@ -3,26 +3,19 @@ import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {GetLegalEntitiesQuery, LostPropertiesService} from "../lost-properties.service";
-import {
-  BuildingInfoResponse,
-  LandInfoResponse, LegalPersonInfoResponse, OrganizationType,
+import {LegalPersonInfoResponse, OrganizationType,
   PaginatedListOfLegalPersonInfoResponse,
   RepublicFilter,
   VerificationStatus
 } from "../../../web-api-client";
 import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderRow, MatHeaderRowDef, MatRow, MatRowDef, MatTable,
   MatTableDataSource, MatTableModule
 } from "@angular/material/table";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {StatusTab} from "../../people/people.component";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
-import {filter, map, switchMap, tap} from "rxjs/operators";
+import {concatMap, debounceTime, distinctUntilChanged, finalize, throwError} from "rxjs";
+import {catchError, filter, map, switchMap, tap} from "rxjs/operators";
 import {
   PropertyDetails,
   PropertyDetailsDialogComponent,
@@ -39,7 +32,7 @@ import {MatSelect} from "@angular/material/select";
 import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
 import {DatePipe, formatDate, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {
   MatDatepickerToggle,
   MatDateRangeInput,
@@ -55,6 +48,7 @@ import {InformationType} from "../../../auth-api-client";
 import { getActionType } from '../change-status/getActionType';
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
+import {SnackbarService} from "../../../core/services/snackbar.service";
 
 @Component({
   selector: 'app-legal-entities',
@@ -109,6 +103,8 @@ export class LegalEntitiesComponent implements OnInit{
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private lostProperties = inject(LostPropertiesService);
+  private translate = inject(TranslateService);
+  private snackbar = inject(SnackbarService);
   protected readonly organizationType = OrganizationType;
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
@@ -355,6 +351,31 @@ export class LegalEntitiesComponent implements OnInit{
       })
     ).subscribe();
   }
+
+  export(){
+    this.isLoading = true;
+    const queryParams = this.activatedRoute.snapshot.queryParams;
+    let query = Object.assign(new GetLegalEntitiesQuery(), queryParams);
+
+    this.lostProperties.exportLegalEntities(query).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res=>{
+        const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'legal-entities.xlsx';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      }),
+      catchError(res => {
+        this.snackbar.error(this.translate.instant('messages.fileDownloadFailed'))
+        return throwError(() => res)
+      }),
+      finalize(() => this.isLoading = false)
+    ).subscribe();
+  }
+
 
   protected readonly getActionType = getActionType;
   protected readonly InformationType = InformationType;

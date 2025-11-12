@@ -8,9 +8,9 @@ import {
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {map, tap} from "rxjs/operators";
-import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
-import {GetFamilyHeadsQuery} from "./family.service";
+import {catchError, map, tap} from "rxjs/operators";
+import {debounceTime, distinctUntilChanged, finalize, throwError} from "rxjs";
+import {FamilyService, GetFamilyHeadsQuery} from "./family.service";
 import {AddressFormComponent} from "../../shared/address-form/address-form.component";
 import {MatButton, MatIconButton} from "@angular/material/button";
 import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
@@ -19,10 +19,9 @@ import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
-import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
-import {DatePipe, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
+import {DatePipe, NgForOf, NgIf} from "@angular/common";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatTooltip} from "@angular/material/tooltip";
 import {
   MatDatepickerToggle,
@@ -32,13 +31,14 @@ import {
   MatStartDate
 } from "@angular/material/datepicker";
 import {VerificationStatusComponent} from "../../shared/verification-status/verification-status.component";
+import {SnackbarService} from "../../core/services/snackbar.service";
+import {LoaderComponent} from "../../shared/loader/loader.component";
 
 @Component({
   selector: 'app-family',
   standalone: true,
   imports: [MatTableModule, AddressFormComponent, FormsModule, MatButton, MatDrawer, MatDrawerContainer, MatFormField,
-    MatIcon, MatIconButton, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, MatTab, MatTabGroup, MatTabLabel, NgIf,
-    NgTemplateOutlet, NgxIntlTelInputModule, ReactiveFormsModule, TranslatePipe, MatPaginator, MatTooltip, MatDateRangeInput, MatDateRangePicker, MatDatepickerToggle, MatEndDate, MatStartDate, NgForOf, RouterLink, DatePipe, VerificationStatusComponent],
+    MatIcon, MatIconButton, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, NgIf, NgxIntlTelInputModule, ReactiveFormsModule, TranslatePipe, MatPaginator, MatTooltip, MatDateRangeInput, MatDateRangePicker, MatDatepickerToggle, MatEndDate, MatStartDate, NgForOf, RouterLink, DatePipe, VerificationStatusComponent, LoaderComponent],
   templateUrl: './family.component.html',
   styleUrl: './family.component.css'
 })
@@ -46,6 +46,9 @@ export class FamilyComponent implements OnInit{
   private destroyRef = inject(DestroyRef);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
+  private familyService = inject(FamilyService);
+  private translate = inject(TranslateService);
+  private snackbar = inject(SnackbarService);
   filterDrawerOpened = signal<boolean>(false);
   protected readonly identityDocumentType = IdentityDocumentType;
   identityDocumentTypes = Object.keys(IdentityDocumentType).filter(key => !isNaN(Number(key)));
@@ -55,7 +58,7 @@ export class FamilyComponent implements OnInit{
   @ViewChild(MatPaginator) paginator: MatPaginator;
   verificationStatuses = Object.keys(VerificationStatus).filter(key => !isNaN(Number(key)));
   filterForm: FormGroup;
-  isLoading = false;
+  isLoading = signal<boolean>(false);
   length = 100;
   pageSize = 5;
   pageIndex = 0;
@@ -67,7 +70,7 @@ export class FamilyComponent implements OnInit{
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfFamilyHeadResponse),
       tap(data=>{
-        this.isLoading = true;
+        this.isLoading.set(true);
         const queryParams = Object.assign(
           new GetFamilyHeadsQuery(),
           this.activatedRoute.snapshot.queryParams
@@ -82,9 +85,9 @@ export class FamilyComponent implements OnInit{
 
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
-        this.isLoading = false;
+        this.isLoading.set(false);
       }),
-      finalize(() => this.isLoading = false)
+      finalize(() => this.isLoading.set(false))
     ).subscribe();
   }
 
@@ -118,6 +121,7 @@ export class FamilyComponent implements OnInit{
       debounceTime(800),
       distinctUntilChanged(),
       tap(value=>{
+        this.isLoading.set(true)
         const { address, ...rest } = value;
 
         const queryParams = {
@@ -130,7 +134,7 @@ export class FamilyComponent implements OnInit{
           queryParams: queryParams
         })
       }),
-      finalize(() => this.isLoading = false)
+      finalize(() => this.isLoading.set(false))
     ).subscribe()
   }
 
@@ -139,7 +143,7 @@ export class FamilyComponent implements OnInit{
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -152,7 +156,7 @@ export class FamilyComponent implements OnInit{
       },
       queryParamsHandling: 'merge'
     });
-    this.isLoading = false;
+    this.isLoading.set(false);
   }
 
   checkQueryParams(query: GetFamilyHeadsQuery){
@@ -188,6 +192,30 @@ export class FamilyComponent implements OnInit{
 
   focusField(event: Event) {
     event.stopPropagation();
+  }
+
+  export(){
+    this.isLoading.set(true);
+    const queryParams = this.activatedRoute.snapshot.queryParams;
+    let query = Object.assign(new GetFamilyHeadsQuery(), queryParams);
+
+    this.familyService.exportFamily(query).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res=>{
+        const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'family.xlsx';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      }),
+      catchError(res => {
+        this.snackbar.error(this.translate.instant('messages.fileDownloadFailed'))
+        return throwError(() => res)
+      }),
+      finalize(() => this.isLoading.set(false))
+    ).subscribe();
   }
 
   protected readonly organizationType = OrganizationType;

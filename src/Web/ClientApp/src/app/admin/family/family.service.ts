@@ -38,4 +38,12 @@ export class FamilyService {
       query.republicId, query.provinceId, query.communityId, query.streetAndNumber, query.verificationStatus,
       query.minFamilyMembersCount, query.maxFamilyMembersCount, query.pageNumber, query.pageSize);
   }
+
+  exportFamily(query: GetFamilyHeadsQuery){
+    return this.#personRelationships.personRelationships_ExportFamilyHeads(this.#languageService.currentLanguageEnum,
+      query.firstname, query.lastname, query.middleName, query.phoneNumber, query.email, query.socialCard,
+      query.identityDocumentType, query.identityDocumentNumber, query.birthdateStart, query.birthdateEnd,
+      query.republicId, query.provinceId, query.communityId, query.streetAndNumber, query.verificationStatus,
+      query.minFamilyMembersCount, query.maxFamilyMembersCount, query.pageNumber, query.pageSize)
+  }
 }

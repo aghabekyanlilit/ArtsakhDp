@@ -39,10 +39,16 @@
     </div>
   </mat-drawer>
   <div class="lands-container">
-    <button type="button" mat-stroked-button (click)="drawer.toggle()">
-      <mat-icon>filter_list</mat-icon>
-      {{ 'table.filters' | translate }}
-    </button>
+    <div class="flex-row-between w-100">
+      <button type="button" mat-stroked-button (click)="drawer.toggle()">
+        <mat-icon>filter_list</mat-icon>
+        {{ 'table.filters' | translate }}
+      </button>
+      <button mat-stroked-button (click)="exportLands()">
+        <mat-icon class="material-icons-outlined">file_download</mat-icon>
+        {{ 'people.export' | translate }}
+      </button>
+    </div>
     <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start"
                    (selectedIndexChange)="onTabChange($event)"
                    [selectedIndex]="selectedIndex()">

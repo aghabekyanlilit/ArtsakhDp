@@ -2,10 +2,9 @@ import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
-import {GetMovablePropertiesQuery, LostPropertiesService} from "../lost-properties.service";
+import { GetMovablePropertiesQuery, LostPropertiesService} from "../lost-properties.service";
 import {
-  BuildingInfoResponse,
-  LandInfoResponse, LegalPersonInfoResponse, MovablePropertyInfoResponse,
+  LandInfoResponse, MovablePropertyInfoResponse,
   MovablePropertyType, PaginatedListOfMovablePropertyInfoResponse,
   VerificationStatus
 } from "../../../web-api-client";
@@ -15,8 +14,8 @@ import {
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {StatusTab} from "../../people/people.component";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {filter, map, switchMap, tap} from "rxjs/operators";
-import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {catchError, filter, map, switchMap, tap} from "rxjs/operators";
+import {concatMap, debounceTime, distinctUntilChanged, finalize, throwError} from "rxjs";
 import {
   PropertyDetails,
   PropertyDetailsDialogComponent,
@@ -33,7 +32,7 @@ import {MatSelect} from "@angular/material/select";
 import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
 import {DatePipe, formatDate, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatTooltip} from "@angular/material/tooltip";
 import {
   MatDatepickerToggle,
@@ -49,6 +48,7 @@ import {InformationType} from "../../../auth-api-client";
 import { getActionType } from '../change-status/getActionType';
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
+import {SnackbarService} from "../../../core/services/snackbar.service";
 
 @Component({
   selector: 'app-movable-properties',
@@ -103,6 +103,8 @@ export class MovablePropertiesComponent implements OnInit{
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private lostProperties = inject(LostPropertiesService);
+  private translate = inject(TranslateService);
+  private snackbar = inject(SnackbarService);
   protected readonly movablePropertyType = MovablePropertyType;
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
@@ -325,6 +327,30 @@ export class MovablePropertiesComponent implements OnInit{
         this.router.navigated = false;
         return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
       })
+    ).subscribe();
+  }
+
+  export(){
+    this.isLoading = true;
+    const queryParams = this.activatedRoute.snapshot.queryParams;
+    let query = Object.assign(new GetMovablePropertiesQuery(), queryParams);
+
+    this.lostProperties.exportMovableProperties(query).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res=>{
+        const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'movable-properties.xlsx';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      }),
+      catchError(res => {
+        this.snackbar.error(this.translate.instant('messages.fileDownloadFailed'))
+        return throwError(() => res)
+      }),
+      finalize(() => this.isLoading = false)
     ).subscribe();
   }
 

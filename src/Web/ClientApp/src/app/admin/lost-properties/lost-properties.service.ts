@@ -126,6 +126,12 @@ export class LostPropertiesService {
       query.streetAndNumber, query.verificationStatus, query.pageNumber, query.pageSize);
   }
 
+  exportBuildings(query: GetBuildingsQuery){
+    return this.#buildings.buildings_ExportBuildingsByFilter(this.#languageService.currentLanguageEnum, query.code,
+      query.certificateNumber, query.minArea, query.maxArea, query.buildingType, query.republicId, query.provinceId,
+      query.communityId, query.streetAndNumber, query.verificationStatus, query.pageNumber, query.pageSize);
+  }
+
   getBuildingById(id: string){
     return this.#buildings.buildings_GetById(id, this.#languageService.currentLanguageEnum);
   }
@@ -134,6 +140,12 @@ export class LostPropertiesService {
     return this.#lands.lands_GetPaginated(this.#languageService.currentLanguageEnum, query.code, query.certificateNumber,
       query.minArea, query.maxArea, query.landType, query.republicId, query.provinceId, query.communityId,
       query.streetAndNumber, query.verificationStatus, query.pageNumber, query.pageSize);
+  }
+
+  exportLands(query: GetLandsQuery){
+    return this.#lands.lands_ExportLandsByFilter(this.#languageService.currentLanguageEnum, query.code,
+      query.certificateNumber, query.minArea, query.maxArea, query.landType, query.republicId, query.provinceId,
+      query.communityId, query.streetAndNumber, query.verificationStatus, query.pageNumber, query.pageSize)
   }
 
   getLandById(id: string){
@@ -148,14 +160,27 @@ export class LostPropertiesService {
       query.pageSize);
   }
 
+  exportLegalEntities(query: GetLegalEntitiesQuery){
+    return this.#legalEntities.legalPeople_ExportLegalPeopleByFilter(this.#languageService.currentLanguageEnum,
+      query.code, query.name, query.taxNumber, query.organizationType, query.registrationNumber, query.registrationDateStart,
+      query.registrationDateEnd, query.minOwnershipPercentage, query.maxOwnershipPercentage, query.republicId,
+      query.provinceId, query.communityId, query.streetAndNumber, query.verificationStatus, query.pageNumber, query.pageSize);
+  }
+
   getLegalEntityById(id: string){
     return this.#legalEntities.legalPeople_GetById(id, this.#languageService.currentLanguageEnum)
   }
 
   getMovableProperties(query: GetMovablePropertiesQuery){
-    return this.#movableProperties.movableProperties_GetPaginated(this.#languageService.currentLanguageEnum, query.code, query.brand, query.bodyType, query.releaseDateStart,
-      query.releaseDateEnd, query.vinCode, query.registrationNumber, query.type, query.verificationStatus,
-      query.pageNumber, query.pageSize);
+    return this.#movableProperties.movableProperties_GetPaginated(this.#languageService.currentLanguageEnum, query.code,
+      query.brand, query.bodyType, query.releaseDateStart, query.releaseDateEnd, query.vinCode, query.registrationNumber,
+      query.type, query.verificationStatus, query.pageNumber, query.pageSize);
+  }
+
+  exportMovableProperties(query: GetMovablePropertiesQuery){
+    return this.#movableProperties.movableProperties_ExportMovablePropertiesByFilter(this.#languageService.currentLanguageEnum,
+      query.code, query.brand, query.bodyType, query.releaseDateStart, query.releaseDateEnd, query.vinCode,
+      query.registrationNumber, query.type, query.verificationStatus, query.pageNumber, query.pageSize);
   }
 
   getMovablePropertyById(id: string){

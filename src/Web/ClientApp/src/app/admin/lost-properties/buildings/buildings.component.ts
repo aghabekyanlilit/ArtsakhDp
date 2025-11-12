@@ -1,4 +1,4 @@
-import {Component, computed, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {MatButton, MatIconButton} from "@angular/material/button";
 import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
@@ -6,7 +6,7 @@ import {MatError, MatFormField, MatLabel, MatSuffix} from "@angular/material/for
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {
   BuildingInfoResponse,
@@ -21,9 +21,9 @@ import {StatusTab} from "../../people/people.component";
 import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {MatTooltip} from "@angular/material/tooltip";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
-import {filter, map, switchMap, tap} from "rxjs/operators";
-import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {catchError, filter, map, switchMap, tap} from "rxjs/operators";
+import {concatMap, debounceTime, distinctUntilChanged, finalize, throwError} from "rxjs";
 import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
@@ -36,11 +36,12 @@ import {
 import {GetBuildingsQuery, LostPropertiesService} from "../lost-properties.service";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
-import {ActionType, InformationType, UsersClient} from "../../../auth-api-client";
+import {ActionType, InformationType} from "../../../auth-api-client";
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {getActionType} from "../change-status/getActionType";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
+import {SnackbarService} from "../../../core/services/snackbar.service";
 
 @Component({
   selector: 'app-buildings',
@@ -55,7 +56,6 @@ import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/mat
     MatIconButton,
     MatInput,
     MatLabel,
-    MatSuffix,
     NgxIntlTelInputModule,
     ReactiveFormsModule,
     TranslatePipe,
@@ -73,7 +73,6 @@ import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/mat
     MatSelect,
     NgIf,
     RouterLink,
-    MatProgressSpinner,
     HasPermissionDirective,
     LoaderComponent,
     MatMenuTrigger,
@@ -90,6 +89,8 @@ export class BuildingsComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private lostProperties = inject(LostPropertiesService);
+  private translate = inject(TranslateService);
+  private snackbar = inject(SnackbarService);
   protected readonly BuildingType = BuildingType;
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
@@ -306,6 +307,30 @@ export class BuildingsComponent implements OnInit {
         this.router.navigated = false;
         return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
       })
+    ).subscribe();
+  }
+
+  exportBuildings(){
+    this.isLoading = true;
+    const queryParams = this.activatedRoute.snapshot.queryParams;
+    let query = Object.assign(new GetBuildingsQuery(), queryParams);
+
+    this.lostProperties.exportBuildings(query).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res=>{
+        const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'buildings.xlsx';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      }),
+      catchError(res => {
+        this.snackbar.error(this.translate.instant('messages.fileDownloadFailed'))
+        return throwError(() => res)
+      }),
+      finalize(() => this.isLoading = false)
     ).subscribe();
   }
 
