@@ -86,13 +86,9 @@ public partial class PersonMergeService
 
         var mappedItems = mergeHistories.Items.Select(h =>
         {
-            var mergedFullName = TranslationHelper.GetLocalizedValue(
-                h.MergedPersonTranslations, langCode, t => t.FirstName) + " " +
-                TranslationHelper.GetLocalizedValue(h.MergedPersonTranslations, langCode, t => t.LastName);
+            var mergedFullName = TranslationHelper.GetFullName(h.MergedPersonTranslations, langCode);
 
-            var retainedFullName = TranslationHelper.GetLocalizedValue(
-                h.RetainedPersonTranslations, langCode, t => t.FirstName) + " " +
-                TranslationHelper.GetLocalizedValue(h.RetainedPersonTranslations, langCode, t => t.LastName);
+            var retainedFullName = TranslationHelper.GetFullName(h.RetainedPersonTranslations, langCode);
 
             var mergedByUser = h.MergedByUserProfile is not null
                 ? $"{h.MergedByUserProfile.FirstName} {h.MergedByUserProfile.LastName}"

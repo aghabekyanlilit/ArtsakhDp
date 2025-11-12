@@ -10,7 +10,6 @@ public partial class PersonQueryService
 {
     public async Task<MemoryStream?> ExportPeopleByFilterAsync(GetPeopleByFilterQuery query, CancellationToken cancellationToken)
     {
-        var langCode = (query.Language ?? Language.Hy).ToCode();
         var peopleQueryable = BuildPeopleFilterQuery(query);
 
         var peopleList = await peopleQueryable
@@ -75,10 +74,27 @@ public partial class PersonQueryService
 
         foreach (var item in peopleList)
         {
-            var firstName = TranslationHelper.GetLocalizedValue(item.PersonTranslations, langCode, t => t.FirstName);
-            var lastName = TranslationHelper.GetLocalizedValue(item.PersonTranslations, langCode, t => t.LastName);
-            var middleName = TranslationHelper.GetLocalizedValue(item.PersonTranslations, langCode, t => t.MiddleName);
-            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+            string? languageToUse = null;
+
+            if (query.Language.HasValue)
+            {
+                if (query.ShowBaseOnly == true && item.User != null)
+                    languageToUse = LanguageHelper.ToCode(item.User.PreferredLanguage);
+                else
+                    languageToUse = LanguageHelper.ToCode((Language)query.Language);
+            }
+            else if (item.User != null)
+            {
+                languageToUse = LanguageHelper.ToCode(item.User.PreferredLanguage);
+            }
+            else if (item.User == null)
+            {
+                languageToUse = item.PersonTranslations.OrderBy(t => t.Created).FirstOrDefault()?.Language;
+            }
+
+            languageToUse ??= LanguageHelper.ToCode(Language.Hy);
+
+            var fullName = TranslationHelper.GetFullName(item.PersonTranslations, languageToUse, true);
 
             worksheet.Cells[Y, 1].Value = x;
             worksheet.Cells[Y, 2].Value = fullName;

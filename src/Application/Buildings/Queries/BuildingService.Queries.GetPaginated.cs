@@ -68,9 +68,7 @@ public partial class BuildingService
             VerificationStatus = x.Building.VerificationStatus,
             Address = x.Address,
             OwnerFullName = x.Building.LegalPerson != null ? x.Building.LegalPerson.Name
-                            : TranslationHelper.GetLocalizedValue(x.Building.Person.PersonTranslations, langCode, t => t.FirstName)
-                            + " " +
-                            TranslationHelper.GetLocalizedValue(x.Building.Person.PersonTranslations, langCode, t => t.LastName),
+                            : TranslationHelper.GetFullName(x.Building.Person.PersonTranslations, langCode),
             FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
             AdditionalCoOwnerCount = x.AdditionalCoOwnerCount
         }).ToList();

@@ -49,8 +49,7 @@ public partial class MovablePropertyService
         var coOwners = coOwnersData.Select(a => new OwnerResponse
         {
             Id = a.PersonId,
-            FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.FirstName) + " " +
-                       TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.LastName),
+            FullName = TranslationHelper.GetFullName(a.Person.PersonTranslations, langCode),
             SocialCard = a.Person.SocialCard,
             OwnershipPercentage = a.OwnershipPercentage
         }).ToList();
@@ -60,9 +59,7 @@ public partial class MovablePropertyService
 
         if (movableProperty.PersonOwnerTranslations != null)
         {
-            ownerFullName = TranslationHelper.GetLocalizedValue(movableProperty.PersonOwnerTranslations, langCode, t => t.FirstName)
-                             + " " +
-                             TranslationHelper.GetLocalizedValue(movableProperty.PersonOwnerTranslations, langCode, t => t.LastName);
+            ownerFullName = TranslationHelper.GetFullName(movableProperty.PersonOwnerTranslations, langCode);
             ownerSocialCard = movableProperty.PersonOwnerSocialCard;
         }
 

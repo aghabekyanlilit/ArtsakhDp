@@ -66,9 +66,11 @@ public class UsersController(UserManager<User> userManager,
         }
         else
         {
-            firstName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.FirstName);
-            lastName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.LastName);
-            middleName = TranslationHelper.GetLocalizedValue(user.Person?.PersonTranslations, langCode, t => t.MiddleName);
+            var translation = TranslationHelper.GetLocalizedTranslation(user.Person?.PersonTranslations, langCode);
+
+            firstName = translation?.FirstName ?? string.Empty;
+            lastName = translation?.LastName ?? string.Empty;
+            middleName = translation?.MiddleName ?? string.Empty;
         }
 
         var permissions = await employeeService.GetPermissionsByEmployeeIdAsync(user.Id, CancellationToken.None);

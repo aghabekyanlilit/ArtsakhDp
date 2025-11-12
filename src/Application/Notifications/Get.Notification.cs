@@ -130,10 +130,7 @@ public partial class NotificationService
 
         var customers = users.Items.Select(user =>
         {
-            var firstName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.FirstName);
-            var lastName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.LastName);
-            var middleName = TranslationHelper.GetLocalizedValue(user.PersonTranslations, langCode, t => t.MiddleName);
-            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+            var fullName = TranslationHelper.GetFullName(user.PersonTranslations, langCode, true);
 
             return new PersonForNotificationResponse
             {

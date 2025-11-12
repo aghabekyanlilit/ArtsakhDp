@@ -52,9 +52,7 @@ public partial class MovablePropertyService
             FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
             AdditionalCoOwnerCount = x.AdditionalCoOwnerCount,
             OwnerFullName = x.Property.LegalPerson != null ? x.Property.LegalPerson.Name
-                : TranslationHelper.GetLocalizedValue(x.Property.Person.PersonTranslations, langCode, t => t.FirstName)
-                + " " +
-                TranslationHelper.GetLocalizedValue(x.Property.Person.PersonTranslations, langCode, t => t.LastName),
+                : TranslationHelper.GetFullName(x.Property.Person.PersonTranslations, langCode),
         }).ToList();
 
         return new PaginatedList<MovablePropertyInfoResponse>(result, list.TotalCount, query.PageNumber, query.PageSize);

@@ -48,10 +48,11 @@ public partial class PersonQueryService
         }
 
         var langCode = LanguageHelper.ToCode(request.Language);
+        var translation = TranslationHelper.GetLocalizedTranslation(person.PersonTranslations, langCode);
 
-        var firstName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName);
-        var lastName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName);
-        var middleName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.MiddleName);
+        var firstName = translation?.FirstName;
+        var lastName = translation?.LastName;
+        var middleName = translation?.MiddleName;
 
         return Result<PersonSearchMinimalResponse?>.Success(
             new PersonSearchMinimalResponse
@@ -75,12 +76,7 @@ public partial class PersonQueryService
             return null;
 
         var langCode = LanguageHelper.ToCode(request.Language);
-
-        var firstName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName);
-        var lastName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName);
-        var middleName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.MiddleName);
-
-        var fullName = $"{lastName} {firstName} {middleName}".Trim();
+        var fullName = TranslationHelper.GetFullName(person.PersonTranslations, langCode, true);
 
         return new PersonSearchMinimalResponse
         {

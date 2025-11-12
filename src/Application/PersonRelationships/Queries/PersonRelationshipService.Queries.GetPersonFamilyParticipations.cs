@@ -25,11 +25,7 @@ public partial class PersonRelationshipService
         var result = participations.Select(p =>
         {
             var langCode = p.HeadPreferredLanguage.ToCode();
-
-            var firstName = TranslationHelper.GetLocalizedValue(p.Translations, langCode, t => t.FirstName);
-            var lastName = TranslationHelper.GetLocalizedValue(p.Translations, langCode, t => t.LastName);
-            var middleName = TranslationHelper.GetLocalizedValue(p.Translations, langCode, t => t.MiddleName);
-            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+            var fullName = TranslationHelper.GetFullName(p.Translations, langCode, true);
 
             return new FamilyParticipationResponse
             {

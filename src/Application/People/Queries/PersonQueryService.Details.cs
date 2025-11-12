@@ -264,12 +264,14 @@ public partial class PersonQueryService
         var langCode = LanguageHelper.ToCode(language);
         var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
 
+        var translation = TranslationHelper.GetLocalizedTranslation(translations, langCode);
+
         return new PersonDetailResponse
         {
             Language = language,
-            FirstName = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.FirstName),
-            LastName = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.LastName),
-            MiddleName = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.MiddleName),
+            FirstName = translation?.FirstName ?? string.Empty,
+            LastName = translation?.LastName ?? string.Empty,
+            MiddleName = translation?.MiddleName ?? string.Empty,
             IsLocalCitizen = person.IsLocalCitizen,
             Birthdate = person.Birthdate,
             IdentityDocumentType = person.IdentityDocumentType,

@@ -50,9 +50,7 @@ public partial class MovablePropertyService
         foreach (var item in movablePropertiesList)
         {
             var ownerFullName = item.MovableProperty.LegalPerson != null ? item.MovableProperty.LegalPerson.Name
-                            : TranslationHelper.GetLocalizedValue(item.MovableProperty.Person.PersonTranslations, langCode, t => t.FirstName)
-                            + " " +
-                            TranslationHelper.GetLocalizedValue(item.MovableProperty.Person.PersonTranslations, langCode, t => t.LastName);
+                            : TranslationHelper.GetFullName(item.MovableProperty.Person.PersonTranslations, langCode);
 
             worksheet.Cells[Y, 1].Value = x;
             worksheet.Cells[Y, 2].Value = item.MovableProperty.Code;

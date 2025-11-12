@@ -4,16 +4,17 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application._Common.Helpers;
 public static class TranslationHelper
 {
-    public static string GetLocalizedValue(IEnumerable<PersonTranslation>? translations, string preferredLanguage, Func<PersonTranslation, string?> selector)
+    public static PersonTranslation? GetLocalizedTranslation(
+        IEnumerable<PersonTranslation>? translations,
+        string preferredLanguage)
     {
         if (translations == null || !translations.Any())
-            return string.Empty;
+            return null;
 
-        var exactMatch = translations.FirstOrDefault(t => string.Equals(t.Language, preferredLanguage, StringComparison.OrdinalIgnoreCase));
-        if (exactMatch != null)
-            return selector(exactMatch) ?? string.Empty;
+        var match = translations.FirstOrDefault(
+            t => string.Equals(t.Language, preferredLanguage, StringComparison.OrdinalIgnoreCase));
 
-        return selector(translations.OrderBy(t => t.Created).First()) ?? string.Empty;
+        return match ?? translations.MinBy(t => t.Created);
     }
 
     public static (Language? Language, string Value) GetTranslationWithLanguage(
@@ -37,5 +38,15 @@ public static class TranslationHelper
         }
 
         return (null, value);
+    }
+
+    public static string GetFullName(IEnumerable<PersonTranslation>? translations, string preferredLanguage, bool includeMiddleName = false)
+    {
+        var t = GetLocalizedTranslation(translations, preferredLanguage);
+        if (t == null) return string.Empty;
+
+        return includeMiddleName
+            ? $"{t.LastName} {t.FirstName} {t.MiddleName}".Trim()
+            : $"{t.FirstName} {t.LastName}".Trim();
     }
 }

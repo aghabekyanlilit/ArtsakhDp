@@ -2,6 +2,7 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.Buildings.Models.Queries;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using OfficeOpenXml;
 
@@ -68,9 +69,7 @@ public partial class BuildingService
         foreach (var item in buildingsList)
         {
             var ownerFullName = item.Building.LegalPerson != null ? item.Building.LegalPerson.Name
-                            : TranslationHelper.GetLocalizedValue(item.Building.Person.PersonTranslations, langCode, t => t.FirstName)
-                            + " " +
-                            TranslationHelper.GetLocalizedValue(item.Building.Person.PersonTranslations, langCode, t => t.LastName);
+                            : TranslationHelper.GetFullName(item.Building.Person.PersonTranslations, langCode);
 
             worksheet.Cells[Y, 1].Value = x;
             worksheet.Cells[Y, 2].Value = item.Building.Code;

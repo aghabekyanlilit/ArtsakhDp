@@ -67,9 +67,7 @@ public partial class LandService
             VerificationStatus = x.Land.VerificationStatus,
             Address = x.Address,
             OwnerFullName = x.Land.LegalPerson != null ? x.Land.LegalPerson.Name
-                            : TranslationHelper.GetLocalizedValue(x.Land.Person.PersonTranslations, langCode, t => t.FirstName)
-                            + " " +
-                            TranslationHelper.GetLocalizedValue(x.Land.Person.PersonTranslations, langCode, t => t.LastName),
+                            : TranslationHelper.GetFullName(x.Land.Person.PersonTranslations, langCode),
             FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
             AdditionalCoOwnerCount = x.AdditionalCoOwnerCount
         }).ToList();

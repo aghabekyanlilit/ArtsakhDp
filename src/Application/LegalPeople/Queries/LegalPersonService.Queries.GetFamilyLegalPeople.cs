@@ -101,15 +101,13 @@ public partial class LegalPersonService
             },
             Owner = new OwnerResponse
             {
-                FullName = TranslationHelper.GetLocalizedValue(b.PersonTranslations, langCode, t => t.FirstName) + " " +
-                           TranslationHelper.GetLocalizedValue(b.PersonTranslations, langCode, t => t.LastName),
+                FullName = TranslationHelper.GetFullName(b.PersonTranslations, langCode),
                 SocialCard = b.SocialCard
             },
             CoOwners = [.. b.CoOwners.Select(co => new OwnerResponse
             {
                 Id = co.PersonId,
-                FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +
-                           TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName),
+                FullName = TranslationHelper.GetFullName(co.PersonTranslations, langCode),
                 SocialCard = co.SocialCard,
                 OwnershipPercentage = co.OwnershipPercentage
             })]

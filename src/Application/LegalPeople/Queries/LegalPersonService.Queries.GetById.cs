@@ -72,8 +72,7 @@ public partial class LegalPersonService
         var coOwners = coOwnersData.Select(a => new OwnerResponse
         {
             Id = a.PersonId,
-            FullName = TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.FirstName) + " " +
-                       TranslationHelper.GetLocalizedValue(a.Person.PersonTranslations, langCode, t => t.LastName),
+            FullName = TranslationHelper.GetFullName(a.Person.PersonTranslations, langCode),
             SocialCard = a.Person.SocialCard,
             OwnershipPercentage = a.OwnershipPercentage
         }).ToList();
@@ -96,9 +95,7 @@ public partial class LegalPersonService
             VerificationStatus = legalPerson.VerificationStatus,
             Owner = new OwnerResponse
             {
-                FullName = TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.FirstName)
-                            + " " +
-                           TranslationHelper.GetLocalizedValue(legalPerson.OwnerTranslations, langCode, t => t.LastName),
+                FullName = TranslationHelper.GetFullName(legalPerson.OwnerTranslations, langCode),
                 SocialCard = legalPerson.OwnerSocialCard,
                 OwnershipPercentage = legalPerson.OwnershipPercentage
             },

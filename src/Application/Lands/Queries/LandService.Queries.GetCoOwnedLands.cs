@@ -74,8 +74,7 @@ public partial class LandService
                 g => g.Select(a => new OwnerResponse
                 {
                     Id = a.PersonId,
-                    FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
-                               TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.LastName),
+                    FullName = TranslationHelper.GetFullName(a.PersonTranslations, langCode),
                     SocialCard = a.SocialCard,
                     OwnershipPercentage = a.OwnershipPercentage
                 }).ToList()
@@ -107,8 +106,7 @@ public partial class LandService
                {
                    Id = l.OwnerId ?? Guid.Empty,
                    FullName = l.OwnerTranslations != null
-                       ? TranslationHelper.GetLocalizedValue(l.OwnerTranslations, langCode, t => t.FirstName) + " " +
-                         TranslationHelper.GetLocalizedValue(l.OwnerTranslations, langCode, t => t.LastName)
+                       ? TranslationHelper.GetFullName(l.OwnerTranslations, langCode)
                        : l.LegalPersonName ?? string.Empty,
                    SocialCard = l.OwnerSocialCard ?? l.LegalPersonTaxNumber ?? string.Empty
                },

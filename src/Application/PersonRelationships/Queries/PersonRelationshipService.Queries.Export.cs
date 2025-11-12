@@ -69,10 +69,7 @@ public partial class PersonRelationshipService
 
         foreach (var item in peopleList)
         {
-            var firstName = TranslationHelper.GetLocalizedValue(item.PersonTranslations, langCode, t => t.FirstName);
-            var lastName = TranslationHelper.GetLocalizedValue(item.PersonTranslations, langCode, t => t.LastName);
-            var middleName = TranslationHelper.GetLocalizedValue(item.PersonTranslations, langCode, t => t.MiddleName);
-            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+            var fullName = TranslationHelper.GetFullName(item.PersonTranslations, langCode, true);
 
             worksheet.Cells[Y, 1].Value = x;
             worksheet.Cells[Y, 2].Value = fullName;

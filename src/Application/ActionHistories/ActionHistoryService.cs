@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+﻿using System;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.ActionHistories.Models.Queries;
@@ -119,8 +120,7 @@ public class ActionHistoryService(
             }
             else if (history.PersonTranslations != null && history.PersonTranslations.Any())
             {
-                performedByUserFullName = $"{TranslationHelper.GetLocalizedValue(history.PersonTranslations, langCode, t => t.FirstName)} " +
-                                          $"{TranslationHelper.GetLocalizedValue(history.PersonTranslations, langCode, t => t.LastName)}";
+                performedByUserFullName = TranslationHelper.GetFullName(history.PersonTranslations, langCode);
             }
             else
             {

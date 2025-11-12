@@ -68,9 +68,7 @@ public partial class LandService
         foreach (var item in landsList)
         {
             var ownerFullName = item.Land.LegalPerson != null ? item.Land.LegalPerson.Name
-                            : TranslationHelper.GetLocalizedValue(item.Land.Person.PersonTranslations, langCode, t => t.FirstName)
-                            + " " +
-                            TranslationHelper.GetLocalizedValue(item.Land.Person.PersonTranslations, langCode, t => t.LastName);
+                            : TranslationHelper.GetFullName(item.Land.Person.PersonTranslations, langCode);
 
             worksheet.Cells[Y, 1].Value = x;
             worksheet.Cells[Y, 2].Value = item.Land.Code;

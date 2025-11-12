@@ -100,9 +100,7 @@ public partial class BuildingService
             .ToDictionary(g => g.Key, g => g.Select(a => new OwnerResponse
             {
                 Id = a.PersonId,
-                FullName = TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.FirstName) + " " +
-                       TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.LastName) + " " +
-                       TranslationHelper.GetLocalizedValue(a.PersonTranslations, langCode, t => t.MiddleName),
+                FullName = TranslationHelper.GetFullName(a.PersonTranslations, langCode, true),
                 SocialCard = a.SocialCard,
                 OwnershipPercentage = a.OwnershipPercentage,
             }).ToList());
@@ -122,9 +120,7 @@ public partial class BuildingService
                p => new OwnerResponse
                {
                    Id = p.Id,
-                   FullName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName) + " " +
-                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName) + " " +
-                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName),
+                   FullName = TranslationHelper.GetFullName(p.PersonTranslations, langCode, true),
                    SocialCard = p.SocialCard
                },
                cancellationToken);

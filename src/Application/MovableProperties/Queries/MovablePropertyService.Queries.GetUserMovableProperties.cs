@@ -85,9 +85,7 @@ public partial class MovablePropertyService
                p => new OwnerResponse
                {
                    Id = p.Id,
-                   FullName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName) + " " +
-                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName) + " " +
-                              TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName),
+                   FullName = TranslationHelper.GetFullName(p.PersonTranslations, langCode, true),
                    SocialCard = p.SocialCard
                },
                cancellationToken);
@@ -111,9 +109,7 @@ public partial class MovablePropertyService
             CoOwners = [.. b.CoOwners.Select(co => new OwnerResponse
             {
                 Id = co.PersonId,
-                FullName = TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.FirstName) + " " +
-                   TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.LastName) + " " +
-                   TranslationHelper.GetLocalizedValue(co.PersonTranslations, langCode, t => t.MiddleName),
+                FullName = TranslationHelper.GetFullName(co.PersonTranslations, langCode),
                 SocialCard = co.SocialCard,
                 OwnershipPercentage = co.OwnershipPercentage,
             })],

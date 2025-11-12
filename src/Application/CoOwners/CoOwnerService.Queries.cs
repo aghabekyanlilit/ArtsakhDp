@@ -43,8 +43,7 @@ public partial class CoOwnerService
         }
 
         var langCode = LanguageHelper.ToCode(request.Language);
-        var fullName = TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.FirstName) + " " +
-                          NameHelper.GetLastNameInitial(TranslationHelper.GetLocalizedValue(person.PersonTranslations, langCode, t => t.LastName));
+        var fullName = TranslationHelper.GetFullName(person.PersonTranslations, langCode);
 
         return Result<CoOwnerResponse?>.Success(
            new CoOwnerResponse
@@ -112,10 +111,7 @@ public partial class CoOwnerService
 
         var coOwners = people.Items.Select(p =>
         {
-            var firstName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.FirstName);
-            var lastName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.LastName);
-            var middleName = TranslationHelper.GetLocalizedValue(p.PersonTranslations, langCode, t => t.MiddleName);
-            var fullName = $"{lastName} {firstName} {middleName}".Trim();
+            var fullName = TranslationHelper.GetFullName(p.PersonTranslations, langCode, true);
 
             return new CoOwnerResponse
             {

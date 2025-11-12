@@ -67,8 +67,7 @@ public partial class LegalPersonService
 
         foreach (var item in legalPeopleList)
         {
-            var ownerFullName = TranslationHelper.GetLocalizedValue(item.LegalPerson.Person.PersonTranslations, langCode, t => t.FirstName) + " " +
-                            TranslationHelper.GetLocalizedValue(item.LegalPerson.Person.PersonTranslations, langCode, t => t.LastName);
+            var ownerFullName = TranslationHelper.GetFullName(item.LegalPerson.Person.PersonTranslations, langCode);
 
             worksheet.Cells[Y, 1].Value = x;
             worksheet.Cells[Y, 2].Value = item.LegalPerson.Code;
