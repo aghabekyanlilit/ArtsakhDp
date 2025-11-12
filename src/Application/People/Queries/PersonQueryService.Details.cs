@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using System;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application.Addresses.Models.Responses;
@@ -168,6 +169,8 @@ public partial class PersonQueryService
             fileMetas,
             resolvedLanguage);
 
+        response.SocialCard = personData.Person.SocialCard;
+
         response.ProfilePhoto = profilePhoto;
         response.RegistrationAddressResponse = AddressMappings.MapProjectedAddress(registrationAddress!, langCode);
         response.ResidentialAddressResponse = AddressMappings.MapProjectedAddress(residentialAddress!, langCode);
@@ -244,6 +247,7 @@ public partial class PersonQueryService
             fileMetas,
             query.Language ?? Language.Hy);
 
+        response.SocialCard = response.IsLocalCitizen ? personData.Person.SocialCard : null;
         response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
         response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
         response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
@@ -267,7 +271,6 @@ public partial class PersonQueryService
             LastName = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.LastName),
             MiddleName = TranslationHelper.GetLocalizedValue(translations, langCode, t => t.MiddleName),
             IsLocalCitizen = person.IsLocalCitizen,
-            SocialCard = person.IsLocalCitizen ? person.SocialCard : null,
             Birthdate = person.Birthdate,
             IdentityDocumentType = person.IdentityDocumentType,
             IdentityDocumentNumber = person.IdentityDocumentNumber,
