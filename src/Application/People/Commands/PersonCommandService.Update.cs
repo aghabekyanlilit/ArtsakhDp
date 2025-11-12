@@ -173,13 +173,18 @@ public partial class PersonCommandService
             person.DocumentIssuer = personRequest.Identity.DocumentIssuer;
             person.Gender = personRequest.Identity.Gender;
 
-            person.Education = personRequest.Common.Education;
-            person.Degree = personRequest.Common.Degree;
-            person.Profession = personRequest.Common.Profession;
-            person.Occupation = personRequest.Common.Occupation;
-            person.StudyInstitution = personRequest.Common.StudyInstitution;
-            person.HealthCondition = personRequest.Common.HealthCondition;
-            person.DependentsCount = personRequest.Common.DependentsCount;
+            if (personRequest.Common is not null)
+            {
+                person.Education = personRequest.Common.Education;
+                person.Degree = personRequest.Common.Degree;
+                person.Profession = personRequest.Common.Profession;
+                person.Occupation = personRequest.Common.Occupation;
+                person.StudyInstitution = personRequest.Common.StudyInstitution;
+                person.HealthCondition = personRequest.Common.HealthCondition;
+                person.DependentsCount = personRequest.Common.DependentsCount;
+                person.FatherTribeName = personRequest.Common.FatherTribeName;
+                person.MotherTribeName = personRequest.Common.MotherTribeName;
+            }
 
             if (personRequest.Specific is not null)
             {
@@ -193,8 +198,7 @@ public partial class PersonCommandService
             }
 
             person.AddressMatches = personRequest.Address.AddressMatches;
-            person.FatherTribeName = personRequest.Common.FatherTribeName;
-            person.MotherTribeName = personRequest.Common.MotherTribeName;
+           
             person.VerificationStatus = VerificationStatus.Pending;
 
             Guid? resId = await UpsertOrDeleteAddressAsync(
