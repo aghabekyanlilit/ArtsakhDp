@@ -16,11 +16,11 @@ import {DatePipe, NgClass, NgForOf, NgIf, NgTemplateOutlet} from "@angular/commo
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
-import {concatMap, debounceTime, filter, finalize} from "rxjs";
+import {concatMap, debounceTime, filter, finalize, throwError} from "rxjs";
 import {IdentityDocumentType, Language, PersonResponse, VerificationStatus} from "../../web-api-client";
 import {Role} from "../../core/enums/role.enum";
 import {MatTooltipModule} from "@angular/material/tooltip";
-import {map, tap} from "rxjs/operators";
+import {catchError, map, tap} from "rxjs/operators";
 import {DisableUserCommand, InformationType} from "../../auth-api-client";
 import {AddressFormComponent} from "../../shared/address-form/address-form.component";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
@@ -35,6 +35,9 @@ import {HasPermissionDirective} from "../../core/directives/permissions/has-perm
 import {ChangeStatusComponent} from "../lost-properties/change-status/change-status.component";
 import {VerificationStatusComponent} from "../../shared/verification-status/verification-status.component";
 import {CustomersResponse} from "../../resolvers/people/people.resolver";
+import {LoaderComponent} from "../../shared/loader/loader.component";
+import {PeopleService} from "./people.service";
+import {SnackbarService} from "../../core/services/snackbar.service";
 
 export interface StatusTab {
   tab: number,
@@ -74,7 +77,8 @@ export interface StatusTab {
     NgIf,
     NgClass,
     VerificationStatusComponent,
-    NgForOf
+    NgForOf,
+    LoaderComponent
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css'
@@ -86,10 +90,12 @@ export class PeopleComponent implements OnInit {
   #dialog = inject(MatDialog);
   #translate = inject(TranslateService);
   #user = inject(UserService);
+  #peopleService = inject(PeopleService);
+  #snackbar = inject(SnackbarService);
   filterForm: FormGroup;
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
-  isLoading = false;
+  isLoading = signal<boolean>(false);
   columnDefinitions = [
     {def: "fullname", visible: true},
     {def: "socialCard", visible: true},
@@ -136,7 +142,7 @@ export class PeopleComponent implements OnInit {
   pageEvent: PageEvent;
 
   handlePageEvent(e: PageEvent) {
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.pageEvent = e;
     this.length = e.length;
     this.pageSize = e.pageSize;
@@ -151,10 +157,11 @@ export class PeopleComponent implements OnInit {
       },
       queryParamsHandling: 'merge' // merge with existing query params
     });
-    this.isLoading = false;
+    this.isLoading.set(false);
   }
 
   onTabChange(event: any) {
+    this.isLoading.set(true);
     const status = this.statusTabs.find(x => x.tab === event).status;
     const queryParams = {
       ...this.#activatedRoute.snapshot.queryParams
@@ -166,6 +173,7 @@ export class PeopleComponent implements OnInit {
         status: status, ...queryParams
       }
     });
+    this.isLoading.set(false);
   }
 
 
@@ -188,15 +196,14 @@ export class PeopleComponent implements OnInit {
 
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
-      }),
-      finalize(() => this.isLoading = false)
+      })
     ).subscribe();
 
   }
 
   checkQueryParams(query: any) {
     return !!query.firstName || !!query.lastName || !!query.middleName || !!query.email || !!query.phoneNumber
-      || !!query.socialCard || !!query.identityDocumentType || !!query.identityDocumentNumber || !!query.auth
+      || !!query.socialCard || !!query.identityDocumentType || !!query.identityDocumentNumber || !!query.isUser
       || !!query.birthdateStart || !!query.birthdateEnd || !!query.republicId || !!query.provinceId
       || !!query.communityId || !!query.streetAndNumber || !!query.language || !!query.showBaseOnly;
   }
@@ -206,7 +213,7 @@ export class PeopleComponent implements OnInit {
       debounceTime(500),
       takeUntilDestroyed(this.destroyRef),
       tap(value => {
-        this.isLoading = true;
+        this.isLoading.set(true);
         const queryParams = {
           ...value,
           ...value.address,
@@ -217,9 +224,8 @@ export class PeopleComponent implements OnInit {
           relativeTo: this.#activatedRoute,
           queryParams: queryParams,
           queryParamsHandling: 'merge'
-
         });
-        this.isLoading = false;
+        this.isLoading.set(false);
       })
     ).subscribe()
   }
@@ -246,7 +252,7 @@ export class PeopleComponent implements OnInit {
         this.#router.navigated = false;
         return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
       }),
-      finalize(() => this.isLoading = false)
+      finalize(() => this.isLoading.set(false))
     ).subscribe();
   }
 
@@ -263,7 +269,7 @@ export class PeopleComponent implements OnInit {
       birthdateStart: new FormControl(),
       birthdateEnd: new FormControl(),
       language: new FormControl(),
-      auth: new FormControl(),
+      isUser: new FormControl(),
       showBaseOnly: new FormControl(),
       address: new FormGroup({
         republicId: new FormControl(),
@@ -284,6 +290,27 @@ export class PeopleComponent implements OnInit {
   }
 
   export() {
+    this.isLoading.set(true);
+    const queryParams = this.#activatedRoute.snapshot.queryParams;
+    let query = Object.assign(new CustomersResponse(), queryParams);
+
+    this.#peopleService.exportPeople(query).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res=>{
+        const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'people.xlsx';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      }),
+      catchError(res => {
+        this.#snackbar.error(this.#translate.instant('messages.fileDownloadFailed'))
+        return throwError(() => res)
+      }),
+      finalize(() => this.isLoading.set(false))
+    ).subscribe();
   }
 
   disablePerson(data: any) {
@@ -304,7 +331,7 @@ export class PeopleComponent implements OnInit {
         this.#router.navigated = false;
         return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
       }),
-      finalize(() => this.isLoading = false)
+      finalize(() => this.isLoading.set(false))
     ).subscribe();
   }
 
@@ -363,8 +390,8 @@ export class PeopleComponent implements OnInit {
       this.filterForm.get('showBaseOnly')
         .patchValue(queryParams.showBaseOnly ? queryParams.showBaseOnly == 'true' : null, {emitEvent: false});
 
-      this.filterForm.get('auth')
-        .patchValue(queryParams.auth ? queryParams.auth == 'true' : null, {emitEvent: false});
+      this.filterForm.get('isUser')
+        .patchValue(queryParams.isUser ? queryParams.isUser == 'true' : null, {emitEvent: false});
       this.filterDrawerOpened.set(true);
     }
 

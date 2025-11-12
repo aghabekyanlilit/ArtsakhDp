@@ -47,7 +47,7 @@ export const peopleResolver: ResolveFn<Observable<PaginatedListOfPersonResponse>
     communityId: route.queryParams['communityId'],
     streetAndNumber: route.queryParams['streetAndNumber'],
     isDisabled: route.data['isDisabled'] ? route.data['isDisabled'] : false,
-    isUser: route.queryParams['auth'],
+    isUser: route.queryParams['isUser'],
     showBaseOnly: route.queryParams['showBaseOnly'],
     pageNumber: !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1,
     pageSize: !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5

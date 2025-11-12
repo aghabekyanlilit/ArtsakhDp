@@ -62,7 +62,7 @@
         <app-address-form [formGroup]="address" class="address"></app-address-form>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.hasAccount' | translate }}</mat-label>
-          <mat-select formControlName="auth">
+          <mat-select formControlName="isUser">
             <mat-option [value]="true">{{ 'person.authorized' | translate }}</mat-option>
             <mat-option [value]="false">{{ 'person.unauthorized' | translate }}</mat-option>
           </mat-select>
@@ -321,3 +321,7 @@
     </button>
   </ng-template>
 </mat-menu>
+
+<div *ngIf="isLoading()" class="mat-spinner-container">
+  <app-loader></app-loader>
+</div>

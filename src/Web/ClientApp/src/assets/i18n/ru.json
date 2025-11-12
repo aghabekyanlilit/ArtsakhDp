@@ -617,7 +617,8 @@
     "coOwnerCreateSuccess": "Совладелец успешно создан",
     "coOwnerCreateFailed": "Не удалось создать совладельца",
     "fileDeleted": "Файл успешно удален",
-    "fileDeleteFailed": "Не удалось удалить файл"
+    "fileDeleteFailed": "Не удалось удалить файл",
+    "fileDownloadFailed": "Не удалось скачать файл"
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",

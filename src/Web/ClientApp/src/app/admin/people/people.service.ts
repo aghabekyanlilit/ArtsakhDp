@@ -110,6 +110,15 @@ export class PeopleService {
       query.pageNumber, query.pageSize);
   }
 
+  exportPeople(query: CustomersResponse){
+    console.log(query.isUser)
+    return this.#peopleQueries.peopleQueries_ExportPeopleByFilter(query.status, query.language, query.showBaseOnly,
+      query.firstName, query.lastName, query.middleName, query.phoneNumber, query.email, query.socialCard,
+      query.identityDocumentType, query.identityDocumentNumber, query.birthdateStart, query.birthdateEnd,
+      query.republicId, query.provinceId, query.communityId, query.streetAndNumber, query.isDisabled, query.isUser,
+      query.pageNumber, query.pageSize)
+  }
+
   mergePeople(command: MergePeopleCommand){
     return this.#personMerge.personMerge_MergePeople(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.peopleMergeSucceeded'))),

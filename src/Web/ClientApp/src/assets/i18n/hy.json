@@ -607,7 +607,8 @@
     "coOwnerCreateSuccess": "Համասեփականատերը հաջողությամբ ստեղծվեց",
     "coOwnerCreateFailed": "Համասեփականատիրոջ ստեղծումը ձախողվեց",
     "fileDeleted": "Ֆայլը հաջողությամբ ջնջվեց",
-    "fileDeleteFailed": "Ֆայլը չհաջողվեց ջնջել"
+    "fileDeleteFailed": "Ֆայլը չհաջողվեց ջնջել",
+    "fileDownloadFailed": "Ֆայլը չհաջողվեց ներբեռնել"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",

@@ -608,6 +608,7 @@
     "coOwnerCreateFailed": "Failed to create co-owner",
     "fileDeleted": "File deleted successfully",
     "fileDeleteFailed": "Failed to delete file",
+    "fileDownloadFailed": "Failed to download file",
     "peopleMergeSucceeded": "People merged successfully",
     "peopleMergeFailed": "Failed to merge people"
   },
