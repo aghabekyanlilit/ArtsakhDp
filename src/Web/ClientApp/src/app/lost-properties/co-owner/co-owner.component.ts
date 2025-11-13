@@ -29,6 +29,7 @@ export class CoOwnerComponent{
   readonly coOwner = model<OwnerResponse | null>(null);
   readonly isLegal = input<boolean>(false);
   readonly isEditable = input<boolean>(true);
+  readonly isDeletable = input<boolean>(true);
   deleted = output<string>();
   percentageChanged = output();
 

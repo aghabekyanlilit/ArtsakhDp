@@ -320,7 +320,7 @@
     "employeeUpdate": "Edit Employee Data",
     "firstName": "Firstname",
     "lastName": "Lastname",
-    "middlename": "Middle name",
+    "middleName": "Middle name",
     "role": "Role",
     "isLocalCitizen": "Is a citizen of the Republic of Armenia or the Republic of Artsakh",
     "socialCard": "Social Services Number (SSN)",
