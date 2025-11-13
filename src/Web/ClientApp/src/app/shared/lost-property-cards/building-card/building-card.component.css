@@ -6,3 +6,7 @@ mat-card {
 mat-card:hover {
   background: var(--mdc-outlined-card-container-color);
 }
+
+.label-grey{
+  color: rgba(75, 95, 132, 1);
+}

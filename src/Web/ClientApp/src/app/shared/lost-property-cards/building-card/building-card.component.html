@@ -21,14 +21,17 @@
       }
       <div class="flex-row gap-10">
         <mat-icon color="primary">tag</mat-icon>
+        <div class="mat-body-large label-grey">{{ 'lostProperties.certificateNumber' | translate }}:</div>
         <div class="mat-body-large">{{ !!building.certificateNumber ? building.certificateNumber : '-' }}</div>
       </div>
       <div class="flex-row gap-10">
         <mat-icon color="primary">crop_square</mat-icon>
+        <div class="mat-body-large label-grey">{{ 'lostProperties.area' | translate }}:</div>
         <div class="mat-body-large">{{ building.area }} {{ 'lostProperties.squareMeter' | translate }}</div>
       </div>
       <div class="flex-row gap-10">
         <mat-icon color="primary" class="material-icons-outlined">room</mat-icon>
+        <div class="mat-body-large label-grey">{{ 'lostProperties.registrationAddress' | translate }}:</div>
         <div class="mat-body-large">
           {{ building.address.republicName }}, {{ building.address.provinceName }},
           {{ building.address.communityName }}, {{ building.address.streetAndNumber }}
@@ -37,7 +40,7 @@
       <ng-container *ngIf="building?.owner">
         <div class="flex-row-start gap-10 property-data-numbers">
           <mat-icon color="primary" class="material-icons-outlined">person</mat-icon>
-          {{ 'lostProperties.owner' | translate }}
+          <div class="mat-body-large label-grey">{{ 'lostProperties.owner' | translate }}</div>
         </div>
         <app-co-owner [coOwner]="building.owner" [isEditable]="false"></app-co-owner>
       </ng-container>
@@ -45,7 +48,7 @@
           <div class="flex-column gap-10 flex-auto">
             <div class="flex-row gap-10">
               <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
-              <div class="mat-body-large">
+              <div class="mat-body-large label-grey">
                 {{ 'lostProperties.coOwners' | translate }}
                 ({{ building.coOwners.length }})
               </div>

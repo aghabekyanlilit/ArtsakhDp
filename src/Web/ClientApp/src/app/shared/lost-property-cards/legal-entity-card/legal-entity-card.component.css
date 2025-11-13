@@ -11,3 +11,7 @@ mat-card:hover {
   width: 100%;
   margin-top: 10px;
 }
+
+.label-grey{
+  color: rgba(75, 95, 132, 1);
+}

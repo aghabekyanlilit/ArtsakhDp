@@ -22,44 +22,51 @@
         }
         <div class="flex-row gap-10">
           <mat-icon color="primary">tag</mat-icon>
+          <div class="mat-body-large label-grey">{{ 'lostProperties.registrationNumber' | translate }}:</div>
           <div class="mat-body-large">{{ !!legalEntity.registrationNumber ? legalEntity.registrationNumber : '-' }}</div>
         </div>
         <div class="flex-row">
-          <div class="flex-column flex-auto">
+          <div class="flex-column flex-auto gap-10">
             <div class="flex-row gap-10">
-              <div class="mat-body-large label">{{ 'lostProperties.taxNumber' | translate }}:</div>
+              <mat-icon color="primary" class="material-symbols-outlined">id_card</mat-icon>
+              <div class="mat-body-large label-grey">{{ 'lostProperties.taxNumber' | translate }}:</div>
               <div class="mat-body-large">
                 {{ !!legalEntity.taxNumber ? legalEntity.taxNumber : '-' }}
               </div>
             </div>
             <div class="flex-row gap-10">
-              <div class="mat-body-large label">{{ 'lostProperties.registrationDate' | translate }}:</div>
+              <mat-icon color="primary" class="material-symbols-outlined">event</mat-icon>
+              <div class="mat-body-large label-grey">{{ 'lostProperties.registrationDate' | translate }}:</div>
               <div class="mat-body-large">
                 {{ !!legalEntity.registrationDate ? (legalEntity.registrationDate | date: 'dd/MM/yyyy') : '-' }}
               </div>
             </div>
             <div class="flex-row gap-10">
-              <div class="mat-body-large label">{{ 'lostProperties.ownership' | translate }}:</div>
+              <mat-icon color="primary">percent</mat-icon>
+              <div class="mat-body-large label-grey">{{ 'lostProperties.ownership' | translate }}:</div>
               <div class="mat-body-large">
                 {{ legalEntity.ownershipPercentage }}
               </div>
             </div>
           </div>
-          <div class="flex-column flex-auto">
+          <div class="flex-column flex-auto gap-10">
             <div class="flex-row gap-10">
-              <div class="mat-body-large label">{{ 'lostProperties.lastYearTurnover' | translate }}:</div>
+              <mat-icon color="primary">stacked_line_chart</mat-icon>
+              <div class="mat-body-large label-grey">{{ 'lostProperties.lastYearTurnover' | translate }}:</div>
               <div class="mat-body-large">
                 {{ legalEntity.lastYearTurnover }}
               </div>
             </div>
             <div class="flex-row gap-10">
-              <div class="mat-body-large label">{{ 'lostProperties.assetsValue' | translate }}:</div>
+              <mat-icon color="primary" class="material-symbols-outlined">paid</mat-icon>
+              <div class="mat-body-large label-grey">{{ 'lostProperties.assetsValue' | translate }}:</div>
               <div class="mat-body-large">
                 {{ legalEntity.assetsValue }}
               </div>
             </div>
             <div class="flex-row gap-10">
-              <div class="mat-body-large label">{{ 'lostProperties.businessEstimatedValue' | translate }}:</div>
+              <mat-icon color="primary" class="material-symbols-outlined">assured_workload</mat-icon>
+              <div class="mat-body-large label-grey">{{ 'lostProperties.businessEstimatedValue' | translate }}:</div>
               <div class="mat-body-large">
                 {{ !!legalEntity.businessEstimatedValue ? legalEntity.businessEstimatedValue : '-' }}
               </div>
@@ -69,7 +76,7 @@
         <ng-container *ngIf="legalEntity?.owner">
           <div class="flex-row-start gap-10 property-data-numbers">
             <mat-icon color="primary" class="material-icons-outlined">person</mat-icon>
-            {{ 'lostProperties.owner' | translate }}
+            <div class="mat-body-large label-grey">{{ 'lostProperties.owner' | translate }}</div>
           </div>
 
           <app-co-owner [coOwner]="legalEntity.owner"
@@ -80,7 +87,7 @@
           <div class="flex-column gap-10 flex-auto">
             <div class="flex-row gap-10">
               <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
-              <div class="mat-body-large">
+              <div class="mat-body-large label-grey">
                 {{ 'lostProperties.coOwners' | translate }}
                 ({{ legalEntity.coOwners.length }})
               </div>
