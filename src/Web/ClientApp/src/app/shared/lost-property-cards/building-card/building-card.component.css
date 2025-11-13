@@ -1,7 +1,6 @@
 mat-card {
   background: #fff;
   text-align: start;
-  cursor: pointer;
 }
 
 mat-card:hover {
