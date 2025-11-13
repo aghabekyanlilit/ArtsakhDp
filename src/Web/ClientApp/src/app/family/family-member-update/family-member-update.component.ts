@@ -113,12 +113,10 @@ export class FamilyMemberUpdateComponent implements OnInit {
       take(1),
       map(x => x.data),
       tap((data: FamilyMemberDetailResponse) => {
+        this.setupConditionalValidators();
         this.personFiles = data.personFiles;
         this.selectedLanguage = this.#languageService.convertEnumToString(data.language);
-        this.formGroup.patchValue(data);
-        this.formGroup.get('registrationAddress').patchValue(data.registrationAddressResponse);
-        this.formGroup.get('residentialAddress').patchValue(data.residentialAddressResponse);
-        this.formGroup.get('birthplace').patchValue(data.birthplaceResponse);
+        this.patchForm(data);
       }),
       finalize(() => this.isLoading.set(false)),
       catchError(err => {
@@ -139,8 +137,6 @@ export class FamilyMemberUpdateComponent implements OnInit {
           this.fromPersonId = query.fromPersonId ?? null;
         })
       ).subscribe();
-
-    this.setupConditionalValidators();
   }
 
   buildForm(data?: FamilyMemberDetailResponse): any {
@@ -393,6 +389,16 @@ export class FamilyMemberUpdateComponent implements OnInit {
         }
       })
     ).subscribe()
+  }
+
+  private patchForm(data: FamilyMemberDetailResponse): void {
+    this.formGroup.patchValue({
+      ...data,
+      registrationAddress: data.registrationAddressResponse,
+      residentialAddress: data.residentialAddressResponse,
+      birthplace: data.birthplaceResponse,
+      identityDocumentType: !!data.identityDocumentType ? data.identityDocumentType : IdentityDocumentType.Passport
+    });
   }
 
   protected readonly RelationshipType = RelationshipType;
