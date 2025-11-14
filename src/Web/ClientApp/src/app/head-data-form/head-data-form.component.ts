@@ -432,6 +432,8 @@ export class HeadDataFormComponent implements OnInit {
     this.formGroup.get('isWillingToProvideFinancialAssistance').patchValue(data.isWillingToProvideFinancialAssistance ?? false)
     this.formGroup.get('residentialAddress').patchValue(data.residentialAddressResponse);
     this.formGroup.get('birthplace').patchValue(data.birthplaceResponse);
+    this.formGroup.get('identityDocumentType')
+      .patchValue(!!data.identityDocumentType ? data.identityDocumentType : IdentityDocumentType.Passport)
 
     if(!data.addressMatches){
       this.formGroup.addControl('registrationAddress', this.buildRegistrationAddressForm())
