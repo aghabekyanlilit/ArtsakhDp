@@ -9,7 +9,7 @@ import {MatIcon, MatIconModule} from "@angular/material/icon";
 import {MatButton, MatButtonModule, MatIconButton} from "@angular/material/button";
 import {PeopleService} from "../people.service";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {tap} from "rxjs/operators";
+import {finalize, tap} from "rxjs/operators";
 import {MergePeopleCommand, PersonSearchMinimalResponse} from "../../../web-api-client";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {RouterLink} from "@angular/router";
@@ -118,10 +118,10 @@ export class MergeDataComponent implements OnInit{
     this.peopleService.mergePeople(command).pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
-        this.isLoading.set(false);
         this.removeFirstData();
         this.removeSecondData();
-      })
+      }),
+      finalize(() => this.isLoading.set(false))
     ).subscribe()
   }
 }

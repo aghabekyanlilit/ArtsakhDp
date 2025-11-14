@@ -43,7 +43,10 @@ public partial class CoOwnerService
         }
 
         var langCode = LanguageHelper.ToCode(request.Language);
-        var fullName = TranslationHelper.GetFullName(person.PersonTranslations, langCode);
+        var translation = TranslationHelper.GetLocalizedTranslation(person.PersonTranslations, langCode);
+
+        var fullName = translation?.FirstName + " " +
+                        NameHelper.GetLastNameInitial(translation?.LastName!);
 
         return Result<CoOwnerResponse?>.Success(
            new CoOwnerResponse

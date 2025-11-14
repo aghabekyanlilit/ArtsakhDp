@@ -644,7 +644,13 @@
     "NOT_FOUND": "Unfortunately, there is no registered user matching your request",
     "PERSON_ALREADY_ATTACHED": "Person with the searched data is already attached",
     "ShouldBeUnique": "A lost property with the provided information already exists",
-    "MERGE_CONFLICT_DETECTED": "Person already merged or data repeated"
+    "MERGE_CONFLICT_DETECTED": "Person already merged or data repeated",
+    "CANNOT_MERGE_DEACTIVATED_ACCOUNTS": "Cannot merge deactivated accounts",
+    "CANNOT_MERGE_RELATION_EXISTS": "Cannot merge: conflicting relation exists",
+    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_BUILDING": "Merge conflict: building co-ownership",
+    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LAND": "Merge conflict: land co-ownership",
+    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_MOVABLE": "Merge conflict: movable property co-ownership",
+    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL": "Merge conflict: legal entity co-ownership"
   },
   "familyMember": {
     "notEditableReasons": {
