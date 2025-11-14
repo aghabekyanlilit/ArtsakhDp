@@ -102,10 +102,11 @@ export class PeopleComponent implements OnInit {
     {def: "identityDocumentNumber", visible: true},
     {def: "birthdate", visible: true},
     {def: "registrationAddress", visible: true},
+    {def: "phoneNumber", visible: true},
     {def: "email", visible: true},
     {def: "isPreverified", visible: true},
     {def: "hasAccount", visible: true},
-    {def: "verificationStatus", visible: false},
+    {def: "status", visible: false},
     {def: "actions", visible: true}
   ];
 
@@ -163,14 +164,10 @@ export class PeopleComponent implements OnInit {
   onTabChange(event: any) {
     this.isLoading.set(true);
     const status = this.statusTabs.find(x => x.tab === event).status;
-    const queryParams = {
-      ...this.#activatedRoute.snapshot.queryParams
-    };
-    delete queryParams.status;
 
     this.#router.navigate(['admin/people'], {
       queryParams: {
-        status: status, ...queryParams
+        status: status
       }
     });
     this.isLoading.set(false);
@@ -378,7 +375,7 @@ export class PeopleComponent implements OnInit {
     let selectedTab = !!queryParams.status
       ? this.statusTabs.find(x => x.status == queryParams.status).tab : 0;
     this.selectedIndex.set(selectedTab);
-    this.columnDefinitions.find(c => c.def == 'verificationStatus').visible = this.selectedIndex() == 0;
+    this.columnDefinitions.find(c => c.def == 'status').visible = this.selectedIndex() == 0;
 
     if(!!this.checkQueryParams(queryParams)){
       const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
