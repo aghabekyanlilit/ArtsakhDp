@@ -1,7 +1,7 @@
 <div class="main-container">
   <h1 class="mat-headline-large">{{ 'person.dataForm' | translate }}</h1>
   <form class="flex-column gap-20" [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
-    <ng-container *ngIf="!hasVerificationProgress">
+    <div *ngIf="!hasVerificationProgress" class="flex-row-wrap gap-20">
       <mat-form-field appearance="outline">
         <mat-label>{{ 'person.fatherTribeName' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="fatherTribeName">
@@ -10,7 +10,7 @@
         <mat-label>{{ 'person.motherTribeName' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="motherTribeName">
       </mat-form-field>
-    </ng-container>
+    </div>
     <div *ngIf="hasVerificationProgress">
       <div class="flex-row-wrap gap-20">
         <mat-form-field appearance="outline">
@@ -123,25 +123,25 @@
         </mat-error>
       </mat-form-field>
       @if (formGroup.get('identityDocumentType')?.value == IdentityDocumentType.Passport) {
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.documentExpiryDate' | translate }}</mat-label>
-          <input matInput [matDatepicker]="picker2" formControlName="documentExpiryDate">
-          <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
-          <mat-datepicker #picker2></mat-datepicker>
-          <mat-error *ngIf="formGroup.get('documentExpiryDate').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
-          </mat-error>
-          <mat-error *ngIf="formGroup.get('documentExpiryDate')?.hasError('toBeforeFrom')">
-            {{'validationMessages.expiryDateBeforeIssue' | translate}}
-          </mat-error>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.documentIssuer' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="documentIssuer">
-          <mat-error *ngIf="formGroup.get('documentIssuer').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
-          </mat-error>
-        </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'person.documentExpiryDate' | translate }}</mat-label>
+        <input matInput [matDatepicker]="picker2" formControlName="documentExpiryDate">
+        <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
+        <mat-datepicker #picker2></mat-datepicker>
+        <mat-error *ngIf="formGroup.get('documentExpiryDate').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
+        <mat-error *ngIf="formGroup.get('documentExpiryDate')?.hasError('toBeforeFrom')">
+          {{'validationMessages.expiryDateBeforeIssue' | translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'person.documentIssuer' | translate }}</mat-label>
+        <input matInput placeholder="" formControlName="documentIssuer">
+        <mat-error *ngIf="formGroup.get('documentIssuer').hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
+      </mat-form-field>
       }
       <mat-form-field appearance="outline">
         <mat-label>{{ 'person.gender' | translate }}</mat-label>
@@ -163,7 +163,7 @@
     </section>
     <section class="flex-column gap-16">
       @for (file of personFiles; track file.id) {
-        <app-file-view [file]="file" [hasDelete]="true" (deleteFile)="deleteFile($event)"></app-file-view>
+      <app-file-view [file]="file" [hasDelete]="true" (deleteFile)="deleteFile($event)"></app-file-view>
       }
     </section>
     <section class="flex-column gap-16">

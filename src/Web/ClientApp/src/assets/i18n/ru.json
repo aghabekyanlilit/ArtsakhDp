@@ -654,7 +654,13 @@
     "NOT_FOUND": "К сожалению, в системе отсутствует зарегистрированный пользователь, соответствующий вашему запросу",
     "PERSON_ALREADY_ATTACHED": "Человек с искомыми данными уже прикреплен",
     "ShouldBeUnique": "Утерянное имущество с указанной информацией уже существует",
-    "MERGE_CONFLICT_DETECTED": "Человек уже объединен или данные повторяются"
+    "MERGE_CONFLICT_DETECTED": "Человек уже объединен или данные повторяются",
+    "CANNOT_MERGE_DEACTIVATED_ACCOUNTS": "Невозможно объединить деактивированные аккаунты",
+    "CANNOT_MERGE_RELATION_EXISTS": "Невозможно объединить: существует конфликтующая связь",
+    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_BUILDING": "Конфликт слияния: совместная собственность на здание",
+    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LAND": "Конфликт слияния: совместная собственность на землю",
+    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_MOVABLE": "Конфликт слияния: совместная собственность на движимое имущество",
+    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL": "Конфликт слияния: совместная собственность на юридическое лицо"
   },
   "familyMember": {
     "notEditableReasons": {

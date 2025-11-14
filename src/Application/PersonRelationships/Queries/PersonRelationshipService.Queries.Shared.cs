@@ -8,7 +8,7 @@ public partial class PersonRelationshipService
     {
         var peopleQueryable = context.People
            .AsNoTracking()
-           .Where(p => p.User != null)
+           .Where(p => p.User != null && p.MergedToPersonId == null)
            .Include(p => p.User)
            .Include(p => p.PersonTranslations)
            .AsQueryable();
