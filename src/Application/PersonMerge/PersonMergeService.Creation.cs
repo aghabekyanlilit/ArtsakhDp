@@ -118,13 +118,13 @@ public partial class PersonMergeService
     {
         if (retained.IsLocalCitizen && merged.IsLocalCitizen)
         {
-            merged.SocialCard = GenerateUniqueSocialCard();
+            merged.SocialCard = GenerateMergeSocialCard();
             merged.IsLocalCitizen = false;
             merged.IsPreverified = false;
         }
         else if (!retained.IsLocalCitizen && merged.IsLocalCitizen)
         {
-            var tempSocialCard = GenerateUniqueSocialCard();
+            var tempSocialCard = GenerateMergeSocialCard();
 
             var retainedSocialCard = retained.SocialCard;
             var mergedSocialCard = merged.SocialCard;
@@ -446,13 +446,13 @@ public partial class PersonMergeService
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    private string GenerateUniqueSocialCard()
+    private string GenerateMergeSocialCard()
     {
         string card;
         do
         {
             var letter = (char)('A' + Random.Shared.Next(0, 26));
-            card = letter + Random.Shared.NextInt64(100000000, 999999999).ToString();
+            card = $"M{letter}{Guid.NewGuid().ToString("N").Substring(0, 8)}"; // M + letter + 8 chars from GUID
         }
         while (context.People.Any(p => p.SocialCard == card));
 
