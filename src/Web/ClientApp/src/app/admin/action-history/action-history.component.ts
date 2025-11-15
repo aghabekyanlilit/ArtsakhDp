@@ -50,7 +50,8 @@ import {GetActionHistoryQuery} from "./action-history.service";
     MatDatepickerInput,
     MatDatepickerToggle,
     MatSelect,
-    MatOption
+    MatOption,
+    NgForOf
   ],
   templateUrl: './action-history.component.html',
   styleUrl: './action-history.component.css'

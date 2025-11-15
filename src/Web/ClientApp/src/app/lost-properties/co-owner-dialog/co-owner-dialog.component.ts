@@ -205,6 +205,8 @@ export class CoOwnerDialogComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       tap(value => {
         this.searchedCoOwner.set(null);
+        this.createCoOwnerForm?.reset('', { emitEvent: false });
+
         if(value){
           this.form.get('socialCard').reset()
           this.form.get('socialCard').disable()
@@ -226,6 +228,8 @@ export class CoOwnerDialogComponent implements OnInit {
   }
 
   buildCreateCoOwnerForm(){
+    if(!!this.createCoOwnerForm) return;
+
     this.createCoOwnerForm = new FormGroup({
       firstName: new FormControl('', Validators.required),
       lastName: new FormControl('', Validators.required),
@@ -242,6 +246,7 @@ export class CoOwnerDialogComponent implements OnInit {
     this.createCoOwnerForm.get('language').valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
+        console.log('ooooooooooooooooooo')
         this.createCoOwnerForm.get('firstName').reset()
         this.createCoOwnerForm.get('lastName').reset()
         this.createCoOwnerForm.get('middleName').reset()

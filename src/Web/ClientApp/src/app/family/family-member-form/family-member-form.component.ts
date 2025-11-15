@@ -424,6 +424,7 @@ export class FamilyMemberFormComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       tap(value => {
         this.searchResultUser.set(null);
+        this.formGroup.reset({ emitEvent: false });
         if(value){
           this.searchMemberForm.get('socialCard').reset()
           this.searchMemberForm.get('socialCard').disable()

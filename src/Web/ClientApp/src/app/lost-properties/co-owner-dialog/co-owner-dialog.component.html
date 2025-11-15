@@ -4,7 +4,7 @@
 </div>
 <mat-dialog-content>
   <mat-stepper linear #stepper>
-    <mat-step [completed]="searchedCoOwner()">
+    <mat-step [completed]="!!searchedCoOwner()">
       <form class="flex-column gap-20" [formGroup]="form" (ngSubmit)="submit()">
         <ng-template matStepLabel>{{ 'family.search.step1' | translate }}</ng-template>
         <mat-card appearance="outlined" class="search-member-card">
