@@ -267,11 +267,13 @@ export class FamilyMemberUpdateComponent implements OnInit {
 
   handleFiles(files: FileParameter[]) {
     this.files = files;
+    this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
   }
 
   onSubmit() {
-    if (this.formGroup.invalid) {
+    if (this.formGroup.invalid || (this.files.length === 0 && this.personFiles.length === 0)) {
       this.formGroup.markAllAsTouched();
+      this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
       return;
     }
 

@@ -27,7 +27,7 @@ import {
   RelationshipType,
   IdentityDocumentType, PersonSearchMinimalResponse, RepublicFilter, AttachFamilyMemberRequest
 } from "../../web-api-client";
-import {concatMap, EMPTY} from "rxjs";
+import { EMPTY} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {PeopleService} from "../../admin/people/people.service";
 import {SnackbarService} from "../../core/services/snackbar.service";
@@ -198,11 +198,9 @@ export class FamilyMemberFormComponent implements OnInit {
   }
 
   onSubmit() {
-
-    if (this.formGroup.invalid) {
+    if (this.formGroup.invalid || this.files.length === 0) {
       this.formGroup.markAllAsTouched();
-      if (this.files.length === 0)
-        this.filesAreRequiredError = true;
+      this.filesAreRequiredError = this.files.length === 0;
       return;
     }
 
@@ -330,6 +328,7 @@ export class FamilyMemberFormComponent implements OnInit {
 
   handleFiles(files: FileParameter[]) {
     this.files = files;
+    this.filesAreRequiredError = this.files.length === 0;
   }
 
   searchSubmit(){
