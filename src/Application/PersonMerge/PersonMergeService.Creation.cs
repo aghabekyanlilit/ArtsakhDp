@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using System.Linq;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application.PersonMerge.Models.Commands;
 using ArtsakhApp.Domain.Entities;
@@ -26,7 +27,7 @@ public partial class PersonMergeService
         var personB = people.First(p => p.Id == request.SecondPersonId);
 
         EnsureNotDeactivated(personA, personB);
-        EnsureNotMerged(personA, personB);
+        await EnsureNotMerged(personA, personB);
 
         var (retainedPerson, mergedPerson, shouldCopyData) = ChooseRetainedPerson(personA, personB);
 
@@ -63,7 +64,7 @@ public partial class PersonMergeService
             throw new RestApiResponseException("CANNOT_MERGE_DEACTIVATED_ACCOUNTS");
     }
 
-    private async void EnsureNotMerged(Person a, Person b)
+    private async Task EnsureNotMerged(Person a, Person b)
     {
         if (a.MergedToPersonId.HasValue || b.MergedToPersonId.HasValue ||
             await context.People.AnyAsync(p => p.MergedToPersonId == a.Id || p.MergedToPersonId == b.Id))
@@ -117,13 +118,13 @@ public partial class PersonMergeService
     {
         if (retained.IsLocalCitizen && merged.IsLocalCitizen)
         {
-            merged.SocialCard = GenerateUniqueSocialCard();
+            merged.SocialCard = GenerateMergeSocialCard();
             merged.IsLocalCitizen = false;
             merged.IsPreverified = false;
         }
         else if (!retained.IsLocalCitizen && merged.IsLocalCitizen)
         {
-            var tempSocialCard = GenerateUniqueSocialCard();
+            var tempSocialCard = GenerateMergeSocialCard();
 
             var retainedSocialCard = retained.SocialCard;
             var mergedSocialCard = merged.SocialCard;
@@ -182,28 +183,89 @@ public partial class PersonMergeService
             );
         }
     }
-
     private async Task EnsureNoCoOwnershipConflictAsync(Person retained, Person merged, CancellationToken cancellationToken)
     {
-        var assetChecks = new (AssetType type, IQueryable<Guid> dbSet, string errorCode)[]
+        var p1 = retained.Id;
+        var p2 = merged.Id;
+
+        if (await HasConflictAsync(AssetType.Building, p1, p2, cancellationToken))
+            throw new RestApiResponseException("MERGE_CONFLICT_ASSET_CO_OWNERSHIP_BUILDING");
+
+        if (await HasConflictAsync(AssetType.Land, p1, p2, cancellationToken))
+            throw new RestApiResponseException("MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LAND");
+
+        if (await HasConflictAsync(AssetType.MovableProperty, p1, p2, cancellationToken))
+            throw new RestApiResponseException("MERGE_CONFLICT_ASSET_CO_OWNERSHIP_MOVABLE");
+
+        if (await HasConflictAsync(AssetType.LegalPerson, p1, p2, cancellationToken))
+            throw new RestApiResponseException("MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL");
+    }
+
+    private async Task<bool> HasConflictAsync(AssetType type, Guid p1, Guid p2, CancellationToken token)
+    {
+        List<OwnerAsset> ownerList = type switch
         {
-        (AssetType.Building, context.Buildings.Where(b => b.PersonId == retained.Id || b.LegalPerson.PersonId == retained.Id).Select(b => b.Id), "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_BUILDING"),
-        (AssetType.Land, context.Lands.Where(l => l.PersonId == retained.Id || l.LegalPerson.PersonId == retained.Id).Select(l => l.Id), "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LAND"),
-        (AssetType.MovableProperty, context.MovableProperties.Where(m => m.PersonId == retained.Id || m.LegalPerson.PersonId == retained.Id).Select(m => m.Id), "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_MOVABLE"),
-        (AssetType.LegalPerson, context.LegalPeople.Where(e => e.PersonId == retained.Id).Select(e => e.Id), "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL")
+            AssetType.Building => await context.Buildings
+                .Where(b => b.PersonId == p1 || b.PersonId == p2 ||
+                           (b.LegalPerson != null && b.LegalPerson.PersonId == p1) ||
+                           (b.LegalPerson != null && b.LegalPerson.PersonId == p2))
+                .Select(b => new OwnerAsset
+                {
+                    AssetId = b.Id,
+                    OwnerId = b.PersonId ?? b.LegalPerson.PersonId
+                })
+                .ToListAsync(token),
+
+            AssetType.Land => await context.Lands
+                .Where(l => l.PersonId == p1 || l.PersonId == p2 ||
+                           (l.LegalPerson != null && l.LegalPerson.PersonId == p1) ||
+                           (l.LegalPerson != null && l.LegalPerson.PersonId == p2))
+                .Select(l => new OwnerAsset
+                {
+                    AssetId = l.Id,
+                    OwnerId = l.PersonId ?? l.LegalPerson.PersonId
+                })
+                .ToListAsync(token),
+
+            AssetType.MovableProperty => await context.MovableProperties
+                .Where(m => m.PersonId == p1 || m.PersonId == p2 ||
+                           (m.LegalPerson != null && m.LegalPerson.PersonId == p1) ||
+                           (m.LegalPerson != null && m.LegalPerson.PersonId == p2))
+                .Select(m => new OwnerAsset
+                {
+                    AssetId = m.Id,
+                    OwnerId = m.PersonId ?? m.LegalPerson.PersonId
+                })
+                .ToListAsync(token),
+
+            AssetType.LegalPerson => await context.LegalPeople
+                .Where(lp => lp.PersonId == p1 || lp.PersonId == p2)
+                .Select(lp => new OwnerAsset
+                {
+                    AssetId = lp.Id,
+                    OwnerId = lp.PersonId
+                })
+                .ToListAsync(token),
+
+            _ => throw new ArgumentOutOfRangeException(nameof(type))
         };
 
-        foreach (var (type, assetIdsQuery, errorCode) in assetChecks)
-        {
-            var conflictExists = await (
-                from ac in context.AssetCoOwnerships
-                where ac.PersonId == merged.Id && ac.AssetType == type && assetIdsQuery.Contains(ac.AssetId)
-                select ac
-            ).AnyAsync(cancellationToken);
+        var coOwnerList = await context.AssetCoOwnerships
+            .Where(ac => ac.AssetType == type && (ac.PersonId == p1 || ac.PersonId == p2))
+            .Select(ac => new OwnerAsset { AssetId = ac.AssetId, OwnerId = ac.PersonId })
+            .ToListAsync(token);
 
-            if (conflictExists)
-                throw new RestApiResponseException(errorCode);
-        }
+        var combined = ownerList.Concat(coOwnerList);
+
+        return combined
+            .GroupBy(x => x.AssetId)
+            .Any(g => g.Select(x => x.OwnerId).Distinct().Count() == 2);
+    }
+
+    private class OwnerAsset
+    {
+        public Guid AssetId { get; set; }
+        public Guid OwnerId { get; set; }
     }
 
     private static (Person Retained, Person Merged, bool CopyData) ChooseRetainedPerson(Person a, Person b)
@@ -384,13 +446,13 @@ public partial class PersonMergeService
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    private string GenerateUniqueSocialCard()
+    private string GenerateMergeSocialCard()
     {
         string card;
         do
         {
             var letter = (char)('A' + Random.Shared.Next(0, 26));
-            card = letter + Random.Shared.NextInt64(100000000, 999999999).ToString();
+            card = $"M{letter}{Guid.NewGuid().ToString("N").Substring(0, 8)}"; // M + letter + 8 chars from GUID
         }
         while (context.People.Any(p => p.SocialCard == card));
 
