@@ -433,6 +433,7 @@ export class FamilyMemberFormComponent implements OnInit {
           this.searchMemberForm.get('birthdate').removeValidators(Validators.required)
         }
         else{
+          this.stepper.selected.completed = false;
           this.searchMemberForm.get('socialCard').enable()
           this.searchMemberForm.get('socialCard').addValidators(Validators.required)
           this.searchMemberForm.get('socialCard').updateValueAndValidity()

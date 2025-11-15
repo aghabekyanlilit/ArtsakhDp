@@ -216,6 +216,7 @@ export class CoOwnerDialogComponent implements OnInit {
           this.form.get('birthdate').removeValidators(Validators.required)
         }
         else{
+          this.stepper.selected.completed = false;
           this.form.get('socialCard').enable()
           this.form.get('socialCard').addValidators(Validators.required)
           this.form.get('socialCard').updateValueAndValidity()
