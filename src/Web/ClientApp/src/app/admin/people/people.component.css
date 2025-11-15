@@ -77,3 +77,7 @@ table {
   border: 1px solid rgba(255, 218, 214, 1);
   color: rgba(186, 26, 26, 1);
 }
+
+.table-container{
+  overflow: auto;
+}

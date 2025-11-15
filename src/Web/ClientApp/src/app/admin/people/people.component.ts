@@ -376,6 +376,8 @@ export class PeopleComponent implements OnInit {
       ? this.statusTabs.find(x => x.status == queryParams.status).tab : 0;
     this.selectedIndex.set(selectedTab);
     this.columnDefinitions.find(c => c.def == 'status').visible = this.selectedIndex() == 0;
+    this.columnDefinitions.find(c => c.def == 'identityDocumentNumber').visible = this.selectedIndex() != 1;
+    this.columnDefinitions.find(c => c.def == 'registrationAddress').visible = this.selectedIndex() != 1;
 
     if(!!this.checkQueryParams(queryParams)){
       const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
