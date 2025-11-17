@@ -8,28 +8,31 @@ import {MatIcon} from "@angular/material/icon";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {FileViewComponent} from "../file-view/file-view.component";
 import {PeopleService} from "../../admin/people/people.service";
-import {Gender, RelationshipType} from "../../web-api-client";
+import {Gender, RelationshipType, VerificationStatus} from "../../web-api-client";
 import {MatButton} from "@angular/material/button";
 import {map, tap} from "rxjs/operators";
 import {HttpClient} from "@angular/common/http";
 import {DomSanitizer, SafeUrl} from "@angular/platform-browser";
 import {LoaderComponent} from "../loader/loader.component";
+import {UserStateService} from "../../core/services/user-state.service";
+import {MatTooltip} from "@angular/material/tooltip";
 
 @Component({
   selector: 'app-person-details',
   standalone: true,
-    imports: [
-        MatCardModule,
-        TranslatePipe,
-        DatePipe,
-        FileViewComponent,
-        MatDivider,
-        MatIcon,
-        NgTemplateOutlet,
-        MatButton,
-        RouterLink,
-        LoaderComponent
-    ],
+  imports: [
+    MatCardModule,
+    TranslatePipe,
+    DatePipe,
+    FileViewComponent,
+    MatDivider,
+    MatIcon,
+    NgTemplateOutlet,
+    MatButton,
+    RouterLink,
+    LoaderComponent,
+    MatTooltip
+  ],
   templateUrl: './person-details.component.html',
   styleUrl: './person-details.component.scss'
 })
@@ -38,6 +41,7 @@ export class PersonDetailsComponent {
   #route = inject(ActivatedRoute);
   #http = inject(HttpClient);
   #sanitizer = inject(DomSanitizer);
+  user = inject(UserStateService).user;
 
   personId = computed(() =>
     this.#route.snapshot.paramMap.get('personId') ??
@@ -49,6 +53,13 @@ export class PersonDetailsComponent {
   );
   person = toSignal(this.person$(), {initialValue: null});
   readonly imageUrl = signal<SafeUrl | null>(null);
+
+  get hasCustomerEditPermission(){
+    return this.user()?.roles.includes('Customer')
+      && this.user()?.verificationStatus != VerificationStatus.Rejected
+      && this.user()?.verificationStatus != VerificationStatus.InProgress
+      && this.user()?.verificationStatus != VerificationStatus.UnderReview
+  }
 
   constructor() {
     effect(() => {

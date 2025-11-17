@@ -6,10 +6,13 @@
     <div class="flex-row-between">
       <h1 class="mat-headline-large">{{ person().firstName }} {{ person().lastName }} {{ person().middleName }}</h1>
       @if (!personId()) {
-        <button mat-stroked-button [routerLink]="'/head-data-form'">
-          {{ 'edit' | translate }}
-          <mat-icon>edit</mat-icon>
-        </button>
+        <div [matTooltip]="'validationMessages.customerEditAccess' | translate"
+             [matTooltipDisabled]="hasCustomerEditPermission">
+          <button mat-button [routerLink]="'/head-data-form'" [disabled]="!hasCustomerEditPermission">
+            {{ 'edit' | translate }}
+            <mat-icon class="material-icons-outlined">edit</mat-icon>
+          </button>
+        </div>
       }
     </div>
     <div class="flex-row-wrap gap-30">
