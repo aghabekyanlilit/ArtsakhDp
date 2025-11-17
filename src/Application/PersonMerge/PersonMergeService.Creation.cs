@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application.PersonMerge.Models.Commands;
 using ArtsakhApp.Domain.Entities;
@@ -10,7 +9,11 @@ public partial class PersonMergeService
 {
     public async Task<Guid> MergePeopleAsync(MergePeopleCommand request, CancellationToken cancellationToken)
     {
-        var people = await context.People
+        try
+        {
+            await context.BeginTransactionAsync();
+
+            var people = await context.People
             .Include(p => p.User)
             .Include(p => p.PersonTranslations)
             .Include(p => p.AssetCoOwnerships)
@@ -20,42 +23,49 @@ public partial class PersonMergeService
             .Where(p => p.Id == request.FirstPersonId || p.Id == request.SecondPersonId)
             .ToListAsync(cancellationToken);
 
-        if (people.Count != 2)
-            throw new NotFoundException(nameof(Person), request.FirstPersonId + " or " + request.SecondPersonId);
+            if (people.Count != 2)
+                throw new NotFoundException(nameof(Person), request.FirstPersonId + " or " + request.SecondPersonId);
 
-        var personA = people.First(p => p.Id == request.FirstPersonId);
-        var personB = people.First(p => p.Id == request.SecondPersonId);
+            var personA = people.First(p => p.Id == request.FirstPersonId);
+            var personB = people.First(p => p.Id == request.SecondPersonId);
 
-        EnsureNotDeactivated(personA, personB);
-        await EnsureNotMerged(personA, personB);
+            EnsureNotDeactivated(personA, personB);
+            await EnsureNotMerged(personA, personB);
 
-        var (retainedPerson, mergedPerson, shouldCopyData) = ChooseRetainedPerson(personA, personB);
+            var (retainedPerson, mergedPerson, shouldCopyData) = ChooseRetainedPerson(personA, personB);
 
-        EnsureNoConflictRelations(retainedPerson, mergedPerson);
-        await EnsureNoCoOwnershipConflictAsync(retainedPerson, mergedPerson, cancellationToken);
+            EnsureNoConflictRelations(retainedPerson, mergedPerson);
+            await EnsureNoCoOwnershipConflictAsync(retainedPerson, mergedPerson, cancellationToken);
 
-        MergeAssetCoOwnerships(retainedPerson, mergedPerson);
-        MergeRelationships(retainedPerson, mergedPerson);
-        MergeTranslations(retainedPerson, mergedPerson);
+            MergeAssetCoOwnerships(retainedPerson, mergedPerson);
+            MergeRelationships(retainedPerson, mergedPerson);
+            MergeTranslations(retainedPerson, mergedPerson);
 
-        if (shouldCopyData)
-            CopyPersonalData(retainedPerson, mergedPerson);
+            if (shouldCopyData)
+                CopyPersonalData(retainedPerson, mergedPerson);
 
-        HandleLocalCitizenSocialCards(retainedPerson, mergedPerson);
+            await HandleLocalCitizenSocialCards(retainedPerson, mergedPerson, cancellationToken);
 
-        HandleUserAccount(retainedPerson, mergedPerson);
+            HandleUserAccount(retainedPerson, mergedPerson);
 
-        mergedPerson.MergedToPersonId = retainedPerson.Id;
+            mergedPerson.MergedToPersonId = retainedPerson.Id;
 
-        await MoveOwnedPropertiesAsync(retainedPerson, mergedPerson, cancellationToken);
+            await MoveOwnedPropertiesAsync(retainedPerson, mergedPerson, cancellationToken);
 
-        await CreateAsync(mergedPerson.Id, retainedPerson.Id, cancellationToken);
+            await CreateAsync(mergedPerson.Id, retainedPerson.Id, cancellationToken);
 
-        await context.SaveChangesAsync(cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
 
-        await LogMergeHistory(retainedPerson, mergedPerson, cancellationToken);
+            await LogMergeHistory(retainedPerson, mergedPerson, cancellationToken);
 
-        return retainedPerson.Id;
+            await context.CommitTransactionAsync();
+
+            return retainedPerson.Id;
+        }
+        catch (Exception ex)
+        {
+            throw new RestApiResponseException($"Error while merging data: {ex.Message}");
+        }
     }
 
     private void EnsureNotDeactivated(Person a, Person b)
@@ -114,7 +124,7 @@ public partial class PersonMergeService
         }
     }
 
-    private void HandleLocalCitizenSocialCards(Person retained, Person merged)
+    private async Task HandleLocalCitizenSocialCards(Person retained, Person merged, CancellationToken cancellationToken)
     {
         if (retained.IsLocalCitizen && merged.IsLocalCitizen)
         {
@@ -130,6 +140,7 @@ public partial class PersonMergeService
             var mergedSocialCard = merged.SocialCard;
 
             merged.SocialCard = tempSocialCard;
+            await context.SaveChangesAsync(cancellationToken);
 
             retained.IsLocalCitizen = true;
             retained.SocialCard = mergedSocialCard;
@@ -300,8 +311,8 @@ public partial class PersonMergeService
         if (a.IsExclusiveFamilyMember() && b.IsExclusiveFamilyMember())
         {
             if (IsHigherVerification(a, b))
-                return (a, b, true);
-            return (b, a, true);
+                return (a, b, false);
+            return (b, a, false);
         }
 
         // FamilyMember vs CoOwner -> keep family member, no copy
@@ -319,6 +330,8 @@ public partial class PersonMergeService
     {
         if (a.VerificationStatus == VerificationStatus.Rejected) return false;
         if (b.VerificationStatus == VerificationStatus.Rejected) return true;
+
+        if (a.VerificationStatus == b.VerificationStatus) return true;
 
         return a.VerificationStatus > b.VerificationStatus;
     }
@@ -442,8 +455,6 @@ public partial class PersonMergeService
 
         foreach (var entity in entities)
             entity.PersonId = retainedPerson.Id;
-
-        await context.SaveChangesAsync(cancellationToken);
     }
 
     private string GenerateMergeSocialCard()
@@ -454,7 +465,7 @@ public partial class PersonMergeService
             var letter = (char)('A' + Random.Shared.Next(0, 26));
             card = $"M{letter}{Guid.NewGuid().ToString("N").Substring(0, 8)}"; // M + letter + 8 chars from GUID
         }
-        while (context.People.Any(p => p.SocialCard == card));
+        while (context.People.AsNoTracking().Any(p => p.SocialCard == card));
 
         return card;
     }
