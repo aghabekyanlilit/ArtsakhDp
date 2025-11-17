@@ -76,6 +76,7 @@ public partial class PersonRelationshipService
 
         await ValidateOwnerPersonForFamilyMemberAsync(
             request.Person.Basic.SocialCard,
+            ownerPersonId: ownerPersonId,
             cancellationToken: cancellationToken);
 
         var personRequest = request.Person;
