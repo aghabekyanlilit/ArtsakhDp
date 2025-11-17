@@ -16,13 +16,28 @@ public partial class MovablePropertyService
 
             await permissionCheckerService.EnsureCanAddAssetAsync(request.OwnerPersonId, request.LegalPersonId, cancellationToken);
 
-            var ownerPersonId = request.OwnerPersonId ?? CurrentPersonId;
+            Guid? ownerPersonId = null;
+
+            if (request.LegalPersonId is null)
+            {
+                if (currentUserService.IsCustomer())
+                {
+                    if (request.OwnerPersonId is not null)
+                        throw new RestApiResponseException("Customers cannot specify OwnerPersonId.");
+
+                    ownerPersonId = CurrentPersonId;
+                }
+                else
+                {
+                    ownerPersonId = request.OwnerPersonId;
+                }
+            }
 
             var releaseDate = DateTime.TryParse(request.ReleaseDate, out var dt) ? dt : (DateTime?)null;
 
             var movableProperty = new MovableProperty
             {
-                PersonId = request.LegalPersonId is null ? ownerPersonId : null,
+                PersonId = ownerPersonId,
                 LegalPersonId = request.LegalPersonId,
                 Type = request.Type,
                 Brand = request.Brand,

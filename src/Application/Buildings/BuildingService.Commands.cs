@@ -16,13 +16,28 @@ public partial class BuildingService
 
             await permissionCheckerService.EnsureCanAddAssetAsync(request.OwnerPersonId, request.LegalPersonId, cancellationToken);
 
-            var ownerPersonId = request.OwnerPersonId ?? CurrentPersonId;
+            Guid? ownerPersonId = null;
+
+            if (request.LegalPersonId is null)
+            {
+                if (currentUserService.IsCustomer())
+                {
+                    if (request.OwnerPersonId is not null)
+                        throw new RestApiResponseException("Customers cannot specify OwnerPersonId.");
+
+                    ownerPersonId = CurrentPersonId; 
+                }
+                else
+                {
+                    ownerPersonId = request.OwnerPersonId;
+                }
+            }
 
             var addressId = await addressService.UpsertAddressAsync(request.RegistrationAddress, cancellationToken);
 
             var building = new Building
             {
-                PersonId = request.LegalPersonId is null ? ownerPersonId : null,
+                PersonId = ownerPersonId,
                 LegalPersonId = request.LegalPersonId,
                 BuildingType = request.BuildingType,
                 Area = request.Area,
