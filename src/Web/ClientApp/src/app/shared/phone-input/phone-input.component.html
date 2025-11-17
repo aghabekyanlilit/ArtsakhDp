@@ -1,14 +1,14 @@
 <div class="form-field phone-field">
   <mat-label>{{ 'person.phoneNumber' | translate }} *</mat-label>
-  <ngx-intl-tel-input
+  <ngx-intl-tel-input #phoneInput
     [cssClass]="'custom'"
     [preferredCountries]="preferredCountries"
-    [enableAutoCountrySelect]="true"
+    [enableAutoCountrySelect]="false"
     [enablePlaceholder]="true"
     [searchCountryFlag]="true"
     [searchCountryField]="[SearchCountryField.Iso2, SearchCountryField.Name]"
     [selectFirstCountry]="false"
-    [selectedCountryISO]="CountryISO.Armenia"
+    [selectedCountryISO]="selectedCountry"
     [maxLength]="15"
     [phoneValidation]="true"
     [separateDialCode]="separateDialCode"

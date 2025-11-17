@@ -97,7 +97,7 @@ export class EmployeeUpdateComponent implements OnInit {
   PhoneNumberFormat = PhoneNumberFormat;
   preferredCountries: CountryISO[] = [CountryISO.Armenia, CountryISO.Russia];
   oldPermissions: FormGroup[] = [];
-
+  countryCode = '';
   isSubmitted = signal(false);
   maxLength = signal(50);
 
@@ -109,6 +109,7 @@ export class EmployeeUpdateComponent implements OnInit {
       map(x => x.data),
       tap(data => {
         this.buildForm(data);
+        this.countryCode = data.countryCode;
         this.userId.set(data.id);
         this.dataPermissions.set(data.permissions);
       }),

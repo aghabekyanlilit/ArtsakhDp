@@ -133,7 +133,7 @@
         </div>
         <div class="flex-row-wrap gap-20">
           <div class="phone-input">
-            <app-phone-input [control]="formGroup.get('phoneNumber')"></app-phone-input>
+            <app-phone-input [dialCode]="countryCode" [control]="formGroup.get('phoneNumber')"></app-phone-input>
           </div>
           <mat-form-field appearance="outline">
             <mat-label>{{ 'employees.email' | translate }}</mat-label>
