@@ -1,7 +1,7 @@
 <div class="main-container">
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'lostProperties.legalEntities' | translate }}</div>
-    @if (legalEntities().length > 0 && isApprovedCustomer) {
+    @if (legalEntities().length > 0 && (isApprovedCustomer || isAdmin)) {
       <button mat-stroked-button (click)="addLegalEntity()">
         {{ 'lostProperties.addLegalEntity' | translate }}
         <mat-icon class="material-icons-outlined">add</mat-icon>
@@ -18,7 +18,7 @@
       }
     } @else {
     <app-empty-view
-      [withButton]="isApprovedCustomer"
+      [withButton]="isApprovedCustomer || isAdmin"
       [imageUrl]="'assets/images/legal-entities.svg'"
       [text]="'lostProperties.noLegalEntitiesYet'"
       [buttonText]="'lostProperties.addLegalEntity'"

@@ -63,5 +63,10 @@ export class LegalEntitiesComponent implements OnInit{
     return this.user()?.roles.includes('Customer') && this.user()?.verificationStatus == VerificationStatus.Approved;
   }
 
+  get isAdmin(){
+    return this.user()?.roles.includes('SuperAdmin') || this.user()?.roles.includes('Admin')
+      || this.user()?.roles.includes('Coordinator');
+  }
+
   protected readonly VerificationStatus = VerificationStatus;
 }

@@ -37,6 +37,7 @@ export class LandsComponent implements OnInit{
   user = inject(UserStateService).user;
 
   @Input() legalPersonId?: string;
+  @Input() ownerPersonId?: string;
 
   ngOnInit() {
     if (this.legalPersonId) {
@@ -63,11 +64,16 @@ export class LandsComponent implements OnInit{
     return this.user()?.roles.includes('Customer') && this.user()?.verificationStatus == VerificationStatus.Approved;
   }
 
+  get isAdmin(){
+    return this.user()?.roles.includes('SuperAdmin') || this.user()?.roles.includes('Admin')
+      || this.user()?.roles.includes('Coordinator');
+  }
+
   addLandPlot() {
     if (this.legalPersonId) {
       this.router.navigate(
         ['/lost-properties/lands/new'],
-        { queryParams: { legalPersonId: this.legalPersonId } }
+        { queryParams: { legalPersonId: this.legalPersonId, ownerPersonId: this.ownerPersonId } }
       );
     } else {
       this.router.navigate(['new'], { relativeTo: this.activatedRoute });

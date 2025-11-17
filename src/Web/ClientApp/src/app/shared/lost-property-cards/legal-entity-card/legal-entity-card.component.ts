@@ -44,6 +44,7 @@ export class LegalEntityCardComponent {
   @Input() legalEntity!: LegalPersonResponse;
   @Input() isAdmin: boolean = false;
   @Input() edit: boolean = false;
+  @Input() ownerPersonId: string = null;
 
   protected readonly OrganizationType = OrganizationType;
 

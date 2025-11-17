@@ -37,6 +37,7 @@ export class BuildingsComponent implements OnInit{
   private readonly lostPropertiesService = inject(LostPropertiesService);
   protected readonly BuildingType = BuildingType;
   @Input() legalPersonId?: string;
+  @Input() ownerPersonId?: string;
 
   buildings = signal<BuildingResponse[]>([]);
   coOwnedBuildings = signal<BuildingResponse[]>([]);
@@ -62,14 +63,20 @@ export class BuildingsComponent implements OnInit{
   }
 
   get isApprovedCustomer() {
-    return this.user()?.roles.includes('Customer') && this.user()?.verificationStatus == VerificationStatus.Approved;
+    return this.user()?.roles.includes('Customer')
+      && this.user()?.verificationStatus == VerificationStatus.Approved;
+  }
+
+  get isAdmin(){
+    return this.user()?.roles.includes('SuperAdmin') || this.user()?.roles.includes('Admin')
+      || this.user()?.roles.includes('Coordinator');
   }
 
   addBuilding() {
     if (this.legalPersonId) {
       this.router.navigate(
         ['/lost-properties/buildings/new'],
-        { queryParams: { legalPersonId: this.legalPersonId } }
+        { queryParams: { legalPersonId: this.legalPersonId, ownerPersonId: this.ownerPersonId } }
       );
     } else {
       this.router.navigate(['new'], { relativeTo: this.activatedRoute });

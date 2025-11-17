@@ -13,13 +13,13 @@
       </mat-card-title>
       <div class="flex-column gap-10">
         @if (isAdmin) {
-        <app-verification-status [status]="legalEntity.verificationStatus" [propertyName]="'lostProperties'">
-        </app-verification-status>
-        <div class="flex-row gap-10" *ngIf="isAdmin">
+          <app-verification-status [status]="legalEntity.verificationStatus" [propertyName]="'lostProperties'">
+          </app-verification-status>
+        }
+        <div class="flex-row gap-10">
           <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
           <div class="mat-body-large">{{ legalEntity.code || '-' }}</div>
         </div>
-        }
         <div class="flex-row gap-10">
           <mat-icon color="primary">tag</mat-icon>
           <div class="mat-body-large label-grey">{{ 'lostProperties.registrationNumber' | translate }}:</div>
@@ -116,7 +116,7 @@
                   </div>
                 </ng-template>
                 <ng-container *ngIf="activeTabIndex === 0 && propertiesPanelOpened">
-                  <app-buildings [legalPersonId]="legalEntity.id"></app-buildings>
+                  <app-buildings [ownerPersonId]="ownerPersonId" [legalPersonId]="legalEntity.id"></app-buildings>
                 </ng-container>
               </mat-tab>
               <mat-tab>
@@ -127,7 +127,7 @@
                   </div>
                 </ng-template>
                 <ng-container *ngIf="activeTabIndex === 1 && propertiesPanelOpened">
-                  <app-lands [legalPersonId]="legalEntity.id"></app-lands>
+                  <app-lands [ownerPersonId]="ownerPersonId" [legalPersonId]="legalEntity.id"></app-lands>
                 </ng-container>
               </mat-tab>
               <mat-tab>
@@ -138,7 +138,8 @@
                   </div>
                 </ng-template>
                 <ng-container *ngIf="activeTabIndex === 2 && propertiesPanelOpened">
-                  <app-movable-properties [legalPersonId]="legalEntity.id"></app-movable-properties>
+                  <app-movable-properties [ownerPersonId]="ownerPersonId"
+                                          [legalPersonId]="legalEntity.id"></app-movable-properties>
                 </ng-container>
               </mat-tab>
             </mat-tab-group>

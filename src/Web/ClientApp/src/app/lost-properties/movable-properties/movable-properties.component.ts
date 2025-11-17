@@ -41,7 +41,7 @@ export class MovablePropertiesComponent {
   user = inject(UserStateService).user;
 
   @Input() legalPersonId?: string;
-
+  @Input() ownerPersonId?: string;
   ngOnInit() {
     if (this.legalPersonId) {
       this.lostPropertiesService.getUserMovableProperties(null, this.legalPersonId).pipe(
@@ -67,11 +67,16 @@ export class MovablePropertiesComponent {
     return this.user()?.roles.includes('Customer') && this.user()?.verificationStatus == VerificationStatus.Approved;
   }
 
+  get isAdmin(){
+    return this.user()?.roles.includes('SuperAdmin') || this.user()?.roles.includes('Admin')
+      || this.user()?.roles.includes('Coordinator');
+  }
+
   addMovableProperty() {
     if (this.legalPersonId) {
       this.router.navigate(
         ['/lost-properties/movable-properties/new'],
-        { queryParams: { legalPersonId: this.legalPersonId } }
+        { queryParams: { legalPersonId: this.legalPersonId, ownerPersonId: this.ownerPersonId } }
       );
     } else {
       this.router.navigate(['new'], { relativeTo: this.activatedRoute });

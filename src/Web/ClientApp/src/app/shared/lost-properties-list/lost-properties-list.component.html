@@ -152,7 +152,7 @@
               </div>
             }
             @for (legalEntity of legalEntities; track legalEntity.id) {
-              <app-legal-entity-card [legalEntity]="legalEntity" [isAdmin]="true"
+              <app-legal-entity-card [ownerPersonId]="personId()" [legalEntity]="legalEntity" [isAdmin]="true"
                                      [edit]="hasEditPermission(informationType.LegalPerson)">
               </app-legal-entity-card>
             }
@@ -168,7 +168,7 @@
             <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
             <div class="flex-column gap-20">
               @for (legalEntity of coOwnedLegalEntities; track legalEntity.id) {
-                <app-legal-entity-card [legalEntity]="legalEntity" [isAdmin]="true"
+                <app-legal-entity-card [ownerPersonId]="personId()" [legalEntity]="legalEntity" [isAdmin]="true"
                                        [edit]="hasEditPermission(informationType.LegalPerson)">
                 </app-legal-entity-card>
               }
