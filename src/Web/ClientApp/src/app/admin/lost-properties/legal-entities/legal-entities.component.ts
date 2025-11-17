@@ -347,7 +347,13 @@ export class LegalEntitiesComponent implements OnInit{
       filter(res => !!res),
       concatMap(_ => {
         this.router.navigated = false;
-        return this.router.navigate([], {queryParams: this.activatedRoute.snapshot.queryParams});
+        return this.router.navigate([], {
+          relativeTo: this.activatedRoute,
+          queryParams: {
+            pageNumber: this.dataSource.data.length == 1 ? this.pageIndex : this.pageIndex + 1
+          },
+          queryParamsHandling: 'merge'
+        });
       })
     ).subscribe();
   }
