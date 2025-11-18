@@ -104,9 +104,9 @@ export class CommunityUpsertComponent implements OnInit{
 
   buildForm(){
     this.form = new FormGroup({
-      republicId: new FormControl(),
-      provinceId: new FormControl(),
-      communityType: new FormControl(),
+      republicId: new FormControl('', Validators.required),
+      provinceId: new FormControl('', Validators.required),
+      communityType: new FormControl('', Validators.required),
       provinceContents: new FormArray([
         new FormGroup({
           name: new FormControl('', [Validators.required]),

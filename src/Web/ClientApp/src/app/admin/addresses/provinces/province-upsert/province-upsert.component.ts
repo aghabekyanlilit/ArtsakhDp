@@ -79,7 +79,7 @@ export class ProvinceUpsertComponent implements OnInit{
 
   buildForm(data?: ProvinceDetailResponse){
     this.form = new FormGroup({
-      republicId: new FormControl(data?.republicId),
+      republicId: new FormControl(data?.republicId, Validators.required),
       provinceContents: new FormArray([
         new FormGroup({
           name: new FormControl(

@@ -35,7 +35,7 @@
           {{ 'address.communityType.village' | translate }}
         </mat-option>
       </mat-select>
-      <mat-error *ngIf="form.get('provinceId').hasError('required')">
+      <mat-error *ngIf="form.get('communityType').hasError('required')">
         {{ 'validationMessages.required' | translate }}
       </mat-error>
     </mat-form-field>
