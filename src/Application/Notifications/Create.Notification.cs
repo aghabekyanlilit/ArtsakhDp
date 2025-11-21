@@ -1,4 +1,4 @@
-using ArtsakhApp.Application.Notifications.Models.Requests;
+using ArtsakhApp.Application.Notifications.Models.Commands;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.Extensions.Logging;
@@ -9,7 +9,7 @@ public partial class NotificationService
 {
     private const int BatchSize = 300;
 
-    public async Task<Guid> CreateByFilterAsync(CreateNotificationByFilterRequest request,
+    public async Task<Guid> CreateByFilterAsync(CreateNotificationByFilterCommand request,
         CancellationToken cancellationToken)
     {
         var users = personQueryService.GetUsersForNotification(request.Query);
@@ -51,7 +51,7 @@ public partial class NotificationService
     }
 
 
-    public async Task<Guid> CreateByUsersAsync(CreateNotificationByUsersRequest request,
+    public async Task<Guid> CreateByUsersAsync(CreateNotificationByUsersCommand request,
         CancellationToken cancellationToken)
     {
         var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);

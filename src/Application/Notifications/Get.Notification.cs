@@ -5,7 +5,7 @@ using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Responses;
-using ArtsakhApp.Application.Notifications.Models.Requests;
+using ArtsakhApp.Application.Notifications.Models.Queries;
 using ArtsakhApp.Application.Notifications.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Constants;
@@ -271,7 +271,7 @@ public partial class NotificationService
         );
     }
 
-    public async Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationRequest request,
+    public async Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationQuery request,
         CancellationToken cancellationToken)
     {
         var notificationsQuery = context.Notifications.AsNoTracking();
@@ -321,7 +321,7 @@ public partial class NotificationService
     }
 
     private IQueryable<Notification> FilterNotificationsByQuery(IQueryable<Notification> notificationsQuery,
-        GetPaginatedNotificationRequest request)
+        GetPaginatedNotificationQuery request)
     {
         if (DateTime.TryParse(request.CreatedStart, out var startDate))
             notificationsQuery = notificationsQuery.Where(n => n.Created >= startDate.Date);

@@ -1,6 +1,6 @@
 import {inject, Injectable} from '@angular/core';
 import {
-  CreateNotificationByFilterRequest, Gender, NotificationsClient,
+  CreateNotificationByFilterCommand, Gender, NotificationsClient,
   PeopleQueriesClient,
   VerificationStatus} from "../web-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
@@ -58,7 +58,7 @@ export class GroupNotificationsService {
       this.#languageService.currentLanguageEnum, pageNumber, pageSize);
   }
 
-  createNotification(command: CreateNotificationByFilterRequest){
+  createNotification(command: CreateNotificationByFilterCommand){
     return this.#notifications.notifications_CreateByFilter(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.notificationCreateSucceeded'))),
       catchError(res => {

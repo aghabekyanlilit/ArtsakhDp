@@ -1,7 +1,7 @@
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.Notifications.Models.Requests;
+namespace ArtsakhApp.Application.Notifications.Models.Queries;
 
 public class GetNotificationPeopleRequest() : PaginatedQuery
 {

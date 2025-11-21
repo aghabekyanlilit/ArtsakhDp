@@ -3809,10 +3809,10 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
 }
 
 export interface INotificationsClient {
-    notifications_CreateByFilter(request: CreateNotificationByFilterRequest): Observable<string>;
-    notifications_CreateByUsers(request: CreateNotificationByUsersRequest): Observable<string>;
+    notifications_CreateByFilter(request: CreateNotificationByFilterCommand): Observable<string>;
+    notifications_CreateByUsers(request: CreateNotificationByUsersCommand): Observable<string>;
     notifications_Delete(id: string): Observable<FileResponse>;
-    notifications_Update(id: string, request: UpdateNotificationRequest): Observable<FileResponse>;
+    notifications_Update(id: string, request: UpdateNotificationCommand): Observable<FileResponse>;
     notifications_GetById(id: string, language: Language | undefined): Observable<NotificationResponse>;
     notifications_GetPaginated(title: string | null | undefined, createdStart: string | null | undefined, createdEnd: string | null | undefined, sendingTypes: NotificationSendingType[] | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNotificationResponse>;
     notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
@@ -3831,7 +3831,7 @@ export class NotificationsClient implements INotificationsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    notifications_CreateByFilter(request: CreateNotificationByFilterRequest): Observable<string> {
+    notifications_CreateByFilter(request: CreateNotificationByFilterCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/Notifications/by-query";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -3884,7 +3884,7 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_CreateByUsers(request: CreateNotificationByUsersRequest): Observable<string> {
+    notifications_CreateByUsers(request: CreateNotificationByUsersCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/Notifications/by-users";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -3992,7 +3992,7 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_Update(id: string, request: UpdateNotificationRequest): Observable<FileResponse> {
+    notifications_Update(id: string, request: UpdateNotificationCommand): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/Notifications/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -11298,13 +11298,13 @@ export interface IMovablePropertyInfoResponse extends IMovablePropertyBaseRespon
     additionalCoOwnerCount?: number;
 }
 
-export class CreateNotificationByFilterRequest implements ICreateNotificationByFilterRequest {
+export class CreateNotificationByFilterCommand implements ICreateNotificationByFilterCommand {
     title?: string;
     body?: string | undefined;
     sendingTypes?: NotificationSendingType[];
     query?: GetPeopleForNotificationQuery;
 
-    constructor(data?: ICreateNotificationByFilterRequest) {
+    constructor(data?: ICreateNotificationByFilterCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -11326,9 +11326,9 @@ export class CreateNotificationByFilterRequest implements ICreateNotificationByF
         }
     }
 
-    static fromJS(data: any): CreateNotificationByFilterRequest {
+    static fromJS(data: any): CreateNotificationByFilterCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new CreateNotificationByFilterRequest();
+        let result = new CreateNotificationByFilterCommand();
         result.init(data);
         return result;
     }
@@ -11347,7 +11347,7 @@ export class CreateNotificationByFilterRequest implements ICreateNotificationByF
     }
 }
 
-export interface ICreateNotificationByFilterRequest {
+export interface ICreateNotificationByFilterCommand {
     title?: string;
     body?: string | undefined;
     sendingTypes?: NotificationSendingType[];
@@ -11489,13 +11489,13 @@ export enum Gender {
     Female = 2,
 }
 
-export class CreateNotificationByUsersRequest implements ICreateNotificationByUsersRequest {
+export class CreateNotificationByUsersCommand implements ICreateNotificationByUsersCommand {
     title?: string;
     body?: string | undefined;
     sendingTypes?: NotificationSendingType[];
     userIds?: string[];
 
-    constructor(data?: ICreateNotificationByUsersRequest) {
+    constructor(data?: ICreateNotificationByUsersCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -11521,9 +11521,9 @@ export class CreateNotificationByUsersRequest implements ICreateNotificationByUs
         }
     }
 
-    static fromJS(data: any): CreateNotificationByUsersRequest {
+    static fromJS(data: any): CreateNotificationByUsersCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new CreateNotificationByUsersRequest();
+        let result = new CreateNotificationByUsersCommand();
         result.init(data);
         return result;
     }
@@ -11546,18 +11546,18 @@ export class CreateNotificationByUsersRequest implements ICreateNotificationByUs
     }
 }
 
-export interface ICreateNotificationByUsersRequest {
+export interface ICreateNotificationByUsersCommand {
     title?: string;
     body?: string | undefined;
     sendingTypes?: NotificationSendingType[];
     userIds?: string[];
 }
 
-export class UpdateNotificationRequest implements IUpdateNotificationRequest {
+export class UpdateNotificationCommand implements IUpdateNotificationCommand {
     title?: string;
     body?: string;
 
-    constructor(data?: IUpdateNotificationRequest) {
+    constructor(data?: IUpdateNotificationCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -11573,9 +11573,9 @@ export class UpdateNotificationRequest implements IUpdateNotificationRequest {
         }
     }
 
-    static fromJS(data: any): UpdateNotificationRequest {
+    static fromJS(data: any): UpdateNotificationCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new UpdateNotificationRequest();
+        let result = new UpdateNotificationCommand();
         result.init(data);
         return result;
     }
@@ -11588,7 +11588,7 @@ export class UpdateNotificationRequest implements IUpdateNotificationRequest {
     }
 }
 
-export interface IUpdateNotificationRequest {
+export interface IUpdateNotificationCommand {
     title?: string;
     body?: string;
 }

@@ -1,6 +1,7 @@
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Notifications.Interfaces;
-using ArtsakhApp.Application.Notifications.Models.Requests;
+using ArtsakhApp.Application.Notifications.Models.Commands;
+using ArtsakhApp.Application.Notifications.Models.Queries;
 using ArtsakhApp.Application.Notifications.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Enums;
@@ -12,7 +13,7 @@ public class NotificationsController(INotificationService notificationService)
     : ApiControllerBase
 {
     [HttpPost("by-query")]
-    public async Task<ActionResult<Guid>> CreateByFilter([FromBody] CreateNotificationByFilterRequest request,
+    public async Task<ActionResult<Guid>> CreateByFilter([FromBody] CreateNotificationByFilterCommand request,
         CancellationToken cancellationToken)
     {
         var id = await notificationService.CreateByFilterAsync(request, cancellationToken);
@@ -20,7 +21,7 @@ public class NotificationsController(INotificationService notificationService)
     }
     
     [HttpPost("by-users")]
-    public async Task<ActionResult<Guid>> CreateByUsers([FromBody] CreateNotificationByUsersRequest request,
+    public async Task<ActionResult<Guid>> CreateByUsers([FromBody] CreateNotificationByUsersCommand request,
         CancellationToken cancellationToken)
     {
         var id = await notificationService.CreateByUsersAsync(request, cancellationToken);
@@ -35,7 +36,7 @@ public class NotificationsController(INotificationService notificationService)
     }
     
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateNotificationRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateNotificationCommand request, CancellationToken cancellationToken)
     {
         await notificationService.UpdateAsync(id, request, cancellationToken);
         return NoContent();
@@ -50,7 +51,7 @@ public class NotificationsController(INotificationService notificationService)
 
     [HttpGet("paginated")]
     public async Task<ActionResult<PaginatedList<NotificationResponse>>> GetPaginated(
-        [FromQuery] GetPaginatedNotificationRequest query,
+        [FromQuery] GetPaginatedNotificationQuery query,
         CancellationToken cancellationToken)
     {
         var result = await notificationService.GetPaginatedAsync(query, cancellationToken);
