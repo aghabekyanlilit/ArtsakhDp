@@ -80,6 +80,12 @@
               "buildTarget": "ArtsakhApp.Web:build:development"
             }
           },
+          "options": {
+            "ssl": true,
+            "port": 44447,
+            "sslKey": "cert/ArtsakhApp.Web.key",
+            "sslCert": "cert/ArtsakhApp.Web.pem"
+          },
           "defaultConfiguration": "development"
         },
         "extract-i18n": {
