@@ -3508,7 +3508,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateNotificationByFilterRequest"
+                "$ref": "#/components/schemas/CreateNotificationByFilterCommand"
               }
             }
           },
@@ -3541,7 +3541,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateNotificationByUsersRequest"
+                "$ref": "#/components/schemas/CreateNotificationByUsersCommand"
               }
             }
           },
@@ -3617,7 +3617,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateNotificationRequest"
+                "$ref": "#/components/schemas/UpdateNotificationCommand"
               }
             }
           },
@@ -9694,7 +9694,7 @@
           }
         ]
       },
-      "CreateNotificationByFilterRequest": {
+      "CreateNotificationByFilterCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -9839,7 +9839,7 @@
           }
         }
       },
-      "CreateNotificationByUsersRequest": {
+      "CreateNotificationByUsersCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -9864,7 +9864,7 @@
           }
         }
       },
-      "UpdateNotificationRequest": {
+      "UpdateNotificationCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {

@@ -1,9 +1,9 @@
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.Notifications.Models.Requests;
+namespace ArtsakhApp.Application.Notifications.Models.Commands;
 
-public record CreateNotificationByUsersRequest(
+public record CreateNotificationByUsersCommand(
     string Title,
     string? Body,
     ISet<NotificationSendingType> SendingTypes,

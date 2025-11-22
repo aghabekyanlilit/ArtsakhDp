@@ -28,7 +28,7 @@ import {finalize, from} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {
-  CreateNotificationByFilterRequest,
+  CreateNotificationByFilterCommand,
   CreateTechnicalNotificationRequest,
   Gender,
   GetPeopleForNotificationQuery,
@@ -182,7 +182,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
     if(this.secondForm.invalid)
       return;
 
-    let command = new CreateNotificationByFilterRequest();
+    let command = new CreateNotificationByFilterCommand();
     command.sendingTypes = [];
     command.query = new GetPeopleForNotificationQuery();
     command.title = this.secondForm.get('title').value;
