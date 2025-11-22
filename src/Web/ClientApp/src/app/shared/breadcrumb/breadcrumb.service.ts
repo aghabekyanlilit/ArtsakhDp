@@ -1,0 +1,80 @@
+import {inject, Injectable} from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { filter, map } from 'rxjs/operators';
+import {BehaviorSubject, combineLatest} from "rxjs";
+
+export interface Breadcrumb {
+  label: string;
+  url: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class BreadcrumbService {
+  private router = inject(Router);
+  private activatedRoute = inject(ActivatedRoute);
+  personNameSubject = new BehaviorSubject<string | null>(null);
+  personName$ = this.personNameSubject.asObservable();
+
+  setPersonName(name: string) {
+    this.personNameSubject.next(name);
+  }
+
+  breadcrumbs$ = combineLatest([
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd),
+      map(() => {
+        const crumbs = this.buildBreadcrumbs(this.activatedRoute.root);
+
+        // ⬅️ Always prepend Home
+        return crumbs.length > 0 ? [{ label: 'Home', url: '/' }, ...crumbs] : crumbs;
+      })
+    ),
+    this.personName$
+  ]).pipe(
+    map(([crumbs, personName]) => {
+      return crumbs.map(crumb => {
+        if (crumb.label === 'PERSON_DYNAMIC' && personName) {
+          return { ...crumb, label: personName };
+        }
+        return crumb;
+      });
+    })
+  );
+
+  private buildBreadcrumbs(route: ActivatedRoute, url: string = '', breadcrumbs: Breadcrumb[] = []): Breadcrumb[] {
+    const routeConfig = route.routeConfig;
+
+    if (routeConfig?.data?.['breadcrumb']) {
+      let label = routeConfig.data['breadcrumb'];
+
+      // If using dynamic username
+      if (label === 'PERSON_DYNAMIC') {
+        const person = route.snapshot.data['data'];
+        if (person) {
+          label = `${person.firstName} ${person.lastName}`;
+        }
+      }
+
+      const path = routeConfig.path ? routeConfig.path : '';
+      const nextUrl = `${url}/${path}`;
+      console.log(url, path)
+      const breadcrumb = {
+        label: label,
+        url: label === 'PERSON_DYNAMIC' ? null : nextUrl
+      };
+
+      if(label != 'admin')
+        breadcrumbs.push(breadcrumb);
+
+      url = nextUrl;
+    }
+
+    if (route.firstChild) {
+      return this.buildBreadcrumbs(route.firstChild, url, breadcrumbs);
+    }
+
+    return breadcrumbs;
+  }
+}

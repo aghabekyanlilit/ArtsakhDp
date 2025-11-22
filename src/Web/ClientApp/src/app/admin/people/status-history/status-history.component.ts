@@ -5,12 +5,14 @@ import {DatePipe, NgTemplateOutlet} from "@angular/common";
 import {
   PaginatedListOfVerificationStatusHistoryResponse, VerificationStatus
 } from "../../../web-api-client";
-import {finalize, Subject, takeUntil} from "rxjs";
+import {concatMap, finalize, Subject, takeUntil} from "rxjs";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {map, tap} from "rxjs/operators";
 import {MatIcon} from "@angular/material/icon";
 import {VerificationStatusComponent} from "../../../shared/verification-status/verification-status.component";
+import {PeopleService} from "../people.service";
+import {BreadcrumbService} from "../../../shared/breadcrumb/breadcrumb.service";
 
 @Component({
   selector: 'app-status-history',
@@ -22,6 +24,8 @@ import {VerificationStatusComponent} from "../../../shared/verification-status/v
 export class StatusHistoryComponent implements OnInit {
   #route = inject(ActivatedRoute);
   #router = inject(Router);
+  #people = inject(PeopleService);
+  #breadcrumb = inject(BreadcrumbService);
   isLoading = signal(true);
   columnDefinitions = ['datetime', 'previousStatus', 'newStatus', 'comment',  'changedBy'];
   dataSource = new MatTableDataSource<PaginatedListOfVerificationStatusHistoryResponse>([]);
@@ -59,18 +63,25 @@ export class StatusHistoryComponent implements OnInit {
   ngOnInit() {
     this.#route.data.pipe(
       takeUntil(this._onDestroy),
-      map((data: any) => data.paginatedList),
+      map((res: any) => res.data),
       tap(data => {
         if (!this.dataSource) {
           this.dataSource = new MatTableDataSource<any>(data.items);
         } else {
           this.dataSource.data = data.items;
         }
+
         const queryParams = this.#route.snapshot.queryParams;
 
         this.pageSize = queryParams['pageSize'] || 5;
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
+      }),
+      map(() => this.#route.parent?.snapshot.paramMap.get('personId')),
+      concatMap(res => this.#people.getPersonDetails(res)),
+      tap(res => {
+        const fullName = `${res.firstName} ${res.lastName}`;
+        this.#breadcrumb.setPersonName(fullName)
       }),
       finalize(() => this.isLoading.set(false))
     ).subscribe()

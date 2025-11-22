@@ -35,20 +35,11 @@ import {
 } from "./resolvers/group-notifications/notification-receivers/notification-receivers.resolver";
 import {VerifiedGuard} from "./core/guard/verified.guard";
 import {AdminGuard} from "./core/guard/admin.guard";
+import {familyRoutes} from "./family/family.routes";
+import {lostPropertiesRoutes} from "./lost-properties/lost-properties.routes";
+import {adminRoutes} from "./admin/admin.routes";
 
 export const routes: Routes = [
-/*  {
-    path: '',
-    canActivate: [VerifiedGuard],
-    component: HomeComponent,
-    pathMatch: 'full'
-  },
-  {
-    path: 'home',
-    redirectTo:'',
-    pathMatch: 'full'
-
-  },*/
   {
     path: '',
     pathMatch: 'full',
@@ -57,37 +48,16 @@ export const routes: Routes = [
   {
     path: 'home',
     canActivate: [VerifiedGuard],
-    component: HomeComponent,
+    component: HomeComponent
   },
   {path: 'account', component: AccountComponent},
   {
     path: 'head-data-form',
     component: HeadDataFormComponent,
-    resolve: {data: profileResolver}
+    resolve: {data: profileResolver},
+    data: { breadcrumb: 'Data form' }
   },
-  {path: 'family', component: FamilyComponent},
-  {path: 'family/family-member-form', component: FamilyMemberFormComponent},
-  {path: 'family/:toPersonId/update', component: FamilyMemberUpdateComponent, resolve: {data: familyMemberResolver}},
-  {path: 'lost-properties', component: LostPropertiesComponent},
-  {path: 'lost-properties/buildings', component: BuildingsComponent, resolve: { data: buildingsResolver }},
-  {path: 'lost-properties/buildings/new', component: BuildingUpsertComponent},
-  {path: 'lost-properties/buildings/:id/edit', component: BuildingUpsertComponent},
-  {path: 'lost-properties/lands', component: LandsComponent, resolve: { data: landsResolver }},
-  {path: 'lost-properties/lands/new', component: LandUpsertComponent},
-  {path: 'lost-properties/lands/:id/edit', component: LandUpsertComponent},
-  {path: 'lost-properties/movable-properties', component: MovablePropertiesComponent, resolve: { data: movablePropertiesResolver }},
-  {path: 'lost-properties/movable-properties/new', component: MovablePropertyUpsertComponent},
-  {path: 'lost-properties/movable-properties/:id/edit', component: MovablePropertyUpsertComponent},
-  {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent, resolve: { data: legalEntitiesResolver }},
-  {path: 'lost-properties/legal-entities/new', component: LegalEntityUpsertComponent},
-  {path: 'lost-properties/legal-entities/:id/edit', component: LegalEntityUpsertComponent},
   {path: 'person-details', component: PersonDetailsComponent},
-  {
-    path: 'admin',
-    loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
-    data: {urlSegment: '/admin'},
-    canActivate: [AdminGuard]
-  },
   {
     path: 'group-notifications',
     loadComponent: () => import('./group-notifications/group-notifications.component')
@@ -109,6 +79,9 @@ export const routes: Routes = [
     resolve: {paginatedList: notificationReceiversResolver },
     runGuardsAndResolvers: 'paramsOrQueryParamsChange'
   },
+  ...familyRoutes,
+  ...adminRoutes,
+  ...lostPropertiesRoutes,
   {path: 'not-found', component: NotFoundComponent},
   {path: '**', component: NotFoundComponent}
 ]

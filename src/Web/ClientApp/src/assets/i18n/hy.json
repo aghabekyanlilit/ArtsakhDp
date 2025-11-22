@@ -33,7 +33,27 @@
     "coOwners": "Համասեփականատերեր"
   },
   "breadcrumb": {
-    "test": "Test"
+    "family": "Ընտանիք",
+    "actionHistory": "Գործողությունների պատմություն",
+    "employees": "Աշխատակիցներ",
+    "employeesActive": "Ակտիվ աշխատակիցներ",
+    "employeesInactive": "Դեակտիվացված աշխատակիցներ",
+    "employeeRegistration": "Գրանցում",
+    "people": "Մարդիկ",
+    "removedPeople": "Հեռացված մարդիկ",
+    "mergeData": "Տվյալների միավորում",
+    "mergeDataHistory": "Տվյալների միավորման պատմություն",
+    "disabledPeople": "Դեակտիվացված մարդիկ",
+    "statusHistory": "Կարգավիճակների պատմություն",
+    "lostProperties": "Կորցրած գույք",
+    "audit": "Աուդիտ",
+    "addresses": "Հասցեներ",
+    "coOwners": "Համասեփականատերեր",
+    "buildings": "Շենքեր",
+    "landPlots": "Հողատարածքներ",
+    "legalEntities": "Իրավաբանական անձինք",
+    "movableProperty": "Շարժական գույք",
+    "edit": "Խմբագրել"
   },
   "account": {
     "settings": "Կարգավորումներ և գաղտնիություն",

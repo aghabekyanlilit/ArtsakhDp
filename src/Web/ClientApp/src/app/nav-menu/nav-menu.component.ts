@@ -12,6 +12,7 @@ import {TranslateModule} from "@ngx-translate/core";
 import {AvatarService} from "../account/avatar.service";
 import {UsersClient, VerificationStatus} from "../auth-api-client";
 import {toSignal} from "@angular/core/rxjs-interop";
+import {BreadcrumbComponent} from "../shared/breadcrumb/breadcrumb.component";
 
 @Component({
   selector: 'app-nav-menu',
@@ -27,7 +28,9 @@ import {toSignal} from "@angular/core/rxjs-interop";
     MatButtonModule,
     MatMenuModule,
     NgIf,
-    TranslateModule]
+    TranslateModule,
+    BreadcrumbComponent
+  ]
 })
 export class NavMenuComponent implements OnInit {
   isExpanded = false;

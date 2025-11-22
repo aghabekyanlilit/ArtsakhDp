@@ -1,5 +1,5 @@
 <header>
-  <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow">
+  <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white">
     <div class="container">
       <a class="navbar-brand" [routerLink]="['/']"><img src="assets/images/applogo.svg" height="60"/></a>
       <button
@@ -35,7 +35,7 @@
             <li class="nav-item"
                 [routerLinkActive]="['link-active']"
                 [routerLinkActiveOptions]="{ exact: false }">
-              <a class="nav-link text-dark" [routerLink]="['admin/family']">{{ 'navbar.family' | translate }}</a>
+              <a class="nav-link text-dark" routerLink="admin/family">{{ 'navbar.family' | translate }}</a>
             </li>
             <li class="nav-item" [class.link-active]="isLostPropertyActive" [matMenuTriggerFor]="lostPropertyMenu">
               <a class="nav-link text-dark">
@@ -114,6 +114,7 @@
       </div>
     </div>
   </nav>
+  <app-breadcrumb></app-breadcrumb>
 </header>
 
 <mat-menu #peopleMenu="matMenu">
@@ -129,7 +130,7 @@
   <button mat-menu-item [routerLink]="['admin/lost-properties']">
     {{ 'navbar.lostProperty' | translate }}
   </button>
-  <button mat-menu-item [routerLink]="['admin/lost-properties/co-owners']">
+  <button mat-menu-item [routerLink]="['admin/co-owners']">
     {{ 'navbar.coOwners' | translate }}
   </button>
 </mat-menu>

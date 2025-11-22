@@ -33,7 +33,27 @@
     "coOwners": "Совладельцы"
   },
   "breadcrumb": {
-    "test": "Test"
+    "family": "Семья",
+    "actionHistory": "История действий",
+    "employees": "Сотрудники",
+    "employeesActive": "Активные пользователи",
+    "employeesInactive": "Деактивированные пользователи",
+    "employeeRegistration": "Регистрация",
+    "people": "Люди",
+    "removedPeople": "Удалённые люди",
+    "mergeData": "Объединение данных",
+    "mergeDataHistory": "История объединения данных",
+    "disabledPeople": "Деактивированные люди",
+    "statusHistory": "История статусов",
+    "lostProperties": "Утерянное имущество",
+    "audit": "Аудит",
+    "addresses": "Адреса",
+    "coOwners": "Совладельцы",
+    "buildings": "Здания",
+    "landPlots": "Земельные участки",
+    "legalEntities": "Юридические лица",
+    "movableProperty": "Движимое имущество",
+    "edit": "Редактировать"
   },
   "account": {
     "settings": "Настройки и конфиденциальность",

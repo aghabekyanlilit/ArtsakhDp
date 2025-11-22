@@ -8,14 +8,11 @@ import {MatInput} from "@angular/material/input";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import { NgForOf, NgIf, Location } from "@angular/common";
-import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import { FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {
-  CoOwnerResponse, CreateBuildingCommand,
-  CreateLandCommand, CreateMovablePropertyCommand,
-  LandType,
-  MovablePropertyType, UpdateBuildingCommand,
-  UpdateLandCommand, UpdateMovablePropertyCommand, UpsertAddressCommand
+  CoOwnerResponse, CreateMovablePropertyCommand,
+  MovablePropertyType, UpdateMovablePropertyCommand
 } from "../../../web-api-client";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 import {MatDialog} from "@angular/material/dialog";
@@ -30,6 +27,7 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 import {MatTooltip} from "@angular/material/tooltip";
+import {BreadcrumbService} from "../../../shared/breadcrumb/breadcrumb.service";
 
 @Component({
   selector: 'app-movable-property-upsert',
@@ -69,6 +67,7 @@ export class MovablePropertyUpsertComponent implements OnInit {
   private location = inject(Location);
   private serverErrorHandler = inject(ServerErrorHandlerService);
   private router = inject(Router);
+  private breadcrumb = inject(BreadcrumbService);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   movablePropertyTypes = Object.keys(MovablePropertyType).filter(key => !isNaN(Number(key)));
@@ -95,6 +94,7 @@ export class MovablePropertyUpsertComponent implements OnInit {
         this.id = res.id;
         this.formGroup.patchValue(res);
         this.coOwners.set(res.coOwners);
+        this.breadcrumb.setPersonName(res.code);
         this.isLoading.set(false)
       }),
       catchError(res => {

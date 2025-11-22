@@ -16,6 +16,7 @@ import {DomSanitizer, SafeUrl} from "@angular/platform-browser";
 import {LoaderComponent} from "../loader/loader.component";
 import {UserStateService} from "../../core/services/user-state.service";
 import {MatTooltip} from "@angular/material/tooltip";
+import {BreadcrumbService} from "../breadcrumb/breadcrumb.service";
 
 @Component({
   selector: 'app-person-details',
@@ -41,6 +42,7 @@ export class PersonDetailsComponent {
   #route = inject(ActivatedRoute);
   #http = inject(HttpClient);
   #sanitizer = inject(DomSanitizer);
+  #breadcrumb = inject(BreadcrumbService);
   user = inject(UserStateService).user;
 
   personId = computed(() =>
@@ -49,7 +51,12 @@ export class PersonDetailsComponent {
   );
 
   private person$ = computed(() =>
-    this.#people.getPersonDetails(this.personId())
+    this.#people.getPersonDetails(this.personId()).pipe(
+      tap(res => {
+        const fullName = `${res.firstName} ${res.lastName}`;
+        this.#breadcrumb.setPersonName(fullName)
+      })
+    )
   );
   person = toSignal(this.person$(), {initialValue: null});
   readonly imageUrl = signal<SafeUrl | null>(null);

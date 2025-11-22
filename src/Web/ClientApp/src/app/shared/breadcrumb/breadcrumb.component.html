@@ -1,0 +1,18 @@
+<ng-container *ngIf="breadcrumbs$ | async as breadcrumbs">
+  <div class="breadcrumb" *ngIf="breadcrumbs.length > 0">
+    <div *ngFor="let bc of breadcrumbs; let last = last" class="flex-row align-items-center">
+      @if(bc.label.toLowerCase() == 'home'){
+        <button mat-icon-button [routerLink]="bc.url">
+          <mat-icon class="material-icons-outlined color-grey">home</mat-icon>
+        </button>
+      }
+      @else{
+        @if(bc.label != 'PERSON_DYNAMIC'){
+          <a *ngIf="!last" [routerLink]="bc.url" class="mat-label-large previous color-grey">{{ bc.label | translate}}</a>
+          <span *ngIf="last" class="mat-label-large last-color">{{ bc.label | translate}}</span>
+        }
+      }
+      <mat-icon *ngIf="!last" class="color-grey">keyboard_arrow_right</mat-icon>
+    </div>
+  </div>
+</ng-container>

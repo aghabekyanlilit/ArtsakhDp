@@ -9,6 +9,7 @@ import {statusHistoryResolver} from "../../resolvers/people/status-history/statu
 import {PersonLostPropertiesComponent} from "./person-lost-properties/person-lost-properties.component";
 import {mergeDataHistoryResolver} from "../../resolvers/admin/merge-data-history/merge-data-history.resolver";
 import {removedPeopleResolver} from "../../resolvers/admin/removed-people/removed-people.resolver";
+import {DisabledPeopleComponent} from "./disabled-people/disabled-people.component";
 
 @NgModule({
   declarations: [],
@@ -24,7 +25,6 @@ export const PEOPLE_ROUTES: Routes = [
     path: '',
     component: PeopleComponent,
     resolve: { paginatedList: peopleResolver },
-    //data: { status: VerificationStatus.None },
     runGuardsAndResolvers: 'always',
   },
   {
@@ -32,33 +32,52 @@ export const PEOPLE_ROUTES: Routes = [
     loadComponent: () => import('./removed-people-list/removed-people-list.component')
       .then(x => x.RemovedPeopleListComponent),
     resolve: { paginatedList: removedPeopleResolver },
-    runGuardsAndResolvers: 'always'
+    runGuardsAndResolvers: 'always',
+    data: { breadcrumb: 'breadcrumb.removedPeople'}
   },
   {
     path: 'merge-data',
     loadComponent: () => import('./merge-data/merge-data.component')
       .then(x => x.MergeDataComponent),
+    data: { breadcrumb: 'breadcrumb.mergeData' }
   },
   {
     path: 'merge-data/history',
     loadComponent: () => import('./merge-data/merge-data-history/merge-data-history.component')
       .then(x => x.MergeDataHistoryComponent),
     resolve: { paginatedList: mergeDataHistoryResolver },
-    runGuardsAndResolvers: 'always'
+    runGuardsAndResolvers: 'always',
+    data: { breadcrumb: 'breadcrumb.mergeDataHistory' }
+  },
+  {
+    path: 'disabled-people',
+    data: { isDisabled: true, breadcrumb: 'breadcrumb.disabledPeople'},
+    component: DisabledPeopleComponent,
+    resolve: { paginatedList: peopleResolver },
+    runGuardsAndResolvers: 'always',
   },
   {
     path: ':personId',
-    component: PersonDetailsComponent
+    component: PersonDetailsComponent,
+    data: { breadcrumb: 'PERSON_DYNAMIC' }
   },
   {
-    path: 'status-history/:personId',
-    component: StatusHistoryComponent,
-    resolve: { paginatedList: statusHistoryResolver },
-    runGuardsAndResolvers: 'always'
-  },
-  {
-    path: ':personId/lost-properties',
-    component: PersonLostPropertiesComponent,
-    runGuardsAndResolvers: 'always'
+    path: ':personId',
+    data: { breadcrumb: 'PERSON_DYNAMIC' },
+    children: [
+      {
+        path: 'status-history',
+        component: StatusHistoryComponent,
+        resolve: { data: statusHistoryResolver },
+        runGuardsAndResolvers: 'always',
+        data: { breadcrumb: 'breadcrumb.statusHistory' }
+      },
+      {
+        path: 'lost-properties',
+        component: PersonLostPropertiesComponent,
+        runGuardsAndResolvers: 'always',
+        data: { breadcrumb: 'breadcrumb.lostProperties' }
+      }
+    ]
   }
 ]

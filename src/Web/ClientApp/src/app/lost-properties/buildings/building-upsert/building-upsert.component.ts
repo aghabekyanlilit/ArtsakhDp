@@ -30,6 +30,7 @@ import {OidcSecurityService} from "angular-auth-oidc-client";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 import {MatTooltip} from "@angular/material/tooltip";
+import {BreadcrumbService} from "../../../shared/breadcrumb/breadcrumb.service";
 
 @Component({
   selector: 'app-building-upsert',
@@ -61,6 +62,7 @@ export class BuildingUpsertComponent implements OnInit {
   private router = inject(Router);
   private location = inject(Location);
   private serverErrorHandler = inject(ServerErrorHandlerService);
+  private breadcrumb = inject(BreadcrumbService);
 
   formGroup: FormGroup;
   protected readonly BuildingType = BuildingType;
@@ -88,6 +90,7 @@ export class BuildingUpsertComponent implements OnInit {
         this.formGroup.patchValue(res);
         this.registrationAddress.patchValue(res.address);
         this.coOwners.set(res.coOwners);
+        this.breadcrumb.setPersonName(res.code);
         this.isLoading.set(false)
       }),
       catchError(res => {

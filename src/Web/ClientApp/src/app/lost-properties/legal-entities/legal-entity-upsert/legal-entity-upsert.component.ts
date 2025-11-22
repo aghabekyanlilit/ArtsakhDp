@@ -28,6 +28,7 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 import {MatTooltip} from "@angular/material/tooltip";
+import {BreadcrumbService} from "../../../shared/breadcrumb/breadcrumb.service";
 
 @Component({
   selector: 'app-legal-entity-upsert',
@@ -67,6 +68,7 @@ export class LegalEntityUpsertComponent implements OnInit {
   readonly lostPropertiesService = inject(LostPropertiesService);
   private router = inject(Router);
   private serverErrorHandler = inject(ServerErrorHandlerService);
+  private breadcrumb = inject(BreadcrumbService);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   organizationTypeEnum = OrganizationType;
@@ -92,6 +94,7 @@ export class LegalEntityUpsertComponent implements OnInit {
         this.formGroup.patchValue(res);
         this.address.patchValue(res.address);
         this.coOwners.set(res.coOwners);
+        this.breadcrumb.setPersonName(res.code);
         this.isLoading.set(false)
       }),
       catchError(res => {
