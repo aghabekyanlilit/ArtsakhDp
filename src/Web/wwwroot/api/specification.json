@@ -9908,6 +9908,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "receiversCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "sendingTypes": {
             "type": "array",
             "items": {

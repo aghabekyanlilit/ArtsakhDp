@@ -187,6 +187,7 @@ public partial class NotificationService
                 notification.Body,
                 notification.CreatedBy,
                 notification.Created,
+                null,
                 notification.SendingTypes.ToNotificationSendingTypeEnum(),
                 null
             );
@@ -266,6 +267,7 @@ public partial class NotificationService
             notification.Body,
             notification.CreatedBy,
             notification.Created,
+            null,
             notification.SendingTypes.ToNotificationSendingTypeEnum(),
             userFilterResponse
         );
@@ -286,6 +288,7 @@ public partial class NotificationService
                 t.Body,
                 t.CreatedBy,
                 t.Created,
+                t.UserNotifications.Count(),
                 t.SendingTypes.ToNotificationSendingTypeEnum(),
                 null))
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);

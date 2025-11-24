@@ -8,6 +8,7 @@ public record NotificationResponse(
     string? Body,
     string? CreatedBy,
     DateTimeOffset Created,
+    int? ReceiversCount,
     IEnumerable<NotificationSendingType> SendingTypes,
     NotificationUserFilterResponse? UserFilter = null
 );
