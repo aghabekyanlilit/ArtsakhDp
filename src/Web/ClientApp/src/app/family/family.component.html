@@ -63,7 +63,7 @@
                   <button mat-icon-button class="small-icon-button"
                           color="primary"
                           (click)="updateRelationshipType(member)"
-                          [disabled]="!hasEditPermission || (isCustomer && family().head.verificationStatus != VerificationStatus.Approved)">
+                          [disabled]="(isAdmin && !hasEditPermission) || (isCustomer && family().head.verificationStatus != VerificationStatus.Approved)">
                     <span class="material-symbols-outlined">person_edit</span>
                   </button>
                 </div>
