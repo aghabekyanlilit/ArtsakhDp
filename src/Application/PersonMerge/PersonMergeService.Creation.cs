@@ -14,14 +14,14 @@ public partial class PersonMergeService
             await context.BeginTransactionAsync();
 
             var people = await context.People
-            .Include(p => p.User)
-            .Include(p => p.PersonTranslations)
-            .Include(p => p.AssetCoOwnerships)
-            .Include(p => p.RelationshipsFrom)
-            .Include(p => p.RelationshipsTo)
-            .AsSplitQuery()
-            .Where(p => p.Id == request.FirstPersonId || p.Id == request.SecondPersonId)
-            .ToListAsync(cancellationToken);
+                .Include(p => p.User)
+                .Include(p => p.PersonTranslations)
+                .Include(p => p.AssetCoOwnerships)
+                .Include(p => p.RelationshipsFrom)
+                .Include(p => p.RelationshipsTo)
+                .AsSplitQuery()
+                .Where(p => p.Id == request.FirstPersonId || p.Id == request.SecondPersonId)
+                .ToListAsync(cancellationToken);
 
             if (people.Count != 2)
                 throw new NotFoundException(nameof(Person), request.FirstPersonId + " or " + request.SecondPersonId);
@@ -44,6 +44,9 @@ public partial class PersonMergeService
             if (shouldCopyData)
                 CopyPersonalData(retainedPerson, mergedPerson);
 
+            var mergedPersonOldCard = mergedPerson.SocialCard;
+            var retainedPersonOldCard = retainedPerson.SocialCard;
+
             await HandleLocalCitizenSocialCards(retainedPerson, mergedPerson, cancellationToken);
 
             HandleUserAccount(retainedPerson, mergedPerson);
@@ -52,7 +55,7 @@ public partial class PersonMergeService
 
             await MoveOwnedPropertiesAsync(retainedPerson, mergedPerson, cancellationToken);
 
-            await CreateAsync(mergedPerson.Id, retainedPerson.Id, cancellationToken);
+            await CreateAsync(mergedPerson.Id, retainedPerson.Id, mergedPersonOldCard, retainedPersonOldCard, cancellationToken);
 
             await context.SaveChangesAsync(cancellationToken);
 
@@ -408,12 +411,16 @@ public partial class PersonMergeService
     public async Task CreateAsync(
         Guid mergedPersonId,
         Guid retainedPersonId,
+        string mergedPersonOldCard, 
+        string retainedPersonOldCard,
         CancellationToken cancellationToken)
     {
         var history = new PersonMergeHistory
         {
             MergedPersonId = mergedPersonId,
+            MergedPersonOldSocialCard = mergedPersonOldCard,
             RetainedPersonId = retainedPersonId,
+            RetainedPersonOldSocialCard = retainedPersonOldCard,
             MergedAt = DateTime.UtcNow,
             MergedByUserId = currentUserService.Id!
         };

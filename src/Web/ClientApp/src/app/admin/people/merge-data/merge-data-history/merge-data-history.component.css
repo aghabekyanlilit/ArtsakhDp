@@ -36,3 +36,51 @@
 .color-blue{
   color: rgba(0, 69, 143, 1);
 }
+
+.flex-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.gap-12 {
+  gap: 12px;
+}
+
+.mx-1 {
+  margin: 0 4px;
+}
+
+.text-warn {
+  color: #d32f2f !important;
+}
+
+.text-success {
+  color: #2e7d32 !important;
+}
+
+.text-muted {
+  color: #303030;
+}
+
+.font-medium {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.text-sm {
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.mat-icon {
+  font-size: 18px;
+  height: 18px;
+  width: 18px;
+  vertical-align: middle;
+}

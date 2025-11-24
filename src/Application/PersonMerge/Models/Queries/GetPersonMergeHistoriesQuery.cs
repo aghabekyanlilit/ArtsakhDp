@@ -6,6 +6,7 @@ public class GetPersonMergeHistoriesQuery : PaginatedQuery
 {
     public Language Language { get; set; }
     public string? SocialCard { get; set; }
+    public string? OldSocialCard { get; set; }
     public string? PersonFirstName { get; set; }
     public string? PersonLastName { get; set; }
     public string? FromDate { get; set; }

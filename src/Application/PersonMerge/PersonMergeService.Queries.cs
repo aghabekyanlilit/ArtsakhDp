@@ -22,9 +22,11 @@ public partial class PersonMergeService
                 h.MergedPerson,
                 MergedPersonTranslations = h.MergedPerson.PersonTranslations,
                 MergedPersonSocialCard = h.MergedPerson.SocialCard,
+                h.MergedPersonOldSocialCard,
                 h.RetainedPerson,
                 RetainedPersonTranslations = h.RetainedPerson.PersonTranslations,
                 RetainedPersonSocialCard = h.RetainedPerson.SocialCard,
+                h.RetainedPersonOldSocialCard,
                 h.MergedAt,
                 MergedByUserProfile = h.MergedByUser.EmployeeProfile,
                 MergedByUserEmail = h.MergedByUser.Email,
@@ -63,6 +65,18 @@ public partial class PersonMergeService
             );
         }
 
+        if (!string.IsNullOrWhiteSpace(query.OldSocialCard))
+        {
+            var oldSc = query.OldSocialCard.Trim().ToLower();
+
+            queryable = queryable.Where(h =>
+                (h.MergedPersonOldSocialCard != null &&
+                 h.MergedPersonOldSocialCard.ToLower().Contains(oldSc)) ||
+                (h.RetainedPersonOldSocialCard != null &&
+                 h.RetainedPersonOldSocialCard.ToLower().Contains(oldSc))
+            );
+        }
+
         if (!string.IsNullOrWhiteSpace(query.UserFirstName))
         {
             var firstName = query.UserFirstName.Trim().ToLower();
@@ -97,10 +111,13 @@ public partial class PersonMergeService
             return new PersonMergeHistoryResponse
             {
                 Id = h.Id,
+                MergedPersonId = h.MergedPerson.Id,
                 MergedPersonFullName = mergedFullName,
                 MergedPersonSocialCard = h.MergedPersonSocialCard,
+                MergedPersonOldSocialCard = h.MergedPersonOldSocialCard,
                 RetainedPersonFullName = retainedFullName,
                 RetainedPersonSocialCard = h.RetainedPersonSocialCard,
+                RetainedPersonOldSocialCard = h.RetainedPersonOldSocialCard,
                 MergedAt = h.MergedAt,
                 MergedByUser = mergedByUser!,
                 MergedByUserEmail = h.MergedByUserEmail!
