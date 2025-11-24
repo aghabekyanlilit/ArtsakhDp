@@ -21,6 +21,7 @@ public partial class MovablePropertyService
             .Select(mp => new
             {
                 mp.Id,
+                mp.Code,
                 mp.Type,
                 mp.Brand,
                 mp.BodyType,
@@ -73,6 +74,7 @@ public partial class MovablePropertyService
         return new MovablePropertyResponse
         {
             Id = movableProperty.Id,
+            Code = movableProperty.Code,
             Type = movableProperty.Type,
             Brand = movableProperty.Brand,
             BodyType = movableProperty.BodyType,

@@ -23,6 +23,7 @@ public partial class LandService
            .Select(l => new
            {
                l.Id,
+               l.Code,
                l.LandType,
                l.Area,
                l.CertificateNumber,
@@ -90,6 +91,7 @@ public partial class LandService
         var landResponse = new LandResponse
         {
             Id = landData.Id,
+            Code = landData.Code,
             LandType = landData.LandType,
             Area = landData.Area,
             CertificateNumber = landData.CertificateNumber,
