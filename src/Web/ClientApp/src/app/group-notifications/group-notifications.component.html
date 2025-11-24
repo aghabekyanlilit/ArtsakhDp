@@ -81,6 +81,11 @@
             </td>
           </ng-container>
 
+          <ng-container matColumnDef="receiversCount">
+            <th mat-header-cell *matHeaderCellDef>{{ 'notifications.receiversCount' | translate }}</th>
+            <td mat-cell *matCellDef="let element">{{ element.receiversCount }}</td>
+          </ng-container>
+
           <ng-container matColumnDef="details">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let element">

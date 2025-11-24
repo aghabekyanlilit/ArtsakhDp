@@ -74,7 +74,7 @@ export class GroupNotificationsComponent implements OnInit {
   protected readonly sendingType = NotificationSendingType;
   protected readonly NotificationSendingType = NotificationSendingType;
   dataSource = new MatTableDataSource<NotificationResponse>([]);
-  displayedColumns: string[] = ['title', 'date', 'sendingTypes', 'details'];
+  displayedColumns: string[] = ['title', 'date', 'sendingTypes', 'receiversCount', 'details'];
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
   isLoading = false;
