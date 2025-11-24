@@ -67,7 +67,7 @@ public partial class PersonMergeService
         }
         catch (Exception ex)
         {
-            throw new RestApiResponseException($"Error while merging data: {ex.Message}");
+            throw new RestApiResponseException(ex.Message);
         }
     }
 
