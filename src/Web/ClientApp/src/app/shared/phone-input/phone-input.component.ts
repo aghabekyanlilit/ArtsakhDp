@@ -20,7 +20,7 @@ export class PhoneInputComponent implements AfterViewInit {
   @Input() control!: AbstractControl;
   @ViewChild('phoneInput') phoneInput: any;
 
-  selectedCountry: CountryISO;
+  selectedCountry: CountryISO = CountryISO.Armenia;
 
   get formControl(): any {
     return this.control as FormControl;
@@ -33,7 +33,7 @@ export class PhoneInputComponent implements AfterViewInit {
       if (/^\+7(9|8|6|5|4|3|2|1)/.test(this.dialCode + this.formControl.value)) {
         this.selectedCountry = CountryISO.Russia;
       } else {
-        this.selectedCountry = country.iso2.toUpperCase();
+        this.selectedCountry = country?.iso2?.toUpperCase();
       }
     })
   }

@@ -123,11 +123,11 @@
           {{ 'employees.addAction' | translate }}
         </button>
       </div>
-      <div class="flex-row-wrap gap-20">
+      <div class="flex-row-wrap align-items-start gap-20">
         <div class="phone-input">
           <app-phone-input [control]="formGroup.get('phoneNumber')"></app-phone-input>
         </div>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{ 'employees.email' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="email">
           <mat-error *ngIf="formGroup.get('email').hasError('required')">
@@ -140,7 +140,7 @@
             {{ 'validationMessages.' + formGroup.get('email').errors.serverError | translate }}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{ 'employees.password' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="password" [type]="hide() ? 'password' : 'text'">
           <button

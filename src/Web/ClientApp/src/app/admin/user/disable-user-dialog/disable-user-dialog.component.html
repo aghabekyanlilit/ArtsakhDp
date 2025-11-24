@@ -9,6 +9,9 @@
       <mat-error *ngIf="formGroup.get('reason').hasError('required')">
         {{ 'validationMessages.required' | translate }}
       </mat-error>
+      <mat-error *ngIf="formGroup.get('reason')?.errors?.whitespace">
+        {{ 'validationMessages.whitespace' | translate }}
+      </mat-error>
     </mat-form-field>
   </div>
 </mat-dialog-content>

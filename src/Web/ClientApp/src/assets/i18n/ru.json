@@ -473,7 +473,7 @@
     "create": "Создать уведомление",
     "selectReceivers": "Выбрать получателей",
     "filterOtherCriteria": "Другие критерии",
-    "birthdateFilter": "Введите диапазон дат",
+    "birthdateFilter": "Диапазон дат рождения",
     "findReceivers": "Найти получателей",
     "title": "Заголовок",
     "date": "Дата",

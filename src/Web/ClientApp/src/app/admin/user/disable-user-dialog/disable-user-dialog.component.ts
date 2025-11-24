@@ -12,6 +12,7 @@ import {MatInput} from "@angular/material/input";
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {NgIf} from "@angular/common";
+import {WhiteSpaceValidatorService} from "../../../core/services/white-space-validator.service";
 
 @Component({
   selector: 'app-disable-user-dialog',
@@ -35,6 +36,7 @@ export class DisableUserDialogComponent {
   message: string | undefined;
   formGroup: FormGroup;
   #fb = inject(FormBuilder);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
   readonly dialogRef = inject(MatDialogRef<DisableUserDialogComponent>);
 
   ngOnInit(): void {
@@ -43,7 +45,7 @@ export class DisableUserDialogComponent {
 
   buildForm(): any {
     this.formGroup = this.#fb.group({
-      reason: ['', Validators.required]
+      reason: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]]
     })
   }
 
