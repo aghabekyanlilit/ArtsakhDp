@@ -22,6 +22,7 @@ public partial class BuildingService
            .Select(b => new
            {
                b.Id,
+               b.Code,
                b.BuildingType,
                b.Area,
                b.CertificateNumber,
@@ -90,6 +91,7 @@ public partial class BuildingService
         var buildingResponse = new BuildingResponse
         {
             Id = buildingData.Id,
+            Code = buildingData.Code,
             BuildingType = buildingData.BuildingType,
             Area = buildingData.Area,
             CertificateNumber = buildingData.CertificateNumber,

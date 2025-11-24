@@ -5581,7 +5581,7 @@ export class PersonFilesClient implements IPersonFilesClient {
 
 export interface IPersonMergeClient {
     personMerge_MergePeople(request: MergePeopleCommand): Observable<string>;
-    personMerge_GetPaginated(language: Language | undefined, socialCard: string | null | undefined, personFirstName: string | null | undefined, personLastName: string | null | undefined, fromDate: string | null | undefined, toDate: string | null | undefined, userFirstName: string | null | undefined, userLastName: string | null | undefined, userEmail: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonMergeHistoryResponse>;
+    personMerge_GetPaginated(language: Language | undefined, socialCard: string | null | undefined, oldSocialCard: string | null | undefined, personFirstName: string | null | undefined, personLastName: string | null | undefined, fromDate: string | null | undefined, toDate: string | null | undefined, userFirstName: string | null | undefined, userLastName: string | null | undefined, userEmail: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonMergeHistoryResponse>;
 }
 
 @Injectable({
@@ -5657,7 +5657,7 @@ export class PersonMergeClient implements IPersonMergeClient {
         return _observableOf(null as any);
     }
 
-    personMerge_GetPaginated(language: Language | undefined, socialCard: string | null | undefined, personFirstName: string | null | undefined, personLastName: string | null | undefined, fromDate: string | null | undefined, toDate: string | null | undefined, userFirstName: string | null | undefined, userLastName: string | null | undefined, userEmail: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonMergeHistoryResponse> {
+    personMerge_GetPaginated(language: Language | undefined, socialCard: string | null | undefined, oldSocialCard: string | null | undefined, personFirstName: string | null | undefined, personLastName: string | null | undefined, fromDate: string | null | undefined, toDate: string | null | undefined, userFirstName: string | null | undefined, userLastName: string | null | undefined, userEmail: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonMergeHistoryResponse> {
         let url_ = this.baseUrl + "/api/PersonMerge?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -5665,6 +5665,8 @@ export class PersonMergeClient implements IPersonMergeClient {
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
         if (socialCard !== undefined && socialCard !== null)
             url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (oldSocialCard !== undefined && oldSocialCard !== null)
+            url_ += "OldSocialCard=" + encodeURIComponent("" + oldSocialCard) + "&";
         if (personFirstName !== undefined && personFirstName !== null)
             url_ += "PersonFirstName=" + encodeURIComponent("" + personFirstName) + "&";
         if (personLastName !== undefined && personLastName !== null)
@@ -12960,10 +12962,13 @@ export interface IPaginatedListOfPersonMergeHistoryResponse {
 
 export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
     id?: string;
+    mergedPersonId?: string;
     mergedPersonFullName?: string;
     mergedPersonSocialCard?: string;
+    mergedPersonOldSocialCard?: string;
     retainedPersonFullName?: string;
     retainedPersonSocialCard?: string;
+    retainedPersonOldSocialCard?: string;
     mergedAt?: Date;
     mergedByUser?: string;
     mergedByUserEmail?: string;
@@ -12980,10 +12985,13 @@ export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
+            this.mergedPersonId = _data["mergedPersonId"];
             this.mergedPersonFullName = _data["mergedPersonFullName"];
             this.mergedPersonSocialCard = _data["mergedPersonSocialCard"];
+            this.mergedPersonOldSocialCard = _data["mergedPersonOldSocialCard"];
             this.retainedPersonFullName = _data["retainedPersonFullName"];
             this.retainedPersonSocialCard = _data["retainedPersonSocialCard"];
+            this.retainedPersonOldSocialCard = _data["retainedPersonOldSocialCard"];
             this.mergedAt = _data["mergedAt"] ? new Date(_data["mergedAt"].toString()) : <any>undefined;
             this.mergedByUser = _data["mergedByUser"];
             this.mergedByUserEmail = _data["mergedByUserEmail"];
@@ -13000,10 +13008,13 @@ export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
+        data["mergedPersonId"] = this.mergedPersonId;
         data["mergedPersonFullName"] = this.mergedPersonFullName;
         data["mergedPersonSocialCard"] = this.mergedPersonSocialCard;
+        data["mergedPersonOldSocialCard"] = this.mergedPersonOldSocialCard;
         data["retainedPersonFullName"] = this.retainedPersonFullName;
         data["retainedPersonSocialCard"] = this.retainedPersonSocialCard;
+        data["retainedPersonOldSocialCard"] = this.retainedPersonOldSocialCard;
         data["mergedAt"] = this.mergedAt ? this.mergedAt.toISOString() : <any>undefined;
         data["mergedByUser"] = this.mergedByUser;
         data["mergedByUserEmail"] = this.mergedByUserEmail;
@@ -13013,10 +13024,13 @@ export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
 
 export interface IPersonMergeHistoryResponse {
     id?: string;
+    mergedPersonId?: string;
     mergedPersonFullName?: string;
     mergedPersonSocialCard?: string;
+    mergedPersonOldSocialCard?: string;
     retainedPersonFullName?: string;
     retainedPersonSocialCard?: string;
+    retainedPersonOldSocialCard?: string;
     mergedAt?: Date;
     mergedByUser?: string;
     mergedByUserEmail?: string;

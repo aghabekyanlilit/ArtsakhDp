@@ -1156,8 +1156,16 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<Guid>("MergedPersonId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("MergedPersonOldSocialCard")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid>("RetainedPersonId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("RetainedPersonOldSocialCard")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 

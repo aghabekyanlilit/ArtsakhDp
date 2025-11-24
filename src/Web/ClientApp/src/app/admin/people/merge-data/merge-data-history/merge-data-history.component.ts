@@ -5,7 +5,7 @@ import {MatIcon} from "@angular/material/icon";
 import {MatButton, MatIconButton} from "@angular/material/button";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {TranslatePipe} from "@ngx-translate/core";
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import { PaginatedListOfPersonMergeHistoryResponse,
   PersonMergeHistoryResponse
 } from "../../../../web-api-client";
@@ -44,7 +44,8 @@ import {GetMergeHistoryQuery} from "../../people.service";
     MatLabel,
     MatSuffix,
     NgxIntlTelInputModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    RouterLink
   ],
   templateUrl: './merge-data-history.component.html',
   styleUrl: './merge-data-history.component.css',
@@ -54,7 +55,7 @@ export class MergeDataHistoryComponent implements OnInit{
   private destroyRef = inject(DestroyRef);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
-  displayedColumns = ['date', 'ssn', 'name', 'modifierName'];
+  displayedColumns = ['date', 'mergedPerson', 'retainedPerson', 'modifierName', 'mergedPersonDetails'];
   dataSource = signal<PersonMergeHistoryResponse[]>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
@@ -87,6 +88,7 @@ export class MergeDataHistoryComponent implements OnInit{
   buildFilterForm(){
     this.filterForm = new FormGroup({
       socialCard: new FormControl(),
+      oldSocialCard: new FormControl(),
       personFirstName: new FormControl(),
       personLastName: new FormControl(),
       userFirstName: new FormControl(),
@@ -163,7 +165,7 @@ export class MergeDataHistoryComponent implements OnInit{
   }
 
   checkQueryParams(query: GetMergeHistoryQuery){
-    return !!query.socialCard || !!query.personFirstName || !!query.personLastName || !!query.userFirstName
+    return !!query.socialCard || !!query.oldSocialCard || !!query.personFirstName || !!query.personLastName || !!query.userFirstName
       || !!query.userLastName || !!query.userEmail || !!query.fromDate || !!query.toDate;
   }
 }

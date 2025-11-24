@@ -22,6 +22,7 @@ public partial class LegalPersonService
             .Select(lp => new
             {
                 lp.Id,
+                lp.Code,
                 lp.Name,
                 lp.TaxNumber,
                 lp.OrganizationType,
@@ -80,6 +81,7 @@ public partial class LegalPersonService
         return new LegalPersonResponse
         {
             Id = legalPerson.Id,
+            Code = legalPerson.Code,
             Name = legalPerson.Name,
             TaxNumber = legalPerson.TaxNumber,
             OrganizationType = legalPerson.OrganizationType,

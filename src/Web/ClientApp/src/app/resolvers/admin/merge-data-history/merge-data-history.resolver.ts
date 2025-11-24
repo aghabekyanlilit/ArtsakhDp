@@ -6,6 +6,7 @@ import {PaginatedListOfPersonMergeHistoryResponse} from "../../../web-api-client
 export const mergeDataHistoryResolver: ResolveFn<PaginatedListOfPersonMergeHistoryResponse> = (route, state) => {
   let query = new GetMergeHistoryQuery();
   query.socialCard = route.queryParams['socialCard'];
+  query.oldSocialCard = route.queryParams['oldSocialCard'];
   query.personFirstName = route.queryParams['personFirstName'];
   query.personLastName = route.queryParams['personLastName'];
   query.userFirstName = route.queryParams['userFirstName'];

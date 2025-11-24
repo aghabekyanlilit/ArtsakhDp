@@ -27,6 +27,7 @@ export class GetRemovedPeopleQuery{
 
 export class GetMergeHistoryQuery{
   socialCard: string;
+  oldSocialCard: string;
   personFirstName: string;
   personLastName: string;
   fromDate: string;
@@ -99,7 +100,7 @@ export class PeopleService {
   }
 
   getMergeHistory(query: GetMergeHistoryQuery) {
-    return this.#personMerge.personMerge_GetPaginated(this.#languageService.currentLanguageEnum, query.socialCard,
+    return this.#personMerge.personMerge_GetPaginated(this.#languageService.currentLanguageEnum, query.socialCard, query.oldSocialCard,
       query.personFirstName, query.personLastName, query.fromDate, query.toDate, query.userFirstName, query.userLastName,
       query.userEmail, query.pageNumber, query.pageSize)
   }

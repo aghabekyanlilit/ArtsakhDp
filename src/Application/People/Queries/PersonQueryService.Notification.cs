@@ -148,7 +148,8 @@ public partial class PersonQueryService
     {
         var customersQueryable = context.People
             .AsNoTracking()
-            .Where(p => p.User != null && p.User.DisableDate == null)
+            .Where(p => p.User != null && p.User.DisableDate == null
+                && p.MergedToPersonId == null)
             .AsQueryable();
 
         if (query.Status.HasValue)

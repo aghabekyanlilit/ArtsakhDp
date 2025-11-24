@@ -5723,7 +5723,7 @@
             "x-position": 2
           },
           {
-            "name": "PersonFirstName",
+            "name": "OldSocialCard",
             "in": "query",
             "schema": {
               "type": "string",
@@ -5732,7 +5732,7 @@
             "x-position": 3
           },
           {
-            "name": "PersonLastName",
+            "name": "PersonFirstName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -5741,7 +5741,7 @@
             "x-position": 4
           },
           {
-            "name": "FromDate",
+            "name": "PersonLastName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -5750,7 +5750,7 @@
             "x-position": 5
           },
           {
-            "name": "ToDate",
+            "name": "FromDate",
             "in": "query",
             "schema": {
               "type": "string",
@@ -5759,7 +5759,7 @@
             "x-position": 6
           },
           {
-            "name": "UserFirstName",
+            "name": "ToDate",
             "in": "query",
             "schema": {
               "type": "string",
@@ -5768,7 +5768,7 @@
             "x-position": 7
           },
           {
-            "name": "UserLastName",
+            "name": "UserFirstName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -5777,7 +5777,7 @@
             "x-position": 8
           },
           {
-            "name": "UserEmail",
+            "name": "UserLastName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -5786,13 +5786,22 @@
             "x-position": 9
           },
           {
+            "name": "UserEmail",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 10
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 10
+            "x-position": 11
           },
           {
             "name": "PageSize",
@@ -5801,7 +5810,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 11
+            "x-position": 12
           }
         ],
         "responses": {
@@ -10698,16 +10707,26 @@
             "type": "string",
             "format": "guid"
           },
+          "mergedPersonId": {
+            "type": "string",
+            "format": "guid"
+          },
           "mergedPersonFullName": {
             "type": "string"
           },
           "mergedPersonSocialCard": {
             "type": "string"
           },
+          "mergedPersonOldSocialCard": {
+            "type": "string"
+          },
           "retainedPersonFullName": {
             "type": "string"
           },
           "retainedPersonSocialCard": {
+            "type": "string"
+          },
+          "retainedPersonOldSocialCard": {
             "type": "string"
           },
           "mergedAt": {
