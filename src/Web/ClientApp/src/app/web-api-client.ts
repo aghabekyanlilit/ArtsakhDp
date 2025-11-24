@@ -11601,6 +11601,7 @@ export class NotificationResponse implements INotificationResponse {
     body?: string | undefined;
     createdBy?: string | undefined;
     created?: Date;
+    receiversCount?: number | undefined;
     sendingTypes?: NotificationSendingType[];
     userFilter?: NotificationUserFilterResponse | undefined;
 
@@ -11620,6 +11621,7 @@ export class NotificationResponse implements INotificationResponse {
             this.body = _data["body"];
             this.createdBy = _data["createdBy"];
             this.created = _data["created"] ? new Date(_data["created"].toString()) : <any>undefined;
+            this.receiversCount = _data["receiversCount"];
             if (Array.isArray(_data["sendingTypes"])) {
                 this.sendingTypes = [] as any;
                 for (let item of _data["sendingTypes"])
@@ -11643,6 +11645,7 @@ export class NotificationResponse implements INotificationResponse {
         data["body"] = this.body;
         data["createdBy"] = this.createdBy;
         data["created"] = this.created ? this.created.toISOString() : <any>undefined;
+        data["receiversCount"] = this.receiversCount;
         if (Array.isArray(this.sendingTypes)) {
             data["sendingTypes"] = [];
             for (let item of this.sendingTypes)
@@ -11659,6 +11662,7 @@ export interface INotificationResponse {
     body?: string | undefined;
     createdBy?: string | undefined;
     created?: Date;
+    receiversCount?: number | undefined;
     sendingTypes?: NotificationSendingType[];
     userFilter?: NotificationUserFilterResponse | undefined;
 }
