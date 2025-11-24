@@ -334,7 +334,15 @@ public partial class PersonMergeService
         if (a.VerificationStatus == VerificationStatus.Rejected) return false;
         if (b.VerificationStatus == VerificationStatus.Rejected) return true;
 
-        if (a.VerificationStatus == b.VerificationStatus) return true;
+        if (a.VerificationStatus == b.VerificationStatus)
+        {
+            if (a.IsLocalCitizen && !b.IsLocalCitizen)
+                return true;
+
+            if (b.IsLocalCitizen && !a.IsLocalCitizen)
+                return false;
+            else return true;
+        }
 
         return a.VerificationStatus > b.VerificationStatus;
     }
