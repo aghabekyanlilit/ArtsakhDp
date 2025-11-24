@@ -27,6 +27,7 @@ import {UserStateService} from "../core/services/user-state.service";
 import {VerificationStatusComponent} from "../shared/verification-status/verification-status.component";
 import {ConfirmDialogComponent} from "../shared/confirm-dialog/confirm-dialog.component";
 import {Messages} from "../core/constants/messages";
+import {BreadcrumbService} from "../shared/breadcrumb/breadcrumb.service";
 
 @Component({
   selector: 'app-family',
@@ -45,6 +46,7 @@ export class FamilyComponent implements OnInit{
   #snackbar = inject(SnackbarService);
   #dialog = inject(MatDialog);
   #translate = inject(TranslateService);
+  #breadcrumb = inject(BreadcrumbService);
   isLoading = signal(true);
   readonly refreshFamilyMembers$ = new Subject<void>();
   id = input<string>();
@@ -57,6 +59,8 @@ export class FamilyComponent implements OnInit{
       takeUntilDestroyed(this.#destroy),
       tap(res => {
         this.family.set(res)
+        const fullName = `${res.head.firstName} ${res.head.lastName}`;
+        this.#breadcrumb.setPersonName(fullName)
       }),
       concatMap(() =>
         this.#personRelationships.personRelationships_GetPersonFamilyParticipations(this.id() ?? null)),

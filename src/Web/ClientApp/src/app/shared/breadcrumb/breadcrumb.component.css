@@ -1,0 +1,17 @@
+.breadcrumb{
+  border-bottom: 1px solid rgba(178, 199, 242, 1);
+  background-color: white;
+  padding: 4px 40px;
+}
+
+.previous{
+  text-decoration: none;
+}
+
+.last-color{
+  color: rgba(0, 69, 143, 1);
+}
+
+.color-grey{
+  color: rgba(114, 119, 132, 1);
+}

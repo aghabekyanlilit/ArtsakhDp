@@ -33,7 +33,27 @@
     "coOwners": "Co-owners"
   },
   "breadcrumb": {
-    "test": "Test"
+    "family": "Family",
+    "actionHistory": "Action history",
+    "employees": "Employees",
+    "employeesActive": "Active users",
+    "employeesInactive": "Deactivated users",
+    "employeeRegistration": "Registration",
+    "people": "People",
+    "removedPeople": "Removed people",
+    "mergeData": "Merge data",
+    "mergeDataHistory": "Merge data history",
+    "disabledPeople": "Disabled people",
+    "statusHistory": "Status history",
+    "lostProperties": "Lost properties",
+    "audit": "Audit",
+    "addresses": "Addresses",
+    "coOwners": "Co-owners",
+    "buildings": "Buildings",
+    "landPlots": "Land plots",
+    "legalEntities": "Legal entities",
+    "movableProperty": "Movable property",
+    "edit": "Edit"
   },
   "account": {
     "settings": "Settings and privacy",

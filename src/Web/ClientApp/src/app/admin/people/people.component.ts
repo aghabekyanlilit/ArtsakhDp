@@ -333,7 +333,7 @@ export class PeopleComponent implements OnInit {
   }
 
   openStatusHistory(personId: string) {
-    this.#router.navigate([`status-history/${personId}`], {relativeTo: this.#activatedRoute});
+    this.#router.navigate([personId, 'status-history'], {relativeTo: this.#activatedRoute});
   }
 
   moveAhead(person: PersonResponse){

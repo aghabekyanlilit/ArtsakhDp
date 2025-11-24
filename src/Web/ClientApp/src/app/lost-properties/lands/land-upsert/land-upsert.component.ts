@@ -28,6 +28,7 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
 import {MatTooltip} from "@angular/material/tooltip";
+import {BreadcrumbService} from "../../../shared/breadcrumb/breadcrumb.service";
 
 @Component({
   selector: 'app-land-upsert',
@@ -63,6 +64,7 @@ export class LandUpsertComponent implements OnInit {
   private location = inject(Location);
   private serverErrorHandler = inject(ServerErrorHandlerService);
   private lostPropertiesService = inject(LostPropertiesService);
+  private breadcrumb = inject(BreadcrumbService);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   landTypes = Object.keys(LandType).filter(key => !isNaN(Number(key)));
@@ -90,6 +92,7 @@ export class LandUpsertComponent implements OnInit {
         this.formGroup.patchValue(res);
         this.address.patchValue(res.address);
         this.coOwners.set(res.coOwners);
+        this.breadcrumb.setPersonName(res.code);
         this.isLoading.set(false)
       }),
       catchError(res => {
