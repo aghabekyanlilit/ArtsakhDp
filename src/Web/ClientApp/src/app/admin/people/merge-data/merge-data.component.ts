@@ -94,13 +94,19 @@ export class MergeDataComponent implements OnInit{
   }
 
   removeFirstData(){
-    this.firstForm.reset();
+    this.firstForm.reset({ ssn: ''});
+    this.firstForm.get('ssn').setErrors(null);
+    this.firstForm.get('ssn').markAsPristine();
+    this.firstForm.get('ssn').markAsUntouched();
     this.firstPersonResult.set(null);
     this.isFirstSubmitted.set(false);
   }
 
   removeSecondData(){
-    this.secondForm.reset();
+    this.secondForm.reset({ ssn: ''});
+    this.secondForm.get('ssn').setErrors(null);
+    this.secondForm.get('ssn').markAsPristine();
+    this.secondForm.get('ssn').markAsUntouched();
     this.secondPersonResult.set(null);
     this.isFirstSubmitted.set(false);
   }

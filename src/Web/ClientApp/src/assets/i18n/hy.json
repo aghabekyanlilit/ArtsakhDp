@@ -633,7 +633,9 @@
     "coOwnerCreateFailed": "Համասեփականատիրոջ ստեղծումը ձախողվեց",
     "fileDeleted": "Ֆայլը հաջողությամբ ջնջվեց",
     "fileDeleteFailed": "Ֆայլը չհաջողվեց ջնջել",
-    "fileDownloadFailed": "Ֆայլը չհաջողվեց ներբեռնել"
+    "fileDownloadFailed": "Ֆայլը չհաջողվեց ներբեռնել",
+    "peopleMergeSucceeded": "Մարդիկ հաջողությամբ միավորվեցին",
+    "peopleMergeFailed": "Չհաջողվեց միավորել մարդկանց"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",
@@ -659,9 +661,7 @@
     "OwnershipPercentageRange": "Սխալ սեփականության տոկոսային միջակայք",
     "CoOwnersPercentageExceeded": "Համատիրապետողների տոկոսը գերազանցվել է",
     "CoOwnersShouldBeEmptyIfFullOwnership": "Եթե ամբողջական սեփականություն է, համասեփականատերերի դաշտը պետք է դատարկ լինի",
-    "customerEditAccess": "Խմբագրումը հնարավոր չէ, քանի որ կարգավիճակը ընթացքի մեջ է, ստուգման փուլում կամ մերժված է",
-    "peopleMergeSucceeded": "Մարդիկ հաջողությամբ միավորվեցին",
-    "peopleMergeFailed": "Չհաջողվեց միավորել մարդկանց"
+    "customerEditAccess": "Խմբագրումը հնարավոր չէ, քանի որ կարգավիճակը ընթացքի մեջ է, ստուգման փուլում կամ մերժված է"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Մուտքագրված տվյալները սխալ են",

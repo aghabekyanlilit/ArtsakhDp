@@ -643,7 +643,9 @@
     "coOwnerCreateFailed": "Не удалось создать совладельца",
     "fileDeleted": "Файл успешно удален",
     "fileDeleteFailed": "Не удалось удалить файл",
-    "fileDownloadFailed": "Не удалось скачать файл"
+    "fileDownloadFailed": "Не удалось скачать файл",
+    "peopleMergeSucceeded": "Люди успешно объединены",
+    "peopleMergeFailed": "Не удалось объединить людей"
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",
@@ -669,9 +671,7 @@
     "OwnershipPercentageRange": "Неправильный диапазон процентов владения",
     "CoOwnersPercentageExceeded": "Превышен процент совладельцев",
     "CoOwnersShouldBeEmptyIfFullOwnership": "Если полная собственность, поле совладельцев должно быть пустым",
-    "customerEditAccess": "Редактирование недоступно, так как статус — В процессе, На проверке или Отклонено",
-    "peopleMergeSucceeded": "Люди успешно объединены",
-    "peopleMergeFailed": "Не удалось объединить людей"
+    "customerEditAccess": "Редактирование недоступно, так как статус — В процессе, На проверке или Отклонено"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Введённые данные неверны",
