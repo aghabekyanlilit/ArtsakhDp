@@ -64,6 +64,7 @@ export class MergeDataComponent implements OnInit{
   }
 
   searchFirstPerson(){
+    this.firstForm.markAllAsTouched();
     if(this.firstForm.invalid)  return;
 
     this.isFirstLoading.set(true);
@@ -79,6 +80,7 @@ export class MergeDataComponent implements OnInit{
   }
 
   searchSecondPerson(){
+    this.secondForm.markAllAsTouched();
     if(this.secondForm.invalid)  return;
 
     this.isSecondLoading.set(true);
@@ -95,7 +97,6 @@ export class MergeDataComponent implements OnInit{
 
   removeFirstData(){
     this.firstForm.reset({ ssn: ''});
-    this.firstForm.get('ssn').setErrors(null);
     this.firstForm.get('ssn').markAsPristine();
     this.firstForm.get('ssn').markAsUntouched();
     this.firstPersonResult.set(null);
@@ -104,7 +105,6 @@ export class MergeDataComponent implements OnInit{
 
   removeSecondData(){
     this.secondForm.reset({ ssn: ''});
-    this.secondForm.get('ssn').setErrors(null);
     this.secondForm.get('ssn').markAsPristine();
     this.secondForm.get('ssn').markAsUntouched();
     this.secondPersonResult.set(null);

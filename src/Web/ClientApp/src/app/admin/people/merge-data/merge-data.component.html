@@ -13,7 +13,7 @@
             <button type="submit" matSuffix mat-icon-button class="md-submit">
               <mat-icon>search</mat-icon>
             </button>
-            <mat-error *ngIf="firstForm.get('ssn')?.hasError('required')">
+            <mat-error *ngIf="firstForm.get('ssn').touched && firstForm.get('ssn')?.hasError('required')">
               {{ 'validationMessages.required' | translate }}
             </mat-error>
           </mat-form-field>
@@ -54,7 +54,7 @@
             <button matSuffix mat-icon-button class="md-submit">
               <mat-icon>search</mat-icon>
             </button>
-            <mat-error *ngIf="secondForm.get('ssn')?.hasError('required')">
+            <mat-error *ngIf="secondForm.get('ssn').touched && secondForm.get('ssn')?.hasError('required')">
               {{ 'validationMessages.required' | translate }}
             </mat-error>
           </mat-form-field>

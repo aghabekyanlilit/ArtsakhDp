@@ -58,35 +58,6 @@ export const routes: Routes = [
     data: { breadcrumb: 'breadcrumb.dataForm' }
   },
   {path: 'person-details', component: PersonDetailsComponent},
-  {
-    path: 'group-notifications',
-    data: { breadcrumb: 'breadcrumb.notifications' },
-    children:[
-      {
-        path: '',
-        loadComponent: () => import('./group-notifications/group-notifications.component')
-          .then(x => x.GroupNotificationsComponent),
-        resolve: { paginatedList: groupNotificationsResolver },
-        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
-      },
-      {
-        path: 'create',
-        loadComponent: () => import('./group-notifications/create-notification/create-notification.component')
-          .then(x => x.CreateNotificationComponent),
-        resolve: { paginatedList: groupNotificationPeopleResolver },
-        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
-        data: { breadcrumb: 'breadcrumb.create' },
-      },
-      {
-        path: ':id',
-        loadComponent: () => import('./group-notifications/notification-details/notification-details.component')
-          .then(x => x.NotificationDetailsComponent),
-        resolve: {paginatedList: notificationReceiversResolver },
-        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
-        data: { breadcrumb: 'PERSON_DYNAMIC' },
-      }
-    ]
-  },
   ...familyRoutes,
   ...adminRoutes,
   ...lostPropertiesRoutes,

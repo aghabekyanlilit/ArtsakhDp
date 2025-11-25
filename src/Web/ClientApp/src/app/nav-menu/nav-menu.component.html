@@ -43,18 +43,20 @@
                 <mat-icon>expand_more</mat-icon>
               </a>
             </li>
+            @if(hasNotificationsPermission){
+              <li class="nav-item"
+                  [routerLinkActive]="['link-active']"
+                  [routerLinkActiveOptions]="{ exact: false }">
+                <a class="nav-link text-dark" [routerLink]="['admin/group-notifications']">
+                  {{ 'navbar.notifications' | translate }}</a>
+              </li>
+            }
           }
           @if (isCustomer) {
             <li class="nav-item"
                 [routerLinkActive]="['link-active']"
                 [routerLinkActiveOptions]="{ exact: true }">
               <a class="nav-link text-dark" [routerLink]="['family']">{{ 'navbar.family' | translate }}</a>
-            </li>
-            <li class="nav-item"
-                [routerLinkActive]="['link-active']"
-                [routerLinkActiveOptions]="{ exact: false }">
-              <a class="nav-link text-dark" [routerLink]="['group-notifications']">
-                {{ 'navbar.notifications' | translate }}</a>
             </li>
             <li class="nav-item" [routerLinkActive]="['link-active']">
               <a class="nav-link text-dark"

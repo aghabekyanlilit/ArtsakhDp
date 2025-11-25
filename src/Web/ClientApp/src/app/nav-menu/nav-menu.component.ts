@@ -91,5 +91,10 @@ export class NavMenuComponent implements OnInit {
     return this.#router.url.startsWith('/admin/lost-properties');
   }
 
+  get hasNotificationsPermission(){
+    return this.user()?.roles.includes('SuperAdmin') || this.user()?.roles.includes('Admin')
+      || this.user()?.roles.includes('Coordinator')
+  }
+
   protected readonly VerificationStatus = VerificationStatus;
 }

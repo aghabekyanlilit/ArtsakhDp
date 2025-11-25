@@ -8,6 +8,7 @@ import {familyMemberResolver} from "../resolvers/family-member/family-member.res
 import {HeadDataFormComponent} from "../head-data-form/head-data-form.component";
 import {profileResolver} from "../resolvers/profile/profile.resolver";
 import {PersonDetailsComponent} from "../shared/person-details/person-details.component";
+import {notificationsRoutes} from "../group-notifications/group-notifications.routes";
 
 export const adminRoutes: Routes = [
   {
@@ -115,6 +116,7 @@ export const adminRoutes: Routes = [
           },
         ]
       },
+      ...notificationsRoutes
     ]
   },
 ];

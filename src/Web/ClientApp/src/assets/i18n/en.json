@@ -54,7 +54,9 @@
     "legalEntities": "Legal entities",
     "movableProperty": "Movable property",
     "edit": "Edit",
-    "new": "New"
+    "new": "New",
+    "notifications": "Notifications",
+    "create": "Create"
   },
   "account": {
     "settings": "Settings and privacy",
