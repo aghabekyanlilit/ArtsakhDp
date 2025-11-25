@@ -27,7 +27,7 @@
             </button>
           </div>
         }
-        <button mat-button (click)="viewDetails(id())">{{ 'details' | translate }}
+        <button mat-button (click)="viewDetails(family().head.id)">{{ 'details' | translate }}
           <mat-icon class="material-icons-outlined">info</mat-icon>
         </button>
       </mat-card-actions>

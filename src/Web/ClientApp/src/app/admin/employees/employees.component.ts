@@ -194,7 +194,7 @@ export class EmployeesComponent implements OnInit {
   }
 
   updateEmployee(id: string) {
-    this.#router.navigate([`../${id}`, 'update'], {relativeTo: this.#activatedRoute});
+    this.#router.navigate([id, 'update'], {relativeTo: this.#activatedRoute});
   }
 
   openChangePasswordDialog(employee: any): void {

@@ -24,6 +24,7 @@ import {
 } from "@angular/material/table";
 import {MatIcon} from "@angular/material/icon";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
+import {BreadcrumbService} from "../../shared/breadcrumb/breadcrumb.service";
 
 @Component({
   selector: 'app-notification-details',
@@ -49,6 +50,7 @@ export class NotificationDetailsComponent implements OnInit{
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
+  private breadcrumb = inject(BreadcrumbService);
   readonly datePipe = inject(DatePipe);
   isLoading = signal(false);
   notification = signal<NotificationResponse>(null);
@@ -79,6 +81,7 @@ export class NotificationDetailsComponent implements OnInit{
       }),
       switchMap(() => this.groupNotificationsService.getNotificationById(this.route.snapshot.params['id'])),
       tap(res => {
+        this.breadcrumb.setPersonName(res.title)
         this.notification.set(res);
         this.safeNotificationDescription = this.sanitizer.bypassSecurityTrustHtml(res.body);
         this.isLoading.set(false)

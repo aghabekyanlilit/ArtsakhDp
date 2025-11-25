@@ -69,14 +69,12 @@ export const PEOPLE_ROUTES: Routes = [
         path: 'status-history',
         component: StatusHistoryComponent,
         resolve: { data: statusHistoryResolver },
-        runGuardsAndResolvers: 'always',
-        data: { breadcrumb: 'breadcrumb.statusHistory' }
+        runGuardsAndResolvers: 'always'
       },
       {
         path: 'lost-properties',
         component: PersonLostPropertiesComponent,
-        runGuardsAndResolvers: 'always',
-        data: { breadcrumb: 'breadcrumb.lostProperties' }
+        runGuardsAndResolvers: 'always'
       }
     ]
   }

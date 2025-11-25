@@ -59,8 +59,7 @@ export const lostPropertiesRoutes: Routes = [
             path: 'edit',
             loadComponent: () => import('../../lost-properties/buildings/building-upsert/building-upsert.component')
               .then(b => b.BuildingUpsertComponent),
-            data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.Building,
-              breadcrumb: 'breadcrumb.edit'},
+            data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.Building},
             canActivate: [permissionGuard]
           },
           {
@@ -69,7 +68,7 @@ export const lostPropertiesRoutes: Routes = [
               .then(b => b.StatusHistoryComponent),
             resolve: { paginatedList: statusHistoryResolver },
             runGuardsAndResolvers: 'always',
-            data: { breadcrumb: 'breadcrumb.statusHistory', type: InformationType.Building},
+            data: { type: InformationType.Building},
           },
         ]
       }
@@ -87,8 +86,7 @@ export const lostPropertiesRoutes: Routes = [
             path: 'edit',
             loadComponent: () => import('../../lost-properties/lands/land-upsert/land-upsert.component')
               .then(b => b.LandUpsertComponent),
-            data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.Land,
-              breadcrumb: 'breadcrumb.edit'},
+            data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.Land},
             canActivate: [permissionGuard]
           },
           {
@@ -97,7 +95,7 @@ export const lostPropertiesRoutes: Routes = [
               .then(b => b.StatusHistoryComponent),
             resolve: { paginatedList: statusHistoryResolver },
             runGuardsAndResolvers: 'always',
-            data: { breadcrumb: 'breadcrumb.statusHistory', type: InformationType.Land},
+            data: { type: InformationType.Land},
           },
         ]
       }
@@ -115,7 +113,7 @@ export const lostPropertiesRoutes: Routes = [
             path: 'edit',
             loadComponent: () => import('../../lost-properties/legal-entities/legal-entity-upsert/legal-entity-upsert.component')
               .then(b => b.LegalEntityUpsertComponent),
-            data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.LegalPerson, breadcrumb: 'breadcrumb.edit' },
+            data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.LegalPerson },
             canActivate: [permissionGuard]
           },
           {
@@ -124,7 +122,7 @@ export const lostPropertiesRoutes: Routes = [
               .then(b => b.StatusHistoryComponent),
             resolve: { paginatedList: statusHistoryResolver },
             runGuardsAndResolvers: 'always',
-            data: { breadcrumb: 'breadcrumb.statusHistory', type: InformationType.LegalPerson},
+            data: { type: InformationType.LegalPerson},
           },
         ]
       }
@@ -142,7 +140,7 @@ export const lostPropertiesRoutes: Routes = [
             path: 'edit',
             loadComponent: () => import('../../lost-properties/movable-properties/movable-property-upsert/movable-property-upsert.component')
               .then(b => b.MovablePropertyUpsertComponent),
-            data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.MovableProperty, breadcrumb: 'breadcrumb.edit' },
+            data: { permissionAction: ActionType.Edit, permissionInfo: InformationType.MovableProperty },
             canActivate: [permissionGuard]
           },
           {
@@ -151,7 +149,7 @@ export const lostPropertiesRoutes: Routes = [
               .then(b => b.StatusHistoryComponent),
             resolve: { paginatedList: statusHistoryResolver },
             runGuardsAndResolvers: 'always',
-            data: { breadcrumb: 'breadcrumb.statusHistory', type: InformationType.MovableProperty},
+            data: { type: InformationType.MovableProperty},
           },
         ]
       }

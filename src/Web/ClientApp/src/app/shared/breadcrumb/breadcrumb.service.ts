@@ -59,10 +59,10 @@ export class BreadcrumbService {
 
       const path = routeConfig.path ? routeConfig.path : '';
       const nextUrl = `${url}/${path}`;
-      console.log(url, path)
+
       const breadcrumb = {
         label: label,
-        url: label === 'PERSON_DYNAMIC' ? null : nextUrl
+        url: nextUrl
       };
 
       if(label != 'admin')

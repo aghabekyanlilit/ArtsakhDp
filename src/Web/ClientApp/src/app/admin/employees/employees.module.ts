@@ -26,10 +26,22 @@ export const EMPLOYEE_ROUTES: Routes = [
   },
   {
     path: 'active',
-    component: EmployeesComponent,
-    data: { isDisabled: false, breadcrumb: 'breadcrumb.employeesActive'},
-    resolve: {paginatedList: employeesResolver},
-    runGuardsAndResolvers: 'always'
+    data: {breadcrumb: 'breadcrumb.employeesActive'},
+    children: [
+      {
+        path: '',
+        component: EmployeesComponent,
+        resolve: {paginatedList: employeesResolver},
+        runGuardsAndResolvers: 'always',
+        data: { isDisabled: false},
+      },
+      {
+        path: ':id/update',
+        component: EmployeeUpdateComponent,
+        resolve: {data: employeeResolver},
+        data: { breadcrumb: 'PERSON_DYNAMIC'}
+      }
+    ]
   },
   {
     path: 'inactive',
@@ -37,16 +49,18 @@ export const EMPLOYEE_ROUTES: Routes = [
     data: {isDisabled: true, breadcrumb: 'breadcrumb.employeesInactive'},
     resolve: {paginatedList: employeesResolver},
     runGuardsAndResolvers: 'always',
+    children: [
+      {
+        path: ':id/update',
+        component: EmployeeUpdateComponent,
+        resolve: {data: employeeResolver},
+        data: { breadcrumb: 'PERSON_DYNAMIC'}
+      }
+    ]
   },
   {
     path: 'register',
     component: EmployeeRegistrationComponent,
     data: { breadcrumb: 'breadcrumb.employeeRegistration'}
-  },
-  {
-    path: ':id/update',
-    component: EmployeeUpdateComponent,
-    resolve: {data: employeeResolver},
-    data: { breadcrumb: 'PERSON_DYNAMIC'}
   }
 ]

@@ -16,17 +16,98 @@ import {legalEntitiesResolver} from "../resolvers/lost-properties/legal-entites/
 import {LegalEntityUpsertComponent} from "./legal-entities/legal-entity-upsert/legal-entity-upsert.component";
 
 export const lostPropertiesRoutes: Routes = [
-  {path: 'lost-properties', component: LostPropertiesComponent},
-  {path: 'lost-properties/buildings', component: BuildingsComponent, resolve: { data: buildingsResolver }},
-  {path: 'lost-properties/buildings/new', component: BuildingUpsertComponent},
-  {path: 'lost-properties/buildings/:id/edit', component: BuildingUpsertComponent},
-  {path: 'lost-properties/lands', component: LandsComponent, resolve: { data: landsResolver }},
-  {path: 'lost-properties/lands/new', component: LandUpsertComponent},
-  {path: 'lost-properties/lands/:id/edit', component: LandUpsertComponent},
-  {path: 'lost-properties/movable-properties', component: MovablePropertiesComponent, resolve: { data: movablePropertiesResolver }},
-  {path: 'lost-properties/movable-properties/new', component: MovablePropertyUpsertComponent},
-  {path: 'lost-properties/movable-properties/:id/edit', component: MovablePropertyUpsertComponent},
-  {path: 'lost-properties/legal-entities', component: LegalEntitiesComponent, resolve: { data: legalEntitiesResolver }},
-  {path: 'lost-properties/legal-entities/new', component: LegalEntityUpsertComponent},
-  {path: 'lost-properties/legal-entities/:id/edit', component: LegalEntityUpsertComponent},
+  {
+    path: 'lost-properties',
+    data: { breadcrumb: 'breadcrumb.lostProperties' },
+    children: [
+      {
+        path: '',
+        component: LostPropertiesComponent
+      },
+      {
+        path: 'buildings',
+        data: { breadcrumb: 'breadcrumb.buildings' },
+        children: [
+          {
+            path: '',
+            component: BuildingsComponent,
+            resolve: { data: buildingsResolver }
+          },
+          {
+            path: 'new',
+            component: BuildingUpsertComponent,
+            data: { breadcrumb: 'breadcrumb.new' },
+          },
+          {
+            path: ':id/edit',
+            component: BuildingUpsertComponent,
+            data: { breadcrumb: 'PERSON_DYNAMIC' }
+          },
+        ]
+      },
+      {
+        path: 'lands',
+        data: { breadcrumb: 'breadcrumb.landPlots' },
+        children: [
+          {
+            path: '',
+            component: LandsComponent,
+            resolve: { data: landsResolver }
+          },
+          {
+            path: 'new',
+            component: LandUpsertComponent,
+            data: { breadcrumb: 'breadcrumb.new' },
+          },
+          {
+            path: ':id/edit',
+            component: LandUpsertComponent,
+            data: { breadcrumb: 'PERSON_DYNAMIC' }
+          },
+        ]
+      },
+      {
+        path: 'movable-properties',
+        data: { breadcrumb: 'breadcrumb.movableProperty' },
+        children: [
+          {
+            path: '',
+            component: MovablePropertiesComponent,
+            resolve: { data: movablePropertiesResolver }
+          },
+          {
+            path: 'new',
+            component: MovablePropertyUpsertComponent,
+            data: { breadcrumb: 'breadcrumb.new' },
+          },
+          {
+            path: ':id/edit',
+            component: MovablePropertyUpsertComponent,
+            data: { breadcrumb: 'PERSON_DYNAMIC' }
+          },
+        ]
+      },
+      {
+        path: 'legal-entities',
+        data: { breadcrumb: 'breadcrumb.legalEntities' },
+        children: [
+          {
+            path: '',
+            component: LegalEntitiesComponent,
+            resolve: { data: legalEntitiesResolver }
+          },
+          {
+            path: 'new',
+            component: LegalEntityUpsertComponent,
+            data: { breadcrumb: 'breadcrumb.new' },
+          },
+          {
+            path: ':id/edit',
+            component: LegalEntityUpsertComponent,
+            data: { breadcrumb: 'PERSON_DYNAMIC' }
+          },
+        ]
+      }
+    ]
+  }
 ]

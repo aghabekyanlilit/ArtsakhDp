@@ -41,6 +41,7 @@ import {LanguageValidatorService} from "../../core/services/language-validator.s
 import {MatStep, MatStepLabel, MatStepper} from "@angular/material/stepper";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {LoaderComponent} from "../../shared/loader/loader.component";
+import {BreadcrumbService} from "../../shared/breadcrumb/breadcrumb.service";
 
 @Component({
   selector: 'app-family-member-form',
@@ -87,6 +88,7 @@ export class FamilyMemberFormComponent implements OnInit {
   attachMemberForm: FormGroup;
   ssnSearchValue: string = '';
   #people = inject(PeopleService);
+  #breadcrumb = inject(BreadcrumbService);
   #fb = inject(FormBuilder);
   #snackbar = inject(SnackbarService);
   #languageService = inject(LanguageSupportService);
@@ -117,6 +119,14 @@ export class FamilyMemberFormComponent implements OnInit {
   protected readonly RepublicFilter = RepublicFilter;
 
   ngOnInit(): void {
+    this.#people.getPersonDetails(this.#activatedRoute.snapshot.queryParamMap.get('fromPersonId')).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        const fullName = `${res.firstName} ${res.lastName}`;
+        this.#breadcrumb.setPersonName(fullName)
+      })
+    ).subscribe()
+
     this.buildForm();
     // document type depends validation
     this.formGroup.get('identityDocumentType')?.valueChanges.pipe(

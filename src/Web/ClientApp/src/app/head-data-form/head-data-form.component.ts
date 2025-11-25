@@ -44,6 +44,9 @@ import {LoaderComponent} from "../shared/loader/loader.component";
 import { LanguageValidatorService } from "../core/services/language-validator.service";
 import { UserStateService } from "../core/services/user-state.service";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {ServerErrorHandlerService} from "../core/services/server-error-handler.service";
+import {PeopleService} from "../admin/people/people.service";
+import {BreadcrumbService} from "../shared/breadcrumb/breadcrumb.service";
 
 @Component({
   selector: 'app-head-data-form',
@@ -72,6 +75,9 @@ export class HeadDataFormComponent implements OnInit {
   #route = inject(ActivatedRoute);
   #languageValidator = inject(LanguageValidatorService);
   #userStateService = inject(UserStateService);
+  #serverErrorHandler = inject(ServerErrorHandlerService);
+  #people = inject(PeopleService);
+  #breadcrumb = inject(BreadcrumbService);
 
   hasVerificationProgress = false;
 
@@ -88,6 +94,14 @@ export class HeadDataFormComponent implements OnInit {
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
 
   ngOnInit(): void {
+    this.#people.getPersonDetails(this.#route.snapshot.queryParamMap.get('fromPersonId')).pipe(
+      takeUntil(this._onDestroy),
+      tap(res => {
+        const fullName = `${res.firstName} ${res.lastName}`;
+        this.#breadcrumb.setPersonName(fullName)
+      })
+    ).subscribe()
+
     this.buildForm();
     this.subscribeToDocumentTypeChanges();
     this.#route.queryParams
@@ -332,8 +346,10 @@ export class HeadDataFormComponent implements OnInit {
         this.#router.navigate(['/'])
       }),
       catchError(res => {
-        if (!res.errors)
-          this.#snackbar.error(res.message || this.#translate.instant('messages.dataRegistrationFailed'));
+        this.#snackbar.error(res.message || this.#translate.instant('messages.dataRegistrationFailed'));
+        if (res.errors) {
+          this.#serverErrorHandler.handleServerError(res.errors, this.formGroup);
+        }
         return EMPTY
       })
     ).subscribe();

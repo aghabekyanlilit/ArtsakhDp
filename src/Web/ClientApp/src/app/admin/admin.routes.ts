@@ -4,6 +4,10 @@ import {superAdminGuard} from "../core/guard/superadmin.guard";
 import {familyResolver} from "../resolvers/admin/family/family.resolver";
 import {actionHistoryResolver} from "../resolvers/admin/action-history/action-history.resolver";
 import {coOwnersListResolver} from "../resolvers/admin/lost-properties/co-owners-list/co-owners-list.resolver";
+import {familyMemberResolver} from "../resolvers/family-member/family-member.resolver";
+import {HeadDataFormComponent} from "../head-data-form/head-data-form.component";
+import {profileResolver} from "../resolvers/profile/profile.resolver";
+import {PersonDetailsComponent} from "../shared/person-details/person-details.component";
 
 export const adminRoutes: Routes = [
   {
@@ -56,10 +60,35 @@ export const adminRoutes: Routes = [
           },
           {
             path: ':id',
-            loadComponent: () => import('./family/family-details/family-details.component')
-              .then(f => f.FamilyDetailsComponent),
-            data: { breadcrumb: 'PERSON_DYNAMIC' }
-          },
+            data: { breadcrumb: 'PERSON_DYNAMIC' },
+            children: [
+              {
+                path: '',
+                loadComponent: () => import('./family/family-details/family-details.component')
+                  .then(f => f.FamilyDetailsComponent),
+              },
+              {
+                path: 'family-member-form',
+                loadComponent: () => import('../family/family-member-form/family-member-form.component')
+                  .then(x => x.FamilyMemberFormComponent)
+              },
+              {
+                path: 'update/:toPersonId',
+                loadComponent: () => import('../family/family-member-update/family-member-update.component')
+                  .then(x => x.FamilyMemberUpdateComponent),
+                resolve: {data: familyMemberResolver}
+              },
+              {
+                path: 'head-data-form',
+                component: HeadDataFormComponent,
+                resolve: {data: profileResolver}
+              },
+              {
+                path: 'member-details',
+                component: PersonDetailsComponent,
+              },
+            ]
+          }
         ]
       },
       {

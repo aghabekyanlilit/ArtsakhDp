@@ -102,38 +102,49 @@ export class FamilyComponent implements OnInit{
     else{
       const fromPersonId = this.id();
 
-      this.#router.navigate(['family/family-member-form'], {
-        queryParams: { fromPersonId }
+      this.#router.navigate(['family-member-form'], {
+        queryParams: { fromPersonId },
+        relativeTo: this.#activatedRoute
       });
     }
   }
 
   navigateToHeadDataForm() {
     this.#router.navigate(['head-data-form'], {
-      queryParams: this.id() ? { id: this.id() } : {}
+      queryParams: this.id() ? { id: this.id() } : {},
+      relativeTo: this.#activatedRoute
     });
   }
 
   navigateToHeadBasicInfo() {
-    this.#router.navigate(['person-details']);
+    this.#router.navigate(['member-details'], {relativeTo: this.#activatedRoute});
   }
 
   viewDetails(id: string) {
-    this.#router.navigate(['person-details'], {
-      queryParams: { id }
-    });
+    console.log(id)
+    if (this.isCustomer || this.family().head.id == id) {
+      this.#router.navigate(['member-details'], {
+        queryParams: {id: id}, relativeTo: this.#activatedRoute
+      });
+    }
+    else{
+      this.#router.navigate(['member-details'], {
+        queryParams: {id: id, fromPersonId: this.id()}, relativeTo: this.#activatedRoute
+      });
+    }
   }
 
   updateFamilyMember(toPersonId: string) {
     if (this.isCustomer) {
-      this.#router.navigate([toPersonId, 'update'], {
+      this.#router.navigate(['update', toPersonId], {
         relativeTo: this.#activatedRoute
       });
     } else {
       const fromPersonId = this.id();
 
-      this.#router.navigate(['family', toPersonId, 'update'], {
-        queryParams: { fromPersonId }
+      this.#router.navigate(['update', toPersonId], {
+        queryParams: { fromPersonId },
+        relativeTo: this.#activatedRoute
       });
     }
   }

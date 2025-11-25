@@ -1,4 +1,4 @@
-import {Component, computed, effect, inject, signal} from '@angular/core';
+import {Component, computed, effect, inject, OnInit, signal} from '@angular/core';
 import {toSignal} from "@angular/core/rxjs-interop";
 import {MatCardModule} from "@angular/material/card";
 import {TranslatePipe} from "@ngx-translate/core";
@@ -10,13 +10,14 @@ import {FileViewComponent} from "../file-view/file-view.component";
 import {PeopleService} from "../../admin/people/people.service";
 import {Gender, RelationshipType, VerificationStatus} from "../../web-api-client";
 import {MatButton} from "@angular/material/button";
-import {map, tap} from "rxjs/operators";
+import {map, switchMap, tap} from "rxjs/operators";
 import {HttpClient} from "@angular/common/http";
 import {DomSanitizer, SafeUrl} from "@angular/platform-browser";
 import {LoaderComponent} from "../loader/loader.component";
 import {UserStateService} from "../../core/services/user-state.service";
 import {MatTooltip} from "@angular/material/tooltip";
 import {BreadcrumbService} from "../breadcrumb/breadcrumb.service";
+import {filter} from "rxjs";
 
 @Component({
   selector: 'app-person-details',
@@ -37,13 +38,23 @@ import {BreadcrumbService} from "../breadcrumb/breadcrumb.service";
   templateUrl: './person-details.component.html',
   styleUrl: './person-details.component.scss'
 })
-export class PersonDetailsComponent {
+export class PersonDetailsComponent implements OnInit{
   #people = inject(PeopleService);
   #route = inject(ActivatedRoute);
   #http = inject(HttpClient);
   #sanitizer = inject(DomSanitizer);
   #breadcrumb = inject(BreadcrumbService);
   user = inject(UserStateService).user;
+
+  ngOnInit() {
+    if(this.#route.snapshot.queryParamMap.get('fromPersonId'))
+      this.#people.getPersonDetails(this.#route.snapshot.queryParamMap.get('fromPersonId')).pipe(
+        tap(res => {
+          const fullName = `${res.firstName} ${res.lastName}`;
+          this.#breadcrumb.setPersonName(fullName)
+        })
+      ).subscribe()
+  }
 
   personId = computed(() =>
     this.#route.snapshot.paramMap.get('personId') ??
@@ -53,8 +64,10 @@ export class PersonDetailsComponent {
   private person$ = computed(() =>
     this.#people.getPersonDetails(this.personId()).pipe(
       tap(res => {
-        const fullName = `${res.firstName} ${res.lastName}`;
-        this.#breadcrumb.setPersonName(fullName)
+        if(!this.#route.snapshot.queryParamMap.get('fromPersonId')){
+          const fullName = `${res.firstName} ${res.lastName}`;
+          this.#breadcrumb.setPersonName(fullName)
+        }
       })
     )
   );
