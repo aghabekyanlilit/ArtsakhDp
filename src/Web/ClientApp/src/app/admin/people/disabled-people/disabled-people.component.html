@@ -185,6 +185,10 @@
                       (click)="restorePerson(element)">
                 <mat-icon class="material-icons-outlined">lock_open_right</mat-icon>
               </button>
+              <button mat-icon-button class="flat-icon-button" (click)="personDetails(element.personId)"
+                      [matTooltip]="'details' | translate">
+                <mat-icon class="material-icons-outlined">info</mat-icon>
+              </button>
             </div>
           </td>
         </ng-container>

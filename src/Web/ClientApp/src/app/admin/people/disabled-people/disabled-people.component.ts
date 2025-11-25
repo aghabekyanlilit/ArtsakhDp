@@ -5,7 +5,7 @@ import {concatMap, debounceTime, filter, finalize, Subject, takeUntil} from "rxj
 import {MatDialog} from "@angular/material/dialog";
 import {TranslateModule, TranslateService} from "@ngx-translate/core";
 import {UserService} from "../../user/user.service";
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {MatPaginator, MatPaginatorModule, PageEvent} from "@angular/material/paginator";
 import {MatIconModule} from "@angular/material/icon";
@@ -29,7 +29,7 @@ import {IdentityDocumentType, PersonResponse, VerificationStatus} from "../../..
 @Component({
   selector: 'app-disabled-people',
   standalone: true,
-  imports: [MatTableModule, TranslateModule, MatPaginatorModule, MatIconModule, MatTooltipModule, MatIconButton, DatePipe, MatMenuModule, MatCheckbox, FormsModule, MatButton, NgForOf, AddressFormComponent, MatDatepicker, MatDatepickerInput, MatDatepickerToggle, MatDrawer, MatDrawerContainer, MatFormField, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, NgxIntlTelInputModule, ReactiveFormsModule],
+  imports: [MatTableModule, TranslateModule, MatPaginatorModule, MatIconModule, MatTooltipModule, MatIconButton, DatePipe, MatMenuModule, MatCheckbox, FormsModule, MatButton, NgForOf, AddressFormComponent, MatDatepicker, MatDatepickerInput, MatDatepickerToggle, MatDrawer, MatDrawerContainer, MatFormField, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, NgxIntlTelInputModule, ReactiveFormsModule, RouterLink],
   templateUrl: './disabled-people.component.html',
   styleUrl: './disabled-people.component.css'
 })
@@ -230,6 +230,10 @@ export class DisabledPeopleComponent implements OnInit {
       }),
       finalize(() => this.isLoading = false)
     ).subscribe();
+  }
+
+  personDetails(id: string){
+    this.#router.navigate([id], {relativeTo: this.#activatedRoute});
   }
 
   protected readonly IdentityDocumentType = IdentityDocumentType;

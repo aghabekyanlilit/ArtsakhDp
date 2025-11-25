@@ -52,9 +52,19 @@ export const PEOPLE_ROUTES: Routes = [
   {
     path: 'disabled-people',
     data: { isDisabled: true, breadcrumb: 'breadcrumb.disabledPeople'},
-    component: DisabledPeopleComponent,
-    resolve: { paginatedList: peopleResolver },
-    runGuardsAndResolvers: 'always',
+    children: [
+      {
+        path: '',
+        component: DisabledPeopleComponent,
+        resolve: { paginatedList: peopleResolver },
+        runGuardsAndResolvers: 'always',
+      },
+      {
+        path: ':personId',
+        component: PersonDetailsComponent,
+        data: { breadcrumb: 'PERSON_DYNAMIC' }
+      },
+    ]
   },
   {
     path: ':personId',
