@@ -96,11 +96,13 @@ export class MergeDataComponent implements OnInit{
   removeFirstData(){
     this.firstForm.reset();
     this.firstPersonResult.set(null);
+    this.isFirstSubmitted.set(false);
   }
 
   removeSecondData(){
     this.secondForm.reset();
     this.secondPersonResult.set(null);
+    this.isFirstSubmitted.set(false);
   }
 
   mergeData(){
