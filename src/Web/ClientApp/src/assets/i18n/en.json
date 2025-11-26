@@ -480,7 +480,8 @@
     "receiversCriteria": "Receivers criteria",
     "back": "Back",
     "birthRange": "Birth range",
-    "receivers": "Receivers"
+    "receivers": "Receivers",
+    "all": "All people"
   },
   "audit": {
     "id": "ID",

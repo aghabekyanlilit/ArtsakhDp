@@ -153,10 +153,15 @@
         <div class="filter-results">
           <div class="filter-query">{{ 'notifications.receiversCriteria' | translate }}</div>
           <div class="flex-row-center gap-10">
-            <ng-container *ngFor="let item of visibleFilters(); let last = last">
-              <div class="filter-value">{{ item }}</div>
-              <div *ngIf="!last" class="dot"></div>
-            </ng-container>
+            @if(visibleFilters().length > 0){
+              <ng-container *ngFor="let item of visibleFilters(); let last = last">
+                <div class="filter-value">{{ item }}</div>
+                <div *ngIf="!last" class="dot"></div>
+              </ng-container>
+            }
+            @else{
+              <div class="filter-value">{{ 'notifications.all' | translate }}</div>
+            }
           </div>
         </div>
         <form [formGroup]="secondForm" class="flex-column gap-20">
