@@ -137,9 +137,9 @@
           <ng-container matColumnDef="registrationAddress">
             <th mat-header-cell *matHeaderCellDef>{{ 'person.registrationAddress' | translate }}</th>
             <td mat-cell *matCellDef="let element">
-              {{ element?.registrationAddressResponse?.republicName }},
-              {{ element?.registrationAddressResponse?.provinceName }},
-              {{ element?.registrationAddressResponse?.communityName }},
+              {{ element?.registrationAddressResponse?.republicName }}{{ element?.registrationAddressResponse?.provinceName ? ',' : '' }}
+              {{ element?.registrationAddressResponse?.provinceName }}{{ element?.registrationAddressResponse?.communityName ? ',' : '' }}
+              {{ element?.registrationAddressResponse?.communityName }}{{ element?.registrationAddressResponse?.streetAndNumber ? ',' : '' }}
               {{ element?.registrationAddressResponse?.streetAndNumber }}
             </td>
           </ng-container>
