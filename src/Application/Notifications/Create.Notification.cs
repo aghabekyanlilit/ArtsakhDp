@@ -45,7 +45,7 @@ public partial class NotificationService
         await context.Notifications.AddAsync(notification, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        //await SendBatchNotifications(notification, cancellationToken);
+        await SendBatchNotifications(notification, cancellationToken);
 
         return notification.Id;
     }

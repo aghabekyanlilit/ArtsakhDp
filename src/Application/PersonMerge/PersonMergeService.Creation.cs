@@ -42,7 +42,17 @@ public partial class PersonMergeService
             MergeTranslations(retainedPerson, mergedPerson);
 
             if (shouldCopyData)
+            {
                 CopyPersonalData(retainedPerson, mergedPerson);
+                var mergedFiles = context.PersonFiles
+                   .Where(f => f.PersonId == mergedPerson.Id)
+                   .ToList();
+
+                foreach (var file in mergedFiles)
+                {
+                    file.PersonId = retainedPerson.Id;
+                }
+            }
 
             var mergedPersonOldCard = mergedPerson.SocialCard;
             var retainedPersonOldCard = retainedPerson.SocialCard;
@@ -361,6 +371,15 @@ public partial class PersonMergeService
 
         if (!retained.Gender.HasValue && merged.Gender.HasValue)
             retained.Gender = merged.Gender;
+
+        if (retained.RegistrationAddressId == null && merged.RegistrationAddressId != null)
+            retained.RegistrationAddressId = merged.RegistrationAddressId;
+
+        if (retained.ResidentialAddressId == null && merged.ResidentialAddressId != null)
+            retained.ResidentialAddressId = merged.ResidentialAddressId;
+
+        if (retained.BirthplaceId == null && merged.BirthplaceId != null)
+            retained.BirthplaceId = merged.BirthplaceId;
 
         if (!retained.AddressMatches.HasValue && merged.AddressMatches.HasValue)
             retained.AddressMatches = merged.AddressMatches;
