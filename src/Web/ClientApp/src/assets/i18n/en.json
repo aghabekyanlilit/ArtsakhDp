@@ -472,7 +472,7 @@
     "date": "Date",
     "sendingType": "Sending type",
     "Email": "Email",
-    "Sms": "SMS",
+    "SMS": "SMS",
     "description": "Notification description",
     "receiversCount": "Receivers count",
     "users": "users",
@@ -664,7 +664,8 @@
     "OwnershipPercentageRange": "Wrong ownership percentage range",
     "CoOwnersPercentageExceeded": "Co-owners percentage exceeded",
     "CoOwnersShouldBeEmptyIfFullOwnership": "Co-owners should be empty if full ownership",
-    "customerEditAccess": "Editing is not allowed while the status is In Progress, Under Review, or Rejected"
+    "customerEditAccess": "Editing is not allowed while the status is In Progress, Under Review, or Rejected",
+    "atLeastOneRequired": "At least one option must be selected"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Entered data are incorrect",

@@ -45,3 +45,13 @@
   border-radius: 50%;
   background-color: rgba(216, 217, 226, 1);
 }
+
+.error{
+  color: #ba1a1a;
+  border-color: #ba1a1a;
+}
+
+.error-font{
+  font-size: 12px;
+  margin-left: 20px;
+}

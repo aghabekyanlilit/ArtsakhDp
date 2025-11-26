@@ -18,7 +18,7 @@ import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatDatepickerModule} from "@angular/material/datepicker";
 import {MAT_DATE_LOCALE, provideNativeDateAdapter} from "@angular/material/core";
 import {MatSelectModule} from "@angular/material/select";
-import {DatePipe, formatDate, NgForOf, NgIf} from "@angular/common";
+import {DatePipe, formatDate, NgClass, NgForOf, NgIf} from "@angular/common";
 import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {MatIcon} from "@angular/material/icon";
 import {MatButton, MatIconButton} from "@angular/material/button";
@@ -44,6 +44,8 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {MatCheckbox} from "@angular/material/checkbox";
 import {LanguageSupportService} from "../../core/services/language-support.service";
 import {VerificationStatusComponent} from "../../shared/verification-status/verification-status.component";
+import {WhiteSpaceValidatorService} from "../../core/services/white-space-validator.service";
+import {atLeastOneRequired} from "../../core/validators/one-required";
 
 export class Addresses{
   residential: AddressName;
@@ -66,7 +68,7 @@ export class Addresses{
     ReactiveFormsModule,
     TranslatePipe,
     MatFormFieldModule, MatDatepickerModule, MatSelectModule, DatePipe, MatTableModule, MatIcon, MatIconButton, MatButton,
-    NgxEditorModule, AddressFormComponent, MatPaginator, MatCheckbox, NgIf, MatStepperNext, MatStepperPrevious, NgForOf, VerificationStatusComponent
+    NgxEditorModule, AddressFormComponent, MatPaginator, MatCheckbox, NgIf, MatStepperNext, MatStepperPrevious, NgForOf, VerificationStatusComponent, NgClass
   ],
   templateUrl: './create-notification.component.html',
   styleUrl: './create-notification.component.css',
@@ -74,13 +76,14 @@ export class Addresses{
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateNotificationComponent implements OnInit, OnDestroy{
-  readonly groupNotificationsService = inject(GroupNotificationsService);
-  readonly languageService = inject(LanguageSupportService);
-  readonly destroyRef = inject(DestroyRef);
-  readonly activatedRoute = inject(ActivatedRoute);
-  readonly router = inject(Router);
-  readonly translate = inject(TranslateService);
-  readonly datePipe = inject(DatePipe);
+  private groupNotificationsService = inject(GroupNotificationsService);
+  private languageService = inject(LanguageSupportService);
+  private destroyRef = inject(DestroyRef);
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+  private translate = inject(TranslateService);
+  private datePipe = inject(DatePipe);
+  private whiteSpace = inject(WhiteSpaceValidatorService);
   public firstForm: FormGroup;
   public secondForm: FormGroup;
   dataSource = new MatTableDataSource<PersonForNotificationResponse>([]);
@@ -169,16 +172,18 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
   buildSecondForm(){
     this.editor = new Editor();
     this.secondForm = new FormGroup({
-      title: new FormControl('', Validators.required),
-      body: new FormControl(),
+      title: new FormControl('', [Validators.required, this.whiteSpace.noWhitespaceValidator]),
+      body: new FormControl('', [Validators.required, this.whiteSpace.requiredValidatorForEditor,
+        this.whiteSpace.noWhitespaceValidatorForEditor]),
       sendingTypes: new FormGroup({
         email: new FormControl(false),
         sms: new FormControl(false)
-      })
+      }, { validators: atLeastOneRequired(['email','sms'])})
     })
   }
 
   submit(){
+    this.secondForm.markAllAsTouched();
     if(this.secondForm.invalid)
       return;
 
@@ -186,7 +191,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
     command.sendingTypes = [];
     command.query = new GetPeopleForNotificationQuery();
     command.title = this.secondForm.get('title').value;
-    command.body = !!this.secondForm.get('body').value ? toHTML(this.secondForm.get('body').value) : '';
+    command.body = this.secondForm.get('body').value;
 
     if(!!this.secondForm.get('sendingTypes.email').value)
       command.sendingTypes.push(NotificationSendingType.Email);
@@ -199,7 +204,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
 
     this.groupNotificationsService.createNotification(command).pipe(
       takeUntilDestroyed(this.destroyRef),
-      tap(() => this.router.navigate(['group-notifications']))
+      tap(() => this.router.navigate(['admin/group-notifications']))
     ).subscribe()
   }
 
@@ -225,8 +230,6 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
     query.birthplaceRepublicId = this.birthAddress.get('republicId')?.value;
     query.birthplaceProvinceId = this.birthAddress.get('provinceId')?.value;
     query.birthplaceCommunityId = this.birthAddress.get('communityId')?.value;
-
-    console.log('aaaaaaaaaaaaaaa', query)
 
     this.router.navigate([], {
       relativeTo: this.activatedRoute,

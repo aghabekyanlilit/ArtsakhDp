@@ -168,17 +168,37 @@
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>{{ 'notifications.title' | translate }}</mat-label>
             <input matInput formControlName="title">
+            <mat-error *ngIf="secondForm.get('title').hasError('required')">
+              {{ 'validationMessages.required' | translate }}
+            </mat-error>
+            <mat-error *ngIf="secondForm.get('title')?.errors?.whitespace">
+              {{ 'validationMessages.whitespace' | translate }}
+            </mat-error>
           </mat-form-field>
-          <div class="editor">
-            <ngx-editor-menu [editor]="editor">
-            </ngx-editor-menu>
-            <ngx-editor [editor]="editor" formControlName="body"></ngx-editor>
+          <div>
+            <div class="editor" [class.error]="secondForm.get('body').touched && secondForm.get('body').invalid">
+              <ngx-editor-menu [editor]="editor">
+              </ngx-editor-menu>
+              <ngx-editor [editor]="editor" formControlName="body"></ngx-editor>
+            </div>
+            <div class="error error-font" *ngIf="secondForm.get('body').touched">
+              <div *ngIf="secondForm.get('body').hasError('whitespace')">
+                {{ 'validationMessages.whitespace' | translate }}
+              </div>
+              <div *ngIf="secondForm.get('body').hasError('required')">
+                {{ 'validationMessages.required' | translate }}
+              </div>
+            </div>
           </div>
           <div>
             <ng-container formGroupName="sendingTypes">
               <mat-checkbox formControlName="email">{{ 'notifications.Email' | translate }}</mat-checkbox>
               <mat-checkbox formControlName="sms">{{ 'notifications.SMS' | translate }}</mat-checkbox>
             </ng-container>
+            <div class="error error-font" *ngIf="secondForm.get('body').touched
+                  && secondForm.get('sendingTypes').hasError('atLeastOne')">
+              {{ 'validationMessages.atLeastOneRequired' | translate }}
+            </div>
           </div>
           <div class="flex-row-between w-100">
             <button type="button" mat-button matStepperPrevious>
