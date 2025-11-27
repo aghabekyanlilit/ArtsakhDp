@@ -127,9 +127,7 @@
     <value>Password</value>
   </data>
   <data name="RememberMe" xml:space="preserve">
-    <value>Create account
-
-</value>
+    <value>Remember Me</value>
   </data>
   <data name="ForgotPassword" xml:space="preserve">
     <value>Forgot password?
