@@ -369,7 +369,7 @@ export class PeopleComponent implements OnInit {
         return this.#router.navigate([], {
           relativeTo: this.#activatedRoute,
           queryParams: {
-            pageNumber: this.dataSource.data.length == 1 ? this.pageIndex : this.pageIndex + 1
+            pageNumber: this.dataSource.data.length == 1 && this.pageIndex != 0 ? this.pageIndex : this.pageIndex + 1
           },
           queryParamsHandling: 'merge'
         });
