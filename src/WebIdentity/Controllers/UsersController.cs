@@ -1,4 +1,5 @@
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Domain.Entities;

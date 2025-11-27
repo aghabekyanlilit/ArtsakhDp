@@ -1,6 +1,6 @@
 ﻿using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application._Common.Helpers;
+namespace ArtsakhApp.Application._Common.Helpers.Translation;
 public static class EnumLocalizationHelper
 {
     public static string ToLocalizedString(this VerificationStatus status, Language lang)

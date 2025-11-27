@@ -1,7 +1,7 @@
 ﻿using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application._Common.Helpers;
+namespace ArtsakhApp.Application._Common.Helpers.Translation;
 public static class TranslationHelper
 {
     public static PersonTranslation? GetLocalizedTranslation(

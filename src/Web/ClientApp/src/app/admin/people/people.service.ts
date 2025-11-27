@@ -56,6 +56,7 @@ export class PeopleService {
   getPeople(query: CustomersResponse) {
     return this.#peopleQueries.peopleQueries_GetPeopleByFilter(
       query.status,
+      null,
       query.language,
       query.showBaseOnly,
       query.firstName,
@@ -113,7 +114,7 @@ export class PeopleService {
 
   exportPeople(query: CustomersResponse){
     console.log(query.isUser)
-    return this.#peopleQueries.peopleQueries_ExportPeopleByFilter(query.status, query.language, query.showBaseOnly,
+    return this.#peopleQueries.peopleQueries_ExportPeopleByFilter(query.status, this.#languageService.currentLanguageEnum, query.language, query.showBaseOnly,
       query.firstName, query.lastName, query.middleName, query.phoneNumber, query.email, query.socialCard,
       query.identityDocumentType, query.identityDocumentNumber, query.birthdateStart, query.birthdateEnd,
       query.republicId, query.provinceId, query.communityId, query.streetAndNumber, query.isDisabled, query.isUser,

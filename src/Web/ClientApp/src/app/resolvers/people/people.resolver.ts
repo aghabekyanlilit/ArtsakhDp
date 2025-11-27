@@ -29,6 +29,8 @@ export class CustomersResponse {
   pageSize: number | undefined
 }
 export const peopleResolver: ResolveFn<Observable<PaginatedListOfPersonResponse>> = (route, state) => {
+  const languageService = inject(LanguageSupportService);
+
   let query: CustomersResponse = {
     status: route.queryParams['status'],
     language: route.queryParams['language'],

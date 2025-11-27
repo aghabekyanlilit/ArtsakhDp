@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;

@@ -132,8 +132,22 @@ public partial class PersonMergeService
     {
         foreach (var t in merged.PersonTranslations)
         {
-            if (!retained.PersonTranslations.Any(rt => rt.Language == t.Language))
-                retained.PersonTranslations.Add(t);
+            bool exists = retained.PersonTranslations
+                .Any(rt => rt.Language == t.Language);
+
+            if (!exists)
+            {
+                var copy = new PersonTranslation
+                {
+                    PersonId = retained.Id,       
+                    Language = t.Language,
+                    FirstName = t.FirstName,
+                    LastName = t.LastName,
+                    MiddleName = t.MiddleName
+                };
+
+                retained.PersonTranslations.Add(copy);
+            }
         }
     }
 

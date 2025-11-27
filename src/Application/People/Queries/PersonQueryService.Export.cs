@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Exports;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Domain.Enums;
@@ -63,7 +64,7 @@ public partial class PersonQueryService
         ExcelPackage excelPackage = new ExcelPackage();
 
         var worksheet = excelPackage.Workbook.Worksheets.Add("sheet");
-        var headers = ExportHeadersProvider.GetHeaders(ExportType.People, query.Language ?? Language.Hy);
+        var headers = ExportHeadersProvider.GetHeaders(ExportType.People, query.ClientLanguage ?? Language.Hy);
         for (int i = 0; i < headers.Count; i++)
         {
             worksheet.Cells[1, i + 1].Value = headers[i];
@@ -75,6 +76,7 @@ public partial class PersonQueryService
         foreach (var item in peopleList)
         {
             string? languageToUse = null;
+            Language headerLanguage = query.ClientLanguage ?? Language.Hy;
 
             if (query.Language.HasValue)
             {
@@ -105,8 +107,8 @@ public partial class PersonQueryService
             worksheet.Cells[Y, 6].Value = AddressHelper.FormatFullAddress(item.RegistrationAddress);
 
             worksheet.Cells[Y, 7].Value = item.Email;
-            worksheet.Cells[Y, 8].Value = item.IsPreverified;
-            worksheet.Cells[Y, 9].Value = item.IsUser;
+            worksheet.Cells[Y, 8].Value = BooleanLocalizationHelper.ToLocalizedText(item.IsPreverified, headerLanguage);
+            worksheet.Cells[Y, 9].Value = AuthorizationLocalizationHelper.ToLocalizedText(item.IsUser, headerLanguage);
 
             Y++;
             x++;

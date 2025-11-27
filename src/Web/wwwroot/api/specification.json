@@ -4642,7 +4642,7 @@
             "x-position": 1
           },
           {
-            "name": "Language",
+            "name": "ClientLanguage",
             "in": "query",
             "schema": {
               "nullable": true,
@@ -4655,13 +4655,26 @@
             "x-position": 2
           },
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                }
+              ]
+            },
+            "x-position": 3
+          },
+          {
             "name": "ShowBaseOnly",
             "in": "query",
             "schema": {
               "type": "boolean",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "FirstName",
@@ -4670,7 +4683,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 5
           },
           {
             "name": "LastName",
@@ -4679,7 +4692,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 5
+            "x-position": 6
           },
           {
             "name": "MiddleName",
@@ -4688,7 +4701,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 7
           },
           {
             "name": "PhoneNumber",
@@ -4697,7 +4710,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 7
+            "x-position": 8
           },
           {
             "name": "Email",
@@ -4706,7 +4719,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 8
+            "x-position": 9
           },
           {
             "name": "SocialCard",
@@ -4715,7 +4728,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 9
+            "x-position": 10
           },
           {
             "name": "IdentityDocumentType",
@@ -4728,7 +4741,7 @@
                 }
               ]
             },
-            "x-position": 10
+            "x-position": 11
           },
           {
             "name": "IdentityDocumentNumber",
@@ -4737,7 +4750,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 11
+            "x-position": 12
           },
           {
             "name": "BirthdateStart",
@@ -4746,7 +4759,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 12
+            "x-position": 13
           },
           {
             "name": "BirthdateEnd",
@@ -4755,7 +4768,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 13
+            "x-position": 14
           },
           {
             "name": "RepublicId",
@@ -4765,7 +4778,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 14
+            "x-position": 15
           },
           {
             "name": "ProvinceId",
@@ -4775,7 +4788,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 15
+            "x-position": 16
           },
           {
             "name": "CommunityId",
@@ -4785,7 +4798,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 16
+            "x-position": 17
           },
           {
             "name": "StreetAndNumber",
@@ -4794,7 +4807,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 17
+            "x-position": 18
           },
           {
             "name": "IsDisabled",
@@ -4802,7 +4815,7 @@
             "schema": {
               "type": "boolean"
             },
-            "x-position": 18
+            "x-position": 19
           },
           {
             "name": "IsUser",
@@ -4811,7 +4824,7 @@
               "type": "boolean",
               "nullable": true
             },
-            "x-position": 19
+            "x-position": 20
           },
           {
             "name": "PageNumber",
@@ -4820,7 +4833,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 20
+            "x-position": 21
           },
           {
             "name": "PageSize",
@@ -4829,7 +4842,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 21
+            "x-position": 22
           }
         ],
         "responses": {
@@ -5220,7 +5233,7 @@
             "x-position": 1
           },
           {
-            "name": "Language",
+            "name": "ClientLanguage",
             "in": "query",
             "schema": {
               "nullable": true,
@@ -5233,13 +5246,26 @@
             "x-position": 2
           },
           {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                }
+              ]
+            },
+            "x-position": 3
+          },
+          {
             "name": "ShowBaseOnly",
             "in": "query",
             "schema": {
               "type": "boolean",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "FirstName",
@@ -5248,7 +5274,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 5
           },
           {
             "name": "LastName",
@@ -5257,7 +5283,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 5
+            "x-position": 6
           },
           {
             "name": "MiddleName",
@@ -5266,7 +5292,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 7
           },
           {
             "name": "PhoneNumber",
@@ -5275,7 +5301,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 7
+            "x-position": 8
           },
           {
             "name": "Email",
@@ -5284,7 +5310,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 8
+            "x-position": 9
           },
           {
             "name": "SocialCard",
@@ -5293,7 +5319,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 9
+            "x-position": 10
           },
           {
             "name": "IdentityDocumentType",
@@ -5306,7 +5332,7 @@
                 }
               ]
             },
-            "x-position": 10
+            "x-position": 11
           },
           {
             "name": "IdentityDocumentNumber",
@@ -5315,7 +5341,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 11
+            "x-position": 12
           },
           {
             "name": "BirthdateStart",
@@ -5324,7 +5350,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 12
+            "x-position": 13
           },
           {
             "name": "BirthdateEnd",
@@ -5333,7 +5359,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 13
+            "x-position": 14
           },
           {
             "name": "RepublicId",
@@ -5343,7 +5369,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 14
+            "x-position": 15
           },
           {
             "name": "ProvinceId",
@@ -5353,7 +5379,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 15
+            "x-position": 16
           },
           {
             "name": "CommunityId",
@@ -5363,7 +5389,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 16
+            "x-position": 17
           },
           {
             "name": "StreetAndNumber",
@@ -5372,7 +5398,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 17
+            "x-position": 18
           },
           {
             "name": "IsDisabled",
@@ -5380,7 +5406,7 @@
             "schema": {
               "type": "boolean"
             },
-            "x-position": 18
+            "x-position": 19
           },
           {
             "name": "IsUser",
@@ -5389,7 +5415,7 @@
               "type": "boolean",
               "nullable": true
             },
-            "x-position": 19
+            "x-position": 20
           },
           {
             "name": "PageNumber",
@@ -5398,7 +5424,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 20
+            "x-position": 21
           },
           {
             "name": "PageSize",
@@ -5407,7 +5433,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 21
+            "x-position": 22
           }
         ],
         "responses": {
