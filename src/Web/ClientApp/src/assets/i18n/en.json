@@ -56,7 +56,8 @@
     "edit": "Edit",
     "new": "New",
     "notifications": "Notifications",
-    "create": "Create"
+    "create": "Create",
+    "dataForm": "Data form"
   },
   "account": {
     "settings": "Settings and privacy",
