@@ -52,12 +52,21 @@ export const routes: Routes = [
   },
   {path: 'account', component: AccountComponent},
   {
-    path: 'head-data-form',
-    component: HeadDataFormComponent,
-    resolve: {data: profileResolver},
-    data: { breadcrumb: 'breadcrumb.dataForm' }
+    path: 'person-details',
+    data: { breadcrumb: 'breadcrumb.dataForm'},
+    children: [
+      {
+        path: '',
+        component: PersonDetailsComponent
+      },
+      {
+        path: 'head-data-form',
+        component: HeadDataFormComponent,
+        resolve: {data: profileResolver},
+        data: { breadcrumb: 'breadcrumb.edit' }
+      },
+    ]
   },
-  {path: 'person-details', component: PersonDetailsComponent},
   ...familyRoutes,
   ...adminRoutes,
   ...lostPropertiesRoutes,
