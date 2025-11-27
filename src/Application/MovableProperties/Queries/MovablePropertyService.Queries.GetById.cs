@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.MovableProperties.Models.Responses;
 using ArtsakhApp.Domain.Entities;

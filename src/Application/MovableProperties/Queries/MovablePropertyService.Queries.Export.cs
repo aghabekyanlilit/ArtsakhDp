@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Exports;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application.MovableProperties.Models.Queries;
 using ArtsakhApp.Domain.Enums;
 using OfficeOpenXml;

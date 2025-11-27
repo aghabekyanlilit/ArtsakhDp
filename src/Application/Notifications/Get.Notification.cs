@@ -2,6 +2,7 @@ using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Responses;
@@ -282,6 +283,7 @@ public partial class NotificationService
         notificationsQuery = FilterNotificationsByQuery(notificationsQuery, request);
 
         return await notificationsQuery
+            .OrderByDescending(t => t.Created)
             .Select(t => new NotificationResponse(
                 t.Id,
                 t.Title,
