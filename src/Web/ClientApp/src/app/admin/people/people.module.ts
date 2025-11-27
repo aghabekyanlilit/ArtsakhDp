@@ -10,6 +10,9 @@ import {PersonLostPropertiesComponent} from "./person-lost-properties/person-los
 import {mergeDataHistoryResolver} from "../../resolvers/admin/merge-data-history/merge-data-history.resolver";
 import {removedPeopleResolver} from "../../resolvers/admin/removed-people/removed-people.resolver";
 import {DisabledPeopleComponent} from "./disabled-people/disabled-people.component";
+import {familyMemberResolver} from "../../resolvers/family-member/family-member.resolver";
+import {HeadDataFormComponent} from "../../head-data-form/head-data-form.component";
+import {profileResolver} from "../../resolvers/profile/profile.resolver";
 
 @NgModule({
   declarations: [],
@@ -85,6 +88,36 @@ export const PEOPLE_ROUTES: Routes = [
         path: 'lost-properties',
         component: PersonLostPropertiesComponent,
         runGuardsAndResolvers: 'always'
+      },
+      {
+        path: 'family',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('../family/family-details/family-details.component')
+              .then(f => f.FamilyDetailsComponent),
+          },
+          {
+            path: 'family-member-form',
+            loadComponent: () => import('../../family/family-member-form/family-member-form.component')
+              .then(x => x.FamilyMemberFormComponent)
+          },
+          {
+            path: 'update/:toPersonId',
+            loadComponent: () => import('../../family/family-member-update/family-member-update.component')
+              .then(x => x.FamilyMemberUpdateComponent),
+            resolve: {data: familyMemberResolver}
+          },
+          {
+            path: 'head-data-form',
+            component: HeadDataFormComponent,
+            resolve: {data: profileResolver}
+          },
+          {
+            path: 'member-details',
+            component: PersonDetailsComponent
+          },
+        ]
       }
     ]
   }

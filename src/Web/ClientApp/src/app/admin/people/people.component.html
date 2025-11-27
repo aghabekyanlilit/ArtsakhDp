@@ -270,6 +270,10 @@
       {{ 'details' | translate }}
       <mat-icon class="material-icons-outlined">info</mat-icon>
     </button>
+    <button mat-menu-item class="flat-icon-button" *ngIf="element.isUser" [routerLink]="[element.personId, 'family']">
+      {{ 'navbar.family' | translate }}
+      <mat-icon class="material-symbols-outlined">family_group</mat-icon>
+    </button>
     <button mat-menu-item
             class="flat-icon-button"
             *ngIf="element.status !== VerificationStatus.None"

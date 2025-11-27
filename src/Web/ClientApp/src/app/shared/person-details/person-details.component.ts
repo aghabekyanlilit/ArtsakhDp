@@ -57,8 +57,7 @@ export class PersonDetailsComponent implements OnInit{
   }
 
   personId = computed(() =>
-    this.#route.snapshot.paramMap.get('personId') ??
-    this.#route.snapshot.queryParamMap.get('id')
+    this.#route.snapshot.queryParamMap.get('id') ?? this.#route.snapshot.paramMap.get('personId')
   );
 
   private person$ = computed(() =>

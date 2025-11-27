@@ -1,2 +1,2 @@
-<app-family [id]="id()"></app-family>
-<app-lost-properties-list [personId]="id()" [owningType]="'Family'"></app-lost-properties-list>
+<app-family [id]="id() ?? personId"></app-family>
+<app-lost-properties-list [personId]="id() ?? personId" [owningType]="'Family'"></app-lost-properties-list>
