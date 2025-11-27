@@ -277,6 +277,8 @@ export class FamilyMemberUpdateComponent implements OnInit {
       return;
     }
 
+    this.isLoading.set(true);
+
     this.#personRelationships.personRelationships_UpdateFamilyMemberRelationship(
       this.fromPersonId,
       this.toPersonId,
@@ -323,12 +325,14 @@ export class FamilyMemberUpdateComponent implements OnInit {
     ).pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(_ => {
+        this.isLoading.set(false);
         this.#snackbar.success(this.#translate.instant('messages.updateSucceeded'))
         this.#router.navigate([
           this.fromPersonId ? `admin/family/${this.fromPersonId}` : 'family'
         ]);
       }),
       catchError(res => {
+        this.isLoading.set(false);
         this.#serverErrorHandler.handleServerError(res, this.formGroup);
         this.#snackbar.error(res.message || this.#translate.instant('messages.updateFailed'));
         return EMPTY;
@@ -396,7 +400,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
   private patchForm(data: FamilyMemberDetailResponse): void {
     this.formGroup.patchValue({
       ...data,
-      registrationAddress: data.registrationAddressResponse,
+      registrationAddress: !data.addressMatches ? data.registrationAddressResponse : null,
       residentialAddress: data.residentialAddressResponse,
       birthplace: data.birthplaceResponse,
       identityDocumentType: !!data.identityDocumentType ? data.identityDocumentType : IdentityDocumentType.Passport

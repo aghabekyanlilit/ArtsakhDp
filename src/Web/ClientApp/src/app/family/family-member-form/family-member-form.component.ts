@@ -214,6 +214,7 @@ export class FamilyMemberFormComponent implements OnInit {
       return;
     }
 
+    this.isLoading.set(true);
     const isLocalCitizen = !this.searchMemberForm.get('notCitizen')?.value;
     this.#personRelationships.personRelationships_AddFamilyMember(
       this.#activatedRoute.snapshot.queryParamMap.get('fromPersonId') ?? null,
@@ -260,12 +261,14 @@ export class FamilyMemberFormComponent implements OnInit {
     ).pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(_ => {
+        this.isLoading.set(false);
         this.#snackbar.success(this.#translate.instant('messages.familyMemberCreateSucceeded'))
         return this.#location.back()
       }),
       catchError(res => {
         if (!res.errors)
           this.#snackbar.error(res.message || this.#translate.instant('messages.familyMemberCreateFailed'));
+        this.isLoading.set(false);
         return EMPTY
       })
     ).subscribe();
