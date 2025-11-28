@@ -10547,6 +10547,9 @@
           "birthdate": {
             "type": "string",
             "format": "date-time"
+          },
+          "socialCard": {
+            "type": "string"
           }
         }
       },
