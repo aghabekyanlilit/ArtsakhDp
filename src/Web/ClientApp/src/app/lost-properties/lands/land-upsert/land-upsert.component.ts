@@ -9,7 +9,7 @@ import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import { NgForOf, NgIf, Location } from "@angular/common";
 import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {
     CoOwnerResponse,
     CreateLandCommand,
@@ -22,7 +22,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {LostPropertiesService} from "../../lost-properties.service";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {catchError, map, switchMap, tap} from "rxjs/operators";
-import {filter, finalize, Observable, throwError} from "rxjs";
+import {concatMap, filter, finalize, Observable, throwError} from "rxjs";
 import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
@@ -65,6 +65,7 @@ export class LandUpsertComponent implements OnInit {
   private serverErrorHandler = inject(ServerErrorHandlerService);
   private lostPropertiesService = inject(LostPropertiesService);
   private breadcrumb = inject(BreadcrumbService);
+  private translate = inject(TranslateService);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   landTypes = Object.keys(LandType).filter(key => !isNaN(Number(key)));
@@ -80,13 +81,21 @@ export class LandUpsertComponent implements OnInit {
 
     this.legalPersonId = this.route.snapshot.queryParamMap.get('legalPersonId');
     this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
+    this.id = this.route.snapshot.paramMap.get('id');
 
-    this.route.params.pipe(
+    this.getLand();
+
+    this.translate.onLangChange.pipe(
       takeUntilDestroyed(this.destroyRef),
-      map(params => params["id"]),
-      filter(res => !!res),
-      tap(() => this.isLoading.set(true)),
-      switchMap(id => this.lostPropertiesService.getLandById(id)),
+      tap(() => {
+        this.getLand();
+      })
+    ).subscribe()
+  }
+
+  getLand(){
+    this.isLoading.set(true);
+    this.lostPropertiesService.getLandById(this.id).pipe(
       tap(res => {
         this.id = res.id;
         this.formGroup.patchValue(res);
@@ -95,10 +104,10 @@ export class LandUpsertComponent implements OnInit {
         this.breadcrumb.setPersonName(res.code);
         this.isLoading.set(false)
       }),
-      catchError(res => {
-        this.isLoading.set(false)
-        return throwError(() => res.errors)
-      })
+        catchError(res => {
+          this.isLoading.set(false)
+          return throwError(() => res.errors)
+        })
     ).subscribe();
   }
 

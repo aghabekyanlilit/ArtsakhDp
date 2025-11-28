@@ -1,11 +1,11 @@
-import {Component, computed, effect, inject, OnInit, signal} from '@angular/core';
-import {toSignal} from "@angular/core/rxjs-interop";
+import {Component, computed, DestroyRef, effect, inject, OnInit, signal} from '@angular/core';
+import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
 import {MatCardModule} from "@angular/material/card";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {DatePipe, NgTemplateOutlet} from "@angular/common";
 import {MatDivider} from "@angular/material/divider";
 import {MatIcon} from "@angular/material/icon";
-import {ActivatedRoute, RouterLink} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {FileViewComponent} from "../file-view/file-view.component";
 import {PeopleService} from "../../admin/people/people.service";
 import {Gender, RelationshipType, VerificationStatus} from "../../web-api-client";
@@ -17,7 +17,7 @@ import {LoaderComponent} from "../loader/loader.component";
 import {UserStateService} from "../../core/services/user-state.service";
 import {MatTooltip} from "@angular/material/tooltip";
 import {BreadcrumbService} from "../breadcrumb/breadcrumb.service";
-import {filter} from "rxjs";
+import {concatMap, filter} from "rxjs";
 
 @Component({
   selector: 'app-person-details',
@@ -39,16 +39,28 @@ import {filter} from "rxjs";
   styleUrl: './person-details.component.scss'
 })
 export class PersonDetailsComponent implements OnInit{
+  #destroyRef = inject(DestroyRef);
   #people = inject(PeopleService);
+  #router = inject(Router);
   #route = inject(ActivatedRoute);
+  #translate = inject(TranslateService);
   #http = inject(HttpClient);
   #sanitizer = inject(DomSanitizer);
   #breadcrumb = inject(BreadcrumbService);
   user = inject(UserStateService).user;
 
   ngOnInit() {
+    this.#translate.onLangChange.pipe(
+      takeUntilDestroyed(this.#destroyRef),
+      concatMap(_ => {
+        this.#router.navigated = false;
+        return this.#router.navigate([], { queryParams: this.#route.snapshot.queryParams });
+      })
+    ).subscribe()
+
     if(this.#route.snapshot.queryParamMap.get('fromPersonId'))
       this.#people.getPersonDetails(this.#route.snapshot.queryParamMap.get('fromPersonId')).pipe(
+        takeUntilDestroyed(this.#destroyRef),
         tap(res => {
           const fullName = `${res.firstName} ${res.lastName}`;
           this.#breadcrumb.setPersonName(fullName)

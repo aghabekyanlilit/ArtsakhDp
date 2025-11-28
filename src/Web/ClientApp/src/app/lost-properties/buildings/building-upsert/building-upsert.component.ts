@@ -3,7 +3,7 @@ import {MatFormField, MatFormFieldModule, MatLabel} from "@angular/material/form
 import {MatInput, MatInputModule} from "@angular/material/input";
 import { NgFor, NgIf, Location } from "@angular/common";
 import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect, MatSelectModule} from "@angular/material/select";
@@ -23,7 +23,7 @@ import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.comp
 import {LostPropertiesService} from "../../lost-properties.service";
 import {catchError, map, switchMap, tap} from "rxjs/operators";
 import {CoOwnerComponent} from "../../co-owner/co-owner.component";
-import {filter, finalize, Observable, throwError} from "rxjs";
+import {concatMap, filter, finalize, Observable, throwError} from "rxjs";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {OidcSecurityService} from "angular-auth-oidc-client";
@@ -63,6 +63,7 @@ export class BuildingUpsertComponent implements OnInit {
   private location = inject(Location);
   private serverErrorHandler = inject(ServerErrorHandlerService);
   private breadcrumb = inject(BreadcrumbService);
+  private translate = inject(TranslateService);
 
   formGroup: FormGroup;
   protected readonly BuildingType = BuildingType;
@@ -78,13 +79,21 @@ export class BuildingUpsertComponent implements OnInit {
 
     this.legalPersonId = this.route.snapshot.queryParamMap.get('legalPersonId');
     this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
+    this.id = this.route.snapshot.paramMap.get('id');
 
-    this.route.params.pipe(
+    this.getBuildings();
+
+    this.translate.onLangChange.pipe(
       takeUntilDestroyed(this.destroyRef),
-      map(params => params["id"]),
-      filter(res => !!res),
-      tap(() => this.isLoading.set(true)),
-      switchMap(id => this.lostPropertiesService.getBuildingById(id)),
+      tap(() => {
+        this.getBuildings();
+      })
+    ).subscribe()
+  }
+
+  getBuildings(){
+    this.isLoading.set(true);
+    this.lostPropertiesService.getBuildingById(this.id).pipe(
       tap(res => {
         this.id = res.id;
         this.formGroup.patchValue(res);
@@ -93,10 +102,10 @@ export class BuildingUpsertComponent implements OnInit {
         this.breadcrumb.setPersonName(res.code);
         this.isLoading.set(false)
       }),
-      catchError(res => {
-        this.isLoading.set(false)
-        return throwError(() => res.errors)
-      })
+        catchError(res => {
+          this.isLoading.set(false)
+          return throwError(() => res.errors)
+        })
     ).subscribe();
   }
 

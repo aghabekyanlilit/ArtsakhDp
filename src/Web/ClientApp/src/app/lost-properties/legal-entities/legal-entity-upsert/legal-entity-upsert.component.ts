@@ -10,7 +10,7 @@ import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import {NgForOf, NgIf} from "@angular/common";
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {
     CoOwnerResponse, CoOwnerWithPercentage, CreateBuildingCommand, CreateLegalPersonCommand,
     OrganizationType, RepublicFilter, UpdateBuildingCommand,
@@ -69,6 +69,7 @@ export class LegalEntityUpsertComponent implements OnInit {
   private router = inject(Router);
   private serverErrorHandler = inject(ServerErrorHandlerService);
   private breadcrumb = inject(BreadcrumbService);
+  private translate = inject(TranslateService);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   organizationTypeEnum = OrganizationType;
@@ -82,13 +83,21 @@ export class LegalEntityUpsertComponent implements OnInit {
     this.buildForm()
     this.subscribeToPercentageChanges();
     this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
+    this.id = this.route.snapshot.paramMap.get('id');
 
-    this.route.params.pipe(
+    this.getLegalEntities();
+
+    this.translate.onLangChange.pipe(
       takeUntilDestroyed(this.destroyRef),
-      map(params => params["id"]),
-      filter(res => !!res),
-      tap(() => this.isLoading.set(true)),
-      switchMap(id => this.lostPropertiesService.getLegalEntityById(id)),
+      tap(() => {
+        this.getLegalEntities();
+      })
+    ).subscribe()
+  }
+
+  getLegalEntities(){
+    this.isLoading.set(true);
+    this.lostPropertiesService.getLegalEntityById(this.id).pipe(
       tap(res => {
         this.id = res.id;
         this.formGroup.patchValue(res);
@@ -97,10 +106,10 @@ export class LegalEntityUpsertComponent implements OnInit {
         this.breadcrumb.setPersonName(res.code);
         this.isLoading.set(false)
       }),
-      catchError(res => {
-        this.isLoading.set(false)
-        return throwError(() => res.errors)
-      })
+        catchError(res => {
+          this.isLoading.set(false)
+          return throwError(() => res.errors)
+        })
     ).subscribe();
   }
 

@@ -9,7 +9,7 @@ import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import { NgForOf, NgIf, Location } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {
   CoOwnerResponse, CreateMovablePropertyCommand,
   MovablePropertyType, UpdateMovablePropertyCommand
@@ -68,6 +68,7 @@ export class MovablePropertyUpsertComponent implements OnInit {
   private serverErrorHandler = inject(ServerErrorHandlerService);
   private router = inject(Router);
   private breadcrumb = inject(BreadcrumbService);
+  private translate = inject(TranslateService);
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   movablePropertyTypes = Object.keys(MovablePropertyType).filter(key => !isNaN(Number(key)));
@@ -83,13 +84,21 @@ export class MovablePropertyUpsertComponent implements OnInit {
 
     this.legalPersonId = this.route.snapshot.queryParamMap.get('legalPersonId');
     this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
+    this.id = this.route.snapshot.paramMap.get('id');
 
-    this.route.params.pipe(
+    this.getMovableProperties();
+
+    this.translate.onLangChange.pipe(
       takeUntilDestroyed(this.destroyRef),
-      map(params => params["id"]),
-      filter(res => !!res),
-      tap(() => this.isLoading.set(true)),
-      switchMap(id => this.lostPropertiesService.getMovablePropertyById(id)),
+      tap(() => {
+        this.getMovableProperties();
+      })
+    ).subscribe()
+  }
+
+  getMovableProperties(){
+    this.isLoading.set(true);
+    this.lostPropertiesService.getMovablePropertyById(this.id).pipe(
       tap(res => {
         this.id = res.id;
         this.formGroup.patchValue(res);
@@ -97,10 +106,10 @@ export class MovablePropertyUpsertComponent implements OnInit {
         this.breadcrumb.setPersonName(res.code);
         this.isLoading.set(false)
       }),
-      catchError(res => {
-        this.isLoading.set(false)
-        return throwError(() => res.errors)
-      })
+        catchError(res => {
+          this.isLoading.set(false)
+          return throwError(() => res.errors)
+        })
     ).subscribe();
   }
 

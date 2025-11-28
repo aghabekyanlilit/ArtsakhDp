@@ -9,7 +9,7 @@ import {MatTab, MatTabChangeEvent, MatTabGroup, MatTabLabel} from "@angular/mate
 import {
   MovablePropertyCardComponent
 } from "../lost-property-cards/movable-property-card/movable-property-card.component";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActionType, InformationType} from "../../auth-api-client";
 import {LostPropertiesService} from "../../admin/lost-properties/lost-properties.service";
 import {LostPropertiesService as UserLPService} from "../../lost-properties/lost-properties.service";
@@ -47,6 +47,7 @@ export class LostPropertiesListComponent implements OnInit{
   #userLP = inject(UserLPService);
   #router = inject(Router);
   #userService = inject(UserStateService);
+  #translate = inject(TranslateService);
   selectedIndex = 0; // start on first tab
   isLoading = signal(true);
   informationType = InformationType;
@@ -65,6 +66,28 @@ export class LostPropertiesListComponent implements OnInit{
 
   ngOnInit() {
     this.loadBuildings();
+
+    this.#translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(() => {
+        switch (this.selectedIndex) {
+          case 0:
+            this.loadBuildings();
+            break;
+          case 1:
+            this.loadLands();
+            break;
+          case 2:
+            this.loadMovableProperties();
+            break;
+          case 3:
+            this.loadLegalEntities();
+            break;
+          default:
+            this.loadBuildings();
+        }
+      })
+    ).subscribe()
   }
 
   get hasAddPermission(){
