@@ -5,7 +5,7 @@ import { MatTableDataSource, MatTableModule
 import {MatIcon} from "@angular/material/icon";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {NgIf} from "@angular/common";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {AddressesService} from "../addresses.service";
@@ -43,6 +43,7 @@ export class ProvincesComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private addresses = inject(AddressesService);
+  private translate = inject(TranslateService);
   displayedColumns = ['name', 'republic', 'disableTime', 'actions'];
   dataSource = new MatTableDataSource<ProvinceResponse>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -50,7 +51,16 @@ export class ProvincesComponent implements OnInit {
   length = 100;
   pageSize = 5;
   pageIndex = 0;
+
   ngOnInit() {
+    this.translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], { queryParams: this.activatedRoute.snapshot.queryParams });
+      })
+    ).subscribe()
+
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfProvinceResponse),

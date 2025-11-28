@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
 import {MatButtonModule} from "@angular/material/button";import {LegalPersonResponse, MovablePropertyType,
     VerificationStatus
@@ -15,6 +15,7 @@ import { CommonModule } from '@angular/common';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { UserStateService } from '../../core/services/user-state.service';
 import {LandCardComponent} from "../../shared/lost-property-cards/land-card/land-card.component";
+import {concatMap} from "rxjs";
 
 @Component({
   selector: 'app-legal-entities',
@@ -37,7 +38,8 @@ import {LandCardComponent} from "../../shared/lost-property-cards/land-card/land
 export class LegalEntitiesComponent implements OnInit{
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
-  readonly destroyRef = inject(DestroyRef);
+  private destroyRef = inject(DestroyRef);
+  private translate = inject(TranslateService);
   protected readonly MovablePropertyType = MovablePropertyType;
   protected readonly OrganizationType = OrganizationType;
   legalEntities = signal<LegalPersonResponse[]>([]);
@@ -45,6 +47,14 @@ export class LegalEntitiesComponent implements OnInit{
   user = inject(UserStateService).user;
 
   ngOnInit() {
+    this.translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], { queryParams: this.activatedRoute.snapshot.queryParams });
+      })
+    ).subscribe()
+
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
       map((res: any) => res.data as LegalPersonResponse[]),

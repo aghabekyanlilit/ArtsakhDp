@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, OnInit, Input, signal } from '@angular/core';
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
-import {TranslatePipe} from "@ngx-translate/core";import {BuildingType, LandResponse, LandType, VerificationStatus} from "../../web-api-client";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";import {BuildingType, LandResponse, LandType, VerificationStatus} from "../../web-api-client";
 import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
@@ -26,10 +26,11 @@ import {BuildingCardComponent} from "../../shared/lost-property-cards/building-c
   styleUrl: './lands.component.css'
 })
 export class LandsComponent implements OnInit{
-  readonly destroyRef = inject(DestroyRef);
-  private readonly router = inject(Router);
-  private readonly activatedRoute = inject(ActivatedRoute);
-  private readonly lostPropertiesService = inject(LostPropertiesService);
+  private destroyRef = inject(DestroyRef);
+  private router = inject(Router);
+  private activatedRoute = inject(ActivatedRoute);
+  private lostPropertiesService = inject(LostPropertiesService);
+  private translate = inject(TranslateService);
   protected readonly BuildingType = BuildingType;
   protected readonly LandType = LandType;
   landPlots = signal<LandResponse[]>([]);
@@ -40,24 +41,12 @@ export class LandsComponent implements OnInit{
   @Input() ownerPersonId?: string;
 
   ngOnInit() {
-    if (this.legalPersonId) {
-      this.lostPropertiesService.getUserLands(null, this.legalPersonId).pipe(
-        tap(res => {
-          this.landPlots.set(res.filter(x => !x.isAttached));
-          this.coOwnedLandPlots.set(res.filter(x => x.isAttached));
-        })
-      ).subscribe();
-    }
-    else {
-      this.activatedRoute.data.pipe(
-        takeUntilDestroyed(this.destroyRef),
-        map((res: any) => res.data as LandResponse[]),
-        tap(res => {
-          this.landPlots.set(res.filter(x => !x.isAttached));
-          this.coOwnedLandPlots.set(res.filter(x => x.isAttached));
-        }),
-      ).subscribe();
-    }
+    this.loadLands();
+
+    this.translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(() => this.loadLands())
+    ).subscribe()
   }
 
   get isApprovedCustomer() {
@@ -78,6 +67,15 @@ export class LandsComponent implements OnInit{
     } else {
       this.router.navigate(['new'], { relativeTo: this.activatedRoute });
     }
+  }
+
+  loadLands(){
+    this.lostPropertiesService.getUserLands(null, this.legalPersonId).pipe(
+      tap(res => {
+        this.landPlots.set(res.filter(x => !x.isAttached));
+        this.coOwnedLandPlots.set(res.filter(x => x.isAttached));
+      })
+    ).subscribe();
   }
 
     protected readonly VerificationStatus = VerificationStatus;

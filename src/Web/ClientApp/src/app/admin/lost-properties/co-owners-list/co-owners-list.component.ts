@@ -10,14 +10,14 @@ import {MatInput} from "@angular/material/input";
 import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {
   OrphanedPersonResponse,
   PaginatedListOfCoOwnerResponse} from "../../../web-api-client";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
-import {map, tap} from "rxjs/operators";
+import {concatMap, map, tap} from "rxjs/operators";
 import {GetCoOwnersListQuery} from "./co-owners-list.service";
 
 @Component({
@@ -52,6 +52,7 @@ export class CoOwnersListComponent implements OnInit{
   private destroyRef = inject(DestroyRef);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
+  private translate = inject(TranslateService);
   displayedColumns = ['fullName', 'ssn', 'birthDate', 'actions'];
   dataSource = signal<OrphanedPersonResponse[]>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -65,6 +66,15 @@ export class CoOwnersListComponent implements OnInit{
   ngOnInit() {
     this.buildFilterForm();
     this.subscribeToFilter();
+
+    this.translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], { queryParams: this.activatedRoute.snapshot.queryParams });
+      })
+    ).subscribe()
+
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfCoOwnerResponse),

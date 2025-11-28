@@ -1,5 +1,5 @@
 import { Component, DestroyRef, inject, OnInit, signal, Input } from '@angular/core';
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {MatCardModule} from "@angular/material/card";
@@ -15,6 +15,7 @@ import { BuildingCardComponent } from "../../shared/lost-property-cards/building
 import { LostPropertiesService } from "../lost-properties.service";
 import { UserStateService } from '../../core/services/user-state.service';
 import {ActionType, InformationType} from "../../auth-api-client";
+import {concatMap} from "rxjs";
 
 @Component({
   selector: 'app-buildings',
@@ -31,10 +32,11 @@ import {ActionType, InformationType} from "../../auth-api-client";
   styleUrl: './buildings.component.css'
 })
 export class BuildingsComponent implements OnInit{
-  readonly destroyRef = inject(DestroyRef);
-  private readonly router = inject(Router);
-  private readonly activatedRoute = inject(ActivatedRoute);
-  private readonly lostPropertiesService = inject(LostPropertiesService);
+  private destroyRef = inject(DestroyRef);
+  private router = inject(Router);
+  private activatedRoute = inject(ActivatedRoute);
+  private lostPropertiesService = inject(LostPropertiesService);
+  private translate = inject(TranslateService);
   protected readonly BuildingType = BuildingType;
   @Input() legalPersonId?: string;
   @Input() ownerPersonId?: string;
@@ -44,22 +46,12 @@ export class BuildingsComponent implements OnInit{
   user = inject(UserStateService).user;
 
   ngOnInit() {
-    if (this.legalPersonId) {
-      this.lostPropertiesService.getUserBuildings(null, this.legalPersonId).pipe(
-        tap(res => {
-          this.buildings.set(res.filter(x => !x.isAttached));
-          this.coOwnedBuildings.set(res.filter(x => x.isAttached));
-        })
-      ).subscribe();
-    }
-    else {
-      const resolvedData = this.activatedRoute.snapshot.data['data'] as BuildingResponse[];
+    this.loadBuildings();
 
-      if (resolvedData) {
-        this.buildings.set(resolvedData.filter(x => !x.isAttached));
-        this.coOwnedBuildings.set(resolvedData.filter(x => x.isAttached));
-      }
-    }
+    this.translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(() => this.loadBuildings())
+    ).subscribe()
   }
 
   get isApprovedCustomer() {
@@ -83,6 +75,14 @@ export class BuildingsComponent implements OnInit{
     }
   }
 
+  loadBuildings(){
+    this.lostPropertiesService.getUserBuildings(null, this.legalPersonId).pipe(
+      tap(res => {
+        this.buildings.set(res.filter(x => !x.isAttached));
+        this.coOwnedBuildings.set(res.filter(x => x.isAttached));
+      })
+    ).subscribe();
+  }
 
   protected readonly VerificationStatus = VerificationStatus;
 }

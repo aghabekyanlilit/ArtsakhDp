@@ -12,7 +12,7 @@ import {concatMap, finalize, of} from "rxjs";
 import {MatIcon} from "@angular/material/icon";
 import {MatButton, MatIconButton} from "@angular/material/button";
 import {NgIf} from "@angular/common";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {RepublicUpsertComponent} from "./republic-upsert/republic-upsert.component";
 import {AddressesService} from "../addresses.service";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
@@ -41,6 +41,7 @@ export class RepublicsComponent implements OnInit{
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private addresses = inject(AddressesService);
+  private translate = inject(TranslateService);
   displayedColumns = ['name', 'disableTime', 'actions'];
   dataSource = new MatTableDataSource<RepublicResponse>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -50,6 +51,14 @@ export class RepublicsComponent implements OnInit{
   pageIndex = 0;
 
   ngOnInit() {
+    this.translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], { queryParams: this.activatedRoute.snapshot.queryParams });
+      })
+    ).subscribe()
+
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfRepublicResponse),

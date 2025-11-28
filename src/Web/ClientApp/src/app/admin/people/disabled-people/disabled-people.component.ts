@@ -25,6 +25,7 @@ import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {IdentityDocumentType, PersonResponse, VerificationStatus} from "../../../web-api-client";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
   selector: 'app-disabled-people',

@@ -118,6 +118,15 @@ export class BuildingsComponent implements OnInit {
   ngOnInit() {
     this.buildFilterForm();
     this.subscribeToFilter();
+
+    this.translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], { queryParams: this.activatedRoute.snapshot.queryParams });
+      })
+    ).subscribe()
+
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfBuildingInfoResponse),

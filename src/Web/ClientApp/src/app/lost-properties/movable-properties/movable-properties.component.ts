@@ -1,5 +1,5 @@
 import { Component, DestroyRef, inject, Input, signal } from '@angular/core';
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
 import {MatButtonModule} from "@angular/material/button";import {MovablePropertyResponse, MovablePropertyType,
     VerificationStatus
@@ -34,6 +34,7 @@ export class MovablePropertiesComponent {
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly lostPropertiesService = inject(LostPropertiesService);
+  private translate = inject(TranslateService);
 
   movableProperties = signal<MovablePropertyResponse[]>([]);
   coOwnedMovableProperties = signal<MovablePropertyResponse[]>([]);
@@ -43,24 +44,12 @@ export class MovablePropertiesComponent {
   @Input() legalPersonId?: string;
   @Input() ownerPersonId?: string;
   ngOnInit() {
-    if (this.legalPersonId) {
-      this.lostPropertiesService.getUserMovableProperties(null, this.legalPersonId).pipe(
-        tap(res => {
-          this.movableProperties.set(res.filter(x => !x.isAttached));
-          this.coOwnedMovableProperties.set(res.filter(x => x.isAttached));
-        })
-      ).subscribe();
-    }
-    else {
-      this.activatedRoute.data.pipe(
-        takeUntilDestroyed(this.destroyRef),
-        map((res: any) => res.data as MovablePropertyResponse[]),
-        tap(res => {
-          this.movableProperties.set(res.filter(x => !x.isAttached));
-          this.coOwnedMovableProperties.set(res.filter(x => x.isAttached));
-        }),
-      ).subscribe();
-    }
+    this.loadMovableProperties();
+
+    this.translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      tap(() => this.loadMovableProperties())
+    ).subscribe()
   }
 
   get isApprovedCustomer() {
@@ -81,6 +70,15 @@ export class MovablePropertiesComponent {
     } else {
       this.router.navigate(['new'], { relativeTo: this.activatedRoute });
     }
+  }
+
+  loadMovableProperties(){
+    this.lostPropertiesService.getUserMovableProperties(null, this.legalPersonId).pipe(
+      tap(res => {
+        this.movableProperties.set(res.filter(x => !x.isAttached));
+        this.coOwnedMovableProperties.set(res.filter(x => x.isAttached));
+      })
+    ).subscribe();
   }
 
     protected readonly VerificationStatus = VerificationStatus;

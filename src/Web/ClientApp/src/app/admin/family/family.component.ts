@@ -9,7 +9,7 @@ import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {catchError, map, tap} from "rxjs/operators";
-import {debounceTime, distinctUntilChanged, finalize, throwError} from "rxjs";
+import {concatMap, debounceTime, distinctUntilChanged, finalize, throwError} from "rxjs";
 import {FamilyService, GetFamilyHeadsQuery} from "./family.service";
 import {AddressFormComponent} from "../../shared/address-form/address-form.component";
 import {MatButton, MatIconButton} from "@angular/material/button";
@@ -66,6 +66,15 @@ export class FamilyComponent implements OnInit{
   ngOnInit() {
     this.buildFilterForm();
     this.subscribeToFilter();
+
+    this.translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      concatMap(_ => {
+        this.router.navigated = false;
+        return this.router.navigate([], { queryParams: this.activatedRoute.snapshot.queryParams });
+      })
+    ).subscribe()
+
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfFamilyHeadResponse),
