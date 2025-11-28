@@ -12,7 +12,7 @@ public interface ILandService
     Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
 
     //queries
-    Task<LandResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
+    Task<LandDetailResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
     Task<PaginatedList<LandInfoResponse>> GetPaginatedAsync(
         GetPaginatedLandsQuery query,
         CancellationToken cancellationToken);

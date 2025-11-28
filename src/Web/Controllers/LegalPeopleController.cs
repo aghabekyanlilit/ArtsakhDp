@@ -92,7 +92,7 @@ public class LegalPeopleController(ILegalPersonService legalPersonService) : Api
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<LegalPersonResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<ActionResult<LegalPersonDetailResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
     {
         var legalPerson = await legalPersonService.GetByIdAsync(id, language, cancellationToken);
         if (legalPerson == null)

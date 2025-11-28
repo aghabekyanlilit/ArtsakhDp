@@ -689,7 +689,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BuildingResponse"
+                  "$ref": "#/components/schemas/BuildingDetailResponse"
                 }
               }
             }
@@ -1970,7 +1970,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LandResponse"
+                  "$ref": "#/components/schemas/LandDetailResponse"
                 }
               }
             }
@@ -2590,7 +2590,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LegalPersonResponse"
+                  "$ref": "#/components/schemas/LegalPersonDetailResponse"
                 }
               }
             }
@@ -3186,7 +3186,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MovablePropertyResponse"
+                  "$ref": "#/components/schemas/MovablePropertyDetailResponse"
                 }
               }
             }
@@ -8437,7 +8437,7 @@
           }
         }
       },
-      "BuildingResponse": {
+      "BuildingDetailResponse": {
         "allOf": [
           {
             "$ref": "#/components/schemas/BuildingBaseResponse"
@@ -8452,11 +8452,8 @@
               "coOwners": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/OwnerResponse"
+                  "$ref": "#/components/schemas/CoOwnerDetailResponse"
                 }
-              },
-              "isAttached": {
-                "type": "boolean"
               }
             }
           }
@@ -8482,6 +8479,27 @@
             "nullable": true
           }
         }
+      },
+      "CoOwnerDetailResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OwnerResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "birthdate": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "isRegistered": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
       },
       "BuildingBaseResponse": {
         "type": "object",
@@ -8631,6 +8649,31 @@
               "additionalCoOwnerCount": {
                 "type": "integer",
                 "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "BuildingResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BuildingBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              },
+              "coOwners": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OwnerResponse"
+                }
+              },
+              "isAttached": {
+                "type": "boolean"
               }
             }
           }
@@ -9079,7 +9122,7 @@
           }
         }
       },
-      "LandResponse": {
+      "LandDetailResponse": {
         "allOf": [
           {
             "$ref": "#/components/schemas/LandBaseResponse"
@@ -9094,11 +9137,8 @@
               "coOwners": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/OwnerResponse"
+                  "$ref": "#/components/schemas/CoOwnerDetailResponse"
                 }
-              },
-              "isAttached": {
-                "type": "boolean"
               }
             }
           }
@@ -9192,6 +9232,31 @@
               "additionalCoOwnerCount": {
                 "type": "integer",
                 "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "LandResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LandBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              },
+              "coOwners": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OwnerResponse"
+                }
+              },
+              "isAttached": {
+                "type": "boolean"
               }
             }
           }
@@ -9345,7 +9410,7 @@
           }
         }
       },
-      "LegalPersonResponse": {
+      "LegalPersonDetailResponse": {
         "allOf": [
           {
             "$ref": "#/components/schemas/LegalPersonBaseResponse"
@@ -9360,11 +9425,8 @@
               "coOwners": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/OwnerResponse"
+                  "$ref": "#/components/schemas/CoOwnerDetailResponse"
                 }
-              },
-              "isAttached": {
-                "type": "boolean"
               }
             }
           }
@@ -9493,6 +9555,31 @@
           }
         ]
       },
+      "LegalPersonResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LegalPersonBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              },
+              "coOwners": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OwnerResponse"
+                }
+              },
+              "isAttached": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
       "CreateMovablePropertyCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -9605,7 +9692,7 @@
           }
         }
       },
-      "MovablePropertyResponse": {
+      "MovablePropertyDetailResponse": {
         "allOf": [
           {
             "$ref": "#/components/schemas/MovablePropertyBaseResponse"
@@ -9620,11 +9707,8 @@
               "coOwners": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/OwnerResponse"
+                  "$ref": "#/components/schemas/CoOwnerDetailResponse"
                 }
-              },
-              "isAttached": {
-                "type": "boolean"
               }
             }
           }
@@ -9724,6 +9808,31 @@
               "additionalCoOwnerCount": {
                 "type": "integer",
                 "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "MovablePropertyResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MovablePropertyBaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "$ref": "#/components/schemas/OwnerResponse"
+              },
+              "coOwners": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OwnerResponse"
+                }
+              },
+              "isAttached": {
+                "type": "boolean"
               }
             }
           }

@@ -6,12 +6,28 @@
       <div class="flex-row-start gap-5">
         <div class="mat-label-medium">{{ 'person.ssn' | translate }} - {{ coOwner().socialCard }}</div>
         @if (isLegal() && !isEditable()) {
-          <div class="dot"></div>
-          <div class="preview-btn mat-label-medium">
-            {{ 'lostProperties.sharePercentage' | translate }} - {{ coOwner().ownershipPercentage }}%
-          </div>
+        <div class="dot"></div>
+        <div class="preview-btn mat-label-medium">
+          {{ 'lostProperties.sharePercentage' | translate }} - {{ coOwner().ownershipPercentage }}%
+        </div>
         }
       </div>
+
+      @if (!isEditable() && hasDetails()) {
+      <div class="mat-label-medium gap-5">
+        {{ 'person.birthdate' | translate }} - 
+        {{ getDetail()!.birthdate | date:'dd.MM.yyyy' }}
+      </div>
+      <div [ngClass]="getDetail()!.isRegistered ? 'auth-status authorized' : 'auth-status unauthorized'">
+        <mat-icon class="material-symbols-outlined">
+          account_box
+        </mat-icon>
+        <span>
+          {{ (getDetail()!.isRegistered ? 'person.authorized' : 'person.unauthorized') | translate }}
+        </span>
+      </div>
+      }
+
     </div>
   </div>
   <div class="co-actions" *ngIf="isEditable()">

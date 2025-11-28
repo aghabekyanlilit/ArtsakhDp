@@ -12,7 +12,7 @@ public interface IBuildingService
     Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
 
     //queries
-    Task<BuildingResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
+    Task<BuildingDetailResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
     Task<PaginatedList<BuildingInfoResponse>> GetPaginatedAsync(
         GetPaginatedBuildingsQuery query,
         CancellationToken cancellationToken);

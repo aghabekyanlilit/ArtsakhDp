@@ -22,3 +22,28 @@ img {
 .ownership-percentage-input{
   width: 60%;
 }
+
+.auth-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.auth-status mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.authorized {
+  color: rgba(0, 78, 26, 1) !important;
+}
+
+.unauthorized {
+  color: rgba(186, 26, 26, 1);
+}

@@ -12,7 +12,7 @@ public interface ILegalPersonService
     Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
 
     //queries
-    Task<LegalPersonResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
+    Task<LegalPersonDetailResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
     Task<PaginatedList<LegalPersonInfoResponse>> GetPaginatedAsync(
         GetPaginatedLegalPeopleQuery query,
         CancellationToken cancellationToken);
