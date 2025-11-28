@@ -274,13 +274,13 @@ export class CreateNotificationComponent implements OnInit, OnDestroy{
     const filters: string[] = [];
 
     if (this.addresses.registration) {
-      filters.push(`${this.translate.instant('lostProperties.registrationAddress')}:
+      filters.push(`${this.translate.instant('person.registrationAddress')}:
       ${this.addresses.registration.republic}, ${this.addresses.registration.province},
       ${this.addresses.registration.community}`);
     }
 
     if (this.addresses.residential) {
-      filters.push(`${this.translate.instant('lostProperties.residentialAddress')}:
+      filters.push(`${this.translate.instant('person.residentialAddress')}:
       ${this.addresses.residential.republic}, ${this.addresses.residential.province},
       ${this.addresses.residential.community}`);
     }
