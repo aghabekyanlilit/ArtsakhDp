@@ -54,6 +54,9 @@
             <mat-error *ngIf="group.get('name')?.hasError('pattern')">
               {{ 'validationMessages.languagePattern' + language[group.value.language] | translate }}
             </mat-error>
+            <mat-error *ngIf="group.get('name')?.hasError('whitespace')">
+              {{ 'validationMessages.whitespace' | translate }}
+            </mat-error>
           </mat-form-field>
         </div>
       </div>

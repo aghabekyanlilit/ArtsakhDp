@@ -26,6 +26,7 @@ import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import {LoaderComponent} from "../../../../shared/loader/loader.component";
 import {LanguageValidatorService} from "../../../../core/services/language-validator.service";
+import {WhiteSpaceValidatorService} from "../../../../core/services/white-space-validator.service";
 
 @Component({
   selector: 'app-province-upsert',
@@ -58,6 +59,7 @@ export class ProvinceUpsertComponent implements OnInit{
   private addresses = inject(AddressesService);
   private dialogRef = inject(MatDialogRef<ProvinceUpsertComponent>);
   private languageValidator = inject(LanguageValidatorService);
+  private whiteSpace = inject(WhiteSpaceValidatorService);
   readonly data = inject<ProvinceDetailResponse>(MAT_DIALOG_DATA);
   form: FormGroup;
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
@@ -86,23 +88,23 @@ export class ProvinceUpsertComponent implements OnInit{
         new FormGroup({
           name: new FormControl(
             data?.provinceContents?.find(r=>r.language == Language.Hy)?.name,
-            [Validators.required, this.languageValidator.getPattern(Language.Hy)]
+            [Validators.required, this.whiteSpace.noWhitespaceValidator, this.languageValidator.getPattern(Language.Hy)]
           ),
           language: new FormControl(Language.Hy)
         }),
         new FormGroup({
           name: new FormControl(
             data?.provinceContents?.find(r=>r.language == Language.Ru)?.name,
-            [Validators.required, this.languageValidator.getPattern(Language.Ru)]
+            [Validators.required, this.whiteSpace.noWhitespaceValidator, this.languageValidator.getPattern(Language.Ru)]
           ),
           language: new FormControl(Language.Ru)
         }),
         new FormGroup({
           name: new FormControl(
             data?.provinceContents?.find(r=>r.language == Language.En)?.name,
-            [Validators.required]
+            [Validators.required, this.whiteSpace.noWhitespaceValidator, this.languageValidator.getPattern(Language.En)]
           ),
-          language: new FormControl(Language.En, this.languageValidator.getPattern(Language.En))
+          language: new FormControl(Language.En)
         })
       ])
     })
