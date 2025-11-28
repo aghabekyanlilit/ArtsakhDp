@@ -233,7 +233,7 @@ export class BuildingsComponent implements OnInit {
       tap(() => this.isLoading = false),
       switchMap(buildingData => this.dialog.open(PropertyDetailsDialogComponent, {
         data: buildingData,
-        width: '30%',
+        width: '40%',
         height: '100vh',
         minHeight: '100vh',
         position: {

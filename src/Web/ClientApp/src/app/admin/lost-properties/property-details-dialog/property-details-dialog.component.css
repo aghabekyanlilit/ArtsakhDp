@@ -48,3 +48,7 @@
   line-height: 24px;
   font-weight: 400;
 }
+
+.label-grey{
+  color: rgba(75, 95, 132, 1);
+}

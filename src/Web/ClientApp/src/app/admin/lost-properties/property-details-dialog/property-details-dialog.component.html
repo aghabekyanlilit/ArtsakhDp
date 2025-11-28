@@ -19,18 +19,29 @@
   <div class="property-data-type">{{ 'landType.' + LandType[buildingData.landType] | translate }}</div>
   }
 
-  <div class="property-data-numbers">{{ buildingData.certificateNumber }}</div>
-  <div class="flex-row-start gap-10 property-data-numbers">
-    <mat-icon>crop_square</mat-icon>
-    {{ buildingData.area }}
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
+    <div class="mat-body-large">{{ buildingData.code || '-' }}</div>
   </div>
-  <div class="flex-row-start gap-10 property-data-numbers">
-    <mat-icon class="material-icons-outlined">room</mat-icon>
-    <span style="width: fit-content;">
-      {{ buildingData.address?.republicName }}, {{ buildingData.address?.provinceName }},
-      {{ buildingData.address?.communityName }}, {{ buildingData.address?.streetAndNumber }}
-    </span>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary">tag</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.certificateNumber' | translate }}:</div>
+    <div class="mat-body-large">{{ !!buildingData.certificateNumber ? buildingData.certificateNumber : '-' }}</div>
   </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary">crop_square</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.area' | translate }}:</div>
+    <div class="mat-body-large">{{ buildingData.area }} {{ 'lostProperties.squareMeter' | translate }}</div>
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary" class="material-icons-outlined">room</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.registrationAddress' | translate }}:</div>
+    <div class="mat-body-large">
+      {{ buildingData.address.republicName }}, {{ buildingData.address.provinceName }},
+      {{ buildingData.address.communityName }}, {{ buildingData.address.streetAndNumber }}
+    </div>
+  </div>
+
   <ng-container *ngTemplateOutlet="owners; context: {
     owner: buildingData.owner,
     ownersData: buildingData.coOwners,
@@ -43,19 +54,36 @@
   <div class="property-data-type">
     {{ 'movablePropertyType.' + MovablePropertyType[movablePropertyData.type] | translate }}
   </div>
-  <div class="property-data-numbers">{{ movablePropertyData.registrationNumber }}</div>
-  <div class="flex-row-between">
-    <div class="flex-column gap-10 m-p-description">
-      <div>{{ 'lostProperties.brand' | translate }}: </div>
-      <div>{{ 'lostProperties.bodyType' | translate }}: </div>
-      <div>{{ 'lostProperties.releaseDate' | translate }}: </div>
-      <div>{{ 'lostProperties.vinCode' | translate }}: </div>
+  <div class="flex-row-start gap-10">
+    <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
+    <div class="mat-body-large">{{ movablePropertyData.code || '-' }}</div>
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary">tag</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.registrationNumber' | translate }}:</div>
+    <div class="mat-body-large">
+      {{ !!movablePropertyData.registrationNumber ? movablePropertyData.registrationNumber : '-' }}
     </div>
-    <div class="flex-column gap-10">
-      <div>{{ movablePropertyData.brand }}</div>
-      <div>{{ movablePropertyData.bodyType }}</div>
-      <div>{{ movablePropertyData.releaseDate | date: 'dd/MM/yyyy'}}</div>
-      <div>{{ movablePropertyData.vinCode }}</div>
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary">code</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.vinCode' | translate }}:</div>
+    <div class="mat-body-large">{{ !!movablePropertyData.vinCode ? movablePropertyData.vinCode : '-' }}</div>
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary" class="material-icons-outlined">category</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.brand' | translate }}:</div>
+    <div class="flex-row-start gap-5">
+      <div class="mat-body-large">{{ movablePropertyData.brand }}</div>
+      <div class="dot"></div>
+      <div class="mat-body-large">{{ movablePropertyData.bodyType }}</div>
+    </div>
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary" class="material-icons-outlined">event_note</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.releaseDate' | translate }}:</div>
+    <div class="mat-body-large">
+      {{ !!movablePropertyData.releaseDate ? (movablePropertyData.releaseDate | date: 'dd/MM/yyyy') : '-' }}
     </div>
   </div>
   <ng-container *ngTemplateOutlet="owners; context: {
@@ -69,34 +97,55 @@
   <div class="property-data-type">
     {{ 'organizationType.' + OrganizationType[legalEntityData.organizationType] | translate }}
   </div>
-  <div class="property-data-numbers">{{ legalEntityData.registrationNumber }}</div>
-  <div class="flex-column gap-10">
-    <div>
-      <span class="m-p-description">{{ 'lostProperties.taxNumber' | translate }}: </span>
-      {{ legalEntityData.taxNumber }}
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
+    <div class="mat-body-large">{{ legalEntityData.code || '-' }}</div>
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary">tag</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.registrationNumber' | translate }}:</div>
+    <div class="mat-body-large">{{ !!legalEntityData.registrationNumber ? legalEntityData.registrationNumber : '-' }}</div>
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary" class="material-symbols-outlined">id_card</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.taxNumber' | translate }}:</div>
+    <div class="mat-body-large">
+      {{ !!legalEntityData.taxNumber ? legalEntityData.taxNumber : '-' }}
     </div>
-    <div>
-      <span class="m-p-description">{{ 'lostProperties.registrationDate' | translate }}: </span>
-      {{ legalEntityData.registrationDate | date: 'dd/MM/yyyy' }}
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary" class="material-symbols-outlined">event</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.registrationDate' | translate }}:</div>
+    <div class="mat-body-large">
+      {{ !!legalEntityData.registrationDate ? (legalEntityData.registrationDate | date: 'dd/MM/yyyy') : '-' }}
     </div>
-    <div>
-      <span class="m-p-description">{{ 'lostProperties.ownershipPercentage' | translate }}: </span>
-      {{ legalEntityData.ownershipPercentage }}%
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary">percent</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.ownership' | translate }}:</div>
+    <div class="mat-body-large">
+      {{ legalEntityData.ownershipPercentage }}
     </div>
-    <div>
-      <span class="m-p-description">{{ 'lostProperties.lastYearTurnover' | translate }}: </span>
-      {{ legalEntityData.lastYearTurnover }} AMD
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary">stacked_line_chart</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.lastYearTurnover' | translate }}:</div>
+    <div class="mat-body-large">
+      {{ legalEntityData.lastYearTurnover }}
     </div>
-    <div>
-      <span class="m-p-description">{{ 'lostProperties.assetsValue' | translate }}: </span>
-      {{ legalEntityData.assetsValue }} AMD
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary" class="material-symbols-outlined">paid</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.assetsValue' | translate }}:</div>
+    <div class="mat-body-large">
+      {{ legalEntityData.assetsValue }}
     </div>
-    <div class="flex-row-start gap-10 property-data-numbers">
-      <mat-icon class="material-icons-outlined">room</mat-icon>
-      <span style="width: fit-content;">
-        {{ legalEntityData.address?.republicName }}, {{ legalEntityData.address?.provinceName }},
-        {{ legalEntityData.address?.communityName }}, {{ legalEntityData.address?.streetAndNumber }}
-      </span>
+  </div>
+  <div class="flex-row-start flex-row-wrap gap-10">
+    <mat-icon color="primary" class="material-symbols-outlined">assured_workload</mat-icon>
+    <div class="mat-body-large label-grey">{{ 'lostProperties.businessEstimatedValue' | translate }}:</div>
+    <div class="mat-body-large">
+      {{ !!legalEntityData.businessEstimatedValue ? legalEntityData.businessEstimatedValue : '-' }}
     </div>
   </div>
   <ng-container *ngTemplateOutlet="owners; context: {

@@ -248,7 +248,7 @@ export class MovablePropertiesComponent implements OnInit{
       tap(() => this.isLoading = false),
       switchMap(movablePropertyData => this.dialog.open(PropertyDetailsDialogComponent, {
         data: movablePropertyData,
-        width: '30%',
+        width: '40%',
         height: '100vh',
         minHeight: '100vh',
         position: {

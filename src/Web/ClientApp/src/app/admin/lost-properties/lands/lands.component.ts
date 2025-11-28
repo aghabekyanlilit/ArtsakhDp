@@ -234,7 +234,7 @@ export class LandsComponent implements OnInit{
       tap(() => this.isLoading = false),
       switchMap(landData => this.dialog.open(PropertyDetailsDialogComponent, {
         data: landData,
-        width: '30%',
+        width: '40%',
         height: '100vh',
         minHeight: '100vh',
         position: {

@@ -263,7 +263,7 @@ export class LegalEntitiesComponent implements OnInit{
       tap(() => this.isLoading = false),
       switchMap(legalEntityData => this.dialog.open(PropertyDetailsDialogComponent, {
         data: legalEntityData,
-        width: '30%',
+        width: '40%',
         height: '100vh',
         minHeight: '100vh',
         position: {
