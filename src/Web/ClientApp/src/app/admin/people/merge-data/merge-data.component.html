@@ -33,6 +33,10 @@
                 <span class="mat-title-medium">{{firstPersonResult().fullName}}</span>
               </div>
               <div class="flex-row gap-10">
+                <span class="mat-body-large md-grey">{{ 'person.ssn' | translate}}</span>
+                <span class="mat-title-medium">{{firstPersonResult().socialCard}}</span>
+              </div>
+              <div class="flex-row gap-10">
                 <span class="mat-body-large md-grey">{{ 'person.birthdate' | translate}}</span>
                 <span class="mat-title-medium">{{firstPersonResult().birthdate | date: 'dd/MM/yyyy'}}</span>
               </div>
@@ -72,6 +76,10 @@
               <div class="flex-row gap-10">
                 <span class="mat-body-large md-grey">{{ 'person.fullname' | translate}}</span>
                 <span class="mat-title-medium">{{secondPersonResult().fullName}}</span>
+              </div>
+              <div class="flex-row gap-10">
+                <span class="mat-body-large md-grey">{{ 'person.ssn' | translate}}</span>
+                <span class="mat-title-medium">{{secondPersonResult().socialCard}}</span>
               </div>
               <div class="flex-row gap-10">
                 <span class="mat-body-large md-grey">{{ 'person.birthdate' | translate}}</span>
