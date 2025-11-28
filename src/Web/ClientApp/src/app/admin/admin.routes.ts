@@ -95,8 +95,7 @@ export const adminRoutes: Routes = [
       {
         path: 'addresses',
         loadChildren: () => import('./addresses/addresses.routes')
-          .then(a => a.addresses),
-        data: { breadcrumb: 'addresses' }
+          .then(a => a.addresses)
       },
       {
         path: 'co-owners',

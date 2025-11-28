@@ -57,7 +57,10 @@
     "new": "Добавить",
     "notifications": "Уведомления",
     "create": "Создать",
-    "dataForm": "Анкета данных"
+    "dataForm": "Анкета данных",
+    "republics": "Государства",
+    "provinces": "Регионы",
+    "communities": "Общины"
   },
   "account": {
     "settings": "Настройки и конфиденциальность",

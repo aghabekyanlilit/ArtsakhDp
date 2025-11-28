@@ -83,21 +83,21 @@ export class RepublicUpsertComponent implements OnInit{
         new FormGroup({
           name: new FormControl(
             data?.republicContents?.find(r=>r.language == Language.Hy)?.name,
-            [Validators.required]
+            [Validators.required, this.languageValidator.getPattern(Language.Hy)]
           ),
           language: new FormControl(Language.Hy)
         }),
         new FormGroup({
           name: new FormControl(
             data?.republicContents?.find(r=>r.language == Language.Ru)?.name,
-            [Validators.required]
+            [Validators.required, this.languageValidator.getPattern(Language.Ru)]
           ),
           language: new FormControl(Language.Ru)
         }),
         new FormGroup({
           name: new FormControl(
             data?.republicContents?.find(r=>r.language == Language.En)?.name,
-            [Validators.required]
+            [Validators.required, this.languageValidator.getPattern(Language.En)]
           ),
           language: new FormControl(Language.En)
         })

@@ -28,6 +28,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {filter, map, switchMap, tap} from "rxjs/operators";
 import {combineLatest, Observable, of, startWith} from "rxjs";
 import {LoaderComponent} from "../../../../shared/loader/loader.component";
+import {LanguageValidatorService} from "../../../../core/services/language-validator.service";
 
 @Component({
   selector: 'app-community-upsert',
@@ -59,6 +60,7 @@ export class CommunityUpsertComponent implements OnInit{
   private destroyRef = inject(DestroyRef);
   private addresses = inject(AddressesService);
   private dialogRef = inject(MatDialogRef<CommunityUpsertComponent>);
+  private languageValidator = inject(LanguageValidatorService);
   readonly data = inject<CommunityDetailResponse>(MAT_DIALOG_DATA);
   form: FormGroup;
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
@@ -109,15 +111,15 @@ export class CommunityUpsertComponent implements OnInit{
       communityType: new FormControl('', Validators.required),
       provinceContents: new FormArray([
         new FormGroup({
-          name: new FormControl('', [Validators.required]),
+          name: new FormControl('', [Validators.required, this.languageValidator.getPattern(Language.Hy)]),
           language: new FormControl(Language.Hy)
         }),
         new FormGroup({
-          name: new FormControl('', [Validators.required]),
+          name: new FormControl('', [Validators.required, this.languageValidator.getPattern(Language.Ru)]),
           language: new FormControl(Language.Ru)
         }),
         new FormGroup({
-          name: new FormControl('', [Validators.required]),
+          name: new FormControl('', [Validators.required, this.languageValidator.getPattern(Language.En)]),
           language: new FormControl(Language.En)
         })
       ])

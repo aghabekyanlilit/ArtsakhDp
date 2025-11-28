@@ -9,19 +9,22 @@ export const addresses: Routes = [
     loadComponent: () => import('./republics/republics.component')
       .then(r => r.RepublicsComponent),
     resolve: { paginatedList: republicsResolver },
-    runGuardsAndResolvers: 'always'
+    runGuardsAndResolvers: 'always',
+    data: { breadcrumb: 'breadcrumb.republics' }
   },
   {
     path: 'provinces',
     loadComponent: () => import('./provinces/provinces.component')
       .then(p => p.ProvincesComponent),
     resolve: { paginatedList: provincesResolver },
-    runGuardsAndResolvers: 'always'
+    runGuardsAndResolvers: 'always',
+    data: { breadcrumb: 'breadcrumb.provinces' }
   },
   {
     path: 'communities',
     loadComponent: () => import('./communities/communities.component').then(c => c.CommunitiesComponent),
     resolve: { paginatedList: communitiesResolver },
-    runGuardsAndResolvers: 'always'
+    runGuardsAndResolvers: 'always',
+    data: { breadcrumb: 'breadcrumb.communities' }
   }
 ]

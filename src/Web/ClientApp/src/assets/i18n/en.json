@@ -57,7 +57,10 @@
     "new": "New",
     "notifications": "Notifications",
     "create": "Create",
-    "dataForm": "Data form"
+    "dataForm": "Data form",
+    "republics": "Republics",
+    "provinces": "Provinces",
+    "communities": "Communities"
   },
   "account": {
     "settings": "Settings and privacy",
