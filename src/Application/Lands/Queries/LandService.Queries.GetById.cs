@@ -10,7 +10,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Lands;
 public partial class LandService
 {
-    public async Task<LandResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<LandDetailResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         await permissionCheckerService.EnsureCanViewAssetAsync(id, AssetType.Land, cancellationToken);
 
@@ -64,14 +64,18 @@ public partial class LandService
            .Where(a => a.AssetId == id && a.AssetType == AssetType.Land)
            .Include(a => a.Person)
                .ThenInclude(p => p.PersonTranslations)
+           .Include(a => a.Person)
+               .ThenInclude(p => p.User)
            .ToListAsync(cancellationToken);
 
-        var coOwners = coOwnersData.Select(a => new OwnerResponse
+        var coOwners = coOwnersData.Select(a => new CoOwnerDetailResponse
         {
             Id = a.PersonId,
             FullName = TranslationHelper.GetFullName(a.Person.PersonTranslations, langCode),
             SocialCard = a.Person.SocialCard,
-            OwnershipPercentage = a.OwnershipPercentage
+            OwnershipPercentage = a.OwnershipPercentage,
+            Birthdate = a.Person.Birthdate,
+            IsRegistered = a.Person.User != null
         }).ToList();
 
         string? ownerFullName = null;
@@ -89,7 +93,7 @@ public partial class LandService
                     : $" ({landData.LegalPersonOwnerName})";
         }
 
-        var landResponse = new LandResponse
+        var landResponse = new LandDetailResponse
         {
             Id = landData.Id,
             Code = landData.Code,

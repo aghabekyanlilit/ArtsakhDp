@@ -10,7 +10,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.LegalPeople;
 public partial class LegalPersonService
 {
-    public async Task<LegalPersonResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<LegalPersonDetailResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         await permissionCheckerService.EnsureCanViewAssetAsync(id, AssetType.LegalPerson, cancellationToken);
 
@@ -69,17 +69,21 @@ public partial class LegalPersonService
            .Where(a => a.AssetId == id && a.AssetType == AssetType.LegalPerson)
            .Include(a => a.Person)
                .ThenInclude(p => p.PersonTranslations)
+           .Include(a => a.Person)
+                .ThenInclude(p => p.User)
            .ToListAsync(cancellationToken);
 
-        var coOwners = coOwnersData.Select(a => new OwnerResponse
+        var coOwners = coOwnersData.Select(a => new CoOwnerDetailResponse
         {
             Id = a.PersonId,
             FullName = TranslationHelper.GetFullName(a.Person.PersonTranslations, langCode),
             SocialCard = a.Person.SocialCard,
-            OwnershipPercentage = a.OwnershipPercentage
+            OwnershipPercentage = a.OwnershipPercentage,
+            Birthdate = a.Person.Birthdate,
+            IsRegistered = a.Person.User != null
         }).ToList();
 
-        return new LegalPersonResponse
+        return new LegalPersonDetailResponse
         {
             Id = legalPerson.Id,
             Code = legalPerson.Code,

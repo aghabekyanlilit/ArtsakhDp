@@ -67,7 +67,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<BuildingResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<ActionResult<BuildingDetailResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
     {
         var building = await buildingService.GetByIdAsync(id, language, cancellationToken);
         if (building == null)

@@ -9,7 +9,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.MovableProperties;
 public partial class MovablePropertyService
 {
-    public async Task<MovablePropertyResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<MovablePropertyDetailResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         await permissionCheckerService.EnsureCanViewAssetAsync(id, AssetType.MovableProperty, cancellationToken);
 
@@ -46,14 +46,18 @@ public partial class MovablePropertyService
              .Where(a => a.AssetId == id && a.AssetType == AssetType.MovableProperty)
              .Include(a => a.Person)
                  .ThenInclude(p => p.PersonTranslations)
+             .Include(a => a.Person)
+                .ThenInclude(p => p.User)
              .ToListAsync(cancellationToken);
 
-        var coOwners = coOwnersData.Select(a => new OwnerResponse
+        var coOwners = coOwnersData.Select(a => new CoOwnerDetailResponse
         {
             Id = a.PersonId,
             FullName = TranslationHelper.GetFullName(a.Person.PersonTranslations, langCode),
             SocialCard = a.Person.SocialCard,
-            OwnershipPercentage = a.OwnershipPercentage
+            OwnershipPercentage = a.OwnershipPercentage,
+            Birthdate = a.Person.Birthdate,
+            IsRegistered = a.Person.User != null
         }).ToList();
 
         string? ownerFullName = null;
@@ -72,7 +76,7 @@ public partial class MovablePropertyService
                     : $" ({movableProperty.LegalPersonOwnerName})";
         }
 
-        return new MovablePropertyResponse
+        return new MovablePropertyDetailResponse
         {
             Id = movableProperty.Id,
             Code = movableProperty.Code,

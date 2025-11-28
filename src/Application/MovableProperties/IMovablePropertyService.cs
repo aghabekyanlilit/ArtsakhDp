@@ -12,7 +12,7 @@ public interface IMovablePropertyService
     Task ChangeStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);
 
     //queries
-    Task<MovablePropertyResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
+    Task<MovablePropertyDetailResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
     Task<PaginatedList<MovablePropertyInfoResponse>> GetPaginatedAsync(
         GetPaginatedMovablePropertiesQuery query,
         CancellationToken cancellationToken);

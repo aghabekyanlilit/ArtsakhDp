@@ -2,8 +2,8 @@ import {Component, input, model, OnInit, output} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
-import {OwnerResponse} from '../../web-api-client';
-import {NgIf} from "@angular/common";
+import {CoOwnerDetailResponse, OwnerResponse} from '../../web-api-client';
+import {DatePipe, NgClass, NgIf} from "@angular/common";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
@@ -20,7 +20,9 @@ import {MatInput} from "@angular/material/input";
     MatFormField,
     MatInput,
     MatLabel,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    DatePipe,
+    NgClass
   ],
   templateUrl: './co-owner.component.html',
   styleUrl: './co-owner.component.css'
@@ -39,5 +41,15 @@ export class CoOwnerComponent{
 
   percentageChange(){
     this.percentageChanged.emit();
+  }
+
+  hasDetails(): boolean {
+    return !!this.coOwner() &&
+      'birthdate' in this.coOwner()! &&
+      'isRegistered' in this.coOwner()!;
+  }
+
+  getDetail(): CoOwnerDetailResponse | null {
+    return this.hasDetails() ? this.coOwner() as CoOwnerDetailResponse : null;
   }
 }

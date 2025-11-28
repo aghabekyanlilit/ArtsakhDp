@@ -62,7 +62,7 @@ public class LandsController(ILandService landService) : ApiControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<LandResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<ActionResult<LandDetailResponse>> GetById(Guid id, Language language, CancellationToken cancellationToken)
     {
         var land = await landService.GetByIdAsync(id, language, cancellationToken);
         if (land == null)

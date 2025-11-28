@@ -10,7 +10,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Buildings;
 public partial class BuildingService
 {
-    public async Task<BuildingResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
+    public async Task<BuildingDetailResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken)
     {
         await permissionCheckerService.EnsureCanViewAssetAsync(id, AssetType.Building, cancellationToken);
 
@@ -63,14 +63,18 @@ public partial class BuildingService
             .Where(a => a.AssetId == id && a.AssetType == AssetType.Building)
             .Include(a => a.Person)
                 .ThenInclude(p => p.PersonTranslations)
+            .Include(a => a.Person)
+                .ThenInclude(p => p.User)
             .ToListAsync(cancellationToken);
 
-        var coOwners = coOwnersData.Select(a => new OwnerResponse
+        var coOwners = coOwnersData.Select(a => new CoOwnerDetailResponse
         {
             Id = a.PersonId,
-            FullName = TranslationHelper.GetFullName(a.Person.PersonTranslations, langCode),
+            FullName = TranslationHelper.GetFullName(a.Person.PersonTranslations, langCode, true),
             SocialCard = a.Person.SocialCard,
-            OwnershipPercentage = a.OwnershipPercentage
+            OwnershipPercentage = a.OwnershipPercentage,
+            Birthdate = a.Person.Birthdate,
+            IsRegistered = a.Person.User != null
         }).ToList();
 
         string? ownerFullName = null;
@@ -89,7 +93,7 @@ public partial class BuildingService
                     : $" ({buildingData.LegalPersonOwnerName})";
         }
 
-        var buildingResponse = new BuildingResponse
+        var buildingResponse = new BuildingDetailResponse
         {
             Id = buildingData.Id,
             Code = buildingData.Code,
