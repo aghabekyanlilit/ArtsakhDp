@@ -12573,6 +12573,7 @@ export class PersonSearchMinimalResponse implements IPersonSearchMinimalResponse
     id?: string;
     fullName?: string;
     birthdate?: Date;
+    socialCard?: string;
 
     constructor(data?: IPersonSearchMinimalResponse) {
         if (data) {
@@ -12588,6 +12589,7 @@ export class PersonSearchMinimalResponse implements IPersonSearchMinimalResponse
             this.id = _data["id"];
             this.fullName = _data["fullName"];
             this.birthdate = _data["birthdate"] ? new Date(_data["birthdate"].toString()) : <any>undefined;
+            this.socialCard = _data["socialCard"];
         }
     }
 
@@ -12603,6 +12605,7 @@ export class PersonSearchMinimalResponse implements IPersonSearchMinimalResponse
         data["id"] = this.id;
         data["fullName"] = this.fullName;
         data["birthdate"] = this.birthdate ? this.birthdate.toISOString() : <any>undefined;
+        data["socialCard"] = this.socialCard;
         return data;
     }
 }
@@ -12611,6 +12614,7 @@ export interface IPersonSearchMinimalResponse {
     id?: string;
     fullName?: string;
     birthdate?: Date;
+    socialCard?: string;
 }
 
 export class PersonDetailResponse extends PersonDetailBaseResponse implements IPersonDetailResponse {

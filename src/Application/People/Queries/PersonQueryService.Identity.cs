@@ -83,7 +83,8 @@ public partial class PersonQueryService
         {
             Id = person.Id,
             FullName = fullName,
-            Birthdate = person.Birthdate
+            Birthdate = person.Birthdate,
+            SocialCard = person.SocialCard
         };
     }
 
