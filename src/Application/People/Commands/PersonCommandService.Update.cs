@@ -80,35 +80,38 @@ public partial class PersonCommandService
             var canEdit = false;
             var isFamilyMemberEdit = false;
 
-            if (user != null && user.Id == currentUserService.Id)
+            if (currentUserService.IsCustomer())
             {
-                canEdit = true;
-
-                if (person.VerificationStatus != VerificationStatus.None &&
-                    user.PreferredLanguage != request.PersonDetailsRequest.Basic.Name.Language)
+                if (user != null && user.Id == currentUserService.Id)
                 {
-                    user.PreferredLanguage = request.PersonDetailsRequest.Basic.Name.Language;
+                    canEdit = true;
+
+                    if (person.VerificationStatus != VerificationStatus.None &&
+                        user.PreferredLanguage != request.PersonDetailsRequest.Basic.Name.Language)
+                    {
+                        user.PreferredLanguage = request.PersonDetailsRequest.Basic.Name.Language;
+                    }
+
+                    if (person.VerificationStatus is not (
+                        VerificationStatus.None
+                        or VerificationStatus.Pending
+                        or VerificationStatus.Approved))
+                        throw new InvalidOperationException("Person verification status must be either None, Pending, or Approved.");
                 }
+                else if (user == null && person.CreatedBy == currentUserService.Id)
+                {
+                    canEdit = true;
+                    isFamilyMemberEdit = true;
 
-                if (person.VerificationStatus is not (
-                    VerificationStatus.None
-                    or VerificationStatus.Pending
-                    or VerificationStatus.Approved))
-                    throw new InvalidOperationException("Person verification status must be either None, Pending, or Approved.");
-            }
-            else if (user == null && person.CreatedBy == currentUserService.Id)
-            {
-                canEdit = true;
-                isFamilyMemberEdit = true;
+                    var createdBy = await context.People
+                        .FirstOrDefaultAsync(u => u.Id == currentUserService.PersonId, cancellationToken)
+                        ?? throw new NotFoundException(nameof(Person), request.Id!);
 
-                var createdBy = await context.People
-                    .FirstOrDefaultAsync(u => u.Id == currentUserService.PersonId, cancellationToken)
-                    ?? throw new NotFoundException(nameof(Person), request.Id!);
-
-                if (createdBy.VerificationStatus is not (
-                    VerificationStatus.Pending
-                    or VerificationStatus.Approved))
-                    throw new InvalidOperationException("Account verification status must be either Pending, or Approved.");
+                    if (createdBy.VerificationStatus is not (
+                        VerificationStatus.Pending
+                        or VerificationStatus.Approved))
+                        throw new InvalidOperationException("Account verification status must be either Pending, or Approved.");
+                }
             }
             else
             {
