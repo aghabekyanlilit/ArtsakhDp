@@ -32,11 +32,21 @@ export const PEOPLE_ROUTES: Routes = [
   },
   {
     path: 'removed',
-    loadComponent: () => import('./removed-people-list/removed-people-list.component')
-      .then(x => x.RemovedPeopleListComponent),
-    resolve: { paginatedList: removedPeopleResolver },
-    runGuardsAndResolvers: 'always',
-    data: { breadcrumb: 'breadcrumb.removedPeople'}
+    data: { breadcrumb: 'breadcrumb.removedPeople'},
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./removed-people-list/removed-people-list.component')
+          .then(x => x.RemovedPeopleListComponent),
+        resolve: { paginatedList: removedPeopleResolver },
+        runGuardsAndResolvers: 'always',
+      },
+      {
+        path: ':personId',
+        component: PersonDetailsComponent,
+        data: { breadcrumb: 'PERSON_DYNAMIC' }
+      },
+    ]
   },
   {
     path: 'merge-data',

@@ -10,7 +10,7 @@ import {MatPaginator, PageEvent} from "@angular/material/paginator";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {
   OrphanedPersonResponse, PaginatedListOfOrphanedPersonResponse
 } from "../../../web-api-client";
@@ -21,6 +21,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
 import {map, tap} from "rxjs/operators";
 import {GetRemovedPeopleQuery} from "../people.service";
+import {MatTooltip} from "@angular/material/tooltip";
 
 @Component({
   selector: 'app-removed-people-list',
@@ -44,7 +45,9 @@ import {GetRemovedPeopleQuery} from "../people.service";
     MatDatepicker,
     MatDatepickerInput,
     MatDatepickerToggle,
-    MatSuffix
+    MatSuffix,
+    MatTooltip,
+    RouterLink
   ],
   templateUrl: './removed-people-list.component.html',
   styleUrl: './removed-people-list.component.css'
@@ -53,7 +56,7 @@ export class RemovedPeopleListComponent implements OnInit{
   private destroyRef = inject(DestroyRef);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
-  displayedColumns = ['fullName', 'ssn', 'birthDate', 'verificationStatus'];
+  displayedColumns = ['fullName', 'ssn', 'birthDate', 'verificationStatus', 'actions'];
   dataSource = signal<OrphanedPersonResponse[]>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
