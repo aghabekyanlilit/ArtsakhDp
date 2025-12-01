@@ -11,5 +11,5 @@ public class ActionHistory
     public string? PerformedByUserId { get; set; }
     public string? PerformedByRole { get; set; }
 
-    public DateTime PerformedAt { get; set; } = DateTime.UtcNow;
+    public DateTimeOffset PerformedAt { get; set; } = DateTime.UtcNow;
 }

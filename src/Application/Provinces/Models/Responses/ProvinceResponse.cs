@@ -5,5 +5,5 @@ public class ProvinceResponse
     public string? Name { get; set; }
     public Guid RepublicId { get; set; }
     public string? RepublicName { get; set; }
-    public DateTime? DisableTime { get; set; }
+    public DateTimeOffset? DisableTime { get; set; }
 }

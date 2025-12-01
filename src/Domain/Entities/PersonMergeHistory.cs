@@ -10,7 +10,7 @@ public class PersonMergeHistory
     public Person RetainedPerson { get; set; }
     public string RetainedPersonOldSocialCard { get; set; }
 
-    public DateTime MergedAt { get; set; }
+    public DateTimeOffset MergedAt { get; set; }
     public string MergedByUserId { get; set; }
     public User MergedByUser { get; set; }
 }

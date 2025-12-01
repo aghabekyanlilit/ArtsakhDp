@@ -10,5 +10,5 @@ public class CommunityResponse
     public Guid RepublicId { get; set; }
     public string? RepublicName { get; set; }
     public CommunityType CommunityType { get; set; }
-    public DateTime? DisableTime { get; set; }
+    public DateTimeOffset? DisableTime { get; set; }
 }

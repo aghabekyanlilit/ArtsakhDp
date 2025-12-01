@@ -8,5 +8,5 @@ public class VerificationStatusHistoryResponse
     public string? Comment { get; set; }
     public string ChangedByUser { get; set; }
     public string ChangedByUserEmail { get; set; }
-    public DateTime CreatedAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
 }

@@ -40,8 +40,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("EventType")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("PerformedAt")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset>("PerformedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("PerformedByRole")
                         .HasColumnType("text");
@@ -146,8 +146,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("LoggedAt")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset>("LoggedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("NewValues")
                         .HasColumnType("text");
@@ -481,8 +481,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("DisableTime")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset?>("DisableTime")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -1146,8 +1146,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("MergedAt")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset>("MergedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("MergedByUserId")
                         .IsRequired()
@@ -1287,8 +1287,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("DisableTime")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset?>("DisableTime")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -1343,8 +1343,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("DisableTime")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset?>("DisableTime")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -1393,8 +1393,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime?>("CodeLockoutEndTime")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset?>("CodeLockoutEndTime")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -1403,8 +1403,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("CountryCode")
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("DailyEmailChangeAttempts")
                         .HasColumnType("integer");
@@ -1412,8 +1412,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("DailyPhoneChangeAttempts")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime?>("DisableDate")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset?>("DisableDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("DisableReason")
                         .HasColumnType("text");
@@ -1434,11 +1434,11 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<bool?>("HasAcceptedTerms")
                         .HasColumnType("boolean");
 
-                    b.Property<DateTime?>("LastEmailChangeDate")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset?>("LastEmailChangeDate")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime?>("LastPhoneChangeDate")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset?>("LastPhoneChangeDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -1544,8 +1544,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("ExpireAt")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset>("ExpireAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -1553,8 +1553,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("ResendTime")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset>("ResendTime")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("SubscriberId")
                         .IsRequired()
@@ -1582,8 +1582,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("Comment")
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("EntityId")
                         .HasColumnType("uuid");

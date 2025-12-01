@@ -476,7 +476,7 @@
     "date": "Date",
     "sendingType": "Sending type",
     "Email": "Email",
-    "SMS": "SMS",
+    "Sms": "SMS",
     "description": "Notification description",
     "receiversCount": "Receivers count",
     "users": "users",

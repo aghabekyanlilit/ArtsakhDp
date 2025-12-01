@@ -11,5 +11,5 @@ public class ActionHistoryResponse
     public string? PerformedByRole { get; set; }
     public string PerformedByUser { get; set; }
     public string PerformedByUserEmail { get; set; }
-    public DateTime PerformedAt { get; set; }
+    public DateTimeOffset PerformedAt { get; set; }
 }

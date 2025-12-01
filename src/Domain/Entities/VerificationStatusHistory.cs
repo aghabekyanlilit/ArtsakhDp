@@ -8,5 +8,5 @@ public class VerificationStatusHistory
     public VerificationStatus NewStatus { get; set; }
     public string? Comment { get; set; }
     public string ChangedByUserId { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTimeOffset CreatedAt { get; set; } = DateTime.UtcNow;
 }

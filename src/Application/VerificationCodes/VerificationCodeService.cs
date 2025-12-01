@@ -42,7 +42,7 @@ public class VerificationCodeService : IVerificationCodeService
         _currentUserService = currentUserService;
     }
 
-    public async Task<Result<DateTime>> CreateAsync(
+    public async Task<Result<DateTimeOffset>> CreateAsync(
         CreateVerificationCodeCommand request, 
         User user, 
         CancellationToken cancellationToken = default)
@@ -93,7 +93,7 @@ public class VerificationCodeService : IVerificationCodeService
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return Result<DateTime>.Success(verificationCode.ResendTime);
+        return Result<DateTimeOffset>.Success(verificationCode.ResendTime);
     }
 
     public async Task<Result<SmsResponse>> SendAsync(

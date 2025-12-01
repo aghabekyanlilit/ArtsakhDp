@@ -63,7 +63,7 @@
 
           <ng-container matColumnDef="date">
             <th mat-header-cell *matHeaderCellDef>{{ 'people.mergeData.mergedAt' | translate }}</th>
-            <td mat-cell *matCellDef="let element">{{ element.mergedAt + 'Z' | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td mat-cell *matCellDef="let element">{{ element.mergedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="mergedPerson">

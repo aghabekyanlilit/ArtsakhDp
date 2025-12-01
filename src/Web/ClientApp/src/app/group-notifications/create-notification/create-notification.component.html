@@ -193,7 +193,7 @@
           <div>
             <ng-container formGroupName="sendingTypes">
               <mat-checkbox formControlName="email">{{ 'notifications.Email' | translate }}</mat-checkbox>
-              <mat-checkbox formControlName="sms">{{ 'notifications.SMS' | translate }}</mat-checkbox>
+              <mat-checkbox formControlName="sms">{{ 'notifications.Sms' | translate }}</mat-checkbox>
             </ng-container>
             <div class="error error-font" *ngIf="secondForm.get('body').touched
                   && secondForm.get('sendingTypes').hasError('atLeastOne')">

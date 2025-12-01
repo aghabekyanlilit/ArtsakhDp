@@ -8,7 +8,7 @@ public class User : IdentityUser
     public Guid? PersonId { get; set; }
     public Person Person { get; set; }
     public string? CountryCode { get; set; }
-    public DateTime CreatedAt { set; get; } = DateTime.UtcNow;
+    public DateTimeOffset CreatedAt { set; get; } = DateTime.UtcNow;
     public int EmailVerificationAttempts { set; get; }
     public int SmsVerificationAttempts { set; get; }
     public int FailedCodeAttemptsLockCount { get; set; }
@@ -16,14 +16,14 @@ public class User : IdentityUser
     public int DailyPhoneChangeAttempts { get; set; }
     public int DailyEmailChangeAttempts { get; set; }
 
-    public DateTime? LastPhoneChangeDate { get; set; }
-    public DateTime? LastEmailChangeDate { get; set; }
+    public DateTimeOffset? LastPhoneChangeDate { get; set; }
+    public DateTimeOffset? LastEmailChangeDate { get; set; }
 
     public string? PendingPhoneNumber { get; set; }
     public string? PendingEmail { get; set; }
 
-    public DateTime? CodeLockoutEndTime { get; set; }
-    public DateTime? DisableDate { get; set; }
+    public DateTimeOffset? CodeLockoutEndTime { get; set; }
+    public DateTimeOffset? DisableDate { get; set; }
     public string? DisableReason { get; set; }
     public Language PreferredLanguage { get; set; }
     public bool? HasAcceptedTerms { get; set; }
