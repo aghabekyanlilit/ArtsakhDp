@@ -252,70 +252,74 @@ public partial class PersonMergeService
 
     private async Task<bool> HasConflictAsync(AssetType type, Guid p1, Guid p2, CancellationToken token)
     {
-        List<OwnerAsset> ownerList = type switch
+        var mainOwners = type switch
         {
             AssetType.Building => await context.Buildings
-                .Where(b => b.PersonId == p1 || b.PersonId == p2 ||
-                           (b.LegalPerson != null && b.LegalPerson.PersonId == p1) ||
-                           (b.LegalPerson != null && b.LegalPerson.PersonId == p2))
-                .Select(b => new OwnerAsset
-                {
-                    AssetId = b.Id,
-                    OwnerId = b.PersonId ?? b.LegalPerson.PersonId
-                })
+                .Where(b => (b.PersonId == p1 || b.PersonId == p2 ||
+                            (b.LegalPerson != null && b.LegalPerson.PersonId == p1) ||
+                            (b.LegalPerson != null && b.LegalPerson.PersonId == p2)))
+                .Select(b => new OwnerAssetEx(
+                    b.Id,
+                    b.PersonId ?? b.LegalPerson.PersonId,
+                    true
+                ))
                 .ToListAsync(token),
 
             AssetType.Land => await context.Lands
-                .Where(l => l.PersonId == p1 || l.PersonId == p2 ||
-                           (l.LegalPerson != null && l.LegalPerson.PersonId == p1) ||
-                           (l.LegalPerson != null && l.LegalPerson.PersonId == p2))
-                .Select(l => new OwnerAsset
-                {
-                    AssetId = l.Id,
-                    OwnerId = l.PersonId ?? l.LegalPerson.PersonId
-                })
+                .Where(l => (l.PersonId == p1 || l.PersonId == p2 ||
+                            (l.LegalPerson != null && l.LegalPerson.PersonId == p1) ||
+                            (l.LegalPerson != null && l.LegalPerson.PersonId == p2)))
+                .Select(l => new OwnerAssetEx(
+                    l.Id,
+                    l.PersonId ?? l.LegalPerson.PersonId,
+                    true
+                ))
                 .ToListAsync(token),
 
             AssetType.MovableProperty => await context.MovableProperties
-                .Where(m => m.PersonId == p1 || m.PersonId == p2 ||
-                           (m.LegalPerson != null && m.LegalPerson.PersonId == p1) ||
-                           (m.LegalPerson != null && m.LegalPerson.PersonId == p2))
-                .Select(m => new OwnerAsset
-                {
-                    AssetId = m.Id,
-                    OwnerId = m.PersonId ?? m.LegalPerson.PersonId
-                })
+                .Where(m => (m.PersonId == p1 || m.PersonId == p2 ||
+                            (m.LegalPerson != null && m.LegalPerson.PersonId == p1) ||
+                            (m.LegalPerson != null && m.LegalPerson.PersonId == p2)))
+                .Select(m => new OwnerAssetEx(
+                    m.Id,
+                    m.PersonId ?? m.LegalPerson.PersonId,
+                    true
+                ))
                 .ToListAsync(token),
 
             AssetType.LegalPerson => await context.LegalPeople
                 .Where(lp => lp.PersonId == p1 || lp.PersonId == p2)
-                .Select(lp => new OwnerAsset
-                {
-                    AssetId = lp.Id,
-                    OwnerId = lp.PersonId
-                })
+                .Select(lp => new OwnerAssetEx(
+                    lp.Id,
+                    lp.PersonId,
+                    true
+                ))
                 .ToListAsync(token),
 
             _ => throw new ArgumentOutOfRangeException(nameof(type))
         };
 
-        var coOwnerList = await context.AssetCoOwnerships
+        var coOwners = await context.AssetCoOwnerships
             .Where(ac => ac.AssetType == type && (ac.PersonId == p1 || ac.PersonId == p2))
-            .Select(ac => new OwnerAsset { AssetId = ac.AssetId, OwnerId = ac.PersonId })
+            .Select(ac => new OwnerAssetEx(ac.AssetId, ac.PersonId, false))
             .ToListAsync(token);
 
-        var combined = ownerList.Concat(coOwnerList);
+        var combined = mainOwners.Concat(coOwners);
 
         return combined
             .GroupBy(x => x.AssetId)
-            .Any(g => g.Select(x => x.OwnerId).Distinct().Count() == 2);
+            .Any(g =>
+            {
+                bool p1Main = g.Any(x => x.OwnerId == p1 && x.IsMainOwner);
+                bool p1Co = g.Any(x => x.OwnerId == p1 && !x.IsMainOwner);
+                bool p2Main = g.Any(x => x.OwnerId == p2 && x.IsMainOwner);
+                bool p2Co = g.Any(x => x.OwnerId == p2 && !x.IsMainOwner);
+
+                return (p1Main && p2Co) || (p2Main && p1Co);
+            });
     }
 
-    private class OwnerAsset
-    {
-        public Guid AssetId { get; set; }
-        public Guid OwnerId { get; set; }
-    }
+    private record OwnerAssetEx(Guid AssetId, Guid OwnerId, bool IsMainOwner);
 
     private static (Person Retained, Person Merged, bool CopyData) ChooseRetainedPerson(Person a, Person b)
     {

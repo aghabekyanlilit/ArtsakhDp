@@ -106,6 +106,7 @@ export const adminRoutes: Routes = [
             loadComponent: () => import('./lost-properties/co-owners-list/co-owners-list.component')
               .then(x => x.CoOwnersListComponent),
             resolve: { paginatedList: coOwnersListResolver },
+            runGuardsAndResolvers: 'always',
           },
           {
             path: ':id',
