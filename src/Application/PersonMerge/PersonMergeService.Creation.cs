@@ -106,6 +106,16 @@ public partial class PersonMergeService
         retained.AssetCoOwnerships ??= new List<AssetCoOwnership>();
         foreach (var co in merged.AssetCoOwnerships ?? Enumerable.Empty<AssetCoOwnership>())
         {
+            bool exists = retained.AssetCoOwnerships.Any(x =>
+              x.AssetId == co.AssetId &&
+              x.AssetType == co.AssetType);
+
+            if (exists)
+            {
+                context.AssetCoOwnerships.Remove(co);
+                continue;
+            }
+
             co.PersonId = retained.Id;
             retained.AssetCoOwnerships.Add(co);
         }
