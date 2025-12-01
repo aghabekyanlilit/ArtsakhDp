@@ -85,17 +85,18 @@ export class LegalEntityUpsertComponent implements OnInit {
     this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
     this.id = this.route.snapshot.paramMap.get('id');
 
-    this.getLegalEntities();
+    if (this.id)
+      this.getLegalEntity();
 
     this.translate.onLangChange.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(() => {
-        this.getLegalEntities();
+        this.getLegalEntity();
       })
     ).subscribe()
   }
 
-  getLegalEntities(){
+  getLegalEntity(){
     this.isLoading.set(true);
     this.lostPropertiesService.getLegalEntityById(this.id).pipe(
       tap(res => {

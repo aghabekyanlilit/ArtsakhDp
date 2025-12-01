@@ -123,8 +123,19 @@ public partial class PersonMergeService
         merged.RelationshipsTo ??= new List<PersonRelationship>();
         foreach (var rel in merged.RelationshipsTo)
         {
-            rel.ToPersonId = retained.Id;
-            retained.RelationshipsTo.Add(rel);
+            bool exists = retained.RelationshipsTo.Any(r =>
+                r.FromPersonId == rel.FromPersonId
+            );
+
+            if (!exists)
+            {
+                rel.ToPersonId = retained.Id;
+                retained.RelationshipsTo.Add(rel);
+            }
+            else
+            {
+                context.PersonRelationships.Remove(rel);
+            }
         }
     }
 

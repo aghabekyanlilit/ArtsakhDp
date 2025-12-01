@@ -81,17 +81,18 @@ export class BuildingUpsertComponent implements OnInit {
     this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
     this.id = this.route.snapshot.paramMap.get('id');
 
-    this.getBuildings();
+    if (this.id)
+      this.getBuilding();
 
     this.translate.onLangChange.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(() => {
-        this.getBuildings();
+        this.getBuilding();
       })
     ).subscribe()
   }
 
-  getBuildings(){
+  getBuilding(){
     this.isLoading.set(true);
     this.lostPropertiesService.getBuildingById(this.id).pipe(
       tap(res => {

@@ -83,7 +83,8 @@ export class LandUpsertComponent implements OnInit {
     this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
     this.id = this.route.snapshot.paramMap.get('id');
 
-    this.getLand();
+    if (this.id)
+      this.getLand();
 
     this.translate.onLangChange.pipe(
       takeUntilDestroyed(this.destroyRef),

@@ -86,17 +86,18 @@ export class MovablePropertyUpsertComponent implements OnInit {
     this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
     this.id = this.route.snapshot.paramMap.get('id');
 
-    this.getMovableProperties();
+    if (this.id)
+      this.getMovableProperty();
 
     this.translate.onLangChange.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(() => {
-        this.getMovableProperties();
+        this.getMovableProperty();
       })
     ).subscribe()
   }
 
-  getMovableProperties(){
+  getMovableProperty(){
     this.isLoading.set(true);
     this.lostPropertiesService.getMovablePropertyById(this.id).pipe(
       tap(res => {
