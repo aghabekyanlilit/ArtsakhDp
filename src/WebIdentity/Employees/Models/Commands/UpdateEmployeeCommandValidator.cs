@@ -64,11 +64,13 @@ public class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmployeeCo
         RuleForEach(x => x.Permissions).ChildRules(permission =>
         {
             permission.RuleFor(p => p.InformationType)
-                .IsInEnum().WithMessage("Invalid InformationType");
+                .IsInEnum().WithMessage(ValidationMessage.InvalidEnum);
 
             permission.RuleFor(p => p.ActionTypes)
-                .Must(actionTypes => actionTypes != null && actionTypes.All(Enum.IsDefined))
-                .WithMessage("ActionTypes cannot be empty and must contain valid values");
+                .NotNull().WithMessage(ValidationMessage.NotNull)
+                .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+                .Must(actionTypes => actionTypes.All(Enum.IsDefined))
+                .WithMessage(ValidationMessage.InvalidEnum);
         });
     }
 
