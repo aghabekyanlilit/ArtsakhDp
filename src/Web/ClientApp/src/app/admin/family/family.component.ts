@@ -229,4 +229,5 @@ export class FamilyComponent implements OnInit{
 
   protected readonly organizationType = OrganizationType;
   protected readonly VerificationStatus = VerificationStatus;
+  protected readonly IdentityDocumentType = IdentityDocumentType;
 }

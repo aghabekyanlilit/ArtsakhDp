@@ -27,9 +27,10 @@
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.identityDocumentType' | translate }}</mat-label>
           <mat-select formControlName="identityDocumentType">
-            <mat-option *ngFor="let type of identityDocumentTypes"
-                        [value]="identityDocumentType[identityDocumentType[type]]">
-              {{ 'identityDocumentType.' + identityDocumentType[type]  | translate}}
+            <mat-option>--</mat-option>
+            <mat-option [value]="IdentityDocumentType.Passport">{{ 'person.passport' | translate }}</mat-option>
+            <mat-option [value]="IdentityDocumentType.BirthCertificate">
+              {{ 'person.birthCertificate' | translate }}
             </mat-option>
           </mat-select>
         </mat-form-field>
