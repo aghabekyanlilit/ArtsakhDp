@@ -16,13 +16,13 @@ public class User : IdentityUser
     public int DailyPhoneChangeAttempts { get; set; }
     public int DailyEmailChangeAttempts { get; set; }
 
-    public DateTimeOffset? LastPhoneChangeDate { get; set; }
-    public DateTimeOffset? LastEmailChangeDate { get; set; }
+    public DateTime? LastPhoneChangeDate { get; set; }
+    public DateTime? LastEmailChangeDate { get; set; }
 
     public string? PendingPhoneNumber { get; set; }
     public string? PendingEmail { get; set; }
 
-    public DateTimeOffset? CodeLockoutEndTime { get; set; }
+    public DateTime? CodeLockoutEndTime { get; set; }
     public DateTimeOffset? DisableDate { get; set; }
     public string? DisableReason { get; set; }
     public Language PreferredLanguage { get; set; }

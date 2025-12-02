@@ -1393,8 +1393,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset?>("CodeLockoutEndTime")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTime?>("CodeLockoutEndTime")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -1434,11 +1434,11 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<bool?>("HasAcceptedTerms")
                         .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset?>("LastEmailChangeDate")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTime?>("LastEmailChangeDate")
+                        .HasColumnType("timestamp without time zone");
 
-                    b.Property<DateTimeOffset?>("LastPhoneChangeDate")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTime?>("LastPhoneChangeDate")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -1544,8 +1544,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
-                    b.Property<DateTimeOffset>("ExpireAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTime>("ExpireAt")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -1553,8 +1553,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<DateTimeOffset>("ResendTime")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTime>("ResendTime")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("SubscriberId")
                         .IsRequired()
