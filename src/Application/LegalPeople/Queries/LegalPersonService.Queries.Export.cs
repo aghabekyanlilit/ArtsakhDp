@@ -78,7 +78,7 @@ public partial class LegalPersonService
 
             worksheet.Cells[Y, 6].Value = item.LegalPerson.TaxNumber;
 
-            worksheet.Cells[Y, 7].Value = item.LegalPerson.RegistrationDate;
+            worksheet.Cells[Y, 7].Value = item.LegalPerson.RegistrationDate?.ToString("dd/MM/yyyy");
             worksheet.Cells[Y, 8].Value = item.LegalPerson.OwnershipPercentage;
             worksheet.Cells[Y, 9].Value = item.LegalPerson.LastYearTurnover;
             worksheet.Cells[Y, 10].Value = item.LegalPerson.AssetsValue;

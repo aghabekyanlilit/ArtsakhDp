@@ -61,7 +61,7 @@ public partial class MovablePropertyService
 
             worksheet.Cells[Y, 6].Value = item.MovableProperty.BodyType;
 
-            worksheet.Cells[Y, 7].Value = item.MovableProperty.ReleaseDate;
+            worksheet.Cells[Y, 7].Value = item.MovableProperty.ReleaseDate?.ToString("dd/MM/yyyy");
             worksheet.Cells[Y, 8].Value = item.MovableProperty.VinCode;
             worksheet.Cells[Y, 9].Value = ownerFullName;
             worksheet.Cells[Y, 10].Value = string.Join(", ", item.CoOwners);

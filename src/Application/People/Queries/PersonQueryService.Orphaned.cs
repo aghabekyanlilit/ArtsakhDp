@@ -16,7 +16,7 @@ public partial class PersonQueryService
 
         var peopleQueryable = context.People
             .AsNoTracking()
-            .Where(p => p.User == null
+            .Where(p => (p.User == null || p.MergedToPersonId.HasValue)
                 && !p.RelationshipsTo.Any()
                 && !p.RelationshipsFrom.Any()
                 && !p.AssetCoOwnerships.Any())
