@@ -94,7 +94,7 @@ export class HeadDataFormComponent implements OnInit {
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
 
   ngOnInit(): void {
-    this.#people.getPersonDetails(this.#route.snapshot.queryParamMap.get('fromPersonId')).pipe(
+    this.#people.getPersonDetails(this.#route.snapshot.queryParamMap.get('id')).pipe(
       takeUntil(this._onDestroy),
       tap(res => {
         const fullName = `${res.firstName} ${res.lastName}`;
