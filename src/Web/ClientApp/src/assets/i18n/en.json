@@ -471,6 +471,7 @@
     "selectReceivers": "Select receivers",
     "filterOtherCriteria": "Other criteria",
     "birthdateFilter": "Birthdate range",
+    "createdFilter": "Created date range",
     "findReceivers": "Find receivers",
     "title": "Title",
     "date": "Date",

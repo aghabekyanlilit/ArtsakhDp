@@ -481,6 +481,7 @@
     "selectReceivers": "Выбрать получателей",
     "filterOtherCriteria": "Другие критерии",
     "birthdateFilter": "Диапазон дат рождения",
+    "createdFilter": "Диапазон дат создания",
     "findReceivers": "Найти получателей",
     "title": "Заголовок",
     "date": "Дата",
