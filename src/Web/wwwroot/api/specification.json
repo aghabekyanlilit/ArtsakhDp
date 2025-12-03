@@ -3835,6 +3835,18 @@
           "PeopleCommands"
         ],
         "operationId": "PeopleCommands_CompleteProfile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          }
+        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {

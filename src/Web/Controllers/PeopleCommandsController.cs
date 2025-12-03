@@ -30,11 +30,12 @@ public class PeopleCommandsController(
     [HttpPost("complete-profile")]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CompleteProfile(
+        Guid? id,
         [FromForm] PersonExtendedCommand request,
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var personId = currentUserService.PersonId;
+        var personId = id ?? currentUserService.PersonId;
 
         if (personId == null)
         {

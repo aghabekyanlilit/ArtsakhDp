@@ -237,6 +237,7 @@ export class HeadDataFormComponent implements OnInit {
 
     if (!this.hasVerificationProgress) {
       request$ = this.#peopleCommands.peopleCommands_CompleteProfile(
+        this.personId(),
         this.formGroup.get('identityDocumentType').value,
         this.formGroup.get('identityDocumentNumber').value,
         this.formGroup.get('documentIssueDate').value?.toISOString(),
