@@ -9,6 +9,15 @@
       </div>
       <form class="flex-column-center filters" [formGroup]="filterForm">
         <mat-form-field appearance="outline">
+          <mat-label>{{ 'person.language' | translate }}</mat-label>
+          <mat-select formControlName="language">
+            <mat-option *ngFor="let language of languages"
+                        [value]="language">
+              {{ 'languages.' + Language[language] | translate }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>{{ 'person.firstName' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="firstName"/>
         </mat-form-field>
@@ -287,7 +296,9 @@
       {{ 'people.translateData' | translate }}
       <mat-icon class="material-icons-outlined">language</mat-icon>
     </button>
-    <button mat-menu-item class="flat-icon-button" (click)="disablePerson(element)">
+    <button mat-menu-item class="flat-icon-button"
+            *ngIf="element.isUser"
+            (click)="disablePerson(element)">
       {{ 'disable' | translate }}
       <mat-icon class="material-icons-outlined">lock_person</mat-icon>
     </button>
