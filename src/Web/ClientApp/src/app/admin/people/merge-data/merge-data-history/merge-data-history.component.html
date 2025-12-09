@@ -142,7 +142,7 @@
 
           <!-- No results row -->
           <tr class="mat-row" *matNoDataRow>
-            <td [attr.colspan]="displayedColumns.length" style="text-align: center; padding: 20px 0">No result</td>
+            <td [attr.colspan]="displayedColumns.length" style="text-align: center; padding: 20px 0">{{'noDataYet' | translate}}</td>
           </tr>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

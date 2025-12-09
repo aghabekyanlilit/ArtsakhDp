@@ -42,6 +42,7 @@ import {getActionType} from "../change-status/getActionType";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
 import {SnackbarService} from "../../../core/services/snackbar.service";
+import {VerificationStatusComponent} from "../../../shared/verification-status/verification-status.component";
 
 @Component({
   selector: 'app-buildings',
@@ -78,7 +79,8 @@ import {SnackbarService} from "../../../core/services/snackbar.service";
     MatMenuTrigger,
     MatMenu,
     MatMenuItem,
-    MatMenuContent
+    MatMenuContent,
+    VerificationStatusComponent
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css'

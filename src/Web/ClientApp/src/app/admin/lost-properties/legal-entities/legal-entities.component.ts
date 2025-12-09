@@ -49,6 +49,7 @@ import { getActionType } from '../change-status/getActionType';
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
 import {SnackbarService} from "../../../core/services/snackbar.service";
+import {VerificationStatusComponent} from "../../../shared/verification-status/verification-status.component";
 
 @Component({
   selector: 'app-legal-entities',
@@ -92,7 +93,8 @@ import {SnackbarService} from "../../../core/services/snackbar.service";
     MatMenu,
     MatMenuContent,
     MatMenuItem,
-    MatMenuTrigger
+    MatMenuTrigger,
+    VerificationStatusComponent
   ],
   templateUrl: './legal-entities.component.html',
   styleUrl: './legal-entities.component.css'

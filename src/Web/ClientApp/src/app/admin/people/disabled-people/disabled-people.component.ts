@@ -26,11 +26,12 @@ import {MatSelect} from "@angular/material/select";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {IdentityDocumentType, PersonResponse, VerificationStatus} from "../../../web-api-client";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {VerificationStatusComponent} from "../../../shared/verification-status/verification-status.component";
 
 @Component({
   selector: 'app-disabled-people',
   standalone: true,
-  imports: [MatTableModule, TranslateModule, MatPaginatorModule, MatIconModule, MatTooltipModule, MatIconButton, DatePipe, MatMenuModule, MatCheckbox, FormsModule, MatButton, NgForOf, AddressFormComponent, MatDatepicker, MatDatepickerInput, MatDatepickerToggle, MatDrawer, MatDrawerContainer, MatFormField, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, NgxIntlTelInputModule, ReactiveFormsModule, RouterLink],
+  imports: [MatTableModule, TranslateModule, MatPaginatorModule, MatIconModule, MatTooltipModule, MatIconButton, DatePipe, MatMenuModule, MatCheckbox, FormsModule, MatButton, NgForOf, AddressFormComponent, MatDatepicker, MatDatepickerInput, MatDatepickerToggle, MatDrawer, MatDrawerContainer, MatFormField, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, NgxIntlTelInputModule, ReactiveFormsModule, RouterLink, VerificationStatusComponent],
   templateUrl: './disabled-people.component.html',
   styleUrl: './disabled-people.component.css'
 })

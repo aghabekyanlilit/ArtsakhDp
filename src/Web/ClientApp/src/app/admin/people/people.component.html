@@ -179,7 +179,9 @@
         <th mat-header-cell *matHeaderCellDef>{{ 'person.passport' | translate }}
           | {{ 'person.birthCertificate' | translate }}
         </th>
-        <td mat-cell *matCellDef="let element">{{ element.identityDocumentNumber }}</td>
+        <td mat-cell
+            *matCellDef="let element">{{ element.identityDocumentNumber ? element.identityDocumentNumber : '-' }}
+        </td>
       </ng-container>
 
       <!-- Birthdate Column -->
@@ -193,22 +195,32 @@
       <ng-container matColumnDef="registrationAddress">
         <th mat-header-cell *matHeaderCellDef>{{ 'person.registrationAddress' | translate }}</th>
         <td mat-cell *matCellDef="let element">
-          {{ element?.registrationAddressResponse?.republicName }}{{ element?.registrationAddressResponse?.provinceName ? ',' : '' }}
-          {{ element?.registrationAddressResponse?.provinceName }}{{ element?.registrationAddressResponse?.communityName ? ',' : '' }}
-          {{ element?.registrationAddressResponse?.communityName }}{{ element?.registrationAddressResponse?.streetAndNumber ? ',' : '' }}
-          {{ element?.registrationAddressResponse?.streetAndNumber }}
+          @if (!element?.registrationAddressResponse?.republicName
+          && !element?.registrationAddressResponse?.provinceName
+          && !element?.registrationAddressResponse?.communityName
+          && !element?.registrationAddressResponse?.streetAndNumber) {
+            -
+          } @else {
+            {{ element?.registrationAddressResponse?.republicName }}
+            {{ element?.registrationAddressResponse?.provinceName ? ',' : '' }}
+            {{ element?.registrationAddressResponse?.provinceName }}
+            {{ element?.registrationAddressResponse?.communityName ? ',' : '' }}
+            {{ element?.registrationAddressResponse?.communityName }}
+            {{ element?.registrationAddressResponse?.streetAndNumber ? ',' : '' }}
+            {{ element?.registrationAddressResponse?.streetAndNumber }}
+          }
         </td>
       </ng-container>
 
       <ng-container matColumnDef="phoneNumber">
         <th mat-header-cell *matHeaderCellDef>{{ 'employees.phoneNumber' | translate }}</th>
-        <td mat-cell *matCellDef="let element">{{ element.phoneNumber }}</td>
+        <td mat-cell *matCellDef="let element">{{ element.phoneNumber ? element.phoneNumber : '-' }}</td>
       </ng-container>
 
       <!-- Email Column -->
       <ng-container matColumnDef="email">
         <th mat-header-cell *matHeaderCellDef>{{ 'person.email' | translate }}</th>
-        <td mat-cell *matCellDef="let element">{{ element.email }}</td>
+        <td mat-cell *matCellDef="let element">{{ element.email ? element.email : '-' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="hasAccount">
@@ -227,6 +239,8 @@
         <td mat-cell *matCellDef="let element">
           @if (element.isPreverified) {
             <mat-icon class="material-icons-outlined pre-verified">beenhere</mat-icon>
+          } @else {
+            -
           }
         </td>
       </ng-container>
