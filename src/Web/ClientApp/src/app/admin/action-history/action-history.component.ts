@@ -27,32 +27,34 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {map, tap} from "rxjs/operators";
 import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
 import {GetActionHistoryQuery} from "./action-history.service";
+import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-action-history',
   standalone: true,
-  imports: [
-    DatePipe,
-    MatButton,
-    MatDrawer,
-    MatDrawerContainer,
-    MatFormField,
-    MatIcon,
-    MatIconButton,
-    MatInput,
-    MatLabel,
-    MatPaginator,
-    MatTableModule,
-    NgxIntlTelInputModule,
-    ReactiveFormsModule,
-    TranslatePipe,
-    MatDatepicker,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatSelect,
-    MatOption,
-    NgForOf
-  ],
+    imports: [
+        DatePipe,
+        MatButton,
+        MatDrawer,
+        MatDrawerContainer,
+        MatFormField,
+        MatIcon,
+        MatIconButton,
+        MatInput,
+        MatLabel,
+        MatPaginator,
+        MatTableModule,
+        NgxIntlTelInputModule,
+        ReactiveFormsModule,
+        TranslatePipe,
+        MatDatepicker,
+        MatDatepickerInput,
+        MatDatepickerToggle,
+        MatSelect,
+        MatOption,
+        NgForOf,
+        EmptyViewComponent
+    ],
   templateUrl: './action-history.component.html',
   styleUrl: './action-history.component.css'
 })

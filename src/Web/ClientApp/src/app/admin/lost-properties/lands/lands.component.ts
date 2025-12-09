@@ -45,6 +45,7 @@ import {HasPermissionDirective} from "../../../core/directives/permissions/has-p
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
 import {SnackbarService} from "../../../core/services/snackbar.service";
 import {VerificationStatusComponent} from "../../../shared/verification-status/verification-status.component";
+import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-lands',
@@ -83,7 +84,8 @@ import {VerificationStatusComponent} from "../../../shared/verification-status/v
     MatMenuContent,
     MatMenuItem,
     MatMenuTrigger,
-    VerificationStatusComponent
+    VerificationStatusComponent,
+    EmptyViewComponent
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'

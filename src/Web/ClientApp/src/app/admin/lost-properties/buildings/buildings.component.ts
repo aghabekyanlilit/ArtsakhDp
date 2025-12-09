@@ -43,6 +43,7 @@ import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
 import {SnackbarService} from "../../../core/services/snackbar.service";
 import {VerificationStatusComponent} from "../../../shared/verification-status/verification-status.component";
+import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-buildings',
@@ -80,7 +81,8 @@ import {VerificationStatusComponent} from "../../../shared/verification-status/v
     MatMenu,
     MatMenuItem,
     MatMenuContent,
-    VerificationStatusComponent
+    VerificationStatusComponent,
+    EmptyViewComponent
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css'

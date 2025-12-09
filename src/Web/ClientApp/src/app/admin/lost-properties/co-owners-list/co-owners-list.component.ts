@@ -19,31 +19,33 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
 import {concatMap, map, tap} from "rxjs/operators";
 import {GetCoOwnersListQuery} from "./co-owners-list.service";
+import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-co-owners-list',
   standalone: true,
-  imports: [
-    DatePipe,
-    MatButton,
-    MatDatepicker,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatDrawer,
-    MatDrawerContainer,
-    MatFormField,
-    MatIcon,
-    MatIconButton,
-    MatInput,
-    MatLabel,
-    MatPaginator,
-    MatSuffix,
-    MatTableModule,
-    NgxIntlTelInputModule,
-    ReactiveFormsModule,
-    TranslatePipe,
-    RouterLink
-  ],
+    imports: [
+        DatePipe,
+        MatButton,
+        MatDatepicker,
+        MatDatepickerInput,
+        MatDatepickerToggle,
+        MatDrawer,
+        MatDrawerContainer,
+        MatFormField,
+        MatIcon,
+        MatIconButton,
+        MatInput,
+        MatLabel,
+        MatPaginator,
+        MatSuffix,
+        MatTableModule,
+        NgxIntlTelInputModule,
+        ReactiveFormsModule,
+        TranslatePipe,
+        RouterLink,
+        EmptyViewComponent
+    ],
   templateUrl: './co-owners-list.component.html',
   styleUrl: './co-owners-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -33,12 +33,13 @@ import {
 import {VerificationStatusComponent} from "../../shared/verification-status/verification-status.component";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {LoaderComponent} from "../../shared/loader/loader.component";
+import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-family',
   standalone: true,
   imports: [MatTableModule, AddressFormComponent, FormsModule, MatButton, MatDrawer, MatDrawerContainer, MatFormField,
-    MatIcon, MatIconButton, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, NgIf, NgxIntlTelInputModule, ReactiveFormsModule, TranslatePipe, MatPaginator, MatTooltip, MatDateRangeInput, MatDateRangePicker, MatDatepickerToggle, MatEndDate, MatStartDate, NgForOf, RouterLink, DatePipe, VerificationStatusComponent, LoaderComponent],
+    MatIcon, MatIconButton, MatInput, MatLabel, MatOption, MatSelect, MatSuffix, NgIf, NgxIntlTelInputModule, ReactiveFormsModule, TranslatePipe, MatPaginator, MatTooltip, MatDateRangeInput, MatDateRangePicker, MatDatepickerToggle, MatEndDate, MatStartDate, NgForOf, RouterLink, DatePipe, VerificationStatusComponent, LoaderComponent, EmptyViewComponent],
   templateUrl: './family.component.html',
   styleUrl: './family.component.css'
 })

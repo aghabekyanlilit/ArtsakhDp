@@ -38,6 +38,7 @@ import {CustomersResponse} from "../../resolvers/people/people.resolver";
 import {LoaderComponent} from "../../shared/loader/loader.component";
 import {PeopleService} from "./people.service";
 import {SnackbarService} from "../../core/services/snackbar.service";
+import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 
 export interface StatusTab {
   tab: number,
@@ -78,7 +79,8 @@ export interface StatusTab {
     NgClass,
     VerificationStatusComponent,
     NgForOf,
-    LoaderComponent
+    LoaderComponent,
+    EmptyViewComponent
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css'

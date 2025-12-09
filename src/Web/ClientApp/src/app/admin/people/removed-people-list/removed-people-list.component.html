@@ -84,8 +84,11 @@
 
           <!-- No results row -->
           <tr class="mat-row" *matNoDataRow>
-            <td [attr.colspan]="displayedColumns.length" style="text-align: center; padding: 20px 0">{{'noDataYet' | translate}}</td>
+            <td [attr.colspan]="displayedColumns.length" style="text-align: center; padding: 20px 0">
+              <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
+            </td>
           </tr>
+
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>

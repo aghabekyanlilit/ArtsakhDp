@@ -22,6 +22,7 @@ import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
 import {map, tap} from "rxjs/operators";
 import {GetRemovedPeopleQuery} from "../people.service";
 import {MatTooltip} from "@angular/material/tooltip";
+import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.component";
 
 @Component({
   selector: 'app-removed-people-list',
@@ -47,7 +48,8 @@ import {MatTooltip} from "@angular/material/tooltip";
     MatDatepickerToggle,
     MatSuffix,
     MatTooltip,
-    RouterLink
+    RouterLink,
+    EmptyViewComponent
   ],
   templateUrl: './removed-people-list.component.html',
   styleUrl: './removed-people-list.component.css'

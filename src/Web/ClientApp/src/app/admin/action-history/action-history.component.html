@@ -12,7 +12,7 @@
           <mat-label>{{ 'actionHistory.entityTypeTitle' | translate }}</mat-label>
           <mat-select formControlName="entityType">
             <mat-option *ngFor="let type of entityTypes" [value]="EntityType[EntityType[type]]">
-              {{ 'actionHistory.entityType.' + EntityType[type]  | translate}}
+              {{ 'actionHistory.entityType.' + EntityType[type]  | translate }}
             </mat-option>
           </mat-select>
         </mat-form-field>
@@ -20,7 +20,7 @@
           <mat-label>{{ 'actionHistory.eventTypeTitle' | translate }}</mat-label>
           <mat-select formControlName="historyEventType">
             <mat-option *ngFor="let type of eventTypes" [value]="HistoryEventType[HistoryEventType[type]]">
-              {{ 'actionHistory.eventType.' + HistoryEventType[type]  | translate}}
+              {{ 'actionHistory.eventType.' + HistoryEventType[type]  | translate }}
             </mat-option>
           </mat-select>
         </mat-form-field>
@@ -68,14 +68,14 @@
           <ng-container matColumnDef="entityType">
             <th mat-header-cell *matHeaderCellDef>{{ 'actionHistory.entityTypeTitle' | translate }}</th>
             <td mat-cell *matCellDef="let element">
-              {{ 'actionHistory.entityType.' + EntityType[element.entityType] | translate}}
+              {{ 'actionHistory.entityType.' + EntityType[element.entityType] | translate }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="eventType">
             <th mat-header-cell *matHeaderCellDef>{{ 'actionHistory.eventTypeTitle' | translate }}</th>
             <td mat-cell *matCellDef="let element">
-              {{ 'actionHistory.eventType.' + HistoryEventType[element.eventType] | translate}}
+              {{ 'actionHistory.eventType.' + HistoryEventType[element.eventType] | translate }}
             </td>
           </ng-container>
 
@@ -86,7 +86,7 @@
 
           <ng-container matColumnDef="performedBy">
             <th mat-header-cell *matHeaderCellDef>{{ 'actionHistory.performedBy' | translate }}</th>
-            <td mat-cell *matCellDef="let element">{{ element.performedByUser}}
+            <td mat-cell *matCellDef="let element">{{ element.performedByUser }}
               <span class="mat-label-large color-blue">({{ element.performedByUserEmail }})</span>
             </td>
           </ng-container>
@@ -94,7 +94,7 @@
           <ng-container matColumnDef="performedByRole">
             <th mat-header-cell *matHeaderCellDef>{{ 'actionHistory.performedBy' | translate }}</th>
             <td mat-cell *matCellDef="let element">
-              {{ 'roles.' + element.performedByRole | translate}}
+              {{ 'roles.' + element.performedByRole | translate }}
             </td>
           </ng-container>
 
@@ -105,7 +105,9 @@
 
           <!-- No results row -->
           <tr class="mat-row" *matNoDataRow>
-            <td [attr.colspan]="displayedColumns.length" style="text-align: center; padding: 20px 0">No result</td>
+            <td [attr.colspan]="displayedColumns.length" style="text-align: center; padding: 20px 0">
+              <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
+            </td>
           </tr>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

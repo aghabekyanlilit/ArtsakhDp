@@ -262,6 +262,12 @@
         </td>
       </ng-container>
 
+      <!-- No results row -->
+      <tr class="mat-row" *matNoDataRow>
+        <td [attr.colspan]="getDisplayedColumns().length" style="text-align: center; padding: 20px 0">
+          <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
+        </td>
+      </tr>
       <tr mat-header-row *matHeaderRowDef="getDisplayedColumns()"></tr>
       <tr mat-row *matRowDef="let row; columns: getDisplayedColumns();"></tr>
     </table>
