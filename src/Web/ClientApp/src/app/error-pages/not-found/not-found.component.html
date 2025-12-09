@@ -1,1 +1,15 @@
-<p>not-found works!</p>
+<div class="flex-column-center gap-30 p-20 not-found-container">
+  <img src="assets/images/not-found.svg">
+  <div class="flex-column">
+    <div class="mat-headline-medium">
+      {{ 'notFoundPage.title' | translate }}
+    </div>
+    <div class="mat-body-1">
+      {{ 'notFoundPage.description' | translate }}
+    </div>
+  </div>
+  <button mat-stroked-button routerLink="/">
+    <mat-icon>arrow_back</mat-icon>
+    {{ 'notFoundPage.backHomeButton' | translate }}
+  </button>
+</div>

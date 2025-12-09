@@ -696,5 +696,10 @@
       "UserIsNotApproved": "Verification status is not approved",
       "None": ""
     }
+  },
+  "notFoundPage": {
+    "title": "Page not found",
+    "description": "The page you are looking for is unavailable or does not exist.",
+    "backHomeButton": "Go to home page"
   }
 }
