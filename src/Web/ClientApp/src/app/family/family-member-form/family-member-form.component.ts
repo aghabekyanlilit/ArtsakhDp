@@ -142,6 +142,8 @@ export class FamilyMemberFormComponent implements OnInit {
         this.formGroup.get('documentExpiryDate')?.reset();
         this.formGroup.get('documentIssuer')?.reset();
       }
+      this.formGroup.get('identityDocumentNumber')?.reset();
+      this.formGroup.get('documentIssueDate').reset();
       this.formGroup?.get('documentExpiryDate').updateValueAndValidity();
       this.formGroup?.get('documentIssuer').updateValueAndValidity();
     });
