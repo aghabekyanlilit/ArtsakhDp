@@ -1,0 +1,28 @@
+.has-certificate-files {
+  padding: 5px;
+  border-radius: 5px;
+  color: #424752;
+  align-items: center;
+
+  mat-icon {
+    min-width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  &.success {
+    background: #F4FCEF;
+
+    mat-icon {
+      color: #13A342;
+    }
+  }
+
+  &.error {
+    background: #FFECE9;
+
+    mat-icon {
+      color: #D10A0A;
+    }
+  }
+}
