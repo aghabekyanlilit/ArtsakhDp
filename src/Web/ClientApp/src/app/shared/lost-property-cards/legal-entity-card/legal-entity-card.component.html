@@ -73,6 +73,13 @@
             </div>
           </div>
         </div>
+        <app-certificate-availability
+          [propertyStatus]="legalEntity.hasCertificateFiles" label="hasCertificateFiles">
+        </app-certificate-availability>
+        <app-certificate-availability
+          [propertyStatus]="legalEntity.hasRegistryExtractFiles" label="hasRegistryExtractFiles">
+        </app-certificate-availability>
+
         <ng-container *ngIf="legalEntity?.owner">
           <div class="flex-row-start gap-10 property-data-numbers">
             <mat-icon color="primary" class="material-icons-outlined">person</mat-icon>

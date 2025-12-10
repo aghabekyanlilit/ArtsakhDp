@@ -4,16 +4,16 @@ import {MatMiniFabButton} from "@angular/material/button";
 import {MatCard, MatCardContent, MatCardTitle} from "@angular/material/card";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe} from "@ngx-translate/core";
-import {CoOwnerResponse, LegalPersonResponse, OrganizationType, VerificationStatus} from "../../../web-api-client";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {LegalPersonResponse, OrganizationType, VerificationStatus} from "../../../web-api-client";
+import {ActivatedRoute, Router} from "@angular/router";
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatTabsModule, MatTabChangeEvent } from '@angular/material/tabs';
-import { EmptyViewComponent } from "../../../shared/empty-view/empty-view.component";
 import { BuildingsComponent } from "../../../lost-properties/buildings/buildings.component";
 import { LandsComponent } from "../../../lost-properties/lands/lands.component";
 import { MovablePropertiesComponent } from '../../../lost-properties/movable-properties/movable-properties.component';
 import {DatePipe, NgIf} from "@angular/common";
 import {VerificationStatusComponent} from "../../verification-status/verification-status.component";
+import {CertificateAvailabilityComponent} from "../../certificate-availability/certificate-availability.component";
 
 @Component({
   selector: 'app-legal-entity-card',
@@ -26,16 +26,15 @@ import {VerificationStatusComponent} from "../../verification-status/verificatio
     MatIcon,
     MatMiniFabButton,
     TranslatePipe,
-    RouterLink,
     NgIf,
     DatePipe,
     MatExpansionModule,
     MatTabsModule,
-    EmptyViewComponent,
     BuildingsComponent,
     LandsComponent,
     MovablePropertiesComponent,
-    VerificationStatusComponent
+    VerificationStatusComponent,
+    CertificateAvailabilityComponent
   ],
   templateUrl: './legal-entity-card.component.html',
   styleUrl: './legal-entity-card.component.css'

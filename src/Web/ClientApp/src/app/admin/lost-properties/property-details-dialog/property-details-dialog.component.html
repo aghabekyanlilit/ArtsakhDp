@@ -1,39 +1,37 @@
 <div class="property-details-container">
   <div class="property-type">{{ 'lostProperties.' + propertyType[data.propertyType] | translate }}</div>
-  @if(data.propertyType == propertyType.buildings || data.propertyType == propertyType.landPlots){
+  @if (data.propertyType == propertyType.buildings || data.propertyType == propertyType.landPlots) {
     <ng-container *ngTemplateOutlet="buildings; context: {buildingData: data.propertyData}"></ng-container>
-  }
-  @else if(data.propertyType == propertyType.movableProperty){
-    <ng-container *ngTemplateOutlet="movableProperties; context: {movablePropertyData: data.propertyData}"></ng-container>
-  }
-  @else{
+  } @else if (data.propertyType == propertyType.movableProperty) {
+    <ng-container
+      *ngTemplateOutlet="movableProperties; context: {movablePropertyData: data.propertyData}"></ng-container>
+  } @else {
     <ng-container *ngTemplateOutlet="legalEntities; context: {legalEntityData: data.propertyData}"></ng-container>
   }
 </div>
 
 <ng-template #buildings let-buildingData="buildingData">
-  @if(data.propertyType == propertyType.buildings){
-  <div class="property-data-type">{{ 'buildingType.' + BuildingType[buildingData.buildingType] | translate }}</div>
-  }
-  @else{
-  <div class="property-data-type">{{ 'landType.' + LandType[buildingData.landType] | translate }}</div>
+  @if (data.propertyType == propertyType.buildings) {
+    <div class="property-data-type">{{ 'buildingType.' + BuildingType[buildingData.buildingType] | translate }}</div>
+  } @else {
+    <div class="property-data-type">{{ 'landType.' + LandType[buildingData.landType] | translate }}</div>
   }
 
-  <div class="flex-row-start flex-row-wrap gap-10">
+  <div class="flex-row-start gap-10">
     <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
     <div class="mat-body-large">{{ buildingData.code || '-' }}</div>
   </div>
-  <div class="flex-row-start flex-row-wrap gap-10">
+  <div class="flex-row-start gap-10">
     <mat-icon color="primary">tag</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.certificateNumber' | translate }}:</div>
     <div class="mat-body-large">{{ !!buildingData.certificateNumber ? buildingData.certificateNumber : '-' }}</div>
   </div>
-  <div class="flex-row-start flex-row-wrap gap-10">
+  <div class="flex-row-start gap-10">
     <mat-icon color="primary">crop_square</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.area' | translate }}:</div>
     <div class="mat-body-large">{{ buildingData.area }} {{ 'lostProperties.squareMeter' | translate }}</div>
   </div>
-  <div class="flex-row-start flex-row-wrap gap-10">
+  <div class="flex-row-start gap-10">
     <mat-icon color="primary" class="material-icons-outlined">room</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.registrationAddress' | translate }}:</div>
     <div class="mat-body-large">
@@ -41,6 +39,9 @@
       {{ buildingData.address.communityName }}, {{ buildingData.address.streetAndNumber }}
     </div>
   </div>
+
+  <app-certificate-availability
+    [propertyStatus]="buildingData.hasCertificateFiles" label="hasCertificateFiles"></app-certificate-availability>
 
   <ng-container *ngTemplateOutlet="owners; context: {
     owner: buildingData.owner,
@@ -58,19 +59,19 @@
     <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
     <div class="mat-body-large">{{ movablePropertyData.code || '-' }}</div>
   </div>
-  <div class="flex-row-start flex-row-wrap gap-10">
+  <div class="flex-row-start gap-10">
     <mat-icon color="primary">tag</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.registrationNumber' | translate }}:</div>
     <div class="mat-body-large">
       {{ !!movablePropertyData.registrationNumber ? movablePropertyData.registrationNumber : '-' }}
     </div>
   </div>
-  <div class="flex-row-start flex-row-wrap gap-10">
+  <div class="flex-row-start gap-10">
     <mat-icon color="primary">code</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.vinCode' | translate }}:</div>
     <div class="mat-body-large">{{ !!movablePropertyData.vinCode ? movablePropertyData.vinCode : '-' }}</div>
   </div>
-  <div class="flex-row-start flex-row-wrap gap-10">
+  <div class="flex-row-start gap-10">
     <mat-icon color="primary" class="material-icons-outlined">category</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.brand' | translate }}:</div>
     <div class="flex-row-start gap-5">
@@ -79,13 +80,19 @@
       <div class="mat-body-large">{{ movablePropertyData.bodyType }}</div>
     </div>
   </div>
-  <div class="flex-row-start flex-row-wrap gap-10">
+  <div class="flex-row-start gap-10">
     <mat-icon color="primary" class="material-icons-outlined">event_note</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.releaseDate' | translate }}:</div>
     <div class="mat-body-large">
       {{ !!movablePropertyData.releaseDate ? (movablePropertyData.releaseDate | date: 'dd/MM/yyyy') : '-' }}
     </div>
   </div>
+  <app-certificate-availability
+    [propertyStatus]="movablePropertyData.hasCertificateFiles"
+    label="hasCertificateFiles"></app-certificate-availability>
+  <app-certificate-availability
+    [propertyStatus]="movablePropertyData.hasTechnicalPassportFiles"
+    label="hasTechnicalPassportFiles"></app-certificate-availability>
   <ng-container *ngTemplateOutlet="owners; context: {
     owner: movablePropertyData.owner,
     ownersData: movablePropertyData.coOwners,
@@ -104,7 +111,8 @@
   <div class="flex-row-start flex-row-wrap gap-10">
     <mat-icon color="primary">tag</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.registrationNumber' | translate }}:</div>
-    <div class="mat-body-large">{{ !!legalEntityData.registrationNumber ? legalEntityData.registrationNumber : '-' }}</div>
+    <div class="mat-body-large">{{ !!legalEntityData.registrationNumber ? legalEntityData.registrationNumber : '-' }}
+    </div>
   </div>
   <div class="flex-row-start flex-row-wrap gap-10">
     <mat-icon color="primary" class="material-symbols-outlined">id_card</mat-icon>
@@ -148,6 +156,12 @@
       {{ !!legalEntityData.businessEstimatedValue ? legalEntityData.businessEstimatedValue : '-' }}
     </div>
   </div>
+  <app-certificate-availability
+    [propertyStatus]="legalEntityData.hasCertificateFiles"
+    label="hasCertificateFiles"></app-certificate-availability>
+  <app-certificate-availability
+    [propertyStatus]="legalEntityData.hasRegistryExtractFiles"
+    label="hasRegistryExtractFiles"></app-certificate-availability>
   <ng-container *ngTemplateOutlet="owners; context: {
     owner: legalEntityData.owner,
     ownersData: legalEntityData.coOwners,
@@ -165,10 +179,10 @@
     <mat-icon class="material-icons-outlined">group</mat-icon>
     {{ 'lostProperties.coOwners' | translate }}
     <span *ngIf="ownersData.length > 0">
-      ({{ownersData.length}})
+      ({{ ownersData.length }})
     </span>
   </div>
   @for (coOwner of ownersData; track coOwner.id) {
-  <app-co-owner [coOwner]="coOwner" [isLegal]="isLegal" [isEditable]="false"></app-co-owner>
+    <app-co-owner [coOwner]="coOwner" [isLegal]="isLegal" [isEditable]="false"></app-co-owner>
   }
 </ng-template>

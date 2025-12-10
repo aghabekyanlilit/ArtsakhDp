@@ -8,6 +8,7 @@ import {CoOwnerComponent} from "../../../lost-properties/co-owner/co-owner.compo
 import {MatMiniFabButton} from "@angular/material/button";
 import {NgIf} from "@angular/common";
 import {VerificationStatusComponent} from "../../verification-status/verification-status.component";
+import {CertificateAvailabilityComponent} from "../../certificate-availability/certificate-availability.component";
 
 @Component({
   selector: 'app-land-card',
@@ -19,7 +20,8 @@ import {VerificationStatusComponent} from "../../verification-status/verificatio
     CoOwnerComponent,
     MatMiniFabButton,
     NgIf,
-    VerificationStatusComponent
+    VerificationStatusComponent,
+    CertificateAvailabilityComponent
   ],
   templateUrl: './land-card.component.html',
   styleUrl: './land-card.component.css'

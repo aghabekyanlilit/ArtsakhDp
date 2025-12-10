@@ -47,6 +47,10 @@
           {{ !!movableProperty.releaseDate ? (movableProperty.releaseDate | date: 'dd/MM/yyyy') : '-' }}
         </div>
       </div>
+      <app-certificate-availability
+        [propertyStatus]="movableProperty.hasCertificateFiles" label="hasCertificateFiles"></app-certificate-availability>
+      <app-certificate-availability
+        [propertyStatus]="movableProperty.hasTechnicalPassportFiles" label="hasTechnicalPassportFiles"></app-certificate-availability>
       <ng-container *ngIf="movableProperty?.owner">
         <div class="flex-row-start gap-10 property-data-numbers">
           <mat-icon color="primary" class="material-icons-outlined">person</mat-icon>

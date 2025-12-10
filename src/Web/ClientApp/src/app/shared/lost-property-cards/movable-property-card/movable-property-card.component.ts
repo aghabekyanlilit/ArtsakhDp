@@ -8,6 +8,7 @@ import {TranslatePipe} from "@ngx-translate/core";
 import {ActivatedRoute, Router} from "@angular/router";
 import {DatePipe, NgIf} from "@angular/common";
 import {VerificationStatusComponent} from "../../verification-status/verification-status.component";
+import {CertificateAvailabilityComponent} from "../../certificate-availability/certificate-availability.component";
 
 @Component({
   selector: 'app-movable-property-card',
@@ -20,7 +21,8 @@ import {VerificationStatusComponent} from "../../verification-status/verificatio
     TranslatePipe,
     NgIf,
     DatePipe,
-    VerificationStatusComponent
+    VerificationStatusComponent,
+    CertificateAvailabilityComponent
   ],
   templateUrl: './movable-property-card.component.html',
   styleUrl: './movable-property-card.component.css'

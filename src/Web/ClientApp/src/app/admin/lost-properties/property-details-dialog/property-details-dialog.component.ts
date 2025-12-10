@@ -5,13 +5,14 @@ import {
   LandResponse, LandType, LegalPersonResponse,
   MovablePropertyResponse, MovablePropertyType, OrganizationType
 } from "../../../web-api-client";
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
+import {MAT_DIALOG_DATA} from "@angular/material/dialog";
 import {DatePipe, NgIf, NgTemplateOutlet} from "@angular/common";
-import {MatCell} from "@angular/material/table";
 import {TranslatePipe} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
 import {CoOwnerComponent} from "../../../lost-properties/co-owner/co-owner.component";
-import {MatLabel} from "@angular/material/form-field";
+import {
+  CertificateAvailabilityComponent
+} from "../../../shared/certificate-availability/certificate-availability.component";
 
 export enum PropertyType {
   buildings,
@@ -30,13 +31,12 @@ export class PropertyDetails {
   standalone: true,
   imports: [
     NgTemplateOutlet,
-    MatCell,
     TranslatePipe,
     MatIcon,
     CoOwnerComponent,
     NgIf,
-    MatLabel,
-    DatePipe
+    DatePipe,
+    CertificateAvailabilityComponent
   ],
   templateUrl: './property-details-dialog.component.html',
   styleUrl: './property-details-dialog.component.css'

@@ -10,13 +10,14 @@ import {MatIcon} from "@angular/material/icon";
 import {CoOwnerComponent} from "../../../lost-properties/co-owner/co-owner.component";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {TranslatePipe} from "@ngx-translate/core";
-import {NgIf} from "@angular/common";
+import {NgClass, NgIf} from "@angular/common";
 import {VerificationStatusComponent} from "../../verification-status/verification-status.component";
+import {CertificateAvailabilityComponent} from "../../certificate-availability/certificate-availability.component";
 
 @Component({
   selector: 'app-building-card',
   standalone: true,
-  imports: [MatCardModule, MatMiniFabButton, MatIcon, CoOwnerComponent, RouterLink, TranslatePipe, NgIf, VerificationStatusComponent],
+  imports: [MatCardModule, MatMiniFabButton, MatIcon, CoOwnerComponent, RouterLink, TranslatePipe, NgIf, VerificationStatusComponent, NgClass, CertificateAvailabilityComponent],
   templateUrl: './building-card.component.html',
   styleUrl: './building-card.component.css'
 })

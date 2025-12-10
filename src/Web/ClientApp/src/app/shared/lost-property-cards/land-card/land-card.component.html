@@ -37,6 +37,8 @@
           {{ land.address.communityName }}, {{ land.address.streetAndNumber }}
         </div>
       </div>
+      <app-certificate-availability
+        [propertyStatus]="land.hasCertificateFiles" label="hasCertificateFiles"></app-certificate-availability>
       <ng-container *ngIf="land?.owner">
         <div class="flex-row-start gap-10 property-data-numbers">
           <mat-icon color="primary" class="material-icons-outlined">person</mat-icon>
