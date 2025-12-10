@@ -139,21 +139,21 @@
     <mat-icon color="primary">stacked_line_chart</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.lastYearTurnover' | translate }}:</div>
     <div class="mat-body-large">
-      {{ legalEntityData.lastYearTurnover }}
+      {{ legalEntityData.lastYearTurnover }} {{'amd' | translate}}
     </div>
   </div>
   <div class="flex-row-start flex-row-wrap gap-10">
     <mat-icon color="primary" class="material-symbols-outlined">paid</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.assetsValue' | translate }}:</div>
     <div class="mat-body-large">
-      {{ legalEntityData.assetsValue }}
+      {{ legalEntityData.assetsValue }} {{'amd' | translate}}
     </div>
   </div>
   <div class="flex-row-start flex-row-wrap gap-10">
     <mat-icon color="primary" class="material-symbols-outlined">assured_workload</mat-icon>
     <div class="mat-body-large label-grey">{{ 'lostProperties.businessEstimatedValue' | translate }}:</div>
     <div class="mat-body-large">
-      {{ !!legalEntityData.businessEstimatedValue ? legalEntityData.businessEstimatedValue : '-' }}
+      {{ !!legalEntityData.businessEstimatedValue ? (legalEntityData.businessEstimatedValue + ' ' + ('amd' | translate)) : '-' }}
     </div>
   </div>
   <app-certificate-availability
