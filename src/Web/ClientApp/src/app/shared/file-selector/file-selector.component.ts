@@ -71,4 +71,10 @@ export class FileSelectorComponent {
   emitFiles(): void {
     this.filesChanged.emit(this.files);
   }
+
+  resetFiles() {
+    this.files = [];
+    this.emitFiles();
+  }
 }
+

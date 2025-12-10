@@ -109,6 +109,8 @@ export class FamilyMemberFormComponent implements OnInit {
   searchResultUser = signal<PersonSearchMinimalResponse | null>(null);
   isLoading = signal<boolean>(false);
   @ViewChild(MatStepper) stepper!: MatStepper;
+  @ViewChild('selector') selector!: FileSelectorComponent;
+
   //for birthdate picker
   readonly maxDate = new Date();
 
@@ -144,6 +146,7 @@ export class FamilyMemberFormComponent implements OnInit {
       }
       this.formGroup.get('identityDocumentNumber')?.reset();
       this.formGroup.get('documentIssueDate').reset();
+      this.selector.resetFiles();
       this.formGroup?.get('documentExpiryDate').updateValueAndValidity();
       this.formGroup?.get('documentIssuer').updateValueAndValidity();
     });
@@ -344,6 +347,7 @@ export class FamilyMemberFormComponent implements OnInit {
   handleFiles(files: FileParameter[]) {
     this.files = files;
     this.filesAreRequiredError = this.files.length === 0;
+
   }
 
   searchSubmit(){

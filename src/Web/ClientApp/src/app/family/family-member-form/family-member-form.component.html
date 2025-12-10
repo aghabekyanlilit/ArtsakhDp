@@ -253,7 +253,7 @@
       </div>
       <section>
         <app-file-selector [fileInfoText]="'person.documentUploadInfo' | translate"
-                           (filesChanged)="handleFiles($event)"></app-file-selector>
+                           (filesChanged)="handleFiles($event)" #selector></app-file-selector>
         <mat-error *ngIf="filesAreRequiredError" class="text-danger mat-body-small">
           {{ 'validationMessages.filesAreRequired' | translate }}
         </mat-error>
