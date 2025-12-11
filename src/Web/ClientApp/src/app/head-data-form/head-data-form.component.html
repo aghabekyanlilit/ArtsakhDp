@@ -262,7 +262,7 @@
       </mat-checkbox>
     </section>
     <div class="flex-row-center">
-      <button mat-flat-button class="bg-gradient" type="submit">{{ 'save' | translate }}</button>
+      <button mat-flat-button class="bg-gradient" type="submit" [disabled]="submitted()">{{ 'save' | translate }}</button>
     </div>
   </form>
 </div>

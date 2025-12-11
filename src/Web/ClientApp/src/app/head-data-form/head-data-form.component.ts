@@ -92,6 +92,7 @@ export class HeadDataFormComponent implements OnInit {
   personId = signal<string | null>(null);
   //for issue date picker
   readonly maxDate = new Date();
+  submitted = signal(false);
 
   languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
 
@@ -227,6 +228,7 @@ export class HeadDataFormComponent implements OnInit {
       return;
     }
 
+    this.submitted.set(true);
     let request$: any;
 
     const isWillingToReturnToHomeland = this.formGroup.get('isWillingToReturnToHomeland').value;
@@ -345,7 +347,7 @@ export class HeadDataFormComponent implements OnInit {
           this.#userStateService.updateName(firstName, lastName);
           this.#userStateService.updateLanguage(language);
         }
-
+        this.submitted.set(false);
         this.#router.navigate(['/'])
       }),
       catchError(res => {
@@ -353,6 +355,7 @@ export class HeadDataFormComponent implements OnInit {
         if (res.errors) {
           this.#serverErrorHandler.handleServerError(res.errors, this.formGroup);
         }
+        this.submitted.set(false);
         return EMPTY
       })
     ).subscribe();
