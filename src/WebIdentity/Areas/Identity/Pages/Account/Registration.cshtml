@@ -164,7 +164,9 @@
 
             @if (ViewData["ErrorMessage"] != null)
             {
-                <div style="color: red;">@ViewData["ErrorMessage"]</div>
+                <div style="color: red;">
+                    @Html.Raw(ViewData["ErrorMessage"]?.ToString()?.Replace("\n", "<br/>"))
+                </div>
             }
             @if (ViewData["IsDataVerified"] is true)
             {

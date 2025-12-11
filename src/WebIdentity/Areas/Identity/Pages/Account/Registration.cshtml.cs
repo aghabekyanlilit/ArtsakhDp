@@ -259,8 +259,8 @@ public class Registration : PageModel
                 .Select(code => _sharedLocalizer.Get(code.Trim()))
                 .Where(msg => !string.IsNullOrWhiteSpace(msg));
 
-            ViewData["ErrorMessage"] = string.Join(" ", localizedMessages);
-
+            ViewData["ErrorMessage"] = string.Join("\n", localizedMessages);
+            
             return Page();
         }
         catch (Exception)
