@@ -27,7 +27,7 @@ import {
   RelationshipType,
   IdentityDocumentType, PersonSearchMinimalResponse, RepublicFilter, AttachFamilyMemberRequest
 } from "../../web-api-client";
-import { EMPTY} from "rxjs";
+import {EMPTY} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {PeopleService} from "../../admin/people/people.service";
 import {SnackbarService} from "../../core/services/snackbar.service";
@@ -42,6 +42,7 @@ import {MatStep, MatStepLabel, MatStepper} from "@angular/material/stepper";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {LoaderComponent} from "../../shared/loader/loader.component";
 import {BreadcrumbService} from "../../shared/breadcrumb/breadcrumb.service";
+import {WhiteSpaceValidatorService} from "../../core/services/white-space-validator.service";
 
 @Component({
   selector: 'app-family-member-form',
@@ -98,6 +99,7 @@ export class FamilyMemberFormComponent implements OnInit {
   #activatedRoute = inject(ActivatedRoute);
   #languageValidator = inject(LanguageValidatorService);
   #location = inject(Location);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
 
   private destroyRef = inject(DestroyRef);
   relationshipTypes = Object.keys(RelationshipType).filter(key => !isNaN(Number(key)));
@@ -167,9 +169,15 @@ export class FamilyMemberFormComponent implements OnInit {
     this.formGroup = this.#fb.group({
         language: [Language[this.selectedLanguage], Validators.required],
         relationshipType: ['', Validators.required],
-        firstName: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-        lastName: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-        middleName: ['', [Validators.required, this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        firstName: ['', [Validators.required,
+          this.#whiteSpace.noWhitespaceValidator,
+          this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        lastName: ['', [Validators.required,
+          this.#whiteSpace.noWhitespaceValidator,
+          this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        middleName: ['', [Validators.required,
+          this.#whiteSpace.noWhitespaceValidator,
+          this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
         fatherTribeName: [''],
         motherTribeName: [''],
         birthdate: ['', Validators.required],
@@ -350,11 +358,11 @@ export class FamilyMemberFormComponent implements OnInit {
 
   }
 
-  searchSubmit(){
+  searchSubmit() {
     this.searchMemberForm.markAllAsTouched();
-    if(this.searchMemberForm.invalid) return;
+    if (this.searchMemberForm.invalid) return;
 
-    if(!!this.searchMemberForm.get('notCitizen').value){
+    if (!!this.searchMemberForm.get('notCitizen').value) {
       this.stepper.selected.completed = true;
       this.stepper.next();
       return;
@@ -364,44 +372,44 @@ export class FamilyMemberFormComponent implements OnInit {
 
     this.#people.getByIdentity(this.currentLanguage, this.searchMemberForm.get('socialCard').value,
       this.searchMemberForm.get('birthdate').value.toISOString()).pipe(
-        takeUntilDestroyed(this.destroyRef),
-        tap(res => {
-          if (res.failed) {
-            this.isLoading.set(false);
-            this.#snackbar.error(
-              this.#translate.instant(`serverErrors.${res.error.code}`)
-            );
-            return;
-          }
-
-          const person = res.value;
-          if (person) {
-            this.attachMemberForm = new FormGroup({
-              socialCard: new FormControl({ value: this.searchMemberForm.get('socialCard').value, disabled: true },
-                [Validators.required, Validators.maxLength(10), Validators.minLength(10)]),
-              birthdate: new FormControl({ value: person.birthdate, disabled: true }, Validators.required),
-              relationshipType: new FormControl('', Validators.required)
-            });
-          }
-
-          this.searchResultUser.set(person);
-          this.patchSSNAndBirthdate();
+      takeUntilDestroyed(this.destroyRef),
+      tap(res => {
+        if (res.failed) {
           this.isLoading.set(false);
+          this.#snackbar.error(
+            this.#translate.instant(`serverErrors.${res.error.code}`)
+          );
+          return;
+        }
 
-          this.stepper.selected.completed = true;
-          this.stepper.next();
-        }),
-        catchError(err => {
-          this.isLoading.set(false);
-          console.log('something went wrong')
-          return EMPTY;
-        })
+        const person = res.value;
+        if (person) {
+          this.attachMemberForm = new FormGroup({
+            socialCard: new FormControl({value: this.searchMemberForm.get('socialCard').value, disabled: true},
+              [Validators.required, Validators.maxLength(10), Validators.minLength(10)]),
+            birthdate: new FormControl({value: person.birthdate, disabled: true}, Validators.required),
+            relationshipType: new FormControl('', Validators.required)
+          });
+        }
+
+        this.searchResultUser.set(person);
+        this.patchSSNAndBirthdate();
+        this.isLoading.set(false);
+
+        this.stepper.selected.completed = true;
+        this.stepper.next();
+      }),
+      catchError(err => {
+        this.isLoading.set(false);
+        console.log('something went wrong')
+        return EMPTY;
+      })
     ).subscribe();
   }
 
-  attachFamilyMember(){
+  attachFamilyMember() {
     this.searchMemberForm.markAllAsTouched();
-    if(this.attachMemberForm.invalid) return;
+    if (this.attachMemberForm.invalid) return;
 
     this.isLoading.set(true);
     const req = new AttachFamilyMemberRequest();
@@ -425,11 +433,10 @@ export class FamilyMemberFormComponent implements OnInit {
     ).subscribe()
   }
 
-  patchSSNAndBirthdate(){
-    if(this.searchMemberForm.get('notCitizen') && this.searchMemberForm.get('notCitizen').value){
+  patchSSNAndBirthdate() {
+    if (this.searchMemberForm.get('notCitizen') && this.searchMemberForm.get('notCitizen').value) {
       this.formGroup.get('socialCard')?.clearValidators();
-    }
-    else {
+    } else {
       this.formGroup.get('birthdate')?.patchValue(this.searchMemberForm.get('birthdate')?.value);
       this.formGroup.get('socialCard')?.patchValue(this.searchMemberForm.get('socialCard')?.value);
       this.formGroup.get('socialCard')?.disable();
@@ -437,21 +444,20 @@ export class FamilyMemberFormComponent implements OnInit {
     }
   }
 
-  subscribeToNotCitizenChanges(){
+  subscribeToNotCitizenChanges() {
     this.searchMemberForm.get('notCitizen').valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(value => {
         this.searchResultUser.set(null);
-        this.formGroup.reset({ emitEvent: false });
-        if(value){
+        this.formGroup.reset({emitEvent: false});
+        if (value) {
           this.searchMemberForm.get('socialCard').reset()
           this.searchMemberForm.get('socialCard').disable()
           this.searchMemberForm.get('socialCard').removeValidators(Validators.required)
           this.searchMemberForm.get('birthdate').reset()
           this.searchMemberForm.get('birthdate').disable()
           this.searchMemberForm.get('birthdate').removeValidators(Validators.required)
-        }
-        else{
+        } else {
           this.stepper.selected.completed = false;
           this.searchMemberForm.get('socialCard').enable()
           this.searchMemberForm.get('socialCard').addValidators(Validators.required)
@@ -464,7 +470,7 @@ export class FamilyMemberFormComponent implements OnInit {
     ).subscribe()
   }
 
-  subscribeToLanguageChanges(){
+  subscribeToLanguageChanges() {
     this.formGroup.get('language').valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(res => {
@@ -473,11 +479,11 @@ export class FamilyMemberFormComponent implements OnInit {
         this.formGroup.get('middleName').reset()
 
         this.formGroup.get('firstName').setValidators([
-          Validators.required, this.#languageValidator.getPattern(res)]);
+          Validators.required, this.#whiteSpace.noWhitespaceValidator, this.#languageValidator.getPattern(res)]);
         this.formGroup.get('lastName').setValidators([
-          Validators.required, this.#languageValidator.getPattern(res)]);
+          Validators.required, this.#whiteSpace.noWhitespaceValidator, this.#languageValidator.getPattern(res)]);
         this.formGroup.get('middleName').setValidators([
-          Validators.required, this.#languageValidator.getPattern(res)]);
+          Validators.required, this.#whiteSpace.noWhitespaceValidator, this.#languageValidator.getPattern(res)]);
       })
     ).subscribe()
   }

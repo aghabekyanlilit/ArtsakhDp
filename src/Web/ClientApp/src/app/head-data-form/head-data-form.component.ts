@@ -47,6 +47,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {ServerErrorHandlerService} from "../core/services/server-error-handler.service";
 import {PeopleService} from "../admin/people/people.service";
 import {BreadcrumbService} from "../shared/breadcrumb/breadcrumb.service";
+import {WhiteSpaceValidatorService} from "../core/services/white-space-validator.service";
 
 @Component({
   selector: 'app-head-data-form',
@@ -78,6 +79,7 @@ export class HeadDataFormComponent implements OnInit {
   #serverErrorHandler = inject(ServerErrorHandlerService);
   #people = inject(PeopleService);
   #breadcrumb = inject(BreadcrumbService);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
 
   hasVerificationProgress = false;
 
@@ -432,11 +434,11 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('middleName').reset()
 
         this.formGroup.get('firstName').setValidators([
-          Validators.required, this.#languageValidator.getPattern(res)]);
+          Validators.required, this.#whiteSpace.noWhitespaceValidator, this.#languageValidator.getPattern(res)]);
         this.formGroup.get('lastName').setValidators([
-          Validators.required, this.#languageValidator.getPattern(res)]);
+          Validators.required, this.#whiteSpace.noWhitespaceValidator, this.#languageValidator.getPattern(res)]);
         this.formGroup.get('middleName').setValidators([
-          Validators.required, this.#languageValidator.getPattern(res)]);
+          Validators.required, this.#whiteSpace.noWhitespaceValidator, this.#languageValidator.getPattern(res)]);
       })
     ).subscribe()
   }

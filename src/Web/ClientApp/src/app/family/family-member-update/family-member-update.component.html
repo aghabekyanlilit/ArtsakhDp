@@ -42,6 +42,9 @@
           <mat-error *ngIf="formGroup.get('firstName')?.hasError('pattern')">
             {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('firstName')?.errors?.whitespace">
+            {{ 'validationMessages.whitespace' | translate }}
+          </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.lastName' | translate }}</mat-label>
@@ -52,6 +55,9 @@
           <mat-error *ngIf="formGroup.get('lastName')?.hasError('pattern')">
             {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('lastName')?.errors?.whitespace">
+            {{ 'validationMessages.whitespace' | translate }}
+          </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.middleName' | translate }}</mat-label>
@@ -61,6 +67,9 @@
           </mat-error>
           <mat-error *ngIf="formGroup.get('middleName')?.hasError('pattern')">
             {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
+          </mat-error>
+          <mat-error *ngIf="formGroup.get('middleName')?.errors?.whitespace">
+            {{ 'validationMessages.whitespace' | translate }}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
