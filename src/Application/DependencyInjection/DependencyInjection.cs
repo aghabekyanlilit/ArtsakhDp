@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application._Common.Providers;
 using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.Audits;
@@ -10,6 +11,7 @@ using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.ProfilePhotos;
 using ArtsakhApp.Application.Statistics;
 using ArtsakhApp.Application.TimeProvider;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -34,6 +36,9 @@ public static class DependencyInjection
         builder.Services.AddScoped<ICodeGenerator, CodeGenerator>();
         builder.Services.AddScoped<IActionHistoryService, ActionHistoryService>();
         builder.Services.AddScoped<IStatisticsService, StatisticsService>();
+
+        //signalr
+        builder.Services.AddSingleton<IUserIdProvider, HubUserIdProvider>();
 
         builder.Services.AddAddressServices();
         builder.Services.AddPersonServices();

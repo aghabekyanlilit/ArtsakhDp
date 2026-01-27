@@ -147,6 +147,7 @@ public class UserService : IUserService
 
         user.DisableDate = DateTime.UtcNow;
         user.DisableReason = request.Reason;
+        user.IsSignalROnline = false;
 
         await LockoutUserAsync(user);
         await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
@@ -175,6 +176,7 @@ public class UserService : IUserService
 
         user.DisableDate = null;
         user.DisableReason = null;
+        user.IsSignalROnline = false;
 
         await _userManager.SetLockoutEndDateAsync(user, null);
         await _userManager.ResetAccessFailedCountAsync(user);

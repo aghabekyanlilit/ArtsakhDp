@@ -27,6 +27,7 @@ public class User : IdentityUser
     public string? DisableReason { get; set; }
     public Language PreferredLanguage { get; set; }
     public bool? HasAcceptedTerms { get; set; }
+    public bool IsSignalROnline { get; set; }
 
     public ICollection<UserNotification> UserNotifications { get; set; }
     public ICollection<UserMessage> UserMessages { get; set; }

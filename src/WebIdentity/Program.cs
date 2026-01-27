@@ -1,5 +1,6 @@
 using System.Globalization;
 using ArtsakhApp.Application._Common.Extensions;
+using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.DependencyInjection;
 using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Data;
@@ -11,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 IConfiguration configuration = builder.BuildConfiguration();
 
+builder.Services.AddSignalR();
 builder.AddApplicationServices(configuration);
 builder.AddInfrastructureServices(configuration);
 builder.AddWebIdentity(configuration);
@@ -36,6 +38,8 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseWebIdentity(builder.Environment);
+
+app.MapHub<HubService>("/hub");
 
 await app.InitialiseDatabaseAsync();
 

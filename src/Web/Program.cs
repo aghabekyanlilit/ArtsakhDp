@@ -19,10 +19,11 @@ builder.Services.AddLogging(loggingBuilder =>
 
 var configuration = builder.BuildConfiguration();
 
+builder.Services.AddSignalR();
 builder.AddApplicationServices(configuration);
 builder.AddInfrastructureServices(configuration);
 builder.AddWebServices(configuration);
-
+   
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>

@@ -262,6 +262,80 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.ToTable("BuildingFiles");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.ChatMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.HasIndex("SenderId");
+
+                    b.ToTable("ChatMessages");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Conversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Conversations");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.ConversationParticipant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LastReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ConversationParticipants");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Message", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1434,6 +1508,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<bool?>("HasAcceptedTerms")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsSignalROnline")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("LastEmailChangeDate")
                         .HasColumnType("timestamp without time zone");
 
@@ -2018,6 +2095,44 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("FileMetadata");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.ChatMessage", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Chatting.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.User", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.ConversationParticipant", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Chatting.Conversation", "Conversation")
+                        .WithMany("Participants")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Message", b =>
                 {
                     b.HasOne("ArtsakhApp.Domain.Entities.User", "Sender")
@@ -2463,6 +2578,13 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Building", b =>
                 {
                     b.Navigation("BuildingFiles");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Conversation", b =>
+                {
+                    b.Navigation("Messages");
+
+                    b.Navigation("Participants");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Message", b =>
