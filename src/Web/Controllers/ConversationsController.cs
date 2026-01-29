@@ -3,12 +3,9 @@ using ArtsakhApp.Application.Conversations;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
-using ArtsakhApp.Application.Lands;
-using ArtsakhApp.Application.Lands.Models.Commands;
 using ArtsakhApp.Domain._Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -32,33 +29,54 @@ public class ConversationsController(IConversationService conversationService) :
         return Ok(messages);
     }
 
-    [HttpPost("get-or-create")]
-    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetOrCreate([FromBody] GetOrCreateConversationCommand command, CancellationToken ct)
-    {
-        var conversationId = await conversationService.GetOrCreateConversationAsync(command, ct);
-        return Ok(conversationId);
-    }
-
-    //[HttpGet("with/{userId}")]
-    //public async Task<ActionResult<ConversationResponse>> GetConversationWithUser(
-    //   string userId,
-    //   CancellationToken cancellationToken)
+    //[HttpPost("get-or-create")]
+    //[ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    //[ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    //public async Task<IActionResult> GetOrCreate([FromBody] GetOrCreateConversationCommand command, CancellationToken ct)
     //{
-    //    var conversationId = await conversationService.GetConversationAsync(userId, cancellationToken);
+    //    var conversationId = await conversationService.GetOrCreateConversationAsync(command, ct);
     //    return Ok(conversationId);
     //}
 
-    [HttpPost]
+    [HttpGet("with-user")]
+    public async Task<ActionResult<ConversationResponse>> GetConversationWithUser(
+       [FromQuery] GetConversationQuery query,
+       CancellationToken cancellationToken)
+    {
+        var conversationId = await conversationService.GetConversationAsync(query, cancellationToken);
+        return Ok(conversationId);
+    }
+
+    [HttpPost("send-message")]
     [ProducesResponseType(typeof(ChatMessageResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ChatMessageResponse>> Create(
+    public async Task<ActionResult<ChatMessageResponse>> SendMessage(
        [FromBody] SendMessageCommand request,
        CancellationToken cancellationToken)
     {
         var response = await conversationService.SendMessageAsync(request, cancellationToken);
 
         return Ok(response);
+    }
+
+    //[HttpPost("mark-as-read")]
+    //public async Task<IActionResult> MarkAsRead(
+    //    [FromBody] MarkAsReadCommand command,
+    //    CancellationToken cancellationToken)
+    //{
+    //    await conversationService.MarkAsReadAsync(command, cancellationToken);
+
+    //    return NoContent();
+    //}
+
+    [HttpGet("support-messages")]
+    public async Task<IActionResult> GetAllSupportMessages(
+       [FromQuery] GetSupportMessagesQuery request,
+       CancellationToken cancellationToken = default)
+    {
+        var paginatedMessages = await conversationService
+            .GetAllSupportMessages(request, cancellationToken);
+
+        return Ok(paginatedMessages);
     }
 }

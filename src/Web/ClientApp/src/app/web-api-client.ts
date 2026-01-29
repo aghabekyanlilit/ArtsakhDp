@@ -1593,9 +1593,11 @@ export class CommunitiesClient implements ICommunitiesClient {
 
 export interface IConversationsClient {
     conversations_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfConversationResponse>;
-    conversations_Create(request: SendMessageCommand): Observable<ChatMessageResponse>;
     conversations_GetMessages(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
-    conversations_GetOrCreate(command: GetOrCreateConversationCommand): Observable<string>;
+    conversations_GetConversationWithUser(userId: string | undefined, language: Language | undefined): Observable<ConversationResponse>;
+    conversations_SendMessage(request: SendMessageCommand): Observable<ChatMessageResponse>;
+    conversations_MarkAsRead(command: MarkAsReadCommand): Observable<FileResponse>;
+    conversations_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -1662,65 +1664,6 @@ export class ConversationsClient implements IConversationsClient {
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PaginatedListOfConversationResponse.fromJS(resultData200);
             return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    conversations_Create(request: SendMessageCommand): Observable<ChatMessageResponse> {
-        let url_ = this.baseUrl + "/api/Conversations";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(request);
-
-        let options_ : any = {
-            body: content_,
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processConversations_Create(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processConversations_Create(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<ChatMessageResponse>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<ChatMessageResponse>;
-        }));
-    }
-
-    protected processConversations_Create(response: HttpResponseBase): Observable<ChatMessageResponse> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = ChatMessageResponse.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status === 400) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = ErrorResponse.fromJS(resultData400);
-            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -1798,11 +1741,67 @@ export class ConversationsClient implements IConversationsClient {
         return _observableOf(null as any);
     }
 
-    conversations_GetOrCreate(command: GetOrCreateConversationCommand): Observable<string> {
-        let url_ = this.baseUrl + "/api/Conversations/get-or-create";
+    conversations_GetConversationWithUser(userId: string | undefined, language: Language | undefined): Observable<ConversationResponse> {
+        let url_ = this.baseUrl + "/api/Conversations/with-user?";
+        if (userId === null)
+            throw new Error("The parameter 'userId' cannot be null.");
+        else if (userId !== undefined)
+            url_ += "UserId=" + encodeURIComponent("" + userId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(command);
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processConversations_GetConversationWithUser(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processConversations_GetConversationWithUser(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ConversationResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ConversationResponse>;
+        }));
+    }
+
+    protected processConversations_GetConversationWithUser(response: HttpResponseBase): Observable<ConversationResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ConversationResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    conversations_SendMessage(request: SendMessageCommand): Observable<ChatMessageResponse> {
+        let url_ = this.baseUrl + "/api/Conversations/send-message";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
@@ -1815,20 +1814,20 @@ export class ConversationsClient implements IConversationsClient {
         };
 
         return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processConversations_GetOrCreate(response_);
+            return this.processConversations_SendMessage(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processConversations_GetOrCreate(response_ as any);
+                    return this.processConversations_SendMessage(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<string>;
+                    return _observableThrow(e) as any as Observable<ChatMessageResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<string>;
+                return _observableThrow(response_) as any as Observable<ChatMessageResponse>;
         }));
     }
 
-    protected processConversations_GetOrCreate(response: HttpResponseBase): Observable<string> {
+    protected processConversations_SendMessage(response: HttpResponseBase): Observable<ChatMessageResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1839,8 +1838,7 @@ export class ConversationsClient implements IConversationsClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-                result200 = resultData200 !== undefined ? resultData200 : <any>null;
-    
+            result200 = ChatMessageResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status === 400) {
@@ -1850,6 +1848,122 @@ export class ConversationsClient implements IConversationsClient {
             result400 = ErrorResponse.fromJS(resultData400);
             return throwException("A server side error occurred.", status, _responseText, _headers, result400);
             }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    conversations_MarkAsRead(command: MarkAsReadCommand): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Conversations/mark-as-read";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processConversations_MarkAsRead(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processConversations_MarkAsRead(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processConversations_MarkAsRead(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    conversations_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Conversations/support-messages?";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processConversations_GetAllSupportMessages(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processConversations_GetAllSupportMessages(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processConversations_GetAllSupportMessages(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -10237,49 +10351,9 @@ export interface IChatMessageResponse {
     createdAt?: Date;
 }
 
-export class GetOrCreateConversationCommand implements IGetOrCreateConversationCommand {
-    initiatorId?: string;
-    targetUserId?: string | undefined;
-
-    constructor(data?: IGetOrCreateConversationCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.initiatorId = _data["initiatorId"];
-            this.targetUserId = _data["targetUserId"];
-        }
-    }
-
-    static fromJS(data: any): GetOrCreateConversationCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new GetOrCreateConversationCommand();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["initiatorId"] = this.initiatorId;
-        data["targetUserId"] = this.targetUserId;
-        return data;
-    }
-}
-
-export interface IGetOrCreateConversationCommand {
-    initiatorId?: string;
-    targetUserId?: string | undefined;
-}
-
 export class SendMessageCommand implements ISendMessageCommand {
-    conversationId?: string;
-    recipientId?: string;
+    conversationId?: string | undefined;
+    recipientId?: string | undefined;
     body?: string;
 
     constructor(data?: ISendMessageCommand) {
@@ -10316,9 +10390,45 @@ export class SendMessageCommand implements ISendMessageCommand {
 }
 
 export interface ISendMessageCommand {
-    conversationId?: string;
-    recipientId?: string;
+    conversationId?: string | undefined;
+    recipientId?: string | undefined;
     body?: string;
+}
+
+export class MarkAsReadCommand implements IMarkAsReadCommand {
+    conversationId?: string;
+
+    constructor(data?: IMarkAsReadCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.conversationId = _data["conversationId"];
+        }
+    }
+
+    static fromJS(data: any): MarkAsReadCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new MarkAsReadCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["conversationId"] = this.conversationId;
+        return data;
+    }
+}
+
+export interface IMarkAsReadCommand {
+    conversationId?: string;
 }
 
 export class CoOwnerResponse implements ICoOwnerResponse {

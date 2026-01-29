@@ -7,4 +7,5 @@ public class ChatMessageResponse
     public string? SenderName { get; set; }
     public string Body { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
+    public Guid ConversationId { get; set; }
 }

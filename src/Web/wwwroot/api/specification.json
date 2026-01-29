@@ -1459,51 +1459,6 @@
             "JWT": []
           }
         ]
-      },
-      "post": {
-        "tags": [
-          "Conversations"
-        ],
-        "operationId": "Conversations_Create",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SendMessageCommand"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatMessageResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
       }
     },
     "/api/Conversations/messages": {
@@ -1569,18 +1524,61 @@
         ]
       }
     },
-    "/api/Conversations/get-or-create": {
+    "/api/Conversations/with-user": {
+      "get": {
+        "tags": [
+          "Conversations"
+        ],
+        "operationId": "Conversations_GetConversationWithUser",
+        "parameters": [
+          {
+            "name": "UserId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/Conversations/send-message": {
       "post": {
         "tags": [
           "Conversations"
         ],
-        "operationId": "Conversations_GetOrCreate",
+        "operationId": "Conversations_SendMessage",
         "requestBody": {
-          "x-name": "command",
+          "x-name": "request",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GetOrCreateConversationCommand"
+                "$ref": "#/components/schemas/SendMessageCommand"
               }
             }
           },
@@ -1593,8 +1591,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "guid"
+                  "$ref": "#/components/schemas/ChatMessageResponse"
                 }
               }
             }
@@ -1605,6 +1602,90 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/Conversations/mark-as-read": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "operationId": "Conversations_MarkAsRead",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkAsReadCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/Conversations/support-messages": {
+      "get": {
+        "tags": [
+          "Conversations"
+        ],
+        "operationId": "Conversations_GetAllSupportMessages",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -9203,32 +9284,31 @@
           }
         }
       },
-      "GetOrCreateConversationCommand": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "initiatorId": {
-            "type": "string"
-          },
-          "targetUserId": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
       "SendMessageCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "conversationId": {
             "type": "string",
-            "format": "guid"
+            "format": "guid",
+            "nullable": true
           },
           "recipientId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "body": {
             "type": "string"
+          }
+        }
+      },
+      "MarkAsReadCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "guid"
           }
         }
       },

@@ -7,14 +7,13 @@ namespace ArtsakhApp.Application.Conversations;
 
 public interface IConversationService
 {
-    Task<Guid> GetOrCreateConversationAsync(
-        GetOrCreateConversationCommand command,
-        CancellationToken cancellationToken);
+    //Task<Guid> GetOrCreateConversationAsync(
+    //    GetOrCreateConversationCommand command,
+    //    CancellationToken cancellationToken);
 
-    Task<ConversationResponse?> GetConversationAsync(string userId, CancellationToken cancellationToken);
+    Task<ConversationResponse?> GetConversationAsync(GetConversationQuery query, CancellationToken cancellationToken);
 
     Task<ChatMessageResponse> SendMessageAsync(SendMessageCommand command, CancellationToken cancellationToken);
-    Task<ChatMessageResponse> AddMessageAsync(AddMessageCommand command, CancellationToken cancellationToken);
 
     // Get all conversations for a user
     Task<PaginatedList<ConversationResponse>> GetUserConversationsAsync(
@@ -26,10 +25,13 @@ public interface IConversationService
     // Mark conversation as read by user
     Task MarkAsReadAsync(MarkAsReadCommand command, CancellationToken cancellationToken);
 
-    // Optional: assign employee to conversation (support workflow)
-    Task AssignEmployeeAsync(AssignEmployeeCommand command, CancellationToken cancellationToken);
-    Task<bool> CanUserAccessConversationAsync(string userId, Guid conversationId);
-    Task SetSignalROnlineAsync(string userId, bool isOnline, CancellationToken cancellationToken);
+    //// Optional: assign employee to conversation (support workflow)
+    //Task AssignEmployeeAsync(AssignEmployeeCommand command, CancellationToken cancellationToken);
+    //Task<bool> CanUserAccessConversationAsync(string userId, Guid conversationId);
+    //Task SetSignalROnlineAsync(string userId, bool isOnline, CancellationToken cancellationToken);
 
-    Task<List<string>> GetParticipantUserIdsAsync(Guid conversationId);
+    //Task<List<string>> GetParticipantUserIdsAsync(Guid conversationId);
+    Task<PaginatedList<ChatMessageResponse>> GetAllSupportMessages(
+       GetSupportMessagesQuery request,
+       CancellationToken cancellationToken);
 }

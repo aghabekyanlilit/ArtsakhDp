@@ -1,5 +1,4 @@
-﻿using System.Text.RegularExpressions;
-using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -9,7 +8,6 @@ using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 using Azure.Core;
@@ -22,97 +20,6 @@ public class ConversationService(
     ICurrentUserService currentUserService,
     IHubContext<HubService> hubContext) : IConversationService
 {
-    public async Task<Guid> GetOrCreateConversationAsync(
-        GetOrCreateConversationCommand command,
-        CancellationToken cancellationToken)
-    {
-        Conversation? conversation = null;
-
-        // 🔹 DIRECT CHAT (user ↔ user, admin ↔ user, employee ↔ user)
-        //if (command.Type == ConversationType.Direct)
-        //{
-        //    if (string.IsNullOrEmpty(command.TargetUserId))
-        //        throw new ArgumentException("TargetUserId is required for direct conversation.");
-
-        //    conversation = await context.Conversations
-        //        .Include(c => c.Participants)
-        //        .Where(c => c.Type == ConversationType.Direct)
-        //        .FirstOrDefaultAsync(c =>
-        //            c.Participants.Count == 2 &&
-        //            c.Participants.Any(p => p.UserId == command.InitiatorId) &&
-        //            c.Participants.Any(p => p.UserId == command.TargetUserId),
-        //            cancellationToken);
-        //}
-
-        //else if (command.Type == ConversationType.Support)
-        //{
-            conversation = await context.Conversations
-                .Include(c => c.Participants)
-                .Where(c => c.Type == ConversationType.Support)
-                .FirstOrDefaultAsync(c =>
-                    c.Participants.Any(p => p.UserId == command.InitiatorId),
-                    cancellationToken);
-        //}
-
-        if (conversation != null)
-            return conversation.Id;
-
-        conversation = new Conversation
-        {
-            Type = ConversationType.Support,
-            CreatedAt = DateTime.UtcNow,
-            Participants = new List<ConversationParticipant>
-            {
-                new()
-                {
-                    UserId = command.InitiatorId
-                }
-            }
-        };
-
-        //if (command.Type == ConversationType.Direct && command.TargetUserId != null)
-        //{
-        //    conversation.Participants.Add(new ConversationParticipant
-        //    {
-        //        UserId = command.TargetUserId
-        //    });
-        //}
-
-        context.Conversations.Add(conversation);
-        await context.SaveChangesAsync(cancellationToken);
-
-        return conversation.Id;
-    }
-
-    public async Task<ChatMessageResponse> AddMessageAsync(AddMessageCommand command, CancellationToken cancellationToken)
-    {
-        var conversation = await context.Conversations
-            .Include(c => c.Participants)
-            .FirstOrDefaultAsync(c => c.Id == command.ConversationId) 
-            ?? throw new NotFoundException(nameof(Conversation));
-
-        if (!conversation.Participants.Any(p => p.UserId == command.SenderId))
-            throw new UnauthorizedAccessException("User not part of conversation");
-
-        var message = new ChatMessage
-        {
-            ConversationId = command.ConversationId,
-            SenderId = command.SenderId,
-            Body = command.Body,
-        };
-
-        context.ChatMessages.Add(message);
-        await context.SaveChangesAsync(cancellationToken);
-
-        return new ChatMessageResponse
-        {
-            Id = message.Id,
-            SenderId = message.SenderId,
-            Body = message.Body,
-            CreatedAt = message.CreatedAt
-        };
-    }
-
     public async Task<PaginatedList<ConversationResponse>> GetUserConversationsAsync(
         GetUserConversationsQuery request,
         CancellationToken cancellationToken)
@@ -217,7 +124,9 @@ public class ConversationService(
                     },
                     UnreadMessagesCount = c.LastMessage == null || c.UserLastReadAt == null
                         ? 0
-                        : c.Conversation.Messages.Count(m => m.CreatedAt > c.UserLastReadAt)
+                        : c.Conversation.Messages.Count(m =>
+                        m.SenderId != currentUserService.Id && 
+                        m.CreatedAt > c.UserLastReadAt)
                 };
             })
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt)
@@ -261,93 +170,147 @@ public class ConversationService(
                 CreatedAt = m.CreatedAt
             });
 
-        return await query.PaginatedListAsync(
+        var paginatedMessages = await query.PaginatedListAsync(
             request.PageNumber,
             request.PageSize,
             cancellationToken);
+
+        var participant = await context.ConversationParticipants
+            .FirstOrDefaultAsync(p => p.ConversationId == request.ConversationId && p.UserId == currentUserId, cancellationToken);
+
+        if (participant != null)
+        {
+            var lastRead = participant.LastReadAt ?? DateTimeOffset.MinValue;
+            var hasUnread = await context.ChatMessages
+                .AnyAsync(m => m.ConversationId == request.ConversationId
+                               && m.SenderId != currentUserId
+                               && m.CreatedAt > lastRead,
+                    cancellationToken);
+
+            if (hasUnread)
+            {
+                participant.LastReadAt = DateTimeOffset.UtcNow;
+                await context.SaveChangesAsync(cancellationToken);
+            }
+        }
+
+        return paginatedMessages;
     }
 
     public async Task MarkAsReadAsync(MarkAsReadCommand command, CancellationToken cancellationToken)
     {
-        var participant = await context.ConversationParticipants
-            .FirstOrDefaultAsync(p => p.ConversationId == command.ConversationId && p.UserId == command.UserId);
+        var currentUserId = currentUserService.Id!;
+        var currentUser = await context.Users
+            .FirstOrDefaultAsync(u => u.Id == currentUserId, cancellationToken);
 
-        if (participant == null)
+        if (currentUser == null)
             throw new UnauthorizedAccessException();
 
-        participant.LastReadAt = DateTime.UtcNow;
-        await context.SaveChangesAsync(cancellationToken);
-    }
+        var participant = await context.ConversationParticipants
+            .FirstOrDefaultAsync(p => p.ConversationId == command.ConversationId && p.UserId == currentUserId, cancellationToken);
 
-    // Assign employee to conversation (support workflow)
-    public async Task AssignEmployeeAsync(AssignEmployeeCommand command, CancellationToken cancellationToken)
-    {
-        var conversation = await context.Conversations
-            .Include(c => c.Participants)
-            .FirstOrDefaultAsync(c => c.Id == command.ConversationId);
-
-        if (conversation == null)
-            throw new Exception("Conversation not found");
-
-        var participant = conversation.Participants.FirstOrDefault(p => p.UserId == command.EmployeeId);
         if (participant == null)
         {
+            var isEmployeeOrAdmin = currentUserService.IsEmployee();
+            if (!isEmployeeOrAdmin)
+                throw new UnauthorizedAccessException();
+
             participant = new ConversationParticipant
             {
-                UserId = command.EmployeeId,
-                ConversationId = command.ConversationId
+                ConversationId = command.ConversationId,
+                UserId = currentUserId,
+                LastReadAt = DateTime.UtcNow
             };
-            conversation.Participants.Add(participant);
+            context.ConversationParticipants.Add(participant);
+        }
+        else
+        {
+            participant.LastReadAt = DateTime.UtcNow;
         }
 
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<bool> CanUserAccessConversationAsync(string userId, Guid conversationId)
+    //// Assign employee to conversation (support workflow)
+    //public async Task AssignEmployeeAsync(AssignEmployeeCommand command, CancellationToken cancellationToken)
+    //{
+    //    var conversation = await context.Conversations
+    //        .Include(c => c.Participants)
+    //        .FirstOrDefaultAsync(c => c.Id == command.ConversationId);
+
+    //    if (conversation == null)
+    //        throw new Exception("Conversation not found");
+
+    //    var participant = conversation.Participants.FirstOrDefault(p => p.UserId == command.EmployeeId);
+    //    if (participant == null)
+    //    {
+    //        participant = new ConversationParticipant
+    //        {
+    //            UserId = command.EmployeeId,
+    //            ConversationId = command.ConversationId
+    //        };
+    //        conversation.Participants.Add(participant);
+    //    }
+
+    //    await context.SaveChangesAsync(cancellationToken);
+    //}
+
+    //public async Task<bool> CanUserAccessConversationAsync(string userId, Guid conversationId)
+    //{
+    //    var conversation = await context.Conversations
+    //        .Include(c => c.Participants)
+    //        .FirstOrDefaultAsync(c => c.Id == conversationId);
+
+    //    if (conversation == null)
+    //        return false;
+
+    //    // Normal user: must be a participant
+    //    if (conversation.Participants.Any(p => p.UserId == userId))
+    //        return true;
+
+    //    // Employee/Admin: allow if conversation type = Support
+    //    var user = await context.Users
+    //        .Include(u => u.EmployeeProfile)
+    //        .FirstOrDefaultAsync(u => u.Id == userId);
+
+    //    if (user?.EmployeeProfile != null && conversation.Type == ConversationType.Support)
+    //        return true;
+
+    //    return false; 
+    //}
+
+    //public async Task SetSignalROnlineAsync(string userId, bool isOnline, CancellationToken cancellationToken)
+    //{
+    //    var user = await context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+    //    if (user == null) return;
+
+    //    user.IsSignalROnline = isOnline;
+    //    await context.SaveChangesAsync(cancellationToken);
+    //}
+
+    public async Task<ConversationResponse?> GetConversationAsync(GetConversationQuery query, CancellationToken cancellationToken)
     {
-        var conversation = await context.Conversations
-            .Include(c => c.Participants)
-            .FirstOrDefaultAsync(c => c.Id == conversationId);
+        var langCode = LanguageHelper.ToCode(query.Language); 
 
-        if (conversation == null)
-            return false;
-
-        // Normal user: must be a participant
-        if (conversation.Participants.Any(p => p.UserId == userId))
-            return true;
-
-        // Employee/Admin: allow if conversation type = Support
-        var user = await context.Users
-            .Include(u => u.EmployeeProfile)
-            .FirstOrDefaultAsync(u => u.Id == userId);
-
-        if (user?.EmployeeProfile != null && conversation.Type == ConversationType.Support)
-            return true;
-
-        return false; 
-    }
-
-    public async Task SetSignalROnlineAsync(string userId, bool isOnline, CancellationToken cancellationToken)
-    {
-        var user = await context.Users.FirstOrDefaultAsync(u => u.Id == userId);
-        if (user == null) return;
-
-        user.IsSignalROnline = isOnline;
-        await context.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task<ConversationResponse?> GetConversationAsync(string userId, CancellationToken cancellationToken)
-    {
         var conversation = await context.Conversations
             .AsNoTracking()
             .Include(c => c.Participants)
                 .ThenInclude(p => p.User)
                     .ThenInclude(u => u.Person)
                         .ThenInclude(p => p.PersonTranslations)
+            .Include(c => c.Participants)
+                .ThenInclude(p => p.User)
+                    .ThenInclude(u => u.EmployeeProfile)
             .Include(c => c.Messages)
+                .ThenInclude(m => m.Sender)
+                    .ThenInclude(s => s.Person)
+                        .ThenInclude(p => p.PersonTranslations)
+            .Include(c => c.Messages)
+                .ThenInclude(m => m.Sender)
+                    .ThenInclude(s => s.EmployeeProfile)
             .FirstOrDefaultAsync(c =>
-                c.Participants.Any(p => p.UserId == userId
-                && c.Type == ConversationType.Support),
+                c.Participants.Any(p => p.UserId == query.UserId) &&
+                c.Type == ConversationType.Support,
                 cancellationToken);
 
         if (conversation == null)
@@ -355,6 +318,47 @@ public class ConversationService(
 
         var participant = conversation.Participants
             .First(p => p.UserId != currentUserService.Id);
+
+        string participantName = participant.User.EmployeeProfile != null
+            ? participant.User.EmployeeProfile.FirstName + " " + participant.User.EmployeeProfile.LastName
+            : participant.User.Person.PersonTranslations
+                .Where(t => t.Language == langCode)
+                .Select(t => t.FirstName + " " + t.LastName)
+                .FirstOrDefault()
+              ?? participant.User.Person.PersonTranslations
+                .Select(t => t.FirstName + " " + t.LastName)
+                .FirstOrDefault()
+              ?? participant.User.UserName
+              ?? "Unknown";
+
+        var lastMessageEntity = conversation.Messages
+            .OrderByDescending(m => m.CreatedAt)
+            .FirstOrDefault();
+
+        ChatMessageResponse? lastMessage = null;
+        if (lastMessageEntity != null)
+        {
+            string senderName = lastMessageEntity.Sender.EmployeeProfile != null
+                ? $"{lastMessageEntity.Sender.EmployeeProfile.FirstName} {lastMessageEntity.Sender.EmployeeProfile.LastName}"
+                : lastMessageEntity.Sender.Person?.PersonTranslations
+                    .Where(t => t.Language == langCode)
+                    .Select(t => $"{t.FirstName} {t.LastName}")
+                    .FirstOrDefault()
+                  ?? lastMessageEntity.Sender.Person?.PersonTranslations
+                    .Select(t => $"{t.FirstName} {t.LastName}")
+                    .FirstOrDefault()
+                  ?? lastMessageEntity.Sender.UserName  
+                  ?? "Unknown"; 
+
+            lastMessage = new ChatMessageResponse
+            {
+                Id = lastMessageEntity.Id,
+                SenderId = lastMessageEntity.SenderId,
+                SenderName = senderName,
+                Body = lastMessageEntity.Body,
+                CreatedAt = lastMessageEntity.CreatedAt
+            };
+        }
 
         return new ConversationResponse
         {
@@ -364,30 +368,45 @@ public class ConversationService(
             Participant = new ParticipantResponse
             {
                 UserId = participant.UserId,
-                DisplayName = "Participant",
+                DisplayName = participantName,
                 LastReadAt = participant.LastReadAt
             },
-            LastMessage = conversation.Messages
-                .OrderByDescending(m => m.CreatedAt)
-                .Select(m => new ChatMessageResponse
-                {
-                    Id = m.Id,
-                    SenderId = m.SenderId,
-                    SenderName = "Sender",
-                    Body = m.Body,
-                    CreatedAt = m.CreatedAt
-                })
-                .FirstOrDefault()
+            LastMessage = lastMessage
         };
     }
 
     public async Task<ChatMessageResponse> SendMessageAsync(SendMessageCommand command, CancellationToken cancellationToken)
     {
-        Conversation conversation = await context.Conversations
+        Conversation? conversation = null;
+
+        if (command.ConversationId != null)
+        {
+            conversation = await context.Conversations
                 .Include(c => c.Participants)
                 .Include(c => c.Messages)
-                .FirstOrDefaultAsync(c => c.Id == command.ConversationId, cancellationToken)
-                ?? throw new NotFoundException("Conversation not found");
+                .FirstOrDefaultAsync(c => c.Id == command.ConversationId, cancellationToken);
+        }
+
+        if (conversation == null)
+        {
+            var currentUserId = currentUserService.Id!;
+            if (string.IsNullOrEmpty(command.RecipientId))
+                throw new ArgumentException("TargetUserId must be provided when creating a new conversation");
+
+            conversation = new Conversation
+            {
+                Type = ConversationType.Support,
+                CreatedAt = DateTimeOffset.UtcNow,
+                Participants = new List<ConversationParticipant>
+                {
+                    new() { UserId = command.RecipientId }, // target user
+                    new() { UserId = currentUserId }         // employee sending the first message
+                }
+            };
+
+            context.Conversations.Add(conversation);
+            await context.SaveChangesAsync(cancellationToken);
+        }
 
         var message = new ChatMessage
         {
@@ -408,11 +427,24 @@ public class ConversationService(
             CreatedAt = message.CreatedAt
         };
 
-        await hubContext.Clients.Group(conversation.Id.ToString())
-            .SendAsync("ReceiveMessage", response);
+        var participantIds = conversation.Participants.Select(p => p.UserId).ToList();
 
-        //await hubContext.Clients.User(targetUserId)
-        //    .SendAsync("ReceiveMessage", messageResponse);
+        var employeeIds = await context.Users
+            .Where(u => u.EmployeeProfile != null)
+            .Select(u => u.Id)
+            .ToListAsync(cancellationToken);
+
+        var targetUserIds = participantIds
+            .Concat(employeeIds)
+            .Distinct()
+            .ToList();
+
+        await hubContext.Clients.Users(targetUserIds)
+            .SendAsync("ReceiveMessage", new
+            {
+                ConversationId = conversation.Id,
+                Message = response
+            });
 
         return response;
     }
@@ -425,5 +457,49 @@ public class ConversationService(
             .SelectMany(c => c.Participants)
             .Select(p => p.UserId)
             .ToListAsync();
+    }
+
+    public async Task<PaginatedList<ChatMessageResponse>> GetAllSupportMessages(
+        GetSupportMessagesQuery request,
+        CancellationToken cancellationToken)
+    {
+        var currentUserId = currentUserService.Id;
+
+        var query = context.ChatMessages
+            .AsNoTracking()
+            .Where(m =>
+                m.Conversation.Type == ConversationType.Support &&
+                m.Conversation.Participants.Any(p => p.UserId == currentUserId)
+            )
+            .OrderByDescending(m => m.CreatedAt)
+            .Select(m => new ChatMessageResponse
+            {
+                Id = m.Id,
+                SenderId = m.SenderId,
+                SenderName = m.Sender.EmployeeProfile != null
+                    ? m.Sender.EmployeeProfile.FirstName + " " + m.Sender.EmployeeProfile.LastName
+                    : m.Sender.Person.PersonTranslations
+                        .Select(t => t.FirstName + " " + t.LastName)
+                        .FirstOrDefault(),
+                Body = m.Body,
+                CreatedAt = m.CreatedAt,
+                ConversationId = m.ConversationId
+            });
+
+        var pagedMessages = await query.PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
+
+        var conversationIds = pagedMessages.Items.Select(m => m.ConversationId).Distinct().ToList();
+        var trackedConversations = await context.ConversationParticipants
+            .Where(p => conversationIds.Contains(p.ConversationId) && p.UserId == currentUserId)
+            .ToListAsync(cancellationToken);
+
+        foreach (var participant in trackedConversations)
+        {
+            participant.LastReadAt = DateTimeOffset.UtcNow;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        return pagedMessages;
     }
 }
