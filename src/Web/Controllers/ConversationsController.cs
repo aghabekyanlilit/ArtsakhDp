@@ -59,15 +59,15 @@ public class ConversationsController(IConversationService conversationService) :
         return Ok(response);
     }
 
-    //[HttpPost("mark-as-read")]
-    //public async Task<IActionResult> MarkAsRead(
-    //    [FromBody] MarkAsReadCommand command,
-    //    CancellationToken cancellationToken)
-    //{
-    //    await conversationService.MarkAsReadAsync(command, cancellationToken);
+    [HttpPost("mark-as-read")]
+    public async Task<IActionResult> MarkAsRead(
+        [FromBody] MarkAsReadCommand command,
+        CancellationToken cancellationToken)
+    {
+        await conversationService.MarkAsReadAsync(command, cancellationToken);
 
-    //    return NoContent();
-    //}
+        return NoContent();
+    }
 
     [HttpGet("support-messages")]
     public async Task<IActionResult> GetAllSupportMessages(
@@ -78,5 +78,12 @@ public class ConversationsController(IConversationService conversationService) :
             .GetAllSupportMessages(request, cancellationToken);
 
         return Ok(paginatedMessages);
+    }
+
+    [HttpGet("unread-count")]
+    public async Task<ActionResult<int>> GetUnreadCount(CancellationToken cancellationToken)
+    {
+        var count = await conversationService.GetUnreadCountAsync(cancellationToken);
+        return Ok(count);
     }
 }

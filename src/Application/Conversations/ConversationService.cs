@@ -424,7 +424,8 @@ public class ConversationService(
             Id = message.Id,
             SenderId = message.SenderId,
             Body = message.Body,
-            CreatedAt = message.CreatedAt
+            CreatedAt = message.CreatedAt,
+            ConversationId = conversation.Id
         };
 
         var participantIds = conversation.Participants.Select(p => p.UserId).ToList();
@@ -442,7 +443,6 @@ public class ConversationService(
         await hubContext.Clients.Users(targetUserIds)
             .SendAsync("ReceiveMessage", new
             {
-                ConversationId = conversation.Id,
                 Message = response
             });
 
@@ -501,5 +501,50 @@ public class ConversationService(
         await context.SaveChangesAsync(cancellationToken);
 
         return pagedMessages;
+    }
+
+    public async Task<int> GetUnreadCountAsync(CancellationToken ct)
+    {
+        var userId = currentUserService.Id!;
+        var isEmployee = currentUserService.IsEmployee();
+
+        var participantConversationIds = context.ConversationParticipants
+            .Where(p => p.UserId == userId)
+            .Select(p => p.ConversationId);
+
+        if (!isEmployee)
+        {
+            return await context.ChatMessages
+                .Where(m =>
+                    participantConversationIds.Contains(m.ConversationId) &&
+                    m.SenderId != userId &&
+                    m.CreatedAt >
+                        context.ConversationParticipants
+                            .Where(p =>
+                                p.UserId == userId &&
+                                p.ConversationId == m.ConversationId)
+                            .Select(p => p.LastReadAt ?? DateTimeOffset.MinValue)
+                            .FirstOrDefault()
+                )
+                .CountAsync(ct);
+        }
+
+        return await context.ChatMessages
+            .Where(m =>
+                m.SenderId != userId &&
+                m.Conversation.Type == ConversationType.Support &&
+                (
+                    !participantConversationIds.Contains(m.ConversationId)
+
+                    || m.CreatedAt >
+                       context.ConversationParticipants
+                           .Where(p =>
+                               p.UserId == userId &&
+                               p.ConversationId == m.ConversationId)
+                           .Select(p => p.LastReadAt ?? DateTimeOffset.MinValue)
+                           .FirstOrDefault()
+                )
+            )
+            .CountAsync(ct);
     }
 }

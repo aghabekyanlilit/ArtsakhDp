@@ -34,4 +34,5 @@ public interface IConversationService
     Task<PaginatedList<ChatMessageResponse>> GetAllSupportMessages(
        GetSupportMessagesQuery request,
        CancellationToken cancellationToken);
+    Task<int> GetUnreadCountAsync(CancellationToken ct);
 }

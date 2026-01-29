@@ -1698,6 +1698,32 @@
         ]
       }
     },
+    "/api/Conversations/unread-count": {
+      "get": {
+        "tags": [
+          "Conversations"
+        ],
+        "operationId": "Conversations_GetUnreadCount",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/CoOwners": {
       "post": {
         "tags": [
@@ -9281,6 +9307,10 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "guid"
           }
         }
       },
