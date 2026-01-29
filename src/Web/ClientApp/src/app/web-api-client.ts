@@ -1594,7 +1594,7 @@ export class CommunitiesClient implements ICommunitiesClient {
 export interface IConversationsClient {
     conversations_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfConversationResponse>;
     conversations_Create(request: SendMessageCommand): Observable<ChatMessageResponse>;
-    conversations_GetMessages(conversationIdPath: string, conversationIdQuery: string | undefined, userId: string | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
+    conversations_GetMessages(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
     conversations_GetOrCreate(command: GetOrCreateConversationCommand): Observable<string>;
 }
 
@@ -1730,19 +1730,16 @@ export class ConversationsClient implements IConversationsClient {
         return _observableOf(null as any);
     }
 
-    conversations_GetMessages(conversationIdPath: string, conversationIdQuery: string | undefined, userId: string | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
-        let url_ = this.baseUrl + "/api/Conversations/{conversationId}/messages?";
-        if (conversationIdPath === undefined || conversationIdPath === null)
-            throw new Error("The parameter 'conversationIdPath' must be defined.");
-        url_ = url_.replace("{conversationId}", encodeURIComponent("" + conversationIdPath));
-        if (conversationIdQuery === null)
-            throw new Error("The parameter 'conversationIdQuery' cannot be null.");
-        else if (conversationIdQuery !== undefined)
-            url_ += "ConversationId=" + encodeURIComponent("" + conversationIdQuery) + "&";
-        if (userId === null)
-            throw new Error("The parameter 'userId' cannot be null.");
-        else if (userId !== undefined)
-            url_ += "UserId=" + encodeURIComponent("" + userId) + "&";
+    conversations_GetMessages(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Conversations/messages?";
+        if (conversationId === null)
+            throw new Error("The parameter 'conversationId' cannot be null.");
+        else if (conversationId !== undefined)
+            url_ += "ConversationId=" + encodeURIComponent("" + conversationId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)

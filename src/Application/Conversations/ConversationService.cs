@@ -114,8 +114,8 @@ public class ConversationService(
     }
 
     public async Task<PaginatedList<ConversationResponse>> GetUserConversationsAsync(
-    GetUserConversationsQuery request,
-    CancellationToken cancellationToken)
+        GetUserConversationsQuery request,
+        CancellationToken cancellationToken)
     {
         var langCode = LanguageHelper.ToCode(request.Language);
         var currentUserId = currentUserService.Id;
@@ -228,11 +228,17 @@ public class ConversationService(
 
     public async Task<PaginatedList<ChatMessageResponse>> GetMessagesAsync(GetMessagesQuery request, CancellationToken cancellationToken)
     {
-        var isParticipant = await context.ConversationParticipants
-            .AnyAsync(p => p.ConversationId == request.ConversationId && p.UserId == request.UserId, cancellationToken);
+        var currentUserId = currentUserService.Id;
+        var langCode = LanguageHelper.ToCode(request.Language);
 
-        if (!isParticipant)
-            throw new UnauthorizedAccessException();
+        if (!currentUserService.IsEmployee())
+        {
+            var isParticipant = await context.ConversationParticipants
+                .AnyAsync(p => p.ConversationId == request.ConversationId && p.UserId == currentUserId, cancellationToken);
+
+            if (!isParticipant)
+                throw new UnauthorizedAccessException();
+        }
 
         var query = context.ChatMessages
             .Where(m => m.ConversationId == request.ConversationId)
@@ -241,13 +247,16 @@ public class ConversationService(
             {
                 Id = m.Id,
                 SenderId = m.SenderId,
-                //SenderName =
-                //    m.Sender.Person != null
-                //        ? m.Sender.Person.FirstName + " " + m.Sender.Person.LastName
-                //        : m.Sender.EmployeeProfile != null
-                //            ? m.Sender.EmployeeProfile.FirstName + " " + m.Sender.EmployeeProfile.LastName
-                //            : null,
-                SenderName = string.Empty,
+                SenderName =
+                    m.Sender.EmployeeProfile != null
+                        ? m.Sender.EmployeeProfile.FirstName + " " + m.Sender.EmployeeProfile.LastName
+                        : m.Sender.Person.PersonTranslations
+                            .Where(t => t.Language == langCode)
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault()
+                            ?? m.Sender.Person.PersonTranslations
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault(),
                 Body = m.Body,
                 CreatedAt = m.CreatedAt
             });

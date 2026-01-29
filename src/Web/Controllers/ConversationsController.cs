@@ -24,10 +24,10 @@ public class ConversationsController(IConversationService conversationService) :
         return Ok(result);
     }
 
-    [HttpGet("{conversationId}/messages")]
-    public async Task<IActionResult> GetMessages(Guid conversationId, [FromQuery] GetMessagesQuery query, CancellationToken ct)
+    [HttpGet("messages")]
+    public async Task<IActionResult> GetMessages(
+        [FromQuery] GetMessagesQuery query, CancellationToken ct)
     {
-        query.ConversationId = conversationId;
         var messages = await conversationService.GetMessagesAsync(query, ct);
         return Ok(messages);
     }
