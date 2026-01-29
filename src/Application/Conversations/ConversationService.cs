@@ -1,5 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Common.Services;
@@ -8,6 +9,7 @@ using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 using Azure.Core;
@@ -112,46 +114,116 @@ public class ConversationService(
     }
 
     public async Task<PaginatedList<ConversationResponse>> GetUserConversationsAsync(
-        GetUserConversationsQuery request,
-        CancellationToken cancellationToken)
+    GetUserConversationsQuery request,
+    CancellationToken cancellationToken)
     {
-        var query = context.Conversations
-            .AsNoTracking()
-            .Include(c => c.Participants)
-                .ThenInclude(p => p.User)
-                    .ThenInclude(u => u.Person)
-            .Include(c => c.Messages)
-            .Where(c => c.Participants.Any(p => p.UserId == currentUserService.Id));
+        var langCode = LanguageHelper.ToCode(request.Language);
+        var currentUserId = currentUserService.Id;
 
-        var projectedQuery = query
-            .Select(c => new ConversationResponse
+        var conversationIdsQuery = context.Conversations
+            .AsNoTracking()
+            .Where(c => c.Type == ConversationType.Support)
+            .OrderByDescending(c => c.CreatedAt)
+            .Select(c => c.Id);
+
+        var totalCount = await conversationIdsQuery.CountAsync(cancellationToken);
+
+        var pagedConversationIds = await conversationIdsQuery
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToListAsync(cancellationToken);
+
+        if (!pagedConversationIds.Any())
+            return new PaginatedList<ConversationResponse>(new List<ConversationResponse>(), totalCount, request.PageNumber, request.PageSize);
+
+        var conversations = await context.Conversations
+            .AsNoTracking()
+            .Where(c => pagedConversationIds.Contains(c.Id))
+            .Select(c => new
             {
-                Id = c.Id,
-                Type = c.Type,
-                CreatedAt = c.CreatedAt,
-                Participant = c.Participants
-                    .Where(p => p.UserId != currentUserService.Id)
-                    .Select(p => new ParticipantResponse
-                    {
-                        UserId = p.UserId,
-                        DisplayName = "ParticipantName", 
-                        LastReadAt = p.LastReadAt
-                    }).FirstOrDefault(),
+                Conversation = c,
                 LastMessage = c.Messages
                     .OrderByDescending(m => m.CreatedAt)
-                    .Select(m => new ChatMessageResponse
+                    .Select(m => new
                     {
-                        Id = m.Id,
-                        SenderId = m.SenderId,
-                        SenderName = "SenderName",
-                        Body = m.Body,
-                        CreatedAt = m.CreatedAt
+                        m.Id,
+                        m.SenderId,
+                        SenderEmployeeFirstName = m.Sender.EmployeeProfile != null ? m.Sender.EmployeeProfile.FirstName : null,
+                        SenderEmployeeLastName = m.Sender.EmployeeProfile != null ? m.Sender.EmployeeProfile.LastName : null,
+                        SenderPersonTranslations = m.Sender.Person.PersonTranslations,
+                        m.Body,
+                        m.CreatedAt
                     })
+                    .FirstOrDefault(),
+                Participant = c.Participants
+                    .Where(p => p.UserId != currentUserId && p.User.EmployeeProfile == null)
+                    .Select(p => new
+                    {
+                        p.UserId,
+                        Translations = p.User.Person.PersonTranslations,
+                        p.LastReadAt
+                    })
+                    .FirstOrDefault(),
+                UserLastReadAt = c.Participants
+                    .Where(p => p.UserId == currentUserId)
+                    .Select(p => p.LastReadAt)
                     .FirstOrDefault()
             })
-            .OrderByDescending(c => c.LastMessage != null ? c.LastMessage.CreatedAt : c.CreatedAt);
+            .ToListAsync(cancellationToken);
 
-        return await projectedQuery.PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
+        var projected = conversations
+            .Select(c =>
+            {
+                var participantName = c.Participant?.Translations
+                    .Where(t => t.Language == langCode)
+                    .Select(t => t.FirstName + " " + t.LastName)
+                    .FirstOrDefault()
+                    ?? c.Participant?.Translations
+                        .Select(t => t.FirstName + " " + t.LastName)
+                        .FirstOrDefault();
+
+                string? senderName = null;
+                if (c.LastMessage != null)
+                {
+                    senderName = c.LastMessage?.SenderEmployeeFirstName != null
+                        ? c.LastMessage.SenderEmployeeFirstName + " " + c.LastMessage.SenderEmployeeLastName
+                        : c.LastMessage?.SenderPersonTranslations
+                            .Where(t => t.Language == langCode)
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault()
+                          ?? c.LastMessage?.SenderPersonTranslations
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault();
+                }
+
+                return new ConversationResponse
+                {
+                    Id = c.Conversation.Id,
+                    Type = c.Conversation.Type,
+                    CreatedAt = c.Conversation.CreatedAt,
+                    Participant = c.Participant == null ? null : new ParticipantResponse
+                    {
+                        UserId = c.Participant.UserId,
+                        DisplayName = participantName,
+                        LastReadAt = c.Participant.LastReadAt
+                    },
+                    LastMessage = c.LastMessage == null ? null : new ChatMessageResponse
+                    {
+                        Id = c.LastMessage.Id,
+                        SenderId = c.LastMessage.SenderId,
+                        SenderName = senderName,
+                        Body = c.LastMessage.Body,
+                        CreatedAt = c.LastMessage.CreatedAt
+                    },
+                    UnreadMessagesCount = c.LastMessage == null || c.UserLastReadAt == null
+                        ? 0
+                        : c.Conversation.Messages.Count(m => m.CreatedAt > c.UserLastReadAt)
+                };
+            })
+            .OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt)
+            .ToList();
+
+        return new PaginatedList<ConversationResponse>(projected, totalCount, request.PageNumber, request.PageSize);
     }
 
     public async Task<PaginatedList<ChatMessageResponse>> GetMessagesAsync(GetMessagesQuery request, CancellationToken cancellationToken)

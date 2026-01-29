@@ -1592,7 +1592,7 @@ export class CommunitiesClient implements ICommunitiesClient {
 }
 
 export interface IConversationsClient {
-    conversations_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfConversationResponse>;
+    conversations_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfConversationResponse>;
     conversations_Create(request: SendMessageCommand): Observable<ChatMessageResponse>;
     conversations_GetMessages(conversationIdPath: string, conversationIdQuery: string | undefined, userId: string | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
     conversations_GetOrCreate(command: GetOrCreateConversationCommand): Observable<string>;
@@ -1611,8 +1611,12 @@ export class ConversationsClient implements IConversationsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    conversations_GetPaginated(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfConversationResponse> {
+    conversations_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfConversationResponse> {
         let url_ = this.baseUrl + "/api/Conversations?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -10083,6 +10087,7 @@ export class ConversationResponse implements IConversationResponse {
     createdAt?: Date;
     participant?: ParticipantResponse | undefined;
     lastMessage?: ChatMessageResponse | undefined;
+    unreadMessagesCount?: number;
 
     constructor(data?: IConversationResponse) {
         if (data) {
@@ -10100,6 +10105,7 @@ export class ConversationResponse implements IConversationResponse {
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
             this.participant = _data["participant"] ? ParticipantResponse.fromJS(_data["participant"]) : <any>undefined;
             this.lastMessage = _data["lastMessage"] ? ChatMessageResponse.fromJS(_data["lastMessage"]) : <any>undefined;
+            this.unreadMessagesCount = _data["unreadMessagesCount"];
         }
     }
 
@@ -10117,6 +10123,7 @@ export class ConversationResponse implements IConversationResponse {
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         data["participant"] = this.participant ? this.participant.toJSON() : <any>undefined;
         data["lastMessage"] = this.lastMessage ? this.lastMessage.toJSON() : <any>undefined;
+        data["unreadMessagesCount"] = this.unreadMessagesCount;
         return data;
     }
 }
@@ -10127,6 +10134,7 @@ export interface IConversationResponse {
     createdAt?: Date;
     participant?: ParticipantResponse | undefined;
     lastMessage?: ChatMessageResponse | undefined;
+    unreadMessagesCount?: number;
 }
 
 export enum ConversationType {

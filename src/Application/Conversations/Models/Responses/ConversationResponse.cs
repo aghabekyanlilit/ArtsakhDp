@@ -9,4 +9,5 @@ public class ConversationResponse
     public DateTimeOffset CreatedAt { get; set; }
     public ParticipantResponse? Participant { get; set; }
     public ChatMessageResponse? LastMessage { get; set; }
+    public int UnreadMessagesCount { get; set; }
 }
