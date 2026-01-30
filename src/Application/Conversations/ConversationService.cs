@@ -8,6 +8,7 @@ using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 using Azure.Core;
@@ -375,33 +376,59 @@ public class ConversationService(
         };
     }
 
-    public async Task<ChatMessageResponse> SendMessageAsync(SendMessageCommand command, CancellationToken cancellationToken)
+    public async Task<ChatMessageResponse> SendMessageAsync(
+    SendMessageCommand command,
+    CancellationToken cancellationToken)
     {
-        Conversation? conversation = null;
+        var senderId = currentUserService.Id!;
+        var isEmployee = currentUserService.IsEmployee();
+
+        Conversation conversation;
 
         if (command.ConversationId != null)
         {
             conversation = await context.Conversations
                 .Include(c => c.Participants)
-                .Include(c => c.Messages)
-                .FirstOrDefaultAsync(c => c.Id == command.ConversationId, cancellationToken);
+                .FirstOrDefaultAsync(c => c.Id == command.ConversationId, cancellationToken)
+                ?? throw new Exception("Conversation not found");
         }
-
-        if (conversation == null)
+        else
         {
-            var currentUserId = currentUserService.Id!;
-            if (string.IsNullOrEmpty(command.RecipientId))
-                throw new ArgumentException("TargetUserId must be provided when creating a new conversation");
+            if (isEmployee && string.IsNullOrEmpty(command.RecipientId))
+                throw new InvalidOperationException("Employee must specify recipient");
+
+            var participants = new List<ConversationParticipant>();
+
+            if (isEmployee)
+            {
+                participants.AddRange(new[]
+                {
+                    new ConversationParticipant
+                    {
+                        UserId = command.RecipientId!,
+                        LastReadAt = null
+                    },
+                    new ConversationParticipant
+                    {
+                        UserId = senderId,
+                        LastReadAt = DateTimeOffset.UtcNow
+                    }
+                });
+            }
+            else
+            {
+                participants.Add(new ConversationParticipant
+                {
+                    UserId = senderId,
+                    LastReadAt = DateTimeOffset.UtcNow
+                });
+            }
 
             conversation = new Conversation
             {
                 Type = ConversationType.Support,
                 CreatedAt = DateTimeOffset.UtcNow,
-                Participants = new List<ConversationParticipant>
-                {
-                    new() { UserId = command.RecipientId }, // target user
-                    new() { UserId = currentUserId }         // employee sending the first message
-                }
+                Participants = participants
             };
 
             context.Conversations.Add(conversation);
@@ -411,7 +438,7 @@ public class ConversationService(
         var message = new ChatMessage
         {
             ConversationId = conversation.Id,
-            SenderId = currentUserService.Id!,
+            SenderId = senderId,
             Body = command.Body,
             CreatedAt = DateTimeOffset.UtcNow
         };
@@ -419,7 +446,9 @@ public class ConversationService(
         context.ChatMessages.Add(message);
         await context.SaveChangesAsync(cancellationToken);
 
-        var response = new ChatMessageResponse
+        await NotifyParticipants(conversation, message, cancellationToken);
+
+        return new ChatMessageResponse
         {
             Id = message.Id,
             SenderId = message.SenderId,
@@ -427,26 +456,38 @@ public class ConversationService(
             CreatedAt = message.CreatedAt,
             ConversationId = conversation.Id
         };
+    }
 
-        var participantIds = conversation.Participants.Select(p => p.UserId).ToList();
+    private async Task NotifyParticipants(
+        Conversation conversation,
+        ChatMessage message,
+        CancellationToken ct)
+    {
+        var userIds = conversation.Participants
+            .Select(p => p.UserId)
+            .ToList();
 
-        var employeeIds = await context.Users
-            .Where(u => u.EmployeeProfile != null)
-            .Select(u => u.Id)
-            .ToListAsync(cancellationToken);
+        var employeeIds = await (
+            from u in context.Users
+            join ur in context.AspNetUserRoles on u.Id equals ur.UserId
+            join r in context.AspNetRoles on ur.RoleId equals r.Id
+            where
+                u.EmployeeProfile != null ||
+                r.Name == Roles.SuperAdmin
+            select u.Id
+        ).Distinct().ToListAsync(ct);
 
-        var targetUserIds = participantIds
+        var targetIds = userIds
             .Concat(employeeIds)
             .Distinct()
             .ToList();
 
-        await hubContext.Clients.Users(targetUserIds)
+        await hubContext.Clients.Users(targetIds)
             .SendAsync("ReceiveMessage", new
             {
-                Message = response
+                ConversationId = conversation.Id,
+                Message = message
             });
-
-        return response;
     }
 
     public async Task<List<string>> GetParticipantUserIdsAsync(Guid conversationId)
@@ -546,5 +587,22 @@ public class ConversationService(
                 )
             )
             .CountAsync(ct);
+    }
+
+    public async Task<Guid?> GetUserSupportConversationIdAsync(CancellationToken cancellationToken)
+    {
+        var userId = currentUserService.Id!;
+        if (string.IsNullOrEmpty(userId))
+            throw new InvalidOperationException("User is not authenticated.");
+
+        var conversationId = await context.Conversations
+            .AsNoTracking()
+            .Where(c =>
+                c.Type == ConversationType.Support &&
+                c.Participants.Any(p => p.UserId == userId))
+            .Select(c => c.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return conversationId == Guid.Empty ? null : conversationId;
     }
 }

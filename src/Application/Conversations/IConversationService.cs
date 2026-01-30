@@ -35,4 +35,5 @@ public interface IConversationService
        GetSupportMessagesQuery request,
        CancellationToken cancellationToken);
     Task<int> GetUnreadCountAsync(CancellationToken ct);
+    Task<Guid?> GetUserSupportConversationIdAsync(CancellationToken cancellationToken);
 }

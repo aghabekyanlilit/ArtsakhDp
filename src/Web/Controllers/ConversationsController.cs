@@ -86,4 +86,12 @@ public class ConversationsController(IConversationService conversationService) :
         var count = await conversationService.GetUnreadCountAsync(cancellationToken);
         return Ok(count);
     }
+
+    [HttpGet("support-conversation")]
+    public async Task<ActionResult<Guid>> GetSupportConversationId(CancellationToken cancellationToken)
+    {
+        var conversationId = await conversationService.GetUserSupportConversationIdAsync(cancellationToken);
+
+        return Ok(conversationId.Value);
+    }
 }
