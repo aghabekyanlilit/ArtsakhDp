@@ -22,7 +22,7 @@ public class ConversationsController(IConversationService conversationService) :
     }
 
     [HttpGet("messages")]
-    public async Task<IActionResult> GetMessages(
+    public async Task<ActionResult<PaginatedList<ChatMessageResponse>>> GetMessages(
         [FromQuery] GetMessagesQuery query, CancellationToken ct)
     {
         var messages = await conversationService.GetMessagesAsync(query, ct);
@@ -70,7 +70,7 @@ public class ConversationsController(IConversationService conversationService) :
     }
 
     [HttpGet("support-messages")]
-    public async Task<IActionResult> GetAllSupportMessages(
+    public async Task<ActionResult<PaginatedList<ChatMessageResponse>>> GetAllSupportMessages(
        [FromQuery] GetSupportMessagesQuery request,
        CancellationToken cancellationToken = default)
     {

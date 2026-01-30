@@ -1593,11 +1593,11 @@ export class CommunitiesClient implements ICommunitiesClient {
 
 export interface IConversationsClient {
     conversations_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfConversationResponse>;
-    conversations_GetMessages(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
+    conversations_GetMessages(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
     conversations_GetConversationWithUser(userId: string | undefined, language: Language | undefined): Observable<ConversationResponse>;
     conversations_SendMessage(request: SendMessageCommand): Observable<ChatMessageResponse>;
     conversations_MarkAsRead(command: MarkAsReadCommand): Observable<FileResponse>;
-    conversations_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
+    conversations_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
     conversations_GetUnreadCount(): Observable<number>;
 }
 
@@ -1674,7 +1674,7 @@ export class ConversationsClient implements IConversationsClient {
         return _observableOf(null as any);
     }
 
-    conversations_GetMessages(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+    conversations_GetMessages(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse> {
         let url_ = this.baseUrl + "/api/Conversations/messages?";
         if (conversationId === null)
             throw new Error("The parameter 'conversationId' cannot be null.");
@@ -1698,7 +1698,7 @@ export class ConversationsClient implements IConversationsClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
+                "Accept": "application/json"
             })
         };
 
@@ -1709,31 +1709,27 @@ export class ConversationsClient implements IConversationsClient {
                 try {
                     return this.processConversations_GetMessages(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<PaginatedListOfChatMessageResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<PaginatedListOfChatMessageResponse>;
         }));
     }
 
-    protected processConversations_GetMessages(response: HttpResponseBase): Observable<FileResponse> {
+    protected processConversations_GetMessages(response: HttpResponseBase): Observable<PaginatedListOfChatMessageResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfChatMessageResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -1913,7 +1909,7 @@ export class ConversationsClient implements IConversationsClient {
         return _observableOf(null as any);
     }
 
-    conversations_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+    conversations_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse> {
         let url_ = this.baseUrl + "/api/Conversations/support-messages?";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
@@ -1929,7 +1925,7 @@ export class ConversationsClient implements IConversationsClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
+                "Accept": "application/json"
             })
         };
 
@@ -1940,31 +1936,27 @@ export class ConversationsClient implements IConversationsClient {
                 try {
                     return this.processConversations_GetAllSupportMessages(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<PaginatedListOfChatMessageResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<PaginatedListOfChatMessageResponse>;
         }));
     }
 
-    protected processConversations_GetAllSupportMessages(response: HttpResponseBase): Observable<FileResponse> {
+    protected processConversations_GetAllSupportMessages(response: HttpResponseBase): Observable<PaginatedListOfChatMessageResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfChatMessageResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -10403,6 +10395,70 @@ export interface IChatMessageResponse {
     body?: string;
     createdAt?: Date;
     conversationId?: string;
+}
+
+export class PaginatedListOfChatMessageResponse implements IPaginatedListOfChatMessageResponse {
+    items?: ChatMessageResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfChatMessageResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(ChatMessageResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfChatMessageResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfChatMessageResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfChatMessageResponse {
+    items?: ChatMessageResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
 }
 
 export class SendMessageCommand implements ISendMessageCommand {
