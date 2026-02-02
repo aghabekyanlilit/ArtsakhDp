@@ -1,4 +1,5 @@
 using ArtsakhApp.Application._Common.Extensions;
+using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.DependencyInjection;
 using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Middleware;
@@ -83,6 +84,7 @@ app.MapControllerRoute(
 
 app.MapFallbackToFile("index.html");
 
+app.MapHub<HubService>("/hub");
 
 app.Run();
 

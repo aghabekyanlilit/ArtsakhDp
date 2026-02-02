@@ -167,12 +167,12 @@ public static class DependencyInjection
 
         builder.Services.AddHostedService<IdentityWorker>();
 
-        builder.Services.AddSignalR(hubOptions =>
-        {
-            hubOptions.EnableDetailedErrors = true;
-            // hubOptions.ClientTimeoutInterval = TimeSpan.FromHours(1);
-            // hubOptions.KeepAliveInterval = TimeSpan.FromMinutes(1);
-        });
+        //builder.Services.AddSignalR(hubOptions =>
+        //{
+        //    hubOptions.EnableDetailedErrors = true;
+        //    // hubOptions.ClientTimeoutInterval = TimeSpan.FromHours(1);
+        //    // hubOptions.KeepAliveInterval = TimeSpan.FromMinutes(1);
+        //});
 
         builder.Services.AddEndpointsApiExplorer();
 
