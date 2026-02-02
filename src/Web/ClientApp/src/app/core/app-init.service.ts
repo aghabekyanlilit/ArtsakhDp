@@ -1,13 +1,15 @@
 import {Injectable} from '@angular/core';
 import {Router} from "@angular/router";
 import {OidcSecurityService} from "angular-auth-oidc-client";
+import {HubService} from "./services/hub.service";
 
 @Injectable()
 export class AppInitializeService {
 
   constructor(
     private oidc: OidcSecurityService,
-    private router: Router
+    private router: Router,
+    private hubService: HubService
   ) {
   }
 
@@ -40,6 +42,9 @@ export class AppInitializeService {
                 {queryParams: this.parseQueryParams(returnParams)}
               ).then();
             }
+
+            this.hubService.connect()
+
           }, error => {
             this.authorize();
           });
