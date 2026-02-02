@@ -41,6 +41,8 @@ app.UseWebIdentity(builder.Environment);
 
 await app.InitialiseDatabaseAsync();
 
+app.MapHub<HubService>("/hub");
+
 app.MapRazorPages();
 
 app.Run();

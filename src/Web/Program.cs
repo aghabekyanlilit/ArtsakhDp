@@ -6,6 +6,7 @@ using ArtsakhApp.Infrastructure.Middleware;
 using ArtsakhApp.Web;
 using OfficeOpenXml;
 using Serilog;
+using static OpenIddict.Abstractions.OpenIddictConstants.Permissions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,9 +30,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
     {
-        policy.AllowAnyOrigin()
-            .AllowAnyHeader()
-            .AllowAnyMethod();
+        policy.SetIsOriginAllowed(origin => origin.StartsWith("https://localhost"))
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials(); 
     });
 });
 
@@ -56,13 +58,6 @@ if (!app.Environment.IsDevelopment())
 app.UseHealthChecks("/health");
 app.UseStaticFiles();
 
-app.UseCors(c => c
-    .AllowAnyHeader()
-    .AllowAnyMethod()
-    .AllowCredentials()
-    .SetIsOriginAllowed(_ => true)
-);
-
 app.UseSwaggerUi(settings =>
 {
     settings.Path = "/api";
@@ -80,7 +75,6 @@ app.UseEmployeeIpRestriction();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller}/{action=Index}/{id?}");
-
 
 app.MapFallbackToFile("index.html");
 

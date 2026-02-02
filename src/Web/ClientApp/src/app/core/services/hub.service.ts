@@ -42,9 +42,8 @@ export class HubService {
     connectionState$ = this.#connectionState$.asObservable();
 
     connect(): void {
-
         this.hubConnection = new signalR.HubConnectionBuilder()
-            .withUrl("/hub", this.#options)
+          .withUrl("https://localhost:5001/hub", this.#options)
             //.withKeepAliveInterval(5000)
             //.withServerTimeout(10000)
             //.configureLogging(LogLevel.Error)

@@ -41,9 +41,10 @@ public static class DependencyInjection
         {
             options.AddPolicy("AllowAll", policy =>
             {
-                policy.AllowAnyOrigin()
-                    .AllowAnyHeader()
-                    .AllowAnyMethod();
+                policy.SetIsOriginAllowed(origin => origin.StartsWith("https://localhost"))
+                   .AllowAnyHeader()
+                   .AllowAnyMethod()
+                   .AllowCredentials();
             });
         });
 
@@ -219,6 +220,7 @@ public static class DependencyInjection
             endpoints.MapControllers();
             endpoints.MapDefaultControllerRoute();
             endpoints.MapRazorPages();
+            endpoints.MapHub<HubService>("/hub");
         });
 
         return app;
