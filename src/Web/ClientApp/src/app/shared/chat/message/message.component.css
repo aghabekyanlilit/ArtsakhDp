@@ -1,0 +1,73 @@
+.message-container {
+
+  display: flex;
+  padding: 5px 15px;
+
+
+  .message {
+    display: flex;
+    flex-direction: column;
+    max-width: 800px;
+    gap: 5px;
+
+    .bubble {
+      padding: 10px;
+      /* material-theme/sys/light/surface-container-low */
+      background: #F2F3FC;
+      border-radius: 10px 10px 10px 0px;
+    }
+
+    .sender {
+      font-weight: 500;
+      font-size: 14px;
+      /* material-theme/sys/light/on-secondary-container */
+      color: #465A7F;
+    }
+
+    .meta {
+      /* material-theme/label/small */
+      font-weight: 500;
+      font-size: 11px;
+      line-height: 16px;
+      /* material-theme/sys/light/on-secondary-container */
+      color: #465A7F;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      mat-icon {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+      }
+
+      .ellipse {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        /* material-theme/sys/light/on-primary-container */
+        background: #C7D9FF;
+      }
+    }
+  }
+
+  &.outgoing {
+    justify-content: flex-end;
+
+    .message {
+
+      .bubble {
+        padding: 10px;
+        /* material-theme/sys/light/primary-fixed */
+        background: #D7E2FF;
+        border-radius: 10px 10px 0px 10px;
+      }
+
+      .meta {
+        justify-content: flex-end;
+      }
+    }
+
+  }
+
+
+}

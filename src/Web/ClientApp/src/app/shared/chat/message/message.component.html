@@ -1,0 +1,17 @@
+<div class="message-container" [class.outgoing]="message.senderId === currentUserId">
+  <div class="message">
+    <div class="sender" *ngIf="message.senderId !== currentUserId">
+      {{ message.senderName }}
+    </div>
+    <div class="bubble">
+      {{ message.body }}
+    </div>
+    <div class="meta">
+  <!--    <mat-icon *ngIf="message.sender === currentUserId">
+        {{ message.isSeen ? 'done_all' : 'done' }}
+      </mat-icon>-->
+      {{ message.createdAt | date:'shortTime' }}
+<!--      <div *ngIf="message.sender !== currentUserId && !message.isSeen" class="ellipse"></div>-->
+    </div>
+  </div>
+</div>
