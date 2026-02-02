@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, signal} from '@angular/core';
 import {OidcSecurityService} from "angular-auth-oidc-client";
 import { inject, effect } from '@angular/core';
 import {MatIcon} from "@angular/material/icon";
@@ -13,6 +13,10 @@ import {AvatarService} from "../account/avatar.service";
 import {UsersClient, VerificationStatus} from "../auth-api-client";
 import {toSignal} from "@angular/core/rxjs-interop";
 import {BreadcrumbComponent} from "../shared/breadcrumb/breadcrumb.component";
+import {ConversationsClient} from "../web-api-client";
+import {catchError, tap} from "rxjs/operators";
+import {EMPTY, Subject, takeUntil} from "rxjs";
+import {MatBadge} from "@angular/material/badge";
 
 @Component({
   selector: 'app-nav-menu',
@@ -29,7 +33,8 @@ import {BreadcrumbComponent} from "../shared/breadcrumb/breadcrumb.component";
     MatMenuModule,
     NgIf,
     TranslateModule,
-    BreadcrumbComponent
+    BreadcrumbComponent,
+    MatBadge
   ]
 })
 export class NavMenuComponent implements OnInit {
@@ -43,14 +48,20 @@ export class NavMenuComponent implements OnInit {
   #avatar = inject(AvatarService);
   imageUrl = this.#avatar.imageUrl;
   #user = inject(UsersClient);
+  #conversationsService = inject(ConversationsClient);
+  private _onDestroy = new Subject<void>();
 
   user = this.#userService.user;
+  readonly unreadCount = signal<number>(0);
+  readonly error = signal<boolean>(false);
 
   ngOnInit() {
     this.#avatar.loadProfilePhoto();
 
     this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum)
       .subscribe(u => this.#userService.setUser(u));
+
+    this.getUnreadCount();
   }
 
   setLanguage(language: string) {
@@ -94,6 +105,17 @@ export class NavMenuComponent implements OnInit {
   get hasNotificationsPermission(){
     return this.user()?.roles.includes('SuperAdmin') || this.user()?.roles.includes('Admin')
       || this.user()?.roles.includes('Coordinator')
+  }
+
+  getUnreadCount() {
+    this.#conversationsService.conversations_GetUnreadCount().pipe(
+      takeUntil(this._onDestroy),
+      tap(count => this.unreadCount.set(count)),
+      catchError(_ => {
+        this.error.set(true);
+        return EMPTY;
+      })
+    ).subscribe()
   }
 
   protected readonly VerificationStatus = VerificationStatus;

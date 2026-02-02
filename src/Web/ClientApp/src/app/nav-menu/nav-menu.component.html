@@ -51,6 +51,10 @@
                   {{ 'navbar.notifications' | translate }}</a>
               </li>
             }
+            <li class="nav-item" [routerLinkActive]="['link-active']">
+              <a class="nav-link text-dark"
+                 [routerLink]="['admin/chat-support']" [matBadge]="unreadCount()">{{ 'navbar.chatSupport' | translate }}</a>
+            </li>
           }
           @if (isCustomer) {
             <li class="nav-item"
@@ -61,6 +65,10 @@
             <li class="nav-item" [routerLinkActive]="['link-active']">
               <a class="nav-link text-dark"
                  [routerLink]="['lost-properties']">{{ 'navbar.lostProperty' | translate }}</a>
+            </li>
+            <li class="nav-item" [routerLinkActive]="['chat-support']">
+              <a class="nav-link text-dark"
+                 [routerLink]="['chat-support']" [matBadge]="unreadCount() > 0 ? unreadCount() : ''">{{ 'navbar.chatSupport' | translate }}</a>
             </li>
           }
           <li class="nav-item">

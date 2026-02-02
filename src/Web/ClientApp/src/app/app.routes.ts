@@ -38,6 +38,7 @@ import {AdminGuard} from "./core/guard/admin.guard";
 import {familyRoutes} from "./family/family.routes";
 import {lostPropertiesRoutes} from "./lost-properties/lost-properties.routes";
 import {adminRoutes} from "./admin/admin.routes";
+import {ChatSupportComponent} from "./chat-support/chat-support.component";
 
 export const routes: Routes = [
   {
@@ -66,6 +67,9 @@ export const routes: Routes = [
         data: { breadcrumb: 'breadcrumb.edit' }
       },
     ]
+  },
+  {
+    path: 'chat-support', component: ChatSupportComponent
   },
   ...familyRoutes,
   ...adminRoutes,

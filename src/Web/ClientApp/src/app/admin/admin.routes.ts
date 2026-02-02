@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import {Routes} from '@angular/router';
 import {auditsResolver} from "../resolvers/admin/audits/audits.resolver";
 import {superAdminGuard} from "../core/guard/superadmin.guard";
 import {familyResolver} from "../resolvers/admin/family/family.resolver";
@@ -9,21 +9,23 @@ import {HeadDataFormComponent} from "../head-data-form/head-data-form.component"
 import {profileResolver} from "../resolvers/profile/profile.resolver";
 import {PersonDetailsComponent} from "../shared/person-details/person-details.component";
 import {notificationsRoutes} from "../group-notifications/group-notifications.routes";
+import {ChatSupportComponent} from "./chat-support/chat-support.component";
+import {ChatComponent} from "./chat-support/chat/chat.component";
 
 export const adminRoutes: Routes = [
   {
     path: 'admin',
-    data: { breadcrumb: 'admin' },
+    data: {breadcrumb: 'admin'},
     children: [
       {
         path: 'employees',
         loadChildren: () => import('./employees/employees.module')
           .then(file => file.EMPLOYEE_ROUTES),
-        data: { breadcrumb: 'breadcrumb.employees'}
+        data: {breadcrumb: 'breadcrumb.employees'}
       },
       {
         path: 'people',
-        data: { breadcrumb: 'breadcrumb.people'},
+        data: {breadcrumb: 'breadcrumb.people'},
         loadChildren: () => import('./people/people.module')
           .then(file => file.PEOPLE_ROUTES),
       },
@@ -31,37 +33,37 @@ export const adminRoutes: Routes = [
         path: 'action-history',
         loadComponent: () => import('./action-history/action-history.component')
           .then(x => x.ActionHistoryComponent),
-        resolve: { paginatedList: actionHistoryResolver },
+        resolve: {paginatedList: actionHistoryResolver},
         runGuardsAndResolvers: 'always',
-        data: { breadcrumb: 'breadcrumb.actionHistory'}
+        data: {breadcrumb: 'breadcrumb.actionHistory'}
       },
       {
         path: 'lost-properties',
-        data: { breadcrumb: 'breadcrumb.lostProperties' },
+        data: {breadcrumb: 'breadcrumb.lostProperties'},
         loadChildren: () => import('./lost-properties/lost-properties.routes')
           .then(l => l.lostPropertiesRoutes)
       },
       {
         path: 'audit',
         loadComponent: () => import('./audit/audit.component').then(a => a.AuditComponent),
-        resolve: { paginatedList: auditsResolver },
+        resolve: {paginatedList: auditsResolver},
         runGuardsAndResolvers: 'always',
-        data: { breadcrumb: 'breadcrumb.audit' },
+        data: {breadcrumb: 'breadcrumb.audit'},
         canActivate: [superAdminGuard]
       },
       {
         path: 'family',
-        data: { breadcrumb: 'breadcrumb.family' },
+        data: {breadcrumb: 'breadcrumb.family'},
         children: [
           {
             path: '',
             runGuardsAndResolvers: 'always',
             loadComponent: () => import('./family/family.component').then(f => f.FamilyComponent),
-            resolve: { paginatedList: familyResolver },
+            resolve: {paginatedList: familyResolver},
           },
           {
             path: ':id',
-            data: { breadcrumb: 'PERSON_DYNAMIC' },
+            data: {breadcrumb: 'PERSON_DYNAMIC'},
             children: [
               {
                 path: '',
@@ -99,21 +101,27 @@ export const adminRoutes: Routes = [
       },
       {
         path: 'co-owners',
-        data: { breadcrumb: 'breadcrumb.coOwners' },
+        data: {breadcrumb: 'breadcrumb.coOwners'},
         children: [
           {
             path: '',
             loadComponent: () => import('./lost-properties/co-owners-list/co-owners-list.component')
               .then(x => x.CoOwnersListComponent),
-            resolve: { paginatedList: coOwnersListResolver },
+            resolve: {paginatedList: coOwnersListResolver},
             runGuardsAndResolvers: 'always',
           },
           {
             path: ':id',
-            data: { breadcrumb: 'PERSON_DYNAMIC' },
+            data: {breadcrumb: 'PERSON_DYNAMIC'},
             loadComponent: () => import('./lost-properties/co-owners-list/co-owners-properties/co-owners-properties.component')
               .then(x => x.CoOwnersPropertiesComponent),
           },
+        ]
+      },
+      {
+        path: 'chat-support', component: ChatSupportComponent,
+        children: [
+          { path: ':id', component: ChatComponent }
         ]
       },
       ...notificationsRoutes
