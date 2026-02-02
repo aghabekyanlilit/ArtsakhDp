@@ -1,0 +1,44 @@
+<div class="main">
+  <div class="chat-wrapper">
+    @if (loading()) {
+      <div class="spinner">
+        <app-loader></app-loader>
+      </div>
+    } @else {
+      <div class="chat-title">
+        <h1>Чат с поддержкой</h1>
+        <mat-form-field class="example-form-field" appearance="outline">
+          <input matInput type="text" placeholder="Search in messages...">
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+      </div>
+      @if (messages().length !== 0) {
+        <div class="chat-body" #chatBody>
+          <div class="date-container">
+            <mat-divider></mat-divider>
+            <div>26 January 2026</div>
+            <mat-divider></mat-divider>
+          </div>
+          <app-message *ngFor="let msg of messages()" [message]="msg" [currentUserId]="user()?.id"></app-message>
+        </div>
+      } @else {
+        <div class="empty-container">
+          <div class="icon-container">
+            <mat-icon class="material-icons-outlined">message</mat-icon>
+          </div>
+          <div class="mat-title-medium">No conversations yet.</div>
+          <div class="mat-body-medium">Our support team is ready to help. Start a new conversation.</div>
+        </div>
+      }
+      <form [formGroup]="formGroup" class="chat-input" (ngSubmit)="sendMessage()">
+        <mat-form-field appearance="outline">
+        <textarea matInput formControlName="body" rows="1" placeholder="Type a message..."
+                  (input)="onInput($event)"></textarea>
+        </mat-form-field>
+        <button mat-mini-fab class="send-msg-button" matSuffix type="submit">
+          <mat-icon>arrow_upward</mat-icon>
+        </button>
+      </form>
+    }
+  </div>
+</div>

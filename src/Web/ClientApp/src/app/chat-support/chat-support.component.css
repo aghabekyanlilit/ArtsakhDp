@@ -1,0 +1,129 @@
+.main {
+  height: 100%;
+  padding: 20px;
+}
+
+.chat-wrapper {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #D8D9E2;
+  border-radius: 20px;
+}
+
+.chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 0;
+
+  .date-container {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 10px 20px;
+
+    mat-divider {
+      flex: 1;
+      border-top-color: #D8D9E2;
+    }
+
+    div {
+      white-space: nowrap;
+      font-weight: 500;
+      font-size: 14px;
+      /* material-theme/sys/light/on-secondary-container */
+      color: #465A7F;
+    }
+  }
+}
+
+.empty-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+  gap: 15px;
+  color: #424752;
+
+  .icon-container {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #F2F3FC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon {
+      color: #00458F;
+      width: 32px;
+      height: 32px;
+      font-size: 32px;
+    }
+  }
+
+}
+
+.chat-input {
+  width: 100%;
+  padding: 15px;
+  position: relative;
+
+  mat-form-field {
+    width: 100%;
+    position: relative;
+    background-color: #F9F9FF;
+
+    .mat-mdc-notch-piece {
+      border-color: #D8D9E2;
+    }
+
+    textarea {
+      resize: none;
+      overflow: hidden;
+    }
+
+    .mat-mdc-form-field-subscript-wrapper {
+      display: none;
+    }
+
+  }
+
+  .send-msg-button {
+    position: absolute;
+    bottom: 24px;
+    right: 0;
+    transform: translateX(-50%);
+  }
+}
+
+.chat-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  gap: 10px;
+  border-bottom: 1px solid #D8D9E2;
+  border-radius: 10px 10px 0 0;
+
+  h1 {
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 28px;
+    /*//material-theme/sys/light/primary*/
+    color: #00458F;
+    margin: 0;
+  }
+
+  .mdc-text-field--outlined .mat-mdc-form-field-infix {
+    padding: 5px 0;
+    min-height: auto;
+  }
+
+  .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}
