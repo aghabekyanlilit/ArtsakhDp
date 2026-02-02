@@ -1,0 +1,19 @@
+  <div>
+    @if (messages().length !== 0) {
+      <div class="date-container">
+        <mat-divider></mat-divider>
+        <div>26 January 2026</div>
+        <mat-divider></mat-divider>
+      </div>
+      @for (msg of messages(); track msg.id) {
+        <app-message [message]="msg"></app-message>
+      }
+    } @else {
+      <div class="empty-container">
+        <div class="icon-container">
+          <mat-icon class="material-icons-outlined">message</mat-icon>
+        </div>
+        <div class="mat-title-medium">No conversations yet.</div>
+      </div>
+    }
+  </div>

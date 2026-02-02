@@ -1,0 +1,90 @@
+<div class="main">
+  <div class="chat-wrapper">
+    @if (loading()) {
+      <div class="spinner">
+        <app-loader></app-loader>
+      </div>
+    } @else {
+      <div class="chat-container">
+        <div class="conversations">
+          <div class="header flex-column gap-20">
+            <div class="mat-title-large">Чат поддержки</div>
+            <mat-form-field class="example-form-field" appearance="outline">
+              <input matInput type="text" placeholder="Search user...">
+              <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
+          </div>
+          @if (conversations()?.length !== 0) {
+            <mat-selection-list [multiple]="false" [hideSingleSelectionIndicator]="true"
+                                [(ngModel)]="selected" #conversationsList>
+              @for (item of conversations(); track item.id) {
+                <mat-list-option
+                  (click)="getMessages(item.id); activeLink=item.id;" [value]="item">
+                  <div class="flex-row gap-5 user">
+                    <!--    <img class="avatar" [src]="item.imgUrl ? item.imgUrl : 'assets/images/default-avatar-male.svg'"
+                             height="30" width="30"/>-->
+                    <img class="avatar" [src]="'assets/images/default-avatar-male.svg'" height="30" width="30"/>
+                    <div>
+                    </div>
+                    <div class="flex-column">
+                      <div class="mat-label-large name">{{ item.participant.displayName }}</div>
+                      <div class="flex-row gap-5">
+                        <div class="ellipsis mat-label-small">{{ item.lastMessage.body }}</div>
+                        <div class="mat-label-small date">{{ item.createdAt | date: 'd/M/yy' }}</div>
+                      </div>
+                    </div>
+                    @if (item.unreadMessagesCount > 0) {
+                      <div class="unseenMessagesCount mat-label-small">{{ item.unreadMessagesCount }}</div>
+                    }
+                  </div>
+                </mat-list-option>
+              }
+            </mat-selection-list>
+          } @else {
+            <div class="empty-container">
+              <div class="icon-container">
+                <mat-icon class="material-icons-outlined">question_answer</mat-icon>
+              </div>
+              <div class="mat-title-medium">No conversations yet.</div>
+            </div>
+          }
+        </div>
+        <div class="conversation-container">
+          @if (hasSelection) {
+            <div class="chat-title">
+              <div class="flex-row-center gap-10">
+                <img class="avatar" [src]="'assets/images/default-avatar-male.svg'"
+                     height="30" width="30"/>
+                <div class="mat-title-medium name">{{ selected[0]?.participant?.displayName }}</div>
+              </div>
+              <mat-form-field class="example-form-field" appearance="outline">
+                <input matInput type="text" placeholder="Search in messages...">
+                <mat-icon matPrefix>search</mat-icon>
+              </mat-form-field>
+            </div>
+            <div class="chat-body" #chatBody>
+              <router-outlet></router-outlet>
+            </div>
+            <form [formGroup]="formGroup" class="chat-input" (ngSubmit)="sendMessage()">
+              <mat-form-field appearance="outline">
+                <textarea matInput formControlName="body" rows="1" placeholder="Type a message..."
+                          (input)="onInput($event)"></textarea>
+              </mat-form-field>
+              <button mat-mini-fab class="send-msg-button" matSuffix type="submit">
+                <mat-icon>arrow_upward</mat-icon>
+              </button>
+            </form>
+          } @else {
+            <div class="empty-container">
+              <div class="icon-container">
+                <mat-icon class="material-icons-outlined">message</mat-icon>
+              </div>
+              <div class="mat-title-medium">Выберите чат</div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
