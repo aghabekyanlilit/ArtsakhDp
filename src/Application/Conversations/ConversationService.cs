@@ -326,6 +326,9 @@ public class ConversationService(
                 .ThenInclude(p => p.User)
                     .ThenInclude(u => u.Person)
                         .ThenInclude(p => p.PersonTranslations)
+            .Include(c => c.Participants)
+                .ThenInclude(p => p.User)
+                    .ThenInclude(u => u.ProfilePhoto)
             .Include(c => c.Messages)
                 .ThenInclude(m => m.Sender)
                     .ThenInclude(s => s.Person)
@@ -385,6 +388,23 @@ public class ConversationService(
             };
         }
 
+        FileMetadataResponse? profilePhoto = null;
+
+        if (participant.User.EmployeeProfile == null && participant.User.ProfilePhoto != null)
+        {
+            var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+            profilePhoto = new FileMetadataResponse
+            {
+                Id = participant.User.ProfilePhoto.Id,
+                Filename = participant.User.ProfilePhoto.Filename,
+                Path = participant.User.ProfilePhoto.Path,
+                FileSize = participant.User.ProfilePhoto.FileSize,
+                Extenstion = participant.User.ProfilePhoto.Extenstion,
+                CopyPath = $"{copyPath}/{participant.User.ProfilePhoto.Path}"
+            };
+        }
+
         return new ConversationResponse
         {
             Id = conversation.Id,
@@ -394,7 +414,8 @@ public class ConversationService(
             {
                 UserId = participant.UserId,
                 DisplayName = participantName,
-                LastReadAt = participant.LastReadAt
+                LastReadAt = participant.LastReadAt,
+                ProfilePhoto = profilePhoto
             },
             LastMessage = lastMessage
         };
