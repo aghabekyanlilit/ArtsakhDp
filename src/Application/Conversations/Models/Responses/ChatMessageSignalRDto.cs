@@ -1,0 +1,11 @@
+﻿namespace ArtsakhApp.Application.Conversations.Models.Responses;
+
+public sealed record ChatMessageSignalRDto
+{
+    public Guid Id { get; init; }
+    public Guid ConversationId { get; init; }
+    public string SenderId { get; init; } = default!;
+    public string SenderName { get; init; } = default!;
+    public string Body { get; init; } = default!;
+    public DateTimeOffset CreatedAt { get; init; }
+}

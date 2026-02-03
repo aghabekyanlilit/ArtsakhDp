@@ -527,12 +527,44 @@ public class ConversationService(
             .Distinct()
             .ToList();
 
+        var dto = await BuildSignalRDto(message.Id, ct);
+
         await hubContext.Clients.Users(targetIds)
             .SendAsync("ReceiveMessage", new
             {
                 ConversationId = conversation.Id,
-                Message = message
+                Message = dto
             });
+    }
+
+    private async Task<ChatMessageSignalRDto> BuildSignalRDto(
+        Guid messageId,
+        CancellationToken ct)
+    {
+        return await context.ChatMessages
+            .AsNoTracking()
+            .Where(m => m.Id == messageId)
+            .Select(m => new ChatMessageSignalRDto
+            {
+                Id = m.Id,
+                ConversationId = m.ConversationId,
+                SenderId = m.SenderId,
+                SenderName =
+                    m.Sender.EmployeeProfile != null
+                        ? m.Sender.EmployeeProfile.FirstName + " " + m.Sender.EmployeeProfile.LastName
+                        : m.Sender.Person.PersonTranslations
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault()
+                          ?? m.Sender.UserName
+                          ?? "Unknown",
+                //SenderAvatarUrl =
+                //    m.Sender.EmployeeProfile != null
+                //        ? m.Sender.EmployeeProfile.PhotoUrl
+                //        : m.Sender.Person.PhotoUrl,
+                Body = m.Body,
+                CreatedAt = m.CreatedAt
+            })
+            .SingleAsync(ct);
     }
 
     public async Task<List<string>> GetParticipantUserIdsAsync(Guid conversationId)
