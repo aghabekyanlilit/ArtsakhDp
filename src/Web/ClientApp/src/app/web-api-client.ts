@@ -1594,7 +1594,7 @@ export class CommunitiesClient implements ICommunitiesClient {
 export interface IConversationsClient {
     conversations_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfConversationResponse>;
     conversations_GetMessages(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
-    conversations_GetConversationWithUser(userId: string | undefined, language: Language | undefined): Observable<ConversationResponse>;
+    conversations_GetConversationWithUser(search: string | undefined, language: Language | undefined): Observable<ConversationResponse>;
     conversations_SendMessage(request: SendMessageCommand): Observable<ChatMessageResponse>;
     conversations_MarkAsRead(command: MarkAsReadCommand): Observable<FileResponse>;
     conversations_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
@@ -1739,12 +1739,12 @@ export class ConversationsClient implements IConversationsClient {
         return _observableOf(null as any);
     }
 
-    conversations_GetConversationWithUser(userId: string | undefined, language: Language | undefined): Observable<ConversationResponse> {
+    conversations_GetConversationWithUser(search: string | undefined, language: Language | undefined): Observable<ConversationResponse> {
         let url_ = this.baseUrl + "/api/Conversations/with-user?";
-        if (userId === null)
-            throw new Error("The parameter 'userId' cannot be null.");
-        else if (userId !== undefined)
-            url_ += "UserId=" + encodeURIComponent("" + userId) + "&";
+        if (search === null)
+            throw new Error("The parameter 'search' cannot be null.");
+        else if (search !== undefined)
+            url_ += "Search=" + encodeURIComponent("" + search) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
@@ -10351,6 +10351,7 @@ export class ParticipantResponse implements IParticipantResponse {
     userId?: string;
     displayName?: string | undefined;
     lastReadAt?: Date | undefined;
+    profilePhoto?: FileMetadataResponse | undefined;
 
     constructor(data?: IParticipantResponse) {
         if (data) {
@@ -10366,6 +10367,7 @@ export class ParticipantResponse implements IParticipantResponse {
             this.userId = _data["userId"];
             this.displayName = _data["displayName"];
             this.lastReadAt = _data["lastReadAt"] ? new Date(_data["lastReadAt"].toString()) : <any>undefined;
+            this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
         }
     }
 
@@ -10381,6 +10383,7 @@ export class ParticipantResponse implements IParticipantResponse {
         data["userId"] = this.userId;
         data["displayName"] = this.displayName;
         data["lastReadAt"] = this.lastReadAt ? this.lastReadAt.toISOString() : <any>undefined;
+        data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
         return data;
     }
 }
@@ -10389,6 +10392,63 @@ export interface IParticipantResponse {
     userId?: string;
     displayName?: string | undefined;
     lastReadAt?: Date | undefined;
+    profilePhoto?: FileMetadataResponse | undefined;
+}
+
+export class FileMetadataResponse implements IFileMetadataResponse {
+    id?: string;
+    filename?: string;
+    path?: string;
+    extenstion?: string;
+    fileSize?: number;
+    copyPath?: string;
+
+    constructor(data?: IFileMetadataResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.filename = _data["filename"];
+            this.path = _data["path"];
+            this.extenstion = _data["extenstion"];
+            this.fileSize = _data["fileSize"];
+            this.copyPath = _data["copyPath"];
+        }
+    }
+
+    static fromJS(data: any): FileMetadataResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new FileMetadataResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["filename"] = this.filename;
+        data["path"] = this.path;
+        data["extenstion"] = this.extenstion;
+        data["fileSize"] = this.fileSize;
+        data["copyPath"] = this.copyPath;
+        return data;
+    }
+}
+
+export interface IFileMetadataResponse {
+    id?: string;
+    filename?: string;
+    path?: string;
+    extenstion?: string;
+    fileSize?: number;
+    copyPath?: string;
 }
 
 export class ChatMessageResponse implements IChatMessageResponse {
@@ -13223,6 +13283,7 @@ export class PersonResponse implements IPersonResponse {
     disableDate?: Date | undefined;
     disableReason?: string | undefined;
     isUser?: boolean;
+    conversationId?: string | undefined;
 
     constructor(data?: IPersonResponse) {
         if (data) {
@@ -13250,6 +13311,7 @@ export class PersonResponse implements IPersonResponse {
             this.disableDate = _data["disableDate"] ? new Date(_data["disableDate"].toString()) : <any>undefined;
             this.disableReason = _data["disableReason"];
             this.isUser = _data["isUser"];
+            this.conversationId = _data["conversationId"];
         }
     }
 
@@ -13277,6 +13339,7 @@ export class PersonResponse implements IPersonResponse {
         data["disableDate"] = this.disableDate ? this.disableDate.toISOString() : <any>undefined;
         data["disableReason"] = this.disableReason;
         data["isUser"] = this.isUser;
+        data["conversationId"] = this.conversationId;
         return data;
     }
 }
@@ -13297,6 +13360,7 @@ export interface IPersonResponse {
     disableDate?: Date | undefined;
     disableReason?: string | undefined;
     isUser?: boolean;
+    conversationId?: string | undefined;
 }
 
 export enum IdentityDocumentType {
@@ -13494,62 +13558,6 @@ export interface IPersonDetailBaseResponse {
     verificationStatus?: VerificationStatus;
     personFiles?: FileMetadataResponse[];
     personTranslations?: PersonTranslationResponse[];
-}
-
-export class FileMetadataResponse implements IFileMetadataResponse {
-    id?: string;
-    filename?: string;
-    path?: string;
-    extenstion?: string;
-    fileSize?: number;
-    copyPath?: string;
-
-    constructor(data?: IFileMetadataResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.filename = _data["filename"];
-            this.path = _data["path"];
-            this.extenstion = _data["extenstion"];
-            this.fileSize = _data["fileSize"];
-            this.copyPath = _data["copyPath"];
-        }
-    }
-
-    static fromJS(data: any): FileMetadataResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new FileMetadataResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["filename"] = this.filename;
-        data["path"] = this.path;
-        data["extenstion"] = this.extenstion;
-        data["fileSize"] = this.fileSize;
-        data["copyPath"] = this.copyPath;
-        return data;
-    }
-}
-
-export interface IFileMetadataResponse {
-    id?: string;
-    filename?: string;
-    path?: string;
-    extenstion?: string;
-    fileSize?: number;
-    copyPath?: string;
 }
 
 export class PersonTranslationResponse implements IPersonTranslationResponse {

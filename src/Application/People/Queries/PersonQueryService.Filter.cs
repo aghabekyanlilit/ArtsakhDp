@@ -46,7 +46,16 @@ public partial class PersonQueryService
                 },
                 CreatedAt = p.Created,
                 DisableDate = p.User != null ? p.User.DisableDate : null,
-                DisableReason = p.User != null ? p.User.DisableReason : null
+                DisableReason = p.User != null ? p.User.DisableReason : null,
+                ConversationId = p.User != null
+                    ? p.User.Id != null
+                        ? context.ConversationParticipants
+                            .Where(cp => cp.UserId == p.User.Id && cp.Conversation.Type == ConversationType.Support)
+                            .OrderByDescending(cp => cp.Conversation.CreatedAt)
+                            .Select(cp => cp.ConversationId)
+                            .FirstOrDefault()
+                        : null
+                    : (Guid?)null
             });
 
         var people = await projectedQuery
@@ -116,7 +125,8 @@ public partial class PersonQueryService
                 },
                 Status = p.VerificationStatus,
                 DisableDate = p.DisableDate,
-                DisableReason = p.DisableReason
+                DisableReason = p.DisableReason,
+                ConversationId = p.ConversationId
             };
         }).ToList();
 

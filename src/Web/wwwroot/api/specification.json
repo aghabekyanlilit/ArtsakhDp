@@ -1531,7 +1531,7 @@
         "operationId": "Conversations_GetConversationWithUser",
         "parameters": [
           {
-            "name": "UserId",
+            "name": "Search",
             "in": "query",
             "schema": {
               "type": "string"
@@ -9307,6 +9307,40 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "profilePhoto": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FileMetadataResponse"
+              }
+            ]
+          }
+        }
+      },
+      "FileMetadataResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "extenstion": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "copyPath": {
+            "type": "string"
           }
         }
       },
@@ -10940,6 +10974,11 @@
           },
           "isUser": {
             "type": "boolean"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
           }
         }
       },
@@ -11118,32 +11157,6 @@
             "items": {
               "$ref": "#/components/schemas/PersonTranslationResponse"
             }
-          }
-        }
-      },
-      "FileMetadataResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "filename": {
-            "type": "string"
-          },
-          "path": {
-            "type": "string"
-          },
-          "extenstion": {
-            "type": "string"
-          },
-          "fileSize": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "copyPath": {
-            "type": "string"
           }
         }
       },

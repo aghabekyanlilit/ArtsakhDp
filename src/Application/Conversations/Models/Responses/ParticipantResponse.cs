@@ -1,4 +1,6 @@
-﻿namespace ArtsakhApp.Application.Conversations.Models.Responses;
+﻿using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+
+namespace ArtsakhApp.Application.Conversations.Models.Responses;
 
 public class ParticipantResponse
 {
@@ -7,4 +9,5 @@ public class ParticipantResponse
     //public bool IsAdmin { get; set; }
     //public bool IsEmployee { get; set; }
     public DateTimeOffset? LastReadAt { get; set; }
+    public FileMetadataResponse? ProfilePhoto { get; set; }
 }

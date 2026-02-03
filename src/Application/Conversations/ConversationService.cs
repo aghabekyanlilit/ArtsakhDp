@@ -8,6 +8,7 @@ using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
@@ -19,7 +20,8 @@ namespace ArtsakhApp.Application.Conversations;
 public class ConversationService(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
-    IHubContext<HubService> hubContext) : IConversationService
+    IHubContext<HubService> hubContext,
+    IFileMetadataUrlHelper fileMetadataUrlHelper) : IConversationService
 {
     public async Task<PaginatedList<ConversationResponse>> GetUserConversationsAsync(
         GetUserConversationsQuery request,
@@ -69,7 +71,15 @@ public class ConversationService(
                     {
                         p.UserId,
                         Translations = p.User.Person.PersonTranslations,
-                        p.LastReadAt
+                        p.LastReadAt,
+                        ProfilePhoto = p.User.ProfilePhoto != null ? new
+                        {
+                            p.User.ProfilePhoto.Id,
+                            p.User.ProfilePhoto.Filename,
+                            p.User.ProfilePhoto.Path,
+                            p.User.ProfilePhoto.FileSize,
+                            p.User.ProfilePhoto.Extenstion
+                        } : null
                     })
                     .FirstOrDefault(),
                 UserLastReadAt = c.Participants
@@ -89,6 +99,21 @@ public class ConversationService(
                     ?? c.Participant?.Translations
                         .Select(t => t.FirstName + " " + t.LastName)
                         .FirstOrDefault();
+
+                FileMetadataResponse? profilePhoto = null;
+                if (c.Participant?.ProfilePhoto != null)
+                {
+                    var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+                    profilePhoto = new FileMetadataResponse
+                    {
+                        Id = c.Participant.ProfilePhoto.Id,
+                        Filename = c.Participant.ProfilePhoto.Filename,
+                        Path = c.Participant.ProfilePhoto.Path,
+                        FileSize = c.Participant.ProfilePhoto.FileSize,
+                        Extenstion = c.Participant.ProfilePhoto.Extenstion,
+                        CopyPath = $"{copyPath}/{c.Participant.ProfilePhoto.Path}"
+                    };
+                }
 
                 string? senderName = null;
                 if (c.LastMessage != null)
@@ -113,7 +138,8 @@ public class ConversationService(
                     {
                         UserId = c.Participant.UserId,
                         DisplayName = participantName,
-                        LastReadAt = c.Participant.LastReadAt
+                        LastReadAt = c.Participant.LastReadAt,
+                        ProfilePhoto = profilePhoto,
                     },
                     LastMessage = c.LastMessage == null ? null : new ChatMessageResponse
                     {
@@ -291,7 +317,8 @@ public class ConversationService(
 
     public async Task<ConversationResponse?> GetConversationAsync(GetConversationQuery query, CancellationToken cancellationToken)
     {
-        var langCode = LanguageHelper.ToCode(query.Language); 
+        var search = query.Search.Trim();
+        var langCode = LanguageHelper.ToCode(query.Language);
 
         var conversation = await context.Conversations
             .AsNoTracking()
@@ -299,20 +326,17 @@ public class ConversationService(
                 .ThenInclude(p => p.User)
                     .ThenInclude(u => u.Person)
                         .ThenInclude(p => p.PersonTranslations)
-            .Include(c => c.Participants)
-                .ThenInclude(p => p.User)
-                    .ThenInclude(u => u.EmployeeProfile)
             .Include(c => c.Messages)
                 .ThenInclude(m => m.Sender)
                     .ThenInclude(s => s.Person)
                         .ThenInclude(p => p.PersonTranslations)
-            .Include(c => c.Messages)
-                .ThenInclude(m => m.Sender)
-                    .ThenInclude(s => s.EmployeeProfile)
             .FirstOrDefaultAsync(c =>
-                c.Participants.Any(p => p.UserId == query.UserId) &&
-                c.Type == ConversationType.Support,
-                cancellationToken);
+                c.Type == ConversationType.Support
+                && c.Participants.Any(p =>
+                    p.User.Person.PersonTranslations.Any(t =>
+                    t.FirstName.Contains(search) ||
+                    t.LastName.Contains(search)
+                )), cancellationToken);
 
         if (conversation == null)
             return null;
@@ -377,8 +401,8 @@ public class ConversationService(
     }
 
     public async Task<ChatMessageResponse> SendMessageAsync(
-    SendMessageCommand command,
-    CancellationToken cancellationToken)
+        SendMessageCommand command,
+        CancellationToken cancellationToken)
     {
         var senderId = currentUserService.Id!;
         var isEmployee = currentUserService.IsEmployee();

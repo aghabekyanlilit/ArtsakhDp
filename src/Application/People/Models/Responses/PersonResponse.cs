@@ -19,4 +19,5 @@ public class PersonResponse
     public DateTimeOffset? DisableDate { get; set; }
     public string? DisableReason { get; set; }
     public bool IsUser { get; set; }
+    public Guid? ConversationId { get; set; }
 }
