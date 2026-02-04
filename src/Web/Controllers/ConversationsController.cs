@@ -88,14 +88,11 @@ public class ConversationsController(IConversationService conversationService) :
     }
 
     [HttpGet("support-conversation")]
-    public async Task<ActionResult<Guid>> GetSupportConversationId(CancellationToken cancellationToken)
+    public async Task<ActionResult<Guid?>> GetSupportConversationId(CancellationToken cancellationToken)
     {
         var conversationId =
             await conversationService.GetUserSupportConversationIdAsync(cancellationToken);
 
-        if (!conversationId.HasValue)
-            return NotFound();
-
-        return Ok(conversationId.Value);
+        return Ok(conversationId);
     }
 }
