@@ -87,12 +87,17 @@ public class ConversationsController(IConversationService conversationService) :
         return Ok(count);
     }
 
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [HttpGet("support-conversation")]
-    public async Task<ActionResult<Guid?>> GetSupportConversationId(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetSupportConversationId(
+      CancellationToken cancellationToken)
     {
         var conversationId =
             await conversationService.GetUserSupportConversationIdAsync(cancellationToken);
 
-        return Ok(conversationId);
+        return new JsonResult(conversationId)
+        {
+            StatusCode = StatusCodes.Status200OK
+        };
     }
 }
