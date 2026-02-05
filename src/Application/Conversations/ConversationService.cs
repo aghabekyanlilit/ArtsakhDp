@@ -48,6 +48,7 @@ public class ConversationService(
 
         var conversations = await context.Conversations
             .AsNoTracking()
+            .Include(c => c.Messages)
             .Where(c => pagedConversationIds.Contains(c.Id))
             .Select(c => new
             {
@@ -152,7 +153,7 @@ public class ConversationService(
                     UnreadMessagesCount = c.LastMessage == null || c.UserLastReadAt == null
                         ? 0
                         : c.Conversation.Messages.Count(m =>
-                        m.SenderId != currentUserService.Id && 
+                        m.SenderId != currentUserService.Id &&
                         m.CreatedAt > c.UserLastReadAt)
                 };
             })
