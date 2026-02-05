@@ -47,4 +47,8 @@ public interface IPersonQueryService
     Task<PaginatedList<OrphanedPersonResponse>> GetOrphanedPeopleAsync(
             GetOrphanedPeopleQuery query,
             CancellationToken cancellationToken);
+
+    Task<PersonNamePhotoResponse> GetPersonNameAndPhotoAsync(
+        GetPersonNameAndPhotoQuery query,
+        CancellationToken cancellationToken);
 }
