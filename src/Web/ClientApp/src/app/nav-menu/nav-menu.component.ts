@@ -28,10 +28,8 @@ import {MatBadge} from "@angular/material/badge";
     RouterLink,
     NgClass,
     RouterLinkActive,
-    AsyncPipe,
     MatButtonModule,
     MatMenuModule,
-    NgIf,
     TranslateModule,
     BreadcrumbComponent,
     MatBadge
