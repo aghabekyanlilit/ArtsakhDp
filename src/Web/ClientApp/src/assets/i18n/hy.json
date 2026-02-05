@@ -32,7 +32,7 @@
     "actionHistory": "Գործողությունների պատմություն",
     "removedPeople": "Հեռացված մարդիկ",
     "coOwners": "Համասեփականատերեր",
-    "chatSupport": "Chat support"
+    "chatSupport": "Հաղորդագրություններ"
   },
   "breadcrumb": {
     "family": "Ընտանիք",
@@ -703,5 +703,15 @@
     "title": "Էջը չի գտնվել",
     "description": "Ձեր կողմից որոնվող էջը հասանելի չէ կամ գոյություն չունի։",
     "backHomeButton": "Վերադառնալ գլխավոր էջ"
+  },
+  "supportChat": {
+    "title": "Աջակցության չատ",
+    "chatWithSupport": "Չատ աջակցության հետ",
+    "searchUser": "Որոնել օգտատիրոջը...",
+    "searchMessage": "Որոնել հաղորդագրություններում...",
+    "noConversationsYet": "Դեռ չկան զրույցներ։",
+    "selectChat": "Ընտրեք չատը",
+    "startNewConversation": "Մեր աջակցության թիմը պատրաստ է օգնել։ Սկսեք նոր զրույց։",
+    "typeMessage": "Գրեք հաղորդագրություն..."
   }
 }

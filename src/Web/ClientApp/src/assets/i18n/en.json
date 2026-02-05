@@ -703,5 +703,15 @@
     "title": "Page not found",
     "description": "The page you are looking for is unavailable or does not exist.",
     "backHomeButton": "Go to home page"
+  },
+  "supportChat": {
+    "title": "Support Chat",
+    "chatWithSupport": "Chat with Support",
+    "searchUser": "Search user...",
+    "searchMessage": "Search in messages...",
+    "noConversationsYet": "No conversations yet.",
+    "selectChat": "Select a chat",
+    "startNewConversation": "Our support team is ready to help. Start a new conversation.",
+    "typeMessage": "Type a message..."
   }
 }
