@@ -1,13 +1,13 @@
-@use '@angular/material' as mat;
-@use 'sass:map';
+@use "@angular/material" as mat;
+@use "sass:map";
 
 $theme: mat.define-theme(
-    (
-      color: (
-        theme-type: light,
-        primary: mat.$azure-palette
-      )
-    )
+  (
+    color: (
+      theme-type: light,
+      primary: mat.$azure-palette,
+    ),
+  )
 );
 $typography: mat.define-typography();
 
@@ -32,12 +32,13 @@ $typography: mat.define-typography();
   --mdc-error-40: #{mat.get-theme-color($theme, error, 40)};
   --mdc-error-95: #{mat.get-theme-color($theme, error, 95)};
 
-  --pomegranate: #B92025;
-  --pomegranate-bright: #E50011;
+  --pomegranate: #b92025;
+  --pomegranate-bright: #e50011;
   --success: #00a751;
 }
 
-html, body {
+html,
+body {
   height: 100%;
 }
 
@@ -49,10 +50,15 @@ body {
 @include mat.core();
 @include mat.color-variants-backwards-compatibility($theme);
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+  box-shadow:
+    0 0 0 0.1rem white,
+    0 0 0 0.25rem #258cfb;
 }
-
 
 @import "bootstrap/scss/bootstrap.scss";
 
@@ -129,16 +135,16 @@ main.container {
   }
 }
 
-.align-items{
-  &-start{
+.align-items {
+  &-start {
     align-content: flex-start;
   }
 
-  &-center{
+  &-center {
     align-items: center;
   }
 
-  &-end{
+  &-end {
     align-content: flex-end;
   }
 }
@@ -203,8 +209,12 @@ main.container {
 /*.bg-gradient {
   background: linear-gradient(270.66deg, var(--pomegranate-bright) 14.48%, var(--pomegranate) 96.6%) !important;
 }*/
-button.bg-gradient:not(:disabled){
-  background: linear-gradient(270.66deg, var(--pomegranate-bright) 14.48%, var(--pomegranate) 96.6%) !important;
+button.bg-gradient:not(:disabled) {
+  background: linear-gradient(
+    270.66deg,
+    var(--pomegranate-bright) 14.48%,
+    var(--pomegranate) 96.6%
+  ) !important;
 }
 
 .dot {
@@ -225,7 +235,12 @@ button.bg-gradient:not(:disabled){
 table {
   border: 1px solid var(--mdc-neutral-90) !important;
 
-  thead, tbody, tfoot, tr, td, th {
+  thead,
+  tbody,
+  tfoot,
+  tr,
+  td,
+  th {
     border-color: var(--mdc-neutral-90) !important;
   }
 }
@@ -265,7 +280,10 @@ table {
     width: 5px !important;
   }
 
-  .mat-mdc-text-field-wrapper .mat-mdc-form-field-flex .mdc-notched-outline--notched .mat-mdc-floating-label {
+  .mat-mdc-text-field-wrapper
+    .mat-mdc-form-field-flex
+    .mdc-notched-outline--notched
+    .mat-mdc-floating-label {
     top: 28px !important;
   }
 
@@ -309,18 +327,16 @@ table {
   background: var(--mdc-neutral-70);
 }
 
-
 .home {
   height: -webkit-fill-available;
 }
-
 
 //.mat-mdc-outlined-button:not(:disabled) {
 .mat-mdc-dialog-actions .mat-mdc-button:not(:disabled) {
   color: var(--mdc-neutral-20) !important;
 }
 
-.mat-spinner-container{
+.mat-spinner-container {
   position: fixed;
   width: 100vw;
   height: 100vh;
@@ -332,8 +348,7 @@ table {
   left: 0;
 }
 
-
-.spinner{
+.spinner {
   display: flex;
   justify-content: center;
   width: 100%;
@@ -377,8 +392,6 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
   display: none !important;
 }
 
-
-
 .mat-mdc-form-field {
   .mat-mdc-form-field-wrapper {
     padding-bottom: 0;
@@ -408,3 +421,95 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
   margin-top: -16px;
 }
 */
+
+/* Flex */
+.flex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  &-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    &-nowrap {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+
+    &-center {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    &-spaced {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    &-spaced-nowrap {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    &-end {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    &-start {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: center;
+    }
+  }
+
+  &-column {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+
+    &-center {
+      display: flex;
+      flex-wrap: wrap;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    &-start {
+      display: flex;
+      flex-wrap: wrap;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+
+    &-start-evenly {
+      display: flex;
+      flex-wrap: wrap;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: flex-start;
+    }
+
+    &-end {
+      display: flex;
+      flex-wrap: wrap;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+    }
+  }
+}

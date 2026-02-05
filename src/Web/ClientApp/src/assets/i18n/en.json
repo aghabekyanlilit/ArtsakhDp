@@ -1,5 +1,6 @@
 {
   "save": "Save",
+  "send": "Send",
   "saveChanges": "Save changes",
   "edit": "Edit",
   "details": "Details",
@@ -18,6 +19,7 @@
   "minimum": "Minimum",
   "maximum": "Maximum",
   "amd": "AMD",
+  "editorPlaceholder": "Type here...",
   "navbar": {
     "family": "Family",
     "lostProperty": "Lost property",

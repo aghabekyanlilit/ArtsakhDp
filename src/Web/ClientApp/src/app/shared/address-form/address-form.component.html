@@ -1,45 +1,101 @@
-<div class="address-form" [formGroup]="formGroup"
-     [ngClass]="columnStyle ? 'flex-column' : 'flex-row-wrap gap-20'">
-  <mat-form-field appearance="outline"
-                  *ngIf="republicFilter !== RepublicFilter.OnlyArtsakh">
-    <mat-label>{{ 'address.republic' | translate }}</mat-label>
+<div
+  class="address-form"
+  [formGroup]="formGroup"
+  [ngClass]="columnStyle ? 'flex-column' : 'flex-row-wrap gap-20'"
+>
+  <mat-form-field
+    appearance="outline"
+    *ngIf="republicFilter !== RepublicFilter.OnlyArtsakh"
+  >
+    <mat-label>{{ "address.republic" | translate }}</mat-label>
     <mat-select formControlName="republicId">
       <mat-option *ngFor="let republic of republics" [value]="republic.id">
         {{ republic.name }}
       </mat-option>
     </mat-select>
+
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      *ngIf="formGroup.get('republicId')?.value"
+      (click)="clearValue('republicId'); $event.stopPropagation()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+
     <mat-error *ngIf="formGroup.get('republicId').hasError('required')">
-      {{ 'validationMessages.required' | translate }}
+      {{ "validationMessages.required" | translate }}
     </mat-error>
   </mat-form-field>
+
   <mat-form-field appearance="outline">
-    <mat-label>{{ 'address.province' | translate }}</mat-label>
+    <mat-label>{{ "address.province" | translate }}</mat-label>
     <mat-select formControlName="provinceId">
       <mat-option *ngFor="let province of provinces" [value]="province.id">
         {{ province.name }}
       </mat-option>
     </mat-select>
+
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      *ngIf="formGroup.get('provinceId')?.value"
+      (click)="clearValue('provinceId'); $event.stopPropagation()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+
     <mat-error *ngIf="formGroup.get('provinceId').hasError('required')">
-      {{ 'validationMessages.required' | translate }}
+      {{ "validationMessages.required" | translate }}
     </mat-error>
   </mat-form-field>
+
   <mat-form-field appearance="outline">
-    <mat-label>{{ 'address.community' | translate }}</mat-label>
+    <mat-label>{{ "address.community" | translate }}</mat-label>
     <mat-select formControlName="communityId">
       <mat-option *ngFor="let community of communities" [value]="community.id">
         {{ community.name }}
       </mat-option>
     </mat-select>
+
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      *ngIf="formGroup.get('communityId')?.value"
+      (click)="clearValue('communityId'); $event.stopPropagation()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+
     <mat-error *ngIf="formGroup.get('communityId').hasError('required')">
-      {{ 'validationMessages.required' | translate }}
+      {{ "validationMessages.required" | translate }}
     </mat-error>
   </mat-form-field>
+
   <mat-form-field appearance="outline" *ngIf="showStreetAndNumberField">
-    <mat-label>{{ 'address.streetAndNumber' | translate }}</mat-label>
-    <input matInput placeholder="" formControlName="streetAndNumber">
-    <mat-error *ngIf="formGroup.get('streetAndNumber').hasError('required')
-      || formGroup.get('streetAndNumber').hasError('pattern')">
-        {{ 'validationMessages.required' | translate }}
+    <mat-label>{{ "address.streetAndNumber" | translate }}</mat-label>
+    <input matInput placeholder="" formControlName="streetAndNumber" />
+
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      *ngIf="formGroup.get('streetAndNumber')?.value"
+      (click)="clearValue('streetAndNumber'); $event.stopPropagation()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <mat-error
+      *ngIf="
+        formGroup.get('streetAndNumber').hasError('required') ||
+        formGroup.get('streetAndNumber').hasError('pattern')
+      "
+    >
+      {{ "validationMessages.required" | translate }}
     </mat-error>
   </mat-form-field>
 </div>
