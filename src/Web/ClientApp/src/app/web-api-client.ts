@@ -5338,6 +5338,7 @@ export interface IPeopleQueriesClient {
     peopleQueries_GetOrphanedPeople(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfOrphanedPersonResponse>;
     peopleQueries_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
     peopleQueries_GetBySocialCard(language: Language | undefined, socialCard: string | undefined): Observable<PersonSearchMinimalResponse>;
+    peopleQueries_GetPersonNameAndPhoto(personId: string | undefined, language: Language | undefined): Observable<PersonNamePhotoResponse>;
 }
 
 @Injectable({
@@ -5974,6 +5975,62 @@ export class PeopleQueriesClient implements IPeopleQueriesClient {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PersonSearchMinimalResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    peopleQueries_GetPersonNameAndPhoto(personId: string | undefined, language: Language | undefined): Observable<PersonNamePhotoResponse> {
+        let url_ = this.baseUrl + "/api/PeopleQueries/name-photo?";
+        if (personId === null)
+            throw new Error("The parameter 'personId' cannot be null.");
+        else if (personId !== undefined)
+            url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleQueries_GetPersonNameAndPhoto(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleQueries_GetPersonNameAndPhoto(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PersonNamePhotoResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PersonNamePhotoResponse>;
+        }));
+    }
+
+    protected processPeopleQueries_GetPersonNameAndPhoto(response: HttpResponseBase): Observable<PersonNamePhotoResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PersonNamePhotoResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -13898,6 +13955,46 @@ export class PersonTranslationsResponse implements IPersonTranslationsResponse {
 export interface IPersonTranslationsResponse {
     preferredLanguage?: Language;
     translations?: PersonTranslationResponse[];
+}
+
+export class PersonNamePhotoResponse implements IPersonNamePhotoResponse {
+    fullName?: string;
+    profilePhoto?: FileMetadataResponse | undefined;
+
+    constructor(data?: IPersonNamePhotoResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.fullName = _data["fullName"];
+            this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): PersonNamePhotoResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonNamePhotoResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["fullName"] = this.fullName;
+        data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IPersonNamePhotoResponse {
+    fullName?: string;
+    profilePhoto?: FileMetadataResponse | undefined;
 }
 
 export class DeletePersonFileCommand implements IDeletePersonFileCommand {

@@ -24,6 +24,11 @@
             <li class="nav-item"
                 [routerLinkActive]="['link-active']"
                 [routerLinkActiveOptions]="{ exact: false }">
+              <a class="nav-link text-dark" [routerLink]="['admin/audit']">{{ 'navbar.actionAudit' | translate }}</a>
+            </li>
+            <li class="nav-item"
+                [routerLinkActive]="['link-active']"
+                [routerLinkActiveOptions]="{ exact: false }">
               <a class="nav-link text-dark" [routerLink]="['admin/employees']">{{ 'navbar.employees' | translate }}</a>
             </li>
             <li class="nav-item" [class.link-active]="isPeopleActive" [matMenuTriggerFor]="peopleMenu">

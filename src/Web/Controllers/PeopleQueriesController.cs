@@ -15,8 +15,8 @@ public class PeopleQueriesController(
 {
     [HttpGet("by-filter")]
     public async Task<ActionResult<PaginatedList<PersonResponse>>> GetPeopleByFilter(
-    [FromQuery] GetPeopleByFilterQuery query,
-    CancellationToken cancellationToken)
+        [FromQuery] GetPeopleByFilterQuery query,
+        CancellationToken cancellationToken)
     {
         var result = await personQueryService.GetPeopleByFilterAsync(query, cancellationToken);
         return Ok(result);
@@ -93,9 +93,18 @@ public class PeopleQueriesController(
 
     [HttpGet("by-social-card")]
     public async Task<ActionResult<PersonSearchMinimalResponse?>> GetBySocialCard(
-      [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
+        [FromQuery] GetPersonBySocialCardQuery request, CancellationToken cancellationToken)
     {
         var person = await personQueryService.GetBySocialCardAsync(request, cancellationToken);
         return Ok(person);
+    }
+
+    [HttpGet("name-photo")]
+    public async Task<ActionResult<PersonNamePhotoResponse>> GetPersonNameAndPhoto(
+       [FromQuery] GetPersonNameAndPhotoQuery query,
+       CancellationToken cancellationToken)
+    {
+        var response = await personQueryService.GetPersonNameAndPhotoAsync(query, cancellationToken);
+        return Ok(response);
     }
 }

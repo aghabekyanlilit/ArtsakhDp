@@ -32,7 +32,8 @@
     "actionHistory": "Action history",
     "removedPeople": "Removed people",
     "coOwners": "Co-owners",
-    "chatSupport": "Chat support"
+    "chatSupport": "Chat support",
+    "actionAudit": "Action Audit"
   },
   "breadcrumb": {
     "family": "Family",

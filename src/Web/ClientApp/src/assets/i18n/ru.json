@@ -32,7 +32,8 @@
     "actionHistory": "История действий",
     "removedPeople": "Удаленные люди",
     "coOwners": "Совладельцы",
-    "chatSupport": "Чат поддержки"
+    "chatSupport": "Чат поддержки",
+    "actionAudit": "Аудит действий"
   },
   "breadcrumb": {
     "family": "Семья",

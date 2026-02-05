@@ -368,4 +368,59 @@ public partial class PersonQueryService
             Translations = translations
         };
     }
+
+    public async Task<PersonNamePhotoResponse> GetPersonNameAndPhotoAsync(
+        GetPersonNameAndPhotoQuery query,
+        CancellationToken cancellationToken)
+    {
+        var langCode = LanguageHelper.ToCode(query.Language);
+
+        var userData = await context.Users
+            .AsNoTracking()
+            .Where(u => u.PersonId == query.PersonId)
+            .Select(u => new
+            {
+                u.ProfilePhoto,
+                u.EmployeeProfile,
+                u.UserName,
+                u.Person.PersonTranslations
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (userData == null)
+            throw new NotFoundException(nameof(User), query.PersonId);
+
+        string fullName = userData.EmployeeProfile != null
+            ? $"{userData.EmployeeProfile.FirstName} {userData.EmployeeProfile.LastName}"
+            : userData.PersonTranslations?
+                .Where(t => t.Language == langCode)
+                .Select(t => $"{t.FirstName} {t.LastName}")
+                .FirstOrDefault()
+              ?? userData.PersonTranslations?
+                .Select(t => $"{t.FirstName} {t.LastName}")
+                .FirstOrDefault()
+              ?? userData.UserName
+              ?? "Unknown";
+
+        FileMetadataResponse? profilePhoto = null;
+        if (userData.ProfilePhoto != null)
+        {
+            var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+            profilePhoto = new FileMetadataResponse
+            {
+                Id = userData.ProfilePhoto.Id,
+                Filename = userData.ProfilePhoto.Filename,
+                Path = userData.ProfilePhoto.Path,
+                FileSize = userData.ProfilePhoto.FileSize,
+                Extenstion = userData.ProfilePhoto.Extenstion,
+                CopyPath = $"{copyPath}/{userData.ProfilePhoto.Path}"
+            };
+        }
+
+        return new PersonNamePhotoResponse
+        {
+            FullName = fullName,
+            ProfilePhoto = profilePhoto
+        };
+    }
 }
