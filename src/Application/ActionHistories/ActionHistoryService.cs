@@ -66,10 +66,10 @@ public class ActionHistoryService(
                  user.Person.PersonTranslations
              };
 
-        if (query.EntityType.HasValue)
+        if (query.EntityType.HasValue && query.EntityType != EntityType.None)
             actionHistories = actionHistories.Where(a => a.EntityType == query.EntityType.Value);
 
-        if (query.EventType.HasValue)
+        if (query.EventType.HasValue && query.EventType != HistoryEventType.None)
             actionHistories = actionHistories.Where(a => a.EventType == query.EventType.Value);
 
         if (!string.IsNullOrWhiteSpace(query.TargetDisplayName))
