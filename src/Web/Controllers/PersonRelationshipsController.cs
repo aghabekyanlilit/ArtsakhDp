@@ -16,8 +16,7 @@ namespace ArtsakhApp.Web.Controllers;
 [Authorize]
 public class PersonRelationshipsController(
     IPersonRelationshipService personRelationshipService, 
-    IFileMetadataService fileMetadataService,
-    IPersonFileService personFileService) : ApiControllerBase
+    IFileMetadataService fileMetadataService) : ApiControllerBase
 {
     [Authorize(Roles = $"{Roles.Customer},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpPost("family-member/attach")]
@@ -40,8 +39,10 @@ public class PersonRelationshipsController(
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
+        /*
         if (files == null || files.Count == 0)
             throw new RestApiResponseException("At least one file must be attached.");
+            */
 
         var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
 
@@ -57,7 +58,7 @@ public class PersonRelationshipsController(
         List<IFormFile> files,
         CancellationToken cancellationToken)
     {
-        var existingFiles = await personFileService.GetPersonFilesAsync(
+        /*var existingFiles = await personFileService.GetPersonFilesAsync(
             request.ToPersonId,
             cancellationToken);
 
@@ -65,7 +66,7 @@ public class PersonRelationshipsController(
         var hasNewFiles = files != null && files.Any();
 
         if (!hasExistingFiles && !hasNewFiles)
-            throw new RestApiResponseException("At least one file must be attached.");
+            throw new RestApiResponseException("At least one file must be attached.");*/
 
         var fileMetadataRequests = fileMetadataService.PrepareFileMetadataEntriesRequests(files ?? []);
 

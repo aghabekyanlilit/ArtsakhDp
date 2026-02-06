@@ -1,15 +1,15 @@
-import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
-import {AddressFormComponent} from "../../shared/address-form/address-form.component";
-import {NgForOf, NgIf} from "@angular/common";
-import {FileSelectorComponent} from "../../shared/file-selector/file-selector.component";
-import {MatButton} from "@angular/material/button";
-import {MatCheckbox} from "@angular/material/checkbox";
-import {MatDatepickerModule} from "@angular/material/datepicker";
-import {MatFormFieldModule} from "@angular/material/form-field";
-import {MatInput} from "@angular/material/input";
-import {MatRadioButton, MatRadioGroup} from "@angular/material/radio";
-import {MatSelectModule} from "@angular/material/select";
-import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { AddressFormComponent } from '../../shared/address-form/address-form.component';
+import { NgForOf, NgIf } from '@angular/common';
+import { FileSelectorComponent } from '../../shared/file-selector/file-selector.component';
+import { MatButton } from '@angular/material/button';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
+import { MatSelectModule } from '@angular/material/select';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import {
   FormBuilder,
   FormControl,
@@ -17,9 +17,9 @@ import {
   ReactiveFormsModule,
   ValidationErrors,
   ValidatorFn,
-  Validators
-} from "@angular/forms";
-import {TranslatePipe, TranslateService} from "@ngx-translate/core";
+  Validators,
+} from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
   DeletePersonFileCommand,
   FamilyMemberDetailResponse,
@@ -27,24 +27,25 @@ import {
   FileParameter,
   Gender,
   IdentityDocumentType,
-  Language, PersonFilesClient,
+  Language,
+  PersonFilesClient,
   PersonRelationshipsClient,
   RelationshipType,
-  RepublicFilter
-} from "../../web-api-client";
-import {LanguageSupportService} from "../../core/services/language-support.service";
-import {LanguageValidatorService} from "../../core/services/language-validator.service";
-import {LoaderComponent} from "../../shared/loader/loader.component";
-import {EMPTY, finalize, Subject, take, takeUntil} from "rxjs";
-import {PeopleService} from "../../admin/people/people.service";
-import {ActivatedRoute, Router} from "@angular/router";
-import {animate, style, transition, trigger} from "@angular/animations";
-import {FileViewComponent} from "../../shared/file-view/file-view.component";
-import {catchError, map, tap} from "rxjs/operators";
-import {SnackbarService} from "../../core/services/snackbar.service";
-import {ServerErrorHandlerService} from '../../core/services/server-error-handler.service';
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {WhiteSpaceValidatorService} from "../../core/services/white-space-validator.service";
+  RepublicFilter,
+} from '../../web-api-client';
+import { LanguageSupportService } from '../../core/services/language-support.service';
+import { LanguageValidatorService } from '../../core/services/language-validator.service';
+import { LoaderComponent } from '../../shared/loader/loader.component';
+import { EMPTY, finalize, Subject, take, takeUntil } from 'rxjs';
+import { PeopleService } from '../../admin/people/people.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { animate, style, transition, trigger } from '@angular/animations';
+import { FileViewComponent } from '../../shared/file-view/file-view.component';
+import { catchError, map, tap } from 'rxjs/operators';
+import { SnackbarService } from '../../core/services/snackbar.service';
+import { ServerErrorHandlerService } from '../../core/services/server-error-handler.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
 
 @Component({
   selector: 'app-family-member-update',
@@ -66,16 +67,19 @@ import {WhiteSpaceValidatorService} from "../../core/services/white-space-valida
     LoaderComponent,
     FileViewComponent,
     NgIf,
-    NgForOf
+    NgForOf,
   ],
   templateUrl: './family-member-update.component.html',
   styleUrl: './family-member-update.component.css',
   animations: [
     trigger('fadeInOut', [
-      transition(':enter', [style({opacity: 0}), animate('300ms ease-in', style({opacity: 1}))]),
-      transition(':leave', [animate('200ms ease-out', style({opacity: 0}))]),
-    ])
-  ]
+      transition(':enter', [
+        style({ opacity: 0 }),
+        animate('300ms ease-in', style({ opacity: 1 })),
+      ]),
+      transition(':leave', [animate('200ms ease-out', style({ opacity: 0 }))]),
+    ]),
+  ],
 })
 export class FamilyMemberUpdateComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
@@ -96,11 +100,15 @@ export class FamilyMemberUpdateComponent implements OnInit {
   #serverErrorHandler = inject(ServerErrorHandlerService);
   #whiteSpace = inject(WhiteSpaceValidatorService);
 
-  relationshipTypes = Object.keys(RelationshipType).filter(key => !isNaN(Number(key)));
+  relationshipTypes = Object.keys(RelationshipType).filter(
+    (key) => !isNaN(Number(key)),
+  );
 
-  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
+  languages = Object.keys(Language).filter((key) => !isNaN(Number(key)));
   currentLanguage = this.#languageService.currentLanguageEnum;
-  selectedLanguage = this.#languageService.currentLanguage[0].toUpperCase() + this.#languageService.currentLanguage.slice(1);
+  selectedLanguage =
+    this.#languageService.currentLanguage[0].toUpperCase() +
+    this.#languageService.currentLanguage.slice(1);
 
   isLoading = signal(true);
   toPersonId: string;
@@ -110,50 +118,74 @@ export class FamilyMemberUpdateComponent implements OnInit {
 
   ngOnInit(): void {
     this.buildForm();
-    this.#route.data.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      take(1),
-      map(x => x.data),
-      tap((data: FamilyMemberDetailResponse) => {
-        this.setupConditionalValidators();
-        this.personFiles = data.personFiles;
-        this.selectedLanguage = this.#languageService.convertEnumToString(data.language);
-        this.patchForm(data);
-      }),
-      finalize(() => this.isLoading.set(false)),
-      catchError(err => {
-        return EMPTY;
-      })
-    ).subscribe();
+    this.#route.data
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        take(1),
+        map((x) => x.data),
+        tap((data: FamilyMemberDetailResponse) => {
+          this.setupConditionalValidators();
+          this.personFiles = data.personFiles;
+          this.selectedLanguage = this.#languageService.convertEnumToString(
+            data.language,
+          );
+          this.patchForm(data);
+        }),
+        finalize(() => this.isLoading.set(false)),
+        catchError((err) => {
+          return EMPTY;
+        }),
+      )
+      .subscribe();
 
-    this.#route.params.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap((params: any) => {
-        this.toPersonId = params.toPersonId;
-      })
-    ).subscribe();
+    this.#route.params
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((params: any) => {
+          this.toPersonId = params.toPersonId;
+        }),
+      )
+      .subscribe();
 
-    this.#route.queryParams.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap((query: any) => {
-        this.fromPersonId = query.fromPersonId ?? null;
-      })
-    ).subscribe();
+    this.#route.queryParams
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((query: any) => {
+          this.fromPersonId = query.fromPersonId ?? null;
+        }),
+      )
+      .subscribe();
   }
 
   buildForm(data?: FamilyMemberDetailResponse): any {
-    this.formGroup = this.#fb.group({
+    this.formGroup = this.#fb.group(
+      {
         language: ['', Validators.required],
         relationshipType: ['', Validators.required],
-        firstName: ['', [Validators.required,
-          this.#whiteSpace.noWhitespaceValidator,
-          this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-        lastName: ['', [Validators.required,
-          this.#whiteSpace.noWhitespaceValidator,
-          this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
-        middleName: ['', [Validators.required,
-          this.#whiteSpace.noWhitespaceValidator,
-          this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
+        firstName: [
+          '',
+          [
+            Validators.required,
+            this.#whiteSpace.noWhitespaceValidator,
+            this.#languageValidator.getPattern(Language[this.selectedLanguage]),
+          ],
+        ],
+        lastName: [
+          '',
+          [
+            Validators.required,
+            this.#whiteSpace.noWhitespaceValidator,
+            this.#languageValidator.getPattern(Language[this.selectedLanguage]),
+          ],
+        ],
+        middleName: [
+          '',
+          [
+            Validators.required,
+            this.#whiteSpace.noWhitespaceValidator,
+            this.#languageValidator.getPattern(Language[this.selectedLanguage]),
+          ],
+        ],
         fatherTribeName: [''],
         motherTribeName: [''],
         birthdate: ['', Validators.required],
@@ -169,21 +201,21 @@ export class FamilyMemberUpdateComponent implements OnInit {
           republicId: ['', Validators.required],
           provinceId: ['', Validators.required],
           communityId: ['', Validators.required],
-          streetAndNumber: ['']
+          streetAndNumber: [''],
         }),
         residentialAddress: this.#fb.group({
           id: [''],
           republicId: ['', Validators.required],
           provinceId: ['', Validators.required],
           communityId: ['', Validators.required],
-          streetAndNumber: ['']
+          streetAndNumber: [''],
         }),
         birthplace: this.#fb.group({
           id: [''],
           republicId: ['', Validators.required],
           provinceId: ['', Validators.required],
           communityId: ['', Validators.required],
-          streetAndNumber: ['']
+          streetAndNumber: [''],
         }),
         education: [''],
         degree: [''],
@@ -191,9 +223,9 @@ export class FamilyMemberUpdateComponent implements OnInit {
         occupation: [''],
         studyInstitution: [''],
         healthCondition: [''],
-        dependentsCount: ['']
+        dependentsCount: [''],
       },
-      {validators: this.dateRangeValidator}
+      { validators: this.dateRangeValidator },
     );
   }
 
@@ -216,7 +248,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
     this.subscribeToLanguageChanges();
 
     //social card validation
-    this.formGroup?.get('isLocalCitizen').valueChanges.subscribe(value => {
+    this.formGroup?.get('isLocalCitizen').valueChanges.subscribe((value) => {
       if (value) {
         this.formGroup.get('socialCard')?.setValidators([Validators.required]);
       } else {
@@ -226,23 +258,27 @@ export class FamilyMemberUpdateComponent implements OnInit {
     });
     //registration address validation
     const addressMatchesControl = this.formGroup.get('addressMatches');
-    const registrationAddressGroup = this.formGroup.get('registrationAddress') as FormGroup;
+    const registrationAddressGroup = this.formGroup.get(
+      'registrationAddress',
+    ) as FormGroup;
 
     const toggleValidators = (addressMatches: boolean) => {
-      Object.entries(registrationAddressGroup.controls).forEach(([key, control]) => {
-        if (!this.originalValidatorsMap.has(key)) {
-          this.originalValidatorsMap.set(key, control.validator ?? null);
-        }
-        if (addressMatches) {
-          control.reset();
-          control.clearValidators();
-        } else {
-          const originalValidator = this.originalValidatorsMap.get(key);
-          control.setValidators(originalValidator);
-        }
-        control.updateValueAndValidity();
-      });
-    }
+      Object.entries(registrationAddressGroup.controls).forEach(
+        ([key, control]) => {
+          if (!this.originalValidatorsMap.has(key)) {
+            this.originalValidatorsMap.set(key, control.validator ?? null);
+          }
+          if (addressMatches) {
+            control.reset();
+            control.clearValidators();
+          } else {
+            const originalValidator = this.originalValidatorsMap.get(key);
+            control.setValidators(originalValidator);
+          }
+          control.updateValueAndValidity();
+        },
+      );
+    };
     // Initial state
     toggleValidators(addressMatchesControl?.value);
 
@@ -257,9 +293,9 @@ export class FamilyMemberUpdateComponent implements OnInit {
     const to = toCtrl?.value;
 
     if (from && to && from > to) {
-      fromCtrl?.setErrors({fromAfterTo: true});
-      toCtrl?.setErrors({toBeforeFrom: true});
-      return {dateRangeInvalid: true};
+      fromCtrl?.setErrors({ fromAfterTo: true });
+      toCtrl?.setErrors({ toBeforeFrom: true });
+      return { dateRangeInvalid: true };
     }
 
     // Clear errors if valid
@@ -275,78 +311,94 @@ export class FamilyMemberUpdateComponent implements OnInit {
 
   handleFiles(files: FileParameter[]) {
     this.files = files;
-    this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
+    this.filesAreRequiredError =
+      this.files.length === 0 && this.personFiles.length === 0;
   }
 
   onSubmit() {
-    if (this.formGroup.invalid || (this.files.length === 0 && this.personFiles.length === 0)) {
+    if (
+      this.formGroup
+        .invalid /* || (this.files.length === 0 && this.personFiles.length === 0)*/
+    ) {
       this.formGroup.markAllAsTouched();
-      this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
+      //this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
       return;
     }
 
     this.isLoading.set(true);
 
-    this.#personRelationships.personRelationships_UpdateFamilyMemberRelationship(
-      this.fromPersonId,
-      this.toPersonId,
-      this.formGroup.get('language').value,
-      this.formGroup.get('firstName').value,
-      this.formGroup.get('lastName').value,
-      this.formGroup.get('middleName').value,
-      this.formGroup.get('isLocalCitizen').value,
-      this.formGroup.value.isLocalCitizen && this.formGroup.value.socialCard || null,
-      this.formGroup.get('birthdate').value?.toISOString(),
-      this.formGroup.get('identityDocumentType').value,
-      this.formGroup.get('identityDocumentNumber').value,
-      this.formGroup.get('documentIssueDate').value?.toISOString(),
-      this.formGroup.get('documentExpiryDate')?.value?.toISOString(),
-      this.formGroup.get('documentIssuer')?.value,
-      this.formGroup.get('gender').value,
-      this.formGroup.get('addressMatches').value,
-      this.formGroup.get('registrationAddress')?.get('id')?.value || null,
-      this.formGroup.get('registrationAddress')?.get('republicId')?.value || null,
-      this.formGroup.get('registrationAddress')?.get('provinceId')?.value || null,
-      this.formGroup.get('registrationAddress')?.get('communityId')?.value || null,
-      this.formGroup.get('registrationAddress')?.get('streetAndNumber')?.value || null,
-      this.formGroup.get('residentialAddress').get('id').value,
-      this.formGroup.get('residentialAddress').get('republicId').value,
-      this.formGroup.get('residentialAddress').get('provinceId').value,
-      this.formGroup.get('residentialAddress').get('communityId').value,
-      this.formGroup.get('residentialAddress').get('streetAndNumber').value,
-      this.formGroup.get('birthplace').get('id').value,
-      this.formGroup.get('birthplace').get('republicId').value,
-      this.formGroup.get('birthplace').get('provinceId').value,
-      this.formGroup.get('birthplace').get('communityId').value,
-      this.formGroup.get('birthplace').get('streetAndNumber').value,
-      this.formGroup.get('education').value,
-      this.formGroup.get('degree').value,
-      this.formGroup.get('profession').value,
-      this.formGroup.get('occupation').value,
-      this.formGroup.get('studyInstitution').value,
-      this.formGroup.get('healthCondition').value,
-      this.formGroup.get('dependentsCount').value,
-      this.formGroup.get('fatherTribeName').value,
-      this.formGroup.get('motherTribeName').value,
-      this.formGroup.get('relationshipType').value,
-      this.files
-    ).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(_ => {
-        this.isLoading.set(false);
-        this.#snackbar.success(this.#translate.instant('messages.updateSucceeded'))
-        this.#router.navigate([
-          this.fromPersonId ? `admin/family/${this.fromPersonId}` : 'family'
-        ]);
-      }),
-      catchError(res => {
-        this.isLoading.set(false);
-        this.#serverErrorHandler.handleServerError(res, this.formGroup);
-        this.#snackbar.error(res.message || this.#translate.instant('messages.updateFailed'));
-        return EMPTY;
-
-      })
-    ).subscribe();
+    this.#personRelationships
+      .personRelationships_UpdateFamilyMemberRelationship(
+        this.fromPersonId,
+        this.toPersonId,
+        this.formGroup.get('language').value,
+        this.formGroup.get('firstName').value,
+        this.formGroup.get('lastName').value,
+        this.formGroup.get('middleName').value,
+        this.formGroup.get('isLocalCitizen').value,
+        (this.formGroup.value.isLocalCitizen &&
+          this.formGroup.value.socialCard) ||
+          null,
+        this.formGroup.get('birthdate').value?.toISOString(),
+        this.formGroup.get('identityDocumentType').value,
+        this.formGroup.get('identityDocumentNumber').value,
+        this.formGroup.get('documentIssueDate').value?.toISOString(),
+        this.formGroup.get('documentExpiryDate')?.value?.toISOString(),
+        this.formGroup.get('documentIssuer')?.value,
+        this.formGroup.get('gender').value,
+        this.formGroup.get('addressMatches').value,
+        this.formGroup.get('registrationAddress')?.get('id')?.value || null,
+        this.formGroup.get('registrationAddress')?.get('republicId')?.value ||
+          null,
+        this.formGroup.get('registrationAddress')?.get('provinceId')?.value ||
+          null,
+        this.formGroup.get('registrationAddress')?.get('communityId')?.value ||
+          null,
+        this.formGroup.get('registrationAddress')?.get('streetAndNumber')
+          ?.value || null,
+        this.formGroup.get('residentialAddress').get('id').value,
+        this.formGroup.get('residentialAddress').get('republicId').value,
+        this.formGroup.get('residentialAddress').get('provinceId').value,
+        this.formGroup.get('residentialAddress').get('communityId').value,
+        this.formGroup.get('residentialAddress').get('streetAndNumber').value,
+        this.formGroup.get('birthplace').get('id').value,
+        this.formGroup.get('birthplace').get('republicId').value,
+        this.formGroup.get('birthplace').get('provinceId').value,
+        this.formGroup.get('birthplace').get('communityId').value,
+        this.formGroup.get('birthplace').get('streetAndNumber').value,
+        this.formGroup.get('education').value,
+        this.formGroup.get('degree').value,
+        this.formGroup.get('profession').value,
+        this.formGroup.get('occupation').value,
+        this.formGroup.get('studyInstitution').value,
+        this.formGroup.get('healthCondition').value,
+        this.formGroup.get('dependentsCount').value,
+        this.formGroup.get('fatherTribeName').value,
+        this.formGroup.get('motherTribeName').value,
+        this.formGroup.get('relationshipType').value,
+        [], //this.files,
+      )
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((_) => {
+          this.isLoading.set(false);
+          this.#snackbar.success(
+            this.#translate.instant('messages.updateSucceeded'),
+          );
+          this.#router.navigate([
+            this.fromPersonId ? `admin/family/${this.fromPersonId}` : 'family',
+          ]);
+        }),
+        catchError((res) => {
+          this.isLoading.set(false);
+          this.#serverErrorHandler.handleServerError(res, this.formGroup);
+          this.#snackbar.error(
+            res.message || this.#translate.instant('messages.updateFailed'),
+          );
+          return EMPTY;
+        }),
+      )
+      .subscribe();
   }
 
   deleteFile(id: string) {
@@ -355,68 +407,101 @@ export class FamilyMemberUpdateComponent implements OnInit {
     command.fileMetadataId = id;
     this.isLoading.set(true);
 
-    this.#personFile.personFiles_Delete(command).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(_ => {
-        this.personFiles = this.personFiles.filter(pf => pf.id != id);
-        this.isLoading.set(false);
-        this.#snackbar.success(this.#translate.instant('messages.fileDeleted'))
-      }),
-      catchError(res => {
-        this.isLoading.set(false);
-        if (!res.errors)
-          this.#snackbar.error(res.message || this.#translate.instant('messages.fileDeleteFailed'));
-        return EMPTY
-      })
-    ).subscribe()
+    this.#personFile
+      .personFiles_Delete(command)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((_) => {
+          this.personFiles = this.personFiles.filter((pf) => pf.id != id);
+          this.isLoading.set(false);
+          this.#snackbar.success(
+            this.#translate.instant('messages.fileDeleted'),
+          );
+        }),
+        catchError((res) => {
+          this.isLoading.set(false);
+          if (!res.errors)
+            this.#snackbar.error(
+              res.message ||
+                this.#translate.instant('messages.fileDeleteFailed'),
+            );
+          return EMPTY;
+        }),
+      )
+      .subscribe();
   }
 
   subscribeToLanguageChanges() {
-    this.formGroup.get('language').valueChanges.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(res => {
-        this.formGroup.get('firstName').reset()
-        this.formGroup.get('lastName').reset()
-        this.formGroup.get('middleName').reset()
+    this.formGroup
+      .get('language')
+      .valueChanges.pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((res) => {
+          this.formGroup.get('firstName').reset();
+          this.formGroup.get('lastName').reset();
+          this.formGroup.get('middleName').reset();
 
-        this.formGroup.get('firstName').setValidators([
-          Validators.required,
-          this.#whiteSpace.noWhitespaceValidator,
-          this.#languageValidator.getPattern(res)]);
-        this.formGroup.get('lastName').setValidators([
-          Validators.required,
-          this.#whiteSpace.noWhitespaceValidator,
-          this.#languageValidator.getPattern(res)]);
-        this.formGroup.get('middleName').setValidators([
-          Validators.required,
-          this.#whiteSpace.noWhitespaceValidator,
-          this.#languageValidator.getPattern(res)]);
-      })
-    ).subscribe()
+          this.formGroup
+            .get('firstName')
+            .setValidators([
+              Validators.required,
+              this.#whiteSpace.noWhitespaceValidator,
+              this.#languageValidator.getPattern(res),
+            ]);
+          this.formGroup
+            .get('lastName')
+            .setValidators([
+              Validators.required,
+              this.#whiteSpace.noWhitespaceValidator,
+              this.#languageValidator.getPattern(res),
+            ]);
+          this.formGroup
+            .get('middleName')
+            .setValidators([
+              Validators.required,
+              this.#whiteSpace.noWhitespaceValidator,
+              this.#languageValidator.getPattern(res),
+            ]);
+        }),
+      )
+      .subscribe();
   }
 
   subscribeToDocumentTypeChanges() {
-    this.formGroup.get('identityDocumentType').valueChanges.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(res => {
-        if (res == IdentityDocumentType.BirthCertificate) {
-          this.formGroup.removeControl('documentIssuer')
-          this.formGroup.removeControl('documentExpiryDate')
-        } else {
-          this.formGroup.addControl('documentIssuer', new FormControl('', Validators.required))
-          this.formGroup.addControl('documentExpiryDate', new FormControl('', Validators.required))
-        }
-      })
-    ).subscribe()
+    this.formGroup
+      .get('identityDocumentType')
+      .valueChanges.pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((res) => {
+          if (res == IdentityDocumentType.BirthCertificate) {
+            this.formGroup.removeControl('documentIssuer');
+            this.formGroup.removeControl('documentExpiryDate');
+          } else {
+            this.formGroup.addControl(
+              'documentIssuer',
+              new FormControl('', Validators.required),
+            );
+            this.formGroup.addControl(
+              'documentExpiryDate',
+              new FormControl('', Validators.required),
+            );
+          }
+        }),
+      )
+      .subscribe();
   }
 
   private patchForm(data: FamilyMemberDetailResponse): void {
     this.formGroup.patchValue({
       ...data,
-      registrationAddress: !data.addressMatches ? data.registrationAddressResponse : null,
+      registrationAddress: !data.addressMatches
+        ? data.registrationAddressResponse
+        : null,
       residentialAddress: data.residentialAddressResponse,
       birthplace: data.birthplaceResponse,
-      identityDocumentType: !!data.identityDocumentType ? data.identityDocumentType : IdentityDocumentType.Passport
+      identityDocumentType: !!data.identityDocumentType
+        ? data.identityDocumentType
+        : IdentityDocumentType.Passport,
     });
   }
 

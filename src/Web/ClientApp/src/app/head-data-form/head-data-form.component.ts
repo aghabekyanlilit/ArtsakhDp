@@ -1,30 +1,37 @@
-import {Component, inject, OnInit, signal, ViewEncapsulation} from '@angular/core';
-import {MatRadioModule} from '@angular/material/radio';
-import {MatFormFieldModule} from "@angular/material/form-field";
-import {MatInputModule} from "@angular/material/input";
-import {MatIconModule} from "@angular/material/icon";
-import {MatSelectModule} from "@angular/material/select";
-import {MatDatepickerModule} from '@angular/material/datepicker';
-import {AddressFormComponent} from "../shared/address-form/address-form.component";
-import {MatCheckboxModule} from '@angular/material/checkbox';
-import {MatButton} from "@angular/material/button";
 import {
-  FormBuilder, FormControl,
+  Component,
+  inject,
+  OnInit,
+  signal,
+  ViewEncapsulation,
+} from '@angular/core';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { AddressFormComponent } from '../shared/address-form/address-form.component';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatButton } from '@angular/material/button';
+import {
+  FormBuilder,
+  FormControl,
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
   ValidatorFn,
-  Validators
-} from "@angular/forms";
-import { NgIf, NgForOf } from "@angular/common";
-import {animate, style, transition, trigger} from "@angular/animations";
-import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {catchError, map, switchMap, tap} from "rxjs/operators";
-import {EMPTY, Subject, take, takeUntil} from "rxjs";
-import { SnackbarService } from "../core/services/snackbar.service";
-import {ActivatedRoute, Router} from "@angular/router";
-import {OidcSecurityService} from "angular-auth-oidc-client";
+  Validators,
+} from '@angular/forms';
+import { NgIf, NgForOf } from '@angular/common';
+import { animate, style, transition, trigger } from '@angular/animations';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { EMPTY, Subject, take, takeUntil } from 'rxjs';
+import { SnackbarService } from '../core/services/snackbar.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { OidcSecurityService } from 'angular-auth-oidc-client';
 import {
   DeletePersonFileCommand,
   FileMetadataResponse,
@@ -36,36 +43,56 @@ import {
   PersonDetailResponse,
   VerificationStatus,
   Language,
-  PeopleCommandsClient
-} from "../web-api-client";
-import {FileSelectorComponent} from "../shared/file-selector/file-selector.component";
-import {FileViewComponent} from "../shared/file-view/file-view.component";
-import {LoaderComponent} from "../shared/loader/loader.component";
-import { LanguageValidatorService } from "../core/services/language-validator.service";
-import { UserStateService } from "../core/services/user-state.service";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {ServerErrorHandlerService} from "../core/services/server-error-handler.service";
-import {PeopleService} from "../admin/people/people.service";
-import {BreadcrumbService} from "../shared/breadcrumb/breadcrumb.service";
-import {WhiteSpaceValidatorService} from "../core/services/white-space-validator.service";
+  PeopleCommandsClient,
+} from '../web-api-client';
+import { FileSelectorComponent } from '../shared/file-selector/file-selector.component';
+import { FileViewComponent } from '../shared/file-view/file-view.component';
+import { LoaderComponent } from '../shared/loader/loader.component';
+import { LanguageValidatorService } from '../core/services/language-validator.service';
+import { UserStateService } from '../core/services/user-state.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ServerErrorHandlerService } from '../core/services/server-error-handler.service';
+import { PeopleService } from '../admin/people/people.service';
+import { BreadcrumbService } from '../shared/breadcrumb/breadcrumb.service';
+import { WhiteSpaceValidatorService } from '../core/services/white-space-validator.service';
 
 @Component({
   selector: 'app-head-data-form',
   standalone: true,
-  imports: [MatRadioModule, MatFormFieldModule, MatInputModule, MatIconModule, MatSelectModule, MatDatepickerModule,
-    AddressFormComponent, MatCheckboxModule, MatButton, FormsModule, ReactiveFormsModule, NgIf, TranslatePipe, FileSelectorComponent, FileViewComponent, LoaderComponent, NgForOf],
+  imports: [
+    MatRadioModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatSelectModule,
+    MatDatepickerModule,
+    AddressFormComponent,
+    MatCheckboxModule,
+    MatButton,
+    FormsModule,
+    ReactiveFormsModule,
+    NgIf,
+    TranslatePipe,
+    FileSelectorComponent,
+    FileViewComponent,
+    LoaderComponent,
+    NgForOf,
+  ],
   templateUrl: './head-data-form.component.html',
   styleUrl: './head-data-form.component.css',
   encapsulation: ViewEncapsulation.None,
   animations: [
     trigger('fadeInOut', [
-      transition(':enter', [style({opacity: 0}), animate('300ms ease-in', style({opacity: 1}))]),
-      transition(':leave', [animate('200ms ease-out', style({opacity: 0}))]),
-    ])
-  ]
+      transition(':enter', [
+        style({ opacity: 0 }),
+        animate('300ms ease-in', style({ opacity: 1 })),
+      ]),
+
+      transition(':leave', [animate('200ms ease-out', style({ opacity: 0 }))]),
+    ]),
+  ],
 })
 export class HeadDataFormComponent implements OnInit {
-
   formGroup: FormGroup;
   #peopleCommands = inject(PeopleCommandsClient);
   #personFile = inject(PersonFilesClient);
@@ -88,37 +115,46 @@ export class HeadDataFormComponent implements OnInit {
   files: FileParameter[] = [];
   personFiles: FileMetadataResponse[] = [];
   filesAreRequiredError = false;
-  isLoading = signal<boolean>(false)
+  isLoading = signal<boolean>(false);
   personId = signal<string | null>(null);
   //for issue date picker
   readonly maxDate = new Date();
   submitted = signal(false);
 
-  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
+  languages = Object.keys(Language).filter((key) => !isNaN(Number(key)));
 
   ngOnInit(): void {
-    this.#people.getPersonDetails(this.#route.snapshot.queryParamMap.get('id')).pipe(
-      takeUntil(this._onDestroy),
-      tap(res => {
-        const fullName = `${res.firstName} ${res.lastName}`;
-        this.#breadcrumb.setPersonName(fullName)
-      })
-    ).subscribe()
+    this.#people
+      .getPersonDetails(this.#route.snapshot.queryParamMap.get('id'))
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((res) => {
+          const fullName = `${res.firstName} ${res.lastName}`;
+          this.#breadcrumb.setPersonName(fullName);
+        }),
+      )
+      .subscribe();
 
     this.buildForm();
     this.subscribeToDocumentTypeChanges();
     this.#route.queryParams
       .pipe(
         takeUntil(this._onDestroy),
-        tap(params => this.personId.set(params['id'] ?? null)),
-        switchMap(() => this.#route.data.pipe(take(1), map(x => x.data)))
+        tap((params) => this.personId.set(params['id'] ?? null)),
+        switchMap(() =>
+          this.#route.data.pipe(
+            take(1),
+            map((x) => x.data),
+          ),
+        ),
       )
       .subscribe((data: PersonDetailResponse) => {
         this.personFiles = data.personFiles;
-        this.hasVerificationProgress = data.verificationStatus != VerificationStatus.None;
+        this.hasVerificationProgress =
+          data.verificationStatus != VerificationStatus.None;
 
-        if(this.hasVerificationProgress) {
-          this.addAdditionalControls()
+        if (this.hasVerificationProgress) {
+          this.addAdditionalControls();
         }
 
         this.setupConditionalValidators();
@@ -129,13 +165,17 @@ export class HeadDataFormComponent implements OnInit {
           this.formGroup.updateValueAndValidity();
         });
 
-        this.patchFormValues(data)
+        this.patchFormValues(data);
       });
   }
 
   buildForm() {
-    this.formGroup = this.#fb.group({
-        identityDocumentType: [IdentityDocumentType.Passport, Validators.required],
+    this.formGroup = this.#fb.group(
+      {
+        identityDocumentType: [
+          IdentityDocumentType.Passport,
+          Validators.required,
+        ],
         identityDocumentNumber: ['', Validators.required],
         documentIssueDate: ['', Validators.required],
         gender: ['', Validators.required],
@@ -145,14 +185,14 @@ export class HeadDataFormComponent implements OnInit {
           republicId: ['', Validators.required],
           provinceId: ['', Validators.required],
           communityId: ['', Validators.required],
-          streetAndNumber: ['']
+          streetAndNumber: [''],
         }),
         birthplace: this.#fb.group({
           id: [''],
           republicId: ['', Validators.required],
           provinceId: ['', Validators.required],
           communityId: ['', Validators.required],
-          streetAndNumber: []
+          streetAndNumber: [],
         }),
         education: [],
         degree: [],
@@ -169,9 +209,9 @@ export class HeadDataFormComponent implements OnInit {
         financialAssistanceNeedComment: [],
         isWillingToProvideFinancialAssistance: [false],
         financialAssistanceOfferComment: [],
-        hasPropertyInArtsakh: [false]
+        hasPropertyInArtsakh: [false],
       },
-      {validators: this.dateRangeValidator}
+      { validators: this.dateRangeValidator },
     );
   }
 
@@ -187,14 +227,14 @@ export class HeadDataFormComponent implements OnInit {
     return this.formGroup.get('birthplace') as FormGroup;
   }
 
-  buildRegistrationAddressForm(){
+  buildRegistrationAddressForm() {
     return this.#fb.group({
       id: [''],
       republicId: ['', Validators.required],
       provinceId: ['', Validators.required],
       communityId: ['', Validators.required],
       streetAndNumber: [''],
-    })
+    });
   }
 
   dateRangeValidator(group: any): ValidationErrors | null {
@@ -204,9 +244,9 @@ export class HeadDataFormComponent implements OnInit {
     const to = toCtrl?.value;
 
     if (from && to && from > to) {
-      fromCtrl?.setErrors({fromAfterTo: true});
-      toCtrl?.setErrors({toBeforeFrom: true});
-      return {dateRangeInvalid: true};
+      fromCtrl?.setErrors({ fromAfterTo: true });
+      toCtrl?.setErrors({ toBeforeFrom: true });
+      return { dateRangeInvalid: true };
     }
 
     // Clear errors if valid
@@ -220,24 +260,40 @@ export class HeadDataFormComponent implements OnInit {
     return null;
   }
 
-
   onSubmit() {
-    if (this.formGroup.invalid || (this.files.length === 0 && this.personFiles.length === 0)) {
+    if (
+      this.formGroup
+        .invalid /*|| (this.files.length === 0 && this.personFiles.length === 0)*/
+    ) {
       this.formGroup.markAllAsTouched();
-      this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
+      /* this.filesAreRequiredError =
+        this.files.length === 0 && this.personFiles.length === 0;*/
       return;
     }
 
     this.submitted.set(true);
     let request$: any;
 
-    const isWillingToReturnToHomeland = this.formGroup.get('isWillingToReturnToHomeland').value;
-    const needsFinancialAssistance = this.formGroup.get('needsFinancialAssistance').value;
-    const isWillingToProvideFinancialAssistance = this.formGroup.get('isWillingToProvideFinancialAssistance').value;
+    const isWillingToReturnToHomeland = this.formGroup.get(
+      'isWillingToReturnToHomeland',
+    ).value;
+    const needsFinancialAssistance = this.formGroup.get(
+      'needsFinancialAssistance',
+    ).value;
+    const isWillingToProvideFinancialAssistance = this.formGroup.get(
+      'isWillingToProvideFinancialAssistance',
+    ).value;
 
-    const returnToHomelandComment = isWillingToReturnToHomeland ? this.formGroup.get('returnToHomelandComment').value : null;
-    const financialAssistanceNeedComment = needsFinancialAssistance ? this.formGroup.get('financialAssistanceNeedComment').value : null;
-    const financialAssistanceOfferComment = isWillingToProvideFinancialAssistance ? this.formGroup.get('financialAssistanceOfferComment').value : null;
+    const returnToHomelandComment = isWillingToReturnToHomeland
+      ? this.formGroup.get('returnToHomelandComment').value
+      : null;
+    const financialAssistanceNeedComment = needsFinancialAssistance
+      ? this.formGroup.get('financialAssistanceNeedComment').value
+      : null;
+    const financialAssistanceOfferComment =
+      isWillingToProvideFinancialAssistance
+        ? this.formGroup.get('financialAssistanceOfferComment').value
+        : null;
 
     if (!this.hasVerificationProgress) {
       request$ = this.#peopleCommands.peopleCommands_CompleteProfile(
@@ -250,10 +306,14 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('gender').value,
         this.formGroup.get('addressMatches').value ?? false,
         null,
-        this.formGroup.get('registrationAddress')?.get('republicId')?.value || null,
-        this.formGroup.get('registrationAddress')?.get('provinceId')?.value || null,
-        this.formGroup.get('registrationAddress')?.get('communityId')?.value || null,
-        this.formGroup.get('registrationAddress')?.get('streetAndNumber')?.value || null,
+        this.formGroup.get('registrationAddress')?.get('republicId')?.value ||
+          null,
+        this.formGroup.get('registrationAddress')?.get('provinceId')?.value ||
+          null,
+        this.formGroup.get('registrationAddress')?.get('communityId')?.value ||
+          null,
+        this.formGroup.get('registrationAddress')?.get('streetAndNumber')
+          ?.value || null,
         null,
         this.formGroup.get('residentialAddress').get('republicId').value,
         this.formGroup.get('residentialAddress').get('provinceId').value,
@@ -280,7 +340,8 @@ export class HeadDataFormComponent implements OnInit {
         isWillingToProvideFinancialAssistance,
         financialAssistanceOfferComment,
         this.formGroup.get('hasPropertyInArtsakh').value,
-        this.files
+        [],
+        //this.files,
       );
     } else {
       request$ = this.#peopleCommands.peopleCommands_UpdatePerson(
@@ -290,7 +351,9 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('lastName')?.value,
         this.formGroup.get('middleName')?.value,
         this.formGroup.get('isLocalCitizen').value,
-        this.formGroup.value.isLocalCitizen && this.formGroup.value.socialCard || null,
+        (this.formGroup.value.isLocalCitizen &&
+          this.formGroup.value.socialCard) ||
+          null,
         this.formGroup.get('birthdate').value?.toISOString(),
         this.formGroup.get('identityDocumentType').value,
         this.formGroup.get('identityDocumentNumber').value,
@@ -300,10 +363,14 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('gender').value,
         this.formGroup.get('addressMatches').value ?? false,
         this.formGroup.get('registrationAddress')?.get('id')?.value,
-        this.formGroup.get('registrationAddress')?.get('republicId')?.value || null,
-        this.formGroup.get('registrationAddress')?.get('provinceId')?.value || null,
-        this.formGroup.get('registrationAddress')?.get('communityId')?.value || null,
-        this.formGroup.get('registrationAddress')?.get('streetAndNumber')?.value || null,
+        this.formGroup.get('registrationAddress')?.get('republicId')?.value ||
+          null,
+        this.formGroup.get('registrationAddress')?.get('provinceId')?.value ||
+          null,
+        this.formGroup.get('registrationAddress')?.get('communityId')?.value ||
+          null,
+        this.formGroup.get('registrationAddress')?.get('streetAndNumber')
+          ?.value || null,
         this.formGroup.get('residentialAddress').get('id').value,
         this.formGroup.get('residentialAddress').get('republicId').value,
         this.formGroup.get('residentialAddress').get('provinceId').value,
@@ -330,40 +397,52 @@ export class HeadDataFormComponent implements OnInit {
         isWillingToProvideFinancialAssistance,
         financialAssistanceOfferComment,
         this.formGroup.get('hasPropertyInArtsakh').value,
-        this.files
+        [],
+        //this.files,
       );
     }
 
-    request$.pipe(
-      takeUntil(this._onDestroy),
-      tap(_ => {
-        this.#snackbar.success(this.#translate.instant('messages.dataRegistrationSucceeded'))
+    request$
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((_) => {
+          this.#snackbar.success(
+            this.#translate.instant('messages.dataRegistrationSucceeded'),
+          );
 
-        if (this.hasVerificationProgress) {
-          const firstName = this.formGroup.get('firstName')?.value;
-          const lastName = this.formGroup.get('lastName')?.value;
-          const language = this.formGroup.get('language')?.value;
+          if (this.hasVerificationProgress) {
+            const firstName = this.formGroup.get('firstName')?.value;
+            const lastName = this.formGroup.get('lastName')?.value;
+            const language = this.formGroup.get('language')?.value;
 
-          this.#userStateService.updateName(firstName, lastName);
-          this.#userStateService.updateLanguage(language);
-        }
-        this.submitted.set(false);
-        this.#router.navigate(['/'])
-      }),
-      catchError(res => {
-        this.#snackbar.error(res.message || this.#translate.instant('messages.dataRegistrationFailed'));
-        if (res.errors) {
-          this.#serverErrorHandler.handleServerError(res.errors, this.formGroup);
-        }
-        this.submitted.set(false);
-        return EMPTY
-      })
-    ).subscribe();
+            this.#userStateService.updateName(firstName, lastName);
+            this.#userStateService.updateLanguage(language);
+          }
+          this.submitted.set(false);
+          this.#router.navigate(['/']);
+        }),
+        catchError((res) => {
+          this.#snackbar.error(
+            res.message ||
+              this.#translate.instant('messages.dataRegistrationFailed'),
+          );
+          if (res.errors) {
+            this.#serverErrorHandler.handleServerError(
+              res.errors,
+              this.formGroup,
+            );
+          }
+          this.submitted.set(false);
+          return EMPTY;
+        }),
+      )
+      .subscribe();
   }
 
   handleFiles(files: FileParameter[]) {
     this.files = files;
-    this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
+    this.filesAreRequiredError =
+      this.files.length === 0 && this.personFiles.length === 0;
   }
 
   originalValidatorsMap = new Map<string, ValidatorFn | ValidatorFn[] | null>();
@@ -372,9 +451,11 @@ export class HeadDataFormComponent implements OnInit {
     if (this.hasVerificationProgress) {
       this.subscribeToLanguageChanges();
 
-      this.formGroup?.get('isLocalCitizen').valueChanges.subscribe(value => {
+      this.formGroup?.get('isLocalCitizen').valueChanges.subscribe((value) => {
         if (value) {
-          this.formGroup.get('socialCard')?.setValidators([Validators.required]);
+          this.formGroup
+            .get('socialCard')
+            ?.setValidators([Validators.required]);
         } else {
           this.formGroup.get('socialCard')?.clearValidators();
           this.formGroup.get('socialCard')?.updateValueAndValidity();
@@ -382,101 +463,175 @@ export class HeadDataFormComponent implements OnInit {
       });
     }
 
-    this.formGroup.get('addressMatches').valueChanges.pipe(
-      takeUntil(this._onDestroy),
-      tap(res => {
-        if(res){
-          if(!!this.formGroup.get('registrationAddress')){
-            this.formGroup.removeControl('registrationAddress')
+    this.formGroup
+      .get('addressMatches')
+      .valueChanges.pipe(
+        takeUntil(this._onDestroy),
+        tap((res) => {
+          if (res) {
+            if (!!this.formGroup.get('registrationAddress')) {
+              this.formGroup.removeControl('registrationAddress');
+            }
+          } else {
+            this.formGroup.addControl(
+              'registrationAddress',
+              this.buildRegistrationAddressForm(),
+            );
           }
-        }
-        else{
-          this.formGroup.addControl('registrationAddress', this.buildRegistrationAddressForm())
-        }
-      })
-    ).subscribe()
+        }),
+      )
+      .subscribe();
   }
 
-  deleteFile(id: string){
+  deleteFile(id: string) {
     let command = new DeletePersonFileCommand();
     command.fileMetadataId = id;
     this.isLoading.set(true);
 
-    this.#personFile.personFiles_Delete(command).pipe(
-      takeUntil(this._onDestroy),
-      tap(_ => {
-        this.personFiles = this.personFiles.filter(pf => pf.id != id);
-        this.isLoading.set(false);
-        this.#snackbar.success(this.#translate.instant('messages.fileDeleted'))
-      }),
-      catchError(res => {
-        this.isLoading.set(false);
-        if (!res.errors)
-          this.#snackbar.error(res.message || this.#translate.instant('messages.fileDeleteFailed'));
-        return EMPTY
-      })
-    ).subscribe()
+    this.#personFile
+      .personFiles_Delete(command)
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((_) => {
+          this.personFiles = this.personFiles.filter((pf) => pf.id != id);
+          this.isLoading.set(false);
+          this.#snackbar.success(
+            this.#translate.instant('messages.fileDeleted'),
+          );
+        }),
+        catchError((res) => {
+          this.isLoading.set(false);
+          if (!res.errors)
+            this.#snackbar.error(
+              res.message ||
+                this.#translate.instant('messages.fileDeleteFailed'),
+            );
+          return EMPTY;
+        }),
+      )
+      .subscribe();
   }
 
-  addAdditionalControls(){
-    this.formGroup.addControl('language', this.#fb.control('', Validators.required));
-    this.formGroup.addControl('firstName', this.#fb.control('', Validators.required));
-    this.formGroup.addControl('lastName', this.#fb.control('', Validators.required));
-    this.formGroup.addControl('middleName', this.#fb.control('', Validators.required));
+  addAdditionalControls() {
+    this.formGroup.addControl(
+      'language',
+      this.#fb.control('', Validators.required),
+    );
+    this.formGroup.addControl(
+      'firstName',
+      this.#fb.control('', Validators.required),
+    );
+    this.formGroup.addControl(
+      'lastName',
+      this.#fb.control('', Validators.required),
+    );
+    this.formGroup.addControl(
+      'middleName',
+      this.#fb.control('', Validators.required),
+    );
     this.formGroup.addControl('isLocalCitizen', this.#fb.control(''));
     this.formGroup.addControl('socialCard', this.#fb.control(''));
-    this.formGroup.addControl('birthdate', this.#fb.control('', Validators.required));
+    this.formGroup.addControl(
+      'birthdate',
+      this.#fb.control('', Validators.required),
+    );
   }
 
-  subscribeToLanguageChanges(){
-    this.formGroup.get('language').valueChanges.pipe(
-      takeUntil(this._onDestroy),
-      tap(res => {
-        this.formGroup.get('firstName').reset()
-        this.formGroup.get('lastName').reset()
-        this.formGroup.get('middleName').reset()
+  subscribeToLanguageChanges() {
+    this.formGroup
+      .get('language')
+      .valueChanges.pipe(
+        takeUntil(this._onDestroy),
+        tap((res) => {
+          this.formGroup.get('firstName').reset();
+          this.formGroup.get('lastName').reset();
+          this.formGroup.get('middleName').reset();
 
-        this.formGroup.get('firstName').setValidators([
-          Validators.required, this.#whiteSpace.noWhitespaceValidator, this.#languageValidator.getPattern(res)]);
-        this.formGroup.get('lastName').setValidators([
-          Validators.required, this.#whiteSpace.noWhitespaceValidator, this.#languageValidator.getPattern(res)]);
-        this.formGroup.get('middleName').setValidators([
-          Validators.required, this.#whiteSpace.noWhitespaceValidator, this.#languageValidator.getPattern(res)]);
-      })
-    ).subscribe()
+          this.formGroup
+            .get('firstName')
+            .setValidators([
+              Validators.required,
+              this.#whiteSpace.noWhitespaceValidator,
+              this.#languageValidator.getPattern(res),
+            ]);
+          this.formGroup
+            .get('lastName')
+            .setValidators([
+              Validators.required,
+              this.#whiteSpace.noWhitespaceValidator,
+              this.#languageValidator.getPattern(res),
+            ]);
+          this.formGroup
+            .get('middleName')
+            .setValidators([
+              Validators.required,
+              this.#whiteSpace.noWhitespaceValidator,
+              this.#languageValidator.getPattern(res),
+            ]);
+        }),
+      )
+      .subscribe();
   }
 
-  patchFormValues(data: PersonDetailResponse){
+  patchFormValues(data: PersonDetailResponse) {
     this.formGroup.patchValue(data);
-    this.formGroup.get('hasPropertyInArtsakh').patchValue(data.hasPropertyInArtsakh ?? false)
-    this.formGroup.get('needsFinancialAssistance').patchValue(data.needsFinancialAssistance ?? false)
-    this.formGroup.get('isWillingToReturnToHomeland').patchValue(data.isWillingToReturnToHomeland ?? false)
-    this.formGroup.get('isWillingToProvideFinancialAssistance').patchValue(data.isWillingToProvideFinancialAssistance ?? false)
-    this.formGroup.get('residentialAddress').patchValue(data.residentialAddressResponse);
+    this.formGroup
+      .get('hasPropertyInArtsakh')
+      .patchValue(data.hasPropertyInArtsakh ?? false);
+    this.formGroup
+      .get('needsFinancialAssistance')
+      .patchValue(data.needsFinancialAssistance ?? false);
+    this.formGroup
+      .get('isWillingToReturnToHomeland')
+      .patchValue(data.isWillingToReturnToHomeland ?? false);
+    this.formGroup
+      .get('isWillingToProvideFinancialAssistance')
+      .patchValue(data.isWillingToProvideFinancialAssistance ?? false);
+    this.formGroup
+      .get('residentialAddress')
+      .patchValue(data.residentialAddressResponse);
     this.formGroup.get('birthplace').patchValue(data.birthplaceResponse);
-    this.formGroup.get('identityDocumentType')
-      .patchValue(!!data.identityDocumentType ? data.identityDocumentType : IdentityDocumentType.Passport)
+    this.formGroup
+      .get('identityDocumentType')
+      .patchValue(
+        !!data.identityDocumentType
+          ? data.identityDocumentType
+          : IdentityDocumentType.Passport,
+      );
 
-    if(!data.addressMatches){
-      this.formGroup.addControl('registrationAddress', this.buildRegistrationAddressForm())
-      this.formGroup.get('registrationAddress').patchValue(data.registrationAddressResponse);
+    if (!data.addressMatches) {
+      this.formGroup.addControl(
+        'registrationAddress',
+        this.buildRegistrationAddressForm(),
+      );
+      this.formGroup
+        .get('registrationAddress')
+        .patchValue(data.registrationAddressResponse);
     }
   }
 
-  subscribeToDocumentTypeChanges(){
-    this.formGroup.get('identityDocumentType').valueChanges.pipe(
-      takeUntil(this._onDestroy),
-      tap(res => {
-        if(res == IdentityDocumentType.BirthCertificate){
-          this.formGroup.removeControl('documentIssuer')
-          this.formGroup.removeControl('documentExpiryDate')
-        }
-        else{
-          this.formGroup.addControl('documentIssuer', new FormControl('', Validators.required))
-          this.formGroup.addControl('documentExpiryDate', new FormControl('', Validators.required))
-        }
-      })
-    ).subscribe()
+  subscribeToDocumentTypeChanges() {
+    this.formGroup
+      .get('identityDocumentType')
+      .valueChanges.pipe(
+        takeUntil(this._onDestroy),
+        tap((res) => {
+          if (res == IdentityDocumentType.BirthCertificate) {
+            this.formGroup.removeControl('documentIssuer');
+            this.formGroup.removeControl('documentExpiryDate');
+          } else {
+            this.formGroup.addControl(
+              'documentIssuer',
+              new FormControl('', Validators.required),
+            );
+            this.formGroup.addControl(
+              'documentExpiryDate',
+              new FormControl('', Validators.required),
+            );
+          }
+        }),
+      )
+      .subscribe();
   }
 
   protected readonly IdentityDocumentType = IdentityDocumentType;
