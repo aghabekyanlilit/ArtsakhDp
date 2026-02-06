@@ -21,6 +21,7 @@
   "amd": "AMD",
   "allPeople": "Все люди",
   "editorPlaceholder": "Введите здесь...",
+  "dateRange": "Диапазон дат",
   "navbar": {
     "family": "Семья",
     "lostProperty": "Утерянное имущество",
@@ -543,9 +544,12 @@
     "targetDisplayName": "Код / Имя пользователя",
     "performedBy": "Выполнено",
     "performedAt": "Дата выполнения",
-    "userFirstName": "Имя сотрудника",
-    "userLastName": "Фамилия сотрудника",
-    "userEmail": "Электронная почта сотрудника",
+    "userFirstName": "Имя пользователя",
+    "userLastName": "Фамилия пользователя",
+    "empFirstName": "Имя сотрудника",
+    "empLastName": "Фамилия сотрудника",
+    "empEmail": "Электронная почта сотрудника",
+    "userEmail": "Электронная почта пользователя",
     "fromDate": "Дата с",
     "toDate": "Дата по",
     "entityType": {

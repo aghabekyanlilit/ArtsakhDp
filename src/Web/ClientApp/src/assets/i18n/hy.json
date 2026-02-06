@@ -21,6 +21,7 @@
   "amd": "AMD",
   "allPeople": "Բոլոր մարդիկ",
   "editorPlaceholder": "Գրեք այստեղ...",
+  "dateRange": "Ամսաթվի միջակայք",
   "navbar": {
     "family": "Ընտանիք",
     "lostProperty": "Կորցրած ունեցվածք",
@@ -301,7 +302,7 @@
     "code": "Կոդ",
     "attachedAsCoOwner": "Ձեզ ավելացրել են որպես համասեփականատեր",
     "stages": {
-      "None": "Բոլորը",
+      "None": "",
       "Pending": "Նոր",
       "InProgress": "Ընթացքի մեջ",
       "UnderReview": "Վերանայման տակ",
@@ -404,7 +405,7 @@
     "rangePageEmpty": "0 {{length}}-ից"
   },
   "informationType": {
-    "None": "Ոչ մի",
+    "None": "-",
     "FamilyMember": "Ընտանեկան անդամ",
     "Building": "Շենքեր",
     "Land": "Հողամասեր",
@@ -413,7 +414,7 @@
     "Person": "Մարդիկ"
   },
   "actionType": {
-    "None": "None",
+    "None": "-",
     "Edit": "Խմբագրել",
     "Process": "Մշակել",
     "Review": "Ստուգել",
@@ -533,13 +534,16 @@
     "targetDisplayName": "Կոդ / Օգտանուն",
     "performedBy": "Կատարող",
     "performedAt": "Կատարման ամսաթիվ",
-    "userFirstName": "Աշխատակցի անուն",
-    "userLastName": "Աշխատակցի ազգանուն",
-    "userEmail": "Աշխատակցի էլ. հասցե",
+    "userFirstName": "Օգտատերի անուն",
+    "userLastName": "Օգտատերի ազգանուն",
+    "empFirstName": "Աշխատակցի անուն",
+    "empLastName": "Աշխատակցի ազգանուն",
+    "userEmail": "Օգտատերի հասցե",
+    "empEmail": "Աշխատակցի էլ. հասցե",
     "fromDate": "Ամսաթիվը՝ սկսած",
     "toDate": "Ամսաթիվը՝ մինչև",
     "entityType": {
-      "None": "Չկա",
+      "None": "-",
       "Employee": "Աշխատակից",
       "Person": "Անձ",
       "FamilyMember": "Ընտանիքի անդամ",
