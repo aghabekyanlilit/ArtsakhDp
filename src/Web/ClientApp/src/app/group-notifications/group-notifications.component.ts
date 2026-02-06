@@ -1,6 +1,7 @@
 import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
 import {
+  Gender,
   NotificationResponse, NotificationSendingType,
   PaginatedListOfNotificationResponse,
 } from "../web-api-client";
@@ -147,6 +148,9 @@ export class GroupNotificationsComponent implements OnInit {
           value.createdEnd = formatDate(this.filterForm.get('createdEnd')?.value, 'yyyy-MM-dd HH:mm', 'hy-AM');
         }
 
+        console.log('filter value')
+        console.log(value)
+
         this.router.navigate([], {
           relativeTo: this.activatedRoute,
           queryParams: value
@@ -173,6 +177,12 @@ export class GroupNotificationsComponent implements OnInit {
       if(queryParams.createdEnd) {
         this.filterForm.get('createdEnd')
           .patchValue(new Date(queryParams.createdEnd), {emitEvent: false})
+      }
+
+      if (queryParams.sendingType != null) {
+        const typeValue = Number(queryParams.sendingType);
+        this.filterForm.get('sendingType')
+          .patchValue(typeValue, { emitEvent: false });
       }
     }
 

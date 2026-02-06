@@ -25,7 +25,6 @@
         <mat-form-field appearance="outline" class="w-100">
           <mat-label>{{ 'notifications.sendingType' | translate }}</mat-label>
           <mat-select formControlName="sendingType">
-            <mat-option>--</mat-option>
             <mat-option [value]="NotificationSendingType.Email">{{ 'notifications.Email' | translate }}</mat-option>
             <mat-option [value]="NotificationSendingType.Sms">
               {{ 'notifications.Sms' | translate }}

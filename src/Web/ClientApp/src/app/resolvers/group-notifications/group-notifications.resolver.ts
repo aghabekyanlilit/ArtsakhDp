@@ -9,6 +9,7 @@ export const groupNotificationsResolver: ResolveFn<PaginatedListOfRepublicRespon
   let dateStart = route.queryParams['createdStart'];
   let dateEnd = route.queryParams['createdEnd'];
   let title = route.queryParams['title'];
+  let sendingType = route.queryParams['sendingType'];
 
-  return inject(GroupNotificationsService).getNotifications(title, dateStart, dateEnd, [], pageNumber, pageSize);
+  return inject(GroupNotificationsService).getNotifications(title, dateStart, dateEnd, [sendingType], pageNumber, pageSize);
 };
