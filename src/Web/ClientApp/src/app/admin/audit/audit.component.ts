@@ -1,40 +1,46 @@
-import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {map, switchMap, tap} from "rxjs/operators";
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { map, switchMap, tap } from 'rxjs/operators';
 import {
   AuditResponse,
-  PaginatedListOfAuditResponse
-} from "../../web-api-client";
+  PaginatedListOfAuditResponse,
+} from '../../web-api-client';
+import { MatTableModule, MatTableDataSource } from '@angular/material/table';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuditService, GetAuditQuery } from './audit.service';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { DatePipe, formatDate, NgForOf } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
+import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
 import {
-  MatTableModule,
-  MatTableDataSource
-} from "@angular/material/table";
-import {ActivatedRoute, Router} from "@angular/router";
-import {AuditService, GetAuditQuery} from "./audit.service";
-import {MatPaginator, PageEvent} from "@angular/material/paginator";
-import {FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
-import {MatIcon} from "@angular/material/icon";
-import {MatButton, MatIconButton} from "@angular/material/button";
-import {DatePipe, formatDate, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
-import {TranslatePipe} from "@ngx-translate/core";
-import {AddressFormComponent} from "../../shared/address-form/address-form.component";
-import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
-import {MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
-import {MatInput} from "@angular/material/input";
-import {MatOption} from "@angular/material/autocomplete";
-import {MatSelect} from "@angular/material/select";
-import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
-import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {PrettyJsonPipe} from "../../core/pipes/pretty-json.pipe";
-import {SafeHtmlPipe} from "../../core/pipes/safe-html.pipe";
+  MatFormField,
+  MatLabel,
+  MatSuffix,
+} from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelect } from '@angular/material/select';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { PrettyJsonPipe } from '../../core/pipes/pretty-json.pipe';
+import { SafeHtmlPipe } from '../../core/pipes/safe-html.pipe';
 import {
   MatDatepickerToggle,
   MatDateRangeInput,
   MatDateRangePicker,
   MatEndDate,
-  MatStartDate
-} from "@angular/material/datepicker";
-import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
+  MatStartDate,
+} from '@angular/material/datepicker';
+import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 
 @Component({
   selector: 'app-audit',
@@ -44,9 +50,7 @@ import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
     MatIcon,
     MatIconButton,
     MatPaginator,
-    NgIf,
     TranslatePipe,
-    AddressFormComponent,
     MatButton,
     MatDrawer,
     MatDrawerContainer,
@@ -56,10 +60,6 @@ import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
     MatOption,
     MatSelect,
     MatSuffix,
-    MatTab,
-    MatTabGroup,
-    MatTabLabel,
-    NgTemplateOutlet,
     NgxIntlTelInputModule,
     ReactiveFormsModule,
     DatePipe,
@@ -70,12 +70,12 @@ import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
     MatDatepickerToggle,
     MatEndDate,
     MatStartDate,
-    NgForOf
+    NgForOf,
   ],
   templateUrl: './audit.component.html',
-  styleUrl: './audit.component.css'
+  styleUrl: './audit.component.css',
 })
-export class AuditComponent implements OnInit{
+export class AuditComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
@@ -95,27 +95,32 @@ export class AuditComponent implements OnInit{
   ngOnInit() {
     this.buildFilterForm();
     this.subscribeToFilter();
-    this.activatedRoute.data.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      map((data: any) => data.paginatedList as PaginatedListOfAuditResponse),
-      tap(data=>{
-        const queryParams = Object.assign(new GetAuditQuery(), this.activatedRoute.snapshot.queryParams);
-        this.patchQueryParams(queryParams)
+    this.activatedRoute.data
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        map((data: any) => data.paginatedList as PaginatedListOfAuditResponse),
+        tap((data) => {
+          const queryParams = Object.assign(
+            new GetAuditQuery(),
+            this.activatedRoute.snapshot.queryParams,
+          );
+          this.patchQueryParams(queryParams);
 
-        if (!this.dataSource) {
-          this.dataSource = new MatTableDataSource<AuditResponse>(data.items);
-        } else {
-          this.dataSource.data = data.items;
-        }
+          if (!this.dataSource) {
+            this.dataSource = new MatTableDataSource<AuditResponse>(data.items);
+          } else {
+            this.dataSource.data = data.items;
+          }
 
-        this.pageIndex = data.pageNumber - 1;
-        this.length = data.totalCount;
-      }),
-      switchMap(() => this.auditService.getAuditTableName()),
-      tap(res => {
-        this.tableNames = res;
-      })
-    ).subscribe();
+          this.pageIndex = data.pageNumber - 1;
+          this.length = data.totalCount;
+        }),
+        switchMap(() => this.auditService.getAuditTableName()),
+        tap((res) => {
+          this.tableNames = res;
+        }),
+      )
+      .subscribe();
   }
 
   onPageChange(event: PageEvent) {
@@ -123,47 +128,58 @@ export class AuditComponent implements OnInit{
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
-    // Update query params
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: {
         pageNumber: this.pageIndex + 1,
-        pageSize: this.pageSize
+        pageSize: this.pageSize,
       },
-      queryParamsHandling: 'merge'
+      queryParamsHandling: 'merge',
     });
+    this.isLoading = false;
   }
 
-  buildFilterForm(){
+  buildFilterForm() {
     this.filterForm = new FormGroup({
       id: new FormControl(),
       dateFrom: new FormControl(),
       dateTo: new FormControl(),
-      tableName: new FormControl()
-    })
+      tableName: new FormControl(),
+    });
   }
 
-  subscribeToFilter(){
-    this.filterForm.valueChanges.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      debounceTime(800),
-      distinctUntilChanged(),
-      tap(value=>{
-        if(!!this.filterForm.get('dateFrom')?.value){
-          value.dateFrom = formatDate(this.filterForm.get('dateFrom')?.value, 'yyyy-MM-dd HH:mm', 'hy-AM');
-        }
+  subscribeToFilter() {
+    this.filterForm.valueChanges
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        debounceTime(800),
+        distinctUntilChanged(),
+        tap((value) => {
+          if (!!this.filterForm.get('dateFrom')?.value) {
+            value.dateFrom = formatDate(
+              this.filterForm.get('dateFrom')?.value,
+              'yyyy-MM-dd HH:mm',
+              'hy-AM',
+            );
+          }
 
-        if(!!this.filterForm.get('dateTo')?.value){
-          value.dateTo = formatDate(this.filterForm.get('dateTo')?.value, 'yyyy-MM-dd HH:mm', 'hy-AM');
-        }
+          if (!!this.filterForm.get('dateTo')?.value) {
+            value.dateTo = formatDate(
+              this.filterForm.get('dateTo')?.value,
+              'yyyy-MM-dd HH:mm',
+              'hy-AM',
+            );
+          }
 
-        this.router.navigate([], {
-          relativeTo: this.activatedRoute,
-          queryParams: value
-        })
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe()
+          this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: value,
+            queryParamsHandling: 'merge',
+          });
+        }),
+        finalize(() => (this.isLoading = false)),
+      )
+      .subscribe();
   }
 
   clearFilters() {
@@ -180,21 +196,38 @@ export class AuditComponent implements OnInit{
     this.expandedElement = this.isExpanded(element) ? null : element;
   }
 
-  checkQueryParams(query: GetAuditQuery){
-    return !!query.id || !!query.dateFrom || !!query.dateTo || !!query.tableName;
+  checkQueryParams(query: GetAuditQuery) {
+    return (
+      !!query.id || !!query.dateFrom || !!query.dateTo || !!query.tableName
+    );
   }
 
-  patchQueryParams(queryParams){
-    if(!!this.checkQueryParams(queryParams)){
-      this.filterForm.patchValue(queryParams, {emitEvent: false});
+  patchQueryParams(queryParams) {
+    if (!!this.checkQueryParams(queryParams)) {
+      this.filterForm.patchValue(queryParams, { emitEvent: false });
       this.filterDrawerOpened.set(true);
 
-      if(queryParams.dateFrom) {
-        this.filterForm.get('dateFrom').patchValue(new Date(queryParams.dateFrom), {emitEvent: false})
+      /*      if (queryParams.dateFrom) {
+        this.filterForm
+          .get('dateFrom')
+          .patchValue(new Date(queryParams.dateFrom), { emitEvent: false });
       }
 
-      if(queryParams.dateTo) {
-        this.filterForm.get('dateTo').patchValue(new Date(queryParams.dateTo), {emitEvent: false})
+      if (queryParams.dateTo) {
+        this.filterForm
+          .get('dateTo')
+          .patchValue(new Date(queryParams.dateTo), { emitEvent: false });
+      }*/
+      if (queryParams.dateFrom) {
+        this.filterForm
+          .get('dateFrom')
+          .patchValue(new Date(queryParams.dateFrom), { emitEvent: false });
+      }
+
+      if (queryParams.dateTo) {
+        this.filterForm
+          .get('dateTo')
+          .patchValue(new Date(queryParams.dateTo), { emitEvent: false });
       }
     }
 

@@ -1,60 +1,91 @@
 <mat-drawer-container autosize class="audits-drawer">
-  <mat-drawer #drawer class="filter-sidenav" mode="side" [opened]="filterDrawerOpened()">
+  <mat-drawer
+    #drawer
+    class="filter-sidenav"
+    mode="side"
+    [opened]="filterDrawerOpened()"
+  >
     <div class="flex-column gap-20 p-5-10">
       <div class="flex-row-between">
-        <div class="mat-title-small">{{ 'filters.filters' | translate }}</div>
+        <div class="mat-title-small">{{ "filters.filters" | translate }}</div>
         <button mat-icon-button (click)="drawer.close()">
           <mat-icon>close</mat-icon>
         </button>
       </div>
       <form class="flex-column-center filters" [formGroup]="filterForm">
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'audit.id' | translate }}</mat-label>
-          <input matInput formControlName="id"/>
+          <mat-label>{{ "audit.id" | translate }}</mat-label>
+          <input matInput formControlName="id" />
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'audit.tableName' | translate }}</mat-label>
+          <mat-label>{{ "audit.tableName" | translate }}</mat-label>
           <mat-select formControlName="tableName">
-            <mat-option *ngFor="let tableName of tableNames" [value]="tableName">
+            <mat-option
+              *ngFor="let tableName of tableNames"
+              [value]="tableName"
+            >
               {{ tableName }}
             </mat-option>
           </mat-select>
         </mat-form-field>
+
         <mat-form-field appearance="outline" class="w-100">
-          <mat-label>{{ 'audit.loggedAt' | translate }}</mat-label>
+          <mat-label>{{ "audit.loggedAt" | translate }}</mat-label>
           <mat-date-range-input [rangePicker]="picker">
-            <input matStartDate formControlName="dateFrom" placeholder="Start date">
-            <input matEndDate formControlName="dateTo" placeholder="End date">
+            <input
+              matStartDate
+              formControlName="dateFrom"
+              placeholder="Start date"
+            />
+            <input matEndDate formControlName="dateTo" placeholder="End date" />
           </mat-date-range-input>
-          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker-toggle
+            matIconSuffix
+            [for]="picker"
+          ></mat-datepicker-toggle>
           <mat-date-range-picker #picker></mat-date-range-picker>
         </mat-form-field>
-        <button mat-button (click)="clearFilters()">{{ 'filters.clearAll' | translate }}</button>
+
+        <button mat-button (click)="clearFilters()">
+          {{ "filters.clearAll" | translate }}
+        </button>
       </form>
     </div>
   </mat-drawer>
   <div class="audits-container">
     <button type="button" mat-stroked-button (click)="drawer.toggle()">
       <mat-icon>filter_list</mat-icon>
-      {{ 'table.filters' | translate }}
+      {{ "table.filters" | translate }}
     </button>
     <div class="w-100">
       <div class="table-container">
-        <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 demo-table" multiTemplateDataRows>
-
+        <table
+          mat-table
+          [dataSource]="dataSource"
+          class="mat-elevation-z8 demo-table"
+          multiTemplateDataRows
+        >
           <ng-container matColumnDef="id">
-            <th mat-header-cell *matHeaderCellDef>{{ 'audit.id' | translate }}</th>
+            <th mat-header-cell *matHeaderCellDef>
+              {{ "audit.id" | translate }}
+            </th>
             <td mat-cell *matCellDef="let element">{{ element.id }}</td>
           </ng-container>
 
           <ng-container matColumnDef="tableName">
-            <th mat-header-cell *matHeaderCellDef>{{ 'audit.tableName' | translate }}</th>
+            <th mat-header-cell *matHeaderCellDef>
+              {{ "audit.tableName" | translate }}
+            </th>
             <td mat-cell *matCellDef="let element">{{ element.tableName }}</td>
           </ng-container>
 
           <ng-container matColumnDef="loggedAt">
-            <th mat-header-cell *matHeaderCellDef>{{ 'audit.loggedAt' | translate }}</th>
-            <td mat-cell *matCellDef="let element">{{ element.loggedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <th mat-header-cell *matHeaderCellDef>
+              {{ "audit.loggedAt" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let element">
+              {{ element.loggedAt | date: "dd/MM/yyyy HH:mm" }}
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="expand" stickyEnd>
@@ -65,7 +96,8 @@
                 aria-label="expand row"
                 (click)="toggle(element); $event.stopPropagation()"
                 class="example-toggle-button"
-                [class.example-toggle-button-expanded]="isExpanded(element)">
+                [class.example-toggle-button-expanded]="isExpanded(element)"
+              >
                 <mat-icon>keyboard_arrow_down</mat-icon>
               </button>
             </td>
@@ -73,14 +105,26 @@
 
           <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
           <ng-container matColumnDef="expandedDetail">
-            <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length">
-              <div class="example-element-detail-wrapper"
-                   [class.example-element-detail-wrapper-expanded]="isExpanded(element)">
+            <td
+              mat-cell
+              *matCellDef="let element"
+              [attr.colspan]="displayedColumns.length"
+            >
+              <div
+                class="example-element-detail-wrapper"
+                [class.example-element-detail-wrapper-expanded]="
+                  isExpanded(element)
+                "
+              >
                 <div class="example-element-detail">
                   <div class="json-values-container">
-                    <pre [innerHtml]="element.oldValues | prettyJson | safeHtml"></pre>
-                    <hr>
-                    <pre [innerHtml]="element.newValues | prettyJson | safeHtml"></pre>
+                    <pre
+                      [innerHtml]="element.oldValues | prettyJson | safeHtml"
+                    ></pre>
+                    <hr />
+                    <pre
+                      [innerHtml]="element.newValues | prettyJson | safeHtml"
+                    ></pre>
                   </div>
                 </div>
               </div>
@@ -89,25 +133,41 @@
 
           <!-- No results row -->
           <tr class="mat-row" *matNoDataRow>
-            <td [attr.colspan]="displayedColumns.length" style="text-align: center; padding: 20px 0">No result</td>
+            <td
+              [attr.colspan]="displayedColumns.length"
+              style="text-align: center; padding: 20px 0"
+            >
+              No result
+            </td>
           </tr>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
 
-          <tr mat-row *matRowDef="let element; columns: displayedColumns;"
-              class="example-element-row"
-              [class.example-expanded-row]="expandedElement === element"
-              (click)="expandedElement = expandedElement === element ? null : element">
-          </tr>
-          <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
+          <tr
+            mat-row
+            *matRowDef="let element; columns: displayedColumns"
+            class="example-element-row"
+            [class.example-expanded-row]="expandedElement === element"
+            (click)="
+              expandedElement = expandedElement === element ? null : element
+            "
+          ></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: ['expandedDetail']"
+            class="example-detail-row"
+          ></tr>
         </table>
       </div>
-      <mat-paginator #paginator
-                     (page)="onPageChange($event)"
-                     [length]="length"
-                     [pageSize]="pageSize"
-                     [showFirstLastButtons]="true"
-                     [pageIndex]="pageIndex">
+      <mat-paginator
+        #paginator
+        (page)="onPageChange($event)"
+        [length]="length"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[5, 10, 25]"
+        [showFirstLastButtons]="true"
+        [pageIndex]="pageIndex"
+      >
       </mat-paginator>
     </div>
   </div>

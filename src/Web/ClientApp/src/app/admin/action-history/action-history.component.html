@@ -59,48 +59,6 @@
           <input matInput placeholder="" formControlName="userEmail" />
         </mat-form-field>
 
-        <!--        <mat-form-field appearance="outline">
-          <mat-label>{{ "actionHistory.fromDate" | translate }}</mat-label>
-          <input
-            matInput
-            [matDatepicker]="fromDate"
-            formControlName="fromDate"
-          />
-          <mat-datepicker-toggle
-            matIconSuffix
-            [for]="fromDate"
-          ></mat-datepicker-toggle>
-          <mat-datepicker #fromDate></mat-datepicker>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>{{ "actionHistory.toDate" | translate }}</mat-label>
-          <input matInput [matDatepicker]="toDate" formControlName="toDate" />
-          <mat-datepicker-toggle
-            matIconSuffix
-            [for]="toDate"
-          ></mat-datepicker-toggle>
-          <mat-datepicker #toDate></mat-datepicker>
-        </mat-form-field>-->
-        <!--        <mat-form-field appearance="outline">
-          <mat-label>{{
-            "notifications.birthdateFilter" | translate
-          }}</mat-label>
-
-          <div formGroupName="dateRange">
-            <mat-date-range-input [rangePicker]="picker">
-              <input matStartDate formControlName="fromDate" />
-              <input matEndDate formControlName="toDate" />
-            </mat-date-range-input>
-          </div>
-
-          <mat-datepicker-toggle
-            matIconSuffix
-            [for]="picker"
-          ></mat-datepicker-toggle>
-          <mat-date-range-picker #picker></mat-date-range-picker>
-        </mat-form-field>-->
-
         <mat-form-field appearance="outline" class="w-100">
           <mat-label>{{ "dateRange" | translate }}</mat-label>
           <mat-date-range-input [rangePicker]="picker">

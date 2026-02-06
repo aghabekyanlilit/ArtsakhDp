@@ -6,24 +6,20 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import { DatePipe, formatDate, NgForOf, NgIf } from '@angular/common';
+import { DatePipe, formatDate, NgForOf } from '@angular/common';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import {
-  MatDatepicker,
-  MatDatepickerInput,
   MatDatepickerModule,
   MatDatepickerToggle,
   MatDateRangeInput,
   MatDateRangePicker,
-  MatStartDate,
 } from '@angular/material/datepicker';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
 import {
   MatFormField,
   MatFormFieldModule,
   MatLabel,
-  MatSuffix,
 } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput, MatInputModule } from '@angular/material/input';
@@ -69,8 +65,6 @@ import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component
     NgxIntlTelInputModule,
     ReactiveFormsModule,
     TranslatePipe,
-    MatDatepicker,
-    MatDatepickerInput,
     MatDatepickerToggle,
     MatSelect,
     MatOption,
