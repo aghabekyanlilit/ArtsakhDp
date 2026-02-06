@@ -105,10 +105,10 @@ public class ActionHistoryService(
         }
 
         if (DateTime.TryParse(query.FromDate, out var fromDate))
-            actionHistories = actionHistories.Where(a => a.PerformedAt >= fromDate);
+            actionHistories = actionHistories.Where(a => a.PerformedAt.Date >= fromDate.Date);
 
         if (DateTime.TryParse(query.ToDate, out var toDate))
-            actionHistories = actionHistories.Where(a => a.PerformedAt <= toDate);
+            actionHistories = actionHistories.Where(a => a.PerformedAt.Date <= toDate.Date);
 
         var historiesPaged = await actionHistories.PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
 
