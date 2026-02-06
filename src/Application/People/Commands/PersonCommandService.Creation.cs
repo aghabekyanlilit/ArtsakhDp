@@ -10,41 +10,42 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.People.Commands;
 public partial class PersonCommandService
 {
-    public async Task<Guid> StartPersonProfileAsync(
+    public async Task<(Guid personId, string socialCard, bool created, bool updated)> StartPersonProfileAsync(
        PersonBasicCommand request,
        CancellationToken cancellationToken)
     {
         var lang = LanguageHelper.ToCode(request.Name.Language);
         var birthdate = DateTime.TryParse(request.Birthdate, out var dt) ? dt : (DateTime?)null;
+        var socialCard = request.SocialCard;
 
-        if (string.IsNullOrWhiteSpace(request.SocialCard) && !request.IsLocalCitizen)
+        if (string.IsNullOrWhiteSpace(socialCard) && !request.IsLocalCitizen)
         {
-            request.SocialCard = await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
+            socialCard = await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
         }
 
-        var existingPerson = !string.IsNullOrWhiteSpace(request.SocialCard)
+        var existingPerson = !string.IsNullOrWhiteSpace(socialCard)
             ? await context.People
                 .Include(p => p.PersonTranslations)
-                .FirstOrDefaultAsync(p => p.SocialCard == request.SocialCard, cancellationToken)
+                .FirstOrDefaultAsync(p => p.SocialCard == socialCard, cancellationToken)
             : null;
 
         if (existingPerson is not null)
         {
-            UpdateBasicInfo(existingPerson, request, cancellationToken);
-            return existingPerson.Id;
+            await UpdateBasicInfo(existingPerson, request, cancellationToken);
+            return (existingPerson.Id, socialCard, false, true);
         }
 
         bool isPreverified = request.IsLocalCitizen
-            && !string.IsNullOrWhiteSpace(request.SocialCard)
+            && !string.IsNullOrWhiteSpace(socialCard)
             && await context.PreverifiedSocialCards
                 .AsNoTracking()
-                .AnyAsync(p => p.SocialCard == request.SocialCard, cancellationToken);
+                .AnyAsync(p => p.SocialCard == socialCard, cancellationToken);
 
         var person = new Person
         {
             Id = Guid.NewGuid(),
             IsLocalCitizen = request.IsLocalCitizen,
-            SocialCard = request.SocialCard,
+            SocialCard = socialCard,
             Birthdate = birthdate ?? default,
             IsPreverified = isPreverified,
             PersonTranslations = new List<PersonTranslation>
@@ -61,15 +62,7 @@ public partial class PersonCommandService
 
         await context.People.AddAsync(person, cancellationToken);
 
-        await actionHistoryService.CreateAsync(
-           entityId: person.Id,
-           entityType: EntityType.Person,
-           eventType: HistoryEventType.Create,
-           comment: "PERSON_CREATED",
-           targetDisplayName: person.SocialCard,
-           cancellationToken: cancellationToken);
-
-        return person.Id;
+        return (person.Id, socialCard, true, false);
     }
 
     public async Task<(Guid PersonId, string DisplayName)> CreateFamilyMemberAsync(

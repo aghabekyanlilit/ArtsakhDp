@@ -235,7 +235,7 @@ public partial class PersonMergeService
             await actionHistoryService.CreateAsync(
                 entityId: h.EntityId,
                 entityType: EntityType.Person,
-                eventType: HistoryEventType.Update,
+                eventType: HistoryEventType.Updated,
                 targetDisplayName: h.Comment.Split(' ').Last(),
                 comment: h.Comment,
                 cancellationToken: cancellationToken

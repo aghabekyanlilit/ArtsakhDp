@@ -68,7 +68,7 @@ public partial class LandService
             await actionHistoryService.CreateAsync(
                 entityId: land.Id,
                 entityType: EntityType.Land,
-                eventType: HistoryEventType.Create,
+                eventType: HistoryEventType.Created,
                 targetDisplayName: land.Code,
                 cancellationToken: cancellationToken
             );
@@ -120,7 +120,7 @@ public partial class LandService
             await actionHistoryService.CreateAsync(
                entityId: land.Id,
                entityType: EntityType.Land,
-               eventType: HistoryEventType.Update,
+               eventType: HistoryEventType.Updated,
                targetDisplayName: land.Code,
                cancellationToken: cancellationToken
            );

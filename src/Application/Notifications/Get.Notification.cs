@@ -329,10 +329,10 @@ public partial class NotificationService
         GetPaginatedNotificationQuery request)
     {
         if (DateTime.TryParse(request.CreatedStart, out var startDate))
-            notificationsQuery = notificationsQuery.Where(n => n.Created >= startDate.Date);
+            notificationsQuery = notificationsQuery.Where(n => n.Created.Date >= startDate.Date);
 
         if (DateTime.TryParse(request.CreatedEnd, out var endDate))
-            notificationsQuery = notificationsQuery.Where(n => n.Created <= endDate.Date);
+            notificationsQuery = notificationsQuery.Where(n => n.Created.Date <= endDate.Date);
 
         if (request.SendingTypes.Count != 0)
         {

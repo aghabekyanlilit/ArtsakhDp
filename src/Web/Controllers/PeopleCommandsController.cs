@@ -1,5 +1,4 @@
 ﻿using ArtsakhApp.Application._Common.Attributes;
-using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -11,7 +10,6 @@ using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
-using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Domain._Common;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;

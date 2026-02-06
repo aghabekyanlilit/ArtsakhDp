@@ -63,7 +63,7 @@ public class UserService : IUserService
         await _actionHistoryService.CreateAsync(
              entityId: Guid.Parse(user.Id),
              entityType: EntityType.User,
-             eventType: HistoryEventType.PhoneChange,
+             eventType: HistoryEventType.PhoneChanged,
              targetDisplayName: phoneNumber,
              comment: "Customer changed phone number",
              cancellationToken: cancellationToken
@@ -89,7 +89,7 @@ public class UserService : IUserService
         await _actionHistoryService.CreateAsync(
             entityId: Guid.Parse(user.Id),
             entityType: EntityType.User,
-            eventType: HistoryEventType.EmailChange,
+            eventType: HistoryEventType.EmailChanged,
             targetDisplayName: request.NewEmail,
             comment: "Customer changed email",
             cancellationToken: cancellationToken
@@ -158,7 +158,7 @@ public class UserService : IUserService
         await _actionHistoryService.CreateAsync(
             entityId: Guid.Parse(user.Id),
             entityType: EntityType.User,
-            eventType: HistoryEventType.Deactivate, 
+            eventType: HistoryEventType.Deactivated, 
             targetDisplayName: user.UserName,
             comment: "User account deactivated",
             cancellationToken: cancellationToken
@@ -186,7 +186,7 @@ public class UserService : IUserService
         await _actionHistoryService.CreateAsync(
            entityId: Guid.Parse(user.Id),
            entityType: EntityType.User,
-           eventType: HistoryEventType.Reactivate,
+           eventType: HistoryEventType.Reactivated,
            targetDisplayName: user.UserName,
            comment: "User account reactivated",
            cancellationToken: cancellationToken

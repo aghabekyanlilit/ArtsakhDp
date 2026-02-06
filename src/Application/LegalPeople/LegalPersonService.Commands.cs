@@ -72,7 +72,7 @@ public partial class LegalPersonService
             await actionHistoryService.CreateAsync(
                entityId: legalPerson.Id,
                entityType: EntityType.LegalPerson,
-               eventType: HistoryEventType.Create,
+               eventType: HistoryEventType.Created,
                targetDisplayName: legalPerson.Code,
                cancellationToken: cancellationToken
             );
@@ -125,7 +125,7 @@ public partial class LegalPersonService
             await actionHistoryService.CreateAsync(
                entityId: legalPerson.Id,
                entityType: EntityType.LegalPerson,
-               eventType: HistoryEventType.Update,
+               eventType: HistoryEventType.Updated,
                targetDisplayName: legalPerson.Code,
                cancellationToken: cancellationToken
             );

@@ -22,7 +22,8 @@ public class RegistrationService(
     {
         await context.BeginTransactionAsync();
 
-        var personId = await personCommandService.StartPersonProfileAsync(request, cancellationToken);
+        var (personId, socialCard, personCreated, personUpdated) =
+               await personCommandService.StartPersonProfileAsync(request, cancellationToken);
 
         var existingUser = await context.Users
            .Where(u => u.PersonId == personId)
@@ -50,10 +51,32 @@ public class RegistrationService(
 
         await context.CommitTransactionAsync();
 
+        if (personCreated)
+        {
+            await actionHistoryService.CreateAsync(
+                personId,
+                EntityType.Person,
+                HistoryEventType.Created,
+                "PERSON_CREATED",
+                socialCard,
+                cancellationToken);
+        }
+
+        if (personUpdated)
+        {
+            await actionHistoryService.CreateAsync(
+                personId,
+                EntityType.Person,
+                HistoryEventType.Updated,
+                "PERSON_UPDATED",
+                socialCard,
+                cancellationToken);
+        }
+
         await actionHistoryService.CreateAsync(
                entityId: Guid.Parse(user.Id),
                entityType: EntityType.User,
-               eventType: HistoryEventType.Create,
+               eventType: HistoryEventType.Created,
                targetDisplayName: user.UserName,
                cancellationToken: cancellationToken
         );
@@ -100,7 +123,7 @@ public class RegistrationService(
         await actionHistoryService.CreateAsync(
                entityId: Guid.Parse(user.Id),
                entityType: EntityType.User,
-               eventType: HistoryEventType.Create,
+               eventType: HistoryEventType.Created,
                targetDisplayName: user.UserName,
                cancellationToken: cancellationToken
         );

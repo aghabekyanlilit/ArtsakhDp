@@ -30,7 +30,7 @@ public partial class PersonCommandService
             await actionHistoryService.CreateAsync(
                    entityId: personId,
                    entityType: EntityType.Person,
-                   eventType: HistoryEventType.Delete,
+                   eventType: HistoryEventType.Deleted,
                    targetDisplayName: socialCard,
                    cancellationToken: cancellationToken
             );

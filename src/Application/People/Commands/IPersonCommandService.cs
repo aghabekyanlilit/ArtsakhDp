@@ -10,11 +10,11 @@ namespace ArtsakhApp.Application.People.Commands;
 public interface IPersonCommandService
 {
     //creation
-    Task<Guid> StartPersonProfileAsync(PersonBasicCommand request, CancellationToken cancellationToken); // phase 1
+    Task<(Guid personId, string socialCard, bool created, bool updated)> StartPersonProfileAsync(PersonBasicCommand request, CancellationToken cancellationToken); // phase 1
     Task<(Guid PersonId, string DisplayName)> CreateFamilyMemberAsync(UpsertFamilyMemberCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken);
 
     //update
-    void UpdateBasicInfo(Person person, PersonBasicCommand request, CancellationToken cancellationToken);
+    Task UpdateBasicInfo(Person person, PersonBasicCommand request, CancellationToken cancellationToken);
     Task<string> UpdatePersonAsync(UpdatePersonCommand request, CancellationToken cancellationToken);
     Task UpdateLanguageNamesAsync(UpdatePersonNameCommand request, CancellationToken cancellationToken);
     Task ChangeVerificationStatusAsync(ChangeVerificationStatusCommand request, CancellationToken cancellationToken);

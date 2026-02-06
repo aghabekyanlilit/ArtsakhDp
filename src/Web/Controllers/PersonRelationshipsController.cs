@@ -1,7 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application._Common.Models;
+﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries;
-using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
 using ArtsakhApp.Application.PersonRelationships.Models.Queries;

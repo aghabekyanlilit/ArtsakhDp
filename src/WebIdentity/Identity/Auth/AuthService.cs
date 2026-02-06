@@ -32,7 +32,7 @@ public class AuthService(
         await actionHistoryService.CreateAsync(
             entityId: Guid.Parse(user.Id),
             entityType: EntityType.User,
-            eventType: HistoryEventType.PasswordChange,
+            eventType: HistoryEventType.PasswordChanged,
             targetDisplayName: user.UserName,
             comment: "User changed their password",
             cancellationToken: cancellationToken

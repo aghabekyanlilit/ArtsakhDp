@@ -52,7 +52,7 @@ public partial class CoOwnerService
         await actionHistoryService.CreateAsync(
                entityId: person.Id,
                entityType: EntityType.CoOwner,
-               eventType: HistoryEventType.Create,
+               eventType: HistoryEventType.Created,
                targetDisplayName: person.SocialCard,
                cancellationToken: cancellationToken
         );
@@ -133,7 +133,7 @@ public partial class CoOwnerService
         await actionHistoryService.CreateAsync(
                entityId: person.Id,
                entityType: EntityType.CoOwner,
-               eventType: HistoryEventType.Update,
+               eventType: HistoryEventType.Updated,
                targetDisplayName: person.SocialCard,
                cancellationToken: cancellationToken
         );
