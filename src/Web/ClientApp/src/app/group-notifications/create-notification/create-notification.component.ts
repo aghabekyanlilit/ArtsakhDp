@@ -144,6 +144,16 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   addresses = new Addresses();
   submittedFormValues: any = null;
 
+  constructor() {
+    this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
+      const url = this.router.url;
+
+      this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+        this.router.navigateByUrl(url);
+      });
+    });
+  }
+
   ngOnInit() {
     this.buildFirstForm();
     this.buildSecondForm();
@@ -438,33 +448,56 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   }
 
   patchQueryParams(queryParams) {
+    // 1. Initialize query with base values
     const query = Object.assign(new GetReceiversQuery(), queryParams);
 
+    // 2. Handle Enums (kept as per your requirement)
     if (query.gender != null) {
       query.gender = Gender[Gender[query.gender]];
     }
-
     if (query.status != null) {
       query.status = VerificationStatus[VerificationStatus[query.status]];
     }
 
+    // 3. CORRECT ADDRESS ASSIGNMENT
+    // Map the flat IDs from queryParams into the object structure the form expects
+    const addressMapping = {
+      registrationAddress: {
+        republicId: queryParams.registrationAddressRepublicId,
+        provinceId: queryParams.registrationAddressProvinceId,
+        communityId: queryParams.registrationAddressCommunityId,
+      },
+      residentialAddress: {
+        republicId: queryParams.residentialAddressRepublicId,
+        provinceId: queryParams.residentialAddressProvinceId,
+        communityId: queryParams.residentialAddressCommunityId,
+      },
+      birthAddress: {
+        // Note: matching your form control name 'birthAddress'
+        republicId: queryParams.birthplaceRepublicId,
+        provinceId: queryParams.birthplaceProvinceId,
+        communityId: queryParams.birthplaceCommunityId,
+      },
+    };
+
+    // 4. Update the Signal/State
     this.receiversQueryParams.set(query);
+
+    // 5. Patch the Form
+    // First patch the root values (status, gender, etc.)
     this.firstForm.patchValue(query, { emitEvent: false });
 
-    this.firstForm
-      .get('birthAddress')
-      ?.patchValue(queryParams.birthplaceResponse, { emitEvent: false });
-    this.firstForm
-      .get('residentialAddress')
-      ?.patchValue(queryParams.residentialAddressResponse, {
-        emitEvent: false,
-      });
-    this.firstForm
-      .get('registrationAddress')
-      ?.patchValue(queryParams.registrationAddressResponse, {
-        emitEvent: false,
-      });
+    // Then patch the nested address objects specifically
+    this.firstForm.patchValue(
+      {
+        registrationAddress: addressMapping.registrationAddress,
+        residentialAddress: addressMapping.residentialAddress,
+        birthAddress: addressMapping.birthAddress,
+      },
+      { emitEvent: false },
+    );
 
+    // 6. Handle Date Range
     const startDate = query.birthdateStart
       ? new Date(query.birthdateStart)
       : null;
