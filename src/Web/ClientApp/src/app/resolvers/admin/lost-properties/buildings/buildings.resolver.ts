@@ -2,6 +2,7 @@ import { ResolveFn } from '@angular/router';
 import {PaginatedListOfBuildingInfoResponse} from "../../../../web-api-client";
 import {GetBuildingsQuery, LostPropertiesService} from "../../../../admin/lost-properties/lost-properties.service";
 import {inject} from "@angular/core";
+import { AppConstants } from '../../../../core/constants/app.constants';
 
 export const buildingsResolver: ResolveFn<PaginatedListOfBuildingInfoResponse> = (route, state) => {
   let query = new GetBuildingsQuery();
@@ -16,7 +17,7 @@ export const buildingsResolver: ResolveFn<PaginatedListOfBuildingInfoResponse> =
   query.streetAndNumber = route.queryParams['streetAndNumber'];
   query.verificationStatus = route.queryParams['verificationStatus'];
   query.pageNumber= !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
-  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;
+  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : AppConstants.DefaultPageSize;
 
   return inject(LostPropertiesService).getBuildings(query);
 };

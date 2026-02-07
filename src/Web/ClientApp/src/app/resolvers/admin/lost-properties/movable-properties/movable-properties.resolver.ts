@@ -5,6 +5,7 @@ import {
 } from "../../../../admin/lost-properties/lost-properties.service";
 import {inject} from "@angular/core";
 import {PaginatedListOfMovablePropertyInfoResponse} from "../../../../web-api-client";
+import { AppConstants } from '../../../../core/constants/app.constants';
 
 export const movablePropertiesResolver: ResolveFn<PaginatedListOfMovablePropertyInfoResponse> = (route, state) => {
   let query = new GetMovablePropertiesQuery();
@@ -18,7 +19,7 @@ export const movablePropertiesResolver: ResolveFn<PaginatedListOfMovableProperty
   query.registrationNumber = route.queryParams['registrationNumber'];
   query.verificationStatus = route.queryParams['verificationStatus'];
   query.pageNumber= !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
-  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;
+  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : AppConstants.DefaultPageSize;
 
   return inject(LostPropertiesService).getMovableProperties(query);
 };

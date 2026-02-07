@@ -46,6 +46,7 @@ import { map, tap } from 'rxjs/operators';
 import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { GetActionHistoryQuery } from './action-history.service';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
+import { AppConstants } from '../../core/constants/app.constants';
 
 @Component({
   selector: 'app-action-history',
@@ -102,7 +103,7 @@ export class ActionHistoryComponent implements OnInit {
   filterDrawerOpened = signal<boolean>(false);
   isLoading = signal<boolean>(false);
   length = 100;
-  pageSize = 5;
+  pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
   entityTypes = Object.keys(EntityType).filter((key) => !isNaN(Number(key)));
   eventTypes = Object.keys(HistoryEventType).filter(
@@ -220,7 +221,7 @@ export class ActionHistoryComponent implements OnInit {
       }
     }
 
-    this.pageSize = queryParams['pageSize'] || 5;
+    this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
   checkQueryParams(query: GetActionHistoryQuery) {
@@ -239,4 +240,5 @@ export class ActionHistoryComponent implements OnInit {
   protected readonly EntityType = EntityType;
   protected readonly HistoryEventType = HistoryEventType;
   protected readonly OrganizationType = OrganizationType;
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

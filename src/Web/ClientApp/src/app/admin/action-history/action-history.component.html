@@ -12,7 +12,7 @@
           <mat-icon>close</mat-icon>
         </button>
       </div>
-      <form class="flex-column-center filters" [formGroup]="filterForm">
+      <form class="flex-column-center filters" [formGroup]="filterForm" (keydown.enter)="$event.preventDefault()">
         <mat-form-field appearance="outline">
           <mat-label>{{
             "actionHistory.entityTypeTitle" | translate
@@ -179,7 +179,7 @@
         (page)="onPageChange($event)"
         [length]="length"
         [pageSize]="pageSize"
-        [pageSizeOptions]="[5, 10, 25]"
+        [pageSizeOptions]="ItemsPerPages"
         [showFirstLastButtons]="true"
         [pageIndex]="pageIndex"
       >

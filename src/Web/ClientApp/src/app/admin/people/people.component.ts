@@ -39,6 +39,7 @@ import {LoaderComponent} from "../../shared/loader/loader.component";
 import {PeopleService} from "./people.service";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
+import { AppConstants } from '../../core/constants/app.constants';
 
 export interface StatusTab {
   tab: number,
@@ -137,7 +138,7 @@ export class PeopleComponent implements OnInit {
   length = 50;
   pageSize = 10;
   pageIndex = 0;
-  pageSizeOptions = [5, 10, 25];
+  pageSizeOptions = AppConstants.ItemsPerPages;
   hidePageSize = false;
   showPageSizeOptions = true;
   showFirstLastButtons = true;
@@ -168,10 +169,10 @@ export class PeopleComponent implements OnInit {
     const status = this.statusTabs.find(x => x.tab === event).status;
 
     this.#router.navigate(['admin/people'], {
-      queryParams: {
-        status: status
-      }
+      queryParams: { status },
+      queryParamsHandling: 'merge', 
     });
+
     this.isLoading.set(false);
   }
 
@@ -216,6 +217,7 @@ export class PeopleComponent implements OnInit {
         const queryParams = {
           ...value,
           ...value.address,
+          pageNumber: 1,
           //  ...this.#activatedRoute.snapshot.queryParams
         };
         delete queryParams.address; // optional: remove nested object
@@ -402,7 +404,7 @@ export class PeopleComponent implements OnInit {
       this.filterDrawerOpened.set(true);
     }
 
-    this.pageSize = queryParams['pageSize'] || 5;
+    this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
   protected readonly VerificationStatus = VerificationStatus;

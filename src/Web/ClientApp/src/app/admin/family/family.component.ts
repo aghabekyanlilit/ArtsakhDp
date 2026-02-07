@@ -34,6 +34,7 @@ import {VerificationStatusComponent} from "../../shared/verification-status/veri
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {LoaderComponent} from "../../shared/loader/loader.component";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
+import { AppConstants } from '../../core/constants/app.constants';
 
 @Component({
   selector: 'app-family',
@@ -61,7 +62,7 @@ export class FamilyComponent implements OnInit{
   filterForm: FormGroup;
   isLoading = signal<boolean>(false);
   length = 100;
-  pageSize = 5;
+  pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
 
   ngOnInit() {
@@ -193,7 +194,7 @@ export class FamilyComponent implements OnInit{
       }
     }
 
-    this.pageSize = queryParams['pageSize'] || 5;
+    this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
   get address(){
@@ -231,4 +232,5 @@ export class FamilyComponent implements OnInit{
   protected readonly organizationType = OrganizationType;
   protected readonly VerificationStatus = VerificationStatus;
   protected readonly IdentityDocumentType = IdentityDocumentType;
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

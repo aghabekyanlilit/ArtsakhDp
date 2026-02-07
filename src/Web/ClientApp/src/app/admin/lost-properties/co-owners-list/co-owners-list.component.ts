@@ -20,6 +20,7 @@ import {debounceTime, distinctUntilChanged, finalize} from "rxjs";
 import {concatMap, map, tap} from "rxjs/operators";
 import {GetCoOwnersListQuery} from "./co-owners-list.service";
 import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.component";
+import { AppConstants } from '../../../core/constants/app.constants';
 
 @Component({
   selector: 'app-co-owners-list',
@@ -62,7 +63,7 @@ export class CoOwnersListComponent implements OnInit{
   filterDrawerOpened = signal<boolean>(false);
   isLoading = signal<boolean>(false);
   length = 100;
-  pageSize = 5;
+  pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
 
   ngOnInit() {
@@ -168,11 +169,13 @@ export class CoOwnersListComponent implements OnInit{
       }
     }
 
-    this.pageSize = queryParams['pageSize'] || 5;
+    this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
   checkQueryParams(query: GetCoOwnersListQuery){
     return !!query.firstName || !!query.lastName || !!query.middleName || !!query.socialCard
       || !!query.birthdateStart || query.birthdateEnd;
   }
+
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

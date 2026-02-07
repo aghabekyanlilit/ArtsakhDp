@@ -46,15 +46,21 @@ export class LegalEntitiesComponent implements OnInit{
   coOwnedLegalEntities = signal<LegalPersonResponse[]>([]);
   user = inject(UserStateService).user;
 
-  ngOnInit() {
-    this.translate.onLangChange.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      concatMap(_ => {
-        this.router.navigated = false;
-        return this.router.navigate([], { queryParams: this.activatedRoute.snapshot.queryParams });
-      })
-    ).subscribe()
+  constructor() {
+    this.translate.onLangChange.pipe(takeUntilDestroyed())
+      .pipe(
+        tap(_ => {
+          const url = this.router.url;
 
+          this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+            this.router.navigateByUrl(url);
+          });
+        })
+      )
+      .subscribe();
+  }
+
+  ngOnInit() {
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
       map((res: any) => res.data as LegalPersonResponse[]),

@@ -4,6 +4,7 @@ import {Observable} from "rxjs";
 import {EmployeesService} from "../../admin/employees/employees.service";
 import {inject} from "@angular/core";
 import { LanguageSupportService } from '../../core/services/language-support.service';
+import { AppConstants } from '../../core/constants/app.constants';
 
 export interface EmployeesResponse {
   isDisabled: boolean | undefined,
@@ -32,7 +33,7 @@ export const employeesResolver: ResolveFn<Observable<PaginatedListOfUserResponse
     roles: route.queryParams['roles'],
     language: languageService.currentLanguageEnum,
     pageNumber: !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1,
-    pageSize: !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5
+    pageSize: !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : AppConstants.DefaultPageSize
   }
 
   return inject(EmployeesService).getEmployees(query);

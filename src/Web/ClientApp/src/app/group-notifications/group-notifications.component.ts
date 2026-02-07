@@ -50,6 +50,7 @@ import { MatSelect } from '@angular/material/select';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { GetLegalEntitiesQuery } from '../admin/lost-properties/lost-properties.service';
 import { EmptyViewComponent } from '../shared/empty-view/empty-view.component';
+import { AppConstants } from '../core/constants/app.constants';
 
 @Component({
   selector: 'app-group-notifications',
@@ -107,7 +108,7 @@ export class GroupNotificationsComponent implements OnInit {
   filterForm: FormGroup;
   isLoading = false;
   length = 100;
-  pageSize = 5;
+  pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
 
   ngOnInit() {
@@ -227,7 +228,7 @@ export class GroupNotificationsComponent implements OnInit {
       }
     }
 
-    this.pageSize = queryParams['pageSize'] || 5;
+    this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
   checkQueryParams(query) {
@@ -238,4 +239,6 @@ export class GroupNotificationsComponent implements OnInit {
       !!query.sendingType
     );
   }
+
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

@@ -64,6 +64,7 @@ import { LanguageSupportService } from '../../core/services/language-support.ser
 import { VerificationStatusComponent } from '../../shared/verification-status/verification-status.component';
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
 import { atLeastOneRequired } from '../../core/validators/one-required';
+import { AppConstants } from '../../core/constants/app.constants';
 
 export class Addresses {
   residential: AddressName;
@@ -137,7 +138,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   @ViewChild(MatPaginator) paginator: MatPaginator;
   isLoading = false;
   length = 100; // total number of items
-  pageSize = 5; // items per page
+  pageSize = AppConstants.DefaultPageSize; // items per page
   pageIndex = 0;
   receiversQueryParams = signal<GetPeopleForNotificationQuery>(null);
   receiversCount = signal<number>(0);
@@ -177,7 +178,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
           this.patchQueryParams(queryParams);
           this.receiversCount.set(data.totalCount);
 
-          this.pageSize = queryParams['pageSize'] || 5;
+          this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
           this.isLoading = false;
@@ -524,4 +525,5 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   protected readonly Gender = Gender;
   protected readonly NotificationSendingType = NotificationSendingType;
   protected readonly RepublicFilter = RepublicFilter;
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

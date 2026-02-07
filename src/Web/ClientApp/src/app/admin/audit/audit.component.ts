@@ -41,6 +41,7 @@ import {
   MatStartDate,
 } from '@angular/material/datepicker';
 import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
+import { AppConstants } from '../../core/constants/app.constants';
 
 @Component({
   selector: 'app-audit',
@@ -87,7 +88,7 @@ export class AuditComponent implements OnInit {
   filterForm: FormGroup;
   isLoading = false;
   length = 100;
-  pageSize = 5;
+  pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
   expandedElement: AuditResponse | null;
   tableNames: string[] = [];
@@ -155,6 +156,7 @@ export class AuditComponent implements OnInit {
         debounceTime(800),
         distinctUntilChanged(),
         tap((value) => {
+
           if (!!this.filterForm.get('dateFrom')?.value) {
             value.dateFrom = formatDate(
               this.filterForm.get('dateFrom')?.value,
@@ -173,7 +175,10 @@ export class AuditComponent implements OnInit {
 
           this.router.navigate([], {
             relativeTo: this.activatedRoute,
-            queryParams: value,
+            queryParams: {
+              ...value,
+              pageNumber: 1,
+            },
             queryParamsHandling: 'merge',
           });
         }),
@@ -207,17 +212,6 @@ export class AuditComponent implements OnInit {
       this.filterForm.patchValue(queryParams, { emitEvent: false });
       this.filterDrawerOpened.set(true);
 
-      /*      if (queryParams.dateFrom) {
-        this.filterForm
-          .get('dateFrom')
-          .patchValue(new Date(queryParams.dateFrom), { emitEvent: false });
-      }
-
-      if (queryParams.dateTo) {
-        this.filterForm
-          .get('dateTo')
-          .patchValue(new Date(queryParams.dateTo), { emitEvent: false });
-      }*/
       if (queryParams.dateFrom) {
         this.filterForm
           .get('dateFrom')
@@ -231,6 +225,8 @@ export class AuditComponent implements OnInit {
       }
     }
 
-    this.pageSize = queryParams['pageSize'] || 5;
+    this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
+
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }
