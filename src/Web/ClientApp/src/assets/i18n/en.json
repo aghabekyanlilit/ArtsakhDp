@@ -18,6 +18,7 @@
   "minimum": "Minimum",
   "maximum": "Maximum",
   "amd": "AMD",
+  "startConversation": "Start conversation",
   "navbar": {
     "family": "Family",
     "lostProperty": "Lost property",
