@@ -443,19 +443,7 @@ public class ConversationService(
 
         if (command.ConversationId != null)
         {
-            conversation = await context.Conversations
-                .Include(c => c.Participants)
-                    .ThenInclude(p => p.User)
-                        .ThenInclude(u => u.Person)
-                            .ThenInclude(p => p.PersonTranslations)
-                .Include(c => c.Participants)
-                    .ThenInclude(p => p.User)
-                        .ThenInclude(u => u.EmployeeProfile)
-                .Include(c => c.Participants)
-                    .ThenInclude(p => p.User)
-                        .ThenInclude(u => u.ProfilePhoto)
-                .FirstOrDefaultAsync(c => c.Id == command.ConversationId, cancellationToken)
-                ?? throw new Exception("Conversation not found");
+            conversation = await LoadConversationAsync(command.ConversationId.Value, cancellationToken);
         }
         else
         {
@@ -511,6 +499,8 @@ public class ConversationService(
         context.ChatMessages.Add(message);
         await context.SaveChangesAsync(cancellationToken);
 
+        conversation = await LoadConversationAsync(conversation.Id, cancellationToken);
+
         await NotifyParticipants(conversation, message, cancellationToken);
 
         return new ChatMessageResponse
@@ -521,6 +511,25 @@ public class ConversationService(
             CreatedAt = message.CreatedAt,
             ConversationId = conversation.Id
         };
+    }
+
+    private async Task<Conversation> LoadConversationAsync(
+        Guid conversationId,
+        CancellationToken ct)
+    {
+        return await context.Conversations
+            .Include(c => c.Participants)
+                .ThenInclude(p => p.User)
+                    .ThenInclude(u => u.Person)
+                        .ThenInclude(p => p.PersonTranslations)
+            .Include(c => c.Participants)
+                .ThenInclude(p => p.User)
+                    .ThenInclude(u => u.EmployeeProfile)
+            .Include(c => c.Participants)
+                .ThenInclude(p => p.User)
+                    .ThenInclude(u => u.ProfilePhoto)
+            .FirstOrDefaultAsync(c => c.Id == conversationId, ct)
+            ?? throw new Exception("Conversation not found");
     }
 
     private async Task NotifyParticipants(
