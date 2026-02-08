@@ -11,6 +11,7 @@ import {PersonDetailsComponent} from "../shared/person-details/person-details.co
 import {notificationsRoutes} from "../group-notifications/group-notifications.routes";
 import {ChatSupportComponent} from "./chat-support/chat-support.component";
 import {ChatComponent} from "./chat-support/chat/chat.component";
+import {EmptyChatComponent} from "./chat-support/empty-chat/empty-chat.component";
 
 export const adminRoutes: Routes = [
   {
@@ -121,7 +122,17 @@ export const adminRoutes: Routes = [
       {
         path: 'chat-support', component: ChatSupportComponent,
         children: [
-          { path: ':id', component: ChatComponent }
+          {
+            path: '',
+            loadComponent: () => import('./chat-support/empty-chat/empty-chat.component')
+              .then(x => x.EmptyChatComponent),
+          },
+          {
+            path: ':id',
+            runGuardsAndResolvers: 'always',
+            loadComponent: () => import('./chat-support/chat/chat.component')
+              .then(x => x.ChatComponent),
+          }
         ]
       },
       ...notificationsRoutes
