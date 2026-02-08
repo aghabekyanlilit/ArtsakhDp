@@ -1,8 +1,8 @@
 <div class="message-container" [class.outgoing]="message.senderId === currentUserId">
   <div class="message">
-    <div class="sender" *ngIf="message.senderId !== currentUserId">
+<!--    <div class="sender" *ngIf="message.senderId !== currentUserId">
       {{ message.senderName }}
-    </div>
+    </div>-->
     <div class="bubble">
       {{ message.body }}
     </div>

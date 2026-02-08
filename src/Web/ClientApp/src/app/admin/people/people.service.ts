@@ -161,4 +161,8 @@ export class PeopleService {
       })
     );
   }
+
+  getPersonNameAndPhoto(personId: string, language: Language) {
+    return this.#peopleQueries.peopleQueries_GetPersonNameAndPhoto(personId, language);
+  }
 }

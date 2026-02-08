@@ -1,22 +1,25 @@
 import {Component, OnInit, signal} from '@angular/core';
 import {OidcSecurityService} from "angular-auth-oidc-client";
-import { inject, effect } from '@angular/core';
+import {inject, effect} from '@angular/core';
 import {MatIcon} from "@angular/material/icon";
 import {Router, RouterLink, RouterLinkActive} from "@angular/router";
 import {AsyncPipe, NgClass, NgIf} from "@angular/common";
 import {MatButtonModule} from "@angular/material/button";
 import {MatMenuModule} from "@angular/material/menu";
-import { LanguageSupportService } from "../core/services/language-support.service";
-import { UserStateService } from "../core/services/user-state.service";
+import {LanguageSupportService} from "../core/services/language-support.service";
+import {UserStateService} from "../core/services/user-state.service";
 import {TranslateModule} from "@ngx-translate/core";
 import {AvatarService} from "../account/avatar.service";
 import {UsersClient, VerificationStatus} from "../auth-api-client";
 import {toSignal} from "@angular/core/rxjs-interop";
 import {BreadcrumbComponent} from "../shared/breadcrumb/breadcrumb.component";
-import {ConversationsClient} from "../web-api-client";
+import {ConversationsClient, MarkAsReadCommand} from "../web-api-client";
 import {catchError, tap} from "rxjs/operators";
-import {EMPTY, Subject, takeUntil} from "rxjs";
+import {EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
 import {MatBadge} from "@angular/material/badge";
+import {MatTooltip} from "@angular/material/tooltip";
+import {UnreadMessagesService} from "../core/services/unread-messages.service";
+import {HubService} from "../core/services/hub.service";
 
 @Component({
   selector: 'app-nav-menu',
@@ -32,7 +35,8 @@ import {MatBadge} from "@angular/material/badge";
     MatMenuModule,
     TranslateModule,
     BreadcrumbComponent,
-    MatBadge
+    MatBadge,
+    MatTooltip
   ]
 })
 export class NavMenuComponent implements OnInit {
@@ -47,12 +51,17 @@ export class NavMenuComponent implements OnInit {
   imageUrl = this.#avatar.imageUrl;
   #user = inject(UsersClient);
   #conversationsService = inject(ConversationsClient);
+  #unreadService = inject(UnreadMessagesService);
   private _onDestroy = new Subject<void>();
 
   user = this.#userService.user;
-  readonly unreadCount = signal<number>(0);
+  readonly unreadCount = this.#unreadService.unreadCount;//signal<number>(0);
   readonly error = signal<boolean>(false);
 
+  #hub = inject(HubService);
+  private receiveMessage$ = this.#hub.listenToEvent$('ReceiveMessage').pipe(
+    shareReplay({bufferSize: 1, refCount: true})
+  );
   ngOnInit() {
     this.#avatar.loadProfilePhoto();
 
@@ -60,6 +69,11 @@ export class NavMenuComponent implements OnInit {
       .subscribe(u => this.#userService.setUser(u));
 
     this.getUnreadCount();
+
+    this.receiveMessage$
+      .pipe(takeUntil(this._onDestroy))
+      .subscribe(() => this.#unreadService.increment());
+
   }
 
   setLanguage(language: string) {
@@ -96,14 +110,15 @@ export class NavMenuComponent implements OnInit {
     return this.#router.url.startsWith('/admin/people');
   }
 
-  get isLostPropertyActive(){
+  get isLostPropertyActive() {
     return this.#router.url.startsWith('/admin/lost-properties');
   }
 
-  get hasNotificationsPermission(){
+  get hasNotificationsPermission() {
     return this.user()?.roles.includes('SuperAdmin') || this.user()?.roles.includes('Admin')
       || this.user()?.roles.includes('Coordinator')
   }
+
 
   getUnreadCount() {
     this.#conversationsService.conversations_GetUnreadCount().pipe(

@@ -123,13 +123,13 @@ export class PeopleComponent implements OnInit {
 
   roles = Object.values(Role);
   statusTabs: StatusTab[] = [
-    { tab: 0, status: null, icon: 'all_inbox' },
-    { tab: 1, status: VerificationStatus.None, icon: 'hourglass_empty' },
-    { tab: 2, status: VerificationStatus.Pending, icon: 'inbox' },
-    { tab: 3, status: VerificationStatus.InProgress, icon: 'autorenew' },
-    { tab: 4, status: VerificationStatus.UnderReview, icon: 'rule' },
-    { tab: 5, status: VerificationStatus.Approved, icon: 'task_alt' },
-    { tab: 6, status: VerificationStatus.Rejected, icon: 'highlight_off' }
+    {tab: 0, status: null, icon: 'all_inbox'},
+    {tab: 1, status: VerificationStatus.None, icon: 'hourglass_empty'},
+    {tab: 2, status: VerificationStatus.Pending, icon: 'inbox'},
+    {tab: 3, status: VerificationStatus.InProgress, icon: 'autorenew'},
+    {tab: 4, status: VerificationStatus.UnderReview, icon: 'rule'},
+    {tab: 5, status: VerificationStatus.Approved, icon: 'task_alt'},
+    {tab: 6, status: VerificationStatus.Rejected, icon: 'highlight_off'}
   ]
 
 
@@ -237,6 +237,15 @@ export class PeopleComponent implements OnInit {
     this.#router.navigate([`${personId}/lost-properties`], {relativeTo: this.#activatedRoute});
   }
 
+  startConversation(conversationId: string, personId: string) {
+    this.#router.navigate([`../chat-support/${conversationId}`],
+      {
+        relativeTo: this.#activatedRoute,
+        queryParams: {personId: personId}
+      }
+    );
+  }
+
   translateData(personId: string) {
     const dialogRef = this.#dialog.open(TranslateDataComponent, {
       data: {
@@ -295,8 +304,8 @@ export class PeopleComponent implements OnInit {
 
     this.#peopleService.exportPeople(query).pipe(
       takeUntilDestroyed(this.destroyRef),
-      tap(res=>{
-        const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      tap(res => {
+        const blob = new Blob([res.data], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -338,19 +347,19 @@ export class PeopleComponent implements OnInit {
     this.#router.navigate([personId, 'status-history'], {relativeTo: this.#activatedRoute});
   }
 
-  moveAhead(person: PersonResponse){
+  moveAhead(person: PersonResponse) {
     this.changeStatus(person, 'ahead')
   }
 
-  moveBack(person: PersonResponse){
+  moveBack(person: PersonResponse) {
     this.changeStatus(person, 'back')
   }
 
-  reject(person: PersonResponse){
+  reject(person: PersonResponse) {
     this.changeStatus(person, 'reject')
   }
 
-  changeStatus(person: PersonResponse, direction: 'ahead' | 'back' | 'reject'){
+  changeStatus(person: PersonResponse, direction: 'ahead' | 'back' | 'reject') {
     const dialogRef = this.dialog.open(ChangeStatusComponent, {
       data: {
         entityId: person.personId,
@@ -379,7 +388,7 @@ export class PeopleComponent implements OnInit {
     ).subscribe();
   }
 
-  patchQueryParams(queryParams){
+  patchQueryParams(queryParams) {
     let selectedTab = !!queryParams.status
       ? this.statusTabs.find(x => x.status == queryParams.status).tab : 0;
     this.selectedIndex.set(selectedTab);
@@ -387,11 +396,11 @@ export class PeopleComponent implements OnInit {
     this.columnDefinitions.find(c => c.def == 'identityDocumentNumber').visible = this.selectedIndex() != 1;
     this.columnDefinitions.find(c => c.def == 'registrationAddress').visible = this.selectedIndex() != 1;
 
-    if(!!this.checkQueryParams(queryParams)){
-      const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
+    if (!!this.checkQueryParams(queryParams)) {
+      const {republicId, provinceId, communityId, streetAndNumber, ...rest} = queryParams;
       this.filterForm.patchValue({
         ...rest,
-        address: { republicId, provinceId, communityId, streetAndNumber }
+        address: {republicId, provinceId, communityId, streetAndNumber}
       }, {emitEvent: false});
 
       this.filterForm.get('showBaseOnly')

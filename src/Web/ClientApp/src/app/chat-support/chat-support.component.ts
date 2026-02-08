@@ -1,4 +1,14 @@
-import {AfterViewInit, Component, computed, ElementRef, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  ElementRef,
+  HostListener,
+  inject,
+  OnInit,
+  signal,
+  ViewChild
+} from '@angular/core';
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
@@ -6,28 +16,28 @@ import {MessageComponent} from "../shared/chat/message/message.component";
 import {NgForOf, NgIf} from "@angular/common";
 import {MatMiniFabButton} from "@angular/material/button";
 import {MatDivider} from "@angular/material/divider";
-import {catchError, finalize, map, tap} from "rxjs/operators";
-import {EMPTY, Subject, takeUntil} from "rxjs";
+import {catchError, finalize, map, scan, switchMap, tap} from "rxjs/operators";
+import {EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
 import {
   ChatMessageResponse,
   ConversationsClient,
-  PaginatedListOfChatMessageResponse,
   SendMessageCommand
 } from "../web-api-client";
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import {AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {SnackbarService} from "../core/services/snackbar.service";
-import {TranslateService} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {toSignal} from "@angular/core/rxjs-interop";
 import {UsersClient} from "../auth-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../shared/loader/loader.component";
+import {HubService} from "../core/services/hub.service";
 
 @Component({
   selector: 'app-chat-support',
   standalone: true,
   imports: [
-    MatFormFieldModule, MatInput, MatIcon, MessageComponent, NgForOf, MatMiniFabButton, MatDivider, ReactiveFormsModule, MatProgressSpinner, NgIf, LoaderComponent
+    MatFormFieldModule, MatInput, MatIcon, MessageComponent, NgForOf, MatMiniFabButton, MatDivider, ReactiveFormsModule, MatProgressSpinner, NgIf, LoaderComponent, TranslatePipe
   ],
   templateUrl: './chat-support.component.html',
   styleUrl: './chat-support.component.css'
@@ -39,6 +49,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
   #snackbar = inject(SnackbarService);
   #conversationsService = inject(ConversationsClient);
   #user = inject(UsersClient);
+  #hub = inject(HubService);
 
   messages = signal<ChatMessageResponse[] | []>([]);
   conversationId = signal<string | null>(null);
@@ -48,6 +59,9 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
 
   readonly loading = signal<boolean>(true);
   readonly error = signal<boolean>(false);
+  startingScrollHeight = signal<number>(0);
+  hasNextPage = signal<boolean>(false);
+
 
   @ViewChild('chatBody') chatBody!: ElementRef;
 
@@ -58,26 +72,46 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
     this.#user.users_GetUserInfo(this.#language.currentLanguageEnum)
   );
   user = toSignal(this.user$(), {initialValue: null});
+  private receiveMessage$ = this.#hub.listenToEvent$('ReceiveMessage').pipe(
+    shareReplay({bufferSize: 1, refCount: true})
+  );
+
   ngOnInit() {
     this.getSupportConversationId();
     this.buildForm();
     this.getMessages();
+    this.receiveMessage$
+      .pipe(takeUntil(this._onDestroy))
+      .subscribe((msg: any) => {
+        console.log('received', msg);
+        // prevent duplicates if needed
+        //if (msg.conversationId !== this.conversationId()) return;
+        this.conversationId.set(msg.conversationId);
+        this.messages.update(list =>
+          [...list, msg.message]
+        );
+        console.log(this.messages())
+
+        setTimeout(() => {
+          this.keepScrollAtBottom();
+        });
+      });
   }
 
   ngAfterViewInit() {
     // wait one tick to be 100% safe
     setTimeout(() => {
-      if (this.chatBody) {
-        this.keepScrollAtBottom();
-      }
+      this.keepScrollAtBottom();
     });
+
   }
 
   buildForm(): any {
     this.formGroup = this.#fb.group({
-      body: ['', Validators.required]
+      body: ['', [Validators.required]]
     })
   }
+
 
   onInput(event: Event) {
     this.autoResize(event);
@@ -85,8 +119,10 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
   }
 
   keepScrollAtBottom() {
-    const el = this.chatBody.nativeElement;
-    el.scrollTop = el.scrollHeight;
+    if (this.chatBody) {
+      const el = this.chatBody.nativeElement;
+      el.scrollTop = el.scrollHeight;
+    }
   }
 
   autoResize(event: Event) {
@@ -95,18 +131,13 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
     textarea.style.height = textarea.scrollHeight + 'px';
   }
 
-  addMessage(msg: ChatMessageResponse) {
-    /*    this.messages.push(msg);
-
-        setTimeout(() => {
-          this.keepScrollAtBottom();
-        });*/
-  }
-
   getSupportConversationId() {
     this.#conversationsService.conversations_GetSupportConversationId().pipe(
       takeUntil(this._onDestroy),
-      tap(conversationId => this.conversationId.set(conversationId)),
+      tap(conversationId => {
+          this.conversationId.set(conversationId);
+        }
+      ),
       catchError(_ => {
         this.error.set(true);
         return EMPTY;
@@ -115,15 +146,26 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
   }
 
   getMessages() {
-    const pageNumber = 1;
-    const pageSize = 10;
-    this.#conversationsService.conversations_GetAllSupportMessages(pageNumber, pageSize)
+    this.#conversationsService.conversations_GetAllSupportMessages(this.pageNumber, this.pageSize)
       .pipe(
-        map(response => response.items),
-        tap(items => {
-          this.messages.set(items.reverse());
+        //map(response => response.items),
+        tap(data => {
+          this.hasNextPage.set(data.hasNextPage);
+          //this.messages.set(data.items.reverse());
+          const olderMessages = data.items.reverse();
+          const currentMessages = this.messages();
+
+          // prepend older messages
+          this.messages.set([...olderMessages, ...currentMessages]);
+
           setTimeout(() => {
             this.keepScrollAtBottom();
+
+            // Use a timeout to wait for Angular to render new messages
+            const newScrollHeight = this.chatBody?.nativeElement?.scrollHeight;
+            // Restore scroll position
+            this.chatBody?.nativeElement?.scrollTo(0, newScrollHeight - this.startingScrollHeight());
+            this.loading.set(false);
           });
         }),
         finalize(() => this.loading.set(false)),
@@ -134,13 +176,25 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
       ).subscribe();
   }
 
+  @HostListener('scroll', ['$event']) onScroll(event: any) {
+    // Check if the user has scrolled to the top
+    if (event.target.scrollTop === 0 && !this.loading() && this.hasNextPage()) {
+
+      this.loading.set(true);
+      this.startingScrollHeight.set(event.target.scrollHeight);
+
+      this.pageNumber++;
+      this.getMessages();
+    }
+  }
+
   sendMessage() {
     if (this.formGroup.invalid || !this.formGroup.value) {
       this.formGroup.markAllAsTouched();
       return;
     }
     let cmd = Object.assign(this.formGroup.value, new SendMessageCommand());
-    cmd.conversationId = this.conversationId;
+    cmd.conversationId = this.conversationId();
     cmd.recipientId = null;
     this.#conversationsService.conversations_SendMessage(cmd).pipe(
       takeUntil(this._onDestroy),
