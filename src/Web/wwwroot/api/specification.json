@@ -1553,7 +1553,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationResponse"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationResponse"
+                  }
                 }
               }
             }
@@ -9346,6 +9349,9 @@
           "displayName": {
             "type": "string",
             "nullable": true
+          },
+          "phoneNumber": {
+            "type": "string"
           },
           "lastReadAt": {
             "type": "string",

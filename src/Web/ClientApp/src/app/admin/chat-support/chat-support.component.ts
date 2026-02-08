@@ -165,7 +165,7 @@ export class ChatSupportComponent implements OnInit {
     this.#conversationsService.conversations_GetConversationWithUser(search, this.#language.currentLanguageEnum)
       .pipe(
         tap(response => {
-          this.messages.set(response);
+         // this.messages.set(response);
         }),
         finalize(() => this.loading.set(false)),
         catchError(_ => {

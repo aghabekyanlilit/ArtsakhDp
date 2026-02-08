@@ -1594,7 +1594,7 @@ export class CommunitiesClient implements ICommunitiesClient {
 export interface IConversationsClient {
     conversations_GetPaginated(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfConversationResponse>;
     conversations_GetMessages(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
-    conversations_GetConversationWithUser(search: string | undefined, language: Language | undefined): Observable<ConversationResponse>;
+    conversations_GetConversationWithUser(search: string | undefined, language: Language | undefined): Observable<ConversationResponse[]>;
     conversations_SendMessage(request: SendMessageCommand): Observable<ChatMessageResponse>;
     conversations_MarkAsRead(command: MarkAsReadCommand): Observable<FileResponse>;
     conversations_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
@@ -1739,7 +1739,7 @@ export class ConversationsClient implements IConversationsClient {
         return _observableOf(null as any);
     }
 
-    conversations_GetConversationWithUser(search: string | undefined, language: Language | undefined): Observable<ConversationResponse> {
+    conversations_GetConversationWithUser(search: string | undefined, language: Language | undefined): Observable<ConversationResponse[]> {
         let url_ = this.baseUrl + "/api/Conversations/with-user?";
         if (search === null)
             throw new Error("The parameter 'search' cannot be null.");
@@ -1766,14 +1766,14 @@ export class ConversationsClient implements IConversationsClient {
                 try {
                     return this.processConversations_GetConversationWithUser(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<ConversationResponse>;
+                    return _observableThrow(e) as any as Observable<ConversationResponse[]>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<ConversationResponse>;
+                return _observableThrow(response_) as any as Observable<ConversationResponse[]>;
         }));
     }
 
-    protected processConversations_GetConversationWithUser(response: HttpResponseBase): Observable<ConversationResponse> {
+    protected processConversations_GetConversationWithUser(response: HttpResponseBase): Observable<ConversationResponse[]> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1784,7 +1784,14 @@ export class ConversationsClient implements IConversationsClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = ConversationResponse.fromJS(resultData200);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ConversationResponse.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -10407,6 +10414,7 @@ export enum ConversationType {
 export class ParticipantResponse implements IParticipantResponse {
     userId?: string;
     displayName?: string | undefined;
+    phoneNumber?: string;
     lastReadAt?: Date | undefined;
     profilePhoto?: FileMetadataResponse | undefined;
 
@@ -10423,6 +10431,7 @@ export class ParticipantResponse implements IParticipantResponse {
         if (_data) {
             this.userId = _data["userId"];
             this.displayName = _data["displayName"];
+            this.phoneNumber = _data["phoneNumber"];
             this.lastReadAt = _data["lastReadAt"] ? new Date(_data["lastReadAt"].toString()) : <any>undefined;
             this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
         }
@@ -10439,6 +10448,7 @@ export class ParticipantResponse implements IParticipantResponse {
         data = typeof data === 'object' ? data : {};
         data["userId"] = this.userId;
         data["displayName"] = this.displayName;
+        data["phoneNumber"] = this.phoneNumber;
         data["lastReadAt"] = this.lastReadAt ? this.lastReadAt.toISOString() : <any>undefined;
         data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
         return data;
@@ -10448,6 +10458,7 @@ export class ParticipantResponse implements IParticipantResponse {
 export interface IParticipantResponse {
     userId?: string;
     displayName?: string | undefined;
+    phoneNumber?: string;
     lastReadAt?: Date | undefined;
     profilePhoto?: FileMetadataResponse | undefined;
 }

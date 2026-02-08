@@ -11,7 +11,7 @@ public interface IConversationService
     //    GetOrCreateConversationCommand command,
     //    CancellationToken cancellationToken);
 
-    Task<ConversationResponse?> GetConversationAsync(GetConversationQuery query, CancellationToken cancellationToken);
+    Task<List<ConversationResponse>> GetConversationsAsync(GetConversationQuery query, CancellationToken cancellationToken);
 
     Task<ChatMessageResponse> SendMessageAsync(SendMessageCommand command, CancellationToken cancellationToken);
 

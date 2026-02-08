@@ -6,6 +6,7 @@ public class ParticipantResponse
 {
     public string UserId { get; set; }
     public string? DisplayName { get; set; } // from User.Person or EmployeeProfile
+    public string PhoneNumber { get; set; }
     //public bool IsAdmin { get; set; }
     //public bool IsEmployee { get; set; }
     public DateTimeOffset? LastReadAt { get; set; }

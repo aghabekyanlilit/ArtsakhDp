@@ -83,6 +83,7 @@ public class ConversationService(
                         p.UserId,
                         Translations = p.User.Person.PersonTranslations,
                         p.LastReadAt,
+                        p.User.UserName,
                         ProfilePhoto = p.User.ProfilePhoto != null ? new
                         {
                             p.User.ProfilePhoto.Id,
@@ -151,6 +152,7 @@ public class ConversationService(
                         DisplayName = participantName,
                         LastReadAt = c.Participant.LastReadAt,
                         ProfilePhoto = profilePhoto,
+                        PhoneNumber = c.Participant.UserName!
                     },
                     LastMessage = c.LastMessage == null ? null : new ChatMessageResponse
                     {
@@ -326,12 +328,15 @@ public class ConversationService(
     //    await context.SaveChangesAsync(cancellationToken);
     //}
 
-    public async Task<ConversationResponse?> GetConversationAsync(GetConversationQuery query, CancellationToken cancellationToken)
+    public async Task<List<ConversationResponse>> GetConversationsAsync(
+        GetConversationQuery query,
+        CancellationToken cancellationToken)
     {
-        var search = query.Search.Trim();
+        var search = query.Search?.Trim() ?? "";
         var langCode = LanguageHelper.ToCode(query.Language);
+        var currentUserId = currentUserService.Id!;
 
-        var conversation = await context.Conversations
+        var conversations = await context.Conversations
             .AsNoTracking()
             .Include(c => c.Participants)
                 .ThenInclude(p => p.User)
@@ -339,97 +344,110 @@ public class ConversationService(
                         .ThenInclude(p => p.PersonTranslations)
             .Include(c => c.Participants)
                 .ThenInclude(p => p.User)
+                    .ThenInclude(u => u.EmployeeProfile)
+            .Include(c => c.Participants)
+                .ThenInclude(p => p.User)
                     .ThenInclude(u => u.ProfilePhoto)
             .Include(c => c.Messages)
                 .ThenInclude(m => m.Sender)
                     .ThenInclude(s => s.Person)
                         .ThenInclude(p => p.PersonTranslations)
-            .FirstOrDefaultAsync(c =>
-                c.Type == ConversationType.Support
-                && c.Participants.Any(p =>
-                    p.User.Person.PersonTranslations.Any(t =>
-                    t.FirstName.Contains(search) ||
-                    t.LastName.Contains(search)
-                )), cancellationToken);
+            .Where(c =>
+                c.Type == ConversationType.Support &&
+                c.Participants.Any(p => p.UserId != currentUserId) &&
+                (string.IsNullOrEmpty(search) ||
+                    c.Participants.Any(p =>
+                        p.User.Person.PersonTranslations.Any(t =>
+                            t.FirstName.Contains(search) ||
+                            t.LastName.Contains(search)
+                        )
+                    )
+                )
+            )
+            .ToListAsync(cancellationToken);
 
-        if (conversation == null)
-            return null;
+        var result = new List<ConversationResponse>();
 
-        var participant = conversation.Participants
-            .First(p => p.UserId != currentUserService.Id);
-
-        string participantName = participant.User.EmployeeProfile != null
-            ? participant.User.EmployeeProfile.FirstName + " " + participant.User.EmployeeProfile.LastName
-            : participant.User.Person?.PersonTranslations
-                .Where(t => t.Language == langCode)
-                .Select(t => t.FirstName + " " + t.LastName)
-                .FirstOrDefault()
-              ?? participant.User.Person?.PersonTranslations
-                .Select(t => t.FirstName + " " + t.LastName)
-                .FirstOrDefault()
-              ?? participant.User.UserName
-              ?? "Unknown";
-
-        var lastMessageEntity = conversation.Messages
-            .OrderByDescending(m => m.CreatedAt)
-            .FirstOrDefault();
-
-        ChatMessageResponse? lastMessage = null;
-        if (lastMessageEntity != null)
+        foreach (var conversation in conversations)
         {
-            string senderName = lastMessageEntity.Sender.EmployeeProfile != null
-                ? $"{lastMessageEntity.Sender.EmployeeProfile.FirstName} {lastMessageEntity.Sender.EmployeeProfile.LastName}"
-                : lastMessageEntity.Sender.Person?.PersonTranslations
+            var participant = conversation.Participants.First(p => p.UserId != currentUserId);
+            var participantUser = participant.User;
+
+            string participantName = participantUser.EmployeeProfile != null
+                ? $"{participantUser.EmployeeProfile.FirstName} {participantUser.EmployeeProfile.LastName}"
+                : participantUser.Person?.PersonTranslations
                     .Where(t => t.Language == langCode)
                     .Select(t => $"{t.FirstName} {t.LastName}")
                     .FirstOrDefault()
-                  ?? lastMessageEntity.Sender.Person?.PersonTranslations
+                  ?? participantUser.Person?.PersonTranslations
                     .Select(t => $"{t.FirstName} {t.LastName}")
                     .FirstOrDefault()
-                  ?? lastMessageEntity.Sender.UserName  
-                  ?? "Unknown"; 
+                  ?? participantUser.UserName
+                  ?? "Unknown";
 
-            lastMessage = new ChatMessageResponse
+            var lastMessageEntity = conversation.Messages
+                .OrderByDescending(m => m.CreatedAt)
+                .FirstOrDefault();
+
+            ChatMessageResponse? lastMessage = null;
+            if (lastMessageEntity != null)
             {
-                Id = lastMessageEntity.Id,
-                SenderId = lastMessageEntity.SenderId,
-                SenderName = senderName,
-                Body = lastMessageEntity.Body,
-                CreatedAt = lastMessageEntity.CreatedAt
-            };
+                string senderName = lastMessageEntity.Sender.EmployeeProfile != null
+                    ? $"{lastMessageEntity.Sender.EmployeeProfile.FirstName} {lastMessageEntity.Sender.EmployeeProfile.LastName}"
+                    : lastMessageEntity.Sender.Person?.PersonTranslations
+                        .Where(t => t.Language == langCode)
+                        .Select(t => $"{t.FirstName} {t.LastName}")
+                        .FirstOrDefault()
+                      ?? lastMessageEntity.Sender.Person?.PersonTranslations
+                        .Select(t => $"{t.FirstName} {t.LastName}")
+                        .FirstOrDefault()
+                      ?? lastMessageEntity.Sender.UserName
+                      ?? "Unknown";
+
+                lastMessage = new ChatMessageResponse
+                {
+                    Id = lastMessageEntity.Id,
+                    SenderId = lastMessageEntity.SenderId,
+                    SenderName = senderName,
+                    Body = lastMessageEntity.Body,
+                    CreatedAt = lastMessageEntity.CreatedAt
+                };
+            }
+
+            FileMetadataResponse? profilePhoto = null;
+            if (participantUser.EmployeeProfile == null && participantUser.ProfilePhoto != null)
+            {
+                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+                profilePhoto = new FileMetadataResponse
+                {
+                    Id = participantUser.ProfilePhoto.Id,
+                    Filename = participantUser.ProfilePhoto.Filename,
+                    Path = participantUser.ProfilePhoto.Path,
+                    FileSize = participantUser.ProfilePhoto.FileSize,
+                    Extenstion = participantUser.ProfilePhoto.Extenstion,
+                    CopyPath = $"{copyPath}/{participantUser.ProfilePhoto.Path}"
+                };
+            }
+
+            result.Add(new ConversationResponse
+            {
+                Id = conversation.Id,
+                Type = conversation.Type,
+                CreatedAt = conversation.CreatedAt,
+                Participant = new ParticipantResponse
+                {
+                    UserId = participant.UserId,
+                    DisplayName = participantName,
+                    PhoneNumber = participantUser.UserName!,
+                    LastReadAt = participant.LastReadAt,
+                    ProfilePhoto = profilePhoto
+                },
+                LastMessage = lastMessage
+            });
         }
 
-        FileMetadataResponse? profilePhoto = null;
-
-        if (participant.User.EmployeeProfile == null && participant.User.ProfilePhoto != null)
-        {
-            var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
-
-            profilePhoto = new FileMetadataResponse
-            {
-                Id = participant.User.ProfilePhoto.Id,
-                Filename = participant.User.ProfilePhoto.Filename,
-                Path = participant.User.ProfilePhoto.Path,
-                FileSize = participant.User.ProfilePhoto.FileSize,
-                Extenstion = participant.User.ProfilePhoto.Extenstion,
-                CopyPath = $"{copyPath}/{participant.User.ProfilePhoto.Path}"
-            };
-        }
-
-        return new ConversationResponse
-        {
-            Id = conversation.Id,
-            Type = conversation.Type,
-            CreatedAt = conversation.CreatedAt,
-            Participant = new ParticipantResponse
-            {
-                UserId = participant.UserId,
-                DisplayName = participantName,
-                LastReadAt = participant.LastReadAt,
-                ProfilePhoto = profilePhoto
-            },
-            LastMessage = lastMessage
-        };
+        return result.OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt).ToList();
     }
 
     public async Task<ChatMessageResponse> SendMessageAsync(
@@ -812,6 +830,7 @@ public class ConversationService(
             {
                 UserId = participant.UserId,
                 DisplayName = participantName,
+                PhoneNumber = participant.User.UserName!,
                 LastReadAt = participant.LastReadAt,
                 ProfilePhoto = profilePhoto
             },

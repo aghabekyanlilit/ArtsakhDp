@@ -39,11 +39,11 @@ public class ConversationsController(IConversationService conversationService) :
     //}
 
     [HttpGet("with-user")]
-    public async Task<ActionResult<ConversationResponse>> GetConversationWithUser(
+    public async Task<ActionResult<List<ConversationResponse>>> GetConversationWithUser(
        [FromQuery] GetConversationQuery query,
        CancellationToken cancellationToken)
     {
-        var conversationId = await conversationService.GetConversationAsync(query, cancellationToken);
+        var conversationId = await conversationService.GetConversationsAsync(query, cancellationToken);
         return Ok(conversationId);
     }
 
