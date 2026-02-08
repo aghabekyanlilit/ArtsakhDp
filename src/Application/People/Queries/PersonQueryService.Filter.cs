@@ -52,10 +52,10 @@ public partial class PersonQueryService
                         ? context.ConversationParticipants
                             .Where(cp => cp.UserId == p.User.Id && cp.Conversation.Type == ConversationType.Support)
                             .OrderByDescending(cp => cp.Conversation.CreatedAt)
-                            .Select(cp => cp.ConversationId)
-                            .FirstOrDefault()
+                            .Select(cp => (Guid?)cp.ConversationId)
+                            .FirstOrDefault()       
                         : null
-                    : (Guid?)null
+                    : null
             });
 
         var people = await projectedQuery
