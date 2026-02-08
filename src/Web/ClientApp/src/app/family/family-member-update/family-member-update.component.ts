@@ -118,6 +118,33 @@ export class FamilyMemberUpdateComponent implements OnInit {
 
   ngOnInit(): void {
     this.buildForm();
+
+    this.formGroup
+      .get('identityDocumentType')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        if (value === IdentityDocumentType.Passport) {
+          this.formGroup
+            .get('documentExpiryDate')
+            ?.setValidators(Validators.required);
+          this.formGroup
+            .get('documentIssuer')
+            ?.setValidators(Validators.required);
+        } else {
+          this.formGroup.get('documentExpiryDate')?.clearValidators();
+          this.formGroup.get('documentIssuer')?.clearValidators();
+
+          this.formGroup.get('documentExpiryDate')?.reset();
+          this.formGroup.get('documentIssuer')?.reset();
+        }
+        this.formGroup.get('identityDocumentNumber')?.reset();
+        this.formGroup.get('documentIssueDate').reset();
+        // this.selector.resetFiles();
+        this.formGroup?.get('documentExpiryDate').updateValueAndValidity();
+        this.formGroup?.get('documentIssuer').updateValueAndValidity();
+      });
+
+
     this.#route.data
       .pipe(
         takeUntilDestroyed(this.destroyRef),
