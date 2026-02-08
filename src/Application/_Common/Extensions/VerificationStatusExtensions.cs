@@ -27,12 +27,12 @@ public static class VerificationStatusExtensions
     {
         return status switch
         {
-            VerificationStatus.Pending => HistoryEventType.Submitted,
-            VerificationStatus.InProgress => HistoryEventType.Process,
-            VerificationStatus.UnderReview => HistoryEventType.Review,
-            VerificationStatus.Approved => HistoryEventType.Approve,
-            VerificationStatus.Rejected => HistoryEventType.Reject,
-            _ => HistoryEventType.Update
+            VerificationStatus.Pending => HistoryEventType.RevertedToNew,
+            VerificationStatus.InProgress => HistoryEventType.MoveToInProgress,
+            VerificationStatus.UnderReview => HistoryEventType.MoveToUnderReview,
+            VerificationStatus.Approved => HistoryEventType.Approved,
+            VerificationStatus.Rejected => HistoryEventType.Rejected,
+            _ => HistoryEventType.Updated
         };
     }
 }

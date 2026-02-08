@@ -1,5 +1,6 @@
 {
   "save": "Պահպանել",
+  "send": "Ուղարկել",
   "saveChanges": "Պահպանել փոփոխությունները",
   "edit": "Խմբագրել",
   "details": "Մանրամասներ",
@@ -18,6 +19,9 @@
   "minimum": "Նվազագույն",
   "maximum": "Առավելագույն",
   "amd": "AMD",
+  "allPeople": "Բոլոր մարդիկ",
+  "editorPlaceholder": "Գրեք այստեղ...",
+  "dateRange": "Ամսաթվի միջակայք",
   "startConversation": "Սկսել երկխոսություն",
   "navbar": {
     "family": "Ընտանիք",
@@ -299,7 +303,7 @@
     "code": "Կոդ",
     "attachedAsCoOwner": "Ձեզ ավելացրել են որպես համասեփականատեր",
     "stages": {
-      "None": "Բոլորը",
+      "None": "",
       "Pending": "Նոր",
       "InProgress": "Ընթացքի մեջ",
       "UnderReview": "Վերանայման տակ",
@@ -402,7 +406,7 @@
     "rangePageEmpty": "0 {{length}}-ից"
   },
   "informationType": {
-    "None": "Ոչ մի",
+    "None": "-",
     "FamilyMember": "Ընտանեկան անդամ",
     "Building": "Շենքեր",
     "Land": "Հողամասեր",
@@ -411,7 +415,7 @@
     "Person": "Մարդիկ"
   },
   "actionType": {
-    "None": "None",
+    "None": "-",
     "Edit": "Խմբագրել",
     "Process": "Մշակել",
     "Review": "Ստուգել",
@@ -531,13 +535,16 @@
     "targetDisplayName": "Կոդ / Օգտանուն",
     "performedBy": "Կատարող",
     "performedAt": "Կատարման ամսաթիվ",
-    "userFirstName": "Աշխատակցի անուն",
-    "userLastName": "Աշխատակցի ազգանուն",
-    "userEmail": "Աշխատակցի էլ. հասցե",
+    "userFirstName": "Օգտատերի անուն",
+    "userLastName": "Օգտատերի ազգանուն",
+    "empFirstName": "Աշխատակցի անուն",
+    "empLastName": "Աշխատակցի ազգանուն",
+    "userEmail": "Օգտատերի հասցե",
+    "empEmail": "Աշխատակցի էլ. հասցե",
     "fromDate": "Ամսաթիվը՝ սկսած",
     "toDate": "Ամսաթիվը՝ մինչև",
     "entityType": {
-      "None": "Չկա",
+      "None": "-",
       "Employee": "Աշխատակից",
       "Person": "Անձ",
       "FamilyMember": "Ընտանիքի անդամ",
@@ -550,23 +557,23 @@
       "User": "Օգտատեր"
     },
     "eventType": {
-      "None": "Չկա",
-      "Create": "Ստեղծել",
-      "Attach": "Կցել",
-      "Update": "Թարմացնել",
-      "Delete": "Ջնջել",
-      "PhoneChange": "Հեռախոսահամարի փոփոխություն",
-      "EmailChange": "Էլ. փոստի փոփոխություն",
-      "PasswordChange": "Գաղտնաբառի փոփոխություն",
-      "PasswordForgotReset": "Մոռացված գաղտնաբառի վերականգնում",
-      "PasswordAdminReset": "Գաղտնաբառի վերականգնում ադմինիստրատորի կողմից",
-      "Submitted": "Հայտ ներկայացրած",
-      "Process": "Ընթացքում է",
-      "Review": "Վերանայել",
-      "Approve": "Հաստատել",
-      "Reject": "Մերժել",
-      "Deactivate": "Ապակտիվացնել",
-      "Reactivate": "Վերակտիվացնել"
+      "None": "-",
+      "Created": "Ստեղծված",
+      "Attached": "Կցված",
+      "Updated": "Թարմացված",
+      "Deleted": "Ջնջված",
+      "PhoneChanged": "Հեռ. փոխված",
+      "EmailChanged": "Էլ.փոստ փոխված",
+      "PasswordChanged": "Գաղտնաբառ փոխված",
+      "PasswordForgotReset": "Մոռացվածի վերականգնում",
+      "PasswordAdminReset": "Ադմինի կողմից վերականգնված",
+      "RevertedToNew": "Վերադարձված «Նոր»",
+      "MoveToInProgress": "Վերադարձված «Ընթացքի մեջ»",
+      "MoveToUnderReview": "Վերադարձված «Ստուգման մեջ»",
+      "Approved": "Հաստատված",
+      "Rejected": "Մերժված",
+      "Deactivated": "Ապաակտիվացված",
+      "Reactivated": "Միացված"
     }
   },
   "messages": {

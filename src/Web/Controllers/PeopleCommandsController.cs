@@ -1,5 +1,4 @@
 ﻿using ArtsakhApp.Application._Common.Attributes;
-using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -11,7 +10,6 @@ using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
-using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Domain._Common;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
@@ -24,8 +22,7 @@ public class PeopleCommandsController(
     IPersonCommandService personCommandService,
     IFileMetadataService fileMetadataService,
     IApplicationDbContext context,
-    ICurrentUserService currentUserService,
-    IPersonFileService personFileService) : ApiControllerBase
+    ICurrentUserService currentUserService) : ApiControllerBase
 {
     [HttpPost("complete-profile")]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -42,8 +39,8 @@ public class PeopleCommandsController(
             return BadRequest("Current user does not have an associated person profile.");
         }
 
-        if (files.Count == 0)
-            throw new RestApiResponseException("At least one file must be attached.");
+        /*if (files.Count == 0)
+            throw new RestApiResponseException("At least one file must be attached.");*/
 
         var personDetailsRequest = new PersonDetailsCommand
         {
@@ -144,12 +141,12 @@ public class PeopleCommandsController(
         return NoContent();
     }
 
-    private async Task EnsureAtLeastOneFileAsync(Guid personId, List<IFormFile> files, CancellationToken cancellationToken)
+    /*private async Task EnsureAtLeastOneFileAsync(Guid personId, List<IFormFile> files, CancellationToken cancellationToken)
     {
-        var existingFiles = await personFileService.GetPersonFilesAsync(personId, cancellationToken);
+        /*var existingFiles = await personFileService.GetPersonFilesAsync(personId, cancellationToken);
         if (!(existingFiles?.Any() == true || files?.Any() == true))
-            throw new RestApiResponseException("At least one file must be attached.");
-    }
+            throw new RestApiResponseException("At least one file must be attached.");#1#
+    }*/
 
     private async Task<IActionResult> ValidateAndUpdatePersonAsync<TCommand>(
         Guid personId,
@@ -159,7 +156,7 @@ public class PeopleCommandsController(
         Func<TCommand, PersonDetailsCommand> mapToPersonDetails,
         CancellationToken cancellationToken)
     {
-        await EnsureAtLeastOneFileAsync(personId, files, cancellationToken);
+      //  await EnsureAtLeastOneFileAsync(personId, files, cancellationToken);
 
         var validationResult = await validator.ValidateAsync(request, cancellationToken);
         if (!validationResult.IsValid)

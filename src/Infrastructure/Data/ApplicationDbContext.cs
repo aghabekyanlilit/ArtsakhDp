@@ -215,6 +215,6 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
             Audits.Add(auditEntry.ToAudit());
         }
 
-        return SaveChangesAsync();
+        return base.SaveChangesAsync();
     }
 }

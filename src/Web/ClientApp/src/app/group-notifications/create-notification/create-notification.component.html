@@ -1,215 +1,379 @@
 <div class="p-20">
   <mat-stepper linear #stepper>
     <mat-step [completed]="receiversCount() != 0">
-      <ng-template matStepLabel>{{ 'notifications.selectReceivers' | translate }}</ng-template>
+      <ng-template matStepLabel>{{
+        "notifications.selectReceivers" | translate
+      }}</ng-template>
       <div class="find-receiver-container">
-        <form [formGroup]="firstForm" class="flex-row flex-row-wrap gap-20 filters">
+        <form
+          [formGroup]="firstForm"
+          class="flex-row flex-row-wrap gap-20 filters"
+        >
           <div class="flex-column gap-10">
-            <p>{{ 'notifications.filterOtherCriteria' | translate }} </p>
+            <p>{{ "notifications.filterOtherCriteria" | translate }}</p>
             <div class="flex-column">
               <mat-form-field appearance="outline">
-                <mat-label>{{ "notifications.birthdateFilter" | translate }}</mat-label>
-                <mat-date-range-input formGroupName="birthDateRange" [rangePicker]="picker">
-                  <input matStartDate formControlName="start" placeholder="Start date">
-                  <input matEndDate formControlName="end" placeholder="End date">
+                <mat-label>{{
+                  "notifications.birthdateFilter" | translate
+                }}</mat-label>
+                <mat-date-range-input
+                  formGroupName="birthDateRange"
+                  [rangePicker]="picker"
+                >
+                  <input
+                    matStartDate
+                    formControlName="start"
+                    placeholder="Start date"
+                  />
+                  <input
+                    matEndDate
+                    formControlName="end"
+                    placeholder="End date"
+                  />
                 </mat-date-range-input>
-                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker-toggle
+                  matIconSuffix
+                  [for]="picker"
+                ></mat-datepicker-toggle>
                 <mat-date-range-picker #picker></mat-date-range-picker>
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>{{ 'person.gender' | translate }}</mat-label>
+                <mat-label>{{ "person.gender" | translate }}</mat-label>
                 <mat-select formControlName="gender">
-                  <mat-option [value]="Gender.Female">{{ 'person.female' | translate }}</mat-option>
-                  <mat-option [value]="Gender.Male">{{ 'person.male' | translate }}</mat-option>
+                  <mat-option [value]="Gender.Female">{{
+                    "person.female" | translate
+                  }}</mat-option>
+                  <mat-option [value]="Gender.Male">{{
+                    "person.male" | translate
+                  }}</mat-option>
                 </mat-select>
+
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  *ngIf="firstForm.get('gender')?.value"
+                  (click)="clearValue('gender'); $event.stopPropagation()"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
               </mat-form-field>
+
               <mat-form-field appearance="outline">
-                <mat-label>{{ 'person.status' | translate }}</mat-label>
+                <mat-label>{{ "person.status" | translate }}</mat-label>
                 <mat-select formControlName="status">
                   <mat-option [value]="progressStatusEnum.None">
-                    {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.None] | translate }}
+                    {{
+                      "people.stages." +
+                        progressStatusEnum[progressStatusEnum.None] | translate
+                    }}
                   </mat-option>
                   <mat-option [value]="progressStatusEnum.Pending">
-                    {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Pending] | translate }}
+                    {{
+                      "people.stages." +
+                        progressStatusEnum[progressStatusEnum.Pending]
+                        | translate
+                    }}
                   </mat-option>
                   <mat-option [value]="progressStatusEnum.InProgress">
-                    {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.InProgress] | translate }}
+                    {{
+                      "people.stages." +
+                        progressStatusEnum[progressStatusEnum.InProgress]
+                        | translate
+                    }}
                   </mat-option>
                   <mat-option [value]="progressStatusEnum.UnderReview">
-                    {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.UnderReview] | translate }}
+                    {{
+                      "people.stages." +
+                        progressStatusEnum[progressStatusEnum.UnderReview]
+                        | translate
+                    }}
                   </mat-option>
                   <mat-option [value]="progressStatusEnum.Approved">
-                    {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Approved] | translate }}
+                    {{
+                      "people.stages." +
+                        progressStatusEnum[progressStatusEnum.Approved]
+                        | translate
+                    }}
                   </mat-option>
                   <mat-option [value]="progressStatusEnum.Rejected">
-                    {{ 'people.stages.' + progressStatusEnum[progressStatusEnum.Rejected] | translate }}
+                    {{
+                      "people.stages." +
+                        progressStatusEnum[progressStatusEnum.Rejected]
+                        | translate
+                    }}
                   </mat-option>
                 </mat-select>
+
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  *ngIf="firstForm.get('status')?.value"
+                  (click)="clearValue('status'); $event.stopPropagation()"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
               </mat-form-field>
             </div>
           </div>
           <div class="flex-column gap-10">
-            <p>{{ 'person.residentialAddress' | translate }}</p>
-            <app-address-form [formGroup]="residentialAddress" [showStreetAndNumberField]="false"
-                              [republicFilter]="RepublicFilter.ExcludeArtsakh" [columnStyle]="true"
-                              (addressChanges)="residentialAddressChanges($event)">
+            <p>{{ "person.residentialAddress" | translate }}</p>
+            <app-address-form
+              [formGroup]="residentialAddress"
+              [showStreetAndNumberField]="false"
+              [republicFilter]="RepublicFilter.ExcludeArtsakh"
+              [columnStyle]="true"
+              (addressChanges)="residentialAddressChanges($event)"
+            >
             </app-address-form>
           </div>
           <div class="flex-column gap-10">
-            <p>{{ 'person.birthplace' | translate }} </p>
-            <app-address-form [formGroup]="birthAddress" [showStreetAndNumberField]="false" [columnStyle]="true"
-                              (addressChanges)="birthAddressChanges($event)">
+            <p>{{ "person.birthplace" | translate }}</p>
+            <app-address-form
+              [formGroup]="birthAddress"
+              [showStreetAndNumberField]="false"
+              [columnStyle]="true"
+              (addressChanges)="birthAddressChanges($event)"
+            >
             </app-address-form>
           </div>
           <div class="flex-column gap-10">
-            <p>{{ 'person.registrationAddress' | translate }} </p>
-            <app-address-form [formGroup]="registrationAddress" [showStreetAndNumberField]="false" [columnStyle]="true"
-                              (addressChanges)="registrationAddressChanges($event)">
+            <p>{{ "person.registrationAddress" | translate }}</p>
+            <app-address-form
+              [formGroup]="registrationAddress"
+              [showStreetAndNumberField]="false"
+              [columnStyle]="true"
+              (addressChanges)="registrationAddressChanges($event)"
+            >
             </app-address-form>
           </div>
         </form>
 
-        <button mat-stroked-button (click)="findReceivers()">
-          <mat-icon>search</mat-icon>
-          {{ 'notifications.findReceivers' | translate }}
-        </button>
+        <div class="flex-row-center gap-10">
+          <button mat-stroked-button (click)="findReceivers()">
+            <mat-icon>search</mat-icon>
+            {{ "notifications.findReceivers" | translate }}
+          </button>
+
+          <button mat-button (click)="reset()">
+            {{ "filters.clearAll" | translate }}
+          </button>
+        </div>
 
         <div class="n-people-table mat-elevation-z2">
           <table mat-table [dataSource]="dataSource">
             <!-- Fullname Column -->
             <ng-container matColumnDef="fullname">
-              <th mat-header-cell *matHeaderCellDef>{{ 'person.fullname' | translate }}</th>
+              <th mat-header-cell *matHeaderCellDef>
+                {{ "person.fullname" | translate }}
+              </th>
               <td mat-cell *matCellDef="let element">{{ element.fullName }}</td>
             </ng-container>
 
             <!-- SSN Column -->
             <ng-container matColumnDef="ssn">
-              <th mat-header-cell *matHeaderCellDef>{{ 'person.ssn' | translate }}</th>
-              <td mat-cell *matCellDef="let element">{{ element.socialCard }}</td>
+              <th mat-header-cell *matHeaderCellDef>
+                {{ "person.ssn" | translate }}
+              </th>
+              <td mat-cell *matCellDef="let element">
+                {{ element.socialCard }}
+              </td>
             </ng-container>
 
             <!-- Birthdate Column -->
             <ng-container matColumnDef="birthdate">
-              <th mat-header-cell *matHeaderCellDef>{{ 'person.birthdate' | translate }}</th>
-              <td mat-cell *matCellDef="let element">{{ element.birthdate | date:'dd.MM.yyyy' }}</td>
+              <th mat-header-cell *matHeaderCellDef>
+                {{ "person.birthdate" | translate }}
+              </th>
+              <td mat-cell *matCellDef="let element">
+                {{ element.birthdate | date: "dd.MM.yyyy" }}
+              </td>
             </ng-container>
 
             <!-- Registration Address Column -->
             <ng-container matColumnDef="registrationAddress">
-              <th mat-header-cell *matHeaderCellDef>{{ 'person.registrationAddress' | translate }}</th>
+              <th mat-header-cell *matHeaderCellDef>
+                {{ "person.registrationAddress" | translate }}
+              </th>
               <td mat-cell *matCellDef="let element">
-                {{ element?.registrationAddressResponse?.republicName }}{{ element?.registrationAddressResponse?.provinceName ? ',' : '' }}
-                {{ element?.registrationAddressResponse?.provinceName }}{{ element?.registrationAddressResponse?.communityName ? ',' : '' }}
-                {{ element?.registrationAddressResponse?.communityName }}{{ element?.registrationAddressResponse?.streetAndNumber ? ',' : '' }}
+                {{ element?.registrationAddressResponse?.republicName
+                }}{{
+                  element?.registrationAddressResponse?.provinceName ? "," : ""
+                }}
+                {{ element?.registrationAddressResponse?.provinceName
+                }}{{
+                  element?.registrationAddressResponse?.communityName ? "," : ""
+                }}
+                {{ element?.registrationAddressResponse?.communityName
+                }}{{
+                  element?.registrationAddressResponse?.streetAndNumber
+                    ? ","
+                    : ""
+                }}
                 {{ element?.registrationAddressResponse?.streetAndNumber }}
               </td>
             </ng-container>
 
             <!-- Phone Column -->
             <ng-container matColumnDef="phone">
-              <th mat-header-cell *matHeaderCellDef>{{ 'employees.phoneNumber' | translate }}</th>
-              <td mat-cell *matCellDef="let element">{{ element.phoneNumber }}</td>
+              <th mat-header-cell *matHeaderCellDef>
+                {{ "employees.phoneNumber" | translate }}
+              </th>
+              <td mat-cell *matCellDef="let element">
+                {{ element.phoneNumber }}
+              </td>
             </ng-container>
 
             <!-- Email Column -->
             <ng-container matColumnDef="email">
-              <th mat-header-cell *matHeaderCellDef>{{ 'person.email' | translate }}</th>
+              <th mat-header-cell *matHeaderCellDef>
+                {{ "person.email" | translate }}
+              </th>
               <td mat-cell *matCellDef="let element">{{ element.email }}</td>
             </ng-container>
 
             <!-- Is Pre-Verified Column -->
             <ng-container matColumnDef="isPreverified">
-              <th mat-header-cell *matHeaderCellDef>{{ 'person.status' | translate }}</th>
+              <th mat-header-cell *matHeaderCellDef>
+                {{ "person.status" | translate }}
+              </th>
               <td mat-cell *matCellDef="let element">
-                <app-verification-status [status]="element.status"></app-verification-status>
+                <app-verification-status
+                  [status]="element.status"
+                ></app-verification-status>
               </td>
             </ng-container>
 
             <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
           </table>
-          <mat-paginator [length]="length"
-                         [pageIndex]="pageIndex"
-                         [pageSize]="pageSize"
-                         [showFirstLastButtons]="true"
-                         (page)="onPageChange($event)"
-                         [pageSizeOptions]="[5, 10, 25, 100]"></mat-paginator>
+          <mat-paginator
+            [length]="length"
+            [pageIndex]="pageIndex"
+            [pageSize]="pageSize"
+            [showFirstLastButtons]="true"
+            (page)="onPageChange($event)"
+            [pageSizeOptions]="ItemsPerPages"
+          ></mat-paginator>
         </div>
       </div>
       <div class="flex-row-end w-100 p-20">
-        <button mat-button matStepperNext class="next-button" [disabled]="receiversCount() == 0">
-          Continue
+        <button
+          mat-button
+          matStepperNext
+          class="next-button"
+          [disabled]="receiversCount() == 0"
+        >
+          {{ "continue" | translate }}
           <mat-icon>arrow_forward_ios</mat-icon>
         </button>
       </div>
     </mat-step>
     <mat-step>
-      <ng-template matStepLabel>{{ 'notifications.description' | translate }}</ng-template>
+      <ng-template matStepLabel>{{
+        "notifications.description" | translate
+      }}</ng-template>
       <div class="flex-column gap-20">
         <div class="filter-results">
-          <div class="filter-query">{{ 'notifications.receiversCount' | translate }}</div>
-          <div class="filter-value">{{ receiversCount() }} {{ 'notifications.users' | translate }}</div>
+          <div class="filter-query">
+            {{ "notifications.receiversCount" | translate }}
+          </div>
+          <div class="filter-value">
+            {{ receiversCount() }} {{ "notifications.users" | translate }}
+          </div>
         </div>
         <div class="filter-results">
-          <div class="filter-query">{{ 'notifications.receiversCriteria' | translate }}</div>
+          <div class="filter-query">
+            {{ "notifications.receiversCriteria" | translate }}
+          </div>
           <div class="flex-row-center gap-10">
-            @if(visibleFilters().length > 0){
-              <ng-container *ngFor="let item of visibleFilters(); let last = last">
+            @if (visibleFilters().length > 0) {
+              <ng-container
+                *ngFor="let item of visibleFilters(); let last = last"
+              >
                 <div class="filter-value">{{ item }}</div>
                 <div *ngIf="!last" class="dot"></div>
               </ng-container>
-            }
-            @else{
-              <div class="filter-value">{{ 'notifications.all' | translate }}</div>
+            } @else {
+              <div class="filter-value">
+                {{ "notifications.all" | translate }}
+              </div>
             }
           </div>
         </div>
         <form [formGroup]="secondForm" class="flex-column gap-20">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label>{{ 'notifications.title' | translate }}</mat-label>
-            <input matInput formControlName="title">
+            <mat-label>{{ "notifications.title" | translate }}</mat-label>
+            <input matInput formControlName="title" />
             <mat-error *ngIf="secondForm.get('title').hasError('required')">
-              {{ 'validationMessages.required' | translate }}
+              {{ "validationMessages.required" | translate }}
             </mat-error>
             <mat-error *ngIf="secondForm.get('title')?.errors?.whitespace">
-              {{ 'validationMessages.whitespace' | translate }}
+              {{ "validationMessages.whitespace" | translate }}
             </mat-error>
           </mat-form-field>
           <div>
-            <div class="editor" [class.error]="secondForm.get('body').touched && secondForm.get('body').invalid">
-              <ngx-editor-menu [editor]="editor">
-              </ngx-editor-menu>
-              <ngx-editor [editor]="editor" formControlName="body"></ngx-editor>
+            <div
+              class="editor"
+              [class.error]="
+                secondForm.get('body').touched && secondForm.get('body').invalid
+              "
+            >
+              <ngx-editor-menu [editor]="editor"> </ngx-editor-menu>
+              <ngx-editor
+                placeholder="{{ 'editorPlaceholder' | translate }}"
+                [editor]="editor"
+                formControlName="body"
+              ></ngx-editor>
             </div>
-            <div class="error error-font" *ngIf="secondForm.get('body').touched">
+            <div
+              class="error error-font"
+              *ngIf="secondForm.get('body').touched"
+            >
               <div *ngIf="secondForm.get('body').hasError('whitespace')">
-                {{ 'validationMessages.whitespace' | translate }}
+                {{ "validationMessages.whitespace" | translate }}
               </div>
               <div *ngIf="secondForm.get('body').hasError('required')">
-                {{ 'validationMessages.required' | translate }}
+                {{ "validationMessages.required" | translate }}
               </div>
             </div>
           </div>
           <div>
             <ng-container formGroupName="sendingTypes">
-              <mat-checkbox formControlName="email">{{ 'notifications.Email' | translate }}</mat-checkbox>
-              <mat-checkbox formControlName="sms">{{ 'notifications.Sms' | translate }}</mat-checkbox>
+              <mat-checkbox formControlName="email">{{
+                "notifications.Email" | translate
+              }}</mat-checkbox>
+              <mat-checkbox formControlName="sms">{{
+                "notifications.Sms" | translate
+              }}</mat-checkbox>
             </ng-container>
-            <div class="error error-font" *ngIf="secondForm.get('body').touched
-                  && secondForm.get('sendingTypes').hasError('atLeastOne')">
-              {{ 'validationMessages.atLeastOneRequired' | translate }}
+            <div
+              class="error error-font"
+              *ngIf="
+                secondForm.get('body').touched &&
+                secondForm.get('sendingTypes').hasError('atLeastOne')
+              "
+            >
+              {{ "validationMessages.atLeastOneRequired" | translate }}
             </div>
           </div>
           <div class="flex-row-between w-100">
             <button type="button" mat-button matStepperPrevious>
               <mat-icon>arrow_back_ios</mat-icon>
-              {{ 'notifications.back' | translate }}
+              {{ "notifications.back" | translate }}
             </button>
-            <button mat-flat-button class="bg-gradient" (click)="submit()">Send</button>
+            <button
+              mat-flat-button
+              class="bg-gradient"
+              (click)="submit()"
+              [disabled]="isLoading"
+            >
+              {{ "send" | translate }}
+            </button>
           </div>
         </form>
       </div>
     </mat-step>
   </mat-stepper>
 </div>
-

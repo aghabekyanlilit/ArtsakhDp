@@ -51,7 +51,7 @@ public partial class PersonRelationshipService
         await actionHistoryService.CreateAsync(
                entityId: request.PersonId,
                entityType: EntityType.FamilyMember,
-               eventType: HistoryEventType.Attach,
+               eventType: HistoryEventType.Attached,
                targetDisplayName: person.SocialCard,
                cancellationToken: cancellationToken
         );
@@ -96,7 +96,7 @@ public partial class PersonRelationshipService
         await actionHistoryService.CreateAsync(
                entityId: familyMemberId,
                entityType: EntityType.FamilyMember,
-               eventType: HistoryEventType.Create,
+               eventType: HistoryEventType.Created,
                targetDisplayName: displayName,
                cancellationToken: cancellationToken
         );
@@ -137,7 +137,7 @@ public partial class PersonRelationshipService
         await actionHistoryService.CreateAsync(
                entityId: request.ToPersonId,
                entityType: EntityType.FamilyMember,
-               eventType: HistoryEventType.Update,
+               eventType: HistoryEventType.Updated,
                targetDisplayName: socialCard,
                cancellationToken: cancellationToken
         );
@@ -185,7 +185,7 @@ public partial class PersonRelationshipService
         await actionHistoryService.CreateAsync(
                entityId: relationship.Id,
                entityType: EntityType.PersonRelationship,
-               eventType: HistoryEventType.Update,
+               eventType: HistoryEventType.Updated,
                targetDisplayName: request.ToPersonId.ToString(),
                cancellationToken: cancellationToken
         );
@@ -260,7 +260,7 @@ public partial class PersonRelationshipService
         await actionHistoryService.CreateAsync(
                entityId: personRelationshipId,
                entityType: EntityType.PersonRelationship,
-               eventType: HistoryEventType.Delete,
+               eventType: HistoryEventType.Deleted,
                targetDisplayName: targetDisplayName,
                cancellationToken: cancellationToken
         );

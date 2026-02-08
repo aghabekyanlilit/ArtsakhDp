@@ -55,8 +55,8 @@ export class LegalEntityCardComponent {
 
   navigateToEdit(id: string) {
     this.isAdmin ?
-      this.#router.navigate([`/admin/lost-properties/legal-entities/${id}/edit`], {relativeTo: this.#activatedRoute}) :
-      this.#router.navigate([`/lost-properties/legal-entities/${id}/edit`], { relativeTo: this.#activatedRoute });
+      this.#router.navigate([`/admin/lost-properties/legalEntities/${id}/edit`], {relativeTo: this.#activatedRoute}) :
+      this.#router.navigate([`/lost-properties/legalEntities/${id}/edit`], { relativeTo: this.#activatedRoute });
   }
 
   trackById(index: number, item: any): string {

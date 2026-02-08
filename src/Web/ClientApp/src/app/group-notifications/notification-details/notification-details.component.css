@@ -18,7 +18,10 @@
 .receivers-criteria{
   font-size: 16px;
   line-height: 24px;
-  font-weight: 500;
+
+  span {
+    font-weight: 500;
+  }
 }
 
 .progress-status{

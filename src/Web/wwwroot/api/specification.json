@@ -5995,6 +5995,50 @@
         ]
       }
     },
+    "/api/PeopleQueries/name-photo": {
+      "get": {
+        "tags": [
+          "PeopleQueries"
+        ],
+        "operationId": "PeopleQueries_GetPersonNameAndPhoto",
+        "parameters": [
+          {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonNamePhotoResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/PersonFiles": {
       "delete": {
         "tags": [
@@ -8470,22 +8514,22 @@
         "description": "",
         "x-enumNames": [
           "None",
-          "Create",
-          "Attach",
-          "Update",
-          "Delete",
-          "PhoneChange",
-          "EmailChange",
-          "PasswordChange",
+          "Created",
+          "Attached",
+          "Updated",
+          "Deleted",
+          "PhoneChanged",
+          "EmailChanged",
+          "PasswordChanged",
           "PasswordForgotReset",
           "PasswordAdminReset",
-          "Submitted",
-          "Process",
-          "Review",
-          "Approve",
-          "Reject",
-          "Deactivate",
-          "Reactivate"
+          "RevertedToNew",
+          "MoveToInProgress",
+          "MoveToUnderReview",
+          "Approved",
+          "Rejected",
+          "Deactivated",
+          "Reactivated"
         ],
         "enum": [
           0,
@@ -11332,6 +11376,23 @@
             "items": {
               "$ref": "#/components/schemas/PersonTranslationResponse"
             }
+          }
+        }
+      },
+      "PersonNamePhotoResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "profilePhoto": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FileMetadataResponse"
+              }
+            ]
           }
         }
       },

@@ -130,7 +130,7 @@ public class EmployeeService(
         await actionHistoryService.CreateAsync(
             entityId: Guid.Parse(user.Id),
             entityType: EntityType.User,
-            eventType: HistoryEventType.Update,
+            eventType: HistoryEventType.Updated,
             targetDisplayName: user.UserName,
             cancellationToken: cancellationToken
         );

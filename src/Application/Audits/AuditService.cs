@@ -21,14 +21,14 @@ public class AuditService(IApplicationDbContext context) : IAuditService
 
         if (!string.IsNullOrWhiteSpace(request.DateFrom))
         {
-            var applyDateFrom = DateTimeOffset.Parse(request.DateFrom).UtcDateTime;
-            audits = audits.Where(l => l.LoggedAt >= applyDateFrom);
+            var applyDateFrom = DateTimeOffset.Parse(request.DateFrom);
+            audits = audits.Where(l => l.LoggedAt.Date >= applyDateFrom.Date);
         }
 
         if (!string.IsNullOrWhiteSpace(request.DateTo))
         {
-            var applyDateTo = DateTimeOffset.Parse(request.DateTo).UtcDateTime;
-            audits = audits.Where(l => l.LoggedAt <= applyDateTo);
+            var applyDateTo = DateTimeOffset.Parse(request.DateTo);
+            audits = audits.Where(l => l.LoggedAt.Date <= applyDateTo.Date);
         }
 
         return await audits

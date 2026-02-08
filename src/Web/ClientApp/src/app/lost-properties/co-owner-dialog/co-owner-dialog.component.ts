@@ -183,7 +183,8 @@ export class CoOwnerDialogComponent implements OnInit {
         } as PersonNameInfo,
         isLocalCitizen: !this.form.get('notCitizen').value,
         socialCard: this.form.get('notCitizen').value ? null : this.createCoOwnerForm.get('socialCard').value,
-        birthdate: this.createCoOwnerForm.get('birthdate')?.value
+        birthdate: this.createCoOwnerForm.get('birthdate')?.value,
+        //ownershipPercentage: this.createCoOwnerForm.get('ownershipPercentage')?.value
       } as PersonBasicCommand
     } as CreateCoOwnerCommand;
 

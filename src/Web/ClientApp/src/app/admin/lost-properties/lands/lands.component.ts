@@ -46,6 +46,7 @@ import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/mat
 import {SnackbarService} from "../../../core/services/snackbar.service";
 import {VerificationStatusComponent} from "../../../shared/verification-status/verification-status.component";
 import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.component";
+import { AppConstants } from '../../../core/constants/app.constants';
 
 @Component({
   selector: 'app-lands',
@@ -109,7 +110,7 @@ export class LandsComponent implements OnInit{
   filterForm: FormGroup;
   isLoading = false;
   length = 100;
-  pageSize = 5;
+  pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
   statusTabs: StatusTab[] = [
     { tab: 0, status: VerificationStatus.None, icon: 'all_inbox' },
@@ -162,7 +163,8 @@ export class LandsComponent implements OnInit{
       relativeTo: this.activatedRoute,
       queryParams: {
         verificationStatus: status
-      }
+      },
+      queryParamsHandling: 'merge',
     })
   }
 
@@ -285,7 +287,7 @@ export class LandsComponent implements OnInit{
       this.filterDrawerOpened.set(true);
     }
 
-    this.pageSize = queryParams['pageSize'] || 5;
+    this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
   moveAhead(land: LandInfoResponse){

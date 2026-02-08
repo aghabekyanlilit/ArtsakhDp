@@ -5,6 +5,7 @@ import {Language} from "../../auth-api-client";
 import {PeopleService} from "../../admin/people/people.service";
 import {IdentityDocumentType, PaginatedListOfPersonResponse, VerificationStatus,} from "../../web-api-client";
 import { LanguageSupportService } from '../../core/services/language-support.service';
+import { AppConstants } from '../../core/constants/app.constants';
 export class CustomersResponse {
   status: VerificationStatus;
   language: Language | undefined;
@@ -52,7 +53,7 @@ export const peopleResolver: ResolveFn<Observable<PaginatedListOfPersonResponse>
     isUser: route.queryParams['isUser'],
     showBaseOnly: route.queryParams['showBaseOnly'],
     pageNumber: !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1,
-    pageSize: !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5
+    pageSize: !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : AppConstants.DefaultPageSize
   }
 
   return inject(PeopleService).getPeople(query);

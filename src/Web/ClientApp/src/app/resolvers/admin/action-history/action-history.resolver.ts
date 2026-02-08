@@ -2,6 +2,7 @@ import { ResolveFn } from '@angular/router';
 import {inject} from "@angular/core";
 import {ActionHistoryService, GetActionHistoryQuery} from "../../../admin/action-history/action-history.service";
 import {PaginatedListOfActionHistoryResponse} from "../../../web-api-client";
+import { AppConstants } from '../../../core/constants/app.constants';
 
 export const actionHistoryResolver: ResolveFn<PaginatedListOfActionHistoryResponse> = (route, state) => {
   let query = new GetActionHistoryQuery();
@@ -14,7 +15,7 @@ export const actionHistoryResolver: ResolveFn<PaginatedListOfActionHistoryRespon
   query.fromDate = route.queryParams['fromDate'];
   query.toDate = route.queryParams['toDate'];
   query.pageNumber= !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
-  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;
+  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : AppConstants.DefaultPageSize;
 
   return inject(ActionHistoryService).getActionHistories(query);
 };

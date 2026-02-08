@@ -71,7 +71,7 @@ public partial class MovablePropertyService
             await actionHistoryService.CreateAsync(
                entityId: movableProperty.Id,
                entityType: EntityType.MovableProperty,
-               eventType: HistoryEventType.Create,
+               eventType: HistoryEventType.Created,
                targetDisplayName: movableProperty.Code,
                cancellationToken: cancellationToken
             );
@@ -118,7 +118,7 @@ public partial class MovablePropertyService
             await actionHistoryService.CreateAsync(
                entityId: movableProperty.Id,
                entityType: EntityType.MovableProperty,
-               eventType: HistoryEventType.Update,
+               eventType: HistoryEventType.Updated,
                targetDisplayName: movableProperty.Code,
                cancellationToken: cancellationToken
             );

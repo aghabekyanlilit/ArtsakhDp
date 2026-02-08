@@ -23,6 +23,7 @@ import {map, tap} from "rxjs/operators";
 import {GetRemovedPeopleQuery} from "../people.service";
 import {MatTooltip} from "@angular/material/tooltip";
 import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.component";
+import { AppConstants } from '../../../core/constants/app.constants';
 
 @Component({
   selector: 'app-removed-people-list',
@@ -66,7 +67,7 @@ export class RemovedPeopleListComponent implements OnInit{
   filterDrawerOpened = signal<boolean>(false);
   isLoading = signal<boolean>(false);
   length = 100;
-  pageSize = 5;
+  pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
 
   ngOnInit() {
@@ -172,11 +173,13 @@ export class RemovedPeopleListComponent implements OnInit{
       }
     }
 
-    this.pageSize = queryParams['pageSize'] || 5;
+    this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
   checkQueryParams(query: GetRemovedPeopleQuery){
     return !!query.firstName || !!query.lastName || !!query.middleName || !!query.socialCard
       || !!query.birthdateStart || query.birthdateEnd;
   }
+
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

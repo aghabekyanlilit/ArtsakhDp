@@ -68,7 +68,7 @@ public partial class BuildingService
             await actionHistoryService.CreateAsync(
                 entityId: building.Id,
                 entityType: EntityType.Building,
-                eventType: HistoryEventType.Create,
+                eventType: HistoryEventType.Created,
                 targetDisplayName: building.Code,
                 cancellationToken: cancellationToken
             );
@@ -120,7 +120,7 @@ public partial class BuildingService
             await actionHistoryService.CreateAsync(
               entityId: building.Id,
               entityType: EntityType.Building,
-              eventType: HistoryEventType.Update,
+              eventType: HistoryEventType.Updated,
               targetDisplayName: building.Code,
               cancellationToken: cancellationToken
             );

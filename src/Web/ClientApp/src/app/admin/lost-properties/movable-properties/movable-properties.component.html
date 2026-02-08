@@ -7,7 +7,7 @@
           <mat-icon>close</mat-icon>
         </button>
       </div>
-      <form class="flex-column-center filters" [formGroup]="filterForm">
+      <form class="flex-column-center filters" [formGroup]="filterForm" (keydown.enter)="$event.preventDefault()">
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.code' | translate }}</mat-label>
           <input matInput formControlName="code"/>

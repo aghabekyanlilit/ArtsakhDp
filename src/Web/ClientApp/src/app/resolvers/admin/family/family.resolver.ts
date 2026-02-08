@@ -2,6 +2,7 @@ import { ResolveFn } from '@angular/router';
 import {inject} from "@angular/core";
 import {FamilyService, GetFamilyHeadsQuery} from "../../../admin/family/family.service";
 import {PaginatedListOfFamilyHeadResponse} from "../../../web-api-client";
+import { AppConstants } from '../../../core/constants/app.constants';
 
 export const familyResolver: ResolveFn<PaginatedListOfFamilyHeadResponse> = (route, state) => {
   let query = new GetFamilyHeadsQuery();
@@ -23,7 +24,7 @@ export const familyResolver: ResolveFn<PaginatedListOfFamilyHeadResponse> = (rou
   query.minFamilyMembersCount = route.queryParams['minFamilyMembersCount'];
   query.maxFamilyMembersCount = route.queryParams['maxFamilyMembersCount'];
   query.pageNumber= !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
-  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;
+  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : AppConstants.DefaultPageSize;
 
   return inject(FamilyService).getFamilyHeads(query);
 };

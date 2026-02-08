@@ -1,5 +1,6 @@
 {
   "save": "Сохранить",
+  "send": "Отправить",
   "saveChanges": "Сохранить изменения",
   "edit": "Редактировать",
   "details": "Подробности",
@@ -19,6 +20,9 @@
   "maximum": "Максимум",
   "amd": "AMD",
   "startConversation": "Начать чат",
+  "allPeople": "Все люди",
+  "editorPlaceholder": "Введите здесь...",
+  "dateRange": "Диапазон дат",
   "navbar": {
     "family": "Семья",
     "lostProperty": "Утерянное имущество",
@@ -541,9 +545,12 @@
     "targetDisplayName": "Код / Имя пользователя",
     "performedBy": "Выполнено",
     "performedAt": "Дата выполнения",
-    "userFirstName": "Имя сотрудника",
-    "userLastName": "Фамилия сотрудника",
-    "userEmail": "Электронная почта сотрудника",
+    "userFirstName": "Имя пользователя",
+    "userLastName": "Фамилия пользователя",
+    "empFirstName": "Имя сотрудника",
+    "empLastName": "Фамилия сотрудника",
+    "empEmail": "Электронная почта сотрудника",
+    "userEmail": "Электронная почта пользователя",
     "fromDate": "Дата с",
     "toDate": "Дата по",
     "entityType": {
@@ -560,23 +567,23 @@
       "User": "Пользователь"
     },
     "eventType": {
-      "None": "Нет",
-      "Create": "Создать",
-      "Attach": "Прикрепить",
-      "Update": "Обновить",
-      "Delete": "Удалить",
-      "PhoneChange": "Изменение номера телефона",
-      "EmailChange": "Изменение электронной почты",
-      "PasswordChange": "Изменение пароля",
-      "PasswordForgotReset": "Сброс забытого пароля",
+      "None": "-",
+      "Created": "Создано",
+      "Attached": "Прикреплено",
+      "Updated": "Обновлено",
+      "Deleted": "Удалено",
+      "PhoneChanged": "Телефон изменён",
+      "EmailChanged": "Email изменён",
+      "PasswordChanged": "Пароль изменён",
+      "PasswordForgotReset": "Сброс пароля (забыли пароль)",
       "PasswordAdminReset": "Сброс пароля администратором",
-      "Submitted": "Заявка подана",
-      "Process": "В процессе",
-      "Review": "Рассмотреть",
-      "Approve": "Одобрить",
-      "Reject": "Отклонить",
-      "Deactivate": "Деактивировать",
-      "Reactivate": "Реактивировать"
+      "RevertedToNew": "Возвращено в «Новый»",
+      "MoveToInProgress": "Возвращено в «В процессе»",
+      "MoveToUnderReview": "Возвращено в «На проверке»",
+      "Approved": "Одобрено",
+      "Rejected": "Отклонено",
+      "Deactivated": "Деактивировано",
+      "Reactivated": "Активировано"
     }
   },
   "messages": {
@@ -726,5 +733,4 @@
     "startNewConversation": "Наша служба поддержки готова помочь. Начните новый диалог.",
     "typeMessage": "Введите сообщение..."
   }
-
 }

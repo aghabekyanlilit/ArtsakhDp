@@ -4,229 +4,336 @@
       <app-loader></app-loader>
     </div>
   } @else {
-    <h1 class="mat-headline-large">{{ 'family.memberDataForm.editTitle' | translate }}</h1>
-    <form class="flex-column gap-20" [formGroup]="formGroup" (ngSubmit)="onSubmit()">
+    <h1 class="mat-headline-large">
+      {{ "family.memberDataForm.editTitle" | translate }}
+    </h1>
+    <form
+      class="flex-column gap-20"
+      [formGroup]="formGroup"
+      (ngSubmit)="onSubmit()"
+    >
       <div class="flex-row-wrap gap-20">
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'employees.language' | translate }}</mat-label>
+          <mat-label>{{ "employees.language" | translate }}</mat-label>
           <mat-select formControlName="language">
-            <mat-option *ngFor="let language of languages"
-                        [value]="+language">
-              {{ 'languages.' + Language[language] | translate }}
+            <mat-option *ngFor="let language of languages" [value]="+language">
+              {{ "languages." + Language[language] | translate }}
             </mat-option>
           </mat-select>
           <mat-error *ngIf="formGroup.get('language').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
+            {{ "validationMessages.required" | translate }}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.relationshipType' | translate }}</mat-label>
+          <mat-label>{{ "person.relationshipType" | translate }}</mat-label>
           <mat-select formControlName="relationshipType">
-            <mat-option *ngFor="let relationshipType of relationshipTypes"
-                        [value]="+relationshipType">
-              {{ 'family.relationshipTypes.' + RelationshipType[relationshipType] | translate }}
+            <mat-option
+              *ngFor="let relationshipType of relationshipTypes"
+              [value]="+relationshipType"
+            >
+              {{
+                "family.relationshipTypes." + RelationshipType[relationshipType]
+                  | translate
+              }}
             </mat-option>
           </mat-select>
-          <mat-error *ngIf="formGroup.get('relationshipType').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
+          <mat-error
+            *ngIf="formGroup.get('relationshipType').hasError('required')"
+          >
+            {{ "validationMessages.required" | translate }}
           </mat-error>
         </mat-form-field>
       </div>
       <div class="flex-row-wrap gap-20">
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.firstName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="firstName">
+          <mat-label>{{ "person.firstName" | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="firstName" />
           <mat-error *ngIf="formGroup.get('firstName').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
+            {{ "validationMessages.required" | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('firstName')?.hasError('pattern')">
-            {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
+            {{
+              "validationMessages.languagePattern" +
+                Language[formGroup.value.language] | translate
+            }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('firstName')?.errors?.whitespace">
-            {{ 'validationMessages.whitespace' | translate }}
+            {{ "validationMessages.whitespace" | translate }}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.lastName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="lastName">
+          <mat-label>{{ "person.lastName" | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="lastName" />
           <mat-error *ngIf="formGroup.get('lastName').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
+            {{ "validationMessages.required" | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('lastName')?.hasError('pattern')">
-            {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
+            {{
+              "validationMessages.languagePattern" +
+                Language[formGroup.value.language] | translate
+            }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('lastName')?.errors?.whitespace">
-            {{ 'validationMessages.whitespace' | translate }}
+            {{ "validationMessages.whitespace" | translate }}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.middleName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="middleName">
+          <mat-label>{{ "person.middleName" | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="middleName" />
           <mat-error *ngIf="formGroup.get('middleName').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
+            {{ "validationMessages.required" | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('middleName')?.hasError('pattern')">
-            {{ 'validationMessages.languagePattern' + Language[formGroup.value.language] | translate }}
+            {{
+              "validationMessages.languagePattern" +
+                Language[formGroup.value.language] | translate
+            }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('middleName')?.errors?.whitespace">
-            {{ 'validationMessages.whitespace' | translate }}
+            {{ "validationMessages.whitespace" | translate }}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.fatherTribeName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="fatherTribeName">
+          <mat-label>{{ "person.fatherTribeName" | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="fatherTribeName" />
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.motherTribeName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="motherTribeName">
+          <mat-label>{{ "person.motherTribeName" | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="motherTribeName" />
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.birthdate' | translate }}</mat-label>
-          <input matInput [matDatepicker]="birthdate" [max]="maxDate" formControlName="birthdate">
-          <mat-datepicker-toggle matIconSuffix [for]="birthdate"></mat-datepicker-toggle>
+          <mat-label>{{ "person.birthdate" | translate }}</mat-label>
+          <input
+            matInput
+            [matDatepicker]="birthdate"
+            [max]="maxDate"
+            formControlName="birthdate"
+          />
+          <mat-datepicker-toggle
+            matIconSuffix
+            [for]="birthdate"
+          ></mat-datepicker-toggle>
           <mat-datepicker #birthdate></mat-datepicker>
           <mat-error *ngIf="formGroup.get('birthdate').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
+            {{ "validationMessages.required" | translate }}
           </mat-error>
         </mat-form-field>
       </div>
       <div class="flex-column gap-16">
         <mat-checkbox formControlName="isLocalCitizen">
-          {{ 'person.isLocalCitizen' | translate }}
+          {{ "person.isLocalCitizen" | translate }}
         </mat-checkbox>
-        <mat-form-field appearance="outline" *ngIf="formGroup.get('isLocalCitizen')?.value" [@fadeInOut]>
-          <mat-label>{{ 'person.socialCard' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="socialCard">
+        <mat-form-field
+          appearance="outline"
+          *ngIf="formGroup.get('isLocalCitizen')?.value"
+          [@fadeInOut]
+        >
+          <mat-label>{{ "person.socialCard" | translate }}</mat-label>
+          <input matInput placeholder="" formControlName="socialCard" />
           <mat-error *ngIf="formGroup.get('socialCard').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
+            {{ "validationMessages.required" | translate }}
           </mat-error>
         </mat-form-field>
       </div>
       <div class="flex-column gap-10">
-        <div class="mat-title-medium">{{ 'person.chooseDocumentType' | translate }}</div>
-        <mat-radio-group aria-label="Select an option" formControlName="identityDocumentType">
-          <mat-radio-button [value]="IdentityDocumentType.Passport">{{ 'person.passport' | translate }}
+        <div class="mat-title-medium">
+          {{ "person.chooseDocumentType" | translate }}
+        </div>
+        <mat-radio-group
+          aria-label="Select an option"
+          formControlName="identityDocumentType"
+        >
+          <mat-radio-button [value]="IdentityDocumentType.Passport"
+            >{{ "person.passport" | translate }}
           </mat-radio-button>
-          <mat-radio-button [value]="IdentityDocumentType.BirthCertificate">{{ 'person.birthCertificate' | translate }}
+          <mat-radio-button [value]="IdentityDocumentType.BirthCertificate"
+            >{{ "person.birthCertificate" | translate }}
           </mat-radio-button>
         </mat-radio-group>
       </div>
       <div class="flex-row-wrap gap-20">
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.identityDocumentNumber' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="identityDocumentNumber">
-          <mat-error *ngIf="formGroup.get('identityDocumentNumber').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
+          <mat-label>{{
+            "person.identityDocumentNumber" | translate
+          }}</mat-label>
+          <input
+            matInput
+            placeholder=""
+            formControlName="identityDocumentNumber"
+          />
+          <mat-error
+            *ngIf="formGroup.get('identityDocumentNumber').hasError('required')"
+          >
+            {{ "validationMessages.required" | translate }}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.documentIssueDate' | translate }}</mat-label>
-          <input matInput [matDatepicker]="picker1" [max]="maxDate" formControlName="documentIssueDate">
-          <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
+          <mat-label>{{ "person.documentIssueDate" | translate }}</mat-label>
+          <input
+            matInput
+            [matDatepicker]="picker1"
+            [max]="maxDate"
+            formControlName="documentIssueDate"
+          />
+          <mat-datepicker-toggle
+            matIconSuffix
+            [for]="picker1"
+          ></mat-datepicker-toggle>
           <mat-datepicker #picker1></mat-datepicker>
-          <mat-error *ngIf="formGroup.get('documentIssueDate').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
+          <mat-error
+            *ngIf="formGroup.get('documentIssueDate').hasError('required')"
+          >
+            {{ "validationMessages.required" | translate }}
           </mat-error>
-          <mat-error *ngIf="formGroup.get('documentIssueDate')?.hasError('fromAfterTo')">
-            {{ 'validationMessages.issueDateAfterExpiry' | translate }}
+          <mat-error
+            *ngIf="formGroup.get('documentIssueDate')?.hasError('fromAfterTo')"
+          >
+            {{ "validationMessages.issueDateAfterExpiry" | translate }}
           </mat-error>
         </mat-form-field>
-        @if (formGroup.get('identityDocumentType')?.value == IdentityDocumentType.Passport) {
+        @if (
+          formGroup.get("identityDocumentType")?.value ==
+          IdentityDocumentType.Passport
+        ) {
           <mat-form-field appearance="outline" [@fadeInOut]>
-            <mat-label>{{ 'person.documentExpiryDate' | translate }}</mat-label>
-            <input matInput [matDatepicker]="picker2" formControlName="documentExpiryDate">
-            <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
+            <mat-label>{{ "person.documentExpiryDate" | translate }}</mat-label>
+            <input
+              matInput
+              [matDatepicker]="picker2"
+              formControlName="documentExpiryDate"
+            />
+            <mat-datepicker-toggle
+              matIconSuffix
+              [for]="picker2"
+            ></mat-datepicker-toggle>
             <mat-datepicker #picker2></mat-datepicker>
-            <mat-error *ngIf="formGroup.get('documentExpiryDate').hasError('required')">
-              {{ 'validationMessages.required' | translate }}
+            <mat-error
+              *ngIf="formGroup.get('documentExpiryDate').hasError('required')"
+            >
+              {{ "validationMessages.required" | translate }}
             </mat-error>
-            <mat-error *ngIf="formGroup.get('documentExpiryDate')?.hasError('toBeforeFrom')">
-              {{ 'validationMessages.expiryDateBeforeIssue' | translate }}
+            <mat-error
+              *ngIf="
+                formGroup.get('documentExpiryDate')?.hasError('toBeforeFrom')
+              "
+            >
+              {{ "validationMessages.expiryDateBeforeIssue" | translate }}
             </mat-error>
           </mat-form-field>
           <mat-form-field appearance="outline" [@fadeInOut]>
-            <mat-label>{{ 'person.documentIssuer' | translate }}</mat-label>
-            <input matInput placeholder="" formControlName="documentIssuer">
-            <mat-error *ngIf="formGroup.get('documentIssuer').hasError('required')">
-              {{ 'validationMessages.required' | translate }}
+            <mat-label>{{ "person.documentIssuer" | translate }}</mat-label>
+            <input matInput placeholder="" formControlName="documentIssuer" />
+            <mat-error
+              *ngIf="formGroup.get('documentIssuer').hasError('required')"
+            >
+              {{ "validationMessages.required" | translate }}
             </mat-error>
           </mat-form-field>
         }
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.gender' | translate }}</mat-label>
+          <mat-label>{{ "person.gender" | translate }}</mat-label>
           <mat-select formControlName="gender">
-            <mat-option [value]="Gender.Female">{{ 'person.female' | translate }}</mat-option>
-            <mat-option [value]="Gender.Male">{{ 'person.male' | translate }}</mat-option>
+            <mat-option [value]="Gender.Female">{{
+              "person.female" | translate
+            }}</mat-option>
+            <mat-option [value]="Gender.Male">{{
+              "person.male" | translate
+            }}</mat-option>
           </mat-select>
           <mat-error *ngIf="formGroup.get('gender').hasError('required')">
-            {{ 'validationMessages.required' | translate }}
+            {{ "validationMessages.required" | translate }}
           </mat-error>
         </mat-form-field>
       </div>
-      <section>
-        <app-file-selector [fileInfoText]="'person.documentUploadInfo' | translate"
-                           (filesChanged)="handleFiles($event)"></app-file-selector>
-        <mat-error *ngIf="filesAreRequiredError" class="text-danger mat-body-small">
-          {{ 'validationMessages.filesAreRequired' | translate }}
+      <!--<section>
+        <app-file-selector
+          [fileInfoText]="'person.documentUploadInfo' | translate"
+          (filesChanged)="handleFiles($event)"
+        ></app-file-selector>
+        <mat-error
+          *ngIf="filesAreRequiredError"
+          class="text-danger mat-body-small"
+        >
+          {{ "validationMessages.filesAreRequired" | translate }}
         </mat-error>
-      </section>
-      <section class="flex-column gap-16">
+      </section>-->
+      <!--      <section class="flex-column gap-16">
         @for (file of personFiles; track file.id) {
           <app-file-view [file]="file" [hasDelete]="true" (deleteFile)="deleteFile($event)"></app-file-view>
         }
+      </section>-->
+      <section class="flex-column gap-16">
+        <div class="mat-title-medium">
+          {{ "person.residentialAddress" | translate }}
+        </div>
+        <app-address-form
+          [formGroup]="residentialAddress"
+          [republicFilter]="RepublicFilter.ExcludeArtsakh"
+        ></app-address-form>
       </section>
       <section class="flex-column gap-16">
-        <div class="mat-title-medium">{{ 'person.residentialAddress' | translate }}</div>
-        <app-address-form [formGroup]="residentialAddress" [republicFilter]="RepublicFilter.ExcludeArtsakh"></app-address-form>
-      </section>
-      <section class="flex-column gap-16">
-        <div class="mat-title-medium">{{ 'person.registrationAddress' | translate }}</div>
+        <div class="mat-title-medium">
+          {{ "person.registrationAddress" | translate }}
+        </div>
         <mat-checkbox class="example-margin" formControlName="addressMatches">
-          {{ 'person.addressMatches' | translate }}
+          {{ "person.addressMatches" | translate }}
         </mat-checkbox>
-        @if (!formGroup.get('addressMatches')?.value) {
-          <app-address-form [formGroup]="registrationAddress"></app-address-form>
+        @if (!formGroup.get("addressMatches")?.value) {
+          <app-address-form
+            [formGroup]="registrationAddress"
+          ></app-address-form>
         }
       </section>
       <section class="flex-column gap-16">
-        <div class="mat-title-medium">{{ 'person.birthplace' | translate }}</div>
+        <div class="mat-title-medium">
+          {{ "person.birthplace" | translate }}
+        </div>
         <app-address-form [formGroup]="birthplace"></app-address-form>
       </section>
       <section class="flex-column gap-16">
-        <div class="mat-title-medium">{{ 'person.additionalData' | translate }}</div>
+        <div class="mat-title-medium">
+          {{ "person.additionalData" | translate }}
+        </div>
         <div class="flex-row-wrap gap-20">
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.education' | translate }}</mat-label>
-            <input matInput placeholder="" formControlName="education"/>
+            <mat-label>{{ "person.education" | translate }}</mat-label>
+            <input matInput placeholder="" formControlName="education" />
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.degree' | translate }}</mat-label>
-            <input matInput placeholder="" formControlName="degree"/>
+            <mat-label>{{ "person.degree" | translate }}</mat-label>
+            <input matInput placeholder="" formControlName="degree" />
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.profession' | translate }}</mat-label>
-            <input matInput placeholder="" formControlName="profession"/>
+            <mat-label>{{ "person.profession" | translate }}</mat-label>
+            <input matInput placeholder="" formControlName="profession" />
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.occupation' | translate }}</mat-label>
-            <input matInput placeholder="" formControlName="occupation"/>
+            <mat-label>{{ "person.occupation" | translate }}</mat-label>
+            <input matInput placeholder="" formControlName="occupation" />
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.studyInstitution' | translate }}</mat-label>
-            <input matInput placeholder="" formControlName="studyInstitution"/>
+            <mat-label>{{ "person.studyInstitution" | translate }}</mat-label>
+            <input matInput placeholder="" formControlName="studyInstitution" />
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.healthCondition' | translate }}</mat-label>
-            <input matInput placeholder="" formControlName="healthCondition">
+            <mat-label>{{ "person.healthCondition" | translate }}</mat-label>
+            <input matInput placeholder="" formControlName="healthCondition" />
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.dependentsCount' | translate }}</mat-label>
-            <input matInput placeholder="" formControlName="dependentsCount"/>
+            <mat-label>{{ "person.dependentsCount" | translate }}</mat-label>
+            <input matInput placeholder="" formControlName="dependentsCount" />
           </mat-form-field>
         </div>
       </section>
       <div class="flex-row-center">
-        <button mat-flat-button class="bg-gradient" type="submit" [disabled]="isLoading()">{{ 'save' | translate }}</button>
+        <button
+          mat-flat-button
+          class="bg-gradient"
+          type="submit"
+          [disabled]="isLoading()"
+        >
+          {{ "save" | translate }}
+        </button>
       </div>
     </form>
   }

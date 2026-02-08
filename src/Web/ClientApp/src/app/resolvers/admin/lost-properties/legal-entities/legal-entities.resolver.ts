@@ -5,6 +5,7 @@ import {
 } from "../../../../admin/lost-properties/lost-properties.service";
 import {inject} from "@angular/core";
 import {PaginatedListOfLegalPersonInfoResponse} from "../../../../web-api-client";
+import { AppConstants } from '../../../../core/constants/app.constants';
 
 export const legalEntitiesResolver: ResolveFn<PaginatedListOfLegalPersonInfoResponse> = (route, state) => {
   let query = new GetLegalEntitiesQuery();
@@ -23,7 +24,7 @@ export const legalEntitiesResolver: ResolveFn<PaginatedListOfLegalPersonInfoResp
   query.streetAndNumber = route.queryParams['streetAndNumber'];
   query.verificationStatus = route.queryParams['verificationStatus'];
   query.pageNumber= !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
-  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;
+  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : AppConstants.DefaultPageSize;
 
   return inject(LostPropertiesService).getLegalEntities(query);
 };

@@ -12,7 +12,7 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.People.Commands;
 public partial class PersonCommandService
 {
-    public async void UpdateBasicInfo(
+    public Task UpdateBasicInfo(
         Person person,
         PersonBasicCommand request,
         CancellationToken cancellationToken)
@@ -47,14 +47,14 @@ public partial class PersonCommandService
         }
 
         context.People.Update(person);
-
-        await actionHistoryService.CreateAsync(
-            entityId: person.Id,
-            entityType: EntityType.Person,
-            eventType: HistoryEventType.Update,
-            comment: "PERSON_UPDATED",
-            targetDisplayName: person.SocialCard,
-            cancellationToken: cancellationToken);
+        return Task.CompletedTask;
+        //await actionHistoryService.CreateAsync(
+        //    entityId: person.Id,
+        //    entityType: EntityType.Person,
+        //    eventType: HistoryEventType.Update,
+        //    comment: "PERSON_UPDATED",
+        //    targetDisplayName: person.SocialCard,
+        //    cancellationToken: cancellationToken);
     }
 
     public async Task<string> UpdatePersonAsync(
@@ -266,7 +266,7 @@ public partial class PersonCommandService
                 await actionHistoryService.CreateAsync(
                   entityId: person.Id,
                   entityType: EntityType.Person,
-                  eventType: HistoryEventType.Update,
+                  eventType: HistoryEventType.Updated,
                   comment: "PERSON_UPDATED",
                   targetDisplayName: person.SocialCard,
                   cancellationToken: cancellationToken);

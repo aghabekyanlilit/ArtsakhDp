@@ -30,6 +30,7 @@ import {DisableUserCommand, EmployeeResponse} from "../../auth-api-client";
 import {UserService} from "../user/user.service";
 import {DisableUserDialogComponent} from "../user/disable-user-dialog/disable-user-dialog.component";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
+import { AppConstants } from '../../core/constants/app.constants';
 
 @Component({
   selector: 'app-employees',
@@ -79,7 +80,7 @@ export class EmployeesComponent implements OnInit {
   length = 50;
   pageSize = 10;
   pageIndex = 0;
-  pageSizeOptions = [5, 10, 25];
+  pageSizeOptions = AppConstants.ItemsPerPages;
   hidePageSize = false;
   showPageSizeOptions = true;
   showFirstLastButtons = true;
@@ -107,7 +108,10 @@ export class EmployeesComponent implements OnInit {
 
   onTabChange(index: number) {
     const route = index === 1 ? 'inactive' : 'active';
-    this.#router.navigate(['admin/employees', route]);
+
+    this.#router.navigate(['admin/employees', route], {
+      queryParamsHandling: 'merge',
+    });
   }
 
   ngOnInit() {
@@ -138,7 +142,7 @@ export class EmployeesComponent implements OnInit {
           this.filterForm.patchValue(formValue, {emitEvent: false});
         }
 
-        this.pageSize = queryParams['pageSize'] || 5;
+        this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
       }),
@@ -253,4 +257,6 @@ export class EmployeesComponent implements OnInit {
     ).subscribe();
   }
 
+
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

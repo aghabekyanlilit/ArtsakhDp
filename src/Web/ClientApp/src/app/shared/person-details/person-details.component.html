@@ -1,15 +1,30 @@
 @if (person()) {
   <div class="flex-column p-20 gap-30">
     <div>
-      <img [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'" height="150" width="150"/>
+      <img
+        [src]="
+          imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'
+        "
+        height="150"
+        width="150"
+      />
     </div>
     <div class="flex-row-between">
-      <h1 class="mat-headline-large">{{ person().firstName }} {{ person().lastName }} {{ person().middleName }}</h1>
+      <h1 class="mat-headline-large">
+        {{ person().firstName }} {{ person().lastName }}
+        {{ person().middleName }}
+      </h1>
       @if (!personId()) {
-        <div [matTooltip]="'validationMessages.customerEditAccess' | translate"
-             [matTooltipDisabled]="hasCustomerEditPermission">
-          <button mat-button [routerLink]="'head-data-form'" [disabled]="!hasCustomerEditPermission">
-            {{ 'edit' | translate }}
+        <div
+          [matTooltip]="'validationMessages.customerEditAccess' | translate"
+          [matTooltipDisabled]="hasCustomerEditPermission"
+        >
+          <button
+            mat-button
+            [routerLink]="'head-data-form'"
+            [disabled]="!hasCustomerEditPermission"
+          >
+            {{ "edit" | translate }}
             <mat-icon class="material-icons-outlined">edit</mat-icon>
           </button>
         </div>
@@ -17,56 +32,91 @@
     </div>
     <div class="flex-row-wrap gap-30">
       <mat-card appearance="outlined" class="flex-auto">
-        <mat-card-title class="mat-title-medium">{{ 'person.personalData' | translate }}</mat-card-title>
+        <mat-card-title class="mat-title-medium">{{
+          "person.personalData" | translate
+        }}</mat-card-title>
         <mat-card-content class="flex-column gap-16">
           <div class="flex-row-between">
             <div class="flex-column gap-16 flex-auto">
               <div class="flex-column">
-                <div class="mat-body-large">{{ 'person.fullname' | translate }}</div>
+                <div class="mat-body-large">
+                  {{ "person.fullname" | translate }}
+                </div>
                 <div class="mat-title-medium">
-                  {{ person().firstName }} {{ person().lastName }} {{ person().middleName }}
+                  {{ person().firstName }} {{ person().lastName }}
+                  {{ person().middleName }}
                 </div>
               </div>
               <div class="flex-column">
-                <div class="mat-body-large">{{ 'person.birthdate' | translate }}</div>
-                <div class="mat-title-medium">{{ person().birthdate | date }}</div>
+                <div class="mat-body-large">
+                  {{ "person.birthdate" | translate }}
+                </div>
+                <div class="mat-title-medium">
+                  {{ person().birthdate | date }}
+                </div>
               </div>
               <div class="flex-column">
-                <div class="mat-body-large">{{ 'person.socialCard' | translate }}</div>
+                <div class="mat-body-large">
+                  {{ "person.socialCard" | translate }}
+                </div>
                 <div class="mat-title-medium">{{ person().socialCard }}</div>
               </div>
             </div>
             <div class="flex-column gap-16 flex-auto">
               <div class="flex-column">
-                <div class="mat-body-large">{{ 'person.gender' | translate }}</div>
-                <div class="mat-title-medium">{{ person().gender ? ('gender.' + Gender[person().gender] | translate) : '' }}
+                <div class="mat-body-large">
+                  {{ "person.gender" | translate }}
+                </div>
+                <div class="mat-title-medium">
+                  {{
+                    person().gender
+                      ? ("gender." + Gender[person().gender] | translate)
+                      : ""
+                  }}
                 </div>
               </div>
               <div class="flex-column">
-                <div class="mat-body-large">{{ 'person.fatherTribeName' | translate }}</div>
-                <div class="mat-title-medium">{{ person().fatherTribeName ?? '-' }}</div>
+                <div class="mat-body-large">
+                  {{ "person.fatherTribeName" | translate }}
+                </div>
+                <div class="mat-title-medium">
+                  {{ person().fatherTribeName ?? "-" }}
+                </div>
               </div>
               <div class="flex-column">
-                <div class="mat-body-large">{{ 'person.motherTribeName' | translate }}</div>
-                <div class="mat-title-medium">{{ person().motherTribeName ?? '-' }}</div>
+                <div class="mat-body-large">
+                  {{ "person.motherTribeName" | translate }}
+                </div>
+                <div class="mat-title-medium">
+                  {{ person().motherTribeName ?? "-" }}
+                </div>
               </div>
             </div>
           </div>
-          @if(!!person().relationshipType){
+          @if (!!person().relationshipType) {
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.relationshipType' | translate }}</div>
+              <div class="mat-body-large">
+                {{ "person.relationshipType" | translate }}
+              </div>
               <div class="mat-title-medium">
-                {{ 'family.relationshipTypes.' + RelationshipType[person().relationshipType] | translate }}
+                {{
+                  "family.relationshipTypes." +
+                    RelationshipType[person().relationshipType] | translate
+                }}
               </div>
             </div>
           }
         </mat-card-content>
       </mat-card>
       <mat-card appearance="outlined" class="flex-auto">
-        <mat-card-title class="mat-title-medium">{{ 'person.address' | translate }}</mat-card-title>
+        <mat-card-title class="mat-title-medium">{{
+          "person.address" | translate
+        }}</mat-card-title>
         <mat-card-content class="flex-column gap-16">
           <div class="flex-column">
-            <div class="mat-body-large">{{ 'person.registrationAddress' | translate }}</div>
+            <div class="mat-body-large">
+              {{ "person.registrationAddress" | translate }}
+            </div>
             <div class="mat-title-medium">
               @if (person()?.registrationAddressResponse) {
                 {{ person()?.registrationAddressResponse?.republicName }},
@@ -79,7 +129,9 @@
             </div>
           </div>
           <div class="flex-column">
-            <div class="mat-body-large">{{ 'person.residentialAddress' | translate }}</div>
+            <div class="mat-body-large">
+              {{ "person.residentialAddress" | translate }}
+            </div>
             <div class="mat-title-medium">
               @if (person()?.residentialAddressResponse) {
                 {{ person()?.residentialAddressResponse?.republicName }},
@@ -92,7 +144,9 @@
             </div>
           </div>
           <div class="flex-column">
-            <div class="mat-body-large">{{ 'person.birthplace' | translate }}</div>
+            <div class="mat-body-large">
+              {{ "person.birthplace" | translate }}
+            </div>
             <div class="mat-title-medium">
               @if (person()?.birthplaceResponse) {
                 {{ person()?.birthplaceResponse?.republicName }},
@@ -108,107 +162,175 @@
       </mat-card>
     </div>
     <mat-card appearance="outlined">
-      <mat-card-title class="mat-title-medium">{{ 'person.identityDocument' | translate }}</mat-card-title>
+      <mat-card-title class="mat-title-medium">{{
+        "person.identityDocument" | translate
+      }}</mat-card-title>
       <mat-card-content class="flex-column gap-16">
         <div class="flex-row-between">
           <div class="flex-column gap-16 flex-auto">
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.identityDocumentNumber' | translate }}</div>
-              <div class="mat-title-medium">{{ person().identityDocumentNumber }}</div>
+              <div class="mat-body-large">
+                {{ "person.identityDocumentNumber" | translate }}
+              </div>
+              <div class="mat-title-medium">
+                {{ person().identityDocumentNumber }}
+              </div>
             </div>
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.documentIssuer' | translate }}</div>
+              <div class="mat-body-large">
+                {{ "person.documentIssuer" | translate }}
+              </div>
               <div class="mat-title-medium">{{ person().documentIssuer }}</div>
             </div>
           </div>
           <div class="flex-column gap-16 flex-auto">
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.documentIssueDate' | translate }}</div>
-              <div class="mat-title-medium">{{ person().documentIssueDate  | date }}</div>
+              <div class="mat-body-large">
+                {{ "person.documentIssueDate" | translate }}
+              </div>
+              <div class="mat-title-medium">
+                {{ person().documentIssueDate | date }}
+              </div>
             </div>
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.documentExpiryDate' | translate }}</div>
-              <div class="mat-title-medium">{{ person().documentExpiryDate | date }}</div>
+              <div class="mat-body-large">
+                {{ "person.documentExpiryDate" | translate }}
+              </div>
+              <div class="mat-title-medium">
+                {{ person().documentExpiryDate | date }}
+              </div>
             </div>
           </div>
         </div>
-        <div class="flex-column gap-16">
+        <!--        <div class="flex-column gap-16">
           <div class="mat-body-large">{{ 'person.attachedDocuments' | translate }}</div>
           @for (file of person().personFiles; track file.id) {
             <app-file-view [file]="file"></app-file-view>
           }
-        </div>
+        </div>-->
       </mat-card-content>
     </mat-card>
 
     <mat-card appearance="outlined">
-      <mat-card-title class="mat-title-medium">{{ 'person.additionalData' | translate }}</mat-card-title>
+      <mat-card-title class="mat-title-medium">{{
+        "person.additionalData" | translate
+      }}</mat-card-title>
       <mat-card-content class="flex-column gap-20">
         <div class="flex-row-wrap gap-16">
           <div class="flex-column flex-auto gap-16">
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.education' | translate }}</div>
-              <div class="mat-title-medium">{{ person().education ?? '-' }}</div>
+              <div class="mat-body-large">
+                {{ "person.education" | translate }}
+              </div>
+              <div class="mat-title-medium">
+                {{ person().education ?? "-" }}
+              </div>
             </div>
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.profession' | translate }}</div>
-              <div class="mat-title-medium">{{ person().profession ?? '-' }}</div>
+              <div class="mat-body-large">
+                {{ "person.profession" | translate }}
+              </div>
+              <div class="mat-title-medium">
+                {{ person().profession ?? "-" }}
+              </div>
             </div>
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.studyInstitution' | translate }}</div>
-              <div class="mat-title-medium">{{ person().studyInstitution ?? '-' }}</div>
+              <div class="mat-body-large">
+                {{ "person.studyInstitution" | translate }}
+              </div>
+              <div class="mat-title-medium">
+                {{ person().studyInstitution ?? "-" }}
+              </div>
             </div>
           </div>
           <div class="flex-column flex-auto gap-16">
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.degree' | translate }}</div>
-              <div class="mat-title-medium">{{ person().degree ?? '-' }}</div>
+              <div class="mat-body-large">
+                {{ "person.degree" | translate }}
+              </div>
+              <div class="mat-title-medium">{{ person().degree ?? "-" }}</div>
             </div>
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.occupation' | translate }}</div>
-              <div class="mat-title-medium">{{ person().occupation ?? '-' }}</div>
+              <div class="mat-body-large">
+                {{ "person.occupation" | translate }}
+              </div>
+              <div class="mat-title-medium">
+                {{ person().occupation ?? "-" }}
+              </div>
             </div>
             <div class="flex-column">
-              <div class="mat-body-large">{{ 'person.healthCondition' | translate }}</div>
-              <div class="mat-title-medium">{{ person().healthCondition ?? '-' }}</div>
+              <div class="mat-body-large">
+                {{ "person.healthCondition" | translate }}
+              </div>
+              <div class="mat-title-medium">
+                {{ person().healthCondition ?? "-" }}
+              </div>
             </div>
           </div>
           <div class="flex-column">
-            <div class="mat-body-large">{{ 'person.dependentsCount' | translate }}</div>
-            <div class="mat-title-medium">{{ person().dependentsCount ?? '-' }}</div>
+            <div class="mat-body-large">
+              {{ "person.dependentsCount" | translate }}
+            </div>
+            <div class="mat-title-medium">
+              {{ person().dependentsCount ?? "-" }}
+            </div>
           </div>
         </div>
         <mat-divider></mat-divider>
         <div class="flex-column gap-16">
           <div class="flex-column">
             <div class="mat-body-large flex-row gap-5">
-              {{ 'person.isWillingToReturnToHomeland' | translate }}
+              {{ "person.isWillingToReturnToHomeland" | translate }}
               <ng-container
-                *ngTemplateOutlet="boolIcon; context: { value: person().isWillingToReturnToHomeland }"></ng-container>
+                *ngTemplateOutlet="
+                  boolIcon;
+                  context: { value: person().isWillingToReturnToHomeland }
+                "
+              ></ng-container>
             </div>
-            <div class="mat-title-medium">{{ person().returnToHomelandComment }}</div>
+            <div class="mat-title-medium">
+              {{ person().returnToHomelandComment }}
+            </div>
           </div>
           <div class="flex-column">
             <div class="mat-body-large flex-row gap-5">
-              {{ 'person.needsFinancialAssistance' | translate }}
+              {{ "person.needsFinancialAssistance" | translate }}
               <ng-container
-                *ngTemplateOutlet="boolIcon; context: { value: person().needsFinancialAssistance }"></ng-container>
+                *ngTemplateOutlet="
+                  boolIcon;
+                  context: { value: person().needsFinancialAssistance }
+                "
+              ></ng-container>
             </div>
-            <div class="mat-title-medium">{{ person().financialAssistanceNeedComment }}</div>
+            <div class="mat-title-medium">
+              {{ person().financialAssistanceNeedComment }}
+            </div>
           </div>
           <div class="flex-column">
             <div class="mat-body-large flex-row gap-5">
-              {{ 'person.isWillingToProvideFinancialAssistance' | translate }}
+              {{ "person.isWillingToProvideFinancialAssistance" | translate }}
               <ng-container
-                *ngTemplateOutlet="boolIcon; context: { value: person().isWillingToProvideFinancialAssistance }"></ng-container>
+                *ngTemplateOutlet="
+                  boolIcon;
+                  context: {
+                    value: person().isWillingToProvideFinancialAssistance,
+                  }
+                "
+              ></ng-container>
             </div>
-            <div class="mat-title-medium">{{ person().financialAssistanceOfferComment }}</div>
+            <div class="mat-title-medium">
+              {{ person().financialAssistanceOfferComment }}
+            </div>
           </div>
           <div class="flex-column">
             <div class="mat-body-large flex-row gap-5">
-              {{ 'person.hasPropertyInArtsakh' | translate }}
+              {{ "person.hasPropertyInArtsakh" | translate }}
               <ng-container
-                *ngTemplateOutlet="boolIcon; context: { value: person().hasPropertyInArtsakh }"></ng-container>
+                *ngTemplateOutlet="
+                  boolIcon;
+                  context: { value: person().hasPropertyInArtsakh }
+                "
+              ></ng-container>
             </div>
           </div>
         </div>

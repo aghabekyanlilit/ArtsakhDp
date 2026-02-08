@@ -5,6 +5,7 @@ import {
   GetCoOwnersListQuery
 } from "../../../../admin/lost-properties/co-owners-list/co-owners-list.service";
 import {PaginatedListOfCoOwnerResponse} from "../../../../web-api-client";
+import { AppConstants } from '../../../../core/constants/app.constants';
 
 export const coOwnersListResolver: ResolveFn<PaginatedListOfCoOwnerResponse> = (route, state) => {
   let query = new GetCoOwnersListQuery();
@@ -15,7 +16,7 @@ export const coOwnersListResolver: ResolveFn<PaginatedListOfCoOwnerResponse> = (
   query.birthdateStart = route.queryParams['middleName'];
   query.birthdateEnd = route.queryParams['birthdateEnd'];
   query.pageNumber= !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
-  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : 5;
+  query.pageSize = !!route.queryParams['pageSize'] ? Number(route.queryParams['pageSize']) : AppConstants.DefaultPageSize;
 
   return inject(CoOwnersListService).getCoOwnersList(query);
 };
