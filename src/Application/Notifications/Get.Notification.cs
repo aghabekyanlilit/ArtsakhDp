@@ -17,7 +17,7 @@ namespace ArtsakhApp.Application.Notifications;
 
 public partial class NotificationService
 {
-    private readonly string[] _notificationWriterRoles = [Roles.Admin, Roles.SuperAdmin];
+    private readonly string[] _notificationWriterRoles = [Roles.Admin, Roles.SuperAdmin, Roles.Coordinator];
     private bool IsInWriterRole => _notificationWriterRoles.Any(currentUserService.IsInRole);
 
     public async Task<PaginatedList<PersonForNotificationResponse>> GetPeoplePaginatedAsync(
