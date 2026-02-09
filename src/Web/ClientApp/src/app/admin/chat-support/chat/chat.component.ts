@@ -118,9 +118,8 @@ export class ChatComponent implements OnInit, AfterViewInit {
       .subscribe((msg: any) => {
         console.log('received', msg);
         // prevent duplicates if needed
-        if (msg.conversationId !== this.conversationId() && !!this.conversationId()) {
+        if (msg.conversationId !== this.conversationId() && this.conversationId() === 'null') {
           this.conversationId.set(msg.conversationId);
-          console.log(this.conversationId())
           //this.#unreadService.increment();
           //return;
         }
@@ -128,13 +127,14 @@ export class ChatComponent implements OnInit, AfterViewInit {
         if (msg.conversationId === this.conversationId()) {
           this.markAsRead();
           this.#unreadService.emitEvent(this.conversationId());
+
+          this.messages.update(list => [...list, msg.message]);
+          setTimeout(() => {
+            this.keepScrollAtBottom();
+          })
         }
 
-        this.messages.update(list => [...list, msg.message]);
-        setTimeout(() => {
-          console.log(this.messages())
-          this.keepScrollAtBottom();
-        })
+
       });
   }
 
