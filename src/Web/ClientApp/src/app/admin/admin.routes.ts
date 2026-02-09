@@ -11,7 +11,7 @@ import { PersonDetailsComponent } from '../shared/person-details/person-details.
 import { notificationsRoutes } from '../group-notifications/group-notifications.routes';
 import { ChatSupportComponent } from './chat-support/chat-support.component';
 import { ChatComponent } from './chat-support/chat/chat.component';
-import {EmptyChatComponent} from "./chat-support/empty-chat/empty-chat.component";
+import { EmptyChatComponent } from './chat-support/empty-chat/empty-chat.component';
 
 export const adminRoutes: Routes = [
   {
@@ -57,7 +57,7 @@ export const adminRoutes: Routes = [
         resolve: { paginatedList: auditsResolver },
         runGuardsAndResolvers: 'always',
         data: { breadcrumb: 'breadcrumb.audit' },
-        canActivate: [superAdminGuard],
+        //canActivate: [superAdminGuard],
       },
       {
         path: 'family',
@@ -145,16 +145,20 @@ export const adminRoutes: Routes = [
         children: [
           {
             path: '',
-            loadComponent: () => import('./chat-support/empty-chat/empty-chat.component')
-              .then(x => x.EmptyChatComponent),
+            loadComponent: () =>
+              import('./chat-support/empty-chat/empty-chat.component').then(
+                (x) => x.EmptyChatComponent,
+              ),
           },
           {
             path: ':id',
             runGuardsAndResolvers: 'always',
-            loadComponent: () => import('./chat-support/chat/chat.component')
-              .then(x => x.ChatComponent),
-          }
-        ]
+            loadComponent: () =>
+              import('./chat-support/chat/chat.component').then(
+                (x) => x.ChatComponent,
+              ),
+          },
+        ],
       },
       ...notificationsRoutes,
     ],
