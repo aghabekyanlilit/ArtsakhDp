@@ -11,5 +11,7 @@ public enum EntityType
     MovableProperty,
     LegalPerson,      
     CoOwner,          
-    User
+    User,
+    Notification,
+    Conversation
 }

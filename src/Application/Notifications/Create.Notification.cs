@@ -1,4 +1,6 @@
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.Notifications.Models.Commands;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.Extensions.Logging;
@@ -47,6 +49,14 @@ public partial class NotificationService
 
         await SendBatchNotifications(notification, cancellationToken);
 
+        await actionHistoryService.CreateAsync(
+               entityId: notification.Id,
+               entityType: EntityType.Notification,
+               eventType: HistoryEventType.Created,
+               targetDisplayName: notification.Title,
+               cancellationToken: cancellationToken
+           );
+
         return notification.Id;
     }
 
@@ -65,6 +75,14 @@ public partial class NotificationService
         await context.SaveChangesAsync(cancellationToken);
 
         await SendBatchNotifications(notification, cancellationToken);
+
+        await actionHistoryService.CreateAsync(
+            entityId: notification.Id,
+            entityType: EntityType.Notification,
+            eventType: HistoryEventType.Created,
+            targetDisplayName: notification.Title,
+            cancellationToken: cancellationToken
+        );
 
         return notification.Id;
     }

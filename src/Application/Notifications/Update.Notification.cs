@@ -1,4 +1,5 @@
 using ArtsakhApp.Application.Notifications.Models.Commands;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Notifications;
 
@@ -12,5 +13,13 @@ public partial class NotificationService
         notification.Title = request.Title;
         
         await context.SaveChangesAsync(cancellationToken);
+
+        await actionHistoryService.CreateAsync(
+            entityId: notification.Id,
+            entityType: EntityType.Notification,
+            eventType: HistoryEventType.Updated,
+            targetDisplayName: notification.Title,
+            cancellationToken: cancellationToken
+        );
     }
 }
