@@ -157,7 +157,6 @@ export class MergeDataComponent implements OnInit {
       this.secondForm.markAllAsTouched();
       return;
     }
-
     this.isLoading.set(true);
     let command = new MergePeopleCommand();
     command.firstPersonId = this.firstPersonResult().id;
