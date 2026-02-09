@@ -208,9 +208,7 @@ public class ConversationService(
                             .FirstOrDefault(),
                 Body = m.Body,
                 CreatedAt = m.CreatedAt,
-                SenderRole = m.Sender.EmployeeProfile != null
-                    ? ChatUserRole.Employee
-                    : ChatUserRole.Customer
+                IsEmployee = m.Sender.EmployeeProfile != null
             });
 
         var paginatedMessages = await query.PaginatedListAsync(
@@ -533,9 +531,7 @@ public class ConversationService(
             Body = message.Body,
             CreatedAt = message.CreatedAt,
             ConversationId = conversation.Id,
-            SenderRole = isEmployee
-                ? ChatUserRole.Employee
-                : ChatUserRole.Customer
+            IsEmployee = isEmployee
         };
     }
 
@@ -625,7 +621,8 @@ public class ConversationService(
                 //        ? m.Sender.EmployeeProfile.PhotoUrl
                 //        : m.Sender.Person.PhotoUrl,
                 Body = m.Body,
-                CreatedAt = m.CreatedAt
+                CreatedAt = m.CreatedAt,
+                IsEmployee = m.Sender.EmployeeProfile != null
             })
             .SingleAsync(ct);
     }
@@ -666,9 +663,7 @@ public class ConversationService(
                 Body = m.Body,
                 CreatedAt = m.CreatedAt,
                 ConversationId = m.ConversationId,
-                SenderRole = isEmployee
-                    ? ChatUserRole.Employee
-                    : ChatUserRole.Customer
+                IsEmployee = isEmployee
             });
 
         var pagedMessages = await query.PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);

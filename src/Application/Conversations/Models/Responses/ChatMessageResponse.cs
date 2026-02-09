@@ -8,11 +8,11 @@ public class ChatMessageResponse
     public string Body { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public Guid ConversationId { get; set; }
-    public ChatUserRole SenderRole { get; set; }
+    public bool IsEmployee { get; set; }
 }
 
-public enum ChatUserRole
-{
-    Customer = 0,
-    Employee = 1
-}
+//public enum ChatUserRole
+//{
+//    Customer = 0,
+//    Employee = 1
+//}
