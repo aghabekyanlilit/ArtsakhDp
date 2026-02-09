@@ -4,6 +4,7 @@ using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Domain._Common;
+using ArtsakhApp.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,6 +14,7 @@ namespace ArtsakhApp.Web.Controllers;
 public class ConversationsController(IConversationService conversationService) : ApiControllerBase
 {
     [HttpGet]
+    [Authorize(Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<PaginatedList<ConversationResponse>>> GetPaginated(
        [FromQuery] GetUserConversationsQuery query,
        CancellationToken cancellationToken)
@@ -22,6 +24,7 @@ public class ConversationsController(IConversationService conversationService) :
     }
 
     [HttpGet("messages")]
+    [Authorize(Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<PaginatedList<ChatMessageResponse>>> GetMessages(
         [FromQuery] GetMessagesQuery query, CancellationToken ct)
     {
@@ -39,6 +42,7 @@ public class ConversationsController(IConversationService conversationService) :
     //}
 
     [HttpGet("with-user")]
+    [Authorize(Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<List<ConversationResponse>>> GetConversationWithUser(
        [FromQuery] GetConversationQuery query,
        CancellationToken cancellationToken)
