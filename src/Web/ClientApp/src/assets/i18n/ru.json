@@ -731,6 +731,7 @@
     "noConversationsYet": "Пока нет диалогов.",
     "selectChat": "Выберите чат",
     "startNewConversation": "Наша служба поддержки готова помочь. Начните новый диалог.",
-    "typeMessage": "Введите сообщение..."
+    "typeMessage": "Введите сообщение...",
+    "noConversationsFound": "Диалог с запрошенными данными не найден."
   }
 }

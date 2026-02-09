@@ -137,4 +137,6 @@
   }
 }
 
-
+.cursor-pointer {
+  cursor: pointer;
+}

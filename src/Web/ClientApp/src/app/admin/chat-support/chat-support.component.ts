@@ -1,5 +1,5 @@
 import {Component, DestroyRef, HostListener, inject, OnInit, signal, ViewChild} from '@angular/core';
-import {MatFormField, MatPrefix} from "@angular/material/form-field";
+import {MatFormFieldModule, MatPrefix} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {MatListOption, MatSelectionList} from "@angular/material/list";
@@ -9,8 +9,8 @@ import {
   ConversationsClient,
   PaginatedListOfChatMessageResponse
 } from "../../web-api-client";
-import {catchError, finalize, tap} from "rxjs/operators";
-import {EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
+import {catchError, filter, finalize, map, switchMap, tap} from "rxjs/operators";
+import {debounceTime, EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
 import {LanguageSupportService} from "../../core/services/language-support.service";
 import {FormControl, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
@@ -24,7 +24,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
   selector: 'app-chat-support',
   standalone: true,
   imports: [
-    MatFormField,
+    MatFormFieldModule,
     MatIcon,
     MatInput,
     MatPrefix,
@@ -35,7 +35,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
     FormsModule,
     LoaderComponent,
     TranslatePipe,
-    DatePipePipe
+    DatePipePipe,
   ],
   templateUrl: './chat-support.component.html',
   styleUrl: './chat-support.component.css'
@@ -63,7 +63,9 @@ export class ChatSupportComponent implements OnInit {
 
   messages = signal<PaginatedListOfChatMessageResponse | null>(null);
   conversations = signal<ConversationResponse[] | []>([]);
-  filteredConversations = signal<ConversationResponse[]>([]);
+
+  searchResults = signal<ConversationResponse[]>([]);
+  isSearchMode = signal(false);
 
   selected: ConversationResponse;
   searchCtrl = new FormControl('');
@@ -72,6 +74,7 @@ export class ChatSupportComponent implements OnInit {
   private receiveConversationUpdate$ = this.#hub.listenToEvent$('ReceiveConversationUpdate').pipe(
     shareReplay({bufferSize: 1, refCount: true})
   );
+
   ngOnInit() {
     this.getConversations();
 
@@ -89,9 +92,9 @@ export class ChatSupportComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe((conv: any) => {
 
-        const index = this.conversations().findIndex((x:ConversationResponse) => x.id === conv.id);
+        const index = this.conversations().findIndex((x: ConversationResponse) => x.id === conv.id);
 
-        if(index !== -1) {
+        if (index !== -1) {
           const count = this.conversations()[index].unreadMessagesCount;
           this.conversations()[index] = conv;
           this.conversations()[index].unreadMessagesCount += count;
@@ -113,22 +116,33 @@ export class ChatSupportComponent implements OnInit {
       });
 
     this.#unreadService.event$.subscribe(data => {
-      const count = this.conversations().find((x:any) => x.id === data).unreadMessagesCount;
-      this.conversations().find((x:any) => x.id === data).unreadMessagesCount = 0;
+      const count = this.conversations().find((x: any) => x.id === data).unreadMessagesCount;
+      this.conversations().find((x: any) => x.id === data).unreadMessagesCount = 0;
       this.#unreadService.unreadCount.update(value => value - count);
     });
 
-    /*    this.searchCtrl.valueChanges
-          .pipe(
-            debounceTime(400),
-            distinctUntilChanged(),
-            switchMap(query =>
-              this.#conversationsService.conversations_GetConversationWithUser(query, this.#language.currentLanguageEnum)
-            )
-          )
-          .subscribe(result => {
-            this.filteredConversations.set([result]);
-          });*/
+    this.searchCtrl.valueChanges.pipe(
+      debounceTime(300),
+      map(v => v?.trim() ?? ''),
+      tap(v => {
+        if (!v) {
+          this.searchResults.set([]);
+          this.isSearchMode.set(false);
+        } else {
+          this.isSearchMode.set(true);
+        }
+      }),
+      filter(v => v.length > 0),
+      switchMap(v =>
+        this.#conversationsService.conversations_GetConversationWithUser(
+          v,
+          this.#language.currentLanguageEnum
+        )
+      ),
+      takeUntilDestroyed(this.#destroyRef)
+    ).subscribe(results => {
+      this.searchResults.set(results);
+    });
   }
 
   getConversations() {
@@ -142,7 +156,6 @@ export class ChatSupportComponent implements OnInit {
             ...list,
             ...data.items
           ]);
-          //this.filteredConversations.set(this.conversations());
         }),
         finalize(() => this.loading.set(false)),
         catchError(_ => {
@@ -161,18 +174,16 @@ export class ChatSupportComponent implements OnInit {
     }
   }
 
-  getConversationWithUser(search: string) {
-    this.#conversationsService.conversations_GetConversationWithUser(search, this.#language.currentLanguageEnum)
-      .pipe(
-        tap(response => {
-         // this.messages.set(response);
-        }),
-        finalize(() => this.loading.set(false)),
-        catchError(_ => {
-          this.error.set(true);
-          return EMPTY;
-        })
-      ).subscribe();
+  onSearchSelect(conversation: ConversationResponse): void {
+    this.searchCtrl.setValue('', {emitEvent: false});
+    this.isSearchMode.set(false);
+    this.openConversation(conversation);
+  }
+
+  clearSearch() {
+    this.searchCtrl.setValue('', {emitEvent: true});
+    this.searchResults.set([]);
+    this.isSearchMode.set(false);
   }
 
   @HostListener('scroll', ['$event']) onScroll(event: any) {
