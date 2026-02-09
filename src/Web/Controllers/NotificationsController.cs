@@ -4,11 +4,14 @@ using ArtsakhApp.Application.Notifications.Models.Commands;
 using ArtsakhApp.Application.Notifications.Models.Queries;
 using ArtsakhApp.Application.Notifications.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize(Policy = Policies.EmployeeOnly)]
 public class NotificationsController(INotificationService notificationService)
     : ApiControllerBase
 {

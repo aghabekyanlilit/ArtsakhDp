@@ -48,7 +48,8 @@
               rows="1"
               formControlName="body"
               [placeholder]="'supportChat.typeMessage' | translate"
-              (input)="onInput($event)"></textarea>
+              (input)="onInput($event)"
+              (keydown.enter)="$event.preventDefault(); sendMessage()"></textarea>
   </mat-form-field>
   <button mat-mini-fab class="send-msg-button" matSuffix type="submit" [disabled]="isSubmitting()">
     <mat-icon *ngIf="!isSubmitting()">arrow_upward</mat-icon>
