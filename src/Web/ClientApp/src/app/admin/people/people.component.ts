@@ -170,7 +170,7 @@ export class PeopleComponent implements OnInit {
 
     this.#router.navigate(['admin/people'], {
       queryParams: { status },
-      queryParamsHandling: 'merge', 
+      queryParamsHandling: 'merge',
     });
 
     this.isLoading.set(false);
@@ -239,11 +239,11 @@ export class PeopleComponent implements OnInit {
     this.#router.navigate([`${personId}/lost-properties`], {relativeTo: this.#activatedRoute});
   }
 
-  startConversation(conversationId: string, personId: string) {
+  startConversation(conversationId: string, userId: string, personId: string) {
     this.#router.navigate([`../chat-support/${conversationId}`],
       {
         relativeTo: this.#activatedRoute,
-        queryParams: {personId: personId}
+        queryParams: {userId: userId, personId: personId}
       }
     );
   }
