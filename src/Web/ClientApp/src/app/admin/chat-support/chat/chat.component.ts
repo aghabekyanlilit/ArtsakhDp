@@ -12,7 +12,6 @@ import {
 import {ActivatedRoute} from "@angular/router";
 import {MatIconModule} from "@angular/material/icon";
 import {MessageComponent} from "../../../shared/chat/message/message.component";
-import {MatDivider} from "@angular/material/divider";
 import {catchError, finalize, tap} from "rxjs/operators";
 import {EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
 import {
@@ -37,7 +36,7 @@ import {UnreadMessagesService} from "../../../core/services/unread-messages.serv
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [MatIconModule, MatButtonModule, MessageComponent, MatDivider, MatFormFieldModule, MatInput, MatMiniFabButton,
+  imports: [MatIconModule, MatButtonModule, MessageComponent, MatFormFieldModule, MatInput, MatMiniFabButton,
     ReactiveFormsModule,
     FormsModule, TranslatePipe, LoaderComponent],
   templateUrl: './chat.component.html',
@@ -74,6 +73,7 @@ export class ChatComponent implements OnInit, AfterViewInit {
   conversation = signal<ConversationResponse>(null);
   messages = signal<ChatMessageResponse[] | []>([]);
   personNameAndPhoto = signal<PersonNamePhotoResponse>(null);
+  receiptId = signal<string>(null);
 
   @ViewChild('chatBody') chatBody!: ElementRef;
   @ViewChild('conversationsList') conversationsList: MatSelectionList;
@@ -95,6 +95,7 @@ export class ChatComponent implements OnInit, AfterViewInit {
         );
       } else {
         this.getPersonData();
+        this.receiptId.set(this.#route.snapshot.queryParams.userId);
       }
 
       this.messages.set([]);
@@ -104,7 +105,9 @@ export class ChatComponent implements OnInit, AfterViewInit {
       this.conversationId.set(params.get('id'));
       this.getMessages(params.get('id'));
 
-      this.markAsRead();
+      if (this.conversationId() !== 'null') {
+        this.markAsRead();
+      }
     });
 
     this.receiveMessage$
@@ -112,9 +115,11 @@ export class ChatComponent implements OnInit, AfterViewInit {
       .subscribe((msg: any) => {
         console.log('received', msg);
         // prevent duplicates if needed
-        if (msg.conversationId !== this.conversationId()) {
+        if (msg.conversationId !== this.conversationId() && !!this.conversationId()) {
+          this.conversationId.set(msg.conversationId);
+          console.log(this.conversationId())
           //this.#unreadService.increment();
-          return;
+          //return;
         }
 
         if (msg.conversationId === this.conversationId()) {
@@ -145,14 +150,13 @@ export class ChatComponent implements OnInit, AfterViewInit {
 
   buildForm(): any {
     this.formGroup = this.#fb.group({
-      body: ['', Validators.required]
+      body: ['']
     })
   }
 
   onInput(event: Event) {
     this.autoResize(event);
     this.keepScrollAtBottom();
-
   }
 
   keepScrollAtBottom() {
@@ -204,10 +208,16 @@ export class ChatComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    let cmd = Object.assign(this.formGroup.value, new SendMessageCommand());
-    cmd.conversationId = this.conversationId();
-    cmd.recipientId = this.conversation().participant.userId;
-    console.log(cmd.conversationId);
+    const msg = this.formGroup.get('body')?.value?.trim();
+
+    if (!msg) return; // don't send empty message
+
+    let cmd =  new SendMessageCommand();
+    cmd.body = msg;
+    cmd.conversationId = this.conversationId() === 'null' ? null : this.conversationId();
+    cmd.recipientId = this.conversation() ?
+      this.conversation().participant.userId : this.receiptId();
+
     this.#conversationsService.conversations_SendMessage(cmd).pipe(
       takeUntil(this._onDestroy),
       tap(_ => {
@@ -237,7 +247,7 @@ export class ChatComponent implements OnInit, AfterViewInit {
     this.#peopleService.getPersonNameAndPhoto(this.#route.snapshot.queryParams?.personId, this.#language.currentLanguageEnum).pipe(
       takeUntil(this._onDestroy),
       tap(data => {
-        this.personNameAndPhoto.set(data)
+        this.personNameAndPhoto.set(data);
       }),
       catchError(x => {
         return EMPTY
