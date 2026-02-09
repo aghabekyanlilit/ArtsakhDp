@@ -333,6 +333,8 @@ public class ConversationService(
         CancellationToken cancellationToken)
     {
         var search = query.Search?.Trim() ?? "";
+        var searchLower = search?.ToLower();
+
         var langCode = LanguageHelper.ToCode(query.Language);
         var currentUserId = currentUserService.Id!;
 
@@ -355,11 +357,11 @@ public class ConversationService(
             .Where(c =>
                 c.Type == ConversationType.Support &&
                 c.Participants.Any(p => p.UserId != currentUserId) &&
-                (string.IsNullOrEmpty(search) ||
+                (string.IsNullOrEmpty(searchLower) ||
                     c.Participants.Any(p =>
                         p.User.Person.PersonTranslations.Any(t =>
-                            t.FirstName.Contains(search) ||
-                            t.LastName.Contains(search)
+                            t.FirstName.ToLower().Contains(searchLower) ||
+                            t.LastName.ToLower().Contains(searchLower)
                         )
                     )
                 )
