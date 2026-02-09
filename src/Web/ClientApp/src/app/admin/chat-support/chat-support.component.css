@@ -61,6 +61,7 @@
     cursor: pointer;
     color: #727784;
     align-items: center;
+    flex-wrap: nowrap!important;
 
     .name {
       color: #4B5F84;
