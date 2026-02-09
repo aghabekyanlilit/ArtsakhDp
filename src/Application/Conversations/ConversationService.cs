@@ -207,7 +207,10 @@ public class ConversationService(
                             .Select(t => t.FirstName + " " + t.LastName)
                             .FirstOrDefault(),
                 Body = m.Body,
-                CreatedAt = m.CreatedAt
+                CreatedAt = m.CreatedAt,
+                SenderRole = m.Sender.EmployeeProfile != null
+                    ? ChatUserRole.Employee
+                    : ChatUserRole.Customer
             });
 
         var paginatedMessages = await query.PaginatedListAsync(
@@ -529,7 +532,10 @@ public class ConversationService(
             SenderId = message.SenderId,
             Body = message.Body,
             CreatedAt = message.CreatedAt,
-            ConversationId = conversation.Id
+            ConversationId = conversation.Id,
+            SenderRole = isEmployee
+                ? ChatUserRole.Employee
+                : ChatUserRole.Customer
         };
     }
 
@@ -639,6 +645,7 @@ public class ConversationService(
         CancellationToken cancellationToken)
     {
         var currentUserId = currentUserService.Id;
+        var isEmployee = currentUserService.IsEmployee();
 
         var query = context.ChatMessages
             .AsNoTracking()
@@ -658,7 +665,10 @@ public class ConversationService(
                         .FirstOrDefault(),
                 Body = m.Body,
                 CreatedAt = m.CreatedAt,
-                ConversationId = m.ConversationId
+                ConversationId = m.ConversationId,
+                SenderRole = isEmployee
+                    ? ChatUserRole.Employee
+                    : ChatUserRole.Customer
             });
 
         var pagedMessages = await query.PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
