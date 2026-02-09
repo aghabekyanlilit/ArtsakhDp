@@ -1,8 +1,8 @@
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.Notifications.Interfaces;
-using ArtsakhApp.Application.People;
 using ArtsakhApp.Application.People.Queries;
 using Microsoft.Extensions.Logging;
 
@@ -13,5 +13,6 @@ public partial class NotificationService(
     ICurrentUserService currentUserService,
     IEmailSenderService emailSenderService,
     IPersonQueryService personQueryService,
-    ILogger<NotificationService> logger)
+    ILogger<NotificationService> logger,
+    IActionHistoryService actionHistoryService)
     : INotificationService;

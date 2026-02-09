@@ -30,7 +30,7 @@
                 <mat-divider></mat-divider>
               </div>-->
         @for (msg of messages(); track msg.id) {
-          <app-message [message]="msg" [currentUserId]="user()?.id"></app-message>
+          <app-message [message]="msg" [currentUserId]="user()?.id" [isAdmin]="true"></app-message>
         }
       } @else {
         <div class="empty-container">
@@ -50,7 +50,8 @@
               [placeholder]="'supportChat.typeMessage' | translate"
               (input)="onInput($event)"></textarea>
   </mat-form-field>
-  <button mat-mini-fab class="send-msg-button" matSuffix type="submit">
-    <mat-icon>arrow_upward</mat-icon>
+  <button mat-mini-fab class="send-msg-button" matSuffix type="submit" [disabled]="isSubmitting()">
+    <mat-icon *ngIf="!isSubmitting()">arrow_upward</mat-icon>
+    <mat-progress-spinner *ngIf="isSubmitting()" diameter="24" mode="indeterminate"></mat-progress-spinner>
   </button>
 </form>

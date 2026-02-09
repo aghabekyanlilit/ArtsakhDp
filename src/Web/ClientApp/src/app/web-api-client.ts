@@ -8933,6 +8933,8 @@ export enum EntityType {
     LegalPerson = 8,
     CoOwner = 9,
     User = 10,
+    Notification = 11,
+    Conversation = 12,
 }
 
 export enum HistoryEventType {
@@ -10526,6 +10528,7 @@ export class ChatMessageResponse implements IChatMessageResponse {
     body?: string;
     createdAt?: Date;
     conversationId?: string;
+    isEmployee?: boolean;
 
     constructor(data?: IChatMessageResponse) {
         if (data) {
@@ -10544,6 +10547,7 @@ export class ChatMessageResponse implements IChatMessageResponse {
             this.body = _data["body"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
             this.conversationId = _data["conversationId"];
+            this.isEmployee = _data["isEmployee"];
         }
     }
 
@@ -10562,6 +10566,7 @@ export class ChatMessageResponse implements IChatMessageResponse {
         data["body"] = this.body;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         data["conversationId"] = this.conversationId;
+        data["isEmployee"] = this.isEmployee;
         return data;
     }
 }
@@ -10573,6 +10578,7 @@ export interface IChatMessageResponse {
     body?: string;
     createdAt?: Date;
     conversationId?: string;
+    isEmployee?: boolean;
 }
 
 export class PaginatedListOfChatMessageResponse implements IPaginatedListOfChatMessageResponse {

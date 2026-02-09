@@ -564,7 +564,9 @@
       "MovableProperty": "Движимое имущество",
       "LegalPerson": "Юридическое лицо",
       "CoOwner": "Совладелец",
-      "User": "Пользователь"
+      "User": "Пользователь",
+      "Notification": "Уведомление",
+      "Conversation": "Чат поддержки"
     },
     "eventType": {
       "None": "-",

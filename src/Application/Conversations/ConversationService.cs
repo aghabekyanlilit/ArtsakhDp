@@ -3,6 +3,7 @@ using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Common.Services;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
@@ -22,7 +23,8 @@ public class ConversationService(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
     IHubContext<HubService> hubContext,
-    IFileMetadataUrlHelper fileMetadataUrlHelper) : IConversationService
+    IFileMetadataUrlHelper fileMetadataUrlHelper,
+    IActionHistoryService actionHistoryService) : IConversationService
 {
     public async Task<PaginatedList<ConversationResponse>> GetUserConversationsAsync(
         GetUserConversationsQuery request,
@@ -56,6 +58,16 @@ public class ConversationService(
         if (!pagedConversationIds.Any())
             return new PaginatedList<ConversationResponse>(new List<ConversationResponse>(), totalCount, request.PageNumber, request.PageSize);
 
+        var superAdminRoleId = await context.AspNetRoles
+            .Where(r => r.Name == Roles.SuperAdmin)
+            .Select(r => r.Id)
+            .SingleAsync(cancellationToken);
+
+        var superAdminIds = await context.AspNetUserRoles
+            .Where(ur => ur.RoleId == superAdminRoleId)
+            .Select(ur => ur.UserId)
+            .ToListAsync(cancellationToken);
+
         var conversations = await context.Conversations
             .AsNoTracking()
             .Include(c => c.Messages)
@@ -69,6 +81,7 @@ public class ConversationService(
                     {
                         m.Id,
                         m.SenderId,
+                        SenderUserName = m.Sender.UserName,
                         SenderEmployeeFirstName = m.Sender.EmployeeProfile != null ? m.Sender.EmployeeProfile.FirstName : null,
                         SenderEmployeeLastName = m.Sender.EmployeeProfile != null ? m.Sender.EmployeeProfile.LastName : null,
                         SenderPersonTranslations = m.Sender.Person.PersonTranslations,
@@ -77,7 +90,8 @@ public class ConversationService(
                     })
                     .FirstOrDefault(),
                 Participant = c.Participants
-                    .Where(p => p.UserId != currentUserId && p.User.EmployeeProfile == null)
+                    .Where(p => p.UserId != currentUserId && p.User.EmployeeProfile == null
+                    && !superAdminIds.Contains(p.UserId))
                     .Select(p => new
                     {
                         p.UserId,
@@ -130,15 +144,17 @@ public class ConversationService(
                 string? senderName = null;
                 if (c.LastMessage != null)
                 {
-                    senderName = c.LastMessage?.SenderEmployeeFirstName != null
-                        ? c.LastMessage.SenderEmployeeFirstName + " " + c.LastMessage.SenderEmployeeLastName
-                        : c.LastMessage?.SenderPersonTranslations
-                            .Where(t => t.Language == langCode)
-                            .Select(t => t.FirstName + " " + t.LastName)
-                            .FirstOrDefault()
-                          ?? c.LastMessage?.SenderPersonTranslations
-                            .Select(t => t.FirstName + " " + t.LastName)
-                            .FirstOrDefault();
+                   senderName = c.LastMessage?.SenderEmployeeFirstName != null
+                     ? c.LastMessage.SenderEmployeeFirstName + " " + c.LastMessage.SenderEmployeeLastName
+                     : c.LastMessage?.SenderPersonTranslations != null && c.LastMessage.SenderPersonTranslations.Any()
+                         ? c.LastMessage.SenderPersonTranslations
+                             .Where(t => t.Language == langCode)
+                             .Select(t => t.FirstName + " " + t.LastName)
+                             .FirstOrDefault()
+                           ?? c.LastMessage.SenderPersonTranslations
+                             .Select(t => t.FirstName + " " + t.LastName)
+                             .FirstOrDefault()
+                         : c.LastMessage?.SenderUserName ?? "Unknown";
                 }
 
                 return new ConversationResponse
@@ -189,26 +205,34 @@ public class ConversationService(
                 throw new UnauthorizedAccessException();
         }
 
-        var query = context.ChatMessages
-            .Where(m => m.ConversationId == request.ConversationId)
-            .OrderByDescending(m => m.CreatedAt)
-            .Select(m => new ChatMessageResponse
-            {
-                Id = m.Id,
-                SenderId = m.SenderId,
-                SenderName =
-                    m.Sender.EmployeeProfile != null
-                        ? m.Sender.EmployeeProfile.FirstName + " " + m.Sender.EmployeeProfile.LastName
-                        : m.Sender.Person.PersonTranslations
-                            .Where(t => t.Language == langCode)
-                            .Select(t => t.FirstName + " " + t.LastName)
-                            .FirstOrDefault()
-                            ?? m.Sender.Person.PersonTranslations
-                            .Select(t => t.FirstName + " " + t.LastName)
-                            .FirstOrDefault(),
-                Body = m.Body,
-                CreatedAt = m.CreatedAt
-            });
+        var query = from m in context.ChatMessages
+                    join u in context.Users on m.SenderId equals u.Id
+                    join ur in context.AspNetUserRoles on u.Id equals ur.UserId into userRoles
+                    from ur in userRoles.DefaultIfEmpty()
+                    join r in context.AspNetRoles on ur.RoleId equals r.Id into roles
+                    from r in roles.DefaultIfEmpty()
+                    where m.ConversationId == request.ConversationId
+                    orderby m.CreatedAt descending
+                    select new ChatMessageResponse
+                    {
+                        Id = m.Id,
+                        SenderId = m.SenderId,
+                        SenderName = u.EmployeeProfile != null
+                            ? u.EmployeeProfile!.FirstName + " " + u.EmployeeProfile!.LastName
+                            : u.Person != null
+                                ? u.Person.PersonTranslations
+                                    .Where(t => t.Language == langCode)
+                                    .Select(t => t.FirstName + " " + t.LastName)
+                                    .FirstOrDefault()
+                                  ?? u.Person.PersonTranslations
+                                    .Select(t => t.FirstName + " " + t.LastName)
+                                    .FirstOrDefault()
+                                : u.UserName ?? "Unknown",
+                        Body = m.Body,
+                        CreatedAt = m.CreatedAt,
+                        IsEmployee = u.EmployeeProfile != null
+                                     || r.Name == Roles.SuperAdmin
+                    };
 
         var paginatedMessages = await query.PaginatedListAsync(
             request.PageNumber,
@@ -506,6 +530,14 @@ public class ConversationService(
 
             context.Conversations.Add(conversation);
             await context.SaveChangesAsync(cancellationToken);
+
+            await actionHistoryService.CreateAsync(
+                entityId: conversation.Id,
+                entityType: EntityType.Conversation,
+                eventType: HistoryEventType.Created,
+                targetDisplayName: $"Support conversation created",
+                cancellationToken: cancellationToken
+            );
         }
 
         var message = new ChatMessage
@@ -529,7 +561,8 @@ public class ConversationService(
             SenderId = message.SenderId,
             Body = message.Body,
             CreatedAt = message.CreatedAt,
-            ConversationId = conversation.Id
+            ConversationId = conversation.Id,
+            IsEmployee = isEmployee
         };
     }
 
@@ -598,30 +631,32 @@ public class ConversationService(
         Guid messageId,
         CancellationToken ct)
     {
-        return await context.ChatMessages
-            .AsNoTracking()
-            .Where(m => m.Id == messageId)
-            .Select(m => new ChatMessageSignalRDto
-            {
-                Id = m.Id,
-                ConversationId = m.ConversationId,
-                SenderId = m.SenderId,
-                SenderName =
-                    m.Sender.EmployeeProfile != null
-                        ? m.Sender.EmployeeProfile.FirstName + " " + m.Sender.EmployeeProfile.LastName
-                        : m.Sender.Person.PersonTranslations
-                            .Select(t => t.FirstName + " " + t.LastName)
-                            .FirstOrDefault()
-                          ?? m.Sender.UserName
-                          ?? "Unknown",
-                //SenderAvatarUrl =
-                //    m.Sender.EmployeeProfile != null
-                //        ? m.Sender.EmployeeProfile.PhotoUrl
-                //        : m.Sender.Person.PhotoUrl,
-                Body = m.Body,
-                CreatedAt = m.CreatedAt
-            })
-            .SingleAsync(ct);
+        var query = from m in context.ChatMessages
+                    join u in context.Users on m.SenderId equals u.Id
+                    join ur in context.AspNetUserRoles on u.Id equals ur.UserId into userRoles
+                    from ur in userRoles.DefaultIfEmpty()
+                    join r in context.AspNetRoles on ur.RoleId equals r.Id into roles
+                    from r in roles.DefaultIfEmpty()
+                    where m.Id == messageId
+                    select new ChatMessageSignalRDto
+                    {
+                        Id = m.Id,
+                        ConversationId = m.ConversationId,
+                        SenderId = m.SenderId,
+                        SenderName = u.EmployeeProfile != null
+                            ? u.EmployeeProfile!.FirstName + " " + u.EmployeeProfile!.LastName
+                            : u.Person.PersonTranslations
+                                .Select(t => t.FirstName + " " + t.LastName)
+                                .FirstOrDefault()
+                              ?? u.UserName
+                              ?? "Unknown",
+                        Body = m.Body,
+                        CreatedAt = m.CreatedAt,
+                        IsEmployee = u.EmployeeProfile != null
+                                     || r.Name == Roles.SuperAdmin
+                    };
+
+        return await query.SingleAsync(ct);
     }
 
     public async Task<List<string>> GetParticipantUserIdsAsync(Guid conversationId)
@@ -639,6 +674,7 @@ public class ConversationService(
         CancellationToken cancellationToken)
     {
         var currentUserId = currentUserService.Id;
+        var isEmployee = currentUserService.IsEmployee();
 
         var query = context.ChatMessages
             .AsNoTracking()
@@ -653,12 +689,15 @@ public class ConversationService(
                 SenderId = m.SenderId,
                 SenderName = m.Sender.EmployeeProfile != null
                     ? m.Sender.EmployeeProfile.FirstName + " " + m.Sender.EmployeeProfile.LastName
-                    : m.Sender.Person.PersonTranslations
-                        .Select(t => t.FirstName + " " + t.LastName)
-                        .FirstOrDefault(),
+                    : m.Sender.Person != null
+                        ? m.Sender.Person.PersonTranslations
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault()
+                        : m.Sender.UserName ?? "Unknown",
                 Body = m.Body,
                 CreatedAt = m.CreatedAt,
-                ConversationId = m.ConversationId
+                ConversationId = m.ConversationId,
+                IsEmployee = isEmployee
             });
 
         var pagedMessages = await query.PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);

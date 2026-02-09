@@ -554,7 +554,9 @@
       "MovableProperty": "Movable property",
       "LegalPerson": "Legal person",
       "CoOwner": "Co owner",
-      "User": "User"
+      "User": "User",
+      "Notification": "Notification",
+      "Conversation": "Support Chat"
     },
     "eventType": {
       "None": "-",

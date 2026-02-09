@@ -53,6 +53,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
 
   messages = signal<ChatMessageResponse[] | []>([]);
   conversationId = signal<string | null>(null);
+  isSubmitting = signal<boolean>(false);
 
   pageNumber = 1;
   pageSize = 10;
@@ -108,7 +109,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
 
   buildForm(): any {
     this.formGroup = this.#fb.group({
-      body: ['', [Validators.required]]
+      body: ['']
     })
   }
 
@@ -189,10 +190,17 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
   }
 
   sendMessage() {
+    this.isSubmitting.set(true);
+
     if (this.formGroup.invalid || !this.formGroup.value) {
       this.formGroup.markAllAsTouched();
       return;
     }
+
+    const msg = this.formGroup.get('body')?.value?.trim();
+
+    if (!msg) return; // don't send empty message
+
     let cmd = Object.assign(this.formGroup.value, new SendMessageCommand());
     cmd.conversationId = this.conversationId();
     cmd.recipientId = null;
@@ -200,6 +208,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
       takeUntil(this._onDestroy),
       tap(_ => {
         this.formGroup.reset();
+        this.isSubmitting.set(false);
       }),
       catchError(x => {
         if (!x.errors)
