@@ -108,7 +108,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
 
   buildForm(): any {
     this.formGroup = this.#fb.group({
-      body: ['', [Validators.required]]
+      body: ['']
     })
   }
 
@@ -193,6 +193,11 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
       this.formGroup.markAllAsTouched();
       return;
     }
+
+    const msg = this.formGroup.get('body')?.value?.trim();
+
+    if (!msg) return; // don't send empty message
+
     let cmd = Object.assign(this.formGroup.value, new SendMessageCommand());
     cmd.conversationId = this.conversationId();
     cmd.recipientId = null;

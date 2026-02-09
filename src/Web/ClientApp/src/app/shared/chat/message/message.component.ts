@@ -14,4 +14,5 @@ import {ChatMessageResponse} from "../../../web-api-client";
 export class MessageComponent {
   @Input() message: ChatMessageResponse = null;
   @Input() currentUserId: string = null;
+  @Input() isAdmin: boolean = false;
 }

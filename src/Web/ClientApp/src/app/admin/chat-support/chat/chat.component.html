@@ -30,7 +30,7 @@
                 <mat-divider></mat-divider>
               </div>-->
         @for (msg of messages(); track msg.id) {
-          <app-message [message]="msg" [currentUserId]="user()?.id"></app-message>
+          <app-message [message]="msg" [currentUserId]="user()?.id" [isAdmin]="true"></app-message>
         }
       } @else {
         <div class="empty-container">

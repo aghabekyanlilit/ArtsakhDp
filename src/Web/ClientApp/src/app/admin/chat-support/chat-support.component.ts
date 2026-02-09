@@ -91,7 +91,6 @@ export class ChatSupportComponent implements OnInit {
     this.receiveConversationUpdate$
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe((conv: any) => {
-
         const index = this.conversations().findIndex((x: ConversationResponse) => x.id === conv.id);
 
         if (index !== -1) {
@@ -101,7 +100,7 @@ export class ChatSupportComponent implements OnInit {
         } else {
           console.log('index is out')
           this.conversations.update(list =>
-            [...list, conv.message]
+            [...list, conv]
           );
         }
 

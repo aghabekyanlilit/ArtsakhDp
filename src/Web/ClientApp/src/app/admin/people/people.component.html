@@ -356,7 +356,7 @@
     </button>
     <button mat-menu-item class="flat-icon-button"
             *ngIf="element.isUser"
-            (click)="startConversation(element.conversationId, element.personId)">
+            (click)="startConversation(element.conversationId, element.userId, element.personId)">
       <mat-icon class="material-symbols-outlined">email</mat-icon>
       {{ 'startConversation' | translate }}
     </button>
