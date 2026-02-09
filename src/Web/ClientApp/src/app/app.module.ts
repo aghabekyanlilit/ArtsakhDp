@@ -1,30 +1,41 @@
-import {BrowserModule} from '@angular/platform-browser';
-import {APP_ID, APP_INITIALIZER, importProvidersFrom, inject, NgModule} from '@angular/core';
-import {RouterModule} from '@angular/router';
-import {HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
-import {ModalModule} from 'ngx-bootstrap/modal';
-import {AppComponent} from './app.component';
-import {NavMenuComponent} from './nav-menu/nav-menu.component';
-import {HomeComponent} from './home/home.component';
-import {AuthorizeInterceptor} from 'src/api-authorization/authorize.interceptor';
-import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
-import {AuthModule, LogLevel} from "angular-auth-oidc-client";
-import {AppInitializeService} from "./core/app-init.service";
-import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
-import {TranslateLoader, TranslateModule} from "@ngx-translate/core";
-import {LanguageSupportService} from "./core/services/language-support.service";
-import {TranslateHttpLoader} from "@ngx-translate/http-loader";
-import {CustomMatPaginatorIntl} from "./core/paginator-intl";
-import {MatPaginatorIntl} from "@angular/material/paginator";
-import {IDENTITY_API_BASE_URL} from "./auth-api-client";
-import {FileSelectorComponent} from "./shared/file-selector/file-selector.component";
-import {routes} from "./app.routes";
+import { BrowserModule } from '@angular/platform-browser';
+import {
+  APP_ID,
+  APP_INITIALIZER,
+  importProvidersFrom,
+  inject,
+  NgModule,
+} from '@angular/core';
+import { RouterModule } from '@angular/router';
+import {
+  HTTP_INTERCEPTORS,
+  HttpClient,
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
+import { ModalModule } from 'ngx-bootstrap/modal';
+import { AppComponent } from './app.component';
+import { NavMenuComponent } from './nav-menu/nav-menu.component';
+import { HomeComponent } from './home/home.component';
+import { AuthorizeInterceptor } from 'src/api-authorization/authorize.interceptor';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { AuthModule, LogLevel } from 'angular-auth-oidc-client';
+import { AppInitializeService } from './core/app-init.service';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
+import { LanguageSupportService } from './core/services/language-support.service';
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { CustomMatPaginatorIntl } from './core/paginator-intl';
+import { MatPaginatorIntl } from '@angular/material/paginator';
+import { IDENTITY_API_BASE_URL } from './auth-api-client';
+import { FileSelectorComponent } from './shared/file-selector/file-selector.component';
+import { routes } from './app.routes';
 import { registerLocaleData } from '@angular/common';
 import localeHy from '@angular/common/locales/hy';
-import {MatProgressSpinner} from "@angular/material/progress-spinner";
-import {LoaderComponent} from "./shared/loader/loader.component";
-import {UserService} from "./admin/user/user.service";
-import {firstValueFrom} from "rxjs";
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { LoaderComponent } from './shared/loader/loader.component';
+import { UserService } from './admin/user/user.service';
+import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 
 registerLocaleData(localeHy, 'hy-AM');
@@ -32,61 +43,70 @@ registerLocaleData(localeHy, 'hy-AM');
 export function appInitialize(appInitializeService: AppInitializeService) {
   return (): Promise<any> => {
     return appInitializeService.Init();
-  }
+  };
 }
 
 export function createTranslateLoader(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
 
-export function initializeLanguageService(languageService: LanguageSupportService): () => void {
+export function initializeLanguageService(
+  languageService: LanguageSupportService,
+): () => void {
   return () => languageService.initLanguage();
 }
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    HomeComponent
-  ],
+  declarations: [AppComponent, HomeComponent],
   bootstrap: [AppComponent],
-    imports: [
-        BrowserModule,
-        RouterModule.forRoot(routes, {
-          bindToComponentInputs: true
-        }),
-        AuthModule.forRoot({
-            config: {
-                authority: environment.auth_url,
-                redirectUrl: window.location.origin,
-                postLogoutRedirectUri: window.location.origin,
-                clientId: 'client_web',
-                scope: 'openid client offline_access',
-                responseType: 'code',
-                silentRenew: true,
-                renewTimeBeforeTokenExpiresInSeconds: 10,
-                ignoreNonceAfterRefresh: true,
-                useRefreshToken: true,
-                autoUserInfo: false,
-                historyCleanupOff: false,
-                logLevel: LogLevel.Debug,
-                renewUserInfoAfterTokenRenew: true
-            },
-        }),
-        BrowserAnimationsModule,
-        ModalModule.forRoot(),
-        NavMenuComponent,
-        TranslateModule,
-        FileSelectorComponent,
-        MatProgressSpinner,
-        LoaderComponent,
-    ],
+  imports: [
+    BrowserModule,
+    RouterModule.forRoot(routes, {
+      bindToComponentInputs: true,
+    }),
+    AuthModule.forRoot({
+      config: {
+        authority: environment.auth_url,
+        redirectUrl: window.location.origin,
+        postLogoutRedirectUri: window.location.origin,
+        clientId: 'client_web',
+        scope: 'openid client offline_access',
+        responseType: 'code',
+        silentRenew: true,
+        renewTimeBeforeTokenExpiresInSeconds: 10,
+        ignoreNonceAfterRefresh: true,
+        useRefreshToken: true,
+        autoUserInfo: false,
+        historyCleanupOff: false,
+        logLevel: LogLevel.Debug,
+        renewUserInfoAfterTokenRenew: true,
+      },
+    }),
+    BrowserAnimationsModule,
+    ModalModule.forRoot(),
+    NavMenuComponent,
+    TranslateModule,
+    FileSelectorComponent,
+    MatProgressSpinner,
+    LoaderComponent,
+  ],
   providers: [
     AppInitializeService,
-    {provide: APP_INITIALIZER, useFactory: appInitialize, deps: [AppInitializeService], multi: true},
-    {provide: APP_INITIALIZER, useFactory: initializeLanguageService, deps: [LanguageSupportService], multi: true},
-    {provide: APP_ID, useValue: 'ng-cli-universal'},
-    {provide: HTTP_INTERCEPTORS, useClass: AuthorizeInterceptor, multi: true},
-    {provide: MatPaginatorIntl, useClass: CustomMatPaginatorIntl},
+    {
+      provide: APP_INITIALIZER,
+      useFactory: appInitialize,
+      deps: [AppInitializeService],
+      multi: true,
+    },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeLanguageService,
+      deps: [LanguageSupportService],
+      multi: true,
+    },
+    { provide: APP_ID, useValue: 'ng-cli-universal' },
+    { provide: HTTP_INTERCEPTORS, useClass: AuthorizeInterceptor, multi: true },
+    { provide: MatPaginatorIntl, useClass: CustomMatPaginatorIntl },
     provideHttpClient(withInterceptorsFromDi()),
     provideAnimationsAsync(),
     importProvidersFrom(
@@ -95,11 +115,10 @@ export function initializeLanguageService(languageService: LanguageSupportServic
           provide: TranslateLoader,
           useFactory: createTranslateLoader,
           deps: [HttpClient],
-        }
-      })),
-    { provide: IDENTITY_API_BASE_URL, useValue: environment.auth_url }
-  ]
+        },
+      }),
+    ),
+    { provide: IDENTITY_API_BASE_URL, useValue: environment.auth_url },
+  ],
 })
-export class AppModule {
-}
-
+export class AppModule {}

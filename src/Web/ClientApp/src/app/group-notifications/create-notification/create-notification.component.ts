@@ -146,11 +146,15 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   submittedFormValues: any = null;
 
   constructor() {
-    this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
+    /*    this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
       const url = this.router.url;
-
-      this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-        this.router.navigateByUrl(url);
+      this.router.navigate([url]).then();
+    });*/
+    this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.router.navigate([], {
+        relativeTo: this.activatedRoute,
+        queryParamsHandling: 'preserve', // Keep your filters/pagination
+        onSameUrlNavigation: 'reload',
       });
     });
   }
@@ -178,7 +182,8 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
           this.patchQueryParams(queryParams);
           this.receiversCount.set(data.totalCount);
 
-          this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
+          this.pageSize =
+            queryParams['pageSize'] || AppConstants.DefaultPageSize;
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
           this.isLoading = false;
@@ -368,6 +373,14 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
         }),
       )
       .subscribe();
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        pageNumber: 1,
+        pageSize: this.pageSize,
+      },
+      queryParamsHandling: 'merge', // merge with existing query params
+    });
   }
 
   findReceivers() {
@@ -512,6 +525,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
 
   reset() {
     this.firstForm.reset();
+    this.submittedFormValues = null;
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: null,
