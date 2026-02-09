@@ -554,7 +554,9 @@
       "MovableProperty": "Շարժական գույք",
       "LegalPerson": "Իրավաբանական անձ",
       "CoOwner": "Համասեփականատեր",
-      "User": "Օգտատեր"
+      "User": "Օգտատեր",
+      "Notification": "Ծանուցում",
+      "Conversation": "Աջակցության չատ"
     },
     "eventType": {
       "None": "-",
