@@ -154,37 +154,53 @@ export class AuditComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         debounceTime(800),
-        distinctUntilChanged(),
+        distinctUntilChanged(
+          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr),
+        ),
         tap((value) => {
+          const formattedValue = { ...value };
 
-          if (!!this.filterForm.get('dateFrom')?.value) {
-            value.dateFrom = formatDate(
-              this.filterForm.get('dateFrom')?.value,
+          if (value.dateFrom) {
+            formattedValue.dateFrom = formatDate(
+              value.dateFrom,
+              'yyyy-MM-dd HH:mm',
+              'hy-AM',
+            );
+          }
+          if (value.dateTo) {
+            formattedValue.dateTo = formatDate(
+              value.dateTo,
               'yyyy-MM-dd HH:mm',
               'hy-AM',
             );
           }
 
-          if (!!this.filterForm.get('dateTo')?.value) {
-            value.dateTo = formatDate(
-              this.filterForm.get('dateTo')?.value,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
+          const currentParams = this.activatedRoute.snapshot.queryParams;
+          if (this.isDataSame(currentParams, formattedValue)) {
+            return;
           }
 
+          this.isLoading = true;
           this.router.navigate([], {
             relativeTo: this.activatedRoute,
             queryParams: {
-              ...value,
+              ...formattedValue,
               pageNumber: 1,
             },
             queryParamsHandling: 'merge',
           });
         }),
-        finalize(() => (this.isLoading = false)),
       )
       .subscribe();
+  }
+
+  private isDataSame(params: any, formValue: any): boolean {
+    return (
+      params.id === formValue.id &&
+      params.tableName === formValue.tableName &&
+      params.dateFrom === formValue.dateFrom &&
+      params.dateTo === formValue.dateTo
+    );
   }
 
   clearFilters() {

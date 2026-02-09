@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
 import {
-  Gender,
   NotificationResponse,
   NotificationSendingType,
   PaginatedListOfNotificationResponse,
@@ -29,10 +28,7 @@ import {
   FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { AddressFormComponent } from '../shared/address-form/address-form.component';
 import {
-  MatDatepicker,
-  MatDatepickerInput,
   MatDatepickerToggle,
   MatDateRangeInput,
   MatDateRangePicker,
@@ -48,7 +44,6 @@ import { MatInput } from '@angular/material/input';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatSelect } from '@angular/material/select';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
-import { GetLegalEntitiesQuery } from '../admin/lost-properties/lost-properties.service';
 import { EmptyViewComponent } from '../shared/empty-view/empty-view.component';
 import { AppConstants } from '../core/constants/app.constants';
 
@@ -64,10 +59,7 @@ import { AppConstants } from '../core/constants/app.constants';
     MatTableModule,
     TranslatePipe,
     MatButton,
-    AddressFormComponent,
     FormsModule,
-    MatDatepicker,
-    MatDatepickerInput,
     MatDatepickerToggle,
     MatFormField,
     MatIconButton,
@@ -150,20 +142,17 @@ export class GroupNotificationsComponent implements OnInit {
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading = true;
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
-    // Update query params
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: {
         pageNumber: this.pageIndex + 1,
         pageSize: this.pageSize,
       },
-      queryParamsHandling: 'merge', // merge with existing query params
+      queryParamsHandling: 'merge',
     });
-    this.isLoading = false;
   }
 
   subscribeToFilter() {
@@ -171,32 +160,56 @@ export class GroupNotificationsComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         debounceTime(800),
-        distinctUntilChanged(),
+        distinctUntilChanged(
+          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr),
+        ),
         tap((value) => {
-          if (!!this.filterForm.get('createdStart')?.value) {
-            value.createdStart = formatDate(
-              this.filterForm.get('createdStart')?.value,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
-          }
+          const currentParams = this.activatedRoute.snapshot.queryParams;
 
-          if (!!this.filterForm.get('createdEnd')?.value) {
-            value.createdEnd = formatDate(
-              this.filterForm.get('createdEnd')?.value,
+          const query: any = { ...value };
+
+          // Formatting dates...
+          if (value.createdStart)
+            query.createdStart = formatDate(
+              value.createdStart,
               'yyyy-MM-dd HH:mm',
               'hy-AM',
             );
+          if (value.createdEnd)
+            query.createdEnd = formatDate(
+              value.createdEnd,
+              'yyyy-MM-dd HH:mm',
+              'hy-AM',
+            );
+
+          const filtersChanged = this.checkIfFiltersChanged(
+            currentParams,
+            query,
+          );
+
+          if (filtersChanged) {
+            query.pageNumber = 1;
+          } else {
+            query.pageNumber = currentParams.pageNumber || 1;
           }
 
           this.router.navigate([], {
             relativeTo: this.activatedRoute,
-            queryParams: value,
+            queryParams: query,
+            queryParamsHandling: 'merge',
           });
         }),
-        finalize(() => (this.isLoading = false)),
       )
       .subscribe();
+  }
+
+  private checkIfFiltersChanged(currentParams: any, newFilters: any): boolean {
+    return (
+      currentParams.title !== newFilters.title ||
+      currentParams.sendingType != newFilters.sendingType ||
+      currentParams.createdStart !== newFilters.createdStart ||
+      currentParams.createdEnd !== newFilters.createdEnd
+    );
   }
 
   clearFilters() {

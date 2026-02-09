@@ -24,7 +24,7 @@ export const notificationsRoutes: Routes = [
             (x) => x.CreateNotificationComponent,
           ),
         resolve: { paginatedList: groupNotificationPeopleResolver },
-        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+        runGuardsAndResolvers: 'always',
         data: { breadcrumb: 'breadcrumb.create' },
       },
       {

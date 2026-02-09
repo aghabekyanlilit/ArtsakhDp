@@ -171,30 +171,49 @@ export class ActionHistoryComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         debounceTime(800),
-        distinctUntilChanged(),
+        distinctUntilChanged(
+          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr),
+        ),
         tap((value) => {
-          if (!!this.filterForm.get('fromDate')?.value) {
-            value.fromDate = formatDate(
-              this.filterForm.get('fromDate')?.value,
+          const queryParams = { ...value };
+
+          if (queryParams.fromDate) {
+            queryParams.fromDate = formatDate(
+              queryParams.fromDate,
               'yyyy-MM-dd HH:mm',
               'hy-AM',
             );
           }
 
-          if (!!this.filterForm.get('toDate')?.value) {
-            value.toDate = formatDate(
-              this.filterForm.get('toDate')?.value,
+          if (queryParams.toDate) {
+            queryParams.toDate = formatDate(
+              queryParams.toDate,
               'yyyy-MM-dd HH:mm',
               'hy-AM',
             );
           }
 
+          const currentParams = this.activatedRoute.snapshot.queryParams;
+
+          const isSame = Object.keys(queryParams).every((key) => {
+            return (
+              String(queryParams[key] || '') ===
+              String(currentParams[key] || '')
+            );
+          });
+
+          if (isSame) return;
+
+          this.isLoading.set(true);
           this.router.navigate([], {
             relativeTo: this.activatedRoute,
-            queryParams: value,
+            queryParams: {
+              ...queryParams,
+              pageNumber: 1,
+            },
+            queryParamsHandling: 'merge',
           });
         }),
-        finalize(() => this.isLoading.set(false)),
       )
       .subscribe();
   }

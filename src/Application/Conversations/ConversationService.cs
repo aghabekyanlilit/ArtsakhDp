@@ -58,6 +58,16 @@ public class ConversationService(
         if (!pagedConversationIds.Any())
             return new PaginatedList<ConversationResponse>(new List<ConversationResponse>(), totalCount, request.PageNumber, request.PageSize);
 
+        var superAdminRoleId = await context.AspNetRoles
+            .Where(r => r.Name == Roles.SuperAdmin)
+            .Select(r => r.Id)
+            .SingleAsync(cancellationToken);
+
+        var superAdminIds = await context.AspNetUserRoles
+            .Where(ur => ur.RoleId == superAdminRoleId)
+            .Select(ur => ur.UserId)
+            .ToListAsync(cancellationToken);
+
         var conversations = await context.Conversations
             .AsNoTracking()
             .Include(c => c.Messages)
@@ -80,7 +90,8 @@ public class ConversationService(
                     })
                     .FirstOrDefault(),
                 Participant = c.Participants
-                    .Where(p => p.UserId != currentUserId && p.User.EmployeeProfile == null)
+                    .Where(p => p.UserId != currentUserId && p.User.EmployeeProfile == null
+                    && !superAdminIds.Contains(p.UserId))
                     .Select(p => new
                     {
                         p.UserId,
