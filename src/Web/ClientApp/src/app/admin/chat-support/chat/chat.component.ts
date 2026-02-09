@@ -32,13 +32,15 @@ import {MatButtonModule, MatMiniFabButton} from "@angular/material/button";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
 import {PeopleService} from "../../people/people.service";
 import {UnreadMessagesService} from "../../../core/services/unread-messages.service";
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-chat',
   standalone: true,
   imports: [MatIconModule, MatButtonModule, MessageComponent, MatFormFieldModule, MatInput, MatMiniFabButton,
     ReactiveFormsModule,
-    FormsModule, TranslatePipe, LoaderComponent],
+    FormsModule, TranslatePipe, LoaderComponent, MatProgressSpinner, NgIf],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.css'
 })
@@ -74,6 +76,7 @@ export class ChatComponent implements OnInit, AfterViewInit {
   messages = signal<ChatMessageResponse[] | []>([]);
   personNameAndPhoto = signal<PersonNamePhotoResponse>(null);
   receiptId = signal<string>(null);
+  isSubmitting = signal<boolean>(false);
 
   @ViewChild('chatBody') chatBody!: ElementRef;
   @ViewChild('conversationsList') conversationsList: MatSelectionList;
@@ -203,6 +206,8 @@ export class ChatComponent implements OnInit, AfterViewInit {
   }
 
   sendMessage() {
+    this.isSubmitting.set(true);
+
     if (this.formGroup.invalid) {
       this.formGroup.markAllAsTouched();
       return;
@@ -222,6 +227,7 @@ export class ChatComponent implements OnInit, AfterViewInit {
       takeUntil(this._onDestroy),
       tap(_ => {
         this.formGroup.reset();
+        this.isSubmitting.set(false);
         //this.#hub.listenToEvent$('ReceiveMessage');
       }),
       catchError(x => {

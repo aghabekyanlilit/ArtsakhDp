@@ -53,6 +53,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
 
   messages = signal<ChatMessageResponse[] | []>([]);
   conversationId = signal<string | null>(null);
+  isSubmitting = signal<boolean>(false);
 
   pageNumber = 1;
   pageSize = 10;
@@ -189,6 +190,8 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
   }
 
   sendMessage() {
+    this.isSubmitting.set(true);
+
     if (this.formGroup.invalid || !this.formGroup.value) {
       this.formGroup.markAllAsTouched();
       return;
@@ -205,6 +208,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
       takeUntil(this._onDestroy),
       tap(_ => {
         this.formGroup.reset();
+        this.isSubmitting.set(false);
       }),
       catchError(x => {
         if (!x.errors)
