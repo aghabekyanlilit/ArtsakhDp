@@ -13,8 +13,17 @@ public class AuditService(IApplicationDbContext context) : IAuditService
     {
         var audits = context.Audits.AsNoTracking();
 
-        if (request.Id != null)
-            audits = audits.Where(x => x.Id == request.Id);
+        if (!string.IsNullOrWhiteSpace(request.Id))
+        {
+            if (!Guid.TryParse(request.Id, out var id))
+            {
+                audits = audits.Where(_ => false);
+            }
+            else
+            {
+                audits = audits.Where(x => x.Id == id);
+            }
+        }
 
         if (!string.IsNullOrEmpty(request.TableName))
             audits = audits.Where(x => x.TableName.ToLower().Contains(request.TableName.ToLower()));
