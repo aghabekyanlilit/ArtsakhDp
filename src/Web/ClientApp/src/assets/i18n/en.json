@@ -721,6 +721,7 @@
     "noConversationsYet": "No conversations yet.",
     "selectChat": "Select a chat",
     "startNewConversation": "Our support team is ready to help. Start a new conversation.",
-    "typeMessage": "Type a message..."
+    "typeMessage": "Type a message...",
+    "noConversationsFound": "No dialog found with the requested data."
   }
 }
