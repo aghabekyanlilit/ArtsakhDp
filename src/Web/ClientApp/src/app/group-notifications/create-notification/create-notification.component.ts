@@ -347,7 +347,12 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   submit() {
     this.isLoading = true;
     this.secondForm.markAllAsTouched();
-    if (this.secondForm.invalid) return;
+
+    if (this.secondForm.invalid) {
+      this.isLoading = false;
+      return;
+    }
+
     let command = new CreateNotificationByFilterCommand();
     command.sendingTypes = [];
     command.query = new GetPeopleForNotificationQuery();
@@ -377,7 +382,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
         pageNumber: 1,
         pageSize: this.pageSize,
       },
-      queryParamsHandling: 'merge', // merge with existing query params
+      queryParamsHandling: 'merge',
     });
   }
 

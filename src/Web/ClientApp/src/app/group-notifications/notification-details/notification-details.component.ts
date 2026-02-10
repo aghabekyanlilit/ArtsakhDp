@@ -78,10 +78,10 @@ export class NotificationDetailsComponent implements OnInit {
 
   constructor() {
     this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
-      const url = this.router.url;
-
-      this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-        this.router.navigateByUrl(url);
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParamsHandling: 'preserve',
+        onSameUrlNavigation: 'reload',
       });
     });
   }
