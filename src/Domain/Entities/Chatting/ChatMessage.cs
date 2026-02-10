@@ -1,5 +1,6 @@
 ﻿namespace ArtsakhApp.Domain.Entities.Chatting;
 
+[IgnoreAudit]
 public class ChatMessage : BaseEntity
 {
     public Guid ConversationId { get; set; }
