@@ -192,18 +192,22 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
   sendMessage() {
     this.isSubmitting.set(true);
 
-    if (this.formGroup.invalid || !this.formGroup.value) {
+    const bodyControl = this.formGroup.get('body');
+    // normalize input
+    const trimmed = bodyControl?.value?.trim() ?? '';
+    bodyControl?.setValue(trimmed, { emitEvent: false });
+
+    if (this.formGroup.invalid || !trimmed) {
       this.formGroup.markAllAsTouched();
+      this.isSubmitting.set(false);
       return;
     }
 
-    const msg = this.formGroup.get('body')?.value?.trim();
-
-    if (!msg) return; // don't send empty message
-
-    let cmd = Object.assign(this.formGroup.value, new SendMessageCommand());
+    let cmd = new SendMessageCommand();
+    cmd.body = trimmed;
     cmd.conversationId = this.conversationId();
     cmd.recipientId = null;
+
     this.#conversationsService.conversations_SendMessage(cmd).pipe(
       takeUntil(this._onDestroy),
       tap(_ => {

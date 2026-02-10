@@ -211,17 +211,19 @@ export class ChatComponent implements OnInit, AfterViewInit {
   sendMessage() {
     this.isSubmitting.set(true);
 
-    if (this.formGroup.invalid) {
+    const bodyControl = this.formGroup.get('body');
+    // normalize input
+    const trimmed = bodyControl?.value?.trim() ?? '';
+    bodyControl?.setValue(trimmed, { emitEvent: false });
+
+    if (this.formGroup.invalid || !trimmed) {
       this.formGroup.markAllAsTouched();
+      this.isSubmitting.set(false);
       return;
     }
 
-    const msg = this.formGroup.get('body')?.value?.trim();
-
-    if (!msg) return; // don't send empty message
-
     let cmd =  new SendMessageCommand();
-    cmd.body = msg;
+    cmd.body = trimmed;
     cmd.conversationId = this.conversationId() === 'null' ? null : this.conversationId();
     cmd.recipientId = this.conversation() ?
       this.conversation().participant.userId : this.receiptId();
