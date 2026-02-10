@@ -4,7 +4,7 @@ import {
   computed,
   ElementRef,
   HostListener,
-  inject,
+  inject, OnDestroy,
   OnInit,
   signal,
   ViewChild
@@ -44,7 +44,7 @@ import {NgIf} from "@angular/common";
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.css'
 })
-export class ChatComponent implements OnInit, AfterViewInit {
+export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   #route = inject(ActivatedRoute);
   #user = inject(UsersClient);
@@ -88,6 +88,7 @@ export class ChatComponent implements OnInit, AfterViewInit {
   ngOnInit() {
 
     this.buildForm();
+    this.conversationId.set(null);
 
     this.#route.paramMap.subscribe(params => {
       const conversationParam = this.#route.snapshot.queryParams?.conversation;
@@ -141,6 +142,9 @@ export class ChatComponent implements OnInit, AfterViewInit {
       });
   }
 
+  ngOnDestroy() {
+    this.conversationId.set(null);
+  }
   markAsRead() {
     let cmd = new MarkAsReadCommand();
     cmd.conversationId = this.conversationId();
