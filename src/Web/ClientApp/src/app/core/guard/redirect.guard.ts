@@ -25,7 +25,7 @@ export class RedirectGuard implements CanActivate {
           return false;
         }
 
-        if (role === 'User') {
+        if (role === 'Customer') {
           this.router.navigate(['/client']);
         } else {
           this.router.navigate(['/admin']);

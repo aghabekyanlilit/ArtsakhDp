@@ -71,8 +71,12 @@ export const routes: Routes = [
   {
     path: 'chat-support', component: ChatSupportComponent
   },
+  {
+    path: '',
+    canActivate: [AdminGuard],
+    children: adminRoutes
+  },
   ...familyRoutes,
-  ...adminRoutes,
   ...lostPropertiesRoutes,
   {path: 'not-found', component: NotFoundComponent},
   {path: '**', component: NotFoundComponent}
