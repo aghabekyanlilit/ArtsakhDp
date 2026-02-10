@@ -68,16 +68,10 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
-        SaveChangesAsync(true, cancellationToken);
-
-    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,
-       CancellationToken cancellationToken = default)
+    public override Task<int> SaveChangesAsync(
+         CancellationToken cancellationToken = default)
     {
-        var auditEntries = OnBeforeSaveChanges();
-        var result = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-        await OnAfterSaveChanges(auditEntries);
-        return result;
+        return base.SaveChangesAsync(cancellationToken);
     }
 
     public async Task BeginTransactionAsync()
@@ -128,93 +122,5 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
                 _currentTransaction = null;
             }
         }
-    }
-
-    private List<AuditEntry> OnBeforeSaveChanges()
-    {
-        ChangeTracker.DetectChanges();
-        var auditEntries = new List<AuditEntry>();
-        foreach (var entry in ChangeTracker.Entries())
-        {
-            if (entry.Entity is Audit ||
-                entry.Entity.GetType().Name.StartsWith("OpenIddict") ||
-                entry.State == EntityState.Detached ||
-                entry.State == EntityState.Unchanged ||
-                Attribute.IsDefined(entry.Entity.GetType(), typeof(IgnoreAuditAttribute)))
-                continue;
-
-            var auditEntry = new AuditEntry(entry);
-            auditEntry.TableName = entry.Metadata.GetTableName() ?? string.Empty;
-            auditEntries.Add(auditEntry);
-
-            foreach (var property in entry.Properties)
-            {
-                if (property.IsTemporary)
-                {
-                    auditEntry.TemporaryProperties.Add(property);
-                    continue;
-                }
-
-                string propertyName = property.Metadata.Name;
-
-                if (property.Metadata.IsPrimaryKey())
-                {
-                    auditEntry.KeyValues[propertyName] = property.CurrentValue ?? DBNull.Value;
-                    continue;
-                }
-
-                switch (entry.State)
-                {
-                    case EntityState.Added:
-                        auditEntry.NewValues[propertyName] = property.CurrentValue ?? DBNull.Value;
-                        break;
-
-                    case EntityState.Deleted:
-                        auditEntry.OldValues[propertyName] = property.OriginalValue ?? DBNull.Value;
-                        break;
-
-                    case EntityState.Modified:
-                        if (property.IsModified)
-                        {
-                            auditEntry.OldValues[propertyName] = property.OriginalValue ?? DBNull.Value;
-                            auditEntry.NewValues[propertyName] = property.CurrentValue ?? DBNull.Value;
-                        }
-
-                        break;
-                }
-            }
-        }
-
-        foreach (var auditEntry in auditEntries.Where(_ => !_.HasTemporaryProperties))
-        {
-            Audits.Add(auditEntry.ToAudit());
-        }
-
-        return auditEntries.Where(_ => _.HasTemporaryProperties).ToList();
-    }
-
-    private Task OnAfterSaveChanges(List<AuditEntry> auditEntries)
-    {
-        if (auditEntries == null || auditEntries.Count == 0)
-            return Task.CompletedTask;
-
-        foreach (var auditEntry in auditEntries)
-        {
-            foreach (var prop in auditEntry.TemporaryProperties)
-            {
-                if (prop.Metadata.IsPrimaryKey())
-                {
-                    auditEntry.KeyValues[prop.Metadata.Name] = prop.CurrentValue ?? DBNull.Value;
-                }
-                else
-                {
-                    auditEntry.NewValues[prop.Metadata.Name] = prop.CurrentValue ?? DBNull.Value;
-                }
-            }
-
-            Audits.Add(auditEntry.ToAudit());
-        }
-
-        return base.SaveChangesAsync();
     }
 }

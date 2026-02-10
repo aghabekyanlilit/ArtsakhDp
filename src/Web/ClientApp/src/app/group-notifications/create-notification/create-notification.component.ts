@@ -65,6 +65,7 @@ import { VerificationStatusComponent } from '../../shared/verification-status/ve
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
 import { atLeastOneRequired } from '../../core/validators/one-required';
 import { AppConstants } from '../../core/constants/app.constants';
+import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 
 export class Addresses {
   residential: AddressName;
@@ -101,6 +102,7 @@ export class Addresses {
     NgForOf,
     VerificationStatusComponent,
     MatIconButton,
+    EmptyViewComponent,
   ],
   templateUrl: './create-notification.component.html',
   styleUrl: './create-notification.component.css',
@@ -146,14 +148,10 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   submittedFormValues: any = null;
 
   constructor() {
-    /*    this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
-      const url = this.router.url;
-      this.router.navigate([url]).then();
-    });*/
     this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
       this.router.navigate([], {
         relativeTo: this.activatedRoute,
-        queryParamsHandling: 'preserve', // Keep your filters/pagination
+        queryParamsHandling: 'preserve',
         onSameUrlNavigation: 'reload',
       });
     });
@@ -349,7 +347,12 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   submit() {
     this.isLoading = true;
     this.secondForm.markAllAsTouched();
-    if (this.secondForm.invalid) return;
+
+    if (this.secondForm.invalid) {
+      this.isLoading = false;
+      return;
+    }
+
     let command = new CreateNotificationByFilterCommand();
     command.sendingTypes = [];
     command.query = new GetPeopleForNotificationQuery();
@@ -379,7 +382,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
         pageNumber: 1,
         pageSize: this.pageSize,
       },
-      queryParamsHandling: 'merge', // merge with existing query params
+      queryParamsHandling: 'merge',
     });
   }
 
