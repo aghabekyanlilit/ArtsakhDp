@@ -59,7 +59,7 @@ export class ChatSupportComponent implements OnInit {
   readonly loading = signal<boolean>(true);
   readonly error = signal<boolean>(false);
   hasNextPage = signal<boolean>(false);
-  activeConversationId = signal<string>(undefined);
+  activeConversationId = signal<string>(null);
 
   messages = signal<PaginatedListOfChatMessageResponse | null>(null);
   conversations = signal<ConversationResponse[] | []>([]);
@@ -67,7 +67,6 @@ export class ChatSupportComponent implements OnInit {
   searchResults = signal<ConversationResponse[]>([]);
   isSearchMode = signal(false);
 
-  selected: ConversationResponse;
   searchCtrl = new FormControl('');
   private _onDestroy = new Subject<void>();
 
@@ -90,28 +89,34 @@ export class ChatSupportComponent implements OnInit {
 
     this.receiveConversationUpdate$
       .pipe(takeUntilDestroyed(this.#destroyRef))
-      .subscribe((conv: any) => {
-        const index = this.conversations().findIndex((x: ConversationResponse) => x.id === conv.id);
+      .subscribe((updatedConv: ConversationResponse) => {
+        this.conversations.update(currentList => {
+          const index = currentList.findIndex((c:any) => c.id === updatedConv.id);
 
-        if (index !== -1) {
-          const count = this.conversations()[index].unreadMessagesCount;
-          this.conversations()[index] = conv;
-          this.conversations()[index].unreadMessagesCount += count;
-        } else {
-          console.log('index is out')
-          this.conversations.update(list =>
-            [...list, conv]
-          );
-        }
+          if (index === -1) {
+            return [...currentList, updatedConv];
+          }
 
-        if (conv.id === this.activeConversationId()) {
+          return currentList.map((conv, i) => {
+            if (i !== index) return conv;
 
-          this.#unreadService.unreadCount.update(value => value - conv.unreadMessagesCount);
-          this.conversations()[index].unreadMessagesCount = 0;
+            const totalUnread = conv.unreadMessagesCount + (updatedConv.unreadMessagesCount || 0);
 
-        } else {
-          //this.#unreadService.set(unreadCount() + conv.unreadMessagesCount);
-        }
+            const isActive = conv.id === this.activeConversationId();
+
+            if (isActive) {
+              if (updatedConv.unreadMessagesCount > 0) {
+                this.#unreadService.unreadCount.update(
+                  (v: number) => v - updatedConv.unreadMessagesCount
+                );
+              }
+
+              return { ...updatedConv, unreadMessagesCount: 0 };
+            }
+
+            return { ...updatedConv, unreadMessagesCount: totalUnread };
+          });
+        });
       });
 
     this.#unreadService.event$.subscribe(data => {
@@ -165,12 +170,23 @@ export class ChatSupportComponent implements OnInit {
   }
 
   openConversation(conversation: ConversationResponse) {
+    if (conversation.id !== this.activeConversationId()) {
+      this.activeConversationId.set(conversation.id);
+    }
     if (conversation.id) {
       this.#router.navigate([conversation.id], {
         relativeTo: this.#activatedRoute,
         queryParams: {conversation: JSON.stringify(conversation)}
       })
     }
+
+    // 2. Set the ID signal for UI selection stability
+    this.activeConversationId.set(conversation.id);
+
+    // 3. Clear unreads for this item in the local list signal
+    this.conversations.update(list => list.map(c =>
+      c.id === conversation.id ? { ...c, unreadMessagesCount: 0 } : c
+    ));
   }
 
   onSearchSelect(conversation: ConversationResponse): void {

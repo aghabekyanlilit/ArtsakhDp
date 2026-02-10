@@ -46,7 +46,7 @@
     height: auto !important;
   }
 
-  .mdc-list-item--selected {
+  .mdc-list-item--selected, .selected {
     background-color: #005CBB;
 
     .user, .name {

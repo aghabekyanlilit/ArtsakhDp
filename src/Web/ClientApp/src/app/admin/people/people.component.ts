@@ -240,10 +240,11 @@ export class PeopleComponent implements OnInit {
   }
 
   startConversation(conversationId: string, userId: string, personId: string) {
+    const isNewChat = !conversationId;
     this.#router.navigate([`../chat-support/${conversationId}`],
       {
         relativeTo: this.#activatedRoute,
-        queryParams: {userId: userId, personId: personId}
+        queryParams: {userId: userId, personId: personId, isNewChat: isNewChat},
       }
     );
   }

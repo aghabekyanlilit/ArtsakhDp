@@ -22,13 +22,12 @@
           </div>
           @if (!isSearchMode()) {
             @if (conversations()?.length !== 0) {
-              <mat-selection-list [multiple]="false" [hideSingleSelectionIndicator]="true"
-                                  [(ngModel)]="selected" #conversationsList>
+              <div class="custom-list">
                 @for (item of conversations(); track item.id) {
-                  <mat-list-option
-                    (click)="openConversation(item); activeLink=item.id;"
-                    [value]="item"
-                    [selected]="item.id === activeConversationId()">
+                  <div
+                    class="custom-list-item"
+                    [class.selected]="item.id === activeConversationId()"
+                    (click)="openConversation(item)">
                     <div class="flex-row gap-5 user">
                       <img class="avatar"
                            [src]="item.participant?.profilePhoto?.copyPath
@@ -44,9 +43,9 @@
                         <div class="unseenMessagesCount mat-label-small">{{ item.unreadMessagesCount }}</div>
                       }
                     </div>
-                  </mat-list-option>
+                  </div>
                 }
-              </mat-selection-list>
+              </div>
             } @else {
               <div class="empty-container">
                 <div class="icon-container">
@@ -57,7 +56,8 @@
             }
           } @else {
             @if (searchResults()?.length !== 0) {
-              <mat-selection-list [multiple]="false" [hideSingleSelectionIndicator]="true">
+              <mat-selection-list [multiple]="false"
+                                  [hideSingleSelectionIndicator]="true">
                 @for (item of searchResults(); track item.id) {
                   <mat-list-option
                     (click)="onSearchSelect(item); activeLink=item.id;"
@@ -92,16 +92,7 @@
           }
         </div>
         <div class="conversation-container">
-          <!--          @if (hasSelection) {-->
           <router-outlet></router-outlet>
-          <!--          } @else {-->
-          <!--            <div class="empty-container">-->
-          <!--              <div class="icon-container">-->
-          <!--                <mat-icon class="material-icons-outlined">message</mat-icon>-->
-          <!--              </div>-->
-          <!--              <div class="mat-title-medium">{{ 'supportChat.selectChat' | translate }}</div>-->
-          <!--            </div>-->
-          <!--          }-->
         </div>
       </div>
     }

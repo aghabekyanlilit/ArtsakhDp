@@ -109,6 +109,7 @@ export class ChatComponent implements OnInit, AfterViewInit {
       this.getMessages(params.get('id'));
 
       if (this.conversationId() !== 'null') {
+        console.log('mark as read 1:')
         this.markAsRead();
       }
     });
@@ -118,13 +119,15 @@ export class ChatComponent implements OnInit, AfterViewInit {
       .subscribe((msg: any) => {
         console.log('received', msg);
         // prevent duplicates if needed
-        if (msg.conversationId !== this.conversationId() && this.conversationId() === 'null') {
+        if (this.conversationId() === 'null' && this.#route.snapshot.queryParams.isNewChat
+        && this.#route.snapshot.queryParams.userId === msg?.participant.userId) {
+          console.log('new chat works');
           this.conversationId.set(msg.conversationId);
           //this.#unreadService.increment();
-          //return;
         }
 
         if (msg.conversationId === this.conversationId()) {
+          console.log('mark as read 2:')
           this.markAsRead();
           this.#unreadService.emitEvent(this.conversationId());
 
@@ -133,7 +136,6 @@ export class ChatComponent implements OnInit, AfterViewInit {
             this.keepScrollAtBottom();
           })
         }
-
 
       });
   }
