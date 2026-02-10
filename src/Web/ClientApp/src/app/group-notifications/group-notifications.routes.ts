@@ -34,7 +34,7 @@ export const notificationsRoutes: Routes = [
             (x) => x.NotificationDetailsComponent,
           ),
         resolve: { paginatedList: notificationReceiversResolver },
-        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+        runGuardsAndResolvers: 'always',
         data: { breadcrumb: 'PERSON_DYNAMIC' },
       },
     ],
