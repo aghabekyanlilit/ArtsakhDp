@@ -64,8 +64,8 @@
                 [routerLinkActive]="['link-active']">
               <a class="nav-link text-dark"
                  [matTooltip]="'navbar.chatSupport' | translate"
-                 [routerLink]="['admin/chat-support']"
-                 [matBadge]="unreadCount() > 0 ? unreadCount() : ''">
+                 [routerLink]="['admin/chat-support']">
+<!--                [matBadge]="unreadCount() > 0 ? unreadCount() : ''"-->
                 <mat-icon class="material-icons-outlined">chat</mat-icon>
               </a>
             </li>
@@ -84,7 +84,8 @@
               <a class="nav-link text-dark"
                  [matTooltip]="'navbar.chatSupport' | translate"
                  [routerLink]="['chat-support']"
-                 [matBadge]="unreadCount() > 0 ? unreadCount() : ''">
+                 >
+<!--                [matBadge]="unreadCount() > 0 ? unreadCount() : ''"-->
                 <mat-icon class="material-icons-outlined">chat</mat-icon></a>
             </li>
           }
