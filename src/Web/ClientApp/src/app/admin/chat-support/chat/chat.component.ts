@@ -120,7 +120,8 @@ export class ChatComponent implements OnInit, AfterViewInit {
         console.log('received', msg);
         // prevent duplicates if needed
         if (this.conversationId() === 'null' && this.#route.snapshot.queryParams.isNewChat
-        && this.#route.snapshot.queryParams.userId === msg?.participant.userId) {
+        && (this.#route.snapshot.queryParams.userId === msg?.participant?.userId
+          || this.user()?.id === msg?.message?.senderId)) {
           console.log('new chat works');
           this.conversationId.set(msg.conversationId);
           //this.#unreadService.increment();
