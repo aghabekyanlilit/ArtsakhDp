@@ -76,7 +76,8 @@ export class MergeDataComponent implements OnInit {
   isSecondSubmitted = signal<boolean>(false);
   firstPersonResult = signal<PersonSearchMinimalResponse>(null);
   secondPersonResult = signal<PersonSearchMinimalResponse>(null);
-
+  @ViewChild('firstFormDir') firstFormDir!: FormGroupDirective;
+  @ViewChild('secondFormDir') secondFormDir!: FormGroupDirective;
   ngOnInit() {
     this.firstForm = new FormGroup({
       ssn: new FormControl('', [
@@ -134,23 +135,22 @@ export class MergeDataComponent implements OnInit {
   }
 
   removeFirstData() {
-    this.firstForm.reset({ ssn: '' });
-    this.firstForm.get('ssn').markAsPristine();
-    this.firstForm.get('ssn').markAsUntouched();
-    this.firstForm.get('ssn').updateValueAndValidity();
     this.firstPersonResult.set(null);
     this.isFirstSubmitted.set(false);
+
+    this.firstForm.reset({ ssn: '' });
+    this.firstFormDir?.resetForm();
   }
 
   removeSecondData() {
-    this.secondForm.reset({ ssn: '' });
-    this.secondForm.get('ssn').markAsPristine();
-    this.secondForm.get('ssn').markAsUntouched();
-    this.secondForm.get('ssn').updateValueAndValidity();
     this.secondPersonResult.set(null);
     this.isSecondSubmitted.set(false);
+
+    this.secondForm.reset({ ssn: '' });
+    this.secondFormDir?.resetForm();
   }
   @ViewChild(FormGroupDirective) formGroupDirective!: FormGroupDirective;
+
   mergeData() {
     if (!(this.firstPersonResult() && this.secondPersonResult())) {
       this.firstForm.markAllAsTouched();
