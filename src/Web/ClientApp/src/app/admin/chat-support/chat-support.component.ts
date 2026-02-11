@@ -57,6 +57,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   @ViewChild('conversationsList') conversationsList: MatSelectionList;
 
   readonly loading = signal<boolean>(true);
+  readonly searchInProgress = signal<boolean>(true);
   readonly error = signal<boolean>(false);
   hasNextPage = signal<boolean>(false);
   activeConversationId = signal<string>(null);
@@ -138,10 +139,13 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
         }
       }),
       filter(v => v.length > 0),
+      tap(() => this.searchInProgress.set(true)),
       switchMap(v =>
         this.#conversationsService.conversations_GetConversationWithUser(
           v,
           this.#language.currentLanguageEnum
+        ).pipe(
+          finalize(() => this.searchInProgress.set(false))
         )
       ),
       takeUntilDestroyed(this.#destroyRef)
