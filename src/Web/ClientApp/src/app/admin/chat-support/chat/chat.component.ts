@@ -26,7 +26,7 @@ import {HubService} from "../../../core/services/hub.service";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {SnackbarService} from "../../../core/services/snackbar.service";
 import {MatSelectionList} from "@angular/material/list";
-import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {MatInput} from "@angular/material/input";
 import {MatButtonModule, MatMiniFabButton} from "@angular/material/button";
 import {LoaderComponent} from "../../../shared/loader/loader.component";

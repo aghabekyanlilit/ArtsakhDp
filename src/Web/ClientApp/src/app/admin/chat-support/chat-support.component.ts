@@ -1,9 +1,9 @@
-import {Component, DestroyRef, HostListener, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, DestroyRef, HostListener, inject, OnDestroy, OnInit, signal, ViewChild} from '@angular/core';
 import {MatFormFieldModule, MatPrefix} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {MatListOption, MatSelectionList} from "@angular/material/list";
-import {ActivatedRoute, Router, RouterOutlet} from "@angular/router";
+import {ActivatedRoute, NavigationEnd, Router, RouterOutlet} from "@angular/router";
 import {
   ConversationResponse,
   ConversationsClient,
@@ -40,7 +40,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
   templateUrl: './chat-support.component.html',
   styleUrl: './chat-support.component.css'
 })
-export class ChatSupportComponent implements OnInit {
+export class ChatSupportComponent implements OnInit, OnDestroy {
 
   activeLink: string | null = null;
   #router = inject(Router);
@@ -77,15 +77,16 @@ export class ChatSupportComponent implements OnInit {
   ngOnInit() {
     this.getConversations();
 
-    const conversationParam = this.#activatedRoute.snapshot.queryParams.conversation;
-    const routeId =
-      this.#activatedRoute.firstChild?.snapshot.paramMap.get('id');
-
-    const conversationId =
-      routeId ??
-      (conversationParam ? JSON.parse(conversationParam).id : undefined);
-
-    this.activeConversationId.set(conversationId);
+    this.#router.events
+      .pipe(
+        filter(event => event instanceof NavigationEnd),
+        takeUntil(this._onDestroy)
+      )
+      .subscribe(() => {
+        const child = this.#activatedRoute.firstChild;
+        const id = child?.snapshot.paramMap.get('id') ?? null;
+        this.activeConversationId.set(id);
+      });
 
     this.receiveConversationUpdate$
       .pipe(takeUntilDestroyed(this.#destroyRef))
@@ -147,6 +148,10 @@ export class ChatSupportComponent implements OnInit {
     ).subscribe(results => {
       this.searchResults.set(results);
     });
+  }
+
+  ngOnDestroy() {
+    this.activeConversationId.set(null);
   }
 
   getConversations() {
