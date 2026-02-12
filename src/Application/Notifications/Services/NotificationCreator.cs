@@ -1,11 +1,25 @@
-﻿using ArtsakhApp.Application.Notifications.Models.Commands;
+﻿using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application.ActionHistories;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.EmailSender;
+using ArtsakhApp.Application.Notifications.Interfaces;
+using ArtsakhApp.Application.Notifications.Models.Commands;
 using ArtsakhApp.Application.Notifications.Models.Responses;
+using ArtsakhApp.Application.People.Queries;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.Notifications;
+namespace ArtsakhApp.Application.Notifications.Services;
 
-public partial class NotificationService
+public class NotificationCreator(
+    IApplicationDbContext context,
+    IEmailSenderService emailSenderService,
+    IPersonQueryService personQueryService,
+    //ILogger<NotificationService> logger,
+    IActionHistoryService actionHistoryService,
+    INotificationHub notificationHub,
+    ITechnicalNotificationScheduler technicalNotificationScheduler)
+    : INotificationCreator
 {
     private const int BatchSize = 300;
 
@@ -17,7 +31,7 @@ public partial class NotificationService
         var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
 
         notification.Category = NotificationCategory.Personal;
-        notification.TargetUserType = NotificationTargetUserType.Customer; 
+        notification.TargetUserType = NotificationTargetUserType.Customer;
 
         notification.UserNotifications = await users
             .Where(u => u.User != null)
@@ -62,7 +76,7 @@ public partial class NotificationService
     }
 
     public async Task<Guid> CreateByUsersAsync(CreateNotificationByUsersCommand request,
-        CancellationToken cancellationToken)
+      CancellationToken cancellationToken)
     {
         var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
 
@@ -158,9 +172,9 @@ public partial class NotificationService
         var notification = CreateNotificationEntity(command.Title, command.Body, command.SendingTypes);
 
         notification.Category = NotificationCategory.Personal;
-        notification.TargetUserType = NotificationTargetUserType.Customer; 
+        notification.TargetUserType = NotificationTargetUserType.Customer;
 
-        var user = await context.Users.FirstOrDefaultAsync(u => u.Id == command.UserId, cancellationToken) 
+        var user = await context.Users.FirstOrDefaultAsync(u => u.Id == command.UserId, cancellationToken)
             ?? throw new ArgumentException($"User with Id {command.UserId} not found");
 
         notification.UserNotifications.Add(
@@ -193,7 +207,7 @@ public partial class NotificationService
             Body = command.Body,
             Category = NotificationCategory.Technical,
             TargetUserType = command.TargetUserType,
-            SendingTypes = new List<string> { NotificationSendingType.InApp.ToString() } ,
+            SendingTypes = new List<string> { NotificationSendingType.InApp.ToString() },
             StartDate = command.StartDate,
             EndDate = command.EndDate
         };
@@ -201,7 +215,7 @@ public partial class NotificationService
         await context.Notifications.AddAsync(notification, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        await technicalNotificationScheduler.ScheduleAsync(notification.Id, cancellationToken);
+        await technicalNotificationScheduler.ScheduleAsync(notification.Id, notification.StartDate, cancellationToken);
 
         await actionHistoryService.CreateAsync(
             entityId: notification.Id,

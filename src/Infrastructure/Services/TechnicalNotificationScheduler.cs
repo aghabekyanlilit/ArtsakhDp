@@ -13,15 +13,19 @@ public class TechnicalNotificationScheduler : ITechnicalNotificationScheduler
         _schedulerFactory = schedulerFactory;
     }
 
-    public async Task ScheduleAsync(Guid notificationId, CancellationToken cancellationToken)
+    public async Task ScheduleAsync(Guid notificationId, DateTimeOffset? startDate, CancellationToken cancellationToken)
     {
         var scheduler = await _schedulerFactory.GetScheduler(cancellationToken);
 
         var jobKey = new JobKey($"TechnicalNotification_{notificationId}");
 
+        var startAt = startDate ?? DateTimeOffset.UtcNow;
+        if (startAt < DateTimeOffset.UtcNow)
+            startAt = DateTimeOffset.UtcNow;
+
         var trigger = TriggerBuilder.Create()
             .WithIdentity($"TechnicalNotificationTrigger_{notificationId}")
-            .StartNow()
+            .StartAt(startAt.UtcDateTime)
             .Build();
 
         var jobDetail = JobBuilder.Create<TechnicalNotificationDeliveryJob>()

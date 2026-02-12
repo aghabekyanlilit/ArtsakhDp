@@ -1,11 +1,13 @@
-using ArtsakhApp.Application._Common.Constants;
-using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Responses;
+using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.Notifications.Interfaces;
 using ArtsakhApp.Application.Notifications.Models.Queries;
 using ArtsakhApp.Application.Notifications.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses;
@@ -13,12 +15,72 @@ using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.Notifications;
+namespace ArtsakhApp.Application.Notifications.Services;
 
-public partial class NotificationService
+public class NotificationReader(
+    IApplicationDbContext context,
+    ICurrentUserService currentUserService) : INotificationReader
 {
     private readonly string[] _notificationWriterRoles = [Roles.Admin, Roles.SuperAdmin, Roles.Coordinator];
     private bool IsInWriterRole => _notificationWriterRoles.Any(currentUserService.IsInRole);
+
+    public async Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationQuery request,
+        CancellationToken cancellationToken)
+    {
+        var notificationsQuery = context.Notifications.AsNoTracking();
+
+        notificationsQuery = FilterOwnershipByRoles(notificationsQuery);
+        notificationsQuery = FilterNotificationsByQuery(notificationsQuery, request);
+
+        return await notificationsQuery
+            .OrderByDescending(t => t.Created)
+            .Select(t => new NotificationResponse(
+                t.Id,
+                t.Title,
+                t.Body,
+                t.CreatedBy,
+                t.Created,
+                t.UserNotifications.Count(),
+                t.SendingTypes.ToNotificationSendingTypeEnum(),
+                null))
+            .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
+    }
+    private IQueryable<Notification> FilterOwnershipByRoles(
+       IQueryable<Notification> notificationsQuery)
+    {
+        if (!IsInWriterRole)
+        {
+            return notificationsQuery
+                .Where(n => n.UserNotifications.Any(un => un.UserId == currentUserService.Id));
+        }
+
+        return notificationsQuery;
+    }
+
+    private IQueryable<Notification> FilterNotificationsByQuery(IQueryable<Notification> notificationsQuery,
+        GetPaginatedNotificationQuery request)
+    {
+        if (DateTime.TryParse(request.CreatedStart, out var startDate))
+            notificationsQuery = notificationsQuery.Where(n => n.Created.Date >= startDate.Date);
+
+        if (DateTime.TryParse(request.CreatedEnd, out var endDate))
+            notificationsQuery = notificationsQuery.Where(n => n.Created.Date <= endDate.Date);
+
+        if (request.SendingTypes.Count != 0)
+        {
+            var sendingTypes = request.SendingTypes.Select(s => s.ToString());
+            notificationsQuery = notificationsQuery
+                .Where(n => n.SendingTypes.Any(type => sendingTypes.Contains(type)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Title))
+        {
+            var searchTerm = request.Title.ToLower();
+            notificationsQuery = notificationsQuery.Where(x => x.Title.ToLower().Contains(searchTerm));
+        }
+
+        return notificationsQuery;
+    }
 
     public async Task<PaginatedList<PersonForNotificationResponse>> GetPeoplePaginatedAsync(
         GetNotificationPeopleRequest request, CancellationToken cancellationToken)
@@ -274,28 +336,6 @@ public partial class NotificationService
         );
     }
 
-    public async Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationQuery request,
-        CancellationToken cancellationToken)
-    {
-        var notificationsQuery = context.Notifications.AsNoTracking();
-
-        notificationsQuery = FilterOwnershipByRoles(notificationsQuery);
-        notificationsQuery = FilterNotificationsByQuery(notificationsQuery, request);
-
-        return await notificationsQuery
-            .OrderByDescending(t => t.Created)
-            .Select(t => new NotificationResponse(
-                t.Id,
-                t.Title,
-                t.Body,
-                t.CreatedBy,
-                t.Created,
-                t.UserNotifications.Count(),
-                t.SendingTypes.ToNotificationSendingTypeEnum(),
-                null))
-            .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
-    }
-
     private async Task<Notification> GetEntityByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var notification = await context.Notifications
@@ -311,42 +351,5 @@ public partial class NotificationService
         }
 
         return notification;
-    }
-
-    private IQueryable<Notification> FilterOwnershipByRoles(
-        IQueryable<Notification> notificationsQuery)
-    {
-        if (!IsInWriterRole)
-        {
-            return notificationsQuery
-                .Where(n => n.UserNotifications.Any(un => un.UserId == currentUserService.Id));
-        }
-
-        return notificationsQuery;
-    }
-
-    private IQueryable<Notification> FilterNotificationsByQuery(IQueryable<Notification> notificationsQuery,
-        GetPaginatedNotificationQuery request)
-    {
-        if (DateTime.TryParse(request.CreatedStart, out var startDate))
-            notificationsQuery = notificationsQuery.Where(n => n.Created.Date >= startDate.Date);
-
-        if (DateTime.TryParse(request.CreatedEnd, out var endDate))
-            notificationsQuery = notificationsQuery.Where(n => n.Created.Date <= endDate.Date);
-
-        if (request.SendingTypes.Count != 0)
-        {
-            var sendingTypes = request.SendingTypes.Select(s => s.ToString());
-            notificationsQuery = notificationsQuery
-                .Where(n => n.SendingTypes.Any(type => sendingTypes.Contains(type)));
-        }
-
-        if (!string.IsNullOrWhiteSpace(request.Title))
-        {
-            var searchTerm = request.Title.ToLower();
-            notificationsQuery = notificationsQuery.Where(x => x.Title.ToLower().Contains(searchTerm));
-        }
-
-        return notificationsQuery;
     }
 }

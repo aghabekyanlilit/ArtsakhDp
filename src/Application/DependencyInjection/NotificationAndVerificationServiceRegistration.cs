@@ -5,6 +5,7 @@ using ArtsakhApp.Application.Conversations;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.Notifications;
 using ArtsakhApp.Application.Notifications.Interfaces;
+using ArtsakhApp.Application.Notifications.Services;
 using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Application.VerificationCodes;
 using ArtsakhApp.Application.VerificationStatusHistories;
@@ -16,7 +17,11 @@ public static class NotificationAndVerificationServiceRegistration
     public static IServiceCollection AddNotificationAndVerificationServices(this IServiceCollection services)
     {
         // --- Notifications ---
-        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<INotificationCreator, NotificationCreator>();
+        services.AddScoped<INotificationManager, NotificationManager>();
+        services.AddScoped<INotificationReader, NotificationReader>();
+        services.AddScoped<IUserNotificationService, UserNotificationService>();
+        services.AddScoped<ITechnicalNotificationService, TechnicalNotificationService>();
 
         // --- Verification ---
         services.AddScoped<IVerificationCodeService, VerificationCodeService>();

@@ -4299,8 +4299,13 @@ export interface INotificationsClient {
     notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
     notifications_CreateForUser(command: CreateNotificationForUserCommand): Observable<string>;
     notifications_CreateTechnical(request: CreateTechnicalNotificationCommand): Observable<string>;
+    notifications_GetTechnicalNotifications(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfTechnicalNotificationResponse>;
     notifications_GetUserNotifications(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse>;
-    notifications_GetLastTechnicalNotifications(): Observable<TechnicalNotificationResponse[]>;
+    notifications_GetActiveTechnicalNotifications(): Observable<TechnicalNotificationResponse[]>;
+    notifications_GetUnreadCount(): Observable<number>;
+    notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: Date | null | undefined, toCreated: Date | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
+    notifications_MarkAsRead(id: string): Observable<FileResponse>;
+    notifications_MarkAllAsRead(): Observable<FileResponse>;
 }
 
 @Injectable({
@@ -4828,6 +4833,62 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
+    notifications_GetTechnicalNotifications(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfTechnicalNotificationResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/technical?";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_GetTechnicalNotifications(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_GetTechnicalNotifications(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaginatedListOfTechnicalNotificationResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaginatedListOfTechnicalNotificationResponse>;
+        }));
+    }
+
+    protected processNotifications_GetTechnicalNotifications(response: HttpResponseBase): Observable<PaginatedListOfTechnicalNotificationResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfTechnicalNotificationResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
     notifications_GetUserNotifications(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse> {
         let url_ = this.baseUrl + "/api/Notifications?";
         if (pageNumber === null)
@@ -4884,8 +4945,8 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetLastTechnicalNotifications(): Observable<TechnicalNotificationResponse[]> {
-        let url_ = this.baseUrl + "/api/Notifications/last-technical";
+    notifications_GetActiveTechnicalNotifications(): Observable<TechnicalNotificationResponse[]> {
+        let url_ = this.baseUrl + "/api/Notifications/active-technical";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -4897,11 +4958,11 @@ export class NotificationsClient implements INotificationsClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processNotifications_GetLastTechnicalNotifications(response_);
+            return this.processNotifications_GetActiveTechnicalNotifications(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processNotifications_GetLastTechnicalNotifications(response_ as any);
+                    return this.processNotifications_GetActiveTechnicalNotifications(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<TechnicalNotificationResponse[]>;
                 }
@@ -4910,7 +4971,7 @@ export class NotificationsClient implements INotificationsClient {
         }));
     }
 
-    protected processNotifications_GetLastTechnicalNotifications(response: HttpResponseBase): Observable<TechnicalNotificationResponse[]> {
+    protected processNotifications_GetActiveTechnicalNotifications(response: HttpResponseBase): Observable<TechnicalNotificationResponse[]> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -4931,6 +4992,240 @@ export class NotificationsClient implements INotificationsClient {
             }
             return _observableOf(result200);
             }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    notifications_GetUnreadCount(): Observable<number> {
+        let url_ = this.baseUrl + "/api/Notifications/unread-count";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_GetUnreadCount(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_GetUnreadCount(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<number>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<number>;
+        }));
+    }
+
+    protected processNotifications_GetUnreadCount(response: HttpResponseBase): Observable<number> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: Date | null | undefined, toCreated: Date | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/personal?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (userId !== undefined && userId !== null)
+            url_ += "UserId=" + encodeURIComponent("" + userId) + "&";
+        if (firstName !== undefined && firstName !== null)
+            url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
+        if (lastName !== undefined && lastName !== null)
+            url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
+        if (socialCard !== undefined && socialCard !== null)
+            url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
+        if (isRead !== undefined && isRead !== null)
+            url_ += "IsRead=" + encodeURIComponent("" + isRead) + "&";
+        if (fromCreated !== undefined && fromCreated !== null)
+            url_ += "FromCreated=" + encodeURIComponent(fromCreated ? "" + fromCreated.toISOString() : "") + "&";
+        if (toCreated !== undefined && toCreated !== null)
+            url_ += "ToCreated=" + encodeURIComponent(toCreated ? "" + toCreated.toISOString() : "") + "&";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_GetPersonalNotifications(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_GetPersonalNotifications(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processNotifications_GetPersonalNotifications(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    notifications_MarkAsRead(id: string): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/{id}/mark-as-read";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_MarkAsRead(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_MarkAsRead(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processNotifications_MarkAsRead(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    notifications_MarkAllAsRead(): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/Notifications/mark-all-as-read";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNotifications_MarkAllAsRead(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNotifications_MarkAllAsRead(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processNotifications_MarkAllAsRead(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -13350,8 +13645,11 @@ export class TechnicalNotificationResponse implements ITechnicalNotificationResp
     id?: string;
     title?: string;
     body?: string | undefined;
+    startDate?: Date | undefined;
+    endDate?: Date | undefined;
     created?: Date;
     isRead?: boolean;
+    status?: NotificationStatus;
 
     constructor(data?: ITechnicalNotificationResponse) {
         if (data) {
@@ -13367,8 +13665,11 @@ export class TechnicalNotificationResponse implements ITechnicalNotificationResp
             this.id = _data["id"];
             this.title = _data["title"];
             this.body = _data["body"];
+            this.startDate = _data["startDate"] ? new Date(_data["startDate"].toString()) : <any>undefined;
+            this.endDate = _data["endDate"] ? new Date(_data["endDate"].toString()) : <any>undefined;
             this.created = _data["created"] ? new Date(_data["created"].toString()) : <any>undefined;
             this.isRead = _data["isRead"];
+            this.status = _data["status"];
         }
     }
 
@@ -13384,8 +13685,11 @@ export class TechnicalNotificationResponse implements ITechnicalNotificationResp
         data["id"] = this.id;
         data["title"] = this.title;
         data["body"] = this.body;
+        data["startDate"] = this.startDate ? this.startDate.toISOString() : <any>undefined;
+        data["endDate"] = this.endDate ? this.endDate.toISOString() : <any>undefined;
         data["created"] = this.created ? this.created.toISOString() : <any>undefined;
         data["isRead"] = this.isRead;
+        data["status"] = this.status;
         return data;
     }
 }
@@ -13394,8 +13698,81 @@ export interface ITechnicalNotificationResponse {
     id?: string;
     title?: string;
     body?: string | undefined;
+    startDate?: Date | undefined;
+    endDate?: Date | undefined;
     created?: Date;
     isRead?: boolean;
+    status?: NotificationStatus;
+}
+
+export enum NotificationStatus {
+    Pending = 0,
+    Active = 1,
+    Expired = 2,
+}
+
+export class PaginatedListOfTechnicalNotificationResponse implements IPaginatedListOfTechnicalNotificationResponse {
+    items?: TechnicalNotificationResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfTechnicalNotificationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(TechnicalNotificationResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfTechnicalNotificationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfTechnicalNotificationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfTechnicalNotificationResponse {
+    items?: TechnicalNotificationResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
 }
 
 export class UpdatePersonNameCommand implements IUpdatePersonNameCommand {

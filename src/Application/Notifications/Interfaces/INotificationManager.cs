@@ -1,0 +1,10 @@
+﻿using ArtsakhApp.Application.Notifications.Models.Commands;
+
+namespace ArtsakhApp.Application.Notifications.Interfaces;
+
+public interface INotificationManager
+{
+    Task UpdateAsync(Guid id, UpdateNotificationCommand request, CancellationToken cancellationToken);
+
+    Task DeleteAsync(Guid id, CancellationToken cancellationToken);
+}

@@ -39,4 +39,15 @@ public class NotificationHubService : INotificationHub
             .User(userId)
             .SendAsync("ReceiveTechnicalNotification", notification);
     }
+
+    public async Task SendTechnicalNotificationsAsync(
+        IEnumerable<string> userIds,
+        TechnicalNotificationDto notification)
+    {
+        await _hubContext
+            .Clients
+            .Users(userIds)
+            .SendAsync("ReceiveTechnicalNotification", notification);
+    }
+
 }

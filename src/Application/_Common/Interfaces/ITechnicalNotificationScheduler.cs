@@ -2,5 +2,5 @@
 
 public interface ITechnicalNotificationScheduler
 {
-    Task ScheduleAsync(Guid notificationId, CancellationToken cancellationToken);
+    Task ScheduleAsync(Guid notificationId, DateTimeOffset? startDate, CancellationToken cancellationToken);
 }

@@ -1,6 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
-using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.Notifications.Models.Responses;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
@@ -16,8 +15,9 @@ public class TechnicalNotificationDeliveryJob : IJob
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<TechnicalNotificationDeliveryJob> _logger;
 
-    public TechnicalNotificationDeliveryJob(IServiceProvider serviceProvider,
-                                            ILogger<TechnicalNotificationDeliveryJob> logger)
+    public TechnicalNotificationDeliveryJob(
+        IServiceProvider serviceProvider,
+        ILogger<TechnicalNotificationDeliveryJob> logger)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
@@ -26,11 +26,17 @@ public class TechnicalNotificationDeliveryJob : IJob
     public async Task Execute(IJobExecutionContext context)
     {
         using var scope = _serviceProvider.CreateScope();
+
         var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
         var hub = scope.ServiceProvider.GetRequiredService<INotificationHub>();
-        var emailSender = scope.ServiceProvider.GetRequiredService<IEmailSenderService>();
 
-        var notificationId = Guid.Parse(context.MergedJobDataMap.GetString("NotificationId")!);
+        var notificationIdString = context.MergedJobDataMap.GetString("NotificationId");
+        if (!Guid.TryParse(notificationIdString, out var notificationId))
+        {
+            _logger.LogWarning("Invalid NotificationId in job data.");
+            return;
+        }
+
         var notification = await db.Notifications
             .AsNoTracking()
             .FirstOrDefaultAsync(n => n.Id == notificationId, context.CancellationToken);
@@ -50,7 +56,19 @@ public class TechnicalNotificationDeliveryJob : IJob
             usersQuery = usersQuery.Where(u => u.EmployeeProfile == null);
 
         const int batchSize = 1000;
-        int page = 0;
+        var page = 0;
+
+        var shouldSendInApp = notification.SendingTypes
+            .Contains(NotificationSendingType.InApp.ToString());
+
+        var technicalDto = new TechnicalNotificationDto(
+            notification.Id,
+            notification.Title,
+            notification.Body,
+            notification.Created,
+            notification.StartDate,
+            notification.EndDate
+        );
 
         while (true)
         {
@@ -58,58 +76,68 @@ public class TechnicalNotificationDeliveryJob : IJob
                 .OrderBy(u => u.Id)
                 .Skip(page * batchSize)
                 .Take(batchSize)
-                .Select(u => new { u.Id, u.Email, u.PhoneNumber })
+                .Select(u => new
+                {
+                    u.Id,
+                    u.Email,
+                    u.PhoneNumber
+                })
                 .ToListAsync(context.CancellationToken);
 
-            if (!usersBatch.Any()) break;
+            if (usersBatch.Count == 0)
+                break;
+
+            var batchUserIds = usersBatch.Select(u => u.Id).ToList();
 
             var existingUserIds = await db.UserNotifications
-                .Where(un => un.NotificationId == notification.Id &&
-                             usersBatch.Select(u => u.Id).Contains(un.UserId))
+                .Where(un =>
+                    un.NotificationId == notification.Id &&
+                    batchUserIds.Contains(un.UserId))
                 .Select(un => un.UserId)
                 .ToListAsync(context.CancellationToken);
 
-            var usersToSend = usersBatch.Where(u => !existingUserIds.Contains(u.Id)).ToList();
+            var usersToSend = usersBatch
+                .Where(u => !existingUserIds.Contains(u.Id))
+                .ToList();
 
-            if (!usersToSend.Any())
+            if (usersToSend.Count > 0)
             {
-                page++;
-                continue;
-            }
+                var userIdsToSend = usersToSend
+                    .Select(u => u.Id)
+                    .ToList();
 
-            var userNotifications = new List<UserNotification>();
+                var userNotifications = usersToSend
+                    .Select(user => new UserNotification(
+                        user.Id,
+                        user.Email,
+                        user.PhoneNumber,
+                        notification.Id)
+                    {
+                        State = SendingState.Sent
+                    })
+                    .ToList();
 
-            foreach (var user in usersToSend)
-            {
-                if (notification.SendingTypes.Contains(NotificationSendingType.InApp.ToString()))
+                await db.UserNotifications
+                    .AddRangeAsync(userNotifications, context.CancellationToken);
+
+                await db.SaveChangesAsync(context.CancellationToken);
+
+                if (shouldSendInApp)
                 {
-                    await hub.SendTechnicalNotificationAsync(user.Id,
-                        new TechnicalNotificationDto(
-                            notification.Id,
-                            notification.Title,
-                            notification.Body,
-                            notification.Created,
-                            notification.StartDate,
-                            notification.EndDate)
-                        );
+                    await hub.SendTechnicalNotificationsAsync(
+                        userIdsToSend,
+                        technicalDto);
                 }
-
-                userNotifications.Add(new UserNotification(
-                    user.Id,
-                    user.Email,
-                    user.PhoneNumber,
-                    notification.Id)
-                {
-                    State = SendingState.Sent
-                });
             }
-
-            await db.UserNotifications.AddRangeAsync(userNotifications, context.CancellationToken);
-            await db.SaveChangesAsync(context.CancellationToken);
 
             page++;
         }
+
+        _logger.LogInformation(
+            "Technical notification {NotificationId} delivery completed.",
+            notificationId);
     }
 }
+
 
 
