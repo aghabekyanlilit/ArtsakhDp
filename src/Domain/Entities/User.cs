@@ -30,7 +30,6 @@ public class User : IdentityUser
     public bool IsSignalROnline { get; set; }
 
     public ICollection<UserNotification> UserNotifications { get; set; }
-    public ICollection<UserMessage> UserMessages { get; set; }
     public EmployeeProfile? EmployeeProfile { get; set; }
     public Guid? ProfilePhotoId { get; set; }
     public FileMetadata? ProfilePhoto { get; set; }

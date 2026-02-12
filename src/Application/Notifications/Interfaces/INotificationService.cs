@@ -24,4 +24,13 @@ public interface INotificationService
     Task<NotificationResponse> GetByIdAsync(Guid id, Language language, CancellationToken cancellationToken);
 
     Task UpdateAsync(Guid id, UpdateNotificationCommand request, CancellationToken cancellationToken);
+    Task<Guid> CreateForUserAsync(CreateNotificationForUserCommand command, CancellationToken cancellationToken);
+    Task<Guid> CreateTechnicalAsync(
+        CreateTechnicalNotificationCommand command,
+        CancellationToken cancellationToken);
+    Task<PaginatedList<UserNotificationResponse>> GetUserNotificationsAsync(
+        GetUserNotificationsQuery request,
+        CancellationToken cancellationToken);
+    Task<List<TechnicalNotificationResponse>> GetLastTechnicalNotificationsAsync(
+        CancellationToken cancellationToken);
 }

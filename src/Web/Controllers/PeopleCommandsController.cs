@@ -177,7 +177,7 @@ public class PeopleCommandsController(
         {
             PersonId = personId,
             Translations = translations
-        };
+        };                          
 
         await personCommandService.UpsertPersonTranslationsAsync(command, cancellationToken);
 

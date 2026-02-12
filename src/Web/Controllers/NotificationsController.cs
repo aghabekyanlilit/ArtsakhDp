@@ -71,4 +71,39 @@ public class NotificationsController(INotificationService notificationService)
         var result = await notificationService.GetPeoplePaginatedAsync(query, cancellationToken);
         return Ok(result);
     }
+
+    [HttpPost("create-for-user")]
+    public async Task<ActionResult<Guid>> CreateForUser(
+        [FromBody] CreateNotificationForUserCommand command,
+        CancellationToken cancellationToken)
+    {
+        var id = await notificationService.CreateForUserAsync(command, cancellationToken);
+
+        return Ok(new { Id = id });
+    }
+
+    [HttpPost("technical")]
+    public async Task<ActionResult<Guid>> CreateTechnical(
+        [FromBody] CreateTechnicalNotificationCommand request,
+        CancellationToken cancellationToken)
+    {
+        var id = await notificationService.CreateTechnicalAsync(request, cancellationToken);
+        return Ok(id);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<PaginatedList<UserNotificationResponse>>> GetUserNotifications(
+       [FromQuery] GetUserNotificationsQuery query,
+       CancellationToken cancellationToken)
+    {
+        var result = await notificationService.GetUserNotificationsAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("last-technical")]
+    public async Task<ActionResult<List<TechnicalNotificationResponse>>> GetLastTechnicalNotifications(CancellationToken cancellationToken)
+    {
+        var notifications = await notificationService.GetLastTechnicalNotificationsAsync(cancellationToken);
+        return Ok(notifications);
+    }
 }

@@ -56,10 +56,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public new DbSet<User> Users => Set<User>();
     
     public  DbSet<Notification> Notifications => Set<Notification>();
-    public DbSet<TechnicalNotification> TechnicalNotifications => Set<TechnicalNotification>();
-    public DbSet<Message> Messages => Set<Message>();
     public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
-    public DbSet<UserMessage> UserMessages => Set<UserMessage>();
     public DbSet<VerificationStatusHistory> VerificationStatusHistories => Set<VerificationStatusHistory>();
     public DbSet<EmployeeProfile> EmployeeProfiles => Set<EmployeeProfile>();
     public DbSet<PersonMergeHistory> PersonMergeHistories => Set<PersonMergeHistory>();

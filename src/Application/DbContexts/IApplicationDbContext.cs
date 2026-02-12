@@ -35,10 +35,7 @@ public interface IApplicationDbContext
     DbSet<PersonTranslation> PersonTranslations { get; }
     DbSet<User> Users { get; }
     DbSet<Notification> Notifications { get; }
-    DbSet<TechnicalNotification> TechnicalNotifications { get; }
-    DbSet<Message> Messages { get; }
     DbSet<UserNotification> UserNotifications { get; }
-    DbSet<UserMessage> UserMessages { get; }
     DbSet<VerificationStatusHistory> VerificationStatusHistories { get; }
     DbSet<EmployeeProfile> EmployeeProfiles { get; }
     DbSet<PersonMergeHistory> PersonMergeHistories { get; }

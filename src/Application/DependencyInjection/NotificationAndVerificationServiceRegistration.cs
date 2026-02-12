@@ -6,8 +6,6 @@ using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.Notifications;
 using ArtsakhApp.Application.Notifications.Interfaces;
 using ArtsakhApp.Application.SmsSender;
-using ArtsakhApp.Application.TechnicalNotifications;
-using ArtsakhApp.Application.TechnicalNotifications.Interfaces;
 using ArtsakhApp.Application.VerificationCodes;
 using ArtsakhApp.Application.VerificationStatusHistories;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,7 +16,6 @@ public static class NotificationAndVerificationServiceRegistration
     public static IServiceCollection AddNotificationAndVerificationServices(this IServiceCollection services)
     {
         // --- Notifications ---
-        services.AddScoped<ITechnicalNotificationService, TechnicalNotificationService>();
         services.AddScoped<INotificationService, NotificationService>();
 
         // --- Verification ---
@@ -33,6 +30,7 @@ public static class NotificationAndVerificationServiceRegistration
 
         // --- Conversation ---
         services.AddScoped<IConversationService, ConversationService>();
+        services.AddScoped<INotificationHub, NotificationHubService>();
 
         return services;
     }
