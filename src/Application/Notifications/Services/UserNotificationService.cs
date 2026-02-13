@@ -38,7 +38,7 @@ public class UserNotificationService(
             .ThenByDescending(un => un.Notification.Created)
             .Select(un => new UserNotificationResponse
             {
-                Id = un.Id,
+                Id = un.Notification.Id,
                 Title = un.Notification.Title,
                 Body = un.Notification.Body,
                 CreatedAt = un.Notification.Created,
