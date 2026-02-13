@@ -725,5 +725,11 @@
     "startNewConversation": "Our support team is ready to help. Start a new conversation.",
     "typeMessage": "Type a message...",
     "noConversationsFound": "No dialog found with the requested data."
+  },
+  "nots": {
+    "title": "Notifications",
+    "noNotifications": "No notifications",
+    "markAllAsRead": "Mark all as read",
+    "sendNotification": "Send notification"
   }
 }

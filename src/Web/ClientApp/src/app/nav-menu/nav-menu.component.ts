@@ -1,25 +1,24 @@
-import {Component, OnInit, signal} from '@angular/core';
-import {OidcSecurityService} from "angular-auth-oidc-client";
-import {inject, effect} from '@angular/core';
-import {MatIcon} from "@angular/material/icon";
-import {Router, RouterLink, RouterLinkActive} from "@angular/router";
-import {AsyncPipe, NgClass, NgIf} from "@angular/common";
-import {MatButtonModule} from "@angular/material/button";
-import {MatMenuModule} from "@angular/material/menu";
-import {LanguageSupportService} from "../core/services/language-support.service";
-import {UserStateService} from "../core/services/user-state.service";
-import {TranslateModule} from "@ngx-translate/core";
-import {AvatarService} from "../account/avatar.service";
-import {UsersClient, VerificationStatus} from "../auth-api-client";
-import {toSignal} from "@angular/core/rxjs-interop";
-import {BreadcrumbComponent} from "../shared/breadcrumb/breadcrumb.component";
-import {ConversationsClient, MarkAsReadCommand} from "../web-api-client";
-import {catchError, tap} from "rxjs/operators";
-import {EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
-import {MatBadge} from "@angular/material/badge";
-import {MatTooltip} from "@angular/material/tooltip";
-import {UnreadMessagesService} from "../core/services/unread-messages.service";
-import {HubService} from "../core/services/hub.service";
+import { AfterViewInit, Component, OnInit, signal } from '@angular/core';
+import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { inject } from '@angular/core';
+import { MatIcon } from '@angular/material/icon';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NgClass } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { LanguageSupportService } from '../core/services/language-support.service';
+import { UserStateService } from '../core/services/user-state.service';
+import { TranslateModule } from '@ngx-translate/core';
+import { AvatarService } from '../account/avatar.service';
+import { UsersClient, VerificationStatus } from '../auth-api-client';
+import { BreadcrumbComponent } from '../shared/breadcrumb/breadcrumb.component';
+import { ConversationsClient } from '../web-api-client';
+import { catchError, tap } from 'rxjs/operators';
+import { EMPTY, shareReplay, Subject, takeUntil } from 'rxjs';
+import { MatTooltip } from '@angular/material/tooltip';
+import { UnreadMessagesService } from '../core/services/unread-messages.service';
+import { HubService } from '../core/services/hub.service';
+import { NotificationBellComponent } from './notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-nav-menu',
@@ -35,9 +34,9 @@ import {HubService} from "../core/services/hub.service";
     MatMenuModule,
     TranslateModule,
     BreadcrumbComponent,
-    MatBadge,
-    MatTooltip
-  ]
+    MatTooltip,
+    NotificationBellComponent,
+  ],
 })
 export class NavMenuComponent implements OnInit {
   isExpanded = false;
@@ -55,25 +54,25 @@ export class NavMenuComponent implements OnInit {
   private _onDestroy = new Subject<void>();
 
   user = this.#userService.user;
-  readonly unreadCount = this.#unreadService.unreadCount;//signal<number>(0);
+  readonly unreadCount = this.#unreadService.unreadCount; //signal<number>(0);
   readonly error = signal<boolean>(false);
 
   #hub = inject(HubService);
-  private receiveMessage$ = this.#hub.listenToEvent$('ReceiveMessage').pipe(
-    shareReplay({bufferSize: 1, refCount: true})
-  );
+  private receiveMessage$ = this.#hub
+    .listenToEvent$('ReceiveMessage')
+    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
   ngOnInit() {
     this.#avatar.loadProfilePhoto();
 
-    this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum)
-      .subscribe(u => this.#userService.setUser(u));
+    this.#user
+      .users_GetUserInfo(this.#languageService.currentLanguageEnum)
+      .subscribe((u) => this.#userService.setUser(u));
 
     this.getUnreadCount();
 
     this.receiveMessage$
       .pipe(takeUntil(this._onDestroy))
       .subscribe(() => this.#unreadService.increment());
-
   }
 
   setLanguage(language: string) {
@@ -115,20 +114,25 @@ export class NavMenuComponent implements OnInit {
   }
 
   get hasNotificationsPermission() {
-    return this.user()?.roles.includes('SuperAdmin') || this.user()?.roles.includes('Admin')
-      || this.user()?.roles.includes('Coordinator')
+    return (
+      this.user()?.roles.includes('SuperAdmin') ||
+      this.user()?.roles.includes('Admin') ||
+      this.user()?.roles.includes('Coordinator')
+    );
   }
 
-
   getUnreadCount() {
-    this.#conversationsService.conversations_GetUnreadCount().pipe(
-      takeUntil(this._onDestroy),
-      tap(count => this.unreadCount.set(count)),
-      catchError(_ => {
-        this.error.set(true);
-        return EMPTY;
-      })
-    ).subscribe()
+    this.#conversationsService
+      .conversations_GetUnreadCount()
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((count) => this.unreadCount.set(count)),
+        catchError((_) => {
+          this.error.set(true);
+          return EMPTY;
+        }),
+      )
+      .subscribe();
   }
 
   protected readonly VerificationStatus = VerificationStatus;

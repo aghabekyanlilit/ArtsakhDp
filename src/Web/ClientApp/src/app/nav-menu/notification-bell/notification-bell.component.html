@@ -1,0 +1,68 @@
+<!-- Trigger button -->
+<button
+  mat-icon-button
+  [matMenuTriggerFor]="notificationsMenu"
+  [matBadge]="store.unreadCount()"
+  [matBadgeHidden]="store.unreadCount() === 0"
+  matBadgeColor="warn"
+>
+  <mat-icon>notifications</mat-icon>
+</button>
+
+<!-- Menu -->
+<mat-menu #notificationsMenu="matMenu" [class]="'notifications-menu'">
+  <p class="menu-header">{{ "nots.title" | translate }}</p>
+
+  <!-- Scrollable container -->
+  <div #scrollContainer class="notifications-scroll-container">
+    @if (store.notifications().length > 0) {
+      <button
+        mat-menu-item
+        (click)="store.markAllAsRead(); $event.stopPropagation()"
+        [disabled]="store.unreadCount() === 0"
+      >
+        <mat-icon>done_all</mat-icon>
+        <span>{{ "nots.markAllAsRead" | translate }}</span>
+      </button>
+
+      @for (item of store.notifications(); track item.id) {
+        <button
+          mat-menu-item
+          class="notification-item"
+          (click)="store.markAsRead(item.id); $event.stopPropagation()"
+        >
+          <div class="notification-row flex-row-center w-100">
+            <div class="notification-content">
+              <div class="item-title">
+                <strong>{{ item.title }}</strong>
+              </div>
+              <div class="item-body" [innerHTML]="item.body"></div>
+              <div class="item-date">
+                {{ item.createdAt | date: "dd/MM/YY, HH:mm" }}
+              </div>
+            </div>
+            @if (!item.isRead) {
+              <span class="unread-indicator"></span>
+            }
+          </div>
+        </button>
+      }
+    } @else {
+      <div class="empty-state mat-menu-item">
+        <div class="flex-column-center gap-10">
+          <mat-icon>notifications_off</mat-icon>
+          <span>{{ "nots.noNotifications" | translate }}</span>
+        </div>
+      </div>
+    }
+
+    <!-- Sentinel for infinite scroll -->
+    <div #scrollSentinel class="scroll-sentinel"></div>
+  </div>
+
+  @if (store.isLoading()) {
+    <div class="spinner-container flex-row-center mat-menu-item">
+      <mat-spinner diameter="30"></mat-spinner>
+    </div>
+  }
+</mat-menu>
