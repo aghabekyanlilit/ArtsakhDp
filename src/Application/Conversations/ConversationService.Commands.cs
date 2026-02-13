@@ -61,14 +61,6 @@ public partial class ConversationService
 
             context.Conversations.Add(conversation);
             await context.SaveChangesAsync(cancellationToken);
-
-            await actionHistoryService.CreateAsync(
-                entityId: conversation.Id,
-                entityType: EntityType.Conversation,
-                eventType: HistoryEventType.Created,
-                targetDisplayName: $"Support conversation created",
-                cancellationToken: cancellationToken
-            );
         }
 
         var message = new ChatMessage
