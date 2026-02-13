@@ -4300,7 +4300,7 @@ export interface INotificationsClient {
     notifications_CreateForUser(command: CreateNotificationForUserCommand): Observable<string>;
     notifications_CreateTechnical(request: CreateTechnicalNotificationCommand): Observable<string>;
     notifications_GetTechnicalNotifications(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfTechnicalNotificationResponse>;
-    notifications_GetUserNotifications(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse>;
+    notifications_GetUserNotifications(skipCount: number | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse>;
     notifications_GetActiveTechnicalNotifications(): Observable<TechnicalNotificationResponse[]>;
     notifications_GetUnreadCount(): Observable<number>;
     notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: Date | null | undefined, toCreated: Date | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
@@ -4889,8 +4889,12 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetUserNotifications(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse> {
+    notifications_GetUserNotifications(skipCount: number | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse> {
         let url_ = this.baseUrl + "/api/Notifications?";
+        if (skipCount === null)
+            throw new Error("The parameter 'skipCount' cannot be null.");
+        else if (skipCount !== undefined)
+            url_ += "SkipCount=" + encodeURIComponent("" + skipCount) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)

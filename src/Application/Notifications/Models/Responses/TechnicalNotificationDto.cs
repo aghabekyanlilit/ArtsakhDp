@@ -6,7 +6,7 @@ public record TechnicalNotificationDto(
     Guid Id,
     string Title,
     string? Body,
-    DateTimeOffset Created,
+    DateTimeOffset CreatedAt,
     DateTimeOffset? StartDate,
     DateTimeOffset? EndDate
 );

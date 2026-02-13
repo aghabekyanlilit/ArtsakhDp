@@ -129,7 +129,7 @@ public class NotificationCreator(
                 Id: notification.Id,
                 Title: notification.Title,
                 Body: notification.Body,
-                Created: notification.Created
+                CreatedAt: notification.Created
             );
 
             if (notification.SendingTypes.Contains(NotificationSendingType.InApp.ToString()))
