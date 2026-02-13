@@ -1,0 +1,80 @@
+<p mat-dialog-title>{{ "nots.sendNotification" | translate }}</p>
+
+<form [formGroup]="formGroup" (ngSubmit)="submit()" class="flex-column gap-20">
+  <mat-dialog-content>
+    <div class="flex-column-start gap-10">
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="w-100"
+      >
+        <mat-label>{{ "notifications.title" | translate }}</mat-label>
+        <input matInput formControlName="title" />
+        @if (
+          formGroup.get("title").hasError("required") &&
+          formGroup.get("title").touched
+        ) {
+          <mat-error>{{ "validationMessages.required" | translate }}</mat-error>
+        }
+        @if (formGroup.get("title")?.errors?.whitespace) {
+          <mat-error>
+            {{ "validationMessages.whitespace" | translate }}
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <div class="w-100">
+        <div
+          class="editor"
+          [class.error]="
+            formGroup.get('body').touched && formGroup.get('body').invalid
+          "
+        >
+          <ngx-editor-menu [editor]="editor"> </ngx-editor-menu>
+          <ngx-editor
+            placeholder="{{ 'editorPlaceholder' | translate }}"
+            [editor]="editor"
+            formControlName="body"
+          ></ngx-editor>
+        </div>
+        @if (formGroup.get("body").touched) {
+          <div class="error error-font">
+            @if (formGroup.get("body").hasError("whitespace")) {
+              {{ "validationMessages.whitespace" | translate }}
+            }
+            @if (formGroup.get("body").hasError("required")) {
+              {{ "validationMessages.required" | translate }}
+            }
+          </div>
+        }
+      </div>
+      <div>
+        <ng-container formGroupName="sendingTypes">
+          <mat-checkbox formControlName="email">{{
+            "notifications.Email" | translate
+          }}</mat-checkbox>
+          <mat-checkbox formControlName="sms">{{
+            "notifications.Sms" | translate
+          }}</mat-checkbox>
+        </ng-container>
+
+        @if (
+          formGroup.get("sendingTypes")?.hasError("atLeastOne") &&
+          (submitted() ||
+            formGroup.get("sendingTypes")?.touched ||
+            formGroup.get("sendingTypes")?.dirty)
+        ) {
+          <div class="error error-font">
+            {{ "validationMessages.atLeastOneRequired" | translate }}
+          </div>
+        }
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button mat-button mat-dialog-close>{{ "cancel" | translate }}</button>
+    <button mat-button type="submit" [disabled]="submitted()">
+      {{ "confirm" | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>
