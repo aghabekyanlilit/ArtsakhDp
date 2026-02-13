@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.CurrentUsers;
@@ -16,18 +17,16 @@ public class UserNotificationService(
     ICurrentUserService currentUserService) : IUserNotificationService
 {
     public async Task<PaginatedList<UserNotificationResponse>> GetUserNotificationsAsync(
-      GetUserNotificationsQuery request,
-      CancellationToken cancellationToken)
+        GetUserNotificationsQuery request,
+        CancellationToken cancellationToken)
     {
+        var pageNumber = (request.SkipCount / ConstantVariables.PaginationPageSize) + 1;
+
         var query = context.UserNotifications
             .AsNoTracking()
-            .Where(un => un.UserId == currentUserService.Id);
-
-        query = query.OrderBy(un => un.IsRead)
-                        .ThenByDescending(un => un.Notification.Created);
-
-        var projectedQuery = query
-            .Include(un => un.Notification)
+            .Where(un => un.UserId == currentUserService.Id)
+            .OrderBy(un => un.IsRead)
+            .ThenByDescending(un => un.Notification.Created)
             .Select(un => new UserNotificationResponse
             {
                 Id = un.Id,
@@ -37,7 +36,10 @@ public class UserNotificationService(
                 IsRead = un.IsRead
             });
 
-        return await projectedQuery.PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
+        return await query.PaginatedListAsync(
+            pageNumber,
+            ConstantVariables.PaginationPageSize,
+            cancellationToken);
     }
 
     public async Task<PaginatedList<PersonalNotificationResponse>> GetPersonalNotificationsForUserAsync(
