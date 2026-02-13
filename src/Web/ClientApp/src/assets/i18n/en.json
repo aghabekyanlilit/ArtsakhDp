@@ -728,8 +728,14 @@
   },
   "nots": {
     "title": "Notifications",
-    "noNotifications": "No notifications",
+    "noUnreadNotifications": "No unread notifications",
+    "noReadNotifications": "No read notifications",
     "markAllAsRead": "Mark all as read",
     "sendNotification": "Send notification"
+  },
+  "NotificationFilterType": {
+    "All": "All",
+    "Read": "Read",
+    "Unread": "Unread"
   }
 }

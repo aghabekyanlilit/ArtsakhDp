@@ -738,8 +738,14 @@
   },
   "nots": {
     "title": "Уведомления",
-    "noNotifications": "Нет уведомлений",
+    "noUnreadNotifications": "Нет непрочитанных уведомлений",
+    "noReadNotifications": "Нет прочитанных уведомлений",
     "markAllAsRead": "Отметить всё как прочитанное",
     "sendNotification": "Отправить уведомление"
+  },
+  "NotificationFilterType": {
+    "All": "Все",
+    "Read": "Прочитанные",
+    "Unread": "Непрочитанные"
   }
 }

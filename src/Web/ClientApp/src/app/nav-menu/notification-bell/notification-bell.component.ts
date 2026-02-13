@@ -15,6 +15,8 @@ import { MatBadge } from '@angular/material/badge';
 import { MatIconButton } from '@angular/material/button';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
+import { NotificationFilterType } from '../../web-api-client';
+import { MatTab, MatTabGroup } from '@angular/material/tabs';
 
 @Component({
   selector: 'app-notification-bell',
@@ -29,6 +31,8 @@ import { TranslatePipe } from '@ngx-translate/core';
     MatMenu,
     MatMenuTrigger,
     TranslatePipe,
+    MatTabGroup,
+    MatTab,
   ],
   templateUrl: './notification-bell.component.html',
   styleUrl: './notification-bell.component.css',
@@ -105,4 +109,13 @@ export class NotificationBellComponent
       this.observer?.disconnect();
     });*/
   }
+
+  onTabChanged(index: number) {
+    const type =
+      index === 0 ? NotificationFilterType.Unread : NotificationFilterType.Read;
+
+    this.store.setFilter(type);
+  }
+
+  protected readonly NotificationFilterType = NotificationFilterType;
 }

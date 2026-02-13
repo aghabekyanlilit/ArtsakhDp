@@ -728,8 +728,14 @@
   },
   "nots": {
     "title": "Ծանուցումներ",
-    "noNotifications": "Ծանուցումներ չկան",
+    "noUnreadNotifications": "Չկարդացած ծանուցումներ չկան",
+    "noReadNotifications": "Կարդացած ծանուցումներ չկան",
     "markAllAsRead": "Նշել բոլորը որպես կարդացված",
     "sendNotification": "Ուղարկել ծանուցում"
+  },
+  "NotificationFilterType": {
+    "All": "Բոլորը",
+    "Read": "Կարդացած",
+    "Unread": "Չկարդացած"
   }
 }
