@@ -4300,7 +4300,7 @@ export interface INotificationsClient {
     notifications_CreateForUser(command: CreateNotificationForUserCommand): Observable<string>;
     notifications_CreateTechnical(request: CreateTechnicalNotificationCommand): Observable<string>;
     notifications_GetTechnicalNotifications(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfTechnicalNotificationResponse>;
-    notifications_GetUserNotifications(skipCount: number | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse>;
+    notifications_GetUserNotifications(skipCount: number | undefined, filter: NotificationFilterType | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse>;
     notifications_GetActiveTechnicalNotifications(): Observable<TechnicalNotificationResponse[]>;
     notifications_GetUnreadCount(): Observable<number>;
     notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: Date | null | undefined, toCreated: Date | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
@@ -4889,12 +4889,16 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetUserNotifications(skipCount: number | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse> {
+    notifications_GetUserNotifications(skipCount: number | undefined, filter: NotificationFilterType | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse> {
         let url_ = this.baseUrl + "/api/Notifications?";
         if (skipCount === null)
             throw new Error("The parameter 'skipCount' cannot be null.");
         else if (skipCount !== undefined)
             url_ += "SkipCount=" + encodeURIComponent("" + skipCount) + "&";
+        if (filter === null)
+            throw new Error("The parameter 'filter' cannot be null.");
+        else if (filter !== undefined)
+            url_ += "Filter=" + encodeURIComponent("" + filter) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -13599,6 +13603,7 @@ export class UserNotificationResponse implements IUserNotificationResponse {
     body?: string | undefined;
     isRead?: boolean;
     createdAt?: Date;
+    category?: NotificationCategory;
 
     constructor(data?: IUserNotificationResponse) {
         if (data) {
@@ -13616,6 +13621,7 @@ export class UserNotificationResponse implements IUserNotificationResponse {
             this.body = _data["body"];
             this.isRead = _data["isRead"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
+            this.category = _data["category"];
         }
     }
 
@@ -13633,6 +13639,7 @@ export class UserNotificationResponse implements IUserNotificationResponse {
         data["body"] = this.body;
         data["isRead"] = this.isRead;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
+        data["category"] = this.category;
         return data;
     }
 }
@@ -13643,6 +13650,18 @@ export interface IUserNotificationResponse {
     body?: string | undefined;
     isRead?: boolean;
     createdAt?: Date;
+    category?: NotificationCategory;
+}
+
+export enum NotificationCategory {
+    Personal = 1,
+    Technical = 2,
+}
+
+export enum NotificationFilterType {
+    All = 0,
+    Read = 1,
+    Unread = 2,
 }
 
 export class TechnicalNotificationResponse implements ITechnicalNotificationResponse {

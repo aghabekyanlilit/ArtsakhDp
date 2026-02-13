@@ -13,26 +13,45 @@ public class TechnicalNotificationScheduler : ITechnicalNotificationScheduler
         _schedulerFactory = schedulerFactory;
     }
 
-    public async Task ScheduleAsync(Guid notificationId, DateTimeOffset? startDate, CancellationToken cancellationToken)
+    public async Task ScheduleAsync(
+        Guid notificationId,
+        DateTimeOffset? startDate,
+        DateTimeOffset? endDate,
+        CancellationToken cancellationToken)
     {
         var scheduler = await _schedulerFactory.GetScheduler(cancellationToken);
 
-        var jobKey = new JobKey($"TechnicalNotification_{notificationId}");
+        var now = DateTimeOffset.UtcNow;
 
-        var startAt = startDate ?? DateTimeOffset.UtcNow;
-        if (startAt < DateTimeOffset.UtcNow)
-            startAt = DateTimeOffset.UtcNow;
+        var startAt = startDate ?? now;
+        if (startAt < now)
+            startAt = now;
 
-        var trigger = TriggerBuilder.Create()
-            .WithIdentity($"TechnicalNotificationTrigger_{notificationId}")
-            .StartAt(startAt.UtcDateTime)
-            .Build();
-
-        var jobDetail = JobBuilder.Create<TechnicalNotificationDeliveryJob>()
-            .WithIdentity(jobKey)
+        var startJob = JobBuilder.Create<TechnicalNotificationDeliveryJob>()
+            .WithIdentity($"TechnicalNotification_Start_{notificationId}")
             .UsingJobData("NotificationId", notificationId.ToString())
             .Build();
 
-        await scheduler.ScheduleJob(jobDetail, trigger, cancellationToken);
+        var startTrigger = TriggerBuilder.Create()
+            .WithIdentity($"TechnicalNotification_StartTrigger_{notificationId}")
+            .StartAt(startAt.UtcDateTime)
+            .Build();
+
+        await scheduler.ScheduleJob(startJob, startTrigger, cancellationToken);
+
+        if (endDate.HasValue && endDate > now)
+        {
+            var endJob = JobBuilder.Create<TechnicalNotificationExpireJob>()
+                .WithIdentity($"TechnicalNotification_End_{notificationId}")
+                .UsingJobData("NotificationId", notificationId.ToString())
+                .Build();
+
+            var endTrigger = TriggerBuilder.Create()
+                .WithIdentity($"TechnicalNotification_EndTrigger_{notificationId}")
+                .StartAt(endDate.Value.UtcDateTime)
+                .Build();
+
+            await scheduler.ScheduleJob(endJob, endTrigger, cancellationToken);
+        }
     }
 }

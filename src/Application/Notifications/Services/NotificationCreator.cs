@@ -129,7 +129,10 @@ public class NotificationCreator(
                 Id: notification.Id,
                 Title: notification.Title,
                 Body: notification.Body,
-                CreatedAt: notification.Created
+                CreatedAt: notification.Created,
+                StartDate: notification.StartDate,
+                EndDate: notification.EndDate,
+                Category: notification.Category
             );
 
             if (notification.SendingTypes.Contains(NotificationSendingType.InApp.ToString()))
@@ -215,7 +218,9 @@ public class NotificationCreator(
         await context.Notifications.AddAsync(notification, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        await technicalNotificationScheduler.ScheduleAsync(notification.Id, notification.StartDate, cancellationToken);
+        await SendBatchNotifications(notification, cancellationToken);
+
+        await technicalNotificationScheduler.ScheduleAsync(notification.Id, notification.StartDate, notification.EndDate, cancellationToken);
 
         await actionHistoryService.CreateAsync(
             entityId: notification.Id,

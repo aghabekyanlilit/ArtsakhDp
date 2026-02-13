@@ -61,13 +61,14 @@ public class TechnicalNotificationDeliveryJob : IJob
         var shouldSendInApp = notification.SendingTypes
             .Contains(NotificationSendingType.InApp.ToString());
 
-        var technicalDto = new TechnicalNotificationDto(
+        var technicalDto = new NotificationDto(
             notification.Id,
             notification.Title,
             notification.Body,
             notification.Created,
             notification.StartDate,
-            notification.EndDate
+            notification.EndDate,
+            notification.Category
         );
 
         while (true)

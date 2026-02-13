@@ -20,11 +20,20 @@ public class UserNotificationService(
         GetUserNotificationsQuery request,
         CancellationToken cancellationToken)
     {
+        var baseQuery = context.UserNotifications
+            .AsNoTracking()
+            .Where(un => un.UserId == currentUserService.Id);
+
+        baseQuery = request.Filter switch
+        {
+            NotificationFilterType.Read => baseQuery.Where(un => un.IsRead),
+            NotificationFilterType.Unread => baseQuery.Where(un => !un.IsRead),
+            _ => baseQuery
+        };
+
         var pageNumber = (request.SkipCount / ConstantVariables.PaginationPageSize) + 1;
 
-        var query = context.UserNotifications
-            .AsNoTracking()
-            .Where(un => un.UserId == currentUserService.Id)
+        var query = baseQuery
             .OrderBy(un => un.IsRead)
             .ThenByDescending(un => un.Notification.Created)
             .Select(un => new UserNotificationResponse
@@ -33,7 +42,8 @@ public class UserNotificationService(
                 Title = un.Notification.Title,
                 Body = un.Notification.Body,
                 CreatedAt = un.Notification.Created,
-                IsRead = un.IsRead
+                IsRead = un.IsRead,
+                Category = un.Notification.Category
             });
 
         return await query.PaginatedListAsync(

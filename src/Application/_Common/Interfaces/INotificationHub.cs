@@ -6,8 +6,8 @@ public interface INotificationHub
 {
     Task SendNotificationAsync(string userId, NotificationDto notification);
     Task SendNotificationsAsync(IEnumerable<string> userIds, NotificationDto notification);
-    Task SendTechnicalNotificationAsync(string userId, TechnicalNotificationDto notification);
     Task SendTechnicalNotificationsAsync(
         IEnumerable<string> userIds,
-        TechnicalNotificationDto notification);
+        NotificationDto notification);
+    Task SendTechnicalNotificationExpiredAsync(IEnumerable<string> userIds, Guid notificationId);
 }

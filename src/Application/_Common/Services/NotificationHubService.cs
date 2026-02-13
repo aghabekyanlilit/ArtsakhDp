@@ -32,22 +32,22 @@ public class NotificationHubService : INotificationHub
             .SendAsync("ReceiveNotification", notification);
     }
 
-    public async Task SendTechnicalNotificationAsync(string userId, TechnicalNotificationDto notification)
-    {
-        await _hubContext
-            .Clients
-            .User(userId)
-            .SendAsync("ReceiveTechnicalNotification", notification);
-    }
-
     public async Task SendTechnicalNotificationsAsync(
         IEnumerable<string> userIds,
-        TechnicalNotificationDto notification)
+        NotificationDto notification)
     {
         await _hubContext
             .Clients
             .Users(userIds)
             .SendAsync("ReceiveTechnicalNotification", notification);
     }
-
+    public async Task SendTechnicalNotificationExpiredAsync(
+        IEnumerable<string> userIds,
+        Guid notificationId)
+    {
+        await _hubContext
+            .Clients
+            .Users(userIds)
+            .SendAsync("TechnicalNotificationExpired", notificationId);
+    }
 }
