@@ -11,6 +11,7 @@ import { of, tap } from 'rxjs';
 import {
   NotificationFilterType,
   NotificationsClient,
+  TechnicalNotificationResponse,
   UserNotificationResponse,
 } from '../../web-api-client';
 import { HubService } from '../services/hub.service';
@@ -29,17 +30,14 @@ export class NotificationStore {
   readonly #totalCount = signal(0);
   readonly #hubReceivedCount = signal(0);
 
-  // FILTER
   readonly #filterType = signal<NotificationFilterType>(
     NotificationFilterType.Unread,
   );
   readonly currentFilter = this.#filterType.asReadonly();
 
-  // UNREAD COUNT (badge)
   readonly #unreadCount = signal<number>(0);
   readonly unreadCount = this.#unreadCount.asReadonly();
 
-  // PUBLIC
   readonly notifications = this.#notifications.asReadonly();
   readonly isLoading = this.#isLoading.asReadonly();
 
@@ -47,29 +45,69 @@ export class NotificationStore {
     () => this.#notifications().length < this.#totalCount(),
   );
 
+  readonly #notificationsTec = signal<TechnicalNotificationResponse[]>([]);
+  readonly notificationsTec = this.#notificationsTec.asReadonly();
+
   constructor() {
-    this.refreshUnreadCount(); // ✅ load unread count from backend
-    this.initializeHubListener();
+    this.refreshUnreadCount();
+    this.#initializeHubListener();
+
+    this.#syncInitialState();
+    this.#initializeTechnicalNotListeners();
   }
 
-  private initializeHubListener() {
+  #syncInitialState() {
+    this.#notificationApi.notifications_GetActiveTechnicalNotifications()
+      .pipe(
+        takeUntilDestroyed(this.#destroyRef),
+        tap(data => {
+          this.#notificationsTec.set(data ?? [])
+        })
+      )
+      .subscribe();
+  }
+
+  #initializeTechnicalNotListeners() {
+    this.#hub.listenToEvent$<TechnicalNotificationResponse>('ReceiveTechnicalNotification')
+      .pipe(
+        takeUntilDestroyed(this.#destroyRef),
+        tap(newNotif => {
+          this.#notificationsTec.update(list => {
+            const exists = list.some(n => n.id === newNotif.id);
+            return exists ? list : [newNotif, ...list];
+          });
+        })
+      )
+      .subscribe();
+
+    this.#hub.listenToEvent$<string | string[]>('TechnicalNotificationExpired')
+      .pipe(
+        takeUntilDestroyed(this.#destroyRef),
+        tap(data => {
+          const idsToRemove = Array.isArray(data) ? data : [data];
+
+          this.#notificationsTec.update(list =>
+            list.filter(n => !idsToRemove.includes(n.id))
+          );
+        })
+      )
+      .subscribe();
+  }
+
+  #initializeHubListener() {
     this.#hub
       .listenToEvent$<UserNotificationResponse>('ReceiveNotification')
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         tap((newNotif) => {
-          // always increase unread badge count
           this.#unreadCount.update((c) => c + 1);
 
-          // used for skipCount calculation
           this.#hubReceivedCount.update((c) => c + 1);
 
-          // totalCount for current filter list
           if (this.#filterType() === NotificationFilterType.Unread) {
             this.#totalCount.update((total) => total + 1);
           }
 
-          // only show it immediately if user is in UNREAD tab
           if (this.#filterType() !== NotificationFilterType.Unread) return;
 
           this.#notifications.update((current) => {
@@ -162,10 +200,8 @@ export class NotificationStore {
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         tap(() => {
-          // update unread count
           this.#unreadCount.update((c) => Math.max(0, c - 1));
 
-          // update list: if in UNREAD tab, remove it; else just mark as read
           this.#notifications.update((list) =>
             list
               .map((n) =>
@@ -192,7 +228,6 @@ export class NotificationStore {
         tap((_) => {
           this.#unreadCount.set(0);
 
-          // if in unread tab -> clear list
           if (this.#filterType() === NotificationFilterType.Unread) {
             this.#notifications.set([]);
             this.#totalCount.set(0);

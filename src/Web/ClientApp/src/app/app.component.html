@@ -1,7 +1,8 @@
-  <app-nav-menu></app-nav-menu>
-  <main class="">
-    <router-outlet></router-outlet>
-  </main>
-  <div *ngIf="loading()" class="mat-spinner-container">
-    <app-loader></app-loader>
-  </div>
+<app-nav-menu></app-nav-menu>
+<main class="">
+  <router-outlet></router-outlet>
+</main>
+<div *ngIf="loading()" class="mat-spinner-container">
+  <app-loader></app-loader>
+</div>
+<app-technical-noitification-popup />

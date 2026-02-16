@@ -211,8 +211,8 @@ public class NotificationCreator(
             Category = NotificationCategory.Technical,
             TargetUserType = command.TargetUserType,
             SendingTypes = new List<string> { NotificationSendingType.InApp.ToString() },
-            StartDate = command.StartDate,
-            EndDate = command.EndDate
+            StartDate = command.StartDate?.UtcDateTime,
+            EndDate = command.EndDate?.UtcDateTime
         };
 
         await context.Notifications.AddAsync(notification, cancellationToken);

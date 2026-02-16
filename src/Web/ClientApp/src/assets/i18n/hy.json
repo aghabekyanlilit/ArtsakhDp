@@ -68,7 +68,8 @@
     "dataForm": "Տվյալների հարցաթերթիկ",
     "republics": "Պետություններ",
     "provinces": "Մարզեր",
-    "communities": "Համայնքներ"
+    "communities": "Համայնքներ",
+    "technical": "Տեխնիկական ծանուցումներ"
   },
   "account": {
     "settings": "Կարգավորումներ և գաղտնիություն",
@@ -731,11 +732,21 @@
     "noUnreadNotifications": "Չկարդացած ծանուցումներ չկան",
     "noReadNotifications": "Կարդացած ծանուցումներ չկան",
     "markAllAsRead": "Նշել բոլորը որպես կարդացված",
-    "sendNotification": "Ուղարկել ծանուցում"
+    "sendNotification": "Ուղարկել ծանուցում",
+    "sendTechnicalNotification": "Ուղարկել տեխնիկական ծանուցում",
+    "sendWhom": "Ուղարկել ում"
   },
+  "startDate": "Սկիզբ",
+  "endDate": "Ավարտ",
+  "time": "Ժամ",
   "NotificationFilterType": {
     "All": "Բոլորը",
     "Read": "Կարդացած",
     "Unread": "Չկարդացած"
+  },
+  "NotificationTargetUserType": {
+    "Employee": "Աշխատակից",
+    "Customer": "Օգտատեր",
+    "Both": "Երկուսին"
   }
 }

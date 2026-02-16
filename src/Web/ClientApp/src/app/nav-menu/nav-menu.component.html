@@ -23,195 +23,167 @@
       >
         <ul class="navbar-nav flex-grow">
           @if (!!user() && !isCustomer) {
-            <li
-              class="nav-item"
+          <li class="nav-item"
               [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: false }"
-            >
-              <a
-                class="nav-link text-dark"
-                [routerLink]="['admin/action-history']"
-                >{{ "navbar.actionHistory" | translate }}</a
-              >
-            </li>
-            <li
-              class="nav-item"
+              [routerLinkActiveOptions]="{ exact: false }">
+            <a class="nav-link text-dark"
+               [routerLink]="['admin/action-history']">{{ "navbar.actionHistory" | translate }}</a>
+          </li>
+          <li class="nav-item"
               [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: false }"
-            >
-              <a class="nav-link text-dark" [routerLink]="['admin/audit']">{{
+              [routerLinkActiveOptions]="{ exact: false }">
+            <a class="nav-link text-dark" [routerLink]="['admin/audit']">
+              {{
                 "navbar.actionAudit" | translate
-              }}</a>
-            </li>
-            <li
-              class="nav-item"
+              }}
+            </a>
+          </li>
+          <li class="nav-item"
               [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: false }"
-            >
-              <a
-                class="nav-link text-dark"
-                [routerLink]="['admin/employees']"
-                >{{ "navbar.employees" | translate }}</a
-              >
-            </li>
-            <li
-              class="nav-item"
+              [routerLinkActiveOptions]="{ exact: false }">
+            <a class="nav-link text-dark"
+               [routerLink]="['admin/employees']">{{ "navbar.employees" | translate }}</a>
+          </li>
+          <li class="nav-item"
               [class.link-active]="isPeopleActive"
-              [matMenuTriggerFor]="peopleMenu"
-            >
-              <a class="nav-link text-dark">
-                {{ "navbar.people" | translate }}
-                <mat-icon>expand_more</mat-icon>
-              </a>
-            </li>
-            <li
-              class="nav-item"
+              [matMenuTriggerFor]="peopleMenu">
+            <a class="nav-link text-dark">
+              {{ "navbar.people" | translate }}
+              <mat-icon>expand_more</mat-icon>
+            </a>
+          </li>
+          <li class="nav-item"
               [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: false }"
-            >
-              <a class="nav-link text-dark" routerLink="admin/family">{{
+              [routerLinkActiveOptions]="{ exact: false }">
+            <a class="nav-link text-dark" routerLink="admin/family">
+              {{
                 "navbar.family" | translate
-              }}</a>
-            </li>
-            <li
-              class="nav-item"
+              }}
+            </a>
+          </li>
+          <li class="nav-item"
               [class.link-active]="isLostPropertyActive"
-              [matMenuTriggerFor]="lostPropertyMenu"
-            >
-              <a class="nav-link text-dark">
-                {{ "navbar.lostProperty" | translate }}
-                <mat-icon>expand_more</mat-icon>
-              </a>
-            </li>
-            @if (hasNotificationsPermission) {
-              <li
-                class="nav-item"
-                [routerLinkActive]="['link-active']"
-                [routerLinkActiveOptions]="{ exact: false }"
-              >
-                <a
-                  class="nav-link text-dark"
-                  [matTooltip]="'navbar.notifications' | translate"
-                  [routerLink]="['admin/group-notifications']"
-                >
-                  <mat-icon class="material-icons-outlined"
-                    >notifications</mat-icon
-                  >
-                </a>
-              </li>
-            }
-            <li class="nav-item" [routerLinkActive]="['link-active']">
-              <a
-                class="nav-link text-dark"
-                [matTooltip]="'navbar.chatSupport' | translate"
-                [routerLink]="['admin/chat-support']"
-              >
-                <!--                [matBadge]="unreadCount() > 0 ? unreadCount() : ''"-->
-                <mat-icon class="material-icons-outlined">chat</mat-icon>
-              </a>
-            </li>
+              [matMenuTriggerFor]="lostPropertyMenu">
+            <a class="nav-link text-dark">
+              {{ "navbar.lostProperty" | translate }}
+              <mat-icon>expand_more</mat-icon>
+            </a>
+          </li>
+          @if (hasNotificationsPermission) {
+          <li class="nav-item"
+              [routerLinkActive]="['link-active']"
+              [routerLinkActiveOptions]="{ exact: false }">
+            <a class="nav-link text-dark"
+               [matTooltip]="'navbar.notifications' | translate"
+               [routerLink]="['admin/group-notifications']">
+              <mat-icon class="material-icons-outlined">notifications</mat-icon>
+            </a>
+          </li>
+          }
+
+<!--          <li class="nav-item" [routerLinkActive]="['link-active']">
+            <a class="nav-link text-dark"
+               [matTooltip]="'navbar.chatSupport' | translate"
+               [routerLink]="['admin/notifications/technical']">
+              Technical Notifications
+            </a>
+          </li>-->
+
+          <li class="nav-item" [routerLinkActive]="['link-active']">
+            <a class="nav-link text-dark"
+               [matTooltip]="'navbar.chatSupport' | translate"
+               [routerLink]="['admin/chat-support']">
+              <!--                [matBadge]="unreadCount() > 0 ? unreadCount() : ''"-->
+              <mat-icon class="material-icons-outlined">chat</mat-icon>
+            </a>
+          </li>
           }
           @if (isCustomer) {
-            <li
-              class="nav-item"
+          <li class="nav-item"
               [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: true }"
-            >
-              <a class="nav-link text-dark" [routerLink]="['family']">{{
+              [routerLinkActiveOptions]="{ exact: true }">
+            <a class="nav-link text-dark" [routerLink]="['family']">
+              {{
                 "navbar.family" | translate
-              }}</a>
-            </li>
-            <li class="nav-item" [routerLinkActive]="['link-active']">
-              <a
-                class="nav-link text-dark"
-                [routerLink]="['lost-properties']"
-                >{{ "navbar.lostProperty" | translate }}</a
-              >
-            </li>
-            <li class="nav-item" [routerLinkActive]="['link-active']">
-              <a
-                class="nav-link text-dark"
-                [matTooltip]="'navbar.chatSupport' | translate"
-                [routerLink]="['chat-support']"
-              >
-                <!--                [matBadge]="unreadCount() > 0 ? unreadCount() : ''"-->
-                <mat-icon class="material-icons-outlined">chat</mat-icon></a
-              >
-            </li>
+              }}
+            </a>
+          </li>
+          <li class="nav-item" [routerLinkActive]="['link-active']">
+            <a class="nav-link text-dark"
+               [routerLink]="['lost-properties']">{{ "navbar.lostProperty" | translate }}</a>
+          </li>
+          <li class="nav-item" [routerLinkActive]="['link-active']">
+            <a class="nav-link text-dark"
+               [matTooltip]="'navbar.chatSupport' | translate"
+               [routerLink]="['chat-support']">
+              <!--                [matBadge]="unreadCount() > 0 ? unreadCount() : ''"-->
+              <mat-icon class="material-icons-outlined">chat</mat-icon>
+            </a>
+          </li>
           }
           <li class="nav-item">
             @if (user()) {
-              <a
-                class="nav-link flex-row-center gap-5"
-                [matMenuTriggerFor]="menu"
-              >
-                <!-- <mat-icon class="material-icons-outlined">account_circle</mat-icon>-->
-                <img
-                  class="avatar"
-                  [src]="
+            <a class="nav-link flex-row-center gap-5"
+               [matMenuTriggerFor]="menu">
+              <!-- <mat-icon class="material-icons-outlined">account_circle</mat-icon>-->
+              <img class="avatar"
+                   [src]="
                     imageUrl()
                       ? imageUrl()
                       : 'assets/images/default-avatar-male.svg'
                   "
-                  height="32"
-                  width="32"
-                />
-                <mat-icon>keyboard_arrow_down</mat-icon>
-              </a>
-              <mat-menu #menu="matMenu">
-                <div class="flex-column-center gap-10">
-                  <img
-                    class="avatar"
-                    [src]="
+                   height="32"
+                   width="32" />
+              <mat-icon>keyboard_arrow_down</mat-icon>
+            </a>
+            <mat-menu #menu="matMenu">
+              <div class="flex-column-center gap-10">
+                <img class="avatar"
+                     [src]="
                       imageUrl()
                         ? imageUrl()
                         : 'assets/images/default-avatar-male.svg'
                     "
-                    height="50"
-                    width="50"
-                  />
-                  <div class="mat-title-medium">
-                    {{ user()?.firstName }} {{ user()?.lastName }}
-                  </div>
+                     height="50"
+                     width="50" />
+                <div class="mat-title-medium">
+                  {{ user()?.firstName }} {{ user()?.lastName }}
                 </div>
-                @if (isCustomer) {
-                  <button
-                    mat-menu-item
-                    [routerLink]="[
+              </div>
+              @if (isCustomer) {
+              <button mat-menu-item
+                      [routerLink]="[
                       user().verificationStatus != VerificationStatus.None
                         ? 'person-details'
                         : 'person-details/head-data-form',
-                    ]"
-                  >
-                    <mat-icon class="material-icons-outlined"
-                      >account_circle</mat-icon
-                    >
-                    <span>{{ "navbar.dataForm" | translate }}</span>
-                  </button>
-                }
-                <button mat-menu-item [matMenuTriggerFor]="language">
-                  <mat-icon>language</mat-icon>
-                  <span>{{ "navbar.language" | translate }}</span>
-                </button>
-                <mat-menu #language="matMenu" class="language">
-                  @for (language of languages; track language.key) {
-                    <button mat-menu-item (click)="setLanguage(language.key)">
-                      <div>{{ language.value }}</div>
-                      @if (language.key === selectedLanguage) {
-                        <mat-icon>done</mat-icon>
-                      }
-                    </button>
+                    ]">
+                <mat-icon class="material-icons-outlined">account_circle</mat-icon>
+                <span>{{ "navbar.dataForm" | translate }}</span>
+              </button>
+              }
+              <button mat-menu-item [matMenuTriggerFor]="language">
+                <mat-icon>language</mat-icon>
+                <span>{{ "navbar.language" | translate }}</span>
+              </button>
+              <mat-menu #language="matMenu" class="language">
+                @for (language of languages; track language.key) {
+                <button mat-menu-item (click)="setLanguage(language.key)">
+                  <div>{{ language.value }}</div>
+                  @if (language.key === selectedLanguage) {
+                  <mat-icon>done</mat-icon>
                   }
-                </mat-menu>
-                <button mat-menu-item [routerLink]="['account']">
-                  <mat-icon class="material-icons-outlined">settings</mat-icon>
-                  <span>{{ "navbar.accountSettings" | translate }}</span>
                 </button>
-                <button mat-menu-item (click)="logout()">
-                  <mat-icon>logout</mat-icon>
-                  <span>{{ "navbar.logout" | translate }}</span>
-                </button>
+                }
               </mat-menu>
+              <button mat-menu-item [routerLink]="['account']">
+                <mat-icon class="material-icons-outlined">settings</mat-icon>
+                <span>{{ "navbar.accountSettings" | translate }}</span>
+              </button>
+              <button mat-menu-item (click)="logout()">
+                <mat-icon>logout</mat-icon>
+                <span>{{ "navbar.logout" | translate }}</span>
+              </button>
+            </mat-menu>
             }
 
             <!--______________________________NOTIFICATION_________________________________-->
@@ -219,9 +191,11 @@
             <!--___________________________________________________________________________-->
 
             <ng-template #loginTemplate>
-              <a class="nav-link text-dark" (click)="login()">{{
+              <a class="nav-link text-dark" (click)="login()">
+                {{
                 "navbar.login" | translate
-              }}</a>
+                }}
+              </a>
             </ng-template>
           </li>
         </ul>

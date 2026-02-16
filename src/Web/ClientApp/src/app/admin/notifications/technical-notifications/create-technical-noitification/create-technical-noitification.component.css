@@ -1,0 +1,26 @@
+:host {
+  --mat-dialog-with-actions-content-padding: 20px 24px 20px;
+}
+
+.error {
+  color: #ba1a1a;
+  border-color: #ba1a1a;
+}
+
+.error-font {
+  font-size: 12px;
+  margin-left: 20px;
+}
+
+.flex-row {
+  display: flex;
+  gap: 10px; /* spacing between fields */
+}
+
+.flex-first {
+  flex: 2; /* takes more space */
+}
+
+.flex-second {
+  flex: 1; /* smaller */
+}

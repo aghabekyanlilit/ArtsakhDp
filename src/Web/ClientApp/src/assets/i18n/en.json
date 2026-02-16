@@ -68,7 +68,8 @@
     "dataForm": "Data form",
     "republics": "Republics",
     "provinces": "Provinces",
-    "communities": "Communities"
+    "communities": "Communities",
+    "technical": "Tecnical notifications"
   },
   "account": {
     "settings": "Settings and privacy",
@@ -731,11 +732,21 @@
     "noUnreadNotifications": "No unread notifications",
     "noReadNotifications": "No read notifications",
     "markAllAsRead": "Mark all as read",
-    "sendNotification": "Send notification"
+    "sendNotification": "Send notification",
+    "sendTechnicalNotification": "Send technical notification",
+    "sendWhom": "Send whom"
   },
+  "startDate": "Start date",
+  "endDate": "End date",
+  "time": "Time",
   "NotificationFilterType": {
     "All": "All",
     "Read": "Read",
     "Unread": "Unread"
+  },
+  "NotificationTargetUserType": {
+    "Employee": "Employee",
+    "Customer": "Customer",
+    "Both": "Both"
   }
 }

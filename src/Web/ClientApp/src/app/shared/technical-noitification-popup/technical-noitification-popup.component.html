@@ -1,0 +1,20 @@
+<div class="technical-notifications-wrapper">
+  @for (notif of notifications(); track notif.id) {
+  <div class="tech-card">
+    <div class="tech-header">
+      <span class="tech-icon">
+        <mat-icon>construction</mat-icon>
+      </span>
+      <span class="tech-title">{{ notif.title }}</span>
+    </div>
+
+    <div class="tech-body" [innerHTML]="notif.body"></div>
+
+    <div class="tech-footer">
+      <span class="tech-range">
+        {{ notif.startDate | date: 'dd/MM/yyyy, HH:mm' }} - {{ notif.endDate | date: 'dd/MM/yyyy, HH:mm' }}
+      </span>
+    </div>
+  </div>
+  }
+</div>
