@@ -36,7 +36,9 @@ public class TechnicalNotificationService(
                 Id = un.Id,
                 Title = un.Title,
                 Body = un.Body,
-                Created = un.Created
+                Created = un.Created,
+                StartDate = un.StartDate,
+                EndDate = un.EndDate
             })
             .ToListAsync(cancellationToken);
 

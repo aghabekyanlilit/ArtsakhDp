@@ -215,8 +215,8 @@ public class NotificationCreator(
             Body = defaultTranslation.Body,
             TargetUserType = command.TargetUserType,
             SendingTypes = new List<string> { NotificationSendingType.InApp.ToString() },
-            StartDate = command.StartDate,
-            EndDate = command.EndDate,
+            StartDate = command.StartDate?.UtcDateTime,
+            EndDate = command.EndDate?.UtcDateTime,
             Translations = command.Translations.Select(t => new NotificationTranslation
             {
                 Language = t.Language,

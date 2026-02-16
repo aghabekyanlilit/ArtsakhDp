@@ -2,7 +2,7 @@ import {Component, DestroyRef, HostListener, inject, OnDestroy, OnInit, signal, 
 import {MatFormFieldModule, MatPrefix} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
-import {MatListOption, MatSelectionList} from "@angular/material/list";
+import {MatSelectionList} from "@angular/material/list";
 import {ActivatedRoute, NavigationEnd, Router, RouterOutlet} from "@angular/router";
 import {
   ConversationResponse,
@@ -28,8 +28,6 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
     MatIcon,
     MatInput,
     MatPrefix,
-    MatSelectionList,
-    MatListOption,
     RouterOutlet,
     ReactiveFormsModule,
     FormsModule,
@@ -77,6 +75,10 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.getConversations();
+
+    const child = this.#activatedRoute.firstChild;
+    const id = child?.snapshot.paramMap.get('id') ?? null;
+    this.activeConversationId.set(id);
 
     this.#router.events
       .pipe(

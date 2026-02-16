@@ -13,7 +13,7 @@ import {ActivatedRoute} from "@angular/router";
 import {MatIconModule} from "@angular/material/icon";
 import {MessageComponent} from "../../../shared/chat/message/message.component";
 import {catchError, finalize, tap} from "rxjs/operators";
-import {EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
+import {EMPTY, Subject, takeUntil} from "rxjs";
 import {
   ChatMessageResponse, ConversationResponse,
   ConversationsClient, MarkAsReadCommand, PersonNamePhotoResponse, SendMessageCommand
@@ -62,9 +62,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   private user$ = computed(() =>
     this.#user.users_GetUserInfo(this.#language.currentLanguageEnum)
   );
-  private receiveMessage$ = this.#hub.listenToEvent$('ReceiveMessage').pipe(
-    shareReplay({bufferSize: 1, refCount: true})
-  );
+
 
   readonly error = signal<boolean>(false);
   protected readonly isLoading = signal(true);
@@ -110,26 +108,22 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       this.getMessages(params.get('id'));
 
       if (this.conversationId() !== 'null') {
-        console.log('mark as read 1:')
         this.markAsRead();
       }
     });
 
-    this.receiveMessage$
+    this.#unreadService.receiveMessage$
       .pipe(takeUntil(this._onDestroy))
       .subscribe((msg: any) => {
         console.log('received', msg);
         // prevent duplicates if needed
         if (this.conversationId() === 'null' && this.#route.snapshot.queryParams.isNewChat
-        && (this.#route.snapshot.queryParams.userId === msg?.participant?.userId
-          || this.user()?.id === msg?.message?.senderId)) {
-          console.log('new chat works');
+          && (this.#route.snapshot.queryParams.userId === msg?.participant?.userId
+            || this.user()?.id === msg?.message?.senderId)) {
           this.conversationId.set(msg.conversationId);
-          //this.#unreadService.increment();
         }
 
         if (msg.conversationId === this.conversationId()) {
-          console.log('mark as read 2:')
           this.markAsRead();
           this.#unreadService.emitEvent(this.conversationId());
 
@@ -145,10 +139,17 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy() {
     this.conversationId.set(null);
   }
+
   markAsRead() {
     let cmd = new MarkAsReadCommand();
     cmd.conversationId = this.conversationId();
-    this.#conversationsService.conversations_MarkAsRead(cmd).subscribe();
+    this.#conversationsService.conversations_MarkAsRead(cmd).pipe(
+      takeUntil(this._onDestroy),
+      tap(() => this.#unreadService.reload()),
+      catchError(_ => {
+        return EMPTY;
+      })
+    ).subscribe();
   }
 
   ngAfterViewInit() {
@@ -196,12 +197,11 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
           setTimeout(() => {
             this.keepScrollAtBottom();
-
             // Use a timeout to wait for Angular to render new messages
             const newScrollHeight = this.chatBody.nativeElement.scrollHeight;
             // Restore scroll position
             this.chatBody.nativeElement.scrollTo(0, newScrollHeight - this.startingScrollHeight());
-            //this.isLoading.set(false);
+            this.isLoading.set(false);
           });
         }),
         finalize(() => this.isLoading.set(false)),
@@ -218,7 +218,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     const bodyControl = this.formGroup.get('body');
     // normalize input
     const trimmed = bodyControl?.value?.trim() ?? '';
-    bodyControl?.setValue(trimmed, { emitEvent: false });
+    bodyControl?.setValue(trimmed, {emitEvent: false});
 
     if (this.formGroup.invalid || !trimmed) {
       this.formGroup.markAllAsTouched();
@@ -226,7 +226,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    let cmd =  new SendMessageCommand();
+    let cmd = new SendMessageCommand();
     cmd.body = trimmed;
     cmd.conversationId = this.conversationId() === 'null' ? null : this.conversationId();
     cmd.recipientId = this.conversation() ?
@@ -237,7 +237,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       tap(_ => {
         this.formGroup.reset();
         this.isSubmitting.set(false);
-        //this.#hub.listenToEvent$('ReceiveMessage');
       }),
       catchError(x => {
         if (!x.errors)
