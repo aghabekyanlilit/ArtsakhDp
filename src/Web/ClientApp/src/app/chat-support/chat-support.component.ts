@@ -4,7 +4,7 @@ import {
   computed,
   ElementRef,
   HostListener,
-  inject,
+  inject, OnDestroy,
   OnInit,
   signal,
   ViewChild
@@ -15,34 +15,34 @@ import {MatInput} from "@angular/material/input";
 import {MessageComponent} from "../shared/chat/message/message.component";
 import {NgForOf, NgIf} from "@angular/common";
 import {MatMiniFabButton} from "@angular/material/button";
-import {MatDivider} from "@angular/material/divider";
-import {catchError, finalize, map, scan, switchMap, tap} from "rxjs/operators";
+import {catchError, finalize, tap} from "rxjs/operators";
 import {EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
 import {
   ChatMessageResponse,
-  ConversationsClient,
+  ConversationsClient, MarkAsReadCommand,
   SendMessageCommand
 } from "../web-api-client";
-import {AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {SnackbarService} from "../core/services/snackbar.service";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {toSignal} from "@angular/core/rxjs-interop";
+import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
 import {UsersClient} from "../auth-api-client";
 import {LanguageSupportService} from "../core/services/language-support.service";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../shared/loader/loader.component";
 import {HubService} from "../core/services/hub.service";
+import {UnreadMessagesService} from "../core/services/unread-messages.service";
 
 @Component({
   selector: 'app-chat-support',
   standalone: true,
   imports: [
-    MatFormFieldModule, MatInput, MatIcon, MessageComponent, NgForOf, MatMiniFabButton, MatDivider, ReactiveFormsModule, MatProgressSpinner, NgIf, LoaderComponent, TranslatePipe
+    MatFormFieldModule, MatInput, MatIcon, MessageComponent, NgForOf, MatMiniFabButton, ReactiveFormsModule, MatProgressSpinner, NgIf, LoaderComponent, TranslatePipe
   ],
   templateUrl: './chat-support.component.html',
   styleUrl: './chat-support.component.css'
 })
-export class ChatSupportComponent implements OnInit, AfterViewInit {
+export class ChatSupportComponent implements OnInit, AfterViewInit, OnDestroy {
 
   #language = inject(LanguageSupportService);
   #translate = inject(TranslateService);
@@ -50,6 +50,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
   #conversationsService = inject(ConversationsClient);
   #user = inject(UsersClient);
   #hub = inject(HubService);
+  #unreadService = inject(UnreadMessagesService);
 
   messages = signal<ChatMessageResponse[] | []>([]);
   conversationId = signal<string | null>(null);
@@ -81,17 +82,23 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
     this.getSupportConversationId();
     this.buildForm();
     this.getMessages();
+
     this.receiveMessage$
-      .pipe(takeUntil(this._onDestroy))
+      //.pipe(takeUntil(this._onDestroy))
+      //.pipe(takeUntilDestroyed())
       .subscribe((msg: any) => {
-        console.log('received', msg);
+        console.log('client received', msg);
         // prevent duplicates if needed
         //if (msg.conversationId !== this.conversationId()) return;
-        this.conversationId.set(msg.conversationId);
+
+        //this.conversationId.set(msg.conversationId);
         this.messages.update(list =>
           [...list, msg.message]
         );
-        console.log(this.messages())
+
+        if (msg.conversationId === this.conversationId()) {
+          this.markAsRead();
+        }
 
         setTimeout(() => {
           this.keepScrollAtBottom();
@@ -104,7 +111,10 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
     setTimeout(() => {
       this.keepScrollAtBottom();
     });
+  }
 
+  ngOnDestroy() {
+    this.conversationId.set(null);
   }
 
   buildForm(): any {
@@ -137,6 +147,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
       takeUntil(this._onDestroy),
       tap(conversationId => {
           this.conversationId.set(conversationId);
+          this.markAsRead();
         }
       ),
       catchError(_ => {
@@ -187,6 +198,20 @@ export class ChatSupportComponent implements OnInit, AfterViewInit {
       this.pageNumber++;
       this.getMessages();
     }
+  }
+
+  markAsRead() {
+    let cmd = new MarkAsReadCommand();
+    cmd.conversationId = this.conversationId();
+    this.#conversationsService.conversations_MarkAsRead(cmd).pipe(
+      takeUntil(this._onDestroy),
+      tap(() => {
+      this.#unreadService.reload();
+      }),
+      catchError(_ => {
+        return EMPTY;
+      })
+    ).subscribe();
   }
 
   sendMessage() {
