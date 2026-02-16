@@ -3,8 +3,13 @@
 namespace ArtsakhApp.Application.Notifications.Models.Commands;
 
 public record CreateTechnicalNotificationCommand(
-    string Title,
-    string? Body,
     NotificationTargetUserType TargetUserType,
     DateTimeOffset? StartDate,
-    DateTimeOffset? EndDate);
+    DateTimeOffset? EndDate,
+    List<NotificationTranslationDto> Translations);
+
+public record NotificationTranslationDto(
+    Language Language,
+    string Title,
+    string? Body
+);

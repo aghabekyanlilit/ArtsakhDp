@@ -1,6 +1,4 @@
-﻿using ArtsakhApp.Domain.Enums;
-
-namespace ArtsakhApp.Application.Notifications.Models.Responses;
+﻿namespace ArtsakhApp.Application.Notifications.Models.Responses;
 
 public class UserNotificationResponse
 {
@@ -9,12 +7,10 @@ public class UserNotificationResponse
     public string? Body { get; init; }
     public bool IsRead { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
-    public NotificationCategory Category { get; init; }
 }
 
 public enum NotificationFilterType
 {
     All = 0,
-    Read = 1,
-    Unread = 2
+    Unread = 1
 }

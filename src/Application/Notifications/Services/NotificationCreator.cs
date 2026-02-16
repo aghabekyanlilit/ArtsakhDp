@@ -4,6 +4,7 @@ using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.Notifications.Interfaces;
 using ArtsakhApp.Application.Notifications.Models.Commands;
+using ArtsakhApp.Application.Notifications.Models.Dtos;
 using ArtsakhApp.Application.Notifications.Models.Responses;
 using ArtsakhApp.Application.People.Queries;
 using ArtsakhApp.Domain.Entities.Chatting;
@@ -17,8 +18,7 @@ public class NotificationCreator(
     IPersonQueryService personQueryService,
     //ILogger<NotificationService> logger,
     IActionHistoryService actionHistoryService,
-    INotificationHub notificationHub,
-    ITechnicalNotificationScheduler technicalNotificationScheduler)
+    INotificationHub notificationHub)
     : INotificationCreator
 {
     private const int BatchSize = 300;
@@ -204,29 +204,56 @@ public class NotificationCreator(
         CreateTechnicalNotificationCommand command,
         CancellationToken cancellationToken)
     {
+        var defaultLanguage = Language.En;
+        var defaultTranslation = command.Translations.FirstOrDefault(t => t.Language == defaultLanguage)
+                                 ?? command.Translations.First();
+
         var notification = new Notification
         {
-            Title = command.Title,
-            Body = command.Body,
             Category = NotificationCategory.Technical,
+            Title = defaultTranslation.Title,
+            Body = defaultTranslation.Body,
             TargetUserType = command.TargetUserType,
             SendingTypes = new List<string> { NotificationSendingType.InApp.ToString() },
             StartDate = command.StartDate,
-            EndDate = command.EndDate
+            EndDate = command.EndDate,
+            Translations = command.Translations.Select(t => new NotificationTranslation
+            {
+                Language = t.Language,
+                Title = t.Title,
+                Body = t.Body
+            }).ToList()
         };
 
         await context.Notifications.AddAsync(notification, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        await SendBatchNotifications(notification, cancellationToken);
+        var technicalDto = new TechnicalNotificationDto(
+            Id: notification.Id,
+            CreatedAt: notification.Created,
+            StartDate: notification.StartDate,
+            EndDate: notification.EndDate,
+            Translations: notification.Translations
+                .Select(t => new NotificationTranslationDto(
+                    t.Language,
+                    t.Title,
+                    t.Body
+                ))
+                .ToList()
+        );
 
-        await technicalNotificationScheduler.ScheduleAsync(notification.Id, notification.StartDate, notification.EndDate, cancellationToken);
+        await notificationHub.SendTechnicalNotificationStartedAsync(
+            target: notification.TargetUserType,
+            notification: technicalDto
+        );
+
+        // await technicalNotificationScheduler.ScheduleAsync(notification.Id, notification.StartDate, notification.EndDate, cancellationToken);
 
         await actionHistoryService.CreateAsync(
             entityId: notification.Id,
             entityType: EntityType.Notification,
             eventType: HistoryEventType.Created,
-            targetDisplayName: notification.Title,
+            targetDisplayName: defaultTranslation.Title,
             cancellationToken: cancellationToken
         );
 

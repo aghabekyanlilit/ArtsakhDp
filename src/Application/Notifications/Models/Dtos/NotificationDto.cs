@@ -1,6 +1,6 @@
 ﻿using ArtsakhApp.Domain.Enums;
 
-namespace ArtsakhApp.Application.Notifications.Models.Responses;
+namespace ArtsakhApp.Application.Notifications.Models.Dtos;
 
 public record NotificationDto(
     Guid Id,

@@ -24,7 +24,7 @@ public static class DependencyInjection
         });
 
         builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
-        builder.Services.AddScoped<ITechnicalNotificationScheduler, TechnicalNotificationScheduler>();
+        //builder.Services.AddScoped<ITechnicalNotificationScheduler, TechnicalNotificationScheduler>();
 
         builder.Services.AddHttpContextAccessor();
 

@@ -13475,11 +13475,10 @@ export interface ICreateNotificationForUserCommand {
 }
 
 export class CreateTechnicalNotificationCommand implements ICreateTechnicalNotificationCommand {
-    title?: string;
-    body?: string | undefined;
     targetUserType?: NotificationTargetUserType;
     startDate?: Date | undefined;
     endDate?: Date | undefined;
+    translations?: NotificationTranslationDto[];
 
     constructor(data?: ICreateTechnicalNotificationCommand) {
         if (data) {
@@ -13492,11 +13491,14 @@ export class CreateTechnicalNotificationCommand implements ICreateTechnicalNotif
 
     init(_data?: any) {
         if (_data) {
-            this.title = _data["title"];
-            this.body = _data["body"];
             this.targetUserType = _data["targetUserType"];
             this.startDate = _data["startDate"] ? new Date(_data["startDate"].toString()) : <any>undefined;
             this.endDate = _data["endDate"] ? new Date(_data["endDate"].toString()) : <any>undefined;
+            if (Array.isArray(_data["translations"])) {
+                this.translations = [] as any;
+                for (let item of _data["translations"])
+                    this.translations!.push(NotificationTranslationDto.fromJS(item));
+            }
         }
     }
 
@@ -13509,21 +13511,23 @@ export class CreateTechnicalNotificationCommand implements ICreateTechnicalNotif
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["title"] = this.title;
-        data["body"] = this.body;
         data["targetUserType"] = this.targetUserType;
         data["startDate"] = this.startDate ? this.startDate.toISOString() : <any>undefined;
         data["endDate"] = this.endDate ? this.endDate.toISOString() : <any>undefined;
+        if (Array.isArray(this.translations)) {
+            data["translations"] = [];
+            for (let item of this.translations)
+                data["translations"].push(item.toJSON());
+        }
         return data;
     }
 }
 
 export interface ICreateTechnicalNotificationCommand {
-    title?: string;
-    body?: string | undefined;
     targetUserType?: NotificationTargetUserType;
     startDate?: Date | undefined;
     endDate?: Date | undefined;
+    translations?: NotificationTranslationDto[];
 }
 
 export enum NotificationTargetUserType {
@@ -13531,6 +13535,50 @@ export enum NotificationTargetUserType {
     Employee = 1,
     Customer = 2,
     Both = 3,
+}
+
+export class NotificationTranslationDto implements INotificationTranslationDto {
+    language?: Language;
+    title?: string;
+    body?: string | undefined;
+
+    constructor(data?: INotificationTranslationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.language = _data["language"];
+            this.title = _data["title"];
+            this.body = _data["body"];
+        }
+    }
+
+    static fromJS(data: any): NotificationTranslationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new NotificationTranslationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["language"] = this.language;
+        data["title"] = this.title;
+        data["body"] = this.body;
+        return data;
+    }
+}
+
+export interface INotificationTranslationDto {
+    language?: Language;
+    title?: string;
+    body?: string | undefined;
 }
 
 export class PaginatedListOfUserNotificationResponse implements IPaginatedListOfUserNotificationResponse {
@@ -13603,7 +13651,6 @@ export class UserNotificationResponse implements IUserNotificationResponse {
     body?: string | undefined;
     isRead?: boolean;
     createdAt?: Date;
-    category?: NotificationCategory;
 
     constructor(data?: IUserNotificationResponse) {
         if (data) {
@@ -13621,7 +13668,6 @@ export class UserNotificationResponse implements IUserNotificationResponse {
             this.body = _data["body"];
             this.isRead = _data["isRead"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
-            this.category = _data["category"];
         }
     }
 
@@ -13639,7 +13685,6 @@ export class UserNotificationResponse implements IUserNotificationResponse {
         data["body"] = this.body;
         data["isRead"] = this.isRead;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
-        data["category"] = this.category;
         return data;
     }
 }
@@ -13650,31 +13695,23 @@ export interface IUserNotificationResponse {
     body?: string | undefined;
     isRead?: boolean;
     createdAt?: Date;
-    category?: NotificationCategory;
-}
-
-export enum NotificationCategory {
-    Personal = 1,
-    Technical = 2,
 }
 
 export enum NotificationFilterType {
     All = 0,
-    Read = 1,
-    Unread = 2,
+    Unread = 1,
 }
 
-export class TechnicalNotificationResponse implements ITechnicalNotificationResponse {
+export class BaseTechnicalNotificationResponse implements IBaseTechnicalNotificationResponse {
     id?: string;
     title?: string;
     body?: string | undefined;
     startDate?: Date | undefined;
     endDate?: Date | undefined;
     created?: Date;
-    isRead?: boolean;
     status?: NotificationStatus;
 
-    constructor(data?: ITechnicalNotificationResponse) {
+    constructor(data?: IBaseTechnicalNotificationResponse) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -13691,14 +13728,13 @@ export class TechnicalNotificationResponse implements ITechnicalNotificationResp
             this.startDate = _data["startDate"] ? new Date(_data["startDate"].toString()) : <any>undefined;
             this.endDate = _data["endDate"] ? new Date(_data["endDate"].toString()) : <any>undefined;
             this.created = _data["created"] ? new Date(_data["created"].toString()) : <any>undefined;
-            this.isRead = _data["isRead"];
             this.status = _data["status"];
         }
     }
 
-    static fromJS(data: any): TechnicalNotificationResponse {
+    static fromJS(data: any): BaseTechnicalNotificationResponse {
         data = typeof data === 'object' ? data : {};
-        let result = new TechnicalNotificationResponse();
+        let result = new BaseTechnicalNotificationResponse();
         result.init(data);
         return result;
     }
@@ -13711,21 +13747,52 @@ export class TechnicalNotificationResponse implements ITechnicalNotificationResp
         data["startDate"] = this.startDate ? this.startDate.toISOString() : <any>undefined;
         data["endDate"] = this.endDate ? this.endDate.toISOString() : <any>undefined;
         data["created"] = this.created ? this.created.toISOString() : <any>undefined;
-        data["isRead"] = this.isRead;
         data["status"] = this.status;
         return data;
     }
 }
 
-export interface ITechnicalNotificationResponse {
+export interface IBaseTechnicalNotificationResponse {
     id?: string;
     title?: string;
     body?: string | undefined;
     startDate?: Date | undefined;
     endDate?: Date | undefined;
     created?: Date;
-    isRead?: boolean;
     status?: NotificationStatus;
+}
+
+export class TechnicalNotificationResponse extends BaseTechnicalNotificationResponse implements ITechnicalNotificationResponse {
+    targetUserType?: NotificationTargetUserType;
+
+    constructor(data?: ITechnicalNotificationResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.targetUserType = _data["targetUserType"];
+        }
+    }
+
+    static override fromJS(data: any): TechnicalNotificationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new TechnicalNotificationResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["targetUserType"] = this.targetUserType;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface ITechnicalNotificationResponse extends IBaseTechnicalNotificationResponse {
+    targetUserType?: NotificationTargetUserType;
 }
 
 export enum NotificationStatus {

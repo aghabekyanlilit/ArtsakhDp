@@ -388,6 +388,32 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.NotificationTranslation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("NotificationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NotificationId");
+
+                    b.ToTable("NotificationTranslation");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.NotificationUserFilter", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2077,6 +2103,17 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("NotificationUserFilter");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.NotificationTranslation", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.Chatting.Notification", "Notification")
+                        .WithMany("Translations")
+                        .HasForeignKey("NotificationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Notification");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.UserNotification", b =>
                 {
                     b.HasOne("ArtsakhApp.Domain.Entities.Chatting.Notification", "Notification")
@@ -2494,6 +2531,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Notification", b =>
                 {
+                    b.Navigation("Translations");
+
                     b.Navigation("UserNotifications");
                 });
 

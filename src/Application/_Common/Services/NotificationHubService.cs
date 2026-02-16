@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Interfaces;
-using ArtsakhApp.Application.Notifications.Models.Responses;
+using ArtsakhApp.Application.Notifications.Models.Dtos;
+using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.SignalR;
 
 namespace ArtsakhApp.Application._Common.Services;
@@ -32,22 +33,41 @@ public class NotificationHubService : INotificationHub
             .SendAsync("ReceiveNotification", notification);
     }
 
-    public async Task SendTechnicalNotificationsAsync(
-        IEnumerable<string> userIds,
-        NotificationDto notification)
+    public async Task SendTechnicalNotificationStartedAsync(
+        NotificationTargetUserType target,
+        TechnicalNotificationDto notification)
     {
-        await _hubContext
-            .Clients
-            .Users(userIds)
-            .SendAsync("ReceiveTechnicalNotification", notification);
+        if (target.HasFlag(NotificationTargetUserType.Employee))
+        {
+            await _hubContext.Clients
+                .Group("Employees")
+                .SendAsync("ReceiveTechnicalNotification", notification);
+        }
+
+        if (target.HasFlag(NotificationTargetUserType.Customer))
+        {
+            await _hubContext.Clients
+                .Group("Customers")
+                .SendAsync("ReceiveTechnicalNotification", notification);
+        }
     }
+
     public async Task SendTechnicalNotificationExpiredAsync(
-        IEnumerable<string> userIds,
+        NotificationTargetUserType target,
         Guid notificationId)
     {
-        await _hubContext
-            .Clients
-            .Users(userIds)
-            .SendAsync("TechnicalNotificationExpired", notificationId);
+        if (target.HasFlag(NotificationTargetUserType.Employee))
+        {
+            await _hubContext.Clients
+                .Group("Employees")
+                .SendAsync("TechnicalNotificationExpired", notificationId);
+        }
+
+        if (target.HasFlag(NotificationTargetUserType.Customer))
+        {
+            await _hubContext.Clients
+                .Group("Customers")
+                .SendAsync("TechnicalNotificationExpired", notificationId);
+        }
     }
 }

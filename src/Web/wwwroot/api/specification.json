@@ -4333,13 +4333,30 @@
         "operationId": "Notifications_GetUserNotifications",
         "parameters": [
           {
+            "name": "SkipCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "byte"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Filter",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/NotificationFilterType"
+            },
+            "x-position": 2
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 1
+            "x-position": 3
           },
           {
             "name": "PageSize",
@@ -4348,7 +4365,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 2
+            "x-position": 4
           }
         ],
         "responses": {
@@ -11186,13 +11203,6 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "title": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string",
-            "nullable": true
-          },
           "targetUserType": {
             "$ref": "#/components/schemas/NotificationTargetUserType"
           },
@@ -11205,6 +11215,12 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationTranslationDto"
+            }
           }
         }
       },
@@ -11224,6 +11240,22 @@
           2,
           3
         ]
+      },
+      "NotificationTranslationDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "nullable": true
+          }
+        }
       },
       "PaginatedListOfUserNotificationResponse": {
         "type": "object",
@@ -11279,7 +11311,35 @@
           }
         }
       },
+      "NotificationFilterType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "All",
+          "Unread"
+        ],
+        "enum": [
+          0,
+          1
+        ]
+      },
       "TechnicalNotificationResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseTechnicalNotificationResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "targetUserType": {
+                "$ref": "#/components/schemas/NotificationTargetUserType"
+              }
+            }
+          }
+        ]
+      },
+      "BaseTechnicalNotificationResponse": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -11307,9 +11367,6 @@
           "created": {
             "type": "string",
             "format": "date-time"
-          },
-          "isRead": {
-            "type": "boolean"
           },
           "status": {
             "$ref": "#/components/schemas/NotificationStatus"

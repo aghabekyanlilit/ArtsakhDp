@@ -13,25 +13,30 @@ public class TechnicalNotificationService(
     IApplicationDbContext context,
     ICurrentUserService currentUserService) : ITechnicalNotificationService
 {
-    public async Task<List<TechnicalNotificationResponse>> GetActiveTechnicalNotificationsAsync(
+    public async Task<List<BaseTechnicalNotificationResponse>> GetActiveTechnicalNotificationsAsync(
         CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
 
-        var notifications = await context.UserNotifications
+        var isEmployee = currentUserService.IsEmployee();
+        var isCustomer = !isEmployee;
+
+        var notifications = await context.Notifications
             .AsNoTracking()
-            .Where(un => un.UserId == currentUserService.Id
-                         && un.Notification.Category == NotificationCategory.Technical
-                         && (un.Notification.StartDate == null || un.Notification.StartDate <= now)
-                         && (un.Notification.EndDate == null || un.Notification.EndDate >= now))
-            .OrderByDescending(un => un.Notification.StartDate)
-            .Select(un => new TechnicalNotificationResponse
+            .Where(un => un.Category == NotificationCategory.Technical
+                         && (un.StartDate == null || un.StartDate <= now)
+                         && (un.EndDate == null || un.EndDate >= now)
+                         && (
+                             (isEmployee && un.TargetUserType.HasFlag(NotificationTargetUserType.Employee)) ||
+                             (isCustomer && un.TargetUserType.HasFlag(NotificationTargetUserType.Customer))
+                         ))
+            .OrderByDescending(un => un.StartDate)
+            .Select(un => new BaseTechnicalNotificationResponse
             {
-                Id = un.NotificationId,
-                Title = un.Notification.Title,
-                Body = un.Notification.Body,
-                Created = un.Notification.Created,
-                IsRead = un.IsRead
+                Id = un.Id,
+                Title = un.Title,
+                Body = un.Body,
+                Created = un.Created
             })
             .ToListAsync(cancellationToken);
 
@@ -56,6 +61,7 @@ public class TechnicalNotificationService(
                 Created = n.Created,
                 StartDate = n.StartDate,
                 EndDate = n.EndDate,
+                TargetUserType = n.TargetUserType,
                 Status =
                     n.StartDate.HasValue && now < n.StartDate.Value
                         ? NotificationStatus.Pending

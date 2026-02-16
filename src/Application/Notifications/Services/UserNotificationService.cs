@@ -26,7 +26,6 @@ public class UserNotificationService(
 
         baseQuery = request.Filter switch
         {
-            NotificationFilterType.Read => baseQuery.Where(un => un.IsRead),
             NotificationFilterType.Unread => baseQuery.Where(un => !un.IsRead),
             _ => baseQuery
         };
@@ -42,8 +41,7 @@ public class UserNotificationService(
                 Title = un.Notification.Title,
                 Body = un.Notification.Body,
                 CreatedAt = un.Notification.Created,
-                IsRead = un.IsRead,
-                Category = un.Notification.Category
+                IsRead = un.IsRead
             });
 
         return await query.PaginatedListAsync(

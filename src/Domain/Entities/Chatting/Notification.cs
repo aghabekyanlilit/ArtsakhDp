@@ -17,4 +17,5 @@ public class Notification : BaseAuditableEntity
     public NotificationUserFilter? NotificationUserFilter { get; set; }
 
     public ICollection<UserNotification> UserNotifications { get; set; } = new List<UserNotification>();
+    public ICollection<NotificationTranslation> Translations { get; set; } = new List<NotificationTranslation>();
 }

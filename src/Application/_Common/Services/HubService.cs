@@ -13,8 +13,17 @@ public class HubService : Hub
         if (string.IsNullOrEmpty(userId))
             throw new HubException("User is not authenticated.");
 
-        // Optional: update online status in DB if you want persistent online badges
-        // await _conversationService.SetSignalROnlineAsync(userId, true, Context.ConnectionAborted);
+        var user = Context.User;
+
+        if (user?.Identity?.IsAuthenticated != true)
+        {
+            throw new HubException("User is not authenticated.");
+        }
+
+        if (user.IsInRole("Customer"))
+            await Groups.AddToGroupAsync(Context.ConnectionId, "Customers");
+        else
+            await Groups.AddToGroupAsync(Context.ConnectionId, "Employees");
 
         await base.OnConnectedAsync();
     }

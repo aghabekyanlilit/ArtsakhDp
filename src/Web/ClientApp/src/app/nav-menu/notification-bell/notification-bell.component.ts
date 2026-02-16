@@ -112,7 +112,7 @@ export class NotificationBellComponent
 
   onTabChanged(index: number) {
     const type =
-      index === 0 ? NotificationFilterType.Unread : NotificationFilterType.Read;
+      index === 0 ? NotificationFilterType.All : NotificationFilterType.Unread;
 
     this.store.setFilter(type);
   }
