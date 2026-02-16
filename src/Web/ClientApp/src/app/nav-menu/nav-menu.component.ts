@@ -15,6 +15,7 @@ import { BreadcrumbComponent } from '../shared/breadcrumb/breadcrumb.component';
 import { MatTooltip } from '@angular/material/tooltip';
 import { UnreadMessagesService } from '../core/services/unread-messages.service';
 import { NotificationBellComponent } from './notification-bell/notification-bell.component';
+import {MatBadge} from "@angular/material/badge";
 
 @Component({
   selector: 'app-nav-menu',
@@ -32,6 +33,7 @@ import { NotificationBellComponent } from './notification-bell/notification-bell
     BreadcrumbComponent,
     MatTooltip,
     NotificationBellComponent,
+    MatBadge,
   ],
 })
 export class NavMenuComponent implements OnInit {
