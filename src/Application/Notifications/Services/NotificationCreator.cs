@@ -1,0 +1,235 @@
+﻿using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application.ActionHistories;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.EmailSender;
+using ArtsakhApp.Application.Notifications.Interfaces;
+using ArtsakhApp.Application.Notifications.Models.Commands;
+using ArtsakhApp.Application.Notifications.Models.Responses;
+using ArtsakhApp.Application.People.Queries;
+using ArtsakhApp.Domain.Entities.Chatting;
+using ArtsakhApp.Domain.Enums;
+
+namespace ArtsakhApp.Application.Notifications.Services;
+
+public class NotificationCreator(
+    IApplicationDbContext context,
+    IEmailSenderService emailSenderService,
+    IPersonQueryService personQueryService,
+    //ILogger<NotificationService> logger,
+    IActionHistoryService actionHistoryService,
+    INotificationHub notificationHub,
+    ITechnicalNotificationScheduler technicalNotificationScheduler)
+    : INotificationCreator
+{
+    private const int BatchSize = 300;
+
+    public async Task<Guid> CreateByFilterAsync(CreateNotificationByFilterCommand request,
+        CancellationToken cancellationToken)
+    {
+        var users = personQueryService.GetUsersForNotification(request.Query);
+
+        var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
+
+        notification.Category = NotificationCategory.Personal;
+        notification.TargetUserType = NotificationTargetUserType.Customer;
+
+        notification.UserNotifications = await users
+            .Where(u => u.User != null)
+            .Select(u => new UserNotification(
+                u.User!.Id,
+                u.User.Email ?? string.Empty,
+                u.User.PhoneNumber ?? string.Empty,
+                notification.Id))
+            .ToHashSetAsync(cancellationToken);
+
+        notification.NotificationUserFilter = new NotificationUserFilter()
+        {
+            BirthdateStart = request.Query.BirthdateStart,
+            BirthdateEnd = request.Query.BirthdateEnd,
+            Gender = request.Query.Gender,
+            Status = request.Query.Status,
+            RegistrationAddressRepublicId = request.Query.RegistrationAddressRepublicId,
+            RegistrationAddressProvinceId = request.Query.RegistrationAddressProvinceId,
+            RegistrationAddressCommunityId = request.Query.RegistrationAddressCommunityId,
+            ResidentialAddressRepublicId = request.Query.ResidentialAddressRepublicId,
+            ResidentialAddressProvinceId = request.Query.ResidentialAddressProvinceId,
+            ResidentialAddressCommunityId = request.Query.ResidentialAddressCommunityId,
+            BirthplaceRepublicId = request.Query.BirthplaceRepublicId,
+            BirthplaceProvinceId = request.Query.BirthplaceProvinceId,
+            BirthplaceCommunityId = request.Query.BirthplaceCommunityId
+        };
+
+        await context.Notifications.AddAsync(notification, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        await SendBatchNotifications(notification, cancellationToken);
+
+        await actionHistoryService.CreateAsync(
+               entityId: notification.Id,
+               entityType: EntityType.Notification,
+               eventType: HistoryEventType.Created,
+               targetDisplayName: notification.Title,
+               cancellationToken: cancellationToken
+           );
+
+        return notification.Id;
+    }
+
+    public async Task<Guid> CreateByUsersAsync(CreateNotificationByUsersCommand request,
+      CancellationToken cancellationToken)
+    {
+        var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
+
+        notification.UserNotifications = await context.Users
+            .Where(u => request.UserIds.Contains(u.Id))
+            .Select(u => new UserNotification(u.Id, u.Email, u.PhoneNumber, notification.Id))
+            .ToListAsync(cancellationToken);
+
+        await context.Notifications.AddAsync(notification, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        await SendBatchNotifications(notification, cancellationToken);
+
+        await actionHistoryService.CreateAsync(
+            entityId: notification.Id,
+            entityType: EntityType.Notification,
+            eventType: HistoryEventType.Created,
+            targetDisplayName: notification.Title,
+            cancellationToken: cancellationToken
+        );
+
+        return notification.Id;
+    }
+
+    private Notification CreateNotificationEntity(string title, string? body, ISet<NotificationSendingType> sendingTypes)
+    {
+        var sendingTypesList = sendingTypes
+            .Select(s => s.ToString())
+            .Distinct()
+            .ToList();
+
+        if (!sendingTypesList.Contains(NotificationSendingType.InApp.ToString()))
+            sendingTypesList.Add(NotificationSendingType.InApp.ToString());
+
+        return new Notification
+        {
+            Title = title,
+            Body = body,
+            SendingTypes = sendingTypesList
+        };
+    }
+
+    private async Task SendBatchNotifications(Notification notification, CancellationToken cancellationToken)
+    {
+        var batches = notification.UserNotifications.Chunk(BatchSize);
+
+        foreach (var batch in batches)
+        {
+            var notificationDto = new NotificationDto(
+                Id: notification.Id,
+                Title: notification.Title,
+                Body: notification.Body,
+                CreatedAt: notification.Created,
+                StartDate: notification.StartDate,
+                EndDate: notification.EndDate,
+                Category: notification.Category
+            );
+
+            if (notification.SendingTypes.Contains(NotificationSendingType.InApp.ToString()))
+            {
+                var userIds = batch.Select(u => u.UserId).ToList();
+                await notificationHub.SendNotificationsAsync(userIds, notificationDto);
+
+                foreach (var userNotification in batch)
+                    userNotification.State = SendingState.Sent;
+            }
+
+            var emailBatch = batch
+                .Where(u => notification.SendingTypes.Contains(NotificationSendingType.Email.ToString()))
+                .Select(u => u.UserEmail!)
+                .ToList();
+
+            if (emailBatch.Any())
+            {
+                var success = await emailSenderService.SendEmailsAsync(
+                    emailBatch,
+                    notification.Title,
+                    notification.Title,
+                    notification.Body ?? string.Empty,
+                    cancellationToken
+                );
+
+                foreach (var userNotification in batch)
+                {
+                    if (notification.SendingTypes.Contains(NotificationSendingType.Email.ToString()))
+                        userNotification.State = success ? SendingState.Sent : SendingState.Failed;
+                }
+            }
+
+            await context.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    public async Task<Guid> CreateForUserAsync(CreateNotificationForUserCommand command, CancellationToken cancellationToken)
+    {
+        var notification = CreateNotificationEntity(command.Title, command.Body, command.SendingTypes);
+
+        notification.Category = NotificationCategory.Personal;
+        notification.TargetUserType = NotificationTargetUserType.Customer;
+
+        var user = await context.Users.FirstOrDefaultAsync(u => u.Id == command.UserId, cancellationToken)
+            ?? throw new ArgumentException($"User with Id {command.UserId} not found");
+
+        notification.UserNotifications.Add(
+                new UserNotification(user.Id, user.Email, user.PhoneNumber, notification.Id)
+        );
+
+        await context.Notifications.AddAsync(notification, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        await SendBatchNotifications(notification, cancellationToken);
+
+        await actionHistoryService.CreateAsync(
+            entityId: notification.Id,
+            entityType: EntityType.Notification,
+            eventType: HistoryEventType.Created,
+            targetDisplayName: notification.Title,
+            cancellationToken: cancellationToken
+        );
+
+        return notification.Id;
+    }
+
+    public async Task<Guid> CreateTechnicalAsync(
+        CreateTechnicalNotificationCommand command,
+        CancellationToken cancellationToken)
+    {
+        var notification = new Notification
+        {
+            Title = command.Title,
+            Body = command.Body,
+            Category = NotificationCategory.Technical,
+            TargetUserType = command.TargetUserType,
+            SendingTypes = new List<string> { NotificationSendingType.InApp.ToString() },
+            StartDate = command.StartDate?.UtcDateTime,
+            EndDate = command.EndDate?.UtcDateTime
+        };
+
+        await context.Notifications.AddAsync(notification, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        await SendBatchNotifications(notification, cancellationToken);
+
+        await technicalNotificationScheduler.ScheduleAsync(notification.Id, notification.StartDate, notification.EndDate, cancellationToken);
+
+        await actionHistoryService.CreateAsync(
+            entityId: notification.Id,
+            entityType: EntityType.Notification,
+            eventType: HistoryEventType.Created,
+            targetDisplayName: notification.Title,
+            cancellationToken: cancellationToken
+        );
+
+        return notification.Id;
+    }
+}

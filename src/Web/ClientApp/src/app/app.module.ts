@@ -37,6 +37,7 @@ import { LoaderComponent } from './shared/loader/loader.component';
 import { UserService } from './admin/user/user.service';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
+import { TechnicalNoitificationPopupComponent } from './shared/technical-noitification-popup/technical-noitification-popup.component';
 
 registerLocaleData(localeHy, 'hy-AM');
 
@@ -89,6 +90,7 @@ export function initializeLanguageService(
     FileSelectorComponent,
     MatProgressSpinner,
     LoaderComponent,
+    TechnicalNoitificationPopupComponent
   ],
   providers: [
     AppInitializeService,

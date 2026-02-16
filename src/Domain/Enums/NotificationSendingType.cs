@@ -2,6 +2,7 @@ namespace ArtsakhApp.Domain.Enums;
 
 public enum NotificationSendingType
 {
-    Email,
-    Sms
+    InApp = 1,
+    Email = 2,
+    Sms = 3
 }

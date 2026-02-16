@@ -7,7 +7,10 @@ public class UserNotification : BaseEntity
     public string? UserPhoneNumber { get; set; }
     public User User { set; get; }
     public SendingState State { get; set; }
-    
+
+    public bool IsRead { get; set; }
+    public DateTimeOffset? ReadAt { get; set; }
+
     public Notification Notification { get; set; }
     public Guid NotificationId { get; set; }
 

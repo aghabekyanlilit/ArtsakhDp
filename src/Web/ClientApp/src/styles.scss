@@ -513,3 +513,10 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     }
   }
 }
+
+.mat-mdc-menu-panel.notifications-menu {
+  min-width: 420px !important;
+  max-width: 420px !important;
+  max-height: 600px;
+  --mat-menu-container-color: white;
+}

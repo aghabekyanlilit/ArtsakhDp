@@ -1,10 +1,13 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Filters;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Infrastructure.Data;
+using ArtsakhApp.Infrastructure.Services;
 using Microsoft.AspNetCore.Mvc;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using OpenIddict.Validation.AspNetCore;
+using Quartz;
 
 namespace ArtsakhApp.Web;
 
@@ -13,6 +16,15 @@ public static class DependencyInjection
     public static IHostApplicationBuilder AddWebServices(this IHostApplicationBuilder builder, IConfiguration configuration)
     {
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+
+        builder.Services.AddQuartz(options =>
+        {
+            options.UseSimpleTypeLoader();
+            options.UseInMemoryStore();
+        });
+
+        builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
+        builder.Services.AddScoped<ITechnicalNotificationScheduler, TechnicalNotificationScheduler>();
 
         builder.Services.AddHttpContextAccessor();
 

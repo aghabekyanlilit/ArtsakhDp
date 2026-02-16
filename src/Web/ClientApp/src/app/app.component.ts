@@ -2,10 +2,11 @@ import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {provideNativeDateAdapter} from "@angular/material/core";
 import {NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {filter, map, tap} from "rxjs/operators";
+import {tap} from "rxjs/operators";
 import {UserService} from "./admin/user/user.service";
 import {LanguageSupportService} from "./core/services/language-support.service";
 import { OidcSecurityService } from "angular-auth-oidc-client";
+import { TechnicalNoitificationPopupComponent } from './shared/technical-noitification-popup/technical-noitification-popup.component';
 
 @Component({
   selector: 'app-root',

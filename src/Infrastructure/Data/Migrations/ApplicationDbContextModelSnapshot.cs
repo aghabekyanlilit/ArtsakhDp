@@ -336,30 +336,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.ToTable("ConversationParticipants");
                 });
 
-            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Message", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Body")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("Created")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("SenderId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SenderId");
-
-                    b.ToTable("Messages");
-                });
-
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -369,11 +345,17 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("Body")
                         .HasColumnType("text");
 
+                    b.Property<int>("Category")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset>("Created")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("EndDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
@@ -387,6 +369,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.PrimitiveCollection<string[]>("SendingTypes")
                         .IsRequired()
                         .HasColumnType("text[]");
+
+                    b.Property<DateTimeOffset?>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TargetUserType")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -450,73 +438,20 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.ToTable("NotificationUserFilter");
                 });
 
-            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.TechnicalNotification", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Body")
-                        .HasColumnType("text");
-
-                    b.Property<DateTimeOffset>("Created")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("text");
-
-                    b.Property<DateTimeOffset>("LastModified")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("text");
-
-                    b.PrimitiveCollection<string[]>("SendingTypes")
-                        .IsRequired()
-                        .HasColumnType("text[]");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("TechnicalNotifications");
-                });
-
-            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.UserMessage", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("MessageId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("State")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MessageId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("UserMessages");
-                });
-
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.UserNotification", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("NotificationId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("State")
                         .HasColumnType("integer");
@@ -2133,17 +2068,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Message", b =>
-                {
-                    b.HasOne("ArtsakhApp.Domain.Entities.User", "Sender")
-                        .WithMany()
-                        .HasForeignKey("SenderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Sender");
-                });
-
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Notification", b =>
                 {
                     b.HasOne("ArtsakhApp.Domain.Entities.Chatting.NotificationUserFilter", "NotificationUserFilter")
@@ -2151,25 +2075,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasForeignKey("ArtsakhApp.Domain.Entities.Chatting.Notification", "NotificationUserFilterId");
 
                     b.Navigation("NotificationUserFilter");
-                });
-
-            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.UserMessage", b =>
-                {
-                    b.HasOne("ArtsakhApp.Domain.Entities.Chatting.Message", "Message")
-                        .WithMany("UserMessages")
-                        .HasForeignKey("MessageId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("ArtsakhApp.Domain.Entities.User", "User")
-                        .WithMany("UserMessages")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Message");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.UserNotification", b =>
@@ -2587,11 +2492,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("Participants");
                 });
 
-            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Message", b =>
-                {
-                    b.Navigation("UserMessages");
-                });
-
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Notification", b =>
                 {
                     b.Navigation("UserNotifications");
@@ -2656,8 +2556,6 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.User", b =>
                 {
                     b.Navigation("EmployeeProfile");
-
-                    b.Navigation("UserMessages");
 
                     b.Navigation("UserNotifications");
                 });

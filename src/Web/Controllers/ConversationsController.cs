@@ -26,20 +26,12 @@ public class ConversationsController(IConversationService conversationService) :
     [HttpGet("messages")]
     [Authorize(Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<PaginatedList<ChatMessageResponse>>> GetMessages(
-        [FromQuery] GetMessagesQuery query, CancellationToken ct)
+        [FromQuery] GetMessagesQuery query, 
+        CancellationToken cancellationToken)
     {
-        var messages = await conversationService.GetMessagesAsync(query, ct);
+        var messages = await conversationService.GetMessagesAsync(query, cancellationToken);
         return Ok(messages);
     }
-
-    //[HttpPost("get-or-create")]
-    //[ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
-    //[ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    //public async Task<IActionResult> GetOrCreate([FromBody] GetOrCreateConversationCommand command, CancellationToken ct)
-    //{
-    //    var conversationId = await conversationService.GetOrCreateConversationAsync(command, ct);
-    //    return Ok(conversationId);
-    //}
 
     [HttpGet("with-user")]
     [Authorize(Policy = Policies.EmployeeOnly)]
@@ -76,7 +68,7 @@ public class ConversationsController(IConversationService conversationService) :
     [HttpGet("support-messages")]
     public async Task<ActionResult<PaginatedList<ChatMessageResponse>>> GetAllSupportMessages(
        [FromQuery] GetSupportMessagesQuery request,
-       CancellationToken cancellationToken = default)
+       CancellationToken cancellationToken)
     {
         var paginatedMessages = await conversationService
             .GetAllSupportMessages(request, cancellationToken);

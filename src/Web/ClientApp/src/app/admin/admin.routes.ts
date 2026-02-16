@@ -155,6 +155,12 @@ export const adminRoutes: Routes = [
           },
         ],
       },
+      {
+        path: 'notifications',
+        data: { breadcrumb: 'breadcrumb.notifications' },
+        loadChildren: () =>
+          import('./notifications/notifications.routes').then((file) => file.NOTIFICATIONS_ROUTES),
+      },
       ...notificationsRoutes,
     ],
   },

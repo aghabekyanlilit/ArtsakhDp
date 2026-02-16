@@ -1,50 +1,82 @@
-import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
-import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {MatButtonModule} from "@angular/material/button";
-import {MatTableDataSource, MatTableModule} from "@angular/material/table";
-import {MatCheckboxModule} from "@angular/material/checkbox";
-import {MatDividerModule} from "@angular/material/divider";
-import {MatSidenavModule} from "@angular/material/sidenav";
-import {MatFormFieldModule} from "@angular/material/form-field";
-import {MatIconModule} from "@angular/material/icon";
-import {MatInputModule} from "@angular/material/input";
-import {MatMenuModule} from "@angular/material/menu";
-import {MatPaginator, MatPaginatorModule, PageEvent} from "@angular/material/paginator";
-import {MatSelectModule} from "@angular/material/select";
-import {MatTabsModule} from "@angular/material/tabs";
-import {DatePipe, NgClass, NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
-import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {MatDialog} from "@angular/material/dialog";
-import {concatMap, debounceTime, filter, finalize, throwError} from "rxjs";
-import {IdentityDocumentType, Language, PersonResponse, VerificationStatus} from "../../web-api-client";
-import {Role} from "../../core/enums/role.enum";
-import {MatTooltipModule} from "@angular/material/tooltip";
-import {catchError, map, tap} from "rxjs/operators";
-import {DisableUserCommand, InformationType} from "../../auth-api-client";
-import {AddressFormComponent} from "../../shared/address-form/address-form.component";
-import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
-import {TranslateDataComponent} from "./translate-data/translate-data.component";
-import {Messages} from "../../core/constants/messages";
-import {UserService} from "../user/user.service";
-import {DisableUserDialogComponent} from "../user/disable-user-dialog/disable-user-dialog.component";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {getActionType} from "../lost-properties/change-status/getActionType";
-import {HasPermissionDirective} from "../../core/directives/permissions/has-permission.directive";
-import {ChangeStatusComponent} from "../lost-properties/change-status/change-status.component";
-import {VerificationStatusComponent} from "../../shared/verification-status/verification-status.component";
-import {CustomersResponse} from "../../resolvers/people/people.resolver";
-import {LoaderComponent} from "../../shared/loader/loader.component";
-import {PeopleService} from "./people.service";
-import {SnackbarService} from "../../core/services/snackbar.service";
-import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import {
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import {
+  MatPaginator,
+  MatPaginatorModule,
+  PageEvent,
+} from '@angular/material/paginator';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTabsModule } from '@angular/material/tabs';
+import {
+  DatePipe,
+  NgClass,
+  NgForOf,
+  NgIf,
+  NgTemplateOutlet,
+} from '@angular/common';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { concatMap, debounceTime, filter, finalize, throwError } from 'rxjs';
+import {
+  IdentityDocumentType,
+  Language,
+  PersonResponse,
+  VerificationStatus,
+} from '../../web-api-client';
+import { Role } from '../../core/enums/role.enum';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { catchError, map, tap } from 'rxjs/operators';
+import { DisableUserCommand, InformationType } from '../../auth-api-client';
+import { AddressFormComponent } from '../../shared/address-form/address-form.component';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import {
+  MatDatepicker,
+  MatDatepickerInput,
+  MatDatepickerToggle,
+} from '@angular/material/datepicker';
+import { TranslateDataComponent } from './translate-data/translate-data.component';
+import { Messages } from '../../core/constants/messages';
+import { UserService } from '../user/user.service';
+import { DisableUserDialogComponent } from '../user/disable-user-dialog/disable-user-dialog.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { getActionType } from '../lost-properties/change-status/getActionType';
+import { HasPermissionDirective } from '../../core/directives/permissions/has-permission.directive';
+import { ChangeStatusComponent } from '../lost-properties/change-status/change-status.component';
+import { VerificationStatusComponent } from '../../shared/verification-status/verification-status.component';
+import { CustomersResponse } from '../../resolvers/people/people.resolver';
+import { LoaderComponent } from '../../shared/loader/loader.component';
+import { PeopleService } from './people.service';
+import { SnackbarService } from '../../core/services/snackbar.service';
+import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../core/constants/app.constants';
+import { AddPersonalNotificationComponent } from './personal-notifications/add-personal-notification/add-personal-notification.component';
 
 export interface StatusTab {
-  tab: number,
-  status: VerificationStatus,
-  icon: string,
+  tab: number;
+  status: VerificationStatus;
+  icon: string;
 }
 
 @Component({
@@ -81,10 +113,10 @@ export interface StatusTab {
     VerificationStatusComponent,
     NgForOf,
     LoaderComponent,
-    EmptyViewComponent
+    EmptyViewComponent,
   ],
   templateUrl: './people.component.html',
-  styleUrl: './people.component.css'
+  styleUrl: './people.component.css',
 })
 export class PeopleComponent implements OnInit {
   #router = inject(Router);
@@ -100,39 +132,40 @@ export class PeopleComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   isLoading = signal<boolean>(false);
   columnDefinitions = [
-    {def: "fullname", visible: true},
-    {def: "socialCard", visible: true},
-    {def: "identityDocumentNumber", visible: true},
-    {def: "birthdate", visible: true},
-    {def: "registrationAddress", visible: true},
-    {def: "phoneNumber", visible: true},
-    {def: "email", visible: true},
-    {def: "isPreverified", visible: true},
-    {def: "hasAccount", visible: true},
-    {def: "status", visible: false},
-    {def: "actions", visible: true}
+    { def: 'fullname', visible: true },
+    { def: 'socialCard', visible: true },
+    { def: 'identityDocumentNumber', visible: true },
+    { def: 'birthdate', visible: true },
+    { def: 'registrationAddress', visible: true },
+    { def: 'phoneNumber', visible: true },
+    { def: 'email', visible: true },
+    { def: 'isPreverified', visible: true },
+    { def: 'hasAccount', visible: true },
+    { def: 'status', visible: false },
+    { def: 'actions', visible: true },
   ];
 
   getDisplayedColumns(): string[] {
-    return this.columnDefinitions.filter(cd => cd.visible).map(cd => cd.def);
+    return this.columnDefinitions
+      .filter((cd) => cd.visible)
+      .map((cd) => cd.def);
   }
 
   dataSource = new MatTableDataSource<PersonResponse>([]);
   selectedIndex = signal<number>(0);
   filterDrawerOpened = signal<boolean>(false);
-  languages = Object.keys(Language).filter(key => !isNaN(Number(key)));
+  languages = Object.keys(Language).filter((key) => !isNaN(Number(key)));
 
   roles = Object.values(Role);
   statusTabs: StatusTab[] = [
-    {tab: 0, status: null, icon: 'all_inbox'},
-    {tab: 1, status: VerificationStatus.None, icon: 'hourglass_empty'},
-    {tab: 2, status: VerificationStatus.Pending, icon: 'inbox'},
-    {tab: 3, status: VerificationStatus.InProgress, icon: 'autorenew'},
-    {tab: 4, status: VerificationStatus.UnderReview, icon: 'rule'},
-    {tab: 5, status: VerificationStatus.Approved, icon: 'task_alt'},
-    {tab: 6, status: VerificationStatus.Rejected, icon: 'highlight_off'}
-  ]
-
+    { tab: 0, status: null, icon: 'all_inbox' },
+    { tab: 1, status: VerificationStatus.None, icon: 'hourglass_empty' },
+    { tab: 2, status: VerificationStatus.Pending, icon: 'inbox' },
+    { tab: 3, status: VerificationStatus.InProgress, icon: 'autorenew' },
+    { tab: 4, status: VerificationStatus.UnderReview, icon: 'rule' },
+    { tab: 5, status: VerificationStatus.Approved, icon: 'task_alt' },
+    { tab: 6, status: VerificationStatus.Rejected, icon: 'highlight_off' },
+  ];
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
   length = 50;
@@ -157,16 +190,16 @@ export class PeopleComponent implements OnInit {
       relativeTo: this.#activatedRoute,
       queryParams: {
         pageNumber: this.pageIndex + 1,
-        pageSize: this.pageSize
+        pageSize: this.pageSize,
       },
-      queryParamsHandling: 'merge' // merge with existing query params
+      queryParamsHandling: 'merge', // merge with existing query params
     });
     this.isLoading.set(false);
   }
 
   onTabChange(event: any) {
     this.isLoading.set(true);
-    const status = this.statusTabs.find(x => x.tab === event).status;
+    const status = this.statusTabs.find((x) => x.tab === event).status;
 
     this.#router.navigate(['admin/people'], {
       queryParams: { status },
@@ -176,77 +209,94 @@ export class PeopleComponent implements OnInit {
     this.isLoading.set(false);
   }
 
-
   ngOnInit() {
     this.buildFilterForm();
     this.subscribeToFilter();
 
-    this.#activatedRoute.data.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      map((data: any) => data.paginatedList),
-      tap(data => {
-        const queryParams = this.#activatedRoute.snapshot.queryParams;
-        this.patchQueryParams(queryParams);
+    this.#activatedRoute.data
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        map((data: any) => data.paginatedList),
+        tap((data) => {
+          const queryParams = this.#activatedRoute.snapshot.queryParams;
+          this.patchQueryParams(queryParams);
 
-        if (!this.dataSource) {
-          this.dataSource = new MatTableDataSource<any>(data.items);
-        } else {
-          this.dataSource.data = data.items;
-        }
+          if (!this.dataSource) {
+            this.dataSource = new MatTableDataSource<any>(data.items);
+          } else {
+            this.dataSource.data = data.items;
+          }
 
-        this.pageIndex = data.pageNumber - 1;
-        this.length = data.totalCount;
-      })
-    ).subscribe();
-
+          this.pageIndex = data.pageNumber - 1;
+          this.length = data.totalCount;
+        }),
+      )
+      .subscribe();
   }
 
   checkQueryParams(query: any) {
-    return !!query.firstName || !!query.lastName || !!query.middleName || !!query.email || !!query.phoneNumber
-      || !!query.socialCard || !!query.identityDocumentType || !!query.identityDocumentNumber || !!query.isUser
-      || !!query.birthdateStart || !!query.birthdateEnd || !!query.republicId || !!query.provinceId
-      || !!query.communityId || !!query.streetAndNumber || !!query.language || !!query.showBaseOnly;
+    return (
+      !!query.firstName ||
+      !!query.lastName ||
+      !!query.middleName ||
+      !!query.email ||
+      !!query.phoneNumber ||
+      !!query.socialCard ||
+      !!query.identityDocumentType ||
+      !!query.identityDocumentNumber ||
+      !!query.isUser ||
+      !!query.birthdateStart ||
+      !!query.birthdateEnd ||
+      !!query.republicId ||
+      !!query.provinceId ||
+      !!query.communityId ||
+      !!query.streetAndNumber ||
+      !!query.language ||
+      !!query.showBaseOnly
+    );
   }
 
   subscribeToFilter() {
-    this.filterForm.valueChanges.pipe(
-      debounceTime(500),
-      takeUntilDestroyed(this.destroyRef),
-      tap(value => {
-        this.isLoading.set(true);
-        const queryParams = {
-          ...value,
-          ...value.address,
-          pageNumber: 1,
-          //  ...this.#activatedRoute.snapshot.queryParams
-        };
-        delete queryParams.address; // optional: remove nested object
-        this.#router.navigate([], {
-          relativeTo: this.#activatedRoute,
-          queryParams: queryParams,
-          queryParamsHandling: 'merge'
-        });
-        this.isLoading.set(false);
-      })
-    ).subscribe()
+    this.filterForm.valueChanges
+      .pipe(
+        debounceTime(500),
+        takeUntilDestroyed(this.destroyRef),
+        tap((value) => {
+          this.isLoading.set(true);
+          const queryParams = {
+            ...value,
+            ...value.address,
+            pageNumber: 1,
+            //  ...this.#activatedRoute.snapshot.queryParams
+          };
+          delete queryParams.address; // optional: remove nested object
+          this.#router.navigate([], {
+            relativeTo: this.#activatedRoute,
+            queryParams: queryParams,
+            queryParamsHandling: 'merge',
+          });
+          this.isLoading.set(false);
+        }),
+      )
+      .subscribe();
   }
 
   viewDetails(id: string) {
-    this.#router.navigate([id], {relativeTo: this.#activatedRoute});
+    this.#router.navigate([id], { relativeTo: this.#activatedRoute });
   }
 
   viewLostProperty(personId: string) {
-    this.#router.navigate([`${personId}/lost-properties`], {relativeTo: this.#activatedRoute});
+    this.#router.navigate([`${personId}/lost-properties`], {
+      relativeTo: this.#activatedRoute,
+    });
   }
 
   startConversation(conversationId: string, userId: string, personId: string) {
     const isNewChat = !conversationId;
-    this.#router.navigate([`../chat-support/${conversationId}`],
-      {
-        relativeTo: this.#activatedRoute,
-        queryParams: {userId: userId, personId: personId, isNewChat: isNewChat},
-      }
-    );
+    this.#router.navigate([`../chat-support/${conversationId}`], {
+      relativeTo: this.#activatedRoute,
+      queryParams: { userId: userId, personId: personId, isNewChat: isNewChat },
+    });
   }
 
   translateData(personId: string) {
@@ -254,17 +304,22 @@ export class PeopleComponent implements OnInit {
       data: {
         personId: personId,
       },
-      minWidth: "80vw"
+      minWidth: '80vw',
     });
-    dialogRef.afterClosed().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      filter(res => !!res),
-      concatMap(_ => {
-        this.#router.navigated = false;
-        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
-      }),
-      finalize(() => this.isLoading.set(false))
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        filter((res) => !!res),
+        concatMap((_) => {
+          this.#router.navigated = false;
+          return this.#router.navigate([], {
+            queryParams: this.#activatedRoute.snapshot.queryParams,
+          });
+        }),
+        finalize(() => this.isLoading.set(false)),
+      )
+      .subscribe();
   }
 
   buildFilterForm() {
@@ -286,15 +341,14 @@ export class PeopleComponent implements OnInit {
         republicId: new FormControl(),
         provinceId: new FormControl(),
         communityId: new FormControl(),
-        streetAndNumber: new FormControl()
+        streetAndNumber: new FormControl(),
       }),
-    })
+    });
   }
 
   get address(): FormGroup {
     return this.filterForm.get('address') as FormGroup;
   }
-
 
   clearFilters() {
     this.filterForm.reset();
@@ -305,61 +359,78 @@ export class PeopleComponent implements OnInit {
     const queryParams = this.#activatedRoute.snapshot.queryParams;
     let query = Object.assign(new CustomersResponse(), queryParams);
 
-    this.#peopleService.exportPeople(query).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(res => {
-        const blob = new Blob([res.data], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'people.xlsx';
-        a.click();
-        window.URL.revokeObjectURL(url);
-      }),
-      catchError(res => {
-        this.#snackbar.error(this.#translate.instant('messages.fileDownloadFailed'))
-        return throwError(() => res)
-      }),
-      finalize(() => this.isLoading.set(false))
-    ).subscribe();
+    this.#peopleService
+      .exportPeople(query)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((res) => {
+          const blob = new Blob([res.data], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'people.xlsx';
+          a.click();
+          window.URL.revokeObjectURL(url);
+        }),
+        catchError((res) => {
+          this.#snackbar.error(
+            this.#translate.instant('messages.fileDownloadFailed'),
+          );
+          return throwError(() => res);
+        }),
+        finalize(() => this.isLoading.set(false)),
+      )
+      .subscribe();
   }
 
   disablePerson(data: any) {
     const dialogRef = this.#dialog.open(DisableUserDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(Messages.DISABLE_PERSON, {name: data.fullName});
+    dialogRef.componentInstance.message = this.#translate.instant(
+      Messages.DISABLE_PERSON,
+      { name: data.fullName },
+    );
 
-    dialogRef.afterClosed().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      filter(res => !!res),
-      concatMap((x) => {
-        const command = new DisableUserCommand({
-          userId: data.userId,
-          reason: x.reason
-        });
-        return this.#user.disable(command);
-      }),
-      concatMap(_ => {
-        this.#router.navigated = false;
-        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
-      }),
-      finalize(() => this.isLoading.set(false))
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        filter((res) => !!res),
+        concatMap((x) => {
+          const command = new DisableUserCommand({
+            userId: data.userId,
+            reason: x.reason,
+          });
+          return this.#user.disable(command);
+        }),
+        concatMap((_) => {
+          this.#router.navigated = false;
+          return this.#router.navigate([], {
+            queryParams: this.#activatedRoute.snapshot.queryParams,
+          });
+        }),
+        finalize(() => this.isLoading.set(false)),
+      )
+      .subscribe();
   }
 
   openStatusHistory(personId: string) {
-    this.#router.navigate([personId, 'status-history'], {relativeTo: this.#activatedRoute});
+    this.#router.navigate([personId, 'status-history'], {
+      relativeTo: this.#activatedRoute,
+    });
   }
 
   moveAhead(person: PersonResponse) {
-    this.changeStatus(person, 'ahead')
+    this.changeStatus(person, 'ahead');
   }
 
   moveBack(person: PersonResponse) {
-    this.changeStatus(person, 'back')
+    this.changeStatus(person, 'back');
   }
 
   reject(person: PersonResponse) {
-    this.changeStatus(person, 'reject')
+    this.changeStatus(person, 'reject');
   }
 
   changeStatus(person: PersonResponse, direction: 'ahead' | 'back' | 'reject') {
@@ -368,53 +439,84 @@ export class PeopleComponent implements OnInit {
         entityId: person.personId,
         informationType: InformationType.Person,
         direction: direction,
-        title: 'changeStatus.' + direction + ".person",
+        title: 'changeStatus.' + direction + '.person',
         currentStatus: person.status,
-        titleValue: person.fullName
+        titleValue: person.fullName,
       },
-      width: '30%'
+      width: '30%',
     });
 
-    dialogRef.afterClosed().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      filter(res => !!res),
-      concatMap(_ => {
-        this.#router.navigated = false;
-        return this.#router.navigate([], {
-          relativeTo: this.#activatedRoute,
-          queryParams: {
-            pageNumber: this.dataSource.data.length == 1 && this.pageIndex != 0 ? this.pageIndex : this.pageIndex + 1
-          },
-          queryParamsHandling: 'merge'
-        });
-      })
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        filter((res) => !!res),
+        concatMap((_) => {
+          this.#router.navigated = false;
+          return this.#router.navigate([], {
+            relativeTo: this.#activatedRoute,
+            queryParams: {
+              pageNumber:
+                this.dataSource.data.length == 1 && this.pageIndex != 0
+                  ? this.pageIndex
+                  : this.pageIndex + 1,
+            },
+            queryParamsHandling: 'merge',
+          });
+        }),
+      )
+      .subscribe();
   }
 
   patchQueryParams(queryParams) {
     let selectedTab = !!queryParams.status
-      ? this.statusTabs.find(x => x.status == queryParams.status).tab : 0;
+      ? this.statusTabs.find((x) => x.status == queryParams.status).tab
+      : 0;
     this.selectedIndex.set(selectedTab);
-    this.columnDefinitions.find(c => c.def == 'status').visible = this.selectedIndex() == 0;
-    this.columnDefinitions.find(c => c.def == 'identityDocumentNumber').visible = this.selectedIndex() != 1;
-    this.columnDefinitions.find(c => c.def == 'registrationAddress').visible = this.selectedIndex() != 1;
+    this.columnDefinitions.find((c) => c.def == 'status').visible =
+      this.selectedIndex() == 0;
+    this.columnDefinitions.find(
+      (c) => c.def == 'identityDocumentNumber',
+    ).visible = this.selectedIndex() != 1;
+    this.columnDefinitions.find((c) => c.def == 'registrationAddress').visible =
+      this.selectedIndex() != 1;
 
     if (!!this.checkQueryParams(queryParams)) {
-      const {republicId, provinceId, communityId, streetAndNumber, ...rest} = queryParams;
-      this.filterForm.patchValue({
-        ...rest,
-        address: {republicId, provinceId, communityId, streetAndNumber}
-      }, {emitEvent: false});
+      const { republicId, provinceId, communityId, streetAndNumber, ...rest } =
+        queryParams;
+      this.filterForm.patchValue(
+        {
+          ...rest,
+          address: { republicId, provinceId, communityId, streetAndNumber },
+        },
+        { emitEvent: false },
+      );
 
-      this.filterForm.get('showBaseOnly')
-        .patchValue(queryParams.showBaseOnly ? queryParams.showBaseOnly == 'true' : null, {emitEvent: false});
+      this.filterForm
+        .get('showBaseOnly')
+        .patchValue(
+          queryParams.showBaseOnly ? queryParams.showBaseOnly == 'true' : null,
+          { emitEvent: false },
+        );
 
-      this.filterForm.get('isUser')
-        .patchValue(queryParams.isUser ? queryParams.isUser == 'true' : null, {emitEvent: false});
+      this.filterForm
+        .get('isUser')
+        .patchValue(queryParams.isUser ? queryParams.isUser == 'true' : null, {
+          emitEvent: false,
+        });
       this.filterDrawerOpened.set(true);
     }
 
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
+  }
+
+  openAddNotifDialog(userId: string) {
+    this.#dialog.open(AddPersonalNotificationComponent, {
+      disableClose: true,
+      data: { userId },
+      minWidth: '500px',
+      height: 'auto',
+    });
   }
 
   protected readonly VerificationStatus = VerificationStatus;

@@ -68,7 +68,8 @@
     "dataForm": "Data form",
     "republics": "Republics",
     "provinces": "Provinces",
-    "communities": "Communities"
+    "communities": "Communities",
+    "technical": "Tecnical notifications"
   },
   "account": {
     "settings": "Settings and privacy",
@@ -725,5 +726,27 @@
     "startNewConversation": "Our support team is ready to help. Start a new conversation.",
     "typeMessage": "Type a message...",
     "noConversationsFound": "No dialog found with the requested data."
+  },
+  "nots": {
+    "title": "Notifications",
+    "noUnreadNotifications": "No unread notifications",
+    "noReadNotifications": "No read notifications",
+    "markAllAsRead": "Mark all as read",
+    "sendNotification": "Send notification",
+    "sendTechnicalNotification": "Send technical notification",
+    "sendWhom": "Send whom"
+  },
+  "startDate": "Start date",
+  "endDate": "End date",
+  "time": "Time",
+  "NotificationFilterType": {
+    "All": "All",
+    "Read": "Read",
+    "Unread": "Unread"
+  },
+  "NotificationTargetUserType": {
+    "Employee": "Employee",
+    "Customer": "Customer",
+    "Both": "Both"
   }
 }

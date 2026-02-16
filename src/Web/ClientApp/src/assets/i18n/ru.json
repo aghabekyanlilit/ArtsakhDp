@@ -68,7 +68,8 @@
     "dataForm": "Анкета данных",
     "republics": "Государства",
     "provinces": "Регионы",
-    "communities": "Общины"
+    "communities": "Общины",
+    "technical": "Технические уведомления"
   },
   "account": {
     "settings": "Настройки и конфиденциальность",
@@ -735,5 +736,27 @@
     "startNewConversation": "Наша служба поддержки готова помочь. Начните новый диалог.",
     "typeMessage": "Введите сообщение...",
     "noConversationsFound": "Диалог с запрошенными данными не найден."
+  },
+  "nots": {
+    "title": "Уведомления",
+    "noUnreadNotifications": "Нет непрочитанных уведомлений",
+    "noReadNotifications": "Нет прочитанных уведомлений",
+    "markAllAsRead": "Отметить всё как прочитанное",
+    "sendNotification": "Отправить уведомление",
+    "sendTechnicalNotification": "Отправить техническое уведомление",
+    "sendWhom": "Кому отправить"
+  },
+  "startDate": "Дата начала",
+  "endDate": "Дата окончания",
+  "time": "Время",
+  "NotificationFilterType": {
+    "All": "Все",
+    "Read": "Прочитанные",
+    "Unread": "Непрочитанные"
+  },
+  "NotificationTargetUserType": {
+    "Employee": "Сотрудникам",
+    "Customer": "Клиентам",
+    "Both": "Всем"
   }
 }

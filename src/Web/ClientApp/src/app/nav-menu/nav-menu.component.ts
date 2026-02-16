@@ -1,22 +1,20 @@
-import {Component, OnInit, signal} from '@angular/core';
-import {OidcSecurityService} from "angular-auth-oidc-client";
-import {inject} from '@angular/core';
-import {MatIcon} from "@angular/material/icon";
-import {Router, RouterLink, RouterLinkActive} from "@angular/router";
-import {NgClass} from "@angular/common";
-import {MatButtonModule} from "@angular/material/button";
-import {MatMenuModule} from "@angular/material/menu";
-import {LanguageSupportService} from "../core/services/language-support.service";
-import {UserStateService} from "../core/services/user-state.service";
-import {TranslateModule} from "@ngx-translate/core";
-import {AvatarService} from "../account/avatar.service";
-import {UsersClient, VerificationStatus} from "../auth-api-client";
-import {BreadcrumbComponent} from "../shared/breadcrumb/breadcrumb.component";
-import {ConversationsClient} from "../web-api-client";
-import {Subject} from "rxjs";
-import {MatBadge} from "@angular/material/badge";
-import {MatTooltip} from "@angular/material/tooltip";
-import {UnreadMessagesService} from "../core/services/unread-messages.service";
+import { Component, OnInit, signal } from '@angular/core';
+import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { inject } from '@angular/core';
+import { MatIcon } from '@angular/material/icon';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NgClass } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { LanguageSupportService } from '../core/services/language-support.service';
+import { UserStateService } from '../core/services/user-state.service';
+import { TranslateModule } from '@ngx-translate/core';
+import { AvatarService } from '../account/avatar.service';
+import { UsersClient, VerificationStatus } from '../auth-api-client';
+import { BreadcrumbComponent } from '../shared/breadcrumb/breadcrumb.component';
+import { MatTooltip } from '@angular/material/tooltip';
+import { UnreadMessagesService } from '../core/services/unread-messages.service';
+import { NotificationBellComponent } from './notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-nav-menu',
@@ -32,9 +30,9 @@ import {UnreadMessagesService} from "../core/services/unread-messages.service";
     MatMenuModule,
     TranslateModule,
     BreadcrumbComponent,
-    MatBadge,
-    MatTooltip
-  ]
+    MatTooltip,
+    NotificationBellComponent,
+  ],
 })
 export class NavMenuComponent implements OnInit {
   isExpanded = false;
@@ -56,8 +54,9 @@ export class NavMenuComponent implements OnInit {
   ngOnInit() {
     this.#avatar.loadProfilePhoto();
 
-    this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum)
-      .subscribe(u => this.#userService.setUser(u));
+    this.#user
+      .users_GetUserInfo(this.#languageService.currentLanguageEnum)
+      .subscribe((u) => this.#userService.setUser(u));
 
     this.#unreadService.init();
   }
@@ -101,10 +100,12 @@ export class NavMenuComponent implements OnInit {
   }
 
   get hasNotificationsPermission() {
-    return this.user()?.roles.includes('SuperAdmin') || this.user()?.roles.includes('Admin')
-      || this.user()?.roles.includes('Coordinator')
+    return (
+      this.user()?.roles.includes('SuperAdmin') ||
+      this.user()?.roles.includes('Admin') ||
+      this.user()?.roles.includes('Coordinator')
+    );
   }
-
 
   protected readonly VerificationStatus = VerificationStatus;
 }

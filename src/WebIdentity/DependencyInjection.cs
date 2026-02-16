@@ -7,12 +7,14 @@ using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Infrastructure.Middleware;
+using ArtsakhApp.Infrastructure.Services;
 using ArtsakhApp.WebIdentity._Common.Workers;
 using ArtsakhApp.WebIdentity.Employees;
 using ArtsakhApp.WebIdentity.Employees.EmployeePermissions;
 using ArtsakhApp.WebIdentity.Identity.AccountVerification;
 using ArtsakhApp.WebIdentity.Identity.Auth;
 using ArtsakhApp.WebIdentity.Identity.Registration;
+using ArtsakhApp.WebIdentity.Services;
 using ArtsakhApp.WebIdentity.Users;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
@@ -82,6 +84,8 @@ public static class DependencyInjection
         });
 
         builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
+        builder.Services.AddScoped<ITechnicalNotificationScheduler, TechnicalNotificationScheduler>();
+
         builder.Services.AddScoped<ApplicationDbContextInitialiser>();
         builder.Services.AddScoped<IRegistrationService, RegistrationService>();
         builder.Services.AddScoped<IUserService, UserService>();
