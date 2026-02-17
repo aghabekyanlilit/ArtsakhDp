@@ -18,18 +18,18 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.Notifications.Services;
 
 public class NotificationReader(
-    IApplicationDbContext context,
-    ICurrentUserService currentUserService) : INotificationReader
+    IApplicationDbContext context) : INotificationReader
 {
-    private readonly string[] _notificationWriterRoles = [Roles.Admin, Roles.SuperAdmin, Roles.Coordinator];
-    private bool IsInWriterRole => _notificationWriterRoles.Any(currentUserService.IsInRole);
+    //private readonly string[] _notificationWriterRoles = [Roles.Admin, Roles.SuperAdmin, Roles.Coordinator];
+    //private bool IsInWriterRole => _notificationWriterRoles.Any(currentUserService.IsInRole);
 
     public async Task<PaginatedList<NotificationResponse>> GetPaginatedAsync(GetPaginatedNotificationQuery request,
         CancellationToken cancellationToken)
     {
-        var notificationsQuery = context.Notifications.AsNoTracking();
+        var notificationsQuery = context.Notifications.AsNoTracking()
+            .Where(n => n.Category != NotificationCategory.Technical && n.NotificationUserFilterId != null);
 
-        notificationsQuery = FilterOwnershipByRoles(notificationsQuery);
+        //notificationsQuery = FilterOwnershipByRoles(notificationsQuery);
         notificationsQuery = FilterNotificationsByQuery(notificationsQuery, request);
 
         return await notificationsQuery
@@ -45,17 +45,17 @@ public class NotificationReader(
                 null))
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
     }
-    private IQueryable<Notification> FilterOwnershipByRoles(
-       IQueryable<Notification> notificationsQuery)
-    {
-        if (!IsInWriterRole)
-        {
-            return notificationsQuery
-                .Where(n => n.UserNotifications.Any(un => un.UserId == currentUserService.Id));
-        }
+    //private IQueryable<Notification> FilterOwnershipByRoles(
+    //   IQueryable<Notification> notificationsQuery)
+    //{
+    //    if (!IsInWriterRole)
+    //    {
+    //        return notificationsQuery
+    //            .Where(n => n.UserNotifications.Any(un => un.UserId == currentUserService.Id));
+    //    }
 
-        return notificationsQuery;
-    }
+    //    return notificationsQuery;
+    //}
 
     private IQueryable<Notification> FilterNotificationsByQuery(IQueryable<Notification> notificationsQuery,
         GetPaginatedNotificationQuery request)
@@ -341,8 +341,7 @@ public class NotificationReader(
         var notification = await context.Notifications
             .Include(n => n.NotificationUserFilter)
             .FirstOrDefaultAsync(n =>
-                    n.Id == id &&
-                    (IsInWriterRole || n.UserNotifications.Any(un => un.UserId == currentUserService.Id)),
+                    n.Id == id,
                 cancellationToken);
 
         if (notification == null)

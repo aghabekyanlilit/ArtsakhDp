@@ -104,9 +104,11 @@ public class NotificationsController(
     }
 
     [HttpGet("active-technical")]
-    public async Task<ActionResult<List<TechnicalNotificationResponse>>> GetActiveTechnicalNotifications(CancellationToken cancellationToken)
+    public async Task<ActionResult<List<TechnicalNotificationResponse>>> GetActiveTechnicalNotifications(
+        [FromQuery] GetActiveTechnicalNotificationsQuery query,
+        CancellationToken cancellationToken)
     {
-        var notifications = await technicalNotificationService.GetActiveTechnicalNotificationsAsync(cancellationToken);
+        var notifications = await technicalNotificationService.GetActiveTechnicalNotificationsAsync(query, cancellationToken);
         return Ok(notifications);
     }
 

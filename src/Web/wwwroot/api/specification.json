@@ -4393,6 +4393,16 @@
           "Notifications"
         ],
         "operationId": "Notifications_GetActiveTechnicalNotifications",
+        "parameters": [
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "x-position": 1
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -4506,7 +4516,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
               "nullable": true
             },
             "x-position": 7
@@ -4516,7 +4525,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
               "nullable": true
             },
             "x-position": 8
@@ -4544,10 +4552,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/PaginatedListOfPersonalNotificationResponse"
                 }
               }
             }
@@ -11414,6 +11421,72 @@
           },
           "hasNextPage": {
             "type": "boolean"
+          }
+        }
+      },
+      "PaginatedListOfPersonalNotificationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonalNotificationResponse"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PersonalNotificationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "nullable": true
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "socialCard": {
+            "type": "string"
+          },
+          "isRead": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdByFullName": {
+            "type": "string"
           }
         }
       },

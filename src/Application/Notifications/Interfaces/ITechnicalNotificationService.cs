@@ -6,7 +6,7 @@ namespace ArtsakhApp.Application.Notifications.Interfaces;
 
 public interface ITechnicalNotificationService
 {
-    Task<List<BaseTechnicalNotificationResponse>> GetActiveTechnicalNotificationsAsync(CancellationToken cancellationToken);
+    Task<List<BaseTechnicalNotificationResponse>> GetActiveTechnicalNotificationsAsync(GetActiveTechnicalNotificationsQuery request, CancellationToken cancellationToken);
 
     Task<PaginatedList<TechnicalNotificationResponse>> GetPaginatedTechnicalNotificationsAsync(GetTechnicalNotificationsQuery request, CancellationToken cancellationToken);
 }

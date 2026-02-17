@@ -61,7 +61,7 @@ export class NotificationStore {
 
   #syncInitialState() {
     this.#notificationApi
-      .notifications_GetActiveTechnicalNotifications()
+      .notifications_GetActiveTechnicalNotifications(this.#languageSupport.currentLanguageEnum)
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         tap((data) => {

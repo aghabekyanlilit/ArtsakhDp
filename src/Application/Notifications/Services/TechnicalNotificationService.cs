@@ -14,7 +14,7 @@ public class TechnicalNotificationService(
     ICurrentUserService currentUserService) : ITechnicalNotificationService
 {
     public async Task<List<BaseTechnicalNotificationResponse>> GetActiveTechnicalNotificationsAsync(
-        CancellationToken cancellationToken)
+        GetActiveTechnicalNotificationsQuery request, CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
 
@@ -22,27 +22,42 @@ public class TechnicalNotificationService(
         var isCustomer = !isEmployee;
 
         var notifications = await context.Notifications
-            .AsNoTracking()
-            .Where(un => un.Category == NotificationCategory.Technical
-                         && (un.StartDate == null || un.StartDate <= now)
-                         && (un.EndDate == null || un.EndDate >= now)
-                         && (
-                             (isEmployee && un.TargetUserType.HasFlag(NotificationTargetUserType.Employee)) ||
-                             (isCustomer && un.TargetUserType.HasFlag(NotificationTargetUserType.Customer))
-                         ))
-            .OrderByDescending(un => un.StartDate)
-            .Select(un => new BaseTechnicalNotificationResponse
-            {
-                Id = un.Id,
-                Title = un.Title,
-                Body = un.Body,
-                Created = un.Created,
-                StartDate = un.StartDate,
-                EndDate = un.EndDate
-            })
-            .ToListAsync(cancellationToken);
+         .AsNoTracking()
+         .Where(un => un.Category == NotificationCategory.Technical
+                      && (un.StartDate == null || un.StartDate <= now)
+                      && (un.EndDate == null || un.EndDate >= now)
+                      && (
+                          (isEmployee && un.TargetUserType.HasFlag(NotificationTargetUserType.Employee)) ||
+                          (isCustomer && un.TargetUserType.HasFlag(NotificationTargetUserType.Customer))
+                      ))
+         .OrderByDescending(un => un.StartDate)
+         .Select(un => new
+         {
+             un.Id,
+             un.Created,
+             un.StartDate,
+             un.EndDate,
+             un.Translations
+         })
+         .ToListAsync(cancellationToken);
 
-        return notifications;
+        var result = notifications.Select(n =>
+        {
+            var translation = n.Translations.FirstOrDefault(t => t.Language == request.Language)
+                              ?? n.Translations.FirstOrDefault();
+
+            return new BaseTechnicalNotificationResponse
+            {
+                Id = n.Id,
+                Created = n.Created,
+                StartDate = n.StartDate,
+                EndDate = n.EndDate,
+                Title = translation?.Title!,
+                Body = translation?.Body!
+            };
+        }).ToList();
+
+        return result;
     }
 
     public async Task<PaginatedList<TechnicalNotificationResponse>> GetPaginatedTechnicalNotificationsAsync(

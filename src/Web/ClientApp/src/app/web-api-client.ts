@@ -4301,7 +4301,7 @@ export interface INotificationsClient {
     notifications_CreateTechnical(request: CreateTechnicalNotificationCommand): Observable<string>;
     notifications_GetTechnicalNotifications(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfTechnicalNotificationResponse>;
     notifications_GetUserNotifications(skipCount: number | undefined, filter: NotificationFilterType | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse>;
-    notifications_GetActiveTechnicalNotifications(): Observable<TechnicalNotificationResponse[]>;
+    notifications_GetActiveTechnicalNotifications(language: Language | undefined): Observable<TechnicalNotificationResponse[]>;
     notifications_GetUnreadCount(): Observable<number>;
     notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: string | null | undefined, toCreated: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonalNotificationResponse>;
     notifications_MarkAsRead(id: string): Observable<FileResponse>;
@@ -4953,8 +4953,12 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetActiveTechnicalNotifications(): Observable<TechnicalNotificationResponse[]> {
-        let url_ = this.baseUrl + "/api/Notifications/active-technical";
+    notifications_GetActiveTechnicalNotifications(language: Language | undefined): Observable<TechnicalNotificationResponse[]> {
+        let url_ = this.baseUrl + "/api/Notifications/active-technical?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
