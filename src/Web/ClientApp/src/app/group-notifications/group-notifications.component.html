@@ -118,6 +118,15 @@
                           | translate
                       }}</span>
                     }
+                    @case (sendingType.InApp) {
+                      <mat-icon class="material-symbols-outlined"
+                        >business_messages</mat-icon
+                      >
+                      <span>{{
+                        "notifications." + sendingType[sendingType.InApp]
+                          | translate
+                      }}</span>
+                    }
                   }
                 </div>
               </div>

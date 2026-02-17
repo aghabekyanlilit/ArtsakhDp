@@ -77,7 +77,6 @@
   },
   "account": {
     "settings": "Settings and privacy",
-    "settings": "Settings and privacy",
     "avatar": "Profile Photo",
     "addAvatar": "Add Profile Photo",
     "changeAvatar": "Change Profile Photo",
@@ -492,6 +491,7 @@
     "sendingType": "Sending type",
     "Email": "Email",
     "Sms": "SMS",
+    "InApp": "In App",
     "description": "Notification description",
     "receiversCount": "Receivers count",
     "users": "users",

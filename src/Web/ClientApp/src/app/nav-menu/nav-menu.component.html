@@ -136,6 +136,13 @@
               >
             </li>
           }
+
+          <li>
+            <!--______________________________NOTIFICATION_________________________________-->
+            <app-notification-bell></app-notification-bell>
+            <!--___________________________________________________________________________-->
+          </li>
+
           <li class="nav-item">
             @if (user()) {
               <a
@@ -210,10 +217,6 @@
                 </button>
               </mat-menu>
             }
-
-            <!--______________________________NOTIFICATION_________________________________-->
-            <app-notification-bell></app-notification-bell>
-            <!--___________________________________________________________________________-->
 
             <ng-template #loginTemplate>
               <a class="nav-link text-dark" (click)="login()">

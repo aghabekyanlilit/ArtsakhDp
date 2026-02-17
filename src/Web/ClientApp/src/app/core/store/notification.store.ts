@@ -4,9 +4,10 @@ import {
   computed,
   inject,
   signal,
+  effect,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { of, tap } from 'rxjs';
+import { of, startWith, switchMap, tap } from 'rxjs';
 
 import {
   Language,
@@ -16,8 +17,9 @@ import {
   UserNotificationResponse,
 } from '../../web-api-client';
 import { HubService } from '../services/hub.service';
-import { catchError } from 'rxjs/operators';
+import { catchError, take } from 'rxjs/operators';
 import { LanguageSupportService } from '../services/language-support.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationStore {
@@ -25,6 +27,7 @@ export class NotificationStore {
   readonly #destroyRef = inject(DestroyRef);
   readonly #hub = inject(HubService);
   readonly #languageSupport = inject(LanguageSupportService);
+  readonly #translate = inject(TranslateService);
 
   readonly #notifications = signal<UserNotificationResponse[]>([]);
   readonly #pageNumber = signal(1);
@@ -57,13 +60,46 @@ export class NotificationStore {
 
     this.#syncInitialState();
     this.#initializeTechnicalNotListeners();
+
+    this.#translate.onLangChange
+      .pipe(
+        startWith({ lang: this.#translate.currentLang }),
+        tap(() => this.#isLoading.set(true)),
+        switchMap(() =>
+          this.#notificationApi
+            .notifications_GetActiveTechnicalNotifications(
+              this.#languageSupport.currentLanguageEnum,
+            )
+            .pipe(catchError(() => of([]))),
+        ),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe((data) => {
+        this.#notificationsTec.set(data ?? []);
+        this.#isLoading.set(false);
+      });
   }
 
   #syncInitialState() {
     this.#notificationApi
-      .notifications_GetActiveTechnicalNotifications(this.#languageSupport.currentLanguageEnum)
+      .notifications_GetActiveTechnicalNotifications(
+        this.#languageSupport.currentLanguageEnum,
+      )
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
+        tap((data) => {
+          this.#notificationsTec.set(data ?? []);
+        }),
+      )
+      .subscribe();
+  }
+
+  #fetchNotifications(lang: number) {
+    this.#notificationApi
+      .notifications_GetActiveTechnicalNotifications(lang)
+      .pipe(
+        // We use take(1) or takeUntilDestroyed here
+        take(1),
         tap((data) => {
           this.#notificationsTec.set(data ?? []);
         }),

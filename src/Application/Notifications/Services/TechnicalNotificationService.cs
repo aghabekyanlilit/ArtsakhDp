@@ -24,7 +24,7 @@ public class TechnicalNotificationService(
         var notifications = await context.Notifications
          .AsNoTracking()
          .Where(un => un.Category == NotificationCategory.Technical
-                      && (un.StartDate == null || un.StartDate <= now)
+                      && un.Created <= now
                       && (un.EndDate == null || un.EndDate >= now)
                       && (
                           (isEmployee && un.TargetUserType.HasFlag(NotificationTargetUserType.Employee)) ||
