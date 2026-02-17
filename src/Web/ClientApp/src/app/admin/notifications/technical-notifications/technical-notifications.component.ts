@@ -1,25 +1,324 @@
-import { Component, inject } from '@angular/core';
-import { MatButton } from '@angular/material/button';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { CreateTechnicalNoitificationComponent } from './create-technical-noitification/create-technical-noitification.component';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  MatCell,
+  MatCellDef,
+  MatColumnDef,
+  MatHeaderCell,
+  MatHeaderCellDef,
+  MatHeaderRow,
+  MatHeaderRowDef,
+  MatNoDataRow,
+  MatRow,
+  MatRowDef,
+  MatTable,
+  MatTableDataSource,
+} from '@angular/material/table';
+import {
+  NotificationStatus,
+  PaginatedListOfTechnicalNotificationResponse,
+  TechnicalNotificationResponse,
+} from '../../../web-api-client';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { AppConstants } from '../../../core/constants/app.constants';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, map, tap } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { DatePipe, formatDate, NgTemplateOutlet } from '@angular/common';
+import { GetTechnicalNotificationsQuery } from '../notification.service';
+import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
+import { LoaderComponent } from '../../../shared/loader/loader.component';
+import {
+  MatDatepickerToggle,
+  MatDateRangeInput,
+  MatDateRangePicker,
+  MatEndDate,
+  MatStartDate,
+} from '@angular/material/datepicker';
+import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
+import {
+  MatFormField,
+  MatLabel,
+  MatSuffix,
+} from '@angular/material/form-field';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 
 @Component({
   selector: 'app-technical-notifications',
   standalone: true,
-  imports: [MatIcon, MatButton, TranslatePipe],
+  imports: [
+    MatIcon,
+    MatButton,
+    TranslatePipe,
+    DatePipe,
+    EmptyViewComponent,
+    LoaderComponent,
+    MatCell,
+    MatCellDef,
+    MatColumnDef,
+    MatDatepickerToggle,
+    MatDrawer,
+    MatDrawerContainer,
+    MatFormField,
+    MatHeaderCell,
+    MatHeaderRow,
+    MatHeaderRowDef,
+    MatIconButton,
+    MatLabel,
+    MatPaginator,
+    MatRow,
+    MatRowDef,
+    MatSuffix,
+    MatTable,
+    NgTemplateOutlet,
+    NgxIntlTelInputModule,
+    ReactiveFormsModule,
+    MatDateRangeInput,
+    MatDateRangePicker,
+    MatEndDate,
+    MatStartDate,
+    MatHeaderCellDef,
+    MatNoDataRow,
+  ],
   templateUrl: './technical-notifications.component.html',
-  styleUrl: './technical-notifications.component.css'
+  styleUrl: './technical-notifications.component.css',
 })
-export class TechnicalNotificationsComponent {
+export class TechnicalNotificationsComponent implements OnInit {
   #dialog = inject(MatDialog);
+  #destroyRef = inject(DestroyRef);
+  #activatedRoute = inject(ActivatedRoute);
+  #router = inject(Router);
+  #translate = inject(TranslateService);
 
-  openCreateDianlog() {
-    this.#dialog.open(CreateTechnicalNoitificationComponent, {
-      disableClose: true,
-      minWidth: '570px',
-      height: 'auto',
+  filterDrawerOpened = signal<boolean>(false);
+  displayedColumns = [
+    'title',
+    'body',
+    'startDate',
+    'endDate',
+    'created',
+    'status',
+  ];
+  dataSource = new MatTableDataSource<TechnicalNotificationResponse>([]);
+  @ViewChild(MatPaginator) paginator: MatPaginator;
+  filterForm: FormGroup;
+  isLoading = false;
+  pageSize = AppConstants.DefaultPageSize;
+  pageIndex = 0;
+  length = 50;
+  expandedElement: TechnicalNotificationResponse | null;
+
+  constructor() {
+    this.#translate.onLangChange
+      .pipe(
+        takeUntilDestroyed(),
+        tap((_) => {
+          this.#router.navigate([], {
+            relativeTo: this.#activatedRoute,
+            queryParamsHandling: 'preserve',
+            onSameUrlNavigation: 'reload',
+          });
+        }),
+      )
+      .subscribe();
+  }
+
+  ngOnInit() {
+    this.buildFilterForm();
+    this.subscribeToFilter();
+    this.#activatedRoute.data
+      .pipe(
+        takeUntilDestroyed(this.#destroyRef),
+        map(
+          (data: any) =>
+            data.paginatedList as PaginatedListOfTechnicalNotificationResponse,
+        ),
+        tap((data) => {
+          const queryParams = Object.assign(
+            new GetTechnicalNotificationsQuery(),
+            this.#activatedRoute.snapshot.queryParams,
+          );
+          this.patchQueryParams(queryParams);
+
+          if (!this.dataSource) {
+            this.dataSource =
+              new MatTableDataSource<TechnicalNotificationResponse>(data.items);
+          } else {
+            this.dataSource.data = data.items;
+          }
+
+          this.pageIndex = data.pageNumber - 1;
+          this.length = data.totalCount;
+        }),
+      )
+      .subscribe();
+  }
+
+  onPageChange(event: PageEvent) {
+    this.isLoading = true;
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+
+    this.#router.navigate([], {
+      relativeTo: this.#activatedRoute,
+      queryParams: {
+        pageNumber: this.pageIndex + 1,
+        pageSize: this.pageSize,
+      },
+      queryParamsHandling: 'merge',
+    });
+    this.isLoading = false;
+  }
+
+  buildFilterForm() {
+    this.filterForm = new FormGroup({
+      dateFrom: new FormControl(),
+      dateTo: new FormControl(),
     });
   }
+
+  subscribeToFilter() {
+    this.filterForm.valueChanges
+      .pipe(
+        takeUntilDestroyed(this.#destroyRef),
+        debounceTime(800),
+        distinctUntilChanged(
+          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr),
+        ),
+        tap((value) => {
+          const formattedValue = { ...value };
+
+          if (value.dateFrom) {
+            formattedValue.dateFrom = formatDate(
+              value.dateFrom,
+              'yyyy-MM-dd HH:mm',
+              'hy-AM',
+            );
+          }
+          if (value.dateTo) {
+            formattedValue.dateTo = formatDate(
+              value.dateTo,
+              'yyyy-MM-dd HH:mm',
+              'hy-AM',
+            );
+          }
+
+          const currentParams = this.#activatedRoute.snapshot.queryParams;
+          if (this.isDataSame(currentParams, formattedValue)) {
+            return;
+          }
+
+          this.isLoading = true;
+          this.#router.navigate([], {
+            relativeTo: this.#activatedRoute,
+            queryParams: {
+              ...formattedValue,
+              pageNumber: 1,
+            },
+            queryParamsHandling: 'merge',
+          });
+        }),
+      )
+      .subscribe();
+  }
+
+  private isDataSame(params: any, formValue: any): boolean {
+    return (
+      params.dateFrom === formValue.dateFrom &&
+      params.dateTo === formValue.dateTo
+    );
+  }
+
+  clearFilters() {
+    this.filterForm.reset();
+  }
+
+  /** Checks whether an element is expanded. */
+  isExpanded(element: any) {
+    return this.expandedElement === element;
+  }
+
+  /** Toggles the expanded state of an element. */
+  toggle(element: any) {
+    this.expandedElement = this.isExpanded(element) ? null : element;
+  }
+
+  checkQueryParams(query: GetTechnicalNotificationsQuery) {
+    /*return (
+      //!!query.dateFrom || !!query.dateTo || !!query.tableName
+    );*/
+  }
+
+  patchQueryParams(queryParams) {
+    /* if (!!this.checkQueryParams(queryParams)) {
+      this.filterForm.patchValue(queryParams, { emitEvent: false });
+      this.filterDrawerOpened.set(true);
+
+      if (queryParams.dateFrom) {
+        this.filterForm
+          .get('dateFrom')
+          .patchValue(new Date(queryParams.dateFrom), { emitEvent: false });
+      }
+
+      if (queryParams.dateTo) {
+        this.filterForm
+          .get('dateTo')
+          .patchValue(new Date(queryParams.dateTo), { emitEvent: false });
+      }
+    }*/
+
+    this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
+  }
+
+  openCreateDianlog() {
+    this.#dialog
+      .open(CreateTechnicalNoitificationComponent, {
+        disableClose: true,
+        minWidth: '570px',
+        height: 'auto',
+      })
+      .afterClosed()
+      .pipe(
+        filter(Boolean),
+        tap((_) => {
+          this.isLoading = true;
+          console.log('navigating');
+          /*
+          this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: {
+              ...this.activatedRoute.snapshot.queryParams,
+            },
+            queryParamsHandling: 'merge',
+          });
+*/
+
+          this.#router.navigate([], {
+            relativeTo: this.#activatedRoute,
+            queryParams: {
+              pageNumber: 1,
+            },
+            queryParamsHandling: 'merge',
+          });
+          this.isLoading = false;
+        }),
+      )
+      .subscribe();
+  }
+
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
+  protected readonly NotificationStatus = NotificationStatus;
 }

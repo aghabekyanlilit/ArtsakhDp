@@ -11,6 +11,6 @@ public class GetUserNotificationsForUserQuery : PaginatedQuery
     public string? LastName { get; set; }
     public string? SocialCard { get; set; }
     public bool? IsRead { get; set; }
-    public DateTimeOffset? FromCreated { get; set; }
-    public DateTimeOffset? ToCreated { get; set; }    
+    public string? FromCreated { get; set; }
+    public string? ToCreated { get; set; }    
 }

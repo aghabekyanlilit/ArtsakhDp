@@ -15,7 +15,7 @@ import { BreadcrumbComponent } from '../shared/breadcrumb/breadcrumb.component';
 import { MatTooltip } from '@angular/material/tooltip';
 import { UnreadMessagesService } from '../core/services/unread-messages.service';
 import { NotificationBellComponent } from './notification-bell/notification-bell.component';
-import {MatBadge} from "@angular/material/badge";
+import { MatBadge } from '@angular/material/badge';
 
 @Component({
   selector: 'app-nav-menu',
@@ -50,7 +50,7 @@ export class NavMenuComponent implements OnInit {
   #unreadService = inject(UnreadMessagesService);
 
   user = this.#userService.user;
-  readonly unreadCount = this.#unreadService.count;//signal<number>(0);
+  readonly unreadCount = this.#unreadService.count; //signal<number>(0);
   readonly error = signal<boolean>(false);
 
   ngOnInit() {
@@ -95,6 +95,13 @@ export class NavMenuComponent implements OnInit {
 
   get isPeopleActive() {
     return this.#router.url.startsWith('/admin/people');
+  }
+
+  get isNotificationsActive() {
+    return (
+      this.#router.url.startsWith('/admin/notifications') ||
+      this.#router.url.startsWith('/admin/group-notifications')
+    );
   }
 
   get isLostPropertyActive() {

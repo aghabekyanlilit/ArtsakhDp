@@ -38,7 +38,10 @@
     "removedPeople": "Удаленные люди",
     "coOwners": "Совладельцы",
     "chatSupport": "Чат поддержки",
-    "actionAudit": "Аудит действий"
+    "actionAudit": "Аудит действий",
+    "groupNotifications": "Групповые уведомления",
+    "technicalNotifications": "Технические уведомления",
+    "personalNotifications": "Личные уведомления"
   },
   "breadcrumb": {
     "family": "Семья",
@@ -69,7 +72,8 @@
     "republics": "Государства",
     "provinces": "Регионы",
     "communities": "Общины",
-    "technical": "Технические уведомления"
+    "technical": "Технические уведомления",
+    "personal": "Персональные уведомления"
   },
   "account": {
     "settings": "Настройки и конфиденциальность",
@@ -667,7 +671,8 @@
     "fileDeleteFailed": "Не удалось удалить файл",
     "fileDownloadFailed": "Не удалось скачать файл",
     "peopleMergeSucceeded": "Люди успешно объединены",
-    "peopleMergeFailed": "Не удалось объединить людей"
+    "peopleMergeFailed": "Не удалось объединить людей",
+    "actionSucceeded": "Действие выполнено успешно"
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",
@@ -740,11 +745,14 @@
   "nots": {
     "title": "Уведомления",
     "noUnreadNotifications": "Нет непрочитанных уведомлений",
-    "noReadNotifications": "Нет прочитанных уведомлений",
+    "noNotifications": "Нет уведомлений",
     "markAllAsRead": "Отметить всё как прочитанное",
     "sendNotification": "Отправить уведомление",
     "sendTechnicalNotification": "Отправить техническое уведомление",
-    "sendWhom": "Кому отправить"
+    "sendWhom": "Кому отправить",
+    "body": "Текст",
+    "techMaintenance": "Техническое уведомлений",
+    "notNots": "Технических уведомлений пока нет"
   },
   "startDate": "Дата начала",
   "endDate": "Дата окончания",
@@ -758,5 +766,11 @@
     "Employee": "Сотрудникам",
     "Customer": "Клиентам",
     "Both": "Всем"
+  },
+  "created": "Создано",
+  "NotificationStatus": {
+    "Pending": "В ожидании",
+    "Active": "Активно",
+    "Expired": "Истекло"
   }
 }

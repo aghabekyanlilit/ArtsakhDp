@@ -1,20 +1,40 @@
-<div class="technical-notifications-wrapper">
-  @for (notif of notifications(); track notif.id) {
-  <div class="tech-card">
-    <div class="tech-header">
-      <span class="tech-icon">
+@if (notifications().length > 0 || isOpen()) {
+  <div
+    class="tech-drawer"
+    [class.is-open]="isOpen()"
+    [matBadge]="notifications().length"
+    [matBadgeHidden]="notifications().length === 0"
+    matBadgeColor="warn"
+  >
+    <button mat-button class="drawer-header" (click)="toggleOpen()">
+      <div class="header-content">
         <mat-icon>construction</mat-icon>
-      </span>
-      <span class="tech-title">{{ notif.title }}</span>
-    </div>
+        <span class="title-text">{{ "nots.techMaintenance" | translate }}</span>
+        <mat-icon class="arrow-icon">{{
+          isOpen() ? "keyboard_arrow_down" : "keyboard_arrow_up"
+        }}</mat-icon>
+      </div>
+    </button>
 
-    <div class="tech-body" [innerHTML]="notif.body"></div>
-
-    <div class="tech-footer">
-      <span class="tech-range">
-        {{ notif.startDate | date: 'dd/MM/yyyy, HH:mm' }} - {{ notif.endDate | date: 'dd/MM/yyyy, HH:mm' }}
-      </span>
+    <div class="drawer-content">
+      <div class="list-wrapper">
+        @for (notif of notifications(); track notif.id) {
+          <div class="tech-card">
+            <div class="tech-card-header">{{ notif.title }}</div>
+            <div class="tech-card-body" [innerHTML]="notif.body"></div>
+            <div class="tech-card-footer">
+              <mat-icon class="schedule">schedule</mat-icon>
+              {{ notif.startDate | date: "dd/MM, HH:mm" }} -
+              {{ notif.endDate | date: "dd/MM, HH:mm" }}
+            </div>
+          </div>
+        } @empty {
+          <div class="empty-state">
+            <mat-icon>check_circle_outline</mat-icon>
+            <p>{{ "nots.notNots" | translate }}</p>
+          </div>
+        }
+      </div>
     </div>
   </div>
-  }
-</div>
+}

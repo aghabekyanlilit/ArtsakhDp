@@ -1,12 +1,275 @@
-import { Component } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  PaginatedListOfPersonalNotificationResponse,
+  PersonalNotificationResponse,
+} from '../../../web-api-client';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { AppConstants } from '../../../core/constants/app.constants';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { map, tap } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
+import { DatePipe, formatDate, NgForOf } from '@angular/common';
+import { GetUserNotificationsForUserQuery } from '../notification.service';
+import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import {
+  MatCell,
+  MatCellDef,
+  MatColumnDef,
+  MatHeaderCell,
+  MatHeaderCellDef,
+  MatHeaderRow,
+  MatHeaderRowDef,
+  MatNoDataRow,
+  MatRow,
+  MatRowDef,
+  MatTable,
+} from '@angular/material/table';
+import {
+  MatDatepickerToggle,
+  MatDateRangeInput,
+  MatDateRangePicker,
+  MatEndDate,
+  MatStartDate,
+} from '@angular/material/datepicker';
+import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
+import {
+  MatFormField,
+  MatLabel,
+  MatSuffix,
+} from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-personal-notifications',
   standalone: true,
-  imports: [],
+  imports: [
+    DatePipe,
+    EmptyViewComponent,
+    MatButton,
+    MatCell,
+    MatCellDef,
+    MatColumnDef,
+    MatDateRangeInput,
+    MatDateRangePicker,
+    MatDatepickerToggle,
+    MatDrawer,
+    MatDrawerContainer,
+    MatEndDate,
+    MatFormField,
+    MatHeaderCell,
+    MatHeaderRow,
+    MatHeaderRowDef,
+    MatIcon,
+    MatIconButton,
+    MatInput,
+    MatLabel,
+    MatPaginator,
+    MatRow,
+    MatRowDef,
+    MatStartDate,
+    MatSuffix,
+    MatTable,
+    NgxIntlTelInputModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatHeaderCellDef,
+    MatNoDataRow,
+  ],
   templateUrl: './personal-notifications.component.html',
-  styleUrl: './personal-notifications.component.css'
+  styleUrl: './personal-notifications.component.css',
 })
-export class PersonalNotificationsComponent {
+export class PersonalNotificationsComponent implements OnInit {
+  #destroyRef = inject(DestroyRef);
+  #activatedRoute = inject(ActivatedRoute);
+  #router = inject(Router);
+  #translate = inject(TranslateService);
 
+  protected readonly displayedColumns = [
+    'userId',
+    'firstName',
+    'lastName',
+    'socialCard',
+    'createdAt',
+  ];
+  protected dataSource = signal<PersonalNotificationResponse[]>([]);
+  @ViewChild(MatPaginator) paginator: MatPaginator;
+  filterForm: FormGroup;
+  filterDrawerOpened = signal<boolean>(false);
+  isLoading = signal<boolean>(false);
+  length = 50;
+  pageSize = AppConstants.DefaultPageSize;
+  pageIndex = 0;
+
+  constructor() {
+    this.#translate.onLangChange
+      .pipe(
+        takeUntilDestroyed(),
+        tap((_) => {
+          this.#router.navigate([], {
+            relativeTo: this.#activatedRoute,
+            queryParamsHandling: 'preserve',
+            onSameUrlNavigation: 'reload',
+          });
+        }),
+      )
+      .subscribe();
+  }
+
+  ngOnInit() {
+    this.buildFilterForm();
+    this.subscribeToFilter();
+    this.#activatedRoute.data
+      .pipe(
+        takeUntilDestroyed(this.#destroyRef),
+        map(
+          (data: any) =>
+            data.paginatedList as PaginatedListOfPersonalNotificationResponse,
+        ),
+        tap((data) => {
+          this.isLoading.set(true);
+          this.dataSource.set(data.items);
+
+          const queryParams = this.#activatedRoute.snapshot.queryParams;
+          this.patchQueryParams(
+            Object.assign(new GetUserNotificationsForUserQuery(), queryParams),
+          );
+          this.pageIndex = data.pageNumber - 1;
+          this.length = data.totalCount;
+          this.isLoading.set(false);
+        }),
+        finalize(() => this.isLoading.set(false)),
+      )
+      .subscribe();
+  }
+
+  buildFilterForm() {
+    this.filterForm = new FormGroup({
+      userId: new FormControl(),
+      firstName: new FormControl(),
+      lastName: new FormControl(),
+      socialCard: new FormControl(),
+      isRead: new FormControl(),
+      fromCreated: new FormControl(),
+      toCreated: new FormControl(),
+    });
+  }
+
+  onPageChange(event: PageEvent) {
+    this.isLoading.set(true);
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+
+    this.#router.navigate([], {
+      relativeTo: this.#activatedRoute,
+      queryParams: {
+        pageNumber: this.pageIndex + 1,
+        pageSize: this.pageSize,
+      },
+      queryParamsHandling: 'merge',
+    });
+    this.isLoading.set(false);
+  }
+
+  subscribeToFilter() {
+    this.filterForm.valueChanges
+      .pipe(
+        takeUntilDestroyed(this.#destroyRef),
+        debounceTime(800),
+        distinctUntilChanged(
+          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr),
+        ),
+        tap((value) => {
+          const queryParams = { ...value };
+
+          if (queryParams.fromCreated) {
+            queryParams.fromCreated = formatDate(
+              queryParams.fromCreated,
+              'yyyy-MM-dd HH:mm',
+              'hy-AM',
+            );
+          }
+
+          if (queryParams.toCreated) {
+            queryParams.toCreated = formatDate(
+              queryParams.toCreated,
+              'yyyy-MM-dd HH:mm',
+              'hy-AM',
+            );
+          }
+
+          const currentParams = this.#activatedRoute.snapshot.queryParams;
+
+          const isSame = Object.keys(queryParams).every((key) => {
+            return (
+              String(queryParams[key] || '') ===
+              String(currentParams[key] || '')
+            );
+          });
+
+          if (isSame) return;
+
+          this.isLoading.set(true);
+          this.#router.navigate([], {
+            relativeTo: this.#activatedRoute,
+            queryParams: {
+              ...queryParams,
+              pageNumber: 1,
+            },
+            queryParamsHandling: 'merge',
+          });
+        }),
+      )
+      .subscribe();
+  }
+
+  clearFilters() {
+    this.filterForm.reset();
+  }
+
+  patchQueryParams(queryParams: GetUserNotificationsForUserQuery) {
+    if (!!this.checkQueryParams(queryParams)) {
+      this.filterForm.patchValue(queryParams, { emitEvent: false });
+      this.filterDrawerOpened.set(true);
+
+      if (queryParams.fromCreated) {
+        this.filterForm
+          .get('fromCreated')
+          .patchValue(new Date(queryParams.fromCreated), { emitEvent: false });
+      }
+
+      if (queryParams.toCreated) {
+        this.filterForm
+          .get('toCreated')
+          .patchValue(new Date(queryParams.toCreated), { emitEvent: false });
+      }
+    }
+
+    this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
+  }
+
+  checkQueryParams(query: GetUserNotificationsForUserQuery) {
+    return (
+      !!query.userId ||
+      !!query.firstName ||
+      !!query.lastName ||
+      !!query.socialCard ||
+      !!query.isRead ||
+      !!query.fromCreated ||
+      !!query.toCreated
+    );
+  }
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

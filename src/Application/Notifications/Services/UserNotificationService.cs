@@ -58,19 +58,19 @@ public class UserNotificationService(
 
         var query = context.UserNotifications
             .AsNoTracking()
-            .Where(un => un.UserId == request.UserId
-                         && un.Notification.Category == NotificationCategory.Personal
-                         && un.Notification.NotificationUserFilter == null);
+            .Where(un =>         (string.IsNullOrEmpty(request.UserId) || un.UserId == request.UserId)
+                             && un.Notification.Category == NotificationCategory.Personal
+                             && un.Notification.NotificationUserFilter == null);
 
         if (request.IsRead.HasValue)
             query = query.Where(un => un.IsRead == request.IsRead.Value);
 
-        if (request.FromCreated.HasValue)
-            query = query.Where(un => un.Notification.Created >= request.FromCreated.Value);
+        if (DateTime.TryParse(request.FromCreated, out var fromDate))
+            query = query.Where(a => a.Notification.Created.Date >= fromDate.Date);
 
-        if (request.ToCreated.HasValue)
-            query = query.Where(un => un.Notification.Created <= request.ToCreated.Value);
-
+        if (DateTime.TryParse(request.ToCreated, out var toDate))
+            query = query.Where(a => a.Notification.Created.Date <= toDate.Date);
+        
         if (!string.IsNullOrWhiteSpace(request.SocialCard))
             query = query.Where(un => un.User.Person.SocialCard.Contains(request.SocialCard));
 

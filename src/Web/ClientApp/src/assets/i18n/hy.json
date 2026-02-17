@@ -38,7 +38,10 @@
     "removedPeople": "Հեռացված մարդիկ",
     "coOwners": "Համասեփականատերեր",
     "actionAudit": "Գործողությունների աուդիտ",
-    "chatSupport": "Հաղորդագրություններ"
+    "chatSupport": "Հաղորդագրություններ",
+    "groupNotifications": "Խմբային ծանուցումներ",
+    "technicalNotifications": "Տեխնիկական ծանուցումներ",
+    "personalNotifications": "Անհատական ծանուցումներ"
   },
   "breadcrumb": {
     "family": "Ընտանիք",
@@ -69,7 +72,8 @@
     "republics": "Պետություններ",
     "provinces": "Մարզեր",
     "communities": "Համայնքներ",
-    "technical": "Տեխնիկական ծանուցումներ"
+    "technical": "Տեխնիկական ծանուցումներ",
+    "personal": "Անհատական ծանուցումներ"
   },
   "account": {
     "settings": "Կարգավորումներ և գաղտնիություն",
@@ -657,7 +661,8 @@
     "fileDeleteFailed": "Ֆայլը չհաջողվեց ջնջել",
     "fileDownloadFailed": "Ֆայլը չհաջողվեց ներբեռնել",
     "peopleMergeSucceeded": "Մարդիկ հաջողությամբ միավորվեցին",
-    "peopleMergeFailed": "Չհաջողվեց միավորել մարդկանց"
+    "peopleMergeFailed": "Չհաջողվեց միավորել մարդկանց",
+    "actionSucceeded": "Գործողությունը հաջողվեց"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",
@@ -730,11 +735,14 @@
   "nots": {
     "title": "Ծանուցումներ",
     "noUnreadNotifications": "Չկարդացած ծանուցումներ չկան",
-    "noReadNotifications": "Կարդացած ծանուցումներ չկան",
+    "noNotifications": "Շանուցումներ չկան",
     "markAllAsRead": "Նշել բոլորը որպես կարդացված",
     "sendNotification": "Ուղարկել ծանուցում",
     "sendTechnicalNotification": "Ուղարկել տեխնիկական ծանուցում",
-    "sendWhom": "Ուղարկել ում"
+    "sendWhom": "Ուղարկել ում",
+    "body": "Նկարագրություն",
+    "techMaintenance": "Տեխնիկական ծանուցումներ",
+    "notNots": "Տեխնիկական ծանուցումներ դեռ չկան"
   },
   "startDate": "Սկիզբ",
   "endDate": "Ավարտ",
@@ -748,5 +756,11 @@
     "Employee": "Աշխատակից",
     "Customer": "Օգտատեր",
     "Both": "Երկուսին"
+  },
+  "created": "Ստեղծվել է",
+  "NotificationStatus": {
+    "Pending": "Սպասման մեջ",
+    "Active": "Ակտիվ",
+    "Expired": "Ժամկետանց"
   }
 }

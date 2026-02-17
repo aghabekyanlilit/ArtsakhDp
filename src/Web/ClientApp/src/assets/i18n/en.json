@@ -38,7 +38,10 @@
     "removedPeople": "Removed people",
     "coOwners": "Co-owners",
     "chatSupport": "Chat support",
-    "actionAudit": "Action Audit"
+    "actionAudit": "Action Audit",
+    "groupNotifications": "Group Notifications",
+    "technicalNotifications": "Technical Notifications",
+    "personalNotifications": "Personal Notifications"
   },
   "breadcrumb": {
     "family": "Family",
@@ -69,9 +72,11 @@
     "republics": "Republics",
     "provinces": "Provinces",
     "communities": "Communities",
-    "technical": "Tecnical notifications"
+    "technical": "Technical notifications",
+    "personal": "Personal Notifications"
   },
   "account": {
+    "settings": "Settings and privacy",
     "settings": "Settings and privacy",
     "avatar": "Profile Photo",
     "addAvatar": "Add Profile Photo",
@@ -657,7 +662,8 @@
     "fileDeleteFailed": "Failed to delete file",
     "fileDownloadFailed": "Failed to download file",
     "peopleMergeSucceeded": "People merged successfully",
-    "peopleMergeFailed": "Failed to merge people"
+    "peopleMergeFailed": "Failed to merge people",
+    "actionSucceeded": "Action Succeeded"
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",
@@ -730,11 +736,14 @@
   "nots": {
     "title": "Notifications",
     "noUnreadNotifications": "No unread notifications",
-    "noReadNotifications": "No read notifications",
+    "noNotifications": "No notifications yet",
     "markAllAsRead": "Mark all as read",
     "sendNotification": "Send notification",
     "sendTechnicalNotification": "Send technical notification",
-    "sendWhom": "Send whom"
+    "sendWhom": "Send whom",
+    "body": "Body",
+    "techMaintenance": "Technical Notifications",
+    "notNots": "There are no technical notifications yet"
   },
   "startDate": "Start date",
   "endDate": "End date",
@@ -748,5 +757,11 @@
     "Employee": "Employee",
     "Customer": "Customer",
     "Both": "Both"
+  },
+  "created": "Created",
+  "NotificationStatus": {
+    "Pending": "Pending",
+    "Active": "Active",
+    "Expired": "Expired"
   }
 }

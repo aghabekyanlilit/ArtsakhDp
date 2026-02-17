@@ -4303,7 +4303,7 @@ export interface INotificationsClient {
     notifications_GetUserNotifications(skipCount: number | undefined, filter: NotificationFilterType | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse>;
     notifications_GetActiveTechnicalNotifications(): Observable<TechnicalNotificationResponse[]>;
     notifications_GetUnreadCount(): Observable<number>;
-    notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: Date | null | undefined, toCreated: Date | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
+    notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: string | null | undefined, toCreated: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonalNotificationResponse>;
     notifications_MarkAsRead(id: string): Observable<FileResponse>;
     notifications_MarkAllAsRead(): Observable<FileResponse>;
 }
@@ -5057,7 +5057,7 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: Date | null | undefined, toCreated: Date | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse> {
+    notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: string | null | undefined, toCreated: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonalNotificationResponse> {
         let url_ = this.baseUrl + "/api/Notifications/personal?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -5074,9 +5074,9 @@ export class NotificationsClient implements INotificationsClient {
         if (isRead !== undefined && isRead !== null)
             url_ += "IsRead=" + encodeURIComponent("" + isRead) + "&";
         if (fromCreated !== undefined && fromCreated !== null)
-            url_ += "FromCreated=" + encodeURIComponent(fromCreated ? "" + fromCreated.toISOString() : "") + "&";
+            url_ += "FromCreated=" + encodeURIComponent("" + fromCreated) + "&";
         if (toCreated !== undefined && toCreated !== null)
-            url_ += "ToCreated=" + encodeURIComponent(toCreated ? "" + toCreated.toISOString() : "") + "&";
+            url_ += "ToCreated=" + encodeURIComponent("" + toCreated) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -5091,7 +5091,7 @@ export class NotificationsClient implements INotificationsClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
+                "Accept": "application/json"
             })
         };
 
@@ -5102,31 +5102,27 @@ export class NotificationsClient implements INotificationsClient {
                 try {
                     return this.processNotifications_GetPersonalNotifications(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<PaginatedListOfPersonalNotificationResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<PaginatedListOfPersonalNotificationResponse>;
         }));
     }
 
-    protected processNotifications_GetPersonalNotifications(response: HttpResponseBase): Observable<FileResponse> {
+    protected processNotifications_GetPersonalNotifications(response: HttpResponseBase): Observable<PaginatedListOfPersonalNotificationResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfPersonalNotificationResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -13863,6 +13859,138 @@ export interface IPaginatedListOfTechnicalNotificationResponse {
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
+}
+
+export class PaginatedListOfPersonalNotificationResponse implements IPaginatedListOfPersonalNotificationResponse {
+    items?: PersonalNotificationResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfPersonalNotificationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(PersonalNotificationResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfPersonalNotificationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfPersonalNotificationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfPersonalNotificationResponse {
+    items?: PersonalNotificationResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+export class PersonalNotificationResponse implements IPersonalNotificationResponse {
+    id?: string;
+    title?: string;
+    body?: string | undefined;
+    firstName?: string;
+    lastName?: string;
+    socialCard?: string;
+    isRead?: boolean;
+    createdAt?: Date;
+    createdByFullName?: string;
+
+    constructor(data?: IPersonalNotificationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.title = _data["title"];
+            this.body = _data["body"];
+            this.firstName = _data["firstName"];
+            this.lastName = _data["lastName"];
+            this.socialCard = _data["socialCard"];
+            this.isRead = _data["isRead"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
+            this.createdByFullName = _data["createdByFullName"];
+        }
+    }
+
+    static fromJS(data: any): PersonalNotificationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonalNotificationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["title"] = this.title;
+        data["body"] = this.body;
+        data["firstName"] = this.firstName;
+        data["lastName"] = this.lastName;
+        data["socialCard"] = this.socialCard;
+        data["isRead"] = this.isRead;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
+        data["createdByFullName"] = this.createdByFullName;
+        return data;
+    }
+}
+
+export interface IPersonalNotificationResponse {
+    id?: string;
+    title?: string;
+    body?: string | undefined;
+    firstName?: string;
+    lastName?: string;
+    socialCard?: string;
+    isRead?: boolean;
+    createdAt?: Date;
+    createdByFullName?: string;
 }
 
 export class UpdatePersonNameCommand implements IUpdatePersonNameCommand {

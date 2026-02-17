@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { technicalNotificationsResolver } from '../../resolvers/admin/noitifications/technical-notifications.resolver';
+import { personalNotificationResolver } from '../../resolvers/admin/noitifications/personal-notification.resolver';
 
 export const NOTIFICATIONS_ROUTES: Routes = [
   {
@@ -7,12 +9,14 @@ export const NOTIFICATIONS_ROUTES: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./technical-notifications/technical-notifications.component')
-          .then(x => x.TechnicalNotificationsComponent),
-       /* resolve: { paginatedList: removedPeopleResolver },
-        runGuardsAndResolvers: 'always',*/
+        loadComponent: () =>
+          import('./technical-notifications/technical-notifications.component').then(
+            (x) => x.TechnicalNotificationsComponent,
+          ),
+        resolve: { paginatedList: technicalNotificationsResolver },
+        runGuardsAndResolvers: 'always',
       },
-    ]
+    ],
   },
   {
     path: 'personal',
@@ -20,11 +24,13 @@ export const NOTIFICATIONS_ROUTES: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./personal-notifications/personal-notifications.component')
-          .then(x => x.PersonalNotificationsComponent),
-        /* resolve: { paginatedList: removedPeopleResolver },
-         runGuardsAndResolvers: 'always',*/
+        loadComponent: () =>
+          import('./personal-notifications/personal-notifications.component').then(
+            (x) => x.PersonalNotificationsComponent,
+          ),
+        resolve: { paginatedList: personalNotificationResolver },
+        runGuardsAndResolvers: 'always',
       },
-    ]
+    ],
   },
-]
+];

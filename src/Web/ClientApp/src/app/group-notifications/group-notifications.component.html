@@ -1,37 +1,61 @@
 <mat-drawer-container autosize>
-  <mat-drawer #drawer class="filter-sidenav" mode="side" [opened]="filterDrawerOpened()">
+  <mat-drawer
+    #drawer
+    class="filter-sidenav"
+    mode="side"
+    [opened]="filterDrawerOpened()"
+  >
     <div class="flex-column gap-20 p-5-10">
       <div class="flex-row-between">
-        <div class="mat-title-small">{{ 'filters.filters' | translate }}</div>
+        <div class="mat-title-small">{{ "filters.filters" | translate }}</div>
         <button mat-icon-button (click)="drawer.close()">
           <mat-icon>close</mat-icon>
         </button>
       </div>
-      <form class="flex-column-center filters" [formGroup]="filterForm" (keydown.enter)="$event.preventDefault()">
+      <form
+        class="flex-column-center filters"
+        [formGroup]="filterForm"
+        (keydown.enter)="$event.preventDefault()"
+      >
         <mat-form-field appearance="outline" class="w-100">
-          <mat-label>{{ 'filters.search' | translate }}</mat-label>
-          <input matInput formControlName="title"/>
+          <mat-label>{{ "filters.search" | translate }}</mat-label>
+          <input matInput formControlName="title" />
           <mat-icon matSuffix>search</mat-icon>
         </mat-form-field>
         <mat-form-field appearance="outline" class="w-100">
           <mat-label>{{ "notifications.createdFilter" | translate }}</mat-label>
           <mat-date-range-input [rangePicker]="picker">
-            <input matStartDate formControlName="createdStart" placeholder="Start date">
-            <input matEndDate formControlName="createdEnd" placeholder="End date">
+            <input
+              matStartDate
+              formControlName="createdStart"
+              placeholder="Start date"
+            />
+            <input
+              matEndDate
+              formControlName="createdEnd"
+              placeholder="End date"
+            />
           </mat-date-range-input>
-          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker-toggle
+            matIconSuffix
+            [for]="picker"
+          ></mat-datepicker-toggle>
           <mat-date-range-picker #picker></mat-date-range-picker>
         </mat-form-field>
         <mat-form-field appearance="outline" class="w-100">
-          <mat-label>{{ 'notifications.sendingType' | translate }}</mat-label>
+          <mat-label>{{ "notifications.sendingType" | translate }}</mat-label>
           <mat-select formControlName="sendingType">
-            <mat-option [value]="NotificationSendingType.Email">{{ 'notifications.Email' | translate }}</mat-option>
+            <mat-option [value]="NotificationSendingType.Email">{{
+              "notifications.Email" | translate
+            }}</mat-option>
             <mat-option [value]="NotificationSendingType.Sms">
-              {{ 'notifications.Sms' | translate }}
+              {{ "notifications.Sms" | translate }}
             </mat-option>
           </mat-select>
         </mat-form-field>
-        <button mat-button (click)="clearFilters()">{{ 'filters.clearAll' | translate }}</button>
+        <button mat-button (click)="clearFilters()">
+          {{ "filters.clearAll" | translate }}
+        </button>
       </form>
     </div>
   </mat-drawer>
@@ -39,40 +63,60 @@
     <div class="flex-row-between">
       <button type="button" mat-stroked-button (click)="drawer.toggle()">
         <mat-icon>filter_list</mat-icon>
-        {{ 'table.filters' | translate }}
+        {{ "table.filters" | translate }}
       </button>
       <button type="button" mat-stroked-button [routerLink]="'create'">
         <mat-icon>add</mat-icon>
-        {{ 'notifications.create' | translate }}
+        {{ "notifications.create" | translate }}
       </button>
     </div>
     <div>
       <div class="notifications-table mat-elevation-z2">
         <table mat-table [dataSource]="dataSource">
-
           <ng-container matColumnDef="title">
-            <th mat-header-cell *matHeaderCellDef>{{ 'notifications.title' | translate }}</th>
+            <th mat-header-cell *matHeaderCellDef>
+              {{ "notifications.title" | translate }}
+            </th>
             <td mat-cell *matCellDef="let element">{{ element.title }}</td>
           </ng-container>
 
           <ng-container matColumnDef="date">
-            <th mat-header-cell *matHeaderCellDef>{{ 'notifications.date' | translate }}</th>
-            <td mat-cell *matCellDef="let element">{{ element.created | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <th mat-header-cell *matHeaderCellDef>
+              {{ "notifications.date" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let element">
+              {{ element.created | date: "dd/MM/yyyy HH:mm" }}
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="sendingTypes">
-            <th mat-header-cell *matHeaderCellDef>{{ 'notifications.sendingType' | translate }}</th>
+            <th mat-header-cell *matHeaderCellDef>
+              {{ "notifications.sendingType" | translate }}
+            </th>
             <td mat-cell *matCellDef="let element">
               <div class="flex-column gap-10 p-5">
-                <div class="sending-types" *ngFor="let sType of element.sendingTypes">
-                  @switch (sType){
-                    @case(sendingType.Sms){
-                      <mat-icon class="material-symbols-outlined">perm_phone_msg</mat-icon>
-                      <span>{{ 'notifications.' + sendingType[sendingType.Sms] | translate }}</span>
+                <div
+                  class="sending-types"
+                  *ngFor="let sType of element.sendingTypes"
+                >
+                  @switch (sType) {
+                    @case (sendingType.Sms) {
+                      <mat-icon class="material-symbols-outlined"
+                        >perm_phone_msg</mat-icon
+                      >
+                      <span>{{
+                        "notifications." + sendingType[sendingType.Sms]
+                          | translate
+                      }}</span>
                     }
-                    @case(sendingType.Email){
-                      <mat-icon class="material-symbols-outlined">check_circle</mat-icon>
-                      <span>{{ 'notifications.' + sendingType[sendingType.Email] | translate }}</span>
+                    @case (sendingType.Email) {
+                      <mat-icon class="material-symbols-outlined"
+                        >check_circle</mat-icon
+                      >
+                      <span>{{
+                        "notifications." + sendingType[sendingType.Email]
+                          | translate
+                      }}</span>
                     }
                   }
                 </div>
@@ -81,14 +125,22 @@
           </ng-container>
 
           <ng-container matColumnDef="receiversCount">
-            <th mat-header-cell *matHeaderCellDef>{{ 'notifications.receiversCount' | translate }}</th>
-            <td mat-cell *matCellDef="let element">{{ element.receiversCount }}</td>
+            <th mat-header-cell *matHeaderCellDef>
+              {{ "notifications.receiversCount" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let element">
+              {{ element.receiversCount }}
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="details">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let element">
-              <button mat-icon-button class="flat-icon-button" [routerLink]="element.id">
+              <button
+                mat-icon-button
+                class="flat-icon-button"
+                [routerLink]="element.id"
+              >
                 <mat-icon class="material-symbols-outlined">info</mat-icon>
               </button>
             </td>
@@ -96,21 +148,29 @@
 
           <!-- No results row -->
           <tr class="mat-row" *matNoDataRow>
-            <td [attr.colspan]="displayedColumns.length" style="text-align: center; padding: 20px 0">
-              <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
+            <td
+              [attr.colspan]="displayedColumns.length"
+              style="text-align: center; padding: 20px 0"
+            >
+              <app-empty-view
+                [withButton]="false"
+                [imageHeight]="100"
+              ></app-empty-view>
             </td>
           </tr>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
         </table>
       </div>
-      <mat-paginator [length]="length"
-                     [pageIndex]="pageIndex"
-                     [pageSize]="pageSize"
-                     [showFirstLastButtons]="true"
-                     (page)="onPageChange($event)"
-                     [pageSizeOptions]="ItemsPerPages"></mat-paginator>
+      <mat-paginator
+        [length]="length"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [showFirstLastButtons]="true"
+        (page)="onPageChange($event)"
+        [pageSizeOptions]="ItemsPerPages"
+      ></mat-paginator>
     </div>
   </div>
 </mat-drawer-container>

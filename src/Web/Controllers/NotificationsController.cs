@@ -129,7 +129,7 @@ public class NotificationsController(
     }
 
     [HttpGet("personal")]
-    public async Task<IActionResult> GetPersonalNotifications(
+    public async Task<ActionResult<PaginatedList<PersonalNotificationResponse>>> GetPersonalNotifications(
         [FromQuery] GetUserNotificationsForUserQuery query,
         CancellationToken cancellationToken)
     {

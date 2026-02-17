@@ -1,0 +1,120 @@
+:host {
+  position: fixed;
+  bottom: 0;
+  right: 24px;
+  z-index: 1001;
+}
+
+.tech-drawer {
+  width: 350px;
+  background: #ffffff;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(calc(100% - 40px));
+
+  &.is-open {
+    transform: translateY(0);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.drawer-header {
+  height: 40px;
+  width: 100%;
+  border-radius: 8px 8px 0 0 !important;
+  background-color: rgba(0, 92, 187, 0.05) !important;
+  color: #005cbb !important;
+  padding: 0 16px !important;
+  border: none;
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+
+    .title-text {
+      flex: 1;
+      text-align: left;
+      margin-left: 12px;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+.drawer-content {
+  height: 380px;
+  overflow-y: auto;
+  background-color: #f1f1f1;
+}
+
+.list-wrapper {
+  padding: 10px;
+}
+
+.tech-card {
+  background: #ffffff;
+  margin-bottom: 8px;
+  padding: 12px;
+  border-radius: 6px;
+  border-left: 3px solid #005cbb;
+
+  &-header {
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 4px;
+  }
+
+  &-body {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #4e4e4e;
+  }
+
+  &-footer {
+    font-size: 12px;
+    color: #575757;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+.schedule {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+}
+
+.empty-state {
+  padding: 50px 20px;
+  text-align: center;
+  color: #999;
+
+  mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+    color: #005cbb;
+    opacity: 0.2;
+  }
+
+  p {
+    font-size: 13px;
+    margin: 0;
+  }
+}

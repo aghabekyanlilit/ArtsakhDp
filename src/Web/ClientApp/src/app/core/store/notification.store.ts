@@ -9,6 +9,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { of, tap } from 'rxjs';
 
 import {
+  Language,
   NotificationFilterType,
   NotificationsClient,
   TechnicalNotificationResponse,
@@ -16,12 +17,14 @@ import {
 } from '../../web-api-client';
 import { HubService } from '../services/hub.service';
 import { catchError } from 'rxjs/operators';
+import { LanguageSupportService } from '../services/language-support.service';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationStore {
   readonly #notificationApi = inject(NotificationsClient);
   readonly #destroyRef = inject(DestroyRef);
   readonly #hub = inject(HubService);
+  readonly #languageSupport = inject(LanguageSupportService);
 
   readonly #notifications = signal<UserNotificationResponse[]>([]);
   readonly #pageNumber = signal(1);
@@ -31,7 +34,7 @@ export class NotificationStore {
   readonly #hubReceivedCount = signal(0);
 
   readonly #filterType = signal<NotificationFilterType>(
-    NotificationFilterType.Unread,
+    NotificationFilterType.All,
   );
   readonly currentFilter = this.#filterType.asReadonly();
 
@@ -57,39 +60,53 @@ export class NotificationStore {
   }
 
   #syncInitialState() {
-    this.#notificationApi.notifications_GetActiveTechnicalNotifications()
+    this.#notificationApi
+      .notifications_GetActiveTechnicalNotifications()
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
-        tap(data => {
-          this.#notificationsTec.set(data ?? [])
-        })
+        tap((data) => {
+          this.#notificationsTec.set(data ?? []);
+        }),
       )
       .subscribe();
   }
 
   #initializeTechnicalNotListeners() {
-    this.#hub.listenToEvent$<TechnicalNotificationResponse>('ReceiveTechnicalNotification')
+    this.#hub
+      .listenToEvent$<TechnicalNotificationDto>('ReceiveTechnicalNotification')
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
-        tap(newNotif => {
-          this.#notificationsTec.update(list => {
-            const exists = list.some(n => n.id === newNotif.id);
-            return exists ? list : [newNotif, ...list];
+        tap((newNotif: TechnicalNotificationDto) => {
+          const translation = newNotif.translations.find(
+            (x) => x.language === this.#languageSupport.currentLanguageEnum,
+          );
+
+          const rawData = {
+            ...newNotif,
+            title: translation?.title?.toString() ?? '',
+            body: translation?.body ?? '',
+          };
+
+          const mappedNotif = TechnicalNotificationResponse.fromJS(rawData);
+          this.#notificationsTec.update((list) => {
+            const exists = list.some((n) => n.id === mappedNotif.id);
+            return exists ? list : [mappedNotif, ...list];
           });
-        })
+        }),
       )
       .subscribe();
 
-    this.#hub.listenToEvent$<string | string[]>('TechnicalNotificationExpired')
+    this.#hub
+      .listenToEvent$<string | string[]>('TechnicalNotificationExpired')
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
-        tap(data => {
+        tap((data) => {
           const idsToRemove = Array.isArray(data) ? data : [data];
 
-          this.#notificationsTec.update(list =>
-            list.filter(n => !idsToRemove.includes(n.id))
+          this.#notificationsTec.update((list) =>
+            list.filter((n) => !idsToRemove.includes(n.id)),
           );
-        })
+        }),
       )
       .subscribe();
   }
@@ -107,8 +124,6 @@ export class NotificationStore {
           if (this.#filterType() === NotificationFilterType.Unread) {
             this.#totalCount.update((total) => total + 1);
           }
-
-          if (this.#filterType() !== NotificationFilterType.Unread) return;
 
           this.#notifications.update((current) => {
             if (current.some((n) => n.id === newNotif.id)) return current;
@@ -236,4 +251,18 @@ export class NotificationStore {
       )
       .subscribe();
   }
+}
+
+export interface TechnicalNotificationDto {
+  id: string;
+  createdAt: string;
+  startDate: string;
+  endDate: string;
+  translations: NotificationTranslationDto[];
+}
+
+export interface NotificationTranslationDto {
+  language: Language;
+  title: number;
+  body: string;
 }

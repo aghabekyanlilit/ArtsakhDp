@@ -3,86 +3,112 @@
 <form [formGroup]="formGroup" (ngSubmit)="submit()" class="flex-column gap-20">
   <mat-dialog-content>
     <div class="flex-column-start gap-10">
-      <mat-form-field appearance="outline"
-                      subscriptSizing="dynamic"
-                      class="w-100">
+      <!--      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="w-100"
+      >
         <mat-label>{{ "notifications.title" | translate }}</mat-label>
         <input matInput formControlName="title" />
         @if (
-        formGroup.get("title").hasError("required") &&
-        formGroup.get("title").touched
+          formGroup.get("title").hasError("required") &&
+          formGroup.get("title").touched
         ) {
-        <mat-error>{{ "validationMessages.required" | translate }}</mat-error>
+          <mat-error>{{ "validationMessages.required" | translate }}</mat-error>
         }
         @if (formGroup.get("title")?.errors?.whitespace) {
-        <mat-error>
-          {{ "validationMessages.whitespace" | translate }}
-        </mat-error>
+          <mat-error>
+            {{ "validationMessages.whitespace" | translate }}
+          </mat-error>
         }
-      </mat-form-field>
+      </mat-form-field>-->
 
-      <div class="w-100">
-        <div class="editor"
-             [class.error]="
+      <!--      <div class="w-100">
+        <div
+          class="editor"
+          [class.error]="
             formGroup.get('body').touched && formGroup.get('body').invalid
-          ">
+          "
+        >
           <ngx-editor-menu [editor]="editor"> </ngx-editor-menu>
-          <ngx-editor placeholder="{{ 'editorPlaceholder' | translate }}"
-                      [editor]="editor"
-                      formControlName="body"></ngx-editor>
+          <ngx-editor
+            placeholder="{{ 'editorPlaceholder' | translate }}"
+            [editor]="editor"
+            formControlName="body"
+          ></ngx-editor>
         </div>
         @if (formGroup.get("body").touched) {
-        <div class="error error-font">
-          @if (formGroup.get("body").hasError("whitespace")) {
-          {{ "validationMessages.whitespace" | translate }}
-          }
-          @if (formGroup.get("body").hasError("required")) {
-          {{ "validationMessages.required" | translate }}
-          }
-        </div>
+          <div class="error error-font">
+            @if (formGroup.get("body").hasError("whitespace")) {
+              {{ "validationMessages.whitespace" | translate }}
+            }
+            @if (formGroup.get("body").hasError("required")) {
+              {{ "validationMessages.required" | translate }}
+            }
+          </div>
         }
-      </div>
+      </div>-->
 
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="w-100"
+      >
         <mat-label>{{ "nots.sendWhom" | translate }}</mat-label>
 
         <mat-select formControlName="targetUserType">
           @for (t of targetUserTypes; track t.value) {
-          <mat-option [value]="t.value">
-            {{ 'NotificationTargetUserType.' + t.label | translate }}
-          </mat-option>
+            <mat-option [value]="t.value">
+              {{ "NotificationTargetUserType." + t.label | translate }}
+            </mat-option>
           }
         </mat-select>
 
         @if (
-        formGroup.get("targetUserType")?.hasError("required") &&
-        formGroup.get("targetUserType")?.touched
+          formGroup.get("targetUserType")?.hasError("required") &&
+          formGroup.get("targetUserType")?.touched
         ) {
-        <mat-error>{{ "validationMessages.required" | translate }}</mat-error>
+          <mat-error>{{ "validationMessages.required" | translate }}</mat-error>
         }
       </mat-form-field>
 
       <!-- START DATE + TIME -->
       <div class="flex-row">
-
         <mat-form-field appearance="outline" class="flex-first">
           <mat-label>{{ "startDate" | translate }}</mat-label>
 
-          <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
-          <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <input
+            matInput
+            [matDatepicker]="startPicker"
+            formControlName="startDate"
+          />
+          <mat-datepicker-toggle
+            matIconSuffix
+            [for]="startPicker"
+          ></mat-datepicker-toggle>
           <mat-datepicker #startPicker></mat-datepicker>
 
-          @if (formGroup.get("startDate")?.hasError("required") && formGroup.get("startDate")?.touched) {
-          <mat-error>{{ "validationMessages.required" | translate }}</mat-error>
+          @if (
+            formGroup.get("startDate")?.hasError("required") &&
+            formGroup.get("startDate")?.touched
+          ) {
+            <mat-error>{{
+              "validationMessages.required" | translate
+            }}</mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="flex-second">
           <mat-label>{{ "time" | translate }}</mat-label>
           <input matInput type="time" formControlName="startTime" />
-          <mat-error *ngIf="formGroup.get('startTime')?.hasError('required') && formGroup.get('startTime')?.touched">
-            {{ "validationMessages.required" | translate }}
-          </mat-error>
+          @if (
+            formGroup.get("startTime")?.hasError("required") &&
+            formGroup.get("startTime")?.touched
+          ) {
+            <mat-error>
+              {{ "validationMessages.required" | translate }}
+            </mat-error>
+          }
         </mat-form-field>
       </div>
 
@@ -91,12 +117,24 @@
         <mat-form-field appearance="outline" class="flex-first">
           <mat-label>{{ "endDate" | translate }}</mat-label>
 
-          <input matInput [matDatepicker]="endPicker" formControlName="endDate" />
-          <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <input
+            matInput
+            [matDatepicker]="endPicker"
+            formControlName="endDate"
+          />
+          <mat-datepicker-toggle
+            matIconSuffix
+            [for]="endPicker"
+          ></mat-datepicker-toggle>
           <mat-datepicker #endPicker></mat-datepicker>
 
-          @if (formGroup.get("endDate")?.hasError("required") && formGroup.get("endDate")?.touched) {
-          <mat-error>{{ "validationMessages.required" | translate }}</mat-error>
+          @if (
+            formGroup.get("endDate")?.hasError("required") &&
+            formGroup.get("endDate")?.touched
+          ) {
+            <mat-error>{{
+              "validationMessages.required" | translate
+            }}</mat-error>
           }
         </mat-form-field>
 
@@ -105,17 +143,109 @@
 
           <input matInput type="time" formControlName="endTime" />
 
-          @if (formGroup.get("endTime")?.hasError("required") && formGroup.get("endTime")?.touched) {
-          <mat-error>{{ "validationMessages.required" | translate }}</mat-error>
+          @if (
+            formGroup.get("endTime")?.hasError("required") &&
+            formGroup.get("endTime")?.touched
+          ) {
+            <mat-error>{{
+              "validationMessages.required" | translate
+            }}</mat-error>
           }
         </mat-form-field>
       </div>
 
+      <div formGroupName="translations" class="w-100">
+        <mat-tab-group animationDuration="700ms">
+          @for (lang of languages; track lang.key) {
+            <mat-tab [label]="lang.label">
+              <div
+                class="flex-column gap-10 pt-10"
+                [formGroup]="translationGroup(lang.key)"
+              >
+                <!-- TITLE -->
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>
+                    {{ "notifications.title" | translate }} ({{ lang.label }})
+                  </mat-label>
+
+                  <input matInput formControlName="title" />
+
+                  @if (
+                    translationGroup(lang.key)
+                      .get("title")
+                      ?.hasError("required") &&
+                    translationGroup(lang.key).get("title")?.touched
+                  ) {
+                    <mat-error>{{
+                      "validationMessages.required" | translate
+                    }}</mat-error>
+                  }
+
+                  @if (
+                    translationGroup(lang.key).get("title")?.errors?.whitespace
+                  ) {
+                    <mat-error>{{
+                      "validationMessages.whitespace" | translate
+                    }}</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- BODY -->
+                <div class="w-100">
+                  <div
+                    class="editor"
+                    [class.error]="
+                      translationGroup(lang.key).get('body')?.touched &&
+                      translationGroup(lang.key).get('body')?.invalid
+                    "
+                  >
+                    <ngx-editor-menu
+                      [editor]="editors[lang.key]"
+                    ></ngx-editor-menu>
+
+                    <ngx-editor
+                      placeholder="{{ 'editorPlaceholder' | translate }}"
+                      [editor]="editors[lang.key]"
+                      formControlName="body"
+                    ></ngx-editor>
+                  </div>
+
+                  @if (translationGroup(lang.key).get("body")?.touched) {
+                    <div class="error error-font">
+                      @if (
+                        translationGroup(lang.key)
+                          .get("body")
+                          ?.hasError("whitespace")
+                      ) {
+                        {{ "validationMessages.whitespace" | translate }}
+                      }
+                      @if (
+                        translationGroup(lang.key)
+                          .get("body")
+                          ?.hasError("required")
+                      ) {
+                        {{ "validationMessages.required" | translate }}
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            </mat-tab>
+          }
+        </mat-tab-group>
+      </div>
     </div>
   </mat-dialog-content>
   <mat-dialog-actions>
-    <button mat-button mat-dialog-close>{{ "cancel" | translate }}</button>
-    <button mat-flat-button type="submit" class="bg-gradient" [disabled]="submitted()">
+    <button mat-button [mat-dialog-close]="true">
+      {{ "cancel" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      class="bg-gradient"
+      [disabled]="submitted()"
+    >
       {{ "confirm" | translate }}
     </button>
   </mat-dialog-actions>

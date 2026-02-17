@@ -1,22 +1,50 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogActions,
+  MatDialogClose,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle,
+} from '@angular/material/dialog';
 import { WhiteSpaceValidatorService } from '../../../../core/services/white-space-validator.service';
-import { CreateTechnicalNotificationCommand, NotificationTargetUserType, NotificationsClient } from '../../../../web-api-client';
+import {
+  CreateTechnicalNotificationCommand,
+  NotificationTargetUserType,
+  NotificationsClient,
+  Language,
+  NotificationTranslationDto,
+} from '../../../../web-api-client';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { Editor, NgxEditorModule } from 'ngx-editor';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, tap } from 'rxjs';
-import { MatError, MatFormField, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
+import {
+  MatError,
+  MatFormField,
+  MatFormFieldModule,
+  MatLabel,
+} from '@angular/material/form-field';
 import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { DatePipe } from '@angular/common';
-import { MAT_DATE_LOCALE, MatNativeDateModule, provideNativeDateAdapter } from '@angular/material/core';
+import {
+  MAT_DATE_LOCALE,
+  MatNativeDateModule,
+  provideNativeDateAdapter,
+} from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
-
+import { MatTabsModule } from '@angular/material/tabs';
+type LangKey = 'hy' | 'ru' | 'en';
 @Component({
   selector: 'app-create-technical-noitification',
   standalone: true,
@@ -43,7 +71,8 @@ import { MatIconModule } from '@angular/material/icon';
     MatNativeDateModule,
     MatDatepickerModule,
     MatInputModule,
-    TranslatePipe
+    TranslatePipe,
+    MatTabsModule,
   ],
   providers: [
     DatePipe,
@@ -51,7 +80,7 @@ import { MatIconModule } from '@angular/material/icon';
     { provide: MAT_DATE_LOCALE, useValue: 'hy-am' },
   ],
   templateUrl: './create-technical-noitification.component.html',
-  styleUrl: './create-technical-noitification.component.css'
+  styleUrl: './create-technical-noitification.component.css',
 })
 export class CreateTechnicalNoitificationComponent {
   readonly data = inject<{ userId: string }>(MAT_DIALOG_DATA);
@@ -66,6 +95,18 @@ export class CreateTechnicalNoitificationComponent {
   protected formGroup: FormGroup;
   protected editor: Editor;
   protected submitted = signal(false);
+
+  protected readonly languages = [
+    { key: 'hy' as const, label: 'Հայերեն', enum: Language.Hy },
+    { key: 'ru' as const, label: 'Русский', enum: Language.Ru },
+    { key: 'en' as const, label: 'English', enum: Language.En },
+  ];
+
+  protected editors: Record<LangKey, Editor> = {
+    hy: new Editor(),
+    ru: new Editor(),
+    en: new Editor(),
+  };
   constructor() {
     this.initForm();
   }
@@ -82,8 +123,16 @@ export class CreateTechnicalNoitificationComponent {
 
     const command = new CreateTechnicalNotificationCommand();
 
-    //command.title = this.formGroup.get('title')?.value;
-    //command.body = this.formGroup.get('body')?.value;
+    command.translations = this.languages.map((l) => {
+      const g = this.translationGroup(l.key);
+
+      const dto = new NotificationTranslationDto();
+      dto.language = l.enum;
+      dto.title = g.get('title')?.value;
+      dto.body = g.get('body')?.value;
+
+      return dto;
+    });
 
     command.targetUserType = this.formGroup.get('targetUserType')?.value;
 
@@ -92,9 +141,14 @@ export class CreateTechnicalNoitificationComponent {
     const endDateValue = this.formGroup.get('endDate')?.value;
     const endTimeValue = this.formGroup.get('endTime')?.value;
 
-    command.startDate = startDateValue ? this.mergeDateAndTime(startDateValue, startTimeValue) : undefined;
-    command.endDate = endDateValue ? this.mergeDateAndTime(endDateValue, endTimeValue) : undefined;
+    command.startDate = startDateValue
+      ? this.#mergeDateAndTime(startDateValue, startTimeValue)
+      : undefined;
+    command.endDate = endDateValue
+      ? this.#mergeDateAndTime(endDateValue, endTimeValue)
+      : undefined;
 
+    this.#notificationClient;
     this.#notificationClient
       .notifications_CreateTechnical(command)
       .pipe(
@@ -116,11 +170,6 @@ export class CreateTechnicalNoitificationComponent {
     this.editor = new Editor();
 
     this.formGroup = new FormGroup({
-      title: new FormControl('', [
-        Validators.required,
-        this.#whiteSpace.noWhitespaceValidator,
-      ]),
-
       targetUserType: new FormControl<NotificationTargetUserType | null>(null, [
         Validators.required,
       ]),
@@ -130,7 +179,33 @@ export class CreateTechnicalNoitificationComponent {
 
       endDate: new FormControl<Date | null>(null, [Validators.required]),
       endTime: new FormControl<string>('00:00', [Validators.required]),
+      translations: new FormGroup({
+        hy: this.#createTranslationGroup(),
+        ru: this.#createTranslationGroup(),
+        en: this.#createTranslationGroup(),
+      }),
+    });
+  }
 
+  targetUserTypes = [
+    { value: NotificationTargetUserType.Employee, label: 'Employee' },
+    { value: NotificationTargetUserType.Customer, label: 'Customer' },
+    { value: NotificationTargetUserType.Both, label: 'Both' },
+  ];
+
+  #mergeDateAndTime(date: Date, time: string): Date {
+    const [hours, minutes] = (time ?? '00:00').split(':').map(Number);
+    const merged = new Date(date);
+    merged.setHours(hours, minutes, 0, 0);
+    return merged;
+  }
+
+  #createTranslationGroup() {
+    return new FormGroup({
+      title: new FormControl('', [
+        Validators.required,
+        this.#whiteSpace.noWhitespaceValidator,
+      ]),
       body: new FormControl('', [
         Validators.required,
         this.#whiteSpace.requiredValidatorForEditor,
@@ -139,20 +214,13 @@ export class CreateTechnicalNoitificationComponent {
     });
   }
 
-
-  targetUserTypes = [
-    { value: NotificationTargetUserType.Employee, label: 'Employee' },
-    { value: NotificationTargetUserType.Customer, label: 'Customer' },
-    { value: NotificationTargetUserType.Both, label: 'Both' },
-  ];
-
-  private mergeDateAndTime(date: Date, time: string): Date {
-    const [hours, minutes] = (time ?? '00:00').split(':').map(Number);
-    const merged = new Date(date);
-    merged.setHours(hours, minutes, 0, 0);
-    return merged;
+  protected translationGroup(lang: LangKey): FormGroup {
+    return this.formGroup.get(['translations', lang]) as FormGroup;
   }
 
-
   protected readonly NotificationTargetUserType = NotificationTargetUserType;
+
+  ngOnDestroy() {
+    Object.values(this.editors).forEach((e) => e?.destroy());
+  }
 }

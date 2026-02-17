@@ -1,19 +1,23 @@
-import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
-import {provideNativeDateAdapter} from "@angular/material/core";
-import {NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router} from "@angular/router";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {tap} from "rxjs/operators";
-import {UserService} from "./admin/user/user.service";
-import {LanguageSupportService} from "./core/services/language-support.service";
-import { OidcSecurityService } from "angular-auth-oidc-client";
-import { TechnicalNoitificationPopupComponent } from './shared/technical-noitification-popup/technical-noitification-popup.component';
-
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+} from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { tap } from 'rxjs/operators';
+import { UserService } from './admin/user/user.service';
+import { LanguageSupportService } from './core/services/language-support.service';
+import { OidcSecurityService } from 'angular-auth-oidc-client';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   providers: [provideNativeDateAdapter()],
 })
-export class AppComponent implements OnInit{
+export class AppComponent implements OnInit {
   title = 'app';
   loading = signal(false);
   private readonly router = inject(Router);
@@ -31,25 +35,37 @@ export class AppComponent implements OnInit{
   }
 
   ngOnInit() {
-    this.users.getUser().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(user => {
-        if (!localStorage.getItem('selectedLanguage') && user?.preferredLanguage) {
-          this.languageService.currentLanguage = this.languageService.convertEnumToString(user?.preferredLanguage);
-        }
-      })
-    ).subscribe()
+    this.users
+      .getUser()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((user) => {
+          if (
+            !localStorage.getItem('selectedLanguage') &&
+            user?.preferredLanguage
+          ) {
+            this.languageService.currentLanguage =
+              this.languageService.convertEnumToString(user?.preferredLanguage);
+          }
+        }),
+      )
+      .subscribe();
 
-    this.router.events.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(event => {
-        if (event instanceof NavigationStart) {
-          this.loading.set(true);
-        } else if (event instanceof NavigationEnd || event instanceof NavigationCancel
-            || event instanceof NavigationError) {
-          this.loading.set(false);
-        }
-      })
-    ).subscribe();
+    this.router.events
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((event) => {
+          if (event instanceof NavigationStart) {
+            this.loading.set(true);
+          } else if (
+            event instanceof NavigationEnd ||
+            event instanceof NavigationCancel ||
+            event instanceof NavigationError
+          ) {
+            this.loading.set(false);
+          }
+        }),
+      )
+      .subscribe();
   }
 }

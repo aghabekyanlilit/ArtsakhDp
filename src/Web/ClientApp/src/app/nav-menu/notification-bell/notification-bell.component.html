@@ -1,4 +1,3 @@
-<!-- Trigger button -->
 <button
   mat-icon-button
   [matMenuTriggerFor]="notificationsMenu"
@@ -17,8 +16,8 @@
     (selectedIndexChange)="onTabChanged($event)"
     (click)="$event.stopPropagation()"
   >
+    <mat-tab [label]="'NotificationFilterType.All' | translate"></mat-tab>
     <mat-tab [label]="'NotificationFilterType.Unread' | translate"></mat-tab>
-    <mat-tab [label]="'NotificationFilterType.Read' | translate"></mat-tab>
   </mat-tab-group>
 
   <div #scrollContainer class="notifications-scroll-container">
@@ -60,7 +59,7 @@
           </div>
         </button>
       }
-    } @else {
+    } @else if (!store.isLoading()) {
       <div class="empty-state mat-menu-item">
         <div class="flex-column-center gap-10">
           <mat-icon>notifications_off</mat-icon>
@@ -68,7 +67,7 @@
           @if (store.currentFilter() === NotificationFilterType.Unread) {
             <span>{{ "nots.noUnreadNotifications" | translate }}</span>
           } @else {
-            <span>{{ "nots.noReadNotifications" | translate }}</span>
+            <span>{{ "nots.noNotifications" | translate }}</span>
           }
         </div>
       </div>
