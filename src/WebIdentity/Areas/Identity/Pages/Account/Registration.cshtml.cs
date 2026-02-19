@@ -49,9 +49,10 @@ public class RegistrationModel
 
     public Boolean IsLocalCitizen { set; get; }
 
-    [Required(ErrorMessageResourceType = typeof(SharedResource),
+    [Range(typeof(bool), "true", "true",
+        ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
-    public Boolean HasAcceptedTerms { set; get; }
+    public bool HasAcceptedTerms { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
@@ -90,9 +91,9 @@ public class RegistrationModel
         ErrorMessageResourceName = ValidationMessage.InvalidPasswordConfirm)]
     public string ConfirmPassword { set; get; }
 
-    [Required(ErrorMessageResourceType = typeof(SharedResource),
-        ErrorMessageResourceName = ValidationMessage.Required)]
-    public string RecaptchaToken { set; get; }
+    //[Required(ErrorMessageResourceType = typeof(SharedResource),
+    //    ErrorMessageResourceName = ValidationMessage.Required)]
+    public string? RecaptchaToken { set; get; }
 }
 
 public class Registration : PageModel
@@ -140,12 +141,13 @@ public class Registration : PageModel
         if (!RegistrationModel.IsLocalCitizen)
         {
             RegistrationModel.SocialCard = string.Empty;
+
+            ModelState.Remove("RegistrationModel.SocialCard");
         }
 
         if (!AgeHelper.IsAtLeastAge(RegistrationModel.Birthdate))
         {
             ModelState.AddModelError("RegistrationModel.Birthdate", _sharedLocalizer.Get("MinimumAge10"));
-            return Page();
         }
 
         //var emailExists = await _context.Users.AnyAsync(u => u.Email == RegistrationModel.Email, cancellationToken);
@@ -162,21 +164,21 @@ public class Registration : PageModel
         //    //ModelState.AddModelError(nameof(RegistrationModel.Phone), Localizer.Get("PhoneAlreadyExists"));
         //}
 
-        //if (!ModelState.IsValid)
-        //{
-        //    return Page();
-        //}
-
         // Custom server-side validation based on language
         var language = Enum.Parse<Language>(RegistrationModel.Language, ignoreCase: true);
-       ValidateLanguageField(RegistrationModel.FirstName, "FirstName", _sharedLocalizer.Get("FirstName"), language);
-       ValidateLanguageField(RegistrationModel.LastName, "LastName",  _sharedLocalizer.Get("LastName"), language);
-       ValidateLanguageField(RegistrationModel.MiddleName, "MiddleName",  _sharedLocalizer.Get("MiddleName"), language);
+        ValidateLanguageField(RegistrationModel.FirstName, "FirstName", _sharedLocalizer.Get("FirstName"), language);
+        ValidateLanguageField(RegistrationModel.LastName, "LastName",  _sharedLocalizer.Get("LastName"), language);
+        ValidateLanguageField(RegistrationModel.MiddleName, "MiddleName",  _sharedLocalizer.Get("MiddleName"), language);
 
-        // If any model error exists, return early
-        if (ModelState.GetValidationState("RegistrationModel.FirstName") != ModelValidationState.Valid 
-            || ModelState.GetValidationState("RegistrationModel.LastName") != ModelValidationState.Valid 
+        //// If any model error exists, return early
+        if (ModelState.GetValidationState("RegistrationModel.FirstName") != ModelValidationState.Valid
+            || ModelState.GetValidationState("RegistrationModel.LastName") != ModelValidationState.Valid
             || ModelState.GetValidationState("RegistrationModel.MiddleName") != ModelValidationState.Valid)
+        {
+            return Page();
+        }
+
+        if (!ModelState.IsValid)
         {
             return Page();
         }
