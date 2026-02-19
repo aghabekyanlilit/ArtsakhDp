@@ -49,9 +49,9 @@ public class RegistrationModel
 
     public Boolean IsLocalCitizen { set; get; }
 
-    [Range(typeof(bool), "true", "true",
-        ErrorMessageResourceType = typeof(SharedResource),
-        ErrorMessageResourceName = ValidationMessage.Required)]
+    //[Range(typeof(bool), "true", "true",
+    //    ErrorMessageResourceType = typeof(SharedResource),
+    //    ErrorMessageResourceName = ValidationMessage.Required)]
     public bool HasAcceptedTerms { set; get; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),

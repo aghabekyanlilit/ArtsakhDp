@@ -367,7 +367,7 @@
     <value>Произошла неизвестная ошибка.</value>
   </data>
   <data name="UserAlreadyExists" xml:space="preserve">
-    <value>Пользователь с этим профилем уже существует.</value>
+    <value>Указанный НЗОУ уже используется.</value>
   </data>
   <data name="MinimumAge10" xml:space="preserve">
     <value>Вам должно быть не менее 10 лет.</value>

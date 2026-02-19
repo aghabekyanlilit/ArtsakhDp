@@ -13,7 +13,7 @@ public partial class PersonQueryService
             .Where(p => (query.IsDisabled
                             ? (p.User != null && p.User.DisableDate != null)
                             : (p.User == null || p.User.DisableDate == null))
-                        && !(p.User == null && !p.RelationshipsTo.Any() && p.AssetCoOwnerships.Any())
+                        && !(p.User == null && !p.RelationshipsTo.Any() && !p.AssetCoOwnerships.Any())
                         && p.MergedToPersonId == null)
             .AsQueryable();
 

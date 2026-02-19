@@ -368,7 +368,7 @@
     <value>Անհայտ սխալ է տեղի ունեցել:</value>
   </data>
   <data name="UserAlreadyExists" xml:space="preserve">
-    <value>Այս անձնագրային պրոֆիլով օգտվող արդեն գոյություն ունի։</value>
+    <value>Տրամադրված ՀԾՀ-ն արդեն օգտագործվում է։</value>
   </data>
   <data name="MinimumAge10" xml:space="preserve">
     <value>Դուք պետք է լինեք առնվազն 10 տարեկան:</value>
