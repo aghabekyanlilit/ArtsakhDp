@@ -1,3 +1,7 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
+using OpenIddict.Abstractions;
+using ArtsakhApp.Domain.Entities;
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Filters;
 using ArtsakhApp.Application._Common.Interfaces;
@@ -8,6 +12,7 @@ using NSwag;
 using NSwag.Generation.Processors.Security;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
+using ArtsakhApp.Web.Services;
 
 namespace ArtsakhApp.Web;
 
@@ -27,6 +32,7 @@ public static class DependencyInjection
         //builder.Services.AddScoped<ITechnicalNotificationScheduler, TechnicalNotificationScheduler>();
 
         builder.Services.AddHttpContextAccessor();
+        builder.Services.AddSingleton<SharedResourceService>();
 
         builder.Services.AddHealthChecks()
             .AddDbContextCheck<ApplicationDbContext>();
@@ -56,11 +62,16 @@ public static class DependencyInjection
             configure.OperationProcessors.Add(new AspNetCoreOperationSecurityScopeProcessor("JWT"));
         });
 
+        builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
         builder.Services.AddControllers(options =>
         {
             options.Filters.Add<FluentValidationFilter>();
             options.Filters.Add<RequireBodyForFromBodyActionsFilter>();
-        });
+        })
+        .AddViewLocalization()
+        .AddDataAnnotationsLocalization();
+
+        builder.Services.AddRazorPages();
 
         builder.Services.AddSignalR(hubOptions =>
         {
@@ -77,7 +88,84 @@ public static class DependencyInjection
             i.DefaultScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
         });
         
+        builder.Services.AddIdentity<User, IdentityRole>(options =>
+            {
+                options.Lockout.MaxFailedAccessAttempts = 3;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromHours(24);
+                options.User.RequireUniqueEmail = true;
+
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders()
+            .AddDefaultUI();
+
+        builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+        {
+            options.ValidationInterval = TimeSpan.Zero;
+        });
+
         builder.Services.AddOpenIddict()
+            .AddCore(options =>
+            {
+                options.UseEntityFrameworkCore()
+                    .UseDbContext<ApplicationDbContext>();
+
+                options.UseQuartz();
+            })
+            .AddServer(options =>
+            {
+                options.SetAuthorizationEndpointUris("connect/authorize")
+                    .SetTokenEndpointUris("connect/token")
+                    .SetUserInfoEndpointUris("connect/userinfo")
+                    .SetIntrospectionEndpointUris("connect/introspect")
+                    .SetEndSessionEndpointUris("connect/logout");
+
+                options.RegisterScopes(OpenIddictConstants.Permissions.Scopes.Email,
+                    OpenIddictConstants.Permissions.Endpoints.EndSession,
+                    OpenIddictConstants.Permissions.Scopes.Profile, OpenIddictConstants.Permissions.Scopes.Roles);
+
+                options
+                    .SetAccessTokenLifetime(TimeSpan.FromMinutes(10))
+                    .SetIdentityTokenLifetime(TimeSpan.FromMinutes(5))
+                    .SetRefreshTokenLifetime(TimeSpan.FromDays(7));
+
+                options
+                    .AllowAuthorizationCodeFlow()
+                    .RequireProofKeyForCodeExchange()
+                    .AllowRefreshTokenFlow();
+
+                if (builder.Environment.IsProduction())
+                {
+                    options.AddEncryptionKey(new SymmetricSecurityKey(
+                            Convert.FromBase64String("DRjd/GnduI3Efzen9V9BvbNUfc/VKgXltV7Kbk9sMkY=")))
+                        .AddEphemeralSigningKey();
+
+                    options.UseAspNetCore()
+                        .EnableAuthorizationEndpointPassthrough()
+                        .EnableTokenEndpointPassthrough()
+                        .EnableEndSessionEndpointPassthrough()
+                        .EnableUserInfoEndpointPassthrough();
+                }
+                else
+                {
+                    options.DisableAccessTokenEncryption();
+
+                    options.AddDevelopmentEncryptionCertificate()
+                        .AddDevelopmentSigningCertificate();
+
+                    options.UseAspNetCore()
+                        .EnableAuthorizationEndpointPassthrough()
+                        .EnableTokenEndpointPassthrough()
+                        .EnableUserInfoEndpointPassthrough()
+                        .EnableEndSessionEndpointPassthrough()
+                        .DisableTransportSecurityRequirement();
+                }
+            })
             .AddValidation(options =>
             {
                 options.SetIssuer(configuration["Identity:Issuer"]!);

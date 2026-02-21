@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Services;
+﻿using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Constants;
@@ -10,6 +11,21 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using ArtsakhApp.Application.Employees;
+using ArtsakhApp.Application.Employees.EmployeePermissions;
+using ArtsakhApp.Application.Identity.AccountVerification;
+using ArtsakhApp.Application.Identity.Auth;
+using ArtsakhApp.Application.Identity.Registration;
+using ArtsakhApp.Application.Users;
+using ArtsakhApp.Application.TempUsers;
+using ArtsakhApp.Infrastructure.Employees;
+using ArtsakhApp.Infrastructure.Employees.EmployeePermissions;
+using ArtsakhApp.Infrastructure.Identity.AccountVerification;
+using ArtsakhApp.Infrastructure.Identity.Auth;
+using ArtsakhApp.Infrastructure.Identity.Registration;
+using ArtsakhApp.Infrastructure._Common.Workers;
+using ArtsakhApp.Infrastructure.TempUsers;
+using ArtsakhApp.Infrastructure.Users;
 
 namespace ArtsakhApp.Infrastructure;
 
@@ -52,5 +68,17 @@ public static class DependencyInjection
                     Roles.Operator,
                     Roles.Secretary));
         });
+
+        builder.Services.AddScoped<ApplicationDbContextInitialiser>();
+        builder.Services.AddScoped<IRegistrationService, RegistrationService>();
+        builder.Services.AddScoped<IUserService, UserService>();
+        builder.Services.AddScoped<IEmployeePermissionService, EmployeePermissionService>();
+        builder.Services.AddScoped<ITempUserService, TempUserService>();
+        builder.Services.AddScoped<IAccountVerificationService, AccountVerificationService>();
+        builder.Services.AddScoped<IAuthService, AuthService>();
+        builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+        builder.Services.AddScoped<IUserTokenService, UserTokenService>();
+
+        builder.Services.AddHostedService<IdentityWorker>();
     }
 }

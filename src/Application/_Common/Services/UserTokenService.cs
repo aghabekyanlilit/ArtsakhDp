@@ -1,5 +1,5 @@
 ﻿using ArtsakhApp.Application._Common.Interfaces;
-using ArtsakhApp.WebIdentity._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers;
 using OpenIddict.Abstractions;
 
 namespace ArtsakhApp.Application._Common.Services;

@@ -1,4 +1,4 @@
-namespace ArtsakhApp.WebIdentity._Common.Helpers;
+namespace ArtsakhApp.Application._Common.Helpers;
 
 public static class AsyncEnumerableExtensions
 {
