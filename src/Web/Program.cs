@@ -1,7 +1,10 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.DependencyInjection;
 using ArtsakhApp.Infrastructure;
+using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Infrastructure.Middleware;
 using ArtsakhApp.Web;
 using OfficeOpenXml;
@@ -56,7 +59,27 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHealthChecks("/health");
-app.UseStaticFiles();
+var supportedCultures = new[] { "en", "ru", "hy" };
+
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture("ru"),
+    SupportedCultures = supportedCultures.Select(c => new CultureInfo(c)).ToList(),
+    SupportedUICultures = supportedCultures.Select(c => new CultureInfo(c)).ToList(),
+    RequestCultureProviders = new List<IRequestCultureProvider> { new QueryStringRequestCultureProvider() }
+});
+
+var options = new DefaultFilesOptions();
+options.DefaultFileNames.Clear();
+options.DefaultFileNames.Add("index.html");
+app.UseDefaultFiles(options);
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(
+        Path.Combine(builder.Environment.ContentRootPath, "wwwroot")),
+    RequestPath = ""
+});
 
 app.UseSwaggerUi(settings =>
 {
@@ -78,7 +101,11 @@ app.MapControllerRoute(
 
 app.MapFallbackToFile("index.html");
 
+await app.InitialiseDatabaseAsync();
+
 app.MapHub<HubService>("/hub");
+
+app.MapRazorPages();
 
 app.Run();
 

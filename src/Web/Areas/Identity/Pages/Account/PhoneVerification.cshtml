@@ -1,0 +1,156 @@
+@page
+@using ArtsakhApp.Web.Services
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@model ArtsakhApp.Web.Areas.Identity.Pages.Account.PhoneVerification
+@inject SharedResourceService Localizer
+
+@{
+    ViewData["Title"] = Localizer.Get("RegistrationConfirmation");
+}
+
+<div class="auth-container">
+    <div class="left-side-container">
+        <img src="~/images/tnjri.png"/>
+    </div>
+    <div class="form-container">
+        <div class="display-small">@Localizer.Get("RegistrationConfirmation")</div>
+
+        <div class="phone-infographic">
+            <span class="material-icons icon">send_to_mobile</span>
+        </div>
+
+        <div class="title-large">
+            @Localizer.Get("SmsCodeNotification")
+        </div>
+
+        <div class="display-small">
+            <b>@Model.PhoneNumber</b>
+        </div>
+
+        <div class="title-large">@Localizer.Get("EnterReceivedCode")</div>
+
+        <form method="post" class="phone-verification-form" onsubmit="return combineOtp()">
+            <div class="otp-container form-field">
+                @for (int i = 0; i < 6; i++)
+                {
+                    <input id="otp-@i" name="OtpDigits"
+                           maxlength="1"
+                           type="tel"
+                           class="otp-box"
+                           oninput="moveToNext(@i)"
+                           onkeydown="moveToPrev(event, @i)"
+                           onpaste="handlePaste(event)"/>
+                }
+            </div>
+            <input type="hidden" id="OtpCode" name="OtpCode"/>
+            @if (ViewData["ErrorMessage"] != null)
+            {
+                <div class="error-message">@ViewData["ErrorMessage"]</div>
+            }
+            <button type="submit" class="btn-submit">@Localizer.Get("ContinueButton")</button>
+        </form>
+        <div class="flex-column gap-10">
+            <div class="flex-center">
+                <form method="post" asp-page-handler="Resend" id="resendForm">
+                    <button id="resendCodeBtn"
+                            type="submit"
+                            class="text-button"
+                            disabled
+                            data-text-ready="@Localizer.Get("RequestNewCodeButton")"
+                            data-text-waiting="@Localizer.Get("RequestNewCodeIn")">
+                    <span id="resendButtonText">
+                        @Localizer.Get("RequestNewCodeIn") <span id="countdown"></span>
+                    </span>
+                    </button>
+                </form>
+            </div>
+            <div class="flex-center">
+                <a class="text-button" asp-page="Login">@Localizer.Get("BackToLogin")</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const initialSeconds = @Model.ResendSecondsRemaining;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (initialSeconds > 0) {
+                startTimer(initialSeconds);
+            } else {
+                const button = document.getElementById('resendCodeBtn');
+                const textSpan = document.getElementById('resendButtonText');
+                textSpan.textContent = button.dataset.textReady;
+                button.disabled = false;
+            }
+        });
+
+        function moveToNext(i) {
+            const current = document.getElementById(`otp-${i}`);
+            if (current.value.length === 1 && i < 5) document.getElementById(`otp-${i + 1}`).focus();
+        }
+
+        function moveToPrev(e, i) {
+            const current = document.getElementById(`otp-${i}`);
+            if (e.key === "Backspace" && current.value === "" && i > 0) {
+                document.getElementById(`otp-${i - 1}`).focus();
+            }
+        }
+
+        function handlePaste(e) {
+            const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+            text.split('').forEach((d, i) => {
+                const input = document.getElementById(`otp-${i}`);
+                if (input) input.value = d;
+            });
+            e.preventDefault();
+        }
+
+        function combineOtp() {
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                const val = document.getElementById(`otp-${i}`).value;
+                if (!val) {
+                    alert("Введите все 6 цифр кода.");
+                    return false;
+                }
+                code += val;
+            }
+            document.getElementById('OtpCode').value = code;
+            return true;
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer(seconds) {
+            let remaining = seconds;
+            const resendBtn = document.getElementById('resendCodeBtn');
+            const resendText = document.getElementById('resendButtonText');
+
+            const textWhenReady = resendBtn.dataset.textReady;
+            const textWhileWaiting = resendBtn.dataset.textWaiting;
+
+            resendBtn.disabled = true;
+            resendText.innerHTML = `${textWhileWaiting} <span id="countdown"></span>`;
+
+            const countdownSpan = document.getElementById('countdown');
+            countdownSpan.textContent = formatTime(remaining);
+
+            const interval = setInterval(() => {
+                remaining--;
+                if (remaining <= 0) {
+                    clearInterval(interval);
+                    resendBtn.disabled = false;
+                    resendText.textContent = textWhenReady;
+                } else {
+                    countdownSpan.textContent = formatTime(remaining);
+                }
+            }, 1000);
+        }
+    </script>
+}
