@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 
 namespace ArtsakhApp.Application._Common.Services;
-
 public class HubService : Hub
 {
     /// <summary>

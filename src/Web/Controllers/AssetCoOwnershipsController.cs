@@ -3,10 +3,11 @@ using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Domain._Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
-[Authorize]
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class AssetCoOwnershipsController(IAssetCoOwnershipService assetCoOwnershipService) : ApiControllerBase
 {
     [HttpPost("update-co-ownerships")]

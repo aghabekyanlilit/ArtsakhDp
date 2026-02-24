@@ -9,10 +9,11 @@ using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
-[Authorize]
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class CoOwnersController(ICoOwnerService coOwnerService) : ApiControllerBase
 {
     [HttpPost]

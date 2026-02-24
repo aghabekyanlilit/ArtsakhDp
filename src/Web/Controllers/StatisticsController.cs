@@ -3,10 +3,11 @@ using ArtsakhApp.Application.Statistics.Models.Responses;
 using ArtsakhApp.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
-[Authorize(Policy = Policies.EmployeeOnly)]
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
 public class StatisticsController(IStatisticsService statisticsService) : ApiControllerBase
 {
     [HttpGet]

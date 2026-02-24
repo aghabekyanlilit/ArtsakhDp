@@ -8,15 +8,16 @@ using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
-[Authorize]
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class PersonRelationshipsController(
     IPersonRelationshipService personRelationshipService, 
     IFileMetadataService fileMetadataService) : ApiControllerBase
 {
-    [Authorize(Roles = $"{Roles.Customer},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Customer},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpPost("family-member/attach")]
     [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -28,7 +29,7 @@ public class PersonRelationshipsController(
         return Ok(result);
     }
 
-    [Authorize(Roles = $"{Roles.Customer}, {Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Customer}, {Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpPost("family-member")]
     [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -94,7 +95,7 @@ public class PersonRelationshipsController(
         return NoContent();
     }
 
-    [Authorize(Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     [HttpGet("family-heads")]
     public async Task<ActionResult<PaginatedList<FamilyHeadResponse>>> GetFamilyHeads(
         [FromQuery] GetFamilyHeadsByFilterQuery query,
@@ -111,7 +112,7 @@ public class PersonRelationshipsController(
         return Ok(familyPage);
     }
 
-    [Authorize(Roles = $"{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpDelete("{personRelationshipId:guid}")]
     public async Task<IActionResult> DeletePersonRelationship(Guid personRelationshipId, CancellationToken cancellationToken)
     {

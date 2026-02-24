@@ -8,13 +8,14 @@ using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
-[Authorize]
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class BuildingsController(IBuildingService buildingService) : ApiControllerBase
 {
-    [Authorize(Roles = $"{Roles.Customer},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Customer},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpPost]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -76,7 +77,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         return Ok(building);
     }
 
-    [Authorize(Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     [HttpGet]
     public async Task<ActionResult<PaginatedList<BuildingInfoResponse>>> GetPaginated(
         [FromQuery] GetPaginatedBuildingsQuery query,
@@ -97,7 +98,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         return Ok(result);
     }
 
-    [Authorize(Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     [HttpPut("change-status")]
     public async Task<IActionResult> ChangeStatus([FromBody] ChangeVerificationStatusCommand command, CancellationToken cancellationToken)
     {
@@ -129,7 +130,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         return Ok(result);
     }
 
-    [Authorize(Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     [HttpGet("export")]
     public async Task<ActionResult> ExportBuildingsByFilter([FromQuery] GetPaginatedBuildingsQuery query, CancellationToken cancellationToken)
     {

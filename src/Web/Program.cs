@@ -1,5 +1,4 @@
 using System.Globalization;
-using Microsoft.AspNetCore.Localization;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.DependencyInjection;
@@ -7,7 +6,10 @@ using ArtsakhApp.Infrastructure;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Infrastructure.Middleware;
 using ArtsakhApp.Web;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Localization;
 using OfficeOpenXml;
+using OpenIddict.Validation.AspNetCore;
 using Serilog;
 using static OpenIddict.Abstractions.OpenIddictConstants.Permissions;
 
@@ -24,7 +26,6 @@ builder.Services.AddLogging(loggingBuilder =>
 
 var configuration = builder.BuildConfiguration();
 
-builder.Services.AddSignalR();
 builder.AddApplicationServices(configuration);
 builder.AddInfrastructureServices(configuration);
 builder.AddWebServices(configuration);
@@ -103,7 +104,11 @@ app.MapFallbackToFile("index.html");
 
 await app.InitialiseDatabaseAsync();
 
-app.MapHub<HubService>("/hub");
+app.MapHub<HubService>("/hub")
+   .RequireAuthorization(new AuthorizeAttribute
+   {
+       AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
+   });
 
 app.MapRazorPages();
 

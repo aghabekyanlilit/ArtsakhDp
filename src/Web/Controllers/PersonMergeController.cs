@@ -7,12 +7,13 @@ using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
 public class PersonMergeController(IPersonMergeService personMergeService) : ApiControllerBase
 {
-    [Authorize(Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     [HttpPost("merge")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -24,7 +25,7 @@ public class PersonMergeController(IPersonMergeService personMergeService) : Api
         return Ok(mergedPersonId);
     }
 
-    [Authorize(Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     [HttpGet]
     [ProducesResponseType(typeof(PaginatedList<PersonMergeHistoryResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PaginatedList<PersonMergeHistoryResponse>>> GetPaginated(

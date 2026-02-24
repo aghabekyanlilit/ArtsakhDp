@@ -7,10 +7,11 @@ using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
-[Authorize]
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class NotificationsController(
     INotificationCreator notificationCreator,
     INotificationManager notificationManager,

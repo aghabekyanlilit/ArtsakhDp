@@ -8,12 +8,13 @@ using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
 public class MovablePropertiesController(IMovablePropertyService movablePropertyService) : ApiControllerBase
 {
-    [Authorize(Roles = $"{Roles.Customer},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Customer},{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpPost]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -93,8 +94,8 @@ public class MovablePropertiesController(IMovablePropertyService movableProperty
 
     [HttpGet("user-movable-properties")]
     public async Task<ActionResult<List<MovablePropertyResponse>>> GetUserMovableProperties(
-    [FromQuery] GetUserMovablePropertiesQuery query,
-    CancellationToken cancellationToken)
+        [FromQuery] GetUserMovablePropertiesQuery query,
+        CancellationToken cancellationToken)
     {
         var result = await movablePropertyService.GetUserMovablePropertiesAsync(query, cancellationToken);
 
