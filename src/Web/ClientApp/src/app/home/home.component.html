@@ -1,4 +1,8 @@
-<div class="flex-column-center gap-30 home">
-  <img src="assets/images/tnjri.png" height="250"/>
-  <div class="mat-headline-large">{{'welcome' | translate}}</div>
-</div>
+@if (isAdmin) {
+  <app-statistics></app-statistics>
+} @else {
+  <div class="flex-column-center gap-30 home">
+    <img src="assets/images/tnjri.png" height="250"/>
+    <div class="mat-headline-large">{{ 'welcome' | translate }}</div>
+  </div>
+}
