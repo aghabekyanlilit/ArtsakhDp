@@ -10305,6 +10305,9 @@
                 "$ref": "#/components/schemas/FileMetadataResponse"
               }
             ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserConversationStatus"
           }
         }
       },
@@ -10333,6 +10336,20 @@
             "type": "string"
           }
         }
+      },
+      "UserConversationStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Active",
+          "Blocked",
+          "Merged"
+        ],
+        "enum": [
+          0,
+          1,
+          2
+        ]
       },
       "ChatMessageResponse": {
         "type": "object",

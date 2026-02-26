@@ -11529,6 +11529,7 @@ export class ParticipantResponse implements IParticipantResponse {
     phoneNumber?: string;
     lastReadAt?: Date | undefined;
     profilePhoto?: FileMetadataResponse | undefined;
+    status?: UserConversationStatus;
 
     constructor(data?: IParticipantResponse) {
         if (data) {
@@ -11546,6 +11547,7 @@ export class ParticipantResponse implements IParticipantResponse {
             this.phoneNumber = _data["phoneNumber"];
             this.lastReadAt = _data["lastReadAt"] ? new Date(_data["lastReadAt"].toString()) : <any>undefined;
             this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
+            this.status = _data["status"];
         }
     }
 
@@ -11563,6 +11565,7 @@ export class ParticipantResponse implements IParticipantResponse {
         data["phoneNumber"] = this.phoneNumber;
         data["lastReadAt"] = this.lastReadAt ? this.lastReadAt.toISOString() : <any>undefined;
         data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
+        data["status"] = this.status;
         return data;
     }
 }
@@ -11573,6 +11576,7 @@ export interface IParticipantResponse {
     phoneNumber?: string;
     lastReadAt?: Date | undefined;
     profilePhoto?: FileMetadataResponse | undefined;
+    status?: UserConversationStatus;
 }
 
 export class FileMetadataResponse implements IFileMetadataResponse {
@@ -11629,6 +11633,12 @@ export interface IFileMetadataResponse {
     extenstion?: string;
     fileSize?: number;
     copyPath?: string;
+}
+
+export enum UserConversationStatus {
+    Active = 0,
+    Blocked = 1,
+    Merged = 2,
 }
 
 export class ChatMessageResponse implements IChatMessageResponse {

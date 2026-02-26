@@ -11,4 +11,12 @@ public class ParticipantResponse
     //public bool IsEmployee { get; set; }
     public DateTimeOffset? LastReadAt { get; set; }
     public FileMetadataResponse? ProfilePhoto { get; set; }
+    public UserConversationStatus Status { get; set; }
+}
+
+public enum UserConversationStatus
+{
+    Active = 0,
+    Blocked = 1,
+    Merged = 2
 }

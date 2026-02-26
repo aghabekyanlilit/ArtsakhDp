@@ -90,7 +90,9 @@ public partial class ConversationService
                             p.User.ProfilePhoto.Path,
                             p.User.ProfilePhoto.FileSize,
                             p.User.ProfilePhoto.Extenstion
-                        } : null
+                        } : null,
+                        IsBlocked = p.User.DisableDate.HasValue,
+                        MergedToUserId = p.User.Person.MergedToPersonId,
                     })
                     .FirstOrDefault(),
                 UserLastReadAt = c.Participants
@@ -153,7 +155,12 @@ public partial class ConversationService
                         DisplayName = participantName,
                         LastReadAt = c.Participant.LastReadAt,
                         ProfilePhoto = profilePhoto,
-                        PhoneNumber = c.Participant.UserName!
+                        PhoneNumber = c.Participant.UserName!,
+                        Status = c.Participant.IsBlocked
+                            ? UserConversationStatus.Blocked
+                            : c.Participant.MergedToUserId != null
+                                ? UserConversationStatus.Merged
+                                : UserConversationStatus.Active
                     },
                     LastMessage = c.LastMessage == null ? null : new ChatMessageResponse
                     {
@@ -352,6 +359,13 @@ public partial class ConversationService
                 };
             }
 
+            UserConversationStatus status =
+                participantUser.DisableDate.HasValue
+                    ? UserConversationStatus.Blocked
+                    : participantUser.Person!.MergedToPersonId != null
+                        ? UserConversationStatus.Merged
+                        : UserConversationStatus.Active;
+
             result.Add(new ConversationResponse
             {
                 Id = conversation.Id,
@@ -363,7 +377,8 @@ public partial class ConversationService
                     DisplayName = participantName,
                     PhoneNumber = participantUser.UserName!,
                     LastReadAt = participant.LastReadAt,
-                    ProfilePhoto = profilePhoto
+                    ProfilePhoto = profilePhoto,
+                    Status = status
                 },
                 LastMessage = lastMessage
             });
