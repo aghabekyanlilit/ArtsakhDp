@@ -1,0 +1,54 @@
+<div class="statistics-container">
+  @if (statistics()) {
+    <mat-card class="stat-card people-card"
+              [routerLink]="['/admin/people']">
+      <div class="stat-icon-container">
+        <mat-icon class="material-icons-outlined">groups</mat-icon>
+      </div>
+      <div class="mat-title-small label">{{ 'statistics.peopleCount' | translate }}</div>
+      <div class="amount">
+        {{ statistics().peopleCount }}
+      </div>
+    </mat-card>
+    <mat-card class="stat-card"
+              [routerLink]="['/admin/lost-properties/buildings']">
+      <div class="stat-icon-container">
+        <mat-icon class="material-icons-outlined">domain</mat-icon>
+      </div>
+      <div class="mat-title-small label">{{ 'statistics.buildingsCount' | translate }}</div>
+      <div class="amount">
+        {{ statistics().buildingsCount }}
+      </div>
+    </mat-card>
+    <mat-card class="stat-card"
+              [routerLink]="['/admin/lost-properties/landPlots']">
+      <div class="stat-icon-container">
+        <mat-icon class="material-icons-outlined">terrain</mat-icon>
+      </div>
+      <div class="mat-title-small  label">{{ 'statistics.landsCount' | translate }}</div>
+      <div class="amount">
+        {{ statistics().landsCount }}
+      </div>
+    </mat-card>
+    <mat-card class="stat-card"
+              [routerLink]="['/admin/lost-properties/movableProperty']">
+      <div class="stat-icon-container">
+        <mat-icon class="material-icons-outlined">local_shipping</mat-icon>
+      </div>
+      <div class="mat-title-small label">{{ 'statistics.movablePropertiesCount' | translate }}</div>
+      <div class="amount">
+        {{ statistics().movablePropertiesCount }}
+      </div>
+    </mat-card>
+    <mat-card class="stat-card"
+              [routerLink]="['/admin/lost-properties/legalEntities']">
+      <div class="stat-icon-container">
+        <mat-icon class="material-icons-outlined">badge</mat-icon>
+      </div>
+      <div class="mat-title-small label">{{ 'statistics.legalPeopleCount' | translate }}</div>
+      <div class="amount">
+        {{ statistics().legalPeopleCount }}
+      </div>
+    </mat-card>
+  }
+</div>

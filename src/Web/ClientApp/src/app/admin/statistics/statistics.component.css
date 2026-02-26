@@ -1,0 +1,50 @@
+.statistics-container {
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.stat-card {
+  padding: 20px;
+  max-width: 100%;
+  background: #ffffff;
+  gap: 16px;
+  flex: 1;
+  cursor: pointer;
+
+  .amount {
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--mdc-neutral-20);
+  }
+
+  &:hover {
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+  }
+}
+
+.people-card {
+  background: linear-gradient(to bottom, #ffffff, #d7e3ff);
+}
+
+.stat-icon-container {
+  background-color: var(--mdc-primary-90);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: var(--mdc-primary-40);
+  }
+}
+
+.label {
+  color: var(--mdc-neutral-50);
+}
