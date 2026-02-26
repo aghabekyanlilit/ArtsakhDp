@@ -97,4 +97,28 @@ public class ConversationsController(IConversationService conversationService) :
             StatusCode = StatusCodes.Status200OK
         };
     }
+
+    [HttpPost("create-group")]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<Guid>> CreateGroup(
+        [FromBody] CreateGroupConversationCommand command,
+        CancellationToken cancellationToken)
+    {
+        var conversationId = await conversationService.CreateGroupConversationAsync(command, cancellationToken);
+
+        return Ok(conversationId);
+    }
+
+    [HttpPost("add-participants")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> AddParticipants(
+        [FromBody] AddGroupParticipantsCommand command,
+        CancellationToken cancellationToken)
+    {
+        await conversationService.AddParticipantsToGroupAsync(command, cancellationToken);
+
+        return NoContent();
+    }
 }

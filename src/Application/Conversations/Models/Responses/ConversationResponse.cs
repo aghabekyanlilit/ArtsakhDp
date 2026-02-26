@@ -6,6 +6,7 @@ public class ConversationResponse
 {
     public Guid Id { get; set; }
     public ConversationType Type { get; set; }
+    public string? DisplayName { get; set; } // from User.Person or EmployeeProfile or Group.Name
     public DateTimeOffset CreatedAt { get; set; }
     public ParticipantResponse? Participant { get; set; }
     public ChatMessageResponse? LastMessage { get; set; }

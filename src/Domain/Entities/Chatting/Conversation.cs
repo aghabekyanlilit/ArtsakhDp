@@ -3,7 +3,9 @@
 [IgnoreAudit]
 public class Conversation : BaseEntity
 {
-    public ConversationType Type { get; set; } 
+    public ConversationType Type { get; set; }
+    // Only populated for ConversationType.Group
+    public string? Name { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     public ICollection<ConversationParticipant> Participants { get; set; }

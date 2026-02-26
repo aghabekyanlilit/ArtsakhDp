@@ -9,6 +9,7 @@ public class ChatMessageResponse
     public DateTimeOffset CreatedAt { get; set; }
     public Guid ConversationId { get; set; }
     public bool IsEmployee { get; set; }
+    public bool IsSystemMessage { get; set; }
 }
 
 //public enum ChatUserRole

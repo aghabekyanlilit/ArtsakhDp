@@ -9,4 +9,5 @@ public sealed record ChatMessageSignalRDto
     public string Body { get; init; } = default!;
     public DateTimeOffset CreatedAt { get; init; }
     public bool IsEmployee { get; init; }
+    public bool IsSystemMessage { get; init; }
 }

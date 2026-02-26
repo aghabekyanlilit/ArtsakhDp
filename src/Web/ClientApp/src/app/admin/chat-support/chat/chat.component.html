@@ -4,7 +4,7 @@
       <img class="avatar"
            [src]="conversation().participant?.profilePhoto?.copyPath
                          ? conversation().participant.profilePhoto.copyPath : 'assets/images/default-avatar-male.svg'"/>
-      <div class="mat-title-medium name">{{ conversation()?.participant?.displayName }}</div>
+      <div class="mat-title-medium name">{{ conversation()?.displayName }}</div>
     } @else if (personNameAndPhoto()) {
       <img class="avatar"
            [src]="personNameAndPhoto().profilePhoto?.copyPath

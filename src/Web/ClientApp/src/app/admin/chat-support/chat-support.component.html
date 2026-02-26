@@ -34,7 +34,7 @@
                            [src]="item.participant?.profilePhoto?.copyPath
                          ? item.participant?.profilePhoto?.copyPath : 'assets/images/default-avatar-male.svg'"/>
                       <div class="flex-column">
-                        <div class="mat-label-large name">{{ item.participant.displayName }}</div>
+                        <div class="mat-label-large name">{{ item.displayName }}</div>
                         <div class="flex-row gap-5">
                           <div class="ellipsis mat-label-small">{{ item.lastMessage.body }}</div>
                           <div class="mat-label-small date">{{ item.lastMessage.createdAt | datePipe }}</div>
@@ -71,7 +71,7 @@
                              [src]="item.participant?.profilePhoto?.copyPath
                          ? item.participant?.profilePhoto?.copyPath : 'assets/images/default-avatar-male.svg'"/>
                         <div class="flex-column">
-                          <div class="mat-label-large name">{{ item.participant.displayName }}</div>
+                          <div class="mat-label-large name">{{ item.displayName }}</div>
                           <div class="flex-row gap-5">
                             <div class="ellipsis mat-label-small">{{ item.lastMessage.body }}</div>
                             <div class="mat-label-small date">{{ item.lastMessage.createdAt | datePipe }}</div>

@@ -12,15 +12,19 @@ namespace ArtsakhApp.Application.Conversations;
 public partial class ConversationService
 {
     public async Task<PaginatedList<ConversationResponse>> GetUserConversationsAsync(
-        GetUserConversationsQuery request,
-        CancellationToken cancellationToken)
+     GetUserConversationsQuery request,
+     CancellationToken cancellationToken)
     {
         var langCode = LanguageHelper.ToCode(request.Language);
         var currentUserId = currentUserService.Id;
+        var isEmployee = currentUserService.IsEmployee();
 
         var conversationIdsQuery = context.Conversations
              .AsNoTracking()
-             .Where(c => c.Type == ConversationType.Support)
+             .Where(c =>
+                (isEmployee && c.Type == ConversationType.Support) ||
+                c.Participants.Any(p => p.UserId == currentUserId)
+             )
              .Select(c => new
              {
                  c.Id,
@@ -43,16 +47,6 @@ public partial class ConversationService
         if (!pagedConversationIds.Any())
             return new PaginatedList<ConversationResponse>(new List<ConversationResponse>(), totalCount, request.PageNumber, request.PageSize);
 
-        var superAdminRoleId = await context.AspNetRoles
-            .Where(r => r.Name == Roles.SuperAdmin)
-            .Select(r => r.Id)
-            .SingleAsync(cancellationToken);
-
-        var superAdminIds = await context.AspNetUserRoles
-            .Where(ur => ur.RoleId == superAdminRoleId)
-            .Select(ur => ur.UserId)
-            .ToListAsync(cancellationToken);
-
         var conversations = await context.Conversations
             .AsNoTracking()
             .Include(c => c.Messages)
@@ -66,6 +60,7 @@ public partial class ConversationService
                     {
                         m.Id,
                         m.SenderId,
+                        m.IsSystemMessage,
                         SenderUserName = m.Sender.UserName,
                         SenderEmployeeFirstName = m.Sender.EmployeeProfile != null ? m.Sender.EmployeeProfile.FirstName : null,
                         SenderEmployeeLastName = m.Sender.EmployeeProfile != null ? m.Sender.EmployeeProfile.LastName : null,
@@ -74,13 +69,14 @@ public partial class ConversationService
                         m.CreatedAt
                     })
                     .FirstOrDefault(),
-                Participant = c.Participants
-                    .Where(p => p.UserId != currentUserId && p.User.EmployeeProfile == null
-                    && !superAdminIds.Contains(p.UserId))
+                OtherParticipant = c.Type == ConversationType.Group
+                    ? null : c.Participants
+                    .Where(p => p.UserId != currentUserId)
                     .Select(p => new
                     {
                         p.UserId,
                         Translations = p.User.Person.PersonTranslations,
+                        EmployeeProfile = p.User.EmployeeProfile,
                         p.LastReadAt,
                         p.User.UserName,
                         ProfilePhoto = p.User.ProfilePhoto != null ? new
@@ -105,35 +101,44 @@ public partial class ConversationService
         var projected = conversations
             .Select(c =>
             {
-                var participantName = c.Participant?.Translations
-                    .Where(t => t.Language == langCode)
-                    .Select(t => t.FirstName + " " + t.LastName)
-                    .FirstOrDefault()
-                    ?? c.Participant?.Translations
-                        .Select(t => t.FirstName + " " + t.LastName)
-                        .FirstOrDefault();
+                string? displayName = c.Conversation.Type == ConversationType.Group
+                    ? c.Conversation.Name
+                    : c.OtherParticipant?.EmployeeProfile != null
+                        ? $"{c.OtherParticipant.EmployeeProfile.FirstName} {c.OtherParticipant.EmployeeProfile.LastName}"
+                        : c.OtherParticipant?.Translations
+                            .Where(t => t.Language == langCode)
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault()
+                          ?? c.OtherParticipant?.Translations
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault()
+                          ?? c.OtherParticipant?.UserName;
 
                 FileMetadataResponse? profilePhoto = null;
-                if (c.Participant?.ProfilePhoto != null)
+                if (c.Conversation.Type != ConversationType.Group && c.OtherParticipant?.ProfilePhoto != null)
                 {
                     var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
                     profilePhoto = new FileMetadataResponse
                     {
-                        Id = c.Participant.ProfilePhoto.Id,
-                        Filename = c.Participant.ProfilePhoto.Filename,
-                        Path = c.Participant.ProfilePhoto.Path,
-                        FileSize = c.Participant.ProfilePhoto.FileSize,
-                        Extenstion = c.Participant.ProfilePhoto.Extenstion,
-                        CopyPath = $"{copyPath}/{c.Participant.ProfilePhoto.Path}"
+                        Id = c.OtherParticipant.ProfilePhoto.Id,
+                        Path = c.OtherParticipant.ProfilePhoto.Path,
+                        CopyPath = $"{copyPath}/{c.OtherParticipant.ProfilePhoto.Path}"
                     };
                 }
 
                 string? senderName = null;
+                string displayBody = c.LastMessage?.Body ?? "";
+
                 if (c.LastMessage != null)
                 {
-                    senderName = c.LastMessage?.SenderEmployeeFirstName != null
+                    if (c.LastMessage.IsSystemMessage)
+                    {
+                        displayBody = LocalizeSystemMessage(c.LastMessage.Body, langCode);
+                    }
+
+                    senderName = c.LastMessage.SenderEmployeeFirstName != null
                       ? c.LastMessage.SenderEmployeeFirstName + " " + c.LastMessage.SenderEmployeeLastName
-                      : c.LastMessage?.SenderPersonTranslations != null && c.LastMessage.SenderPersonTranslations.Any()
+                      : c.LastMessage.SenderPersonTranslations != null && c.LastMessage.SenderPersonTranslations.Any()
                           ? c.LastMessage.SenderPersonTranslations
                               .Where(t => t.Language == langCode)
                               .Select(t => t.FirstName + " " + t.LastName)
@@ -141,40 +146,37 @@ public partial class ConversationService
                             ?? c.LastMessage.SenderPersonTranslations
                               .Select(t => t.FirstName + " " + t.LastName)
                               .FirstOrDefault()
-                          : c.LastMessage?.SenderUserName ?? "Unknown";
+                          : c.LastMessage.SenderUserName ?? "Unknown";
                 }
 
                 return new ConversationResponse
                 {
                     Id = c.Conversation.Id,
                     Type = c.Conversation.Type,
+                    DisplayName = displayName,
                     CreatedAt = c.Conversation.CreatedAt,
-                    Participant = c.Participant == null ? null : new ParticipantResponse
+                    Participant = c.Conversation.Type == ConversationType.Group ? null : new ParticipantResponse
                     {
-                        UserId = c.Participant.UserId,
-                        DisplayName = participantName,
-                        LastReadAt = c.Participant.LastReadAt,
+                        UserId = c.OtherParticipant?.UserId ?? "",
+                        LastReadAt = c.OtherParticipant?.LastReadAt,
                         ProfilePhoto = profilePhoto,
-                        PhoneNumber = c.Participant.UserName!,
-                        Status = c.Participant.IsBlocked
-                            ? UserConversationStatus.Blocked
-                            : c.Participant.MergedToUserId != null
-                                ? UserConversationStatus.Merged
-                                : UserConversationStatus.Active
+                        PhoneNumber = c.OtherParticipant?.UserName ?? "",
+                        Status = c.OtherParticipant?.IsBlocked ?? false ? UserConversationStatus.Blocked : UserConversationStatus.Active
                     },
                     LastMessage = c.LastMessage == null ? null : new ChatMessageResponse
                     {
                         Id = c.LastMessage.Id,
                         SenderId = c.LastMessage.SenderId,
                         SenderName = senderName,
-                        Body = c.LastMessage.Body,
-                        CreatedAt = c.LastMessage.CreatedAt
+                        Body = displayBody,
+                        CreatedAt = c.LastMessage.CreatedAt,
+                        IsSystemMessage = c.LastMessage.IsSystemMessage
                     },
-                    UnreadMessagesCount = c.LastMessage == null || c.UserLastReadAt == null
+                    UnreadMessagesCount = c.LastMessage == null
                         ? 0
                         : c.Conversation.Messages.Count(m =>
-                        m.SenderId != currentUserService.Id &&
-                        m.CreatedAt > c.UserLastReadAt)
+                            m.SenderId != currentUserId &&
+                            m.CreatedAt > (c.UserLastReadAt ?? DateTimeOffset.MinValue))
                 };
             })
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt)
@@ -225,7 +227,8 @@ public partial class ConversationService
                         Body = m.Body,
                         CreatedAt = m.CreatedAt,
                         IsEmployee = u.EmployeeProfile != null
-                                     || r.Name == Roles.SuperAdmin
+                                     || r.Name == Roles.SuperAdmin,
+                        IsSystemMessage = m.IsSystemMessage
                     };
 
         var paginatedMessages = await query.PaginatedListAsync(
@@ -259,132 +262,120 @@ public partial class ConversationService
         GetConversationQuery query,
         CancellationToken cancellationToken)
     {
-        var search = query.Search?.Trim() ?? "";
-        var searchLower = search?.ToLower();
-
+        //TODO: pagination
+        var search = query.Search?.Trim()?.ToLower() ?? "";
         var langCode = LanguageHelper.ToCode(query.Language);
         var currentUserId = currentUserService.Id!;
 
-        var conversations = await context.Conversations
+        var existingGroups = await context.Conversations
             .AsNoTracking()
-            .Include(c => c.Participants)
-                .ThenInclude(p => p.User)
-                    .ThenInclude(u => u.Person)
-                        .ThenInclude(p => p.PersonTranslations)
-            .Include(c => c.Participants)
-                .ThenInclude(p => p.User)
-                    .ThenInclude(u => u.EmployeeProfile)
-            .Include(c => c.Participants)
-                .ThenInclude(p => p.User)
-                    .ThenInclude(u => u.ProfilePhoto)
-            .Include(c => c.Messages)
-                .ThenInclude(m => m.Sender)
-                    .ThenInclude(s => s.Person)
-                        .ThenInclude(p => p.PersonTranslations)
-            .Where(c =>
-                c.Type == ConversationType.Support &&
-                c.Participants.Any(p => p.UserId != currentUserId) &&
-                (string.IsNullOrEmpty(searchLower) ||
-                    c.Participants.Any(p =>
-                        p.User.Person.PersonTranslations.Any(t =>
-                            t.FirstName.ToLower().Contains(searchLower) ||
-                            t.LastName.ToLower().Contains(searchLower)
-                        )
-                    )
-                )
-            )
+            .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
+            .Where(c => c.Type == ConversationType.Group &&
+                        c.Participants.Any(p => p.UserId == currentUserId) &&
+                        (string.IsNullOrEmpty(search) || c.Name!.ToLower().Contains(search)))
+            .ToListAsync(cancellationToken);
+
+        var users = await context.Users
+            .AsNoTracking()
+            .Where(u => u.Id != currentUserId && (
+                string.IsNullOrEmpty(search) ||
+                u.UserName!.Contains(search) ||
+                u.Person.PersonTranslations.Any(t =>
+                    t.FirstName.ToLower().Contains(search) ||
+                    t.LastName.ToLower().Contains(search)) ||
+                (u.EmployeeProfile != null && (
+                    u.EmployeeProfile.FirstName.ToLower().Contains(search) ||
+                    u.EmployeeProfile.LastName.ToLower().Contains(search)))
+            ))
+            .Select(u => new
+            {
+                User = u,
+                Translations = u.Person.PersonTranslations,
+                u.EmployeeProfile,
+                u.ProfilePhoto,
+            })
             .ToListAsync(cancellationToken);
 
         var result = new List<ConversationResponse>();
 
-        foreach (var conversation in conversations)
+        foreach (var group in existingGroups)
         {
-            var participant = conversation.Participants.First(p => p.UserId != currentUserId);
-            var participantUser = participant.User;
-
-            string participantName = participantUser.EmployeeProfile != null
-                ? $"{participantUser.EmployeeProfile.FirstName} {participantUser.EmployeeProfile.LastName}"
-                : participantUser.Person?.PersonTranslations
-                    .Where(t => t.Language == langCode)
-                    .Select(t => $"{t.FirstName} {t.LastName}")
-                    .FirstOrDefault()
-                  ?? participantUser.Person?.PersonTranslations
-                    .Select(t => $"{t.FirstName} {t.LastName}")
-                    .FirstOrDefault()
-                  ?? participantUser.UserName
-                  ?? "Unknown";
-
-            var lastMessageEntity = conversation.Messages
-                .OrderByDescending(m => m.CreatedAt)
-                .FirstOrDefault();
-
-            ChatMessageResponse? lastMessage = null;
-            if (lastMessageEntity != null)
-            {
-                string senderName = lastMessageEntity.Sender.EmployeeProfile != null
-                    ? $"{lastMessageEntity.Sender.EmployeeProfile.FirstName} {lastMessageEntity.Sender.EmployeeProfile.LastName}"
-                    : lastMessageEntity.Sender.Person?.PersonTranslations
-                        .Where(t => t.Language == langCode)
-                        .Select(t => $"{t.FirstName} {t.LastName}")
-                        .FirstOrDefault()
-                      ?? lastMessageEntity.Sender.Person?.PersonTranslations
-                        .Select(t => $"{t.FirstName} {t.LastName}")
-                        .FirstOrDefault()
-                      ?? lastMessageEntity.Sender.UserName
-                      ?? "Unknown";
-
-                lastMessage = new ChatMessageResponse
-                {
-                    Id = lastMessageEntity.Id,
-                    SenderId = lastMessageEntity.SenderId,
-                    SenderName = senderName,
-                    Body = lastMessageEntity.Body,
-                    CreatedAt = lastMessageEntity.CreatedAt
-                };
-            }
-
-            FileMetadataResponse? profilePhoto = null;
-            if (participantUser.EmployeeProfile == null && participantUser.ProfilePhoto != null)
-            {
-                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
-
-                profilePhoto = new FileMetadataResponse
-                {
-                    Id = participantUser.ProfilePhoto.Id,
-                    Filename = participantUser.ProfilePhoto.Filename,
-                    Path = participantUser.ProfilePhoto.Path,
-                    FileSize = participantUser.ProfilePhoto.FileSize,
-                    Extenstion = participantUser.ProfilePhoto.Extenstion,
-                    CopyPath = $"{copyPath}/{participantUser.ProfilePhoto.Path}"
-                };
-            }
-
-            UserConversationStatus status =
-                participantUser.DisableDate.HasValue
-                    ? UserConversationStatus.Blocked
-                    : participantUser.Person!.MergedToPersonId != null
-                        ? UserConversationStatus.Merged
-                        : UserConversationStatus.Active;
-
+            var lastMsg = group.Messages.FirstOrDefault();
             result.Add(new ConversationResponse
             {
-                Id = conversation.Id,
-                Type = conversation.Type,
-                CreatedAt = conversation.CreatedAt,
-                Participant = new ParticipantResponse
+                Id = group.Id,
+                Type = group.Type,
+                DisplayName = group.Name,
+                CreatedAt = group.CreatedAt,
+                LastMessage = lastMsg == null ? null : new ChatMessageResponse
                 {
-                    UserId = participant.UserId,
-                    DisplayName = participantName,
-                    PhoneNumber = participantUser.UserName!,
-                    LastReadAt = participant.LastReadAt,
-                    ProfilePhoto = profilePhoto,
-                    Status = status
-                },
-                LastMessage = lastMessage
+                    Id = lastMsg.Id,
+                    Body = lastMsg.IsSystemMessage ? LocalizeSystemMessage(lastMsg.Body, langCode) : lastMsg.Body,
+                    CreatedAt = lastMsg.CreatedAt,
+                    IsSystemMessage = lastMsg.IsSystemMessage
+                }
             });
         }
 
-        return result.OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt).ToList();
+        foreach (var userData in users)
+        {
+            var directChat = await context.Conversations
+                .AsNoTracking()
+                .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
+                .Include(c => c.Participants)
+                .FirstOrDefaultAsync(c =>
+                    c.Type == ConversationType.Direct &&
+                    c.Participants.Any(p => p.UserId == currentUserId) &&
+                    c.Participants.Any(p => p.UserId == userData.User.Id),
+                    cancellationToken);
+
+            string displayName = userData.EmployeeProfile != null
+                ? $"{userData.EmployeeProfile.FirstName} {userData.EmployeeProfile.LastName}"
+                : userData.Translations.Where(t => t.Language == langCode).Select(t => $"{t.FirstName} {t.LastName}").FirstOrDefault()
+                  ?? userData.Translations.Select(t => $"{t.FirstName} {t.LastName}").FirstOrDefault()
+                  ?? userData.User.UserName ?? "Unknown";
+
+            FileMetadataResponse? profilePhoto = null;
+            if (userData.ProfilePhoto != null)
+            {
+                profilePhoto = new FileMetadataResponse
+                {
+                    Id = userData.ProfilePhoto.Id,
+                    Filename = userData.ProfilePhoto.Filename,
+                    Path = userData.ProfilePhoto.Path,
+                    CopyPath = $"{fileMetadataUrlHelper.GetFileMetadataCopyPath()}/{userData.ProfilePhoto.Path}"
+                };
+            }
+
+            var lastMsg = directChat?.Messages.FirstOrDefault();
+
+            result.Add(new ConversationResponse
+            {
+                Id = directChat?.Id ?? Guid.Empty,
+                Type = ConversationType.Direct,
+                DisplayName = displayName,
+                CreatedAt = directChat?.CreatedAt ?? DateTimeOffset.UtcNow,
+                Participant = new ParticipantResponse
+                {
+                    UserId = userData.User.Id,
+                    PhoneNumber = userData.User.UserName!,
+                    ProfilePhoto = profilePhoto,
+                    Status = GetUserStatus(userData.User),
+                    LastReadAt = directChat?.Participants.FirstOrDefault(p => p.UserId == currentUserId)?.LastReadAt
+                },
+                LastMessage = lastMsg == null ? null : new ChatMessageResponse
+                {
+                    Id = lastMsg.Id,
+                    Body = lastMsg.Body,
+                    CreatedAt = lastMsg.CreatedAt
+                }
+            });
+        }
+
+        return result
+            .OrderByDescending(c => c.LastMessage?.CreatedAt ?? DateTimeOffset.MinValue)
+            .ThenBy(c => c.DisplayName)
+            .ToList();
     }
 
     public async Task<PaginatedList<ChatMessageResponse>> GetAllSupportMessages(
@@ -440,44 +431,27 @@ public partial class ConversationService
         var userId = currentUserService.Id!;
         var isEmployee = currentUserService.IsEmployee();
 
-        var participantConversationIds = context.ConversationParticipants
+        var personalUnreadCount = await context.ConversationParticipants
+            .AsNoTracking()
             .Where(p => p.UserId == userId)
-            .Select(p => p.ConversationId);
+            .SelectMany(p => p.Conversation.Messages
+                .Where(m => m.SenderId != userId && m.CreatedAt > (p.LastReadAt ?? DateTimeOffset.MinValue)))
+            .CountAsync(ct);
 
         if (!isEmployee)
         {
-            return await context.ChatMessages
-                .Where(m =>
-                    participantConversationIds.Contains(m.ConversationId) &&
-                    m.SenderId != userId &&
-                    m.CreatedAt >
-                        context.ConversationParticipants
-                            .Where(p =>
-                                p.UserId == userId &&
-                                p.ConversationId == m.ConversationId)
-                            .Select(p => p.LastReadAt ?? DateTimeOffset.MinValue)
-                            .FirstOrDefault()
-                )
-                .CountAsync(ct);
+            return personalUnreadCount;
         }
 
-        return await context.ChatMessages
-            .Where(m =>
-                m.SenderId != userId &&
-                m.Conversation.Type == ConversationType.Support &&
-                (
-                    !participantConversationIds.Contains(m.ConversationId)
-
-                    || m.CreatedAt >
-                       context.ConversationParticipants
-                           .Where(p =>
-                               p.UserId == userId &&
-                               p.ConversationId == m.ConversationId)
-                           .Select(p => p.LastReadAt ?? DateTimeOffset.MinValue)
-                           .FirstOrDefault()
-                )
-            )
+        // 2. For Employees: Add unread messages from Support chats that NO employee has joined yet.
+        var globalSupportUnreadCount = await context.ChatMessages
+            .AsNoTracking()
+            .Where(m => m.Conversation.Type == ConversationType.Support &&
+                        m.SenderId != userId &&
+                        !m.Conversation.Participants.Any(p => p.UserId == userId))
             .CountAsync(ct);
+
+        return personalUnreadCount + globalSupportUnreadCount;
     }
 
     public async Task<Guid?> GetUserSupportConversationIdAsync(CancellationToken cancellationToken)

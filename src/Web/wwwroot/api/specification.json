@@ -1750,6 +1750,94 @@
         ]
       }
     },
+    "/api/Conversations/create-group": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "operationId": "Conversations_CreateGroup",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGroupConversationCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/Conversations/add-participants": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "operationId": "Conversations_AddParticipants",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddGroupParticipantsCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/CoOwners": {
       "post": {
         "tags": [
@@ -10237,6 +10325,10 @@
           "type": {
             "$ref": "#/components/schemas/ConversationType"
           },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -10270,7 +10362,7 @@
           "None",
           "Direct",
           "Support",
-          "Internal"
+          "Group"
         ],
         "enum": [
           0,
@@ -10285,10 +10377,6 @@
         "properties": {
           "userId": {
             "type": "string"
-          },
-          "displayName": {
-            "type": "string",
-            "nullable": true
           },
           "phoneNumber": {
             "type": "string"
@@ -10379,6 +10467,9 @@
           },
           "isEmployee": {
             "type": "boolean"
+          },
+          "isSystemMessage": {
+            "type": "boolean"
           }
         }
       },
@@ -10437,6 +10528,37 @@
           "conversationId": {
             "type": "string",
             "format": "guid"
+          }
+        }
+      },
+      "CreateGroupConversationCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "participantUserIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AddGroupParticipantsCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

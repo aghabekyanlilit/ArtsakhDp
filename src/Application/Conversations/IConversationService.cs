@@ -20,4 +20,10 @@ public interface IConversationService
        CancellationToken cancellationToken);
     Task<int> GetUnreadCountAsync(CancellationToken ct);
     Task<Guid?> GetUserSupportConversationIdAsync(CancellationToken cancellationToken);
+    Task<Guid> CreateGroupConversationAsync(
+        CreateGroupConversationCommand command,
+        CancellationToken ct);
+    Task AddParticipantsToGroupAsync(
+        AddGroupParticipantsCommand command,
+        CancellationToken ct);
 }

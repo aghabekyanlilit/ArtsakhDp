@@ -1,10 +1,10 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
-using ArtsakhApp.Application._Common.Helpers;
+﻿using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Entities.Chatting;
+using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.SignalR;
 
 namespace ArtsakhApp.Application.Conversations;
@@ -16,21 +16,24 @@ public partial class ConversationService
         ChatMessage message,
         CancellationToken ct)
     {
-        var userIds = conversation.Participants
+        var participantIds = conversation.Participants
             .Select(p => p.UserId)
             .ToList();
 
-        var employeeIds = await (
-            from u in context.Users
-            join ur in context.AspNetUserRoles on u.Id equals ur.UserId
-            join r in context.AspNetRoles on ur.RoleId equals r.Id
-            where
-                u.EmployeeProfile != null ||
-                r.Name == Roles.SuperAdmin
-            select u.Id
-        ).Distinct().ToListAsync(ct);
+        List<string> employeeIds = new();
 
-        var targetIds = userIds
+        if (conversation.Type == ConversationType.Support)
+        {
+            employeeIds = await (
+                from u in context.Users
+                join ur in context.AspNetUserRoles on u.Id equals ur.UserId
+                join r in context.AspNetRoles on ur.RoleId equals r.Id
+                where u.EmployeeProfile != null || r.Name == Roles.SuperAdmin
+                select u.Id
+            ).Distinct().ToListAsync(ct);
+        }
+
+        var targetIds = participantIds
             .Concat(employeeIds)
             .Distinct()
             .ToList();
@@ -44,45 +47,57 @@ public partial class ConversationService
                 Message = dto
             }, ct);
 
-        foreach (var employeeId in employeeIds)
+        foreach (var targetId in targetIds)
         {
-            var conversationResponse = await BuildConversationSidebarDtoAsync(conversation, employeeId, ct);
+            var conversationResponse = await BuildConversationSidebarDtoAsync(conversation, targetId, ct);
 
-            await hubContext.Clients.User(employeeId)
+            await hubContext.Clients.User(targetId)
                 .SendAsync("ReceiveConversationUpdate", conversationResponse, ct);
         }
     }
 
-    private async Task<ChatMessageSignalRDto> BuildSignalRDto(
+    private async Task<ChatMessageSignalRDto?> BuildSignalRDto(
         Guid messageId,
         CancellationToken ct)
-    {
-        var query = from m in context.ChatMessages
-                    join u in context.Users on m.SenderId equals u.Id
-                    join ur in context.AspNetUserRoles on u.Id equals ur.UserId into userRoles
-                    from ur in userRoles.DefaultIfEmpty()
-                    join r in context.AspNetRoles on ur.RoleId equals r.Id into roles
-                    from r in roles.DefaultIfEmpty()
-                    where m.Id == messageId
-                    select new ChatMessageSignalRDto
-                    {
-                        Id = m.Id,
-                        ConversationId = m.ConversationId,
-                        SenderId = m.SenderId,
-                        SenderName = u.EmployeeProfile != null
-                            ? u.EmployeeProfile!.FirstName + " " + u.EmployeeProfile!.LastName
-                            : u.Person.PersonTranslations
-                                .Select(t => t.FirstName + " " + t.LastName)
-                                .FirstOrDefault()
-                              ?? u.UserName
-                              ?? "Unknown",
-                        Body = m.Body,
-                        CreatedAt = m.CreatedAt,
-                        IsEmployee = u.EmployeeProfile != null
-                                     || r.Name == Roles.SuperAdmin
-                    };
+    { 
+        var data = await (from m in context.ChatMessages
+                          join u in context.Users on m.SenderId equals u.Id
+                          where m.Id == messageId
+                          select new
+                          {
+                              m.Id,
+                              m.ConversationId,
+                              m.SenderId,
+                              m.Body,
+                              m.CreatedAt,
+                              m.IsSystemMessage,
+                              u.UserName,
+                              u.EmployeeProfile,
+                              IsAdmin = context.AspNetUserRoles.Any(ur =>
+                                  ur.UserId == u.Id &&
+                                  context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)),
+                              Translations = u.Person != null ? u.Person.PersonTranslations : null
+                          }).FirstOrDefaultAsync(ct);
 
-        return await query.SingleAsync(ct);
+        if (data == null) return null;
+
+        string senderName = data.EmployeeProfile != null
+            ? $"{data.EmployeeProfile.FirstName} {data.EmployeeProfile.LastName}"
+            : data.Translations?.FirstOrDefault()?.FirstName + " " + data.Translations?.FirstOrDefault()?.LastName
+              ?? data.UserName
+              ?? "Unknown";
+
+        return new ChatMessageSignalRDto
+        {
+            Id = data.Id,
+            ConversationId = data.ConversationId,
+            SenderId = data.SenderId,
+            SenderName = senderName,
+            Body = data.Body,
+            CreatedAt = data.CreatedAt,
+            IsEmployee = data.EmployeeProfile != null || data.IsAdmin,
+            IsSystemMessage = data.IsSystemMessage
+        };
     }
 
     private async Task<ConversationResponse> BuildConversationSidebarDtoAsync(
@@ -91,98 +106,126 @@ public partial class ConversationService
         CancellationToken cancellationToken)
     {
         var recipient = await context.Users
+            .AsNoTracking()
             .FirstOrDefaultAsync(p => p.Id == recipientUserId, cancellationToken)
-             ?? throw new NotFoundException(nameof(Building), recipientUserId);
+             ?? throw new Exception($"User {recipientUserId} not found");
 
         var langCode = LanguageHelper.ToCode(recipient.PreferredLanguage);
 
-        var participant = conversation.Participants
-            .FirstOrDefault(p => p.User.Person != null)
-            ?? conversation.Participants.FirstOrDefault(p => p.User.Id != recipientUserId);
-
-        string participantName =
-         participant?.User.EmployeeProfile != null
-             ? $"{participant.User.EmployeeProfile.FirstName} {participant.User.EmployeeProfile.LastName}"
-             : participant?.User.Person?.PersonTranslations
-                 .Where(t => t.Language == langCode)
-                 .Select(t => $"{t.FirstName} {t.LastName}")
-                 .FirstOrDefault()
-               ?? participant?.User.Person?.PersonTranslations
-                 .Select(t => $"{t.FirstName} {t.LastName}")
-                 .FirstOrDefault()
-               ?? participant?.User.UserName
-               ?? "Unknown";
-
+        string displayName = "Unknown";
         FileMetadataResponse? profilePhoto = null;
-        if (participant?.User.ProfilePhoto != null)
+        ParticipantResponse? participantDto = null;
+
+        if (conversation.Type == ConversationType.Group)
         {
-            var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
-            profilePhoto = new FileMetadataResponse
+            displayName = conversation.Name ?? "Unnamed Group";
+        }
+        else
+        {
+            var participant = conversation.Participants
+                .FirstOrDefault(p => p.UserId != recipientUserId)
+                ?? conversation.Participants.FirstOrDefault();
+
+            if (participant?.User != null)
             {
-                Id = participant.User.ProfilePhoto.Id,
-                Filename = participant.User.ProfilePhoto.Filename,
-                Path = participant.User.ProfilePhoto.Path,
-                FileSize = participant.User.ProfilePhoto.FileSize,
-                Extenstion = participant.User.ProfilePhoto.Extenstion,
-                CopyPath = $"{copyPath}/{participant.User.ProfilePhoto.Path}"
-            };
+                displayName = participant.User.EmployeeProfile != null
+                     ? $"{participant.User.EmployeeProfile.FirstName} {participant.User.EmployeeProfile.LastName}"
+                     : participant.User.Person?.PersonTranslations
+                         .Where(t => t.Language == langCode)
+                         .Select(t => $"{t.FirstName} {t.LastName}")
+                         .FirstOrDefault()
+                       ?? participant.User.Person?.PersonTranslations
+                         .Select(t => $"{t.FirstName} {t.LastName}")
+                         .FirstOrDefault()
+                       ?? participant.User.UserName
+                       ?? "Unknown";
+
+                if (participant.User.ProfilePhoto != null)
+                {
+                    var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+                    profilePhoto = new FileMetadataResponse
+                    {
+                        Id = participant.User.ProfilePhoto.Id,
+                        Filename = participant.User.ProfilePhoto.Filename,
+                        Path = participant.User.ProfilePhoto.Path,
+                        FileSize = participant.User.ProfilePhoto.FileSize,
+                        Extenstion = participant.User.ProfilePhoto.Extenstion,
+                        CopyPath = $"{copyPath}/{participant.User.ProfilePhoto.Path}"
+                    };
+                }
+
+                participantDto = new ParticipantResponse
+                {
+                    UserId = participant.UserId,
+                    PhoneNumber = participant.User?.UserName ?? "",
+                    LastReadAt = participant.LastReadAt,
+                    ProfilePhoto = profilePhoto,
+                    Status = GetUserStatus(participant.User!) 
+                };
+            }
         }
 
         var lastMessageEntity = conversation.Messages
             .OrderByDescending(m => m.CreatedAt)
             .FirstOrDefault();
 
-        ChatMessageResponse? lastMessage = null;
+        ChatMessageResponse? lastMessageDto = null;
         if (lastMessageEntity != null)
         {
-            string senderName = lastMessageEntity.Sender.EmployeeProfile != null
-                ? lastMessageEntity.Sender.EmployeeProfile.FirstName + " " + lastMessageEntity.Sender.EmployeeProfile.LastName
-                : lastMessageEntity.Sender.Person?.PersonTranslations
-                    .Where(t => t.Language == langCode)
-                    .Select(t => t.FirstName + " " + t.LastName)
-                    .FirstOrDefault()
-                  ?? lastMessageEntity.Sender.Person?.PersonTranslations
-                    .Select(t => t.FirstName + " " + t.LastName)
-                    .FirstOrDefault()
-                  ?? lastMessageEntity.Sender.UserName
-                  ?? "Unknown";
+            string displayBody = lastMessageEntity.IsSystemMessage
+                ? LocalizeSystemMessage(lastMessageEntity.Body, langCode)
+                : lastMessageEntity.Body;
 
-            lastMessage = new ChatMessageResponse
+            lastMessageDto = new ChatMessageResponse
             {
                 Id = lastMessageEntity.Id,
                 SenderId = lastMessageEntity.SenderId,
-                SenderName = senderName,
-                Body = lastMessageEntity.Body,
+                Body = displayBody,
                 CreatedAt = lastMessageEntity.CreatedAt,
-                ConversationId = conversation.Id
+                ConversationId = conversation.Id,
+                IsSystemMessage = lastMessageEntity.IsSystemMessage
             };
         }
 
-        var userLastReadAt = conversation.Participants
-            .Where(p => p.UserId == recipientUserId)
-            .Select(p => p.LastReadAt)
-            .FirstOrDefault();
-
-        int unreadMessagesCount = lastMessage == null || userLastReadAt == null
-            ? 0
-            : conversation.Messages.Count(m =>
-                m.SenderId != recipientUserId && m.CreatedAt > userLastReadAt);
+        var userRecord = conversation.Participants.FirstOrDefault(p => p.UserId == recipientUserId);
+        var lastReadAt = userRecord?.LastReadAt ?? DateTimeOffset.MinValue;
+        int unreadCount = conversation.Messages
+            .Count(m => m.SenderId != recipientUserId && m.CreatedAt > lastReadAt);
 
         return new ConversationResponse
         {
             Id = conversation.Id,
             Type = conversation.Type,
+            DisplayName = displayName,
             CreatedAt = conversation.CreatedAt,
-            Participant = participant == null ? null : new ParticipantResponse
-            {
-                UserId = participant.UserId,
-                DisplayName = participantName,
-                PhoneNumber = participant.User.UserName!,
-                LastReadAt = participant.LastReadAt,
-                ProfilePhoto = profilePhoto
-            },
-            LastMessage = lastMessage,
-            UnreadMessagesCount = unreadMessagesCount
+            Participant = participantDto,
+            LastMessage = lastMessageDto,
+            UnreadMessagesCount = unreadCount
         };
+    }
+
+    private string LocalizeSystemMessage(string key, string langCode)
+    {
+        return key switch
+        {
+            "SYS_MSG_GROUP_CREATED" => langCode == "hy" ? "խումբը ստեղծված է" : "created this group",
+            "SYS_MSG_USER_ADDED" => langCode == "hy" ? "ավելացրեց մասնակից" : "added a member",
+            _ => key
+        };
+    }
+
+    private UserConversationStatus GetUserStatus(User user)
+    {
+        if (user.DisableDate.HasValue)
+        {
+            return UserConversationStatus.Blocked;
+        }
+
+        if (user.Person?.MergedToPersonId != null)
+        {
+            return UserConversationStatus.Merged;
+        }
+
+        return UserConversationStatus.Active;
     }
 }

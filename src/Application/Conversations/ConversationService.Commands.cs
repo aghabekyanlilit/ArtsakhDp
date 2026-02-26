@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application.Conversations.Models.Commands;
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
@@ -8,59 +9,36 @@ namespace ArtsakhApp.Application.Conversations;
 public partial class ConversationService
 {
     public async Task<ChatMessageResponse> SendMessageAsync(
-       SendMessageCommand command,
-       CancellationToken cancellationToken)
+        SendMessageCommand command,
+        CancellationToken cancellationToken)
     {
         var senderId = currentUserService.Id!;
         var isEmployee = currentUserService.IsEmployee();
+        Conversation? conversation;
 
-        Conversation conversation;
-
-        if (command.ConversationId != null)
+        if (command.ConversationId.HasValue)
         {
-            conversation = await LoadConversationAsync(command.ConversationId.Value, cancellationToken);
+            conversation = await context.Conversations
+                .Include(c => c.Participants)
+                .FirstOrDefaultAsync(c => c.Id == command.ConversationId.Value, cancellationToken)
+                ?? throw new NotFoundException(nameof(Conversation), command.ConversationId.Value);
         }
         else
         {
-            if (isEmployee && string.IsNullOrEmpty(command.RecipientId))
-                throw new InvalidOperationException("Employee must specify recipient");
+            var recipientId = command.RecipientId;
+            var type = string.IsNullOrEmpty(recipientId) ? ConversationType.Support : ConversationType.Direct;
 
-            var participants = new List<ConversationParticipant>();
+            if (isEmployee && type == ConversationType.Support)
+                throw new InvalidOperationException("Employee must specify a recipient to start a chat.");
 
-            if (isEmployee)
+            conversation = await GetExistingDirectChat(senderId, recipientId, cancellationToken);
+
+            if (conversation == null)
             {
-                participants.AddRange(new[]
-                {
-                    new ConversationParticipant
-                    {
-                        UserId = command.RecipientId!,
-                        LastReadAt = null
-                    },
-                    new ConversationParticipant
-                    {
-                        UserId = senderId,
-                        LastReadAt = DateTimeOffset.UtcNow
-                    }
-                });
+                conversation = CreateNewConversation(type, senderId, recipientId);
+                context.Conversations.Add(conversation);
+                await context.SaveChangesAsync(cancellationToken);
             }
-            else
-            {
-                participants.Add(new ConversationParticipant
-                {
-                    UserId = senderId,
-                    LastReadAt = DateTimeOffset.UtcNow
-                });
-            }
-
-            conversation = new Conversation
-            {
-                Type = ConversationType.Support,
-                CreatedAt = DateTimeOffset.UtcNow,
-                Participants = participants
-            };
-
-            context.Conversations.Add(conversation);
-            await context.SaveChangesAsync(cancellationToken);
         }
 
         var message = new ChatMessage
@@ -72,9 +50,14 @@ public partial class ConversationService
         };
 
         context.ChatMessages.Add(message);
-        await context.SaveChangesAsync(cancellationToken);
 
-        conversation = await LoadConversationAsync(conversation.Id, cancellationToken);
+        var senderParticipant = conversation.Participants.FirstOrDefault(p => p.UserId == senderId);
+        if (senderParticipant != null)
+        {
+            senderParticipant.LastReadAt = message.CreatedAt;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
 
         await NotifyParticipants(conversation, message, cancellationToken);
 
@@ -86,6 +69,38 @@ public partial class ConversationService
             CreatedAt = message.CreatedAt,
             ConversationId = conversation.Id,
             IsEmployee = isEmployee
+        };
+    }
+
+    private async Task<Conversation?> GetExistingDirectChat(string senderId, string? recipientId, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(recipientId)) return null;
+
+        return await context.Conversations
+            .Include(c => c.Participants)
+            .FirstOrDefaultAsync(c =>
+                c.Type == ConversationType.Direct &&
+                c.Participants.Any(p => p.UserId == senderId) &&
+                c.Participants.Any(p => p.UserId == recipientId), ct);
+    }
+
+    private static Conversation CreateNewConversation(ConversationType type, string senderId, string? recipientId)
+    {
+        var participants = new List<ConversationParticipant>
+        {
+            new() { UserId = senderId, LastReadAt = DateTimeOffset.UtcNow }
+        };
+
+        if (!string.IsNullOrEmpty(recipientId))
+        {
+            participants.Add(new() { UserId = recipientId, LastReadAt = null });
+        }
+
+        return new Conversation
+        {
+            Type = type,
+            CreatedAt = DateTimeOffset.UtcNow,
+            Participants = participants
         };
     }
 
@@ -121,5 +136,100 @@ public partial class ConversationService
         }
 
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<Guid> CreateGroupConversationAsync(
+        CreateGroupConversationCommand command,
+        CancellationToken ct)
+    {
+        var senderId = currentUserService.Id!;
+
+        var conversation = new Conversation
+        {
+            Id = Guid.NewGuid(),
+            Type = ConversationType.Group,
+            Name = command.Name,
+            CreatedAt = DateTimeOffset.UtcNow,
+            Participants = new List<ConversationParticipant>()
+        };
+
+        var allParticipantIds = command.ParticipantUserIds
+            .Append(senderId)
+            .Distinct()
+            .ToList();
+
+        foreach (var userId in allParticipantIds)
+        {
+            conversation.Participants.Add(new ConversationParticipant
+            {
+                UserId = userId,
+                LastReadAt = userId == senderId ? DateTimeOffset.UtcNow : null
+            });
+        }
+
+        context.Conversations.Add(conversation);
+
+        var systemMessage = new ChatMessage
+        {
+            ConversationId = conversation.Id,
+            SenderId = senderId,
+            IsSystemMessage = true,
+            Body = "SYS_MSG_GROUP_CREATED",
+            CreatedAt = DateTimeOffset.UtcNow
+        };
+        context.ChatMessages.Add(systemMessage);
+
+        await context.SaveChangesAsync(ct);
+
+        var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
+
+        await NotifyParticipants(loadedConversation, systemMessage, ct);
+
+        return conversation.Id;
+    }
+
+    public async Task AddParticipantsToGroupAsync(
+        AddGroupParticipantsCommand command,
+        CancellationToken ct)
+    {
+        var senderId = currentUserService.Id!;
+
+        var conversation = await context.Conversations
+            .Include(c => c.Participants)
+            .FirstOrDefaultAsync(c => c.Id == command.ConversationId && c.Type == ConversationType.Group, ct);
+
+        if (conversation == null)
+            throw new Exception("Group conversation not found.");
+
+        var existingUserIds = conversation.Participants.Select(p => p.UserId).ToList();
+        var newUserIds = command.UserIds.Except(existingUserIds).ToList();
+
+        if (!newUserIds.Any()) return;
+
+        foreach (var userId in newUserIds)
+        {
+            context.ConversationParticipants.Add(new ConversationParticipant
+            {
+                ConversationId = conversation.Id,
+                UserId = userId,
+                LastReadAt = null 
+            });
+        }
+
+        var systemMessage = new ChatMessage
+        {
+            ConversationId = conversation.Id,
+            SenderId = senderId,
+            IsSystemMessage = true,
+            Body = "SYS_MSG_USER_ADDED",
+            CreatedAt = DateTimeOffset.UtcNow
+        };
+
+        context.ChatMessages.Add(systemMessage);
+
+        await context.SaveChangesAsync(ct);
+
+        var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
+        await NotifyParticipants(loadedConversation, systemMessage, ct);
     }
 }

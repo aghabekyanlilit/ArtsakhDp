@@ -1600,6 +1600,8 @@ export interface IConversationsClient {
     conversations_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
     conversations_GetUnreadCount(): Observable<number>;
     conversations_GetSupportConversationId(): Observable<string>;
+    conversations_CreateGroup(command: CreateGroupConversationCommand): Observable<string>;
+    conversations_AddParticipants(command: AddGroupParticipantsCommand): Observable<void>;
 }
 
 @Injectable({
@@ -2062,6 +2064,121 @@ export class ConversationsClient implements IConversationsClient {
                 result200 = resultData200 !== undefined ? resultData200 : <any>null;
     
             return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    conversations_CreateGroup(command: CreateGroupConversationCommand): Observable<string> {
+        let url_ = this.baseUrl + "/api/Conversations/create-group";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processConversations_CreateGroup(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processConversations_CreateGroup(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processConversations_CreateGroup(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    conversations_AddParticipants(command: AddGroupParticipantsCommand): Observable<void> {
+        let url_ = this.baseUrl + "/api/Conversations/add-participants";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processConversations_AddParticipants(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processConversations_AddParticipants(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processConversations_AddParticipants(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -11463,6 +11580,7 @@ export interface IPaginatedListOfConversationResponse {
 export class ConversationResponse implements IConversationResponse {
     id?: string;
     type?: ConversationType;
+    displayName?: string | undefined;
     createdAt?: Date;
     participant?: ParticipantResponse | undefined;
     lastMessage?: ChatMessageResponse | undefined;
@@ -11481,6 +11599,7 @@ export class ConversationResponse implements IConversationResponse {
         if (_data) {
             this.id = _data["id"];
             this.type = _data["type"];
+            this.displayName = _data["displayName"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
             this.participant = _data["participant"] ? ParticipantResponse.fromJS(_data["participant"]) : <any>undefined;
             this.lastMessage = _data["lastMessage"] ? ChatMessageResponse.fromJS(_data["lastMessage"]) : <any>undefined;
@@ -11499,6 +11618,7 @@ export class ConversationResponse implements IConversationResponse {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
         data["type"] = this.type;
+        data["displayName"] = this.displayName;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         data["participant"] = this.participant ? this.participant.toJSON() : <any>undefined;
         data["lastMessage"] = this.lastMessage ? this.lastMessage.toJSON() : <any>undefined;
@@ -11510,6 +11630,7 @@ export class ConversationResponse implements IConversationResponse {
 export interface IConversationResponse {
     id?: string;
     type?: ConversationType;
+    displayName?: string | undefined;
     createdAt?: Date;
     participant?: ParticipantResponse | undefined;
     lastMessage?: ChatMessageResponse | undefined;
@@ -11520,12 +11641,11 @@ export enum ConversationType {
     None = 0,
     Direct = 1,
     Support = 2,
-    Internal = 3,
+    Group = 3,
 }
 
 export class ParticipantResponse implements IParticipantResponse {
     userId?: string;
-    displayName?: string | undefined;
     phoneNumber?: string;
     lastReadAt?: Date | undefined;
     profilePhoto?: FileMetadataResponse | undefined;
@@ -11543,7 +11663,6 @@ export class ParticipantResponse implements IParticipantResponse {
     init(_data?: any) {
         if (_data) {
             this.userId = _data["userId"];
-            this.displayName = _data["displayName"];
             this.phoneNumber = _data["phoneNumber"];
             this.lastReadAt = _data["lastReadAt"] ? new Date(_data["lastReadAt"].toString()) : <any>undefined;
             this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
@@ -11561,7 +11680,6 @@ export class ParticipantResponse implements IParticipantResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["userId"] = this.userId;
-        data["displayName"] = this.displayName;
         data["phoneNumber"] = this.phoneNumber;
         data["lastReadAt"] = this.lastReadAt ? this.lastReadAt.toISOString() : <any>undefined;
         data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
@@ -11572,7 +11690,6 @@ export class ParticipantResponse implements IParticipantResponse {
 
 export interface IParticipantResponse {
     userId?: string;
-    displayName?: string | undefined;
     phoneNumber?: string;
     lastReadAt?: Date | undefined;
     profilePhoto?: FileMetadataResponse | undefined;
@@ -11649,6 +11766,7 @@ export class ChatMessageResponse implements IChatMessageResponse {
     createdAt?: Date;
     conversationId?: string;
     isEmployee?: boolean;
+    isSystemMessage?: boolean;
 
     constructor(data?: IChatMessageResponse) {
         if (data) {
@@ -11668,6 +11786,7 @@ export class ChatMessageResponse implements IChatMessageResponse {
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
             this.conversationId = _data["conversationId"];
             this.isEmployee = _data["isEmployee"];
+            this.isSystemMessage = _data["isSystemMessage"];
         }
     }
 
@@ -11687,6 +11806,7 @@ export class ChatMessageResponse implements IChatMessageResponse {
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         data["conversationId"] = this.conversationId;
         data["isEmployee"] = this.isEmployee;
+        data["isSystemMessage"] = this.isSystemMessage;
         return data;
     }
 }
@@ -11699,6 +11819,7 @@ export interface IChatMessageResponse {
     createdAt?: Date;
     conversationId?: string;
     isEmployee?: boolean;
+    isSystemMessage?: boolean;
 }
 
 export class PaginatedListOfChatMessageResponse implements IPaginatedListOfChatMessageResponse {
@@ -11843,6 +11964,102 @@ export class MarkAsReadCommand implements IMarkAsReadCommand {
 
 export interface IMarkAsReadCommand {
     conversationId?: string;
+}
+
+export class CreateGroupConversationCommand implements ICreateGroupConversationCommand {
+    name?: string;
+    participantUserIds?: string[];
+
+    constructor(data?: ICreateGroupConversationCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.name = _data["name"];
+            if (Array.isArray(_data["participantUserIds"])) {
+                this.participantUserIds = [] as any;
+                for (let item of _data["participantUserIds"])
+                    this.participantUserIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): CreateGroupConversationCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateGroupConversationCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["name"] = this.name;
+        if (Array.isArray(this.participantUserIds)) {
+            data["participantUserIds"] = [];
+            for (let item of this.participantUserIds)
+                data["participantUserIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface ICreateGroupConversationCommand {
+    name?: string;
+    participantUserIds?: string[];
+}
+
+export class AddGroupParticipantsCommand implements IAddGroupParticipantsCommand {
+    conversationId?: string;
+    userIds?: string[];
+
+    constructor(data?: IAddGroupParticipantsCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.conversationId = _data["conversationId"];
+            if (Array.isArray(_data["userIds"])) {
+                this.userIds = [] as any;
+                for (let item of _data["userIds"])
+                    this.userIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): AddGroupParticipantsCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new AddGroupParticipantsCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["conversationId"] = this.conversationId;
+        if (Array.isArray(this.userIds)) {
+            data["userIds"] = [];
+            for (let item of this.userIds)
+                data["userIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface IAddGroupParticipantsCommand {
+    conversationId?: string;
+    userIds?: string[];
 }
 
 export class CoOwnerResponse implements ICoOwnerResponse {
