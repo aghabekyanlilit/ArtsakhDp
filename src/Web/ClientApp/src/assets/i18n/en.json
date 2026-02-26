@@ -23,6 +23,7 @@
   "editorPlaceholder": "Type here...",
   "dateRange": "Date Range",
   "startConversation": "Start conversation",
+  "seeAll": "See all",
   "navbar": {
     "family": "Family",
     "lostProperty": "Lost property",
@@ -731,7 +732,8 @@
     "selectChat": "Select a chat",
     "startNewConversation": "Our support team is ready to help. Start a new conversation.",
     "typeMessage": "Type a message...",
-    "noConversationsFound": "No dialog found with the requested data."
+    "noConversationsFound": "No dialog found with the requested data.",
+    "userMessagingUnavailable": "You can’t send messages to this user"
   },
   "nots": {
     "title": "Notifications",
@@ -763,5 +765,12 @@
     "Pending": "Pending",
     "Active": "Active",
     "Expired": "Expired"
+  },
+  "statistics": {
+    "peopleCount": "People",
+    "buildingsCount": "Buildings",
+    "landsCount": "Lands",
+    "movablePropertiesCount": "Movable properties",
+    "legalPeopleCount": "Legal people"
   }
 }

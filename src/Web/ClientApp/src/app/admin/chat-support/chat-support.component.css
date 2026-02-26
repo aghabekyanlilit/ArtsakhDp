@@ -46,8 +46,14 @@
     height: auto !important;
   }
 
-  .mdc-list-item--selected, .selected {
+  .disabled {
+    background: #f1f1f1;
+    filter: grayscale(1);
+  }
+
+  .mdc-list-item--selected, .selected, .selected.disabled {
     background-color: #005CBB;
+    filter: unset;
 
     .user, .name {
       color: white !important;

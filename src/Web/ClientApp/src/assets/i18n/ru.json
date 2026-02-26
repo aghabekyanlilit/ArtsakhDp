@@ -23,6 +23,7 @@
   "allPeople": "Все люди",
   "editorPlaceholder": "Введите здесь...",
   "dateRange": "Диапазон дат",
+  "seeAll": "Смотреть все",
   "navbar": {
     "family": "Семья",
     "lostProperty": "Утерянное имущество",
@@ -741,7 +742,8 @@
     "selectChat": "Выберите чат",
     "startNewConversation": "Наша служба поддержки готова помочь. Начните новый диалог.",
     "typeMessage": "Введите сообщение...",
-    "noConversationsFound": "Диалог с запрошенными данными не найден."
+    "noConversationsFound": "Диалог с запрошенными данными не найден.",
+    "userMessagingUnavailable": "Пользователю невозможно написать"
   },
   "nots": {
     "title": "Уведомления",
@@ -773,5 +775,12 @@
     "Pending": "В ожидании",
     "Active": "Активно",
     "Expired": "Истекло"
+  },
+  "statistics": {
+    "peopleCount": "Люди",
+    "buildingsCount": "Здания",
+    "landsCount": "Земельные участки",
+    "movablePropertiesCount": "Движимое имущество",
+    "legalPeopleCount": "Юридические лица"
   }
 }

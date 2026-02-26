@@ -24,6 +24,7 @@ $typography: mat.define-typography();
   --mdc-primary-98: #{mat.get-theme-color($theme, primary, 98)};
   --mdc-neutral-20: #{mat.get-theme-color($theme, neutral, 20)};
   --mdc-neutral-40: #{mat.get-theme-color($theme, neutral, 40)};
+  --mdc-neutral-50: #{mat.get-theme-color($theme, neutral, 50)};
   --mdc-neutral-70: #{mat.get-theme-color($theme, neutral, 70)};
   --mdc-neutral-80: #{mat.get-theme-color($theme, neutral, 80)};
   --mdc-neutral-90: #{mat.get-theme-color($theme, neutral, 90)};

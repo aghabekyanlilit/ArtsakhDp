@@ -27,6 +27,7 @@
                   <div
                     class="custom-list-item"
                     [class.selected]="item.id === activeConversationId()"
+                    [class.disabled]="item.participant.status !== UserConversationStatus.Active"
                     (click)="openConversation(item)">
                     <div class="flex-row gap-5 user">
                       <img class="avatar"

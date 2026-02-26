@@ -7,7 +7,7 @@ import {ActivatedRoute, NavigationEnd, Router, RouterOutlet} from "@angular/rout
 import {
   ConversationResponse,
   ConversationsClient,
-  PaginatedListOfChatMessageResponse
+  PaginatedListOfChatMessageResponse, UserConversationStatus
 } from "../../web-api-client";
 import {catchError, filter, finalize, map, switchMap, tap} from "rxjs/operators";
 import {debounceTime, EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
@@ -221,4 +221,6 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
       this.getConversations();
     }
   }
+
+  protected readonly UserConversationStatus = UserConversationStatus;
 }

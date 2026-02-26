@@ -39,6 +39,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { TechnicalNoitificationPopupComponent } from './shared/technical-noitification-popup/technical-noitification-popup.component';
 import { MatButton } from '@angular/material/button';
+import {StatisticsComponent} from "./admin/statistics/statistics.component";
 
 registerLocaleData(localeHy, 'hy-AM');
 
@@ -93,6 +94,7 @@ export function initializeLanguageService(
     LoaderComponent,
     TechnicalNoitificationPopupComponent,
     MatButton,
+    StatisticsComponent,
   ],
   providers: [
     AppInitializeService,

@@ -23,6 +23,7 @@
   "editorPlaceholder": "Գրեք այստեղ...",
   "dateRange": "Ամսաթվի միջակայք",
   "startConversation": "Սկսել երկխոսություն",
+  "seeAll": "Տեսնել բոլորը",
   "navbar": {
     "family": "Ընտանիք",
     "lostProperty": "Կորցրած ունեցվածք",
@@ -731,7 +732,8 @@
     "selectChat": "Ընտրեք չատը",
     "startNewConversation": "Մեր աջակցության թիմը պատրաստ է օգնել։ Սկսեք նոր զրույց։",
     "typeMessage": "Գրեք հաղորդագրություն...",
-    "noConversationsFound": "Որոնվող տվյալով երկխոսություն չի գտնվել։"
+    "noConversationsFound": "Որոնվող տվյալով երկխոսություն չի գտնվել։",
+    "userMessagingUnavailable": "Օգտատիրոջը հնարավոր չէ գրել"
   },
   "nots": {
     "title": "Ծանուցումներ",
@@ -763,5 +765,12 @@
     "Pending": "Սպասման մեջ",
     "Active": "Ակտիվ",
     "Expired": "Ժամկետանց"
+  },
+  "statistics": {
+    "peopleCount": "Մարդիկ",
+    "buildingsCount": "Շենքեր",
+    "landsCount": "Հողամասեր",
+    "movablePropertiesCount": "Շարժական գույք",
+    "legalPeopleCount": "Իրավաբանական անձինք"
   }
 }

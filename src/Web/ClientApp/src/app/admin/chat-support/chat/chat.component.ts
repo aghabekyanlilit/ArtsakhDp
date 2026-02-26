@@ -16,7 +16,7 @@ import {catchError, finalize, tap} from "rxjs/operators";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {
   ChatMessageResponse, ConversationResponse,
-  ConversationsClient, MarkAsReadCommand, PersonNamePhotoResponse, SendMessageCommand
+  ConversationsClient, MarkAsReadCommand, PersonNamePhotoResponse, SendMessageCommand, UserConversationStatus
 } from "../../../web-api-client";
 import {LanguageSupportService} from "../../../core/services/language-support.service";
 import {MatFormFieldModule} from "@angular/material/form-field";
@@ -34,13 +34,14 @@ import {PeopleService} from "../../people/people.service";
 import {UnreadMessagesService} from "../../../core/services/unread-messages.service";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {NgIf} from "@angular/common";
+import {MatCard} from "@angular/material/card";
 
 @Component({
   selector: 'app-chat',
   standalone: true,
   imports: [MatIconModule, MatButtonModule, MessageComponent, MatFormFieldModule, MatInput, MatMiniFabButton,
     ReactiveFormsModule,
-    FormsModule, TranslatePipe, LoaderComponent, MatProgressSpinner, NgIf],
+    FormsModule, TranslatePipe, LoaderComponent, MatProgressSpinner, NgIf, MatCard],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.css'
 })
@@ -268,4 +269,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       })
     ).subscribe();
   }
+
+  protected readonly UserConversationStatus = UserConversationStatus;
 }
