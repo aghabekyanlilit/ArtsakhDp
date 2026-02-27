@@ -581,4 +581,72 @@ public partial class ConversationService
             .Select(p => p.UserId)
             .ToListAsync();
     }
+
+    public async Task<PaginatedList<GroupParticipantResponse>> SearchPeopleAsync(
+        SearchPeopleQuery query,
+        CancellationToken cancellationToken)
+    {
+        var langCode = LanguageHelper.ToCode(query.Language);
+        var search = query.Search?.Trim()?.ToLower() ?? "";
+
+        var baseQuery = context.Users
+            .AsNoTracking()
+            .Include(u => u.Person)
+                .ThenInclude(p => p.PersonTranslations)
+            .Include(u => u.ProfilePhoto)
+            .Where(u => u.EmployeeProfile == null && (
+                string.IsNullOrEmpty(search) || 
+                u.UserName!.Contains(search) ||
+                u.Person.PersonTranslations.Any(t =>
+                    t.FirstName.ToLower().Contains(search) ||
+                    t.LastName.ToLower().Contains(search))
+            ));
+
+        var pagedUsers = await baseQuery.PaginatedListAsync(
+            query.PageNumber,
+            query.PageSize,
+            cancellationToken);
+
+        var projectedItems = pagedUsers.Items.Select(user =>
+        {
+            var fullName = user.Person?.PersonTranslations?
+                      .Where(t => t.Language == langCode)
+                      .Select(t => $"{t.FirstName} {t.LastName}")
+                      .FirstOrDefault()
+                  ?? user.Person?.PersonTranslations?
+                      .Select(t => $"{t.FirstName} {t.LastName}")
+                      .FirstOrDefault()
+                  ?? user.UserName
+                  ?? "Unknown";
+
+            FileMetadataResponse? profilePhoto = null;
+            if (user.ProfilePhoto != null)
+            {
+                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+                profilePhoto = new FileMetadataResponse
+                {
+                    Id = user.ProfilePhoto.Id,
+                    Filename = user.ProfilePhoto.Filename,
+                    Path = user.ProfilePhoto.Path,
+                    FileSize = user.ProfilePhoto.FileSize,
+                    Extenstion = user.ProfilePhoto.Extenstion,
+                    CopyPath = $"{copyPath}/{user.ProfilePhoto.Path}"
+                };
+            }
+
+            return new GroupParticipantResponse
+            {
+                UserId = user.Id,
+                FullName = fullName,
+                PhoneNumber = user.UserName!,
+                ProfilePhoto = profilePhoto
+            };
+        }).OrderBy(m => m.FullName).ToList();
+
+        return new PaginatedList<GroupParticipantResponse>(
+            projectedItems,
+            pagedUsers.TotalCount,
+            query.PageNumber,
+            query.PageSize);
+    }
 }

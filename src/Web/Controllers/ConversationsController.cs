@@ -131,4 +131,14 @@ public class ConversationsController(IConversationService conversationService) :
         var participants = await conversationService.GetGroupParticipantsAsync(query, cancellationToken);
         return Ok(participants);
     }
+
+    [HttpGet("search-people")]
+    [ProducesResponseType(typeof(PaginatedList<GroupParticipantResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<PaginatedList<GroupParticipantResponse>>> SearchPeople(
+        [FromQuery] SearchPeopleQuery query,
+        CancellationToken cancellationToken)
+    {
+        var people = await conversationService.SearchPeopleAsync(query, cancellationToken);
+        return Ok(people);
+    }
 }
