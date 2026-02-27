@@ -42,7 +42,8 @@
     "actionAudit": "Аудит действий",
     "groupNotifications": "Групповые уведомления",
     "technicalNotifications": "Технические уведомления",
-    "personalNotifications": "Личные уведомления"
+    "personalNotifications": "Личные уведомления",
+    "monitoring": "Мониторинг"
   },
   "breadcrumb": {
     "family": "Семья",

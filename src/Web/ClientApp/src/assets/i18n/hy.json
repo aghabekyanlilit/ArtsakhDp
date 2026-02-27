@@ -42,7 +42,8 @@
     "chatSupport": "Հաղորդագրություններ",
     "groupNotifications": "Խմբային ծանուցումներ",
     "technicalNotifications": "Տեխնիկական ծանուցումներ",
-    "personalNotifications": "Անհատական ծանուցումներ"
+    "personalNotifications": "Անհատական ծանուցումներ",
+    "monitoring": "Մոնիթորինգ"
   },
   "breadcrumb": {
     "family": "Ընտանիք",
@@ -738,7 +739,7 @@
   "nots": {
     "title": "Ծանուցումներ",
     "noUnreadNotifications": "Չկարդացած ծանուցումներ չկան",
-    "noNotifications": "Շանուցումներ չկան",
+    "noNotifications": "Ծանուցումներ չկան",
     "markAllAsRead": "Նշել բոլորը որպես կարդացված",
     "sendNotification": "Ուղարկել ծանուցում",
     "sendTechnicalNotification": "Ուղարկել տեխնիկական ծանուցում",

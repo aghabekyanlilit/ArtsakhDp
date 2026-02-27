@@ -1,10 +1,10 @@
 <header>
   <nav
-    class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white"
+    class="navbar navbar-expand-lg navbar-toggleable-lg navbar-light bg-white"
   >
     <div class="container">
       <a class="navbar-brand" [routerLink]="['/']"
-        ><img src="assets/images/applogo.svg" height="60"
+      ><img src="assets/images/applogo.svg" height="60"
       /></a>
       <button
         class="navbar-toggler"
@@ -18,29 +18,20 @@
         <span class="navbar-toggler-icon"></span>
       </button>
       <div
-        class="navbar-collapse collapse d-sm-inline-flex justify-content-end"
+        class="navbar-collapse collapse d-lg-inline-flex justify-content-end"
         [ngClass]="{ show: isExpanded }"
       >
         <ul class="navbar-nav flex-grow">
           @if (!!user() && !isCustomer) {
+
             <li
               class="nav-item"
-              [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: false }"
+              [class.link-active]="isAuditActive"
+              [matMenuTriggerFor]="monitoringMenu"
             >
-              <a
-                class="nav-link text-dark"
-                [routerLink]="['admin/action-history']"
-                >{{ "navbar.actionHistory" | translate }}</a
-              >
-            </li>
-            <li
-              class="nav-item"
-              [routerLinkActive]="['link-active']"
-              [routerLinkActiveOptions]="{ exact: false }"
-            >
-              <a class="nav-link text-dark" [routerLink]="['admin/audit']">
-                {{ "navbar.actionAudit" | translate }}
+              <a class="nav-link text-dark">
+                {{ "navbar.monitoring" | translate }}
+                <mat-icon>expand_more</mat-icon>
               </a>
             </li>
             <li
@@ -51,7 +42,7 @@
               <a
                 class="nav-link text-dark"
                 [routerLink]="['admin/employees']"
-                >{{ "navbar.employees" | translate }}</a
+              >{{ "navbar.employees" | translate }}</a
               >
             </li>
             <li
@@ -121,7 +112,7 @@
               <a
                 class="nav-link text-dark"
                 [routerLink]="['lost-properties']"
-                >{{ "navbar.lostProperty" | translate }}</a
+              >{{ "navbar.lostProperty" | translate }}</a
               >
             </li>
             <li class="nav-item" [routerLinkActive]="['link-active']">
@@ -132,7 +123,8 @@
                 [matBadge]="unreadCount()"
                 [matBadgeHidden]="unreadCount() === 0"
               >
-                <mat-icon class="material-icons-outlined">chat</mat-icon></a
+                <mat-icon class="material-icons-outlined">chat</mat-icon>
+              </a
               >
             </li>
           }
@@ -188,7 +180,8 @@
                     ]"
                   >
                     <mat-icon class="material-icons-outlined"
-                      >account_circle</mat-icon
+                    >account_circle
+                    </mat-icon
                     >
                     <span>{{ "navbar.dataForm" | translate }}</span>
                   </button>
@@ -260,5 +253,14 @@
   </button>
   <button mat-menu-item [routerLink]="['admin/co-owners']">
     {{ "navbar.coOwners" | translate }}
+  </button>
+</mat-menu>
+
+<mat-menu #monitoringMenu="matMenu">
+  <button mat-menu-item [routerLink]="['admin/action-history']">
+    {{ "navbar.actionHistory" | translate }}
+  </button>
+  <button mat-menu-item [routerLink]="['admin/audit']">
+    {{ "navbar.actionAudit" | translate }}
   </button>
 </mat-menu>

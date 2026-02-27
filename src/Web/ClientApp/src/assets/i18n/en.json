@@ -42,7 +42,8 @@
     "actionAudit": "Action Audit",
     "groupNotifications": "Group Notifications",
     "technicalNotifications": "Technical Notifications",
-    "personalNotifications": "Personal Notifications"
+    "personalNotifications": "Personal Notifications",
+    "monitoring": "Monitoring"
   },
   "breadcrumb": {
     "family": "Family",
