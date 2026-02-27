@@ -141,4 +141,26 @@ public class ConversationsController(IConversationService conversationService) :
         var people = await conversationService.SearchPeopleAsync(query, cancellationToken);
         return Ok(people);
     }
+
+    [HttpPut("update-group")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UpdateGroup(
+        [FromForm] UpdateGroupConversationCommand command,
+        CancellationToken cancellationToken)
+    {
+        await conversationService.UpdateGroupConversationAsync(command, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete("remove-participant")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RemoveParticipant(
+        [FromBody] RemoveGroupParticipantCommand command,
+        CancellationToken cancellationToken)
+    {
+        await conversationService.RemoveGroupParticipantAsync(command, cancellationToken);
+        return NoContent();
+    }
 }

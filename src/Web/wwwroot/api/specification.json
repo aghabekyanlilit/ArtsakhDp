@@ -1980,6 +1980,98 @@
         ]
       }
     },
+    "/api/Conversations/update-group": {
+      "put": {
+        "tags": [
+          "Conversations"
+        ],
+        "operationId": "Conversations_UpdateGroup",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ConversationId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "Name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "GroupPhoto": {
+                    "type": "string",
+                    "format": "binary",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/Conversations/remove-participant": {
+      "delete": {
+        "tags": [
+          "Conversations"
+        ],
+        "operationId": "Conversations_RemoveParticipant",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveGroupParticipantCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/CoOwners": {
       "post": {
         "tags": [
@@ -10747,6 +10839,19 @@
           },
           "hasNextPage": {
             "type": "boolean"
+          }
+        }
+      },
+      "RemoveGroupParticipantCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "userId": {
+            "type": "string"
           }
         }
       },

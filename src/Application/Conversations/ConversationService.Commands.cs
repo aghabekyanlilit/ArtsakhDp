@@ -249,4 +249,84 @@ public partial class ConversationService
         var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
         await NotifyParticipants(loadedConversation, systemMessage, ct);
     }
+
+    public async Task UpdateGroupConversationAsync(
+        UpdateGroupConversationCommand command,
+        CancellationToken ct)
+    {
+        var senderId = currentUserService.Id!;
+
+        var conversation = await context.Conversations
+            .FirstOrDefaultAsync(c => c.Id == command.ConversationId && c.Type == ConversationType.Group, ct);
+
+        if (conversation == null)
+            throw new Exception("Group conversation not found.");
+
+        if (!string.IsNullOrEmpty(command.Name))
+        {
+            conversation.Name = command.Name;
+        }
+
+        if (command.GroupPhoto != null)
+        {
+            if (conversation.GroupPhotoId.HasValue)
+            {
+                await fileMetadataService.DeleteFileMetadataAsync(conversation.GroupPhotoId.Value, ct);
+            }
+
+            var metaCmd = fileMetadataService.PrepareFileMetadataEntriesRequests(new List<IFormFile> { command.GroupPhoto }).First();
+            var groupPhotoId = await fileMetadataService.CreateFileMetadataEntryAsync(metaCmd, ct);
+            conversation.GroupPhotoId = groupPhotoId;
+        }
+
+        var systemMessage = new ChatMessage
+        {
+            ConversationId = conversation.Id,
+            SenderId = senderId,
+            IsSystemMessage = true,
+            Body = "SYS_MSG_GROUP_UPDATED",
+            CreatedAt = DateTimeOffset.UtcNow
+        };
+
+        context.ChatMessages.Add(systemMessage);
+        await context.SaveChangesAsync(ct);
+
+        var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
+        await NotifyParticipants(loadedConversation, systemMessage, ct);
+    }
+
+    public async Task RemoveGroupParticipantAsync(
+        RemoveGroupParticipantCommand command,
+        CancellationToken ct)
+    {
+        var senderId = currentUserService.Id!;
+
+        var conversation = await context.Conversations
+            .Include(c => c.Participants)
+            .FirstOrDefaultAsync(c => c.Id == command.ConversationId && c.Type == ConversationType.Group, ct);
+
+        if (conversation == null)
+            throw new Exception("Group conversation not found.");
+
+        var participantToRemove = conversation.Participants.FirstOrDefault(p => p.UserId == command.UserId);
+        
+        if (participantToRemove == null) return;
+
+        context.ConversationParticipants.Remove(participantToRemove);
+
+        var systemMessage = new ChatMessage
+        {
+            ConversationId = conversation.Id,
+            SenderId = senderId,
+            IsSystemMessage = true,
+            Body = "SYS_MSG_USER_REMOVED",
+            CreatedAt = DateTimeOffset.UtcNow
+        };
+
+        context.ChatMessages.Add(systemMessage);
+        await context.SaveChangesAsync(ct);
+
+        var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
+        await NotifyParticipants(loadedConversation, systemMessage, ct);
+    }
 }

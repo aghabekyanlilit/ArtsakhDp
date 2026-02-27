@@ -34,4 +34,12 @@ public interface IConversationService
     Task<PaginatedList<GroupParticipantResponse>> SearchPeopleAsync(
         SearchPeopleQuery query,
         CancellationToken cancellationToken);
+
+    Task UpdateGroupConversationAsync(
+        UpdateGroupConversationCommand command,
+        CancellationToken ct);
+
+    Task RemoveGroupParticipantAsync(
+        RemoveGroupParticipantCommand command,
+        CancellationToken ct);
 }
