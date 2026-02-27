@@ -15,7 +15,7 @@ namespace ArtsakhApp.Web.Controllers;
 public class ConversationsController(IConversationService conversationService) : ApiControllerBase
 {
     [HttpGet]
-    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
     public async Task<ActionResult<PaginatedList<ConversationResponse>>> GetPaginated(
        [FromQuery] GetUserConversationsQuery query,
        CancellationToken cancellationToken)
@@ -25,7 +25,7 @@ public class ConversationsController(IConversationService conversationService) :
     }
 
     [HttpGet("messages")]
-    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
     public async Task<ActionResult<PaginatedList<ChatMessageResponse>>> GetMessages(
         [FromQuery] GetMessagesQuery query, 
         CancellationToken cancellationToken)
@@ -35,7 +35,7 @@ public class ConversationsController(IConversationService conversationService) :
     }
 
     [HttpGet("with-user")]
-    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
     public async Task<ActionResult<List<ConversationResponse>>> GetConversationWithUser(
        [FromQuery] GetConversationQuery query,
        CancellationToken cancellationToken)
