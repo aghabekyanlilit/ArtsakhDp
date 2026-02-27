@@ -9,8 +9,8 @@ namespace ArtsakhApp.Application.Conversations;
 public partial class ConversationService
 {
     public async Task<ChatMessageResponse> SendMessageAsync(
-        SendMessageCommand command,
-        CancellationToken cancellationToken)
+       SendMessageCommand command,
+       CancellationToken cancellationToken)
     {
         var senderId = currentUserService.Id!;
         var isEmployee = currentUserService.IsEmployee();
@@ -22,6 +22,11 @@ public partial class ConversationService
                 .Include(c => c.Participants)
                 .FirstOrDefaultAsync(c => c.Id == command.ConversationId.Value, cancellationToken)
                 ?? throw new NotFoundException(nameof(Conversation), command.ConversationId.Value);
+
+            if (conversation.Type != ConversationType.Support && !conversation.Participants.Any(p => p.UserId == senderId))
+            {
+                throw new UnauthorizedAccessException("You are not a participant of this group/chat.");
+            }
         }
         else
         {
@@ -46,12 +51,14 @@ public partial class ConversationService
             ConversationId = conversation.Id,
             SenderId = senderId,
             Body = command.Body,
-            CreatedAt = DateTimeOffset.UtcNow
+            CreatedAt = DateTimeOffset.UtcNow,
+            IsSystemMessage = false
         };
 
         context.ChatMessages.Add(message);
 
         var senderParticipant = conversation.Participants.FirstOrDefault(p => p.UserId == senderId);
+
         if (senderParticipant != null)
         {
             senderParticipant.LastReadAt = message.CreatedAt;
@@ -59,7 +66,8 @@ public partial class ConversationService
 
         await context.SaveChangesAsync(cancellationToken);
 
-        await NotifyParticipants(conversation, message, cancellationToken);
+        var loadedConversation = await LoadConversationAsync(conversation.Id, cancellationToken);
+        await NotifyParticipants(loadedConversation, message, cancellationToken);
 
         return new ChatMessageResponse
         {
