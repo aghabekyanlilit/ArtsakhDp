@@ -108,6 +108,12 @@ main.container {
     flex-wrap: wrap;
   }
 
+  &-nowrap {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+
   &-center {
     display: flex;
     flex-direction: row;

@@ -69,6 +69,10 @@
     align-items: center;
     flex-wrap: nowrap!important;
 
+    .user-content {
+      width: calc(100% - 34px);
+    }
+
     .name {
       color: #4B5F84;
     }
