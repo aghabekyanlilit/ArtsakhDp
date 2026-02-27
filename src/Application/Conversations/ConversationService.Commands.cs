@@ -3,6 +3,7 @@ using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Http;
 
 namespace ArtsakhApp.Application.Conversations;
 
@@ -152,11 +153,19 @@ public partial class ConversationService
     {
         var senderId = currentUserService.Id!;
 
+        Guid? groupPhotoId = null;
+        if (command.GroupPhoto != null)
+        {
+            var metaCmd = fileMetadataService.PrepareFileMetadataEntriesRequests(new List<IFormFile> { command.GroupPhoto }).First();
+            groupPhotoId = await fileMetadataService.CreateFileMetadataEntryAsync(metaCmd, ct);
+        }
+
         var conversation = new Conversation
         {
             Id = Guid.NewGuid(),
             Type = ConversationType.Group,
             Name = command.Name,
+            GroupPhotoId = groupPhotoId,
             CreatedAt = DateTimeOffset.UtcNow,
             Participants = new List<ConversationParticipant>()
         };

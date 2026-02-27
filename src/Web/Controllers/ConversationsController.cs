@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Queries;
@@ -102,7 +102,7 @@ public class ConversationsController(IConversationService conversationService) :
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> CreateGroup(
-        [FromBody] CreateGroupConversationCommand command,
+        [FromForm] CreateGroupConversationCommand command, 
         CancellationToken cancellationToken)
     {
         var conversationId = await conversationService.CreateGroupConversationAsync(command, cancellationToken);
@@ -120,5 +120,15 @@ public class ConversationsController(IConversationService conversationService) :
         await conversationService.AddParticipantsToGroupAsync(command, cancellationToken);
 
         return NoContent();
+    }
+
+    [HttpGet("group-participants")]
+    [ProducesResponseType(typeof(List<GroupParticipantResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<List<GroupParticipantResponse>>> GetGroupParticipants(
+        [FromQuery] GetGroupParticipantsQuery query,
+        CancellationToken cancellationToken)
+    {
+        var participants = await conversationService.GetGroupParticipantsAsync(query, cancellationToken);
+        return Ok(participants);
     }
 }

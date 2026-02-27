@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
@@ -54,6 +54,14 @@ public partial class ConversationService
             .Select(c => new
             {
                 Conversation = c,
+                GroupPhoto = c.Type == ConversationType.Group && c.GroupPhoto != null ? new
+                {
+                    c.GroupPhoto.Id,
+                    c.GroupPhoto.Filename,
+                    c.GroupPhoto.Path,
+                    c.GroupPhoto.FileSize,
+                    c.GroupPhoto.Extenstion
+                } : null,
                 LastMessage = c.Messages
                     .OrderByDescending(m => m.CreatedAt)
                     .Select(m => new
@@ -114,6 +122,21 @@ public partial class ConversationService
                             .FirstOrDefault()
                           ?? c.OtherParticipant?.UserName;
 
+                FileMetadataResponse? groupPhoto = null;
+                if (c.Conversation.Type == ConversationType.Group && c.GroupPhoto != null)
+                {
+                    var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+                    groupPhoto = new FileMetadataResponse
+                    {
+                        Id = c.GroupPhoto.Id,
+                        Filename = c.GroupPhoto.Filename,
+                        Path = c.GroupPhoto.Path,
+                        Extenstion = c.GroupPhoto.Extenstion,
+                        FileSize = c.GroupPhoto.FileSize,
+                        CopyPath = $"{copyPath}/{c.GroupPhoto.Path}"
+                    };
+                }
+
                 FileMetadataResponse? profilePhoto = null;
                 if (c.Conversation.Type != ConversationType.Group && c.OtherParticipant?.ProfilePhoto != null)
                 {
@@ -154,6 +177,7 @@ public partial class ConversationService
                     Id = c.Conversation.Id,
                     Type = c.Conversation.Type,
                     DisplayName = displayName,
+                    GroupPhoto = groupPhoto,
                     CreatedAt = c.Conversation.CreatedAt,
                     Participant = c.Conversation.Type == ConversationType.Group ? null : new ParticipantResponse
                     {
@@ -269,6 +293,7 @@ public partial class ConversationService
 
         var existingGroups = await context.Conversations
             .AsNoTracking()
+            .Include(c => c.GroupPhoto)
             .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
             .Where(c => c.Type == ConversationType.Group &&
                         c.Participants.Any(p => p.UserId == currentUserId) &&
@@ -300,12 +325,27 @@ public partial class ConversationService
 
         foreach (var group in existingGroups)
         {
+            FileMetadataResponse? groupPhoto = null;
+            if (group.GroupPhoto != null)
+            {
+                groupPhoto = new FileMetadataResponse
+                {
+                    Id = group.GroupPhoto.Id,
+                    Filename = group.GroupPhoto.Filename,
+                    Path = group.GroupPhoto.Path,
+                    Extenstion = group.GroupPhoto.Extenstion,
+                    FileSize = group.GroupPhoto.FileSize,
+                    CopyPath = $"{fileMetadataUrlHelper.GetFileMetadataCopyPath()}/{group.GroupPhoto.Path}"
+                };
+            }
+
             var lastMsg = group.Messages.FirstOrDefault();
             result.Add(new ConversationResponse
             {
                 Id = group.Id,
                 Type = group.Type,
                 DisplayName = group.Name,
+                GroupPhoto = groupPhoto,
                 CreatedAt = group.CreatedAt,
                 LastMessage = lastMsg == null ? null : new ChatMessageResponse
                 {
@@ -469,6 +509,67 @@ public partial class ConversationService
             .FirstOrDefaultAsync(cancellationToken);
 
         return conversationId == Guid.Empty ? null : conversationId;
+    }
+
+    public async Task<PaginatedList<GroupParticipantResponse>> GetGroupParticipantsAsync(
+        GetGroupParticipantsQuery query,
+        CancellationToken cancellationToken)
+    {
+        var langCode = LanguageHelper.ToCode(query.Language);
+
+        var baseQuery = context.ConversationParticipants
+            .AsNoTracking()
+            .Where(p => p.ConversationId == query.ConversationId)
+            .Select(p => p.User);
+
+        var pagedUsers = await baseQuery.PaginatedListAsync(
+            query.PageNumber,
+            query.PageSize,
+            cancellationToken);
+
+        var projectedItems = pagedUsers.Items.Select(user =>
+        {
+            var fullName = user.EmployeeProfile != null
+                ? $"{user.EmployeeProfile.FirstName} {user.EmployeeProfile.LastName}"
+                : user.Person?.PersonTranslations?
+                      .Where(t => t.Language == langCode)
+                      .Select(t => $"{t.FirstName} {t.LastName}")
+                      .FirstOrDefault()
+                  ?? user.Person?.PersonTranslations?
+                      .Select(t => $"{t.FirstName} {t.LastName}")
+                      .FirstOrDefault()
+                  ?? user.UserName
+                  ?? "Unknown";
+
+            FileMetadataResponse? profilePhoto = null;
+            if (user.ProfilePhoto != null)
+            {
+                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+                profilePhoto = new FileMetadataResponse
+                {
+                    Id = user.ProfilePhoto.Id,
+                    Filename = user.ProfilePhoto.Filename,
+                    Path = user.ProfilePhoto.Path,
+                    FileSize = user.ProfilePhoto.FileSize,
+                    Extenstion = user.ProfilePhoto.Extenstion,
+                    CopyPath = $"{copyPath}/{user.ProfilePhoto.Path}"
+                };
+            }
+
+            return new GroupParticipantResponse
+            {
+                UserId = user.Id,
+                FullName = fullName,
+                PhoneNumber = user.UserName!,
+                ProfilePhoto = profilePhoto
+            };
+        }).OrderBy(m => m.FullName).ToList();
+
+        return new PaginatedList<GroupParticipantResponse>(
+            projectedItems,
+            pagedUsers.TotalCount,
+            query.PageNumber,
+            query.PageSize);
     }
 
     public async Task<List<string>> GetParticipantUserIdsAsync(Guid conversationId)

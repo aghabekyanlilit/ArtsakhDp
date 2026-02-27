@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
@@ -26,4 +26,8 @@ public interface IConversationService
     Task AddParticipantsToGroupAsync(
         AddGroupParticipantsCommand command,
         CancellationToken ct);
+
+    Task<PaginatedList<GroupParticipantResponse>> GetGroupParticipantsAsync(
+        GetGroupParticipantsQuery query,
+        CancellationToken cancellationToken);
 }

@@ -303,6 +303,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("GroupPhotoId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
@@ -310,6 +313,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GroupPhotoId");
 
                     b.ToTable("Conversations");
                 });
@@ -2079,6 +2084,15 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("Conversation");
 
                     b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.Conversation", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.FileMetadata", "GroupPhoto")
+                        .WithMany()
+                        .HasForeignKey("GroupPhotoId");
+
+                    b.Navigation("GroupPhoto");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Chatting.ConversationParticipant", b =>
