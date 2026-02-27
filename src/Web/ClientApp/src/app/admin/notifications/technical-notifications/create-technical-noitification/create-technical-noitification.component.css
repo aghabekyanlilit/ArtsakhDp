@@ -24,3 +24,7 @@
 .flex-second {
   flex: 1; /* smaller */
 }
+
+.pt-20 {
+  padding-top: 10px;
+}
