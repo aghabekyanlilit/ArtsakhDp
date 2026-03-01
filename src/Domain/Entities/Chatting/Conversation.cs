@@ -1,7 +1,9 @@
+using ArtsakhApp.Domain._Common;
+
 namespace ArtsakhApp.Domain.Entities.Chatting;
 
 [IgnoreAudit]
-public class Conversation : BaseEntity
+public class Conversation : BaseAuditableEntity
 {
     public ConversationType Type { get; set; }
     // Only populated for ConversationType.Group

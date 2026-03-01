@@ -1606,6 +1606,10 @@ export interface IConversationsClient {
     conversations_SearchPeople(search: string | null | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfGroupParticipantResponse>;
     conversations_UpdateGroup(conversationId: string | undefined, name: string | null | undefined, groupPhoto: FileParameter | null | undefined): Observable<void>;
     conversations_RemoveParticipant(command: RemoveGroupParticipantCommand): Observable<void>;
+    conversations_LeaveGroup(command: LeaveGroupConversationCommand): Observable<void>;
+    conversations_BlockUser(command: BlockUserCommand): Observable<void>;
+    conversations_UnblockUser(command: UnblockUserCommand): Observable<void>;
+    conversations_DeleteConversation(command: DeleteConversationCommand): Observable<void>;
 }
 
 @Injectable({
@@ -2422,6 +2426,212 @@ export class ConversationsClient implements IConversationsClient {
     }
 
     protected processConversations_RemoveParticipant(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    conversations_LeaveGroup(command: LeaveGroupConversationCommand): Observable<void> {
+        let url_ = this.baseUrl + "/api/Conversations/leave-group";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processConversations_LeaveGroup(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processConversations_LeaveGroup(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processConversations_LeaveGroup(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    conversations_BlockUser(command: BlockUserCommand): Observable<void> {
+        let url_ = this.baseUrl + "/api/Conversations/block";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processConversations_BlockUser(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processConversations_BlockUser(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processConversations_BlockUser(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    conversations_UnblockUser(command: UnblockUserCommand): Observable<void> {
+        let url_ = this.baseUrl + "/api/Conversations/unblock";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processConversations_UnblockUser(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processConversations_UnblockUser(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processConversations_UnblockUser(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    conversations_DeleteConversation(command: DeleteConversationCommand): Observable<void> {
+        let url_ = this.baseUrl + "/api/Conversations/delete";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processConversations_DeleteConversation(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processConversations_DeleteConversation(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processConversations_DeleteConversation(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -11845,6 +12055,7 @@ export class ConversationResponse implements IConversationResponse {
     participant?: ParticipantResponse | undefined;
     lastMessage?: ChatMessageResponse | undefined;
     unreadMessagesCount?: number;
+    isGroupAdmin?: boolean;
 
     constructor(data?: IConversationResponse) {
         if (data) {
@@ -11865,6 +12076,7 @@ export class ConversationResponse implements IConversationResponse {
             this.participant = _data["participant"] ? ParticipantResponse.fromJS(_data["participant"]) : <any>undefined;
             this.lastMessage = _data["lastMessage"] ? ChatMessageResponse.fromJS(_data["lastMessage"]) : <any>undefined;
             this.unreadMessagesCount = _data["unreadMessagesCount"];
+            this.isGroupAdmin = _data["isGroupAdmin"];
         }
     }
 
@@ -11885,6 +12097,7 @@ export class ConversationResponse implements IConversationResponse {
         data["participant"] = this.participant ? this.participant.toJSON() : <any>undefined;
         data["lastMessage"] = this.lastMessage ? this.lastMessage.toJSON() : <any>undefined;
         data["unreadMessagesCount"] = this.unreadMessagesCount;
+        data["isGroupAdmin"] = this.isGroupAdmin;
         return data;
     }
 }
@@ -11898,6 +12111,7 @@ export interface IConversationResponse {
     participant?: ParticipantResponse | undefined;
     lastMessage?: ChatMessageResponse | undefined;
     unreadMessagesCount?: number;
+    isGroupAdmin?: boolean;
 }
 
 export enum ConversationType {
@@ -11969,6 +12183,7 @@ export class ParticipantResponse implements IParticipantResponse {
     lastReadAt?: Date | undefined;
     profilePhoto?: FileMetadataResponse | undefined;
     status?: UserConversationStatus;
+    isBlockedByMe?: boolean;
 
     constructor(data?: IParticipantResponse) {
         if (data) {
@@ -11986,6 +12201,7 @@ export class ParticipantResponse implements IParticipantResponse {
             this.lastReadAt = _data["lastReadAt"] ? new Date(_data["lastReadAt"].toString()) : <any>undefined;
             this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
             this.status = _data["status"];
+            this.isBlockedByMe = _data["isBlockedByMe"];
         }
     }
 
@@ -12003,6 +12219,7 @@ export class ParticipantResponse implements IParticipantResponse {
         data["lastReadAt"] = this.lastReadAt ? this.lastReadAt.toISOString() : <any>undefined;
         data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
         data["status"] = this.status;
+        data["isBlockedByMe"] = this.isBlockedByMe;
         return data;
     }
 }
@@ -12013,6 +12230,7 @@ export interface IParticipantResponse {
     lastReadAt?: Date | undefined;
     profilePhoto?: FileMetadataResponse | undefined;
     status?: UserConversationStatus;
+    isBlockedByMe?: boolean;
 }
 
 export enum UserConversationStatus {
@@ -12282,6 +12500,8 @@ export class GroupParticipantResponse implements IGroupParticipantResponse {
     fullName?: string;
     phoneNumber?: string;
     profilePhoto?: FileMetadataResponse | undefined;
+    isBlockedByMe?: boolean;
+    isAdmin?: boolean;
 
     constructor(data?: IGroupParticipantResponse) {
         if (data) {
@@ -12298,6 +12518,8 @@ export class GroupParticipantResponse implements IGroupParticipantResponse {
             this.fullName = _data["fullName"];
             this.phoneNumber = _data["phoneNumber"];
             this.profilePhoto = _data["profilePhoto"] ? FileMetadataResponse.fromJS(_data["profilePhoto"]) : <any>undefined;
+            this.isBlockedByMe = _data["isBlockedByMe"];
+            this.isAdmin = _data["isAdmin"];
         }
     }
 
@@ -12314,6 +12536,8 @@ export class GroupParticipantResponse implements IGroupParticipantResponse {
         data["fullName"] = this.fullName;
         data["phoneNumber"] = this.phoneNumber;
         data["profilePhoto"] = this.profilePhoto ? this.profilePhoto.toJSON() : <any>undefined;
+        data["isBlockedByMe"] = this.isBlockedByMe;
+        data["isAdmin"] = this.isAdmin;
         return data;
     }
 }
@@ -12323,6 +12547,8 @@ export interface IGroupParticipantResponse {
     fullName?: string;
     phoneNumber?: string;
     profilePhoto?: FileMetadataResponse | undefined;
+    isBlockedByMe?: boolean;
+    isAdmin?: boolean;
 }
 
 export class PaginatedListOfGroupParticipantResponse implements IPaginatedListOfGroupParticipantResponse {
@@ -12427,6 +12653,150 @@ export class RemoveGroupParticipantCommand implements IRemoveGroupParticipantCom
 export interface IRemoveGroupParticipantCommand {
     conversationId?: string;
     userId?: string;
+}
+
+export class LeaveGroupConversationCommand implements ILeaveGroupConversationCommand {
+    conversationId?: string;
+
+    constructor(data?: ILeaveGroupConversationCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.conversationId = _data["conversationId"];
+        }
+    }
+
+    static fromJS(data: any): LeaveGroupConversationCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new LeaveGroupConversationCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["conversationId"] = this.conversationId;
+        return data;
+    }
+}
+
+export interface ILeaveGroupConversationCommand {
+    conversationId?: string;
+}
+
+export class BlockUserCommand implements IBlockUserCommand {
+    userId?: string;
+
+    constructor(data?: IBlockUserCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.userId = _data["userId"];
+        }
+    }
+
+    static fromJS(data: any): BlockUserCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new BlockUserCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["userId"] = this.userId;
+        return data;
+    }
+}
+
+export interface IBlockUserCommand {
+    userId?: string;
+}
+
+export class UnblockUserCommand implements IUnblockUserCommand {
+    userId?: string;
+
+    constructor(data?: IUnblockUserCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.userId = _data["userId"];
+        }
+    }
+
+    static fromJS(data: any): UnblockUserCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UnblockUserCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["userId"] = this.userId;
+        return data;
+    }
+}
+
+export interface IUnblockUserCommand {
+    userId?: string;
+}
+
+export class DeleteConversationCommand implements IDeleteConversationCommand {
+    conversationId?: string;
+
+    constructor(data?: IDeleteConversationCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.conversationId = _data["conversationId"];
+        }
+    }
+
+    static fromJS(data: any): DeleteConversationCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new DeleteConversationCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["conversationId"] = this.conversationId;
+        return data;
+    }
+}
+
+export interface IDeleteConversationCommand {
+    conversationId?: string;
 }
 
 export class CoOwnerResponse implements ICoOwnerResponse {

@@ -163,4 +163,46 @@ public class ConversationsController(IConversationService conversationService) :
         await conversationService.RemoveGroupParticipantAsync(command, cancellationToken);
         return NoContent();
     }
+
+    [HttpPost("leave-group")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> LeaveGroup(
+        [FromBody] LeaveGroupConversationCommand command,
+        CancellationToken cancellationToken)
+    {
+        await conversationService.LeaveGroupConversationAsync(command, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPost("block")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> BlockUser(
+        [FromBody] BlockUserCommand command,
+        CancellationToken cancellationToken)
+    {
+        await conversationService.BlockUserAsync(command, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPost("unblock")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> UnblockUser(
+        [FromBody] UnblockUserCommand command,
+        CancellationToken cancellationToken)
+    {
+        await conversationService.UnblockUserAsync(command, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete("delete")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DeleteConversation(
+        [FromBody] DeleteConversationCommand command,
+        CancellationToken cancellationToken)
+    {
+        await conversationService.DeleteConversationAsync(command, cancellationToken);
+        return NoContent();
+    }
 }

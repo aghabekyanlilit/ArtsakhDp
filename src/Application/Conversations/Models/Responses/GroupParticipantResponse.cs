@@ -8,4 +8,6 @@ public class GroupParticipantResponse
     public string FullName { get; set; }
     public string PhoneNumber { get; set; }
     public FileMetadataResponse? ProfilePhoto { get; set; }
+    public bool IsBlockedByMe { get; set; }
+    public bool IsAdmin { get; set; }
 }

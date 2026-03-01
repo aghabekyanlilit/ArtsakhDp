@@ -11,6 +11,7 @@ public class ParticipantResponse
     public DateTimeOffset? LastReadAt { get; set; }
     public FileMetadataResponse? ProfilePhoto { get; set; }
     public UserConversationStatus Status { get; set; }
+    public bool IsBlockedByMe { get; set; }
 }
 
 public enum UserConversationStatus

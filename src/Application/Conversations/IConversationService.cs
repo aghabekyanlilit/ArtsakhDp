@@ -1,4 +1,4 @@
-using ArtsakhApp.Application._Common.Models;
+﻿using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
@@ -41,5 +41,21 @@ public interface IConversationService
 
     Task RemoveGroupParticipantAsync(
         RemoveGroupParticipantCommand command,
+        CancellationToken ct);
+
+    Task LeaveGroupConversationAsync(
+        LeaveGroupConversationCommand command,
+        CancellationToken ct);
+
+    Task BlockUserAsync(
+        BlockUserCommand command,
+        CancellationToken ct);
+
+    Task UnblockUserAsync(
+        UnblockUserCommand command,
+        CancellationToken ct);
+
+    Task DeleteConversationAsync(
+        DeleteConversationCommand command,
         CancellationToken ct);
 }

@@ -96,13 +96,15 @@ public partial class ConversationService
                             p.User.ProfilePhoto.Extenstion
                         } : null,
                         IsBlocked = p.User.DisableDate.HasValue,
+                        IsBlockedByMe = context.UserBlocks.Any(ub => ub.BlockerId == currentUserId && ub.BlockedId == p.UserId),
                         MergedToUserId = p.User.Person.MergedToPersonId,
                     })
                     .FirstOrDefault(),
                 UserLastReadAt = c.Participants
                     .Where(p => p.UserId == currentUserId)
                     .Select(p => p.LastReadAt)
-                    .FirstOrDefault()
+                    .FirstOrDefault(),
+                IsCurrentUserAdmin = c.CreatedBy == currentUserId
             })
             .ToListAsync(cancellationToken);
 
@@ -185,7 +187,8 @@ public partial class ConversationService
                         LastReadAt = c.OtherParticipant?.LastReadAt,
                         ProfilePhoto = profilePhoto,
                         PhoneNumber = c.OtherParticipant?.UserName ?? "",
-                        Status = c.OtherParticipant?.IsBlocked ?? false ? UserConversationStatus.Blocked : UserConversationStatus.Active
+                        Status = c.OtherParticipant?.IsBlocked ?? false ? UserConversationStatus.Blocked : UserConversationStatus.Active,
+                        IsBlockedByMe = c.OtherParticipant?.IsBlockedByMe ?? false
                     },
                     LastMessage = c.LastMessage == null ? null : new ChatMessageResponse
                     {
@@ -200,7 +203,8 @@ public partial class ConversationService
                         ? 0
                         : c.Conversation.Messages.Count(m =>
                             m.SenderId != currentUserId &&
-                            m.CreatedAt > (c.UserLastReadAt ?? DateTimeOffset.MinValue))
+                            m.CreatedAt > (c.UserLastReadAt ?? DateTimeOffset.MinValue)),
+                    IsGroupAdmin = c.IsCurrentUserAdmin
                 };
             })
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt)
@@ -225,6 +229,8 @@ public partial class ConversationService
                 throw new UnauthorizedAccessException();
         }
 
+        var search = request.Search?.Trim()?.ToLower();
+
         var query = from m in context.ChatMessages
                     join u in context.Users on m.SenderId equals u.Id
                     join ur in context.AspNetUserRoles on u.Id equals ur.UserId into userRoles
@@ -232,6 +238,7 @@ public partial class ConversationService
                     join r in context.AspNetRoles on ur.RoleId equals r.Id into roles
                     from r in roles.DefaultIfEmpty()
                     where m.ConversationId == request.ConversationId
+                          && (string.IsNullOrEmpty(search) || m.Body.ToLower().Contains(search))
                     orderby m.CreatedAt descending
                     select new ChatMessageResponse
                     {
@@ -294,6 +301,7 @@ public partial class ConversationService
         var existingGroups = await context.Conversations
             .AsNoTracking()
             .Include(c => c.GroupPhoto)
+            .Include(c => c.Participants)
             .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
             .Where(c => c.Type == ConversationType.Group &&
                         c.Participants.Any(p => p.UserId == currentUserId) &&
@@ -318,6 +326,7 @@ public partial class ConversationService
                 Translations = u.Person.PersonTranslations,
                 u.EmployeeProfile,
                 u.ProfilePhoto,
+                IsBlockedByMe = context.UserBlocks.Any(ub => ub.BlockerId == currentUserId && ub.BlockedId == u.Id)
             })
             .ToListAsync(cancellationToken);
 
@@ -353,7 +362,8 @@ public partial class ConversationService
                     Body = lastMsg.IsSystemMessage ? LocalizeSystemMessage(lastMsg.Body, langCode) : lastMsg.Body,
                     CreatedAt = lastMsg.CreatedAt,
                     IsSystemMessage = lastMsg.IsSystemMessage
-                }
+                },
+                IsGroupAdmin = group.CreatedBy == currentUserId
             });
         }
 
@@ -401,7 +411,8 @@ public partial class ConversationService
                     PhoneNumber = userData.User.UserName!,
                     ProfilePhoto = profilePhoto,
                     Status = GetUserStatus(userData.User),
-                    LastReadAt = directChat?.Participants.FirstOrDefault(p => p.UserId == currentUserId)?.LastReadAt
+                    LastReadAt = directChat?.Participants.FirstOrDefault(p => p.UserId == currentUserId)?.LastReadAt,
+                    IsBlockedByMe = userData.IsBlockedByMe
                 },
                 LastMessage = lastMsg == null ? null : new ChatMessageResponse
                 {
@@ -520,15 +531,17 @@ public partial class ConversationService
         var baseQuery = context.ConversationParticipants
             .AsNoTracking()
             .Where(p => p.ConversationId == query.ConversationId)
-            .Select(p => p.User);
+            .Select(p => new { User = p.User, IsAdmin = p.Conversation.CreatedBy == p.UserId });
 
         var pagedUsers = await baseQuery.PaginatedListAsync(
             query.PageNumber,
             query.PageSize,
             cancellationToken);
 
-        var projectedItems = pagedUsers.Items.Select(user =>
+        var projectedItems = pagedUsers.Items.Select(item =>
         {
+            var user = item.User;
+            var isAdmin = item.IsAdmin;
             var fullName = user.EmployeeProfile != null
                 ? $"{user.EmployeeProfile.FirstName} {user.EmployeeProfile.LastName}"
                 : user.Person?.PersonTranslations?
@@ -561,7 +574,8 @@ public partial class ConversationService
                 UserId = user.Id,
                 FullName = fullName,
                 PhoneNumber = user.UserName!,
-                ProfilePhoto = profilePhoto
+                ProfilePhoto = profilePhoto,
+                IsAdmin = isAdmin
             };
         }).OrderBy(m => m.FullName).ToList();
 
@@ -586,6 +600,7 @@ public partial class ConversationService
         SearchPeopleQuery query,
         CancellationToken cancellationToken)
     {
+        var currentUserId = currentUserService.Id;
         var langCode = LanguageHelper.ToCode(query.Language);
         var search = query.Search?.Trim()?.ToLower() ?? "";
 
@@ -594,7 +609,7 @@ public partial class ConversationService
             .Include(u => u.Person)
                 .ThenInclude(p => p.PersonTranslations)
             .Include(u => u.ProfilePhoto)
-            .Where(u => u.EmployeeProfile == null && (
+            .Where(u => u.Id != currentUserId && u.EmployeeProfile == null && (
                 string.IsNullOrEmpty(search) || 
                 u.UserName!.Contains(search) ||
                 u.Person.PersonTranslations.Any(t =>
@@ -639,7 +654,8 @@ public partial class ConversationService
                 UserId = user.Id,
                 FullName = fullName,
                 PhoneNumber = user.UserName!,
-                ProfilePhoto = profilePhoto
+                ProfilePhoto = profilePhoto,
+                IsBlockedByMe = context.UserBlocks.Any(ub => ub.BlockerId == currentUserId && ub.BlockedId == user.Id)
             };
         }).OrderBy(m => m.FullName).ToList();
 

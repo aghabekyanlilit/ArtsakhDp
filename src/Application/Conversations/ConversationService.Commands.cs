@@ -28,6 +28,21 @@ public partial class ConversationService
             {
                 throw new UnauthorizedAccessException("You are not a participant of this group/chat.");
             }
+
+            if (conversation.Type == ConversationType.Direct)
+            {
+                var otherParticipant = conversation.Participants.FirstOrDefault(p => p.UserId != senderId);
+                if (otherParticipant != null)
+                {
+                    var isBlocked = await context.UserBlocks
+                        .AnyAsync(ub => 
+                            (ub.BlockerId == senderId && ub.BlockedId == otherParticipant.UserId) ||
+                            (ub.BlockerId == otherParticipant.UserId && ub.BlockedId == senderId), cancellationToken);
+
+                    if (isBlocked)
+                        throw new UnauthorizedAccessException("Cannot send message. One user has blocked the other.");
+                }
+            }
         }
         else
         {
@@ -36,6 +51,18 @@ public partial class ConversationService
 
             if (isEmployee && type == ConversationType.Support)
                 throw new InvalidOperationException("Employee must specify a recipient to start a chat.");
+
+            // Check if blocked
+            if (!string.IsNullOrEmpty(recipientId))
+            {
+                var isBlocked = await context.UserBlocks
+                    .AnyAsync(ub => 
+                        (ub.BlockerId == senderId && ub.BlockedId == recipientId) ||
+                        (ub.BlockerId == recipientId && ub.BlockedId == senderId), cancellationToken);
+
+                if (isBlocked)
+                    throw new UnauthorizedAccessException("Cannot send message. One user has blocked the other.");
+            }
 
             conversation = await GetExistingDirectChat(senderId, recipientId, cancellationToken);
 
@@ -328,5 +355,108 @@ public partial class ConversationService
 
         var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
         await NotifyParticipants(loadedConversation, systemMessage, ct);
+    }
+
+    public async Task LeaveGroupConversationAsync(
+        LeaveGroupConversationCommand command,
+        CancellationToken ct)
+    {
+        var senderId = currentUserService.Id!;
+
+        var conversation = await context.Conversations
+            .Include(c => c.Participants)
+            .FirstOrDefaultAsync(c => c.Id == command.ConversationId && c.Type == ConversationType.Group, ct);
+
+        if (conversation == null)
+            throw new Exception("Group conversation not found.");
+
+        var participantToRemove = conversation.Participants.FirstOrDefault(p => p.UserId == senderId);
+        
+        if (participantToRemove == null) return;
+
+        context.ConversationParticipants.Remove(participantToRemove);
+
+        var systemMessage = new ChatMessage
+        {
+            ConversationId = conversation.Id,
+            SenderId = senderId,
+            IsSystemMessage = true,
+            Body = "SYS_MSG_USER_LEFT",
+            CreatedAt = DateTimeOffset.UtcNow
+        };
+
+        context.ChatMessages.Add(systemMessage);
+        await context.SaveChangesAsync(ct);
+
+        var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
+        await NotifyParticipants(loadedConversation, systemMessage, ct);
+    }
+
+    public async Task BlockUserAsync(BlockUserCommand command, CancellationToken ct)
+    {
+        var currentUserId = currentUserService.Id!;
+
+        if (currentUserId == command.UserId)
+            throw new InvalidOperationException("You cannot block yourself.");
+
+        var blockExists = await context.UserBlocks
+            .AnyAsync(ub => ub.BlockerId == currentUserId && ub.BlockedId == command.UserId, ct);
+
+        if (!blockExists)
+            context.UserBlocks.Add(new UserBlock { BlockerId = currentUserId, BlockedId = command.UserId });
+
+        await context.SaveChangesAsync(ct);
+    }
+
+    public async Task UnblockUserAsync(UnblockUserCommand command, CancellationToken ct)
+    {
+        var currentUserId = currentUserService.Id!;
+
+        var block = await context.UserBlocks
+            .FirstOrDefaultAsync(ub => ub.BlockerId == currentUserId && ub.BlockedId == command.UserId, ct);
+
+        if (block != null)
+        {
+            context.UserBlocks.Remove(block);
+            await context.SaveChangesAsync(ct);
+        }
+    }
+
+    public async Task DeleteConversationAsync(
+        DeleteConversationCommand command,
+        CancellationToken ct)
+    {
+        var senderId = currentUserService.Id!;
+
+        var conversation = await context.Conversations
+            .Include(c => c.Participants)
+            .Include(c => c.Messages)
+            .FirstOrDefaultAsync(c => c.Id == command.ConversationId, ct);
+
+        if (conversation == null)
+            throw new Exception("Conversation not found.");
+
+        var senderParticipant = conversation.Participants.FirstOrDefault(p => p.UserId == senderId);
+
+        if (senderParticipant == null)
+            throw new UnauthorizedAccessException("You are not a participant of this conversation.");
+
+        if (conversation.Type == ConversationType.Group)
+        {
+            if (conversation.CreatedBy != senderId)
+                throw new UnauthorizedAccessException("Only the group admin can delete the group.");
+        }
+        else if (conversation.Type != ConversationType.Direct)
+        {
+             throw new UnauthorizedAccessException("Cannot delete this conversation type.");
+        }
+
+        if (conversation.GroupPhotoId.HasValue)
+        {
+            await fileMetadataService.DeleteFileMetadataAsync(conversation.GroupPhotoId.Value, ct);
+        }
+
+        context.Conversations.Remove(conversation);
+        await context.SaveChangesAsync(ct);
     }
 }
