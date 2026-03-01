@@ -1,0 +1,155 @@
+﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Mappings;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Conversations.Models.Queries;
+using ArtsakhApp.Application.Conversations.Models.Responses;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+
+namespace ArtsakhApp.Application.Conversations;
+
+public partial class ConversationQueryService
+{
+    public async Task<PaginatedList<GroupParticipantResponse>> GetGroupParticipantsAsync(
+        GetGroupParticipantsQuery query,
+        CancellationToken cancellationToken)
+    {
+        var langCode = LanguageHelper.ToCode(query.Language);
+
+        var baseQuery = context.ConversationParticipants
+            .AsNoTracking()
+            .Where(p => p.ConversationId == query.ConversationId)
+            .Select(p => new { User = p.User, IsAdmin = p.Conversation.CreatedBy == p.UserId });
+
+        var pagedUsers = await baseQuery.PaginatedListAsync(
+            query.PageNumber,
+            query.PageSize,
+            cancellationToken);
+
+        var projectedItems = pagedUsers.Items.Select(item =>
+        {
+            var user = item.User;
+            var isAdmin = item.IsAdmin;
+            var fullName = user.EmployeeProfile != null
+                ? $"{user.EmployeeProfile.FirstName} {user.EmployeeProfile.LastName}"
+                : user.Person?.PersonTranslations?
+                      .Where(t => t.Language == langCode)
+                      .Select(t => $"{t.FirstName} {t.LastName}")
+                      .FirstOrDefault()
+                  ?? user.Person?.PersonTranslations?
+                      .Select(t => $"{t.FirstName} {t.LastName}")
+                      .FirstOrDefault()
+                  ?? user.UserName
+                  ?? "Unknown";
+
+            FileMetadataResponse? profilePhoto = null;
+            if (user.ProfilePhoto != null)
+            {
+                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+                profilePhoto = new FileMetadataResponse
+                {
+                    Id = user.ProfilePhoto.Id,
+                    Filename = user.ProfilePhoto.Filename,
+                    Path = user.ProfilePhoto.Path,
+                    FileSize = user.ProfilePhoto.FileSize,
+                    Extenstion = user.ProfilePhoto.Extenstion,
+                    CopyPath = $"{copyPath}/{user.ProfilePhoto.Path}"
+                };
+            }
+
+            return new GroupParticipantResponse
+            {
+                UserId = user.Id,
+                FullName = fullName,
+                PhoneNumber = user.UserName!,
+                ProfilePhoto = profilePhoto,
+                IsAdmin = isAdmin
+            };
+        }).OrderBy(m => m.FullName).ToList();
+
+        return new PaginatedList<GroupParticipantResponse>(
+            projectedItems,
+            pagedUsers.TotalCount,
+            query.PageNumber,
+            query.PageSize);
+    }
+
+    public async Task<List<string>> GetParticipantUserIdsAsync(Guid conversationId)
+    {
+        return await context.Conversations
+            .AsNoTracking()
+            .Where(c => c.Id == conversationId)
+            .SelectMany(c => c.Participants)
+            .Select(p => p.UserId)
+            .ToListAsync();
+    }
+
+    public async Task<PaginatedList<GroupParticipantResponse>> SearchPeopleAsync(
+        SearchPeopleQuery query,
+        CancellationToken cancellationToken)
+    {
+        var currentUserId = currentUserService.Id;
+        var langCode = LanguageHelper.ToCode(query.Language);
+        var search = query.Search?.Trim()?.ToLower() ?? "";
+
+        var baseQuery = context.Users
+            .AsNoTracking()
+            .Include(u => u.Person)
+                .ThenInclude(p => p.PersonTranslations)
+            .Include(u => u.ProfilePhoto)
+            .Where(u => u.Id != currentUserId && u.EmployeeProfile == null && (
+                string.IsNullOrEmpty(search) || 
+                u.UserName!.Contains(search) ||
+                u.Person.PersonTranslations.Any(t =>
+                    t.FirstName.ToLower().Contains(search) ||
+                    t.LastName.ToLower().Contains(search))
+            ));
+
+        var pagedUsers = await baseQuery.PaginatedListAsync(
+            query.PageNumber,
+            query.PageSize,
+            cancellationToken);
+
+        var projectedItems = pagedUsers.Items.Select(user =>
+        {
+            var fullName = user.Person?.PersonTranslations?
+                      .Where(t => t.Language == langCode)
+                      .Select(t => $"{t.FirstName} {t.LastName}")
+                      .FirstOrDefault()
+                  ?? user.Person?.PersonTranslations?
+                      .Select(t => $"{t.FirstName} {t.LastName}")
+                      .FirstOrDefault()
+                  ?? user.UserName
+                  ?? "Unknown";
+
+            FileMetadataResponse? profilePhoto = null;
+            if (user.ProfilePhoto != null)
+            {
+                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+                profilePhoto = new FileMetadataResponse
+                {
+                    Id = user.ProfilePhoto.Id,
+                    Filename = user.ProfilePhoto.Filename,
+                    Path = user.ProfilePhoto.Path,
+                    FileSize = user.ProfilePhoto.FileSize,
+                    Extenstion = user.ProfilePhoto.Extenstion,
+                    CopyPath = $"{copyPath}/{user.ProfilePhoto.Path}"
+                };
+            }
+
+            return new GroupParticipantResponse
+            {
+                UserId = user.Id,
+                FullName = fullName,
+                PhoneNumber = user.UserName!,
+                ProfilePhoto = profilePhoto,
+                IsBlockedByMe = context.UserBlocks.Any(ub => ub.BlockerId == currentUserId && ub.BlockedId == user.Id)
+            };
+        }).OrderBy(m => m.FullName).ToList();
+
+        return new PaginatedList<GroupParticipantResponse>(
+            projectedItems,
+            pagedUsers.TotalCount,
+            query.PageNumber,
+            query.PageSize);
+    }
+}

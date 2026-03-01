@@ -1,13 +1,13 @@
 import {inject, Injectable, signal} from "@angular/core";
 import {EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
-import {ConversationsClient} from "../../web-api-client";
+import {ConversationMessagesClient} from "../../web-api-client";
 import {HubService} from "./hub.service";
 
 @Injectable({ providedIn: 'root' })
 export class UnreadMessagesService {
 
-  #conversationsService = inject(ConversationsClient);
+  #conversationMessagesService = inject(ConversationMessagesClient);
   #hub = inject(HubService);
 
   private _onDestroy = new Subject<void>();
@@ -34,7 +34,7 @@ export class UnreadMessagesService {
   }
 
   private loadInitial() {
-    this.#conversationsService.conversations_GetUnreadCount().pipe(
+    this.#conversationMessagesService.conversationMessages_GetUnreadCount().pipe(
       takeUntil(this._onDestroy),
       tap(count => this._count.set(count)),
       catchError(_ => {
@@ -66,7 +66,7 @@ export class UnreadMessagesService {
   }
 
   reload() {
-    this.#conversationsService.conversations_GetUnreadCount().pipe(
+    this.#conversationMessagesService.conversationMessages_GetUnreadCount().pipe(
       takeUntil(this._onDestroy),
       tap(count => this._count.set(count)),
       catchError(_ => {

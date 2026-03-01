@@ -19,7 +19,9 @@ import {catchError, finalize, tap} from "rxjs/operators";
 import {EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
 import {
   ChatMessageResponse,
-  ConversationsClient, MarkAsReadCommand,
+  ConversationMessagesClient,
+  ConversationsClient,
+  MarkAsReadCommand,
   SendMessageCommand
 } from "../web-api-client";
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
@@ -48,6 +50,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit, OnDestroy {
   #translate = inject(TranslateService);
   #snackbar = inject(SnackbarService);
   #conversationsService = inject(ConversationsClient);
+  #conversationMessagesService = inject(ConversationMessagesClient);
   #user = inject(UsersClient);
   #hub = inject(HubService);
   #unreadService = inject(UnreadMessagesService);
@@ -158,7 +161,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getMessages() {
-    this.#conversationsService.conversations_GetAllSupportMessages(this.pageNumber, this.pageSize)
+    this.#conversationMessagesService.conversationMessages_GetAllSupportMessages(this.pageNumber, this.pageSize)
       .pipe(
         //map(response => response.items),
         tap(data => {
@@ -203,7 +206,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit, OnDestroy {
   markAsRead() {
     let cmd = new MarkAsReadCommand();
     cmd.conversationId = this.conversationId();
-    this.#conversationsService.conversations_MarkAsRead(cmd).pipe(
+    this.#conversationMessagesService.conversationMessages_MarkAsRead(cmd).pipe(
       takeUntil(this._onDestroy),
       tap(() => {
       this.#unreadService.reload();
@@ -233,7 +236,7 @@ export class ChatSupportComponent implements OnInit, AfterViewInit, OnDestroy {
     cmd.conversationId = this.conversationId();
     cmd.recipientId = null;
 
-    this.#conversationsService.conversations_SendMessage(cmd).pipe(
+    this.#conversationMessagesService.conversationMessages_SendMessage(cmd).pipe(
       takeUntil(this._onDestroy),
       tap(_ => {
         this.formGroup.reset();

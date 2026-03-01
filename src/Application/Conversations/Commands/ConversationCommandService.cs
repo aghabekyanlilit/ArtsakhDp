@@ -1,13 +1,25 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Services;
+using ArtsakhApp.Application.Conversations.Commands;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Responses;
+using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.SignalR;
 
 namespace ArtsakhApp.Application.Conversations;
 
-public partial class ConversationService
+public partial class ConversationCommandService(
+    IApplicationDbContext context,
+    ICurrentUserService currentUserService,
+    IHubContext<HubService> hubContext,
+    IFileMetadataUrlHelper fileMetadataUrlHelper,
+    IFileMetadataService fileMetadataService) : IConversationCommandService
 {
     public async Task<ChatMessageResponse> SendMessageAsync(
        SendMessageCommand command,

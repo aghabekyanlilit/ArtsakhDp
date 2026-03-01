@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace ArtsakhApp.Application.Conversations;
 
-public partial class ConversationService
+public partial class ConversationCommandService
 {
     private async Task NotifyParticipants(
         Conversation conversation,

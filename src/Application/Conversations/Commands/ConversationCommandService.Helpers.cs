@@ -2,7 +2,7 @@
 
 namespace ArtsakhApp.Application.Conversations;
 
-public partial class ConversationService
+public partial class ConversationCommandService
 {
     private async Task<Conversation> LoadConversationAsync(
        Guid conversationId,

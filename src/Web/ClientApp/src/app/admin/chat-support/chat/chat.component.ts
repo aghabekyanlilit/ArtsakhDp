@@ -15,8 +15,9 @@ import {MessageComponent} from "../../../shared/chat/message/message.component";
 import {catchError, finalize, tap} from "rxjs/operators";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {
-  ChatMessageResponse, ConversationResponse,
-  ConversationsClient, MarkAsReadCommand, PersonNamePhotoResponse, SendMessageCommand, UserConversationStatus
+  ChatMessageResponse, ConversationMessagesClient, ConversationResponse,
+  ConversationsClient,
+  MarkAsReadCommand, PersonNamePhotoResponse, SendMessageCommand, UserConversationStatus
 } from "../../../web-api-client";
 import {LanguageSupportService} from "../../../core/services/language-support.service";
 import {MatFormFieldModule} from "@angular/material/form-field";
@@ -50,6 +51,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   #route = inject(ActivatedRoute);
   #user = inject(UsersClient);
   #conversationsService = inject(ConversationsClient);
+  #conversationMessagesService = inject(ConversationMessagesClient);
   #language = inject(LanguageSupportService);
   #hub = inject(HubService);
   #translate = inject(TranslateService);
@@ -144,7 +146,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   markAsRead() {
     let cmd = new MarkAsReadCommand();
     cmd.conversationId = this.conversationId();
-    this.#conversationsService.conversations_MarkAsRead(cmd).pipe(
+    this.#conversationMessagesService.conversationMessages_MarkAsRead(cmd).pipe(
       takeUntil(this._onDestroy),
       tap(() => this.#unreadService.reload()),
       catchError(_ => {
@@ -185,7 +187,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getMessages(conversationId: string) {
-    this.#conversationsService.conversations_GetMessages(conversationId, this.#language.currentLanguageEnum, this.pageNumber, this.pageSize)
+    this.#conversationMessagesService.conversationMessages_GetMessages(conversationId, this.#language.currentLanguageEnum, null, this.pageNumber, this.pageSize)
       .pipe(
         tap(data => {
           this.hasNextPage.set(data.hasNextPage);
@@ -233,7 +235,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     cmd.recipientId = this.conversation() ?
       this.conversation().participant.userId : this.receiptId();
 
-    this.#conversationsService.conversations_SendMessage(cmd).pipe(
+    this.#conversationMessagesService.conversationMessages_SendMessage(cmd).pipe(
       takeUntil(this._onDestroy),
       tap(_ => {
         this.formGroup.reset();
