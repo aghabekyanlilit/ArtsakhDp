@@ -6,6 +6,7 @@ public class UpsertAssetCoOwnershipWithPercentageCommand
     public Guid AssetId { get; set; }
     public AssetType AssetType { get; set; }
     public List<CoOwnerWithPercentage> CoOwners { get; set; }
+    public Guid AssetOwnerPersonId { get; set; }
 }
 
 public class CoOwnerWithPercentage

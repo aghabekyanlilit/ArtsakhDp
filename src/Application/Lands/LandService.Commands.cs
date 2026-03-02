@@ -53,11 +53,22 @@ public partial class LandService
 
             if (request.CoOwnerIds?.Count > 0)
             {
+                Guid? assetOwnerPersonId = ownerPersonId;
+
+                if (request.LegalPersonId.HasValue)
+                {
+                    assetOwnerPersonId = await context.LegalPeople
+                        .Where(x => x.Id == request.LegalPersonId)
+                        .Select(x => x.PersonId)
+                        .FirstAsync(cancellationToken);
+                }
+
                 var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipCommand
                 {
                     AssetId = land.Id,
                     AssetType = AssetType.Land,
-                    CoOwnerIds = request.CoOwnerIds
+                    CoOwnerIds = request.CoOwnerIds,
+                    AssetOwnerPersonId = assetOwnerPersonId!.Value
                 };
 
                 await assetCoOwnershipService.CreateAssetCoOwnershipsAsync(createAssetCoOwnershipRequest, cancellationToken);
@@ -108,10 +119,14 @@ public partial class LandService
 
             if (request.CoOwnerIds != null)
             {
+                var assetOwnerPersonId =
+                    land.PersonId ?? land.LegalPerson?.PersonId;
+
                 await assetCoOwnershipService.UpdateCoOwnersAsync(
                    land.Id,
                    request.CoOwnerIds,
                    AssetType.Land,
+                   assetOwnerPersonId!.Value,
                    cancellationToken);
             }
 

@@ -15,6 +15,10 @@ public class AssetCoOwnershipService(
     {
         var coOwners = await GetCoOwnersAsync(request.CoOwnerIds, cancellationToken);
 
+        var invalidCoOwner = coOwners.FirstOrDefault(c => c.Id == request.AssetOwnerPersonId);
+        if (invalidCoOwner != null)
+            throw new RestApiResponseException("The property owner cannot be added as a co-owner.");
+
         var assetCoOwnerships = coOwners.Select(coOwner => new AssetCoOwnership
         {
             PersonId = coOwner.Id,
@@ -34,6 +38,9 @@ public class AssetCoOwnershipService(
             return;
 
         var coOwnerIds = request.CoOwners.Select(x => x.CoOwnerId).Distinct().ToList();
+
+        if (coOwnerIds.Contains(request.AssetOwnerPersonId))
+            throw new RestApiResponseException("The property owner cannot be added as a co-owner.");
 
         await ValidateAndCheckCoOwnersAsync(request.AssetId, request.AssetType, coOwnerIds, cancellationToken);
 
@@ -60,6 +67,7 @@ public class AssetCoOwnershipService(
         Guid assetId,
         List<Guid> newCoOwnerIds,
         AssetType assetType,
+        Guid assetOwnerPersonId,
         CancellationToken cancellationToken)
     {
         var existingCoOwnerIds = await context.AssetCoOwnerships
@@ -88,6 +96,9 @@ public class AssetCoOwnershipService(
 
         if (toAdd.Count > 0)
         {
+            if (toAdd.Contains(assetOwnerPersonId))
+                throw new RestApiResponseException("The property owner cannot be added as a co-owner.");
+
             var createRequest = new CreateAssetCoOwnershipCommand
             {
                 AssetId = assetId,
@@ -127,6 +138,9 @@ public class AssetCoOwnershipService(
 
         foreach (var coOwner in request.CoOwners)
         {
+            if (coOwner.CoOwnerId == request.AssetOwnerPersonId)
+                throw new RestApiResponseException("The property owner cannot be added as a co-owner.");
+
             var existing = existingOwnerships.FirstOrDefault(x => x.PersonId == coOwner.CoOwnerId);
             if (existing != null)
             {

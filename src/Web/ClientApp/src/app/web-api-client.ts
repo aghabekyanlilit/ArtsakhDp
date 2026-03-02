@@ -2708,7 +2708,7 @@ export interface ICoOwnersClient {
     coOwners_CreateCoOwner(request: CreateCoOwnerCommand): Observable<CoOwnerResponse>;
     coOwners_UpdateCoOwner(request: UpdateCoOwnerCommand): Observable<void>;
     coOwners_GetCoOwners(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfCoOwnerResponse>;
-    coOwners_GetCoOwnerBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfCoOwnerResponse>;
+    coOwners_GetCoOwnerBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined, assetOwnerPersonId: string | null | undefined): Observable<ResultOfCoOwnerResponse>;
 }
 
 @Injectable({
@@ -2906,7 +2906,7 @@ export class CoOwnersClient implements ICoOwnersClient {
         return _observableOf(null as any);
     }
 
-    coOwners_GetCoOwnerBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfCoOwnerResponse> {
+    coOwners_GetCoOwnerBySocialCard(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined, assetOwnerPersonId: string | null | undefined): Observable<ResultOfCoOwnerResponse> {
         let url_ = this.baseUrl + "/api/CoOwners/by-social-card?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -2920,6 +2920,8 @@ export class CoOwnersClient implements ICoOwnersClient {
             throw new Error("The parameter 'birthdate' cannot be null.");
         else if (birthdate !== undefined)
             url_ += "Birthdate=" + encodeURIComponent("" + birthdate) + "&";
+        if (assetOwnerPersonId !== undefined && assetOwnerPersonId !== null)
+            url_ += "AssetOwnerPersonId=" + encodeURIComponent("" + assetOwnerPersonId) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -7377,7 +7379,7 @@ export interface IPeopleQueriesClient {
     peopleQueries_GetPeopleByFilter(status: VerificationStatus | null | undefined, clientLanguage: Language | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
     peopleQueries_GetPersonFormDataById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailBaseResponse>;
     peopleQueries_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
-    peopleQueries_GetByIdentity(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
+    peopleQueries_GetByIdentity(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined, assetOwnerPersonId: string | null | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
     peopleQueries_GetById(fromPersonId: string | null | undefined, personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     peopleQueries_ExportPeopleByFilter(status: VerificationStatus | null | undefined, clientLanguage: Language | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
     peopleQueries_GetOrphanedPeople(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfOrphanedPersonResponse>;
@@ -7635,7 +7637,7 @@ export class PeopleQueriesClient implements IPeopleQueriesClient {
         return _observableOf(null as any);
     }
 
-    peopleQueries_GetByIdentity(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse> {
+    peopleQueries_GetByIdentity(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined, assetOwnerPersonId: string | null | undefined): Observable<ResultOfPersonSearchMinimalResponse> {
         let url_ = this.baseUrl + "/api/PeopleQueries/by-identity?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -7649,6 +7651,8 @@ export class PeopleQueriesClient implements IPeopleQueriesClient {
             throw new Error("The parameter 'birthdate' cannot be null.");
         else if (birthdate !== undefined)
             url_ += "Birthdate=" + encodeURIComponent("" + birthdate) + "&";
+        if (assetOwnerPersonId !== undefined && assetOwnerPersonId !== null)
+            url_ += "AssetOwnerPersonId=" + encodeURIComponent("" + assetOwnerPersonId) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -10709,6 +10713,7 @@ export class UpsertAssetCoOwnershipWithPercentageCommand implements IUpsertAsset
     assetId?: string;
     assetType?: AssetType;
     coOwners?: CoOwnerWithPercentage[];
+    assetOwnerPersonId?: string;
 
     constructor(data?: IUpsertAssetCoOwnershipWithPercentageCommand) {
         if (data) {
@@ -10728,6 +10733,7 @@ export class UpsertAssetCoOwnershipWithPercentageCommand implements IUpsertAsset
                 for (let item of _data["coOwners"])
                     this.coOwners!.push(CoOwnerWithPercentage.fromJS(item));
             }
+            this.assetOwnerPersonId = _data["assetOwnerPersonId"];
         }
     }
 
@@ -10747,6 +10753,7 @@ export class UpsertAssetCoOwnershipWithPercentageCommand implements IUpsertAsset
             for (let item of this.coOwners)
                 data["coOwners"].push(item.toJSON());
         }
+        data["assetOwnerPersonId"] = this.assetOwnerPersonId;
         return data;
     }
 }
@@ -10755,6 +10762,7 @@ export interface IUpsertAssetCoOwnershipWithPercentageCommand {
     assetId?: string;
     assetType?: AssetType;
     coOwners?: CoOwnerWithPercentage[];
+    assetOwnerPersonId?: string;
 }
 
 export enum AssetType {

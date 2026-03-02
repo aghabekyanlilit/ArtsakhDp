@@ -167,4 +167,12 @@ public static class AppErrors
             "Your message could not be delivered."
         );
     }
+
+    public static class AssetErrors
+    {
+        public static readonly ResultError OwnerCannotBeCoOwner = new(
+           "OWNER_CANNOT_BE_COOWNER",
+           "The property owner cannot be added as a co-owner."
+       );
+    }
 }
