@@ -1,11 +1,15 @@
-﻿using ArtsakhApp.Application.Republics;
-using Microsoft.AspNetCore.Mvc;
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Republics;
 using ArtsakhApp.Application.Republics.Models.Commands;
 using ArtsakhApp.Application.Republics.Models.Queries;
 using ArtsakhApp.Application.Republics.Models.Responses;
-using ArtsakhApp.Application._Common.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
+
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class RepublicsController(IRepublicService republicService) : ApiControllerBase
 {
     [HttpPost]

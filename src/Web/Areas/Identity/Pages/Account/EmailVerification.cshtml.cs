@@ -100,7 +100,7 @@ public class EmailVerification : PageModel
         }
         catch (RestApiResponseException ex)
         {
-            ViewData["ErrorMessage"] = ex.Message;
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get(ex.Message);
         }
         catch (Exception)
         {
@@ -152,7 +152,7 @@ public class EmailVerification : PageModel
 
             if (!response.Succeeded)
             {
-                ViewData["ErrorMessage"] = response?.Error?.Code;
+                ViewData["ErrorMessage"] = _sharedLocalizer.Get(response?.Error?.Code ?? "UnexpectedError");
                 return false;
             }
 
@@ -164,7 +164,7 @@ public class EmailVerification : PageModel
         }
         catch (RestApiResponseException ex)
         {
-            ViewData["ErrorMessage"] = ex.Message;
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get(ex.Message); 
             return false;
         }
         catch (Exception)

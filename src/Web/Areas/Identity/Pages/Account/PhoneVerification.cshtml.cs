@@ -104,7 +104,7 @@ public class PhoneVerification : PageModel
         }
         catch (RestApiResponseException ex)
         {
-            ViewData["ErrorMessage"] = ex.Message;
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get(ex.Message);
         }
         catch
         {
@@ -157,7 +157,7 @@ public class PhoneVerification : PageModel
 
             if (!response.Succeeded)
             {
-                ViewData["ErrorMessage"] = response?.Error?.Code;
+                ViewData["ErrorMessage"] = _sharedLocalizer.Get(response?.Error?.Code ?? "UnknownError");
                 return null;
             }
 
@@ -169,7 +169,7 @@ public class PhoneVerification : PageModel
         }
         catch (RestApiResponseException ex)
         {
-            ViewData["ErrorMessage"] = ex.Message;
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get(ex.Message);
             return null;
         }
         catch (Exception)

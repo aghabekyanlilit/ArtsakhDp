@@ -2,10 +2,13 @@
 using ArtsakhApp.Application.ContactVerificationRequest.Models.Commands;
 using ArtsakhApp.Application.VerificationCodes;
 using ArtsakhApp.Application.VerificationCodes.Models.Commands;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class VerificationCodesController(
     IContactVerificationRequestService contactVerificationRequestService,
     IVerificationCodeService verificationCodeService) : ApiControllerBase

@@ -1,9 +1,12 @@
 ﻿using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application.FileMetadataEntries;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class FileMetadataEntriesController(IFileMetadataService fileMetadataService, IFileStorageService fileStorageService) : ApiControllerBase
 {
     [HttpGet("download/{id:guid}")]
