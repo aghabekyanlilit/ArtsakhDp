@@ -1,7 +1,7 @@
-import {Component, Input} from '@angular/core';
-import {DatePipe, NgIf} from "@angular/common";
-import {MatIcon} from "@angular/material/icon";
-import {ChatMessageResponse} from "../../../web-api-client";
+import { Component, Input } from '@angular/core';
+import { DatePipe, NgIf } from "@angular/common";
+import { MatIcon } from "@angular/material/icon";
+import { ChatMessageResponse } from "../../../web-api-client";
 @Component({
   selector: 'app-message',
   standalone: true,
@@ -15,4 +15,5 @@ export class MessageComponent {
   @Input() message: ChatMessageResponse = null;
   @Input() currentUserId: string = null;
   @Input() isAdmin: boolean = false;
+  @Input() isGroupChat: boolean = false;
 }

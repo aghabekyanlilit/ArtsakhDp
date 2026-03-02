@@ -1,0 +1,160 @@
+<div class="chat-container mat-elevation-z4" [class.chat-active]="
+    activeConversationId() !== null || activeRecipientId() !== null
+  ">
+  <!-- Sidebar Container -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="flex-row-between align-items-center w-100 mb-10">
+        <h3 class="m-0">{{ "chatSupport" | translate }}</h3>
+        <button mat-icon-button color="primary" (click)="openCreateGroupDialog()">
+          <mat-icon>group_add</mat-icon>
+        </button>
+      </div>
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input type="text" [formControl]="searchCtrl" [placeholder]="'search' | translate" />
+        @if (searchCtrl.value) {
+        <button mat-icon-button class="clear-btn" (click)="clearSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+        }
+      </div>
+    </div>
+
+    <div class="user-list" (scroll)="onSidebarScrollEvent($event)">
+      @if (searchInProgress()) {
+      <div class="loading-state"><app-loader></app-loader></div>
+      } @else if (isSearchMode()) {
+      <!-- SEARCH RESULTS -->
+      @for (user of searchResults(); track user.id) {
+      <div class="user-item flex-row-start gap-10" [class.active]="
+              activeRecipientId() === user.participant?.userId ||
+              activeConversationId() === user.id
+            " (click)="selectConversation(user)">
+        <img [src]="
+                user.participant?.profilePhoto?.path ||
+                'assets/images/default-avatar-male.svg'
+              " [alt]="user.displayName" class="avatar" />
+
+        <div class="user-info">
+          <h4 class="user-name">
+            {{ user.displayName || user.participant?.phoneNumber }}
+          </h4>
+        </div>
+      </div>
+      }
+      @if (searchResults().length === 0) {
+      <div class="empty-list">{{ "noData" | translate }}</div>
+      }
+      } @else {
+      <!-- NORMAL LIST -->
+
+      <!-- Pinned Support Chat -->
+      <div class="user-item flex-row-start gap-10 support-chat-item" [class.active]="
+            activeConversationId() === supportConversationId() ||
+            isNewSupportChat()
+          " (click)="selectSupportChat()">
+        <img src="assets/images/applogo.svg" alt="Support Chat" class="avatar support-avatar" />
+        <div class="user-info">
+          <h4 class="user-name">{{ "supportChat.title" | translate }}</h4>
+          @if (supportConversationFull()?.lastMessage?.body) {
+          <p class="last-message">
+            {{ supportConversationFull()?.lastMessage?.body }}
+          </p>
+          }
+        </div>
+        @if (
+        supportConversationFull()?.unreadMessagesCount &&
+        supportConversationFull()?.unreadMessagesCount > 0
+        ) {
+        <span class="unread-badge flex-row-center">{{
+          supportConversationFull()?.unreadMessagesCount
+          }}</span>
+        }
+      </div>
+
+      <!-- History -->
+      @for (conv of conversations(); track conv.id) {
+      <div class="user-item flex-row-start gap-10" [class.active]="activeConversationId() === conv.id"
+        (click)="selectConversation(conv)">
+        <img [src]="
+                conv.participant?.profilePhoto?.path ||
+                'assets/images/default-avatar-male.svg'
+              " [alt]="conv.displayName" class="avatar" />
+
+        <div class="user-info">
+          <h4 class="user-name">
+            {{ conv.displayName || conv.participant?.phoneNumber }}
+          </h4>
+          @if (conv.lastMessage?.body) {
+          <p class="last-message">{{ conv.lastMessage?.body }}</p>
+          }
+        </div>
+
+        @if (conv.unreadMessagesCount && conv.unreadMessagesCount > 0) {
+        <span class="unread-badge flex-row-center">{{
+          conv.unreadMessagesCount
+          }}</span>
+        }
+      </div>
+      }
+
+      @if (loadingConversations() && conversations().length === 0) {
+      <div class="loading-state"><app-loader></app-loader></div>
+      }
+      }
+    </div>
+  </div>
+
+  <!-- Main Chat Container -->
+  <div class="main-chat">
+    <!-- Empty State -->
+    @if (
+    !activeConversationId() && !activeRecipientId() && !isNewSupportChat()
+    ) {
+    <div class="empty-state flex-column-center">
+      <mat-icon>chat_bubble_outline</mat-icon>
+      <h2>{{ "supportChat.selectChat" | translate }}</h2>
+    </div>
+    }
+
+    <!-- Active Chat View -->
+    @if (activeConversationId() || activeRecipientId() || isNewSupportChat()) {
+    <div class="chat-view">
+      <app-chat-window style="height: 100%; display: flex" [messages]="messages()" [currentUserId]="currentUserId"
+        [chatTitle]="activeChatTitle()" [chatTitleI18nKey]="activeChatTitleI18nKey" [chatSubtitle]="
+            activeChatParticipantCount() > 0
+              ? activeChatParticipantCount() +
+                ' ' +
+                ('supportChat.members' | translate)
+              : ''
+          " [chatAvatarUrl]="activeChatAvatarUrl()" [isGroupChat]="activeChatParticipantCount() > 0"
+        [showEmojiPicker]="true" [loading]="loadingMessages()" [hasNextPage]="hasNextPageMessages()"
+        [isSubmitting]="isSubmitting()" (sendMessageEvent)="handleSendMessage($event)"
+        (loadMoreEvent)="handleLoadMoreMessages($event)" #chatWindow>
+        <ng-container header-actions>
+          <button mat-icon-button class="back-btn" (click)="backToList()">
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+        </ng-container>
+
+        <ng-container header-icon>
+          @if (activeChatParticipantCount() > 0) {
+          <button mat-icon-button color="primary"
+            [title]="isActiveChatAdmin() ? ('supportChat.settings' | translate) : ('supportChat.info' | translate)"
+            (click)="openGroupSettings()">
+            <mat-icon>{{ isActiveChatAdmin() ? 'settings' : 'info' }}</mat-icon>
+          </button>
+          } @else if (!isNewSupportChat() && activeConversationId() !== supportConversationId()) {
+          <button mat-icon-button [color]="isBlockedByMe() ? 'primary' : 'warn'"
+            [title]="isBlockedByMe() ? ('supportChat.unblockUser' | translate) : ('supportChat.blockUser' | translate)"
+            (click)="toggleBlockUser()">
+            <mat-icon>{{ isBlockedByMe() ? 'lock_open' : 'block' }}</mat-icon>
+          </button>
+          }
+        </ng-container>
+      </app-chat-window>
+    </div>
+    }
+  </div>
+</div>
