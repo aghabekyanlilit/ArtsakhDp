@@ -43,14 +43,14 @@ public class ConversationMessagesController(
     }
 
     [HttpPost("send-message")]
-    [ProducesResponseType(typeof(ChatMessageResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(Result<ChatMessageResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ChatMessageResponse>> SendMessage(
+    public async Task<Result<ChatMessageResponse>> SendMessage(
        [FromBody] SendMessageCommand request,
        CancellationToken cancellationToken)
     {
         var response = await commandService.SendMessageAsync(request, cancellationToken);
-        return Ok(response);
+        return response;
     }
 
     [HttpPost("mark-as-read")]

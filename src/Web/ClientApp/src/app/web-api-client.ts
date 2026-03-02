@@ -1595,7 +1595,7 @@ export interface IConversationMessagesClient {
     conversationMessages_GetMessages(conversationId: string | undefined, language: Language | undefined, search: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
     conversationMessages_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
     conversationMessages_GetUnreadCount(): Observable<number>;
-    conversationMessages_SendMessage(request: SendMessageCommand): Observable<ChatMessageResponse>;
+    conversationMessages_SendMessage(request: SendMessageCommand): Observable<ResultOfChatMessageResponse>;
     conversationMessages_MarkAsRead(command: MarkAsReadCommand): Observable<FileResponse>;
 }
 
@@ -1783,7 +1783,7 @@ export class ConversationMessagesClient implements IConversationMessagesClient {
         return _observableOf(null as any);
     }
 
-    conversationMessages_SendMessage(request: SendMessageCommand): Observable<ChatMessageResponse> {
+    conversationMessages_SendMessage(request: SendMessageCommand): Observable<ResultOfChatMessageResponse> {
         let url_ = this.baseUrl + "/api/conversations/send-message";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -1806,14 +1806,14 @@ export class ConversationMessagesClient implements IConversationMessagesClient {
                 try {
                     return this.processConversationMessages_SendMessage(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<ChatMessageResponse>;
+                    return _observableThrow(e) as any as Observable<ResultOfChatMessageResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<ChatMessageResponse>;
+                return _observableThrow(response_) as any as Observable<ResultOfChatMessageResponse>;
         }));
     }
 
-    protected processConversationMessages_SendMessage(response: HttpResponseBase): Observable<ChatMessageResponse> {
+    protected processConversationMessages_SendMessage(response: HttpResponseBase): Observable<ResultOfChatMessageResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1824,7 +1824,7 @@ export class ConversationMessagesClient implements IConversationMessagesClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = ChatMessageResponse.fromJS(resultData200);
+            result200 = ResultOfChatMessageResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status === 400) {
@@ -1900,7 +1900,7 @@ export class ConversationMessagesClient implements IConversationMessagesClient {
 }
 
 export interface IConversationParticipantsClient {
-    conversationParticipants_GetGroupParticipants(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<GroupParticipantResponse[]>;
+    conversationParticipants_GetGroupParticipants(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfGroupParticipantResponse>;
     conversationParticipants_AddParticipants(command: AddGroupParticipantsCommand): Observable<void>;
     conversationParticipants_RemoveParticipant(command: RemoveGroupParticipantCommand): Observable<void>;
     conversationParticipants_LeaveGroup(command: LeaveGroupConversationCommand): Observable<void>;
@@ -1919,7 +1919,7 @@ export class ConversationParticipantsClient implements IConversationParticipants
         this.baseUrl = baseUrl ?? "";
     }
 
-    conversationParticipants_GetGroupParticipants(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<GroupParticipantResponse[]> {
+    conversationParticipants_GetGroupParticipants(conversationId: string | undefined, language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfGroupParticipantResponse> {
         let url_ = this.baseUrl + "/api/conversations/group-participants?";
         if (conversationId === null)
             throw new Error("The parameter 'conversationId' cannot be null.");
@@ -1954,14 +1954,14 @@ export class ConversationParticipantsClient implements IConversationParticipants
                 try {
                     return this.processConversationParticipants_GetGroupParticipants(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<GroupParticipantResponse[]>;
+                    return _observableThrow(e) as any as Observable<PaginatedListOfGroupParticipantResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<GroupParticipantResponse[]>;
+                return _observableThrow(response_) as any as Observable<PaginatedListOfGroupParticipantResponse>;
         }));
     }
 
-    protected processConversationParticipants_GetGroupParticipants(response: HttpResponseBase): Observable<GroupParticipantResponse[]> {
+    protected processConversationParticipants_GetGroupParticipants(response: HttpResponseBase): Observable<PaginatedListOfGroupParticipantResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -1972,14 +1972,7 @@ export class ConversationParticipantsClient implements IConversationParticipants
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            if (Array.isArray(resultData200)) {
-                result200 = [] as any;
-                for (let item of resultData200)
-                    result200!.push(GroupParticipantResponse.fromJS(item));
-            }
-            else {
-                result200 = <any>null;
-            }
+            result200 = PaginatedListOfGroupParticipantResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -12163,6 +12156,139 @@ export interface IChatMessageResponse {
     isSystemMessage?: boolean;
 }
 
+export class Result implements IResult {
+    succeeded?: boolean;
+    failed?: boolean;
+    error?: ResultError | undefined;
+
+    constructor(data?: IResult) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.succeeded = _data["succeeded"];
+            this.failed = _data["failed"];
+            this.error = _data["error"] ? ResultError.fromJS(_data["error"]) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): Result {
+        data = typeof data === 'object' ? data : {};
+        let result = new Result();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["succeeded"] = this.succeeded;
+        data["failed"] = this.failed;
+        data["error"] = this.error ? this.error.toJSON() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IResult {
+    succeeded?: boolean;
+    failed?: boolean;
+    error?: ResultError | undefined;
+}
+
+export class ResultOfChatMessageResponse extends Result implements IResultOfChatMessageResponse {
+    value?: ChatMessageResponse | undefined;
+
+    constructor(data?: IResultOfChatMessageResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.value = _data["value"] ? ChatMessageResponse.fromJS(_data["value"]) : <any>undefined;
+        }
+    }
+
+    static override fromJS(data: any): ResultOfChatMessageResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResultOfChatMessageResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["value"] = this.value ? this.value.toJSON() : <any>undefined;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IResultOfChatMessageResponse extends IResult {
+    value?: ChatMessageResponse | undefined;
+}
+
+export class ResultError implements IResultError {
+    code?: string;
+    message?: string | undefined;
+    metadata?: { [key: string]: any; } | undefined;
+
+    constructor(data?: IResultError) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.code = _data["code"];
+            this.message = _data["message"];
+            if (_data["metadata"]) {
+                this.metadata = {} as any;
+                for (let key in _data["metadata"]) {
+                    if (_data["metadata"].hasOwnProperty(key))
+                        (<any>this.metadata)![key] = _data["metadata"][key];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): ResultError {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResultError();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["code"] = this.code;
+        data["message"] = this.message;
+        if (this.metadata) {
+            data["metadata"] = {};
+            for (let key in this.metadata) {
+                if (this.metadata.hasOwnProperty(key))
+                    (<any>data["metadata"])[key] = (<any>this.metadata)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IResultError {
+    code?: string;
+    message?: string | undefined;
+    metadata?: { [key: string]: any; } | undefined;
+}
+
 export class SendMessageCommand implements ISendMessageCommand {
     conversationId?: string | undefined;
     recipientId?: string | undefined;
@@ -12241,6 +12367,70 @@ export class MarkAsReadCommand implements IMarkAsReadCommand {
 
 export interface IMarkAsReadCommand {
     conversationId?: string;
+}
+
+export class PaginatedListOfGroupParticipantResponse implements IPaginatedListOfGroupParticipantResponse {
+    items?: GroupParticipantResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    constructor(data?: IPaginatedListOfGroupParticipantResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(GroupParticipantResponse.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.totalPages = _data["totalPages"];
+            this.totalCount = _data["totalCount"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfGroupParticipantResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfGroupParticipantResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["totalPages"] = this.totalPages;
+        data["totalCount"] = this.totalCount;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfGroupParticipantResponse {
+    items?: GroupParticipantResponse[];
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
 }
 
 export class GroupParticipantResponse implements IGroupParticipantResponse {
@@ -12716,70 +12906,6 @@ export interface IDeleteConversationCommand {
     conversationId?: string;
 }
 
-export class PaginatedListOfGroupParticipantResponse implements IPaginatedListOfGroupParticipantResponse {
-    items?: GroupParticipantResponse[];
-    pageNumber?: number;
-    totalPages?: number;
-    totalCount?: number;
-    hasPreviousPage?: boolean;
-    hasNextPage?: boolean;
-
-    constructor(data?: IPaginatedListOfGroupParticipantResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            if (Array.isArray(_data["items"])) {
-                this.items = [] as any;
-                for (let item of _data["items"])
-                    this.items!.push(GroupParticipantResponse.fromJS(item));
-            }
-            this.pageNumber = _data["pageNumber"];
-            this.totalPages = _data["totalPages"];
-            this.totalCount = _data["totalCount"];
-            this.hasPreviousPage = _data["hasPreviousPage"];
-            this.hasNextPage = _data["hasNextPage"];
-        }
-    }
-
-    static fromJS(data: any): PaginatedListOfGroupParticipantResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new PaginatedListOfGroupParticipantResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.items)) {
-            data["items"] = [];
-            for (let item of this.items)
-                data["items"].push(item.toJSON());
-        }
-        data["pageNumber"] = this.pageNumber;
-        data["totalPages"] = this.totalPages;
-        data["totalCount"] = this.totalCount;
-        data["hasPreviousPage"] = this.hasPreviousPage;
-        data["hasNextPage"] = this.hasNextPage;
-        return data;
-    }
-}
-
-export interface IPaginatedListOfGroupParticipantResponse {
-    items?: GroupParticipantResponse[];
-    pageNumber?: number;
-    totalPages?: number;
-    totalCount?: number;
-    hasPreviousPage?: boolean;
-    hasNextPage?: boolean;
-}
-
 export class BlockUserCommand implements IBlockUserCommand {
     userId?: string;
 
@@ -13076,50 +13202,6 @@ export interface IUpdateCoOwnerCommand {
     basic?: PersonBasicCommand;
 }
 
-export class Result implements IResult {
-    succeeded?: boolean;
-    failed?: boolean;
-    error?: ResultError | undefined;
-
-    constructor(data?: IResult) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.succeeded = _data["succeeded"];
-            this.failed = _data["failed"];
-            this.error = _data["error"] ? ResultError.fromJS(_data["error"]) : <any>undefined;
-        }
-    }
-
-    static fromJS(data: any): Result {
-        data = typeof data === 'object' ? data : {};
-        let result = new Result();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["succeeded"] = this.succeeded;
-        data["failed"] = this.failed;
-        data["error"] = this.error ? this.error.toJSON() : <any>undefined;
-        return data;
-    }
-}
-
-export interface IResult {
-    succeeded?: boolean;
-    failed?: boolean;
-    error?: ResultError | undefined;
-}
-
 export class ResultOfCoOwnerResponse extends Result implements IResultOfCoOwnerResponse {
     value?: CoOwnerResponse;
 
@@ -13151,62 +13233,6 @@ export class ResultOfCoOwnerResponse extends Result implements IResultOfCoOwnerR
 
 export interface IResultOfCoOwnerResponse extends IResult {
     value?: CoOwnerResponse;
-}
-
-export class ResultError implements IResultError {
-    code?: string;
-    message?: string | undefined;
-    metadata?: { [key: string]: any; } | undefined;
-
-    constructor(data?: IResultError) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.code = _data["code"];
-            this.message = _data["message"];
-            if (_data["metadata"]) {
-                this.metadata = {} as any;
-                for (let key in _data["metadata"]) {
-                    if (_data["metadata"].hasOwnProperty(key))
-                        (<any>this.metadata)![key] = _data["metadata"][key];
-                }
-            }
-        }
-    }
-
-    static fromJS(data: any): ResultError {
-        data = typeof data === 'object' ? data : {};
-        let result = new ResultError();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["code"] = this.code;
-        data["message"] = this.message;
-        if (this.metadata) {
-            data["metadata"] = {};
-            for (let key in this.metadata) {
-                if (this.metadata.hasOwnProperty(key))
-                    (<any>data["metadata"])[key] = (<any>this.metadata)[key];
-            }
-        }
-        return data;
-    }
-}
-
-export interface IResultError {
-    code?: string;
-    message?: string | undefined;
-    metadata?: { [key: string]: any; } | undefined;
 }
 
 export class PaginatedListOfCoOwnerResponse implements IPaginatedListOfCoOwnerResponse {

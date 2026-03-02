@@ -1,11 +1,12 @@
-﻿using ArtsakhApp.Application.Conversations.Models.Commands;
+﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 
 namespace ArtsakhApp.Application.Conversations.Commands;
 
 public interface IConversationCommandService
 {
-    Task<ChatMessageResponse> SendMessageAsync(SendMessageCommand command, CancellationToken cancellationToken);
+    Task<Result<ChatMessageResponse>> SendMessageAsync(SendMessageCommand command, CancellationToken cancellationToken);
     Task MarkAsReadAsync(MarkAsReadCommand command, CancellationToken cancellationToken);
     Task<Guid> CreateGroupConversationAsync(CreateGroupConversationCommand command, CancellationToken ct);
     Task AddParticipantsToGroupAsync(AddGroupParticipantsCommand command, CancellationToken ct);

@@ -1,5 +1,7 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.Conversations.Commands;
 using ArtsakhApp.Application.Conversations.Models.Commands;
@@ -21,7 +23,7 @@ public partial class ConversationCommandService(
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IFileMetadataService fileMetadataService) : IConversationCommandService
 {
-    public async Task<ChatMessageResponse> SendMessageAsync(
+    public async Task<Result<ChatMessageResponse>> SendMessageAsync(
        SendMessageCommand command,
        CancellationToken cancellationToken)
     {
@@ -52,7 +54,9 @@ public partial class ConversationCommandService(
                             (ub.BlockerId == otherParticipant.UserId && ub.BlockedId == senderId), cancellationToken);
 
                     if (isBlocked)
-                        throw new UnauthorizedAccessException("Cannot send message. One user has blocked the other.");
+                    {
+                        return Result<ChatMessageResponse>.Failure(AppErrors.ChatErrors.RecipientBlockedSender);
+                    }
                 }
             }
         }
@@ -64,7 +68,6 @@ public partial class ConversationCommandService(
             if (isEmployee && type == ConversationType.Support)
                 throw new InvalidOperationException("Employee must specify a recipient to start a chat.");
 
-            // Check if blocked
             if (!string.IsNullOrEmpty(recipientId))
             {
                 var isBlocked = await context.UserBlocks
@@ -73,7 +76,9 @@ public partial class ConversationCommandService(
                         (ub.BlockerId == recipientId && ub.BlockedId == senderId), cancellationToken);
 
                 if (isBlocked)
-                    throw new UnauthorizedAccessException("Cannot send message. One user has blocked the other.");
+                {
+                    return Result<ChatMessageResponse>.Failure(AppErrors.ChatErrors.RecipientBlockedSender);
+                }
             }
 
             conversation = await GetExistingDirectChat(senderId, recipientId, cancellationToken);
@@ -109,15 +114,15 @@ public partial class ConversationCommandService(
         var loadedConversation = await LoadConversationAsync(conversation.Id, cancellationToken);
         await NotifyParticipants(loadedConversation, message, cancellationToken);
 
-        return new ChatMessageResponse
+        return Result<ChatMessageResponse>.Success(new ChatMessageResponse
         {
             Id = message.Id,
             SenderId = message.SenderId,
             Body = message.Body,
             CreatedAt = message.CreatedAt,
             ConversationId = conversation.Id,
-            IsEmployee = isEmployee
-        };
+            IsEmployee = isEmployee,
+        });
     }
 
     private async Task<Conversation?> GetExistingDirectChat(string senderId, string? recipientId, CancellationToken ct)

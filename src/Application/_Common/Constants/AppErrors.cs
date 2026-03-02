@@ -159,4 +159,12 @@ public static class AppErrors
            "You have reached the maximum allowed number of family members."
         );
     }
+
+    public static class ChatErrors
+    {
+        public static readonly ResultError RecipientBlockedSender = new(
+            "RECIPIENT_BLOCKED_SENDER",
+            "Your message could not be delivered."
+        );
+    }
 }
