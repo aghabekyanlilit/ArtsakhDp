@@ -140,12 +140,12 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
                 return Page();
             }
 
-            var passwordValid = await _userManager.CheckPasswordAsync(user, Input.Password);
-            if (!passwordValid)
-            {
-                ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
-                return Page();
-            }
+            //var passwordValid = await _userManager.CheckPasswordAsync(user, Input.Password);
+            //if (!passwordValid)
+            //{
+            //    ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
+            //    return Page();
+            //}
 
             if (await _userManager.IsLockedOutAsync(user))
             {
@@ -220,6 +220,14 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
                 //await _userManager.UpdateAsync(user);
 
                 return RedirectToPage($"./LoginWith2fa", new { ReturnUrl = returnUrl });
+            }
+
+            if (result.IsLockedOut)
+            {
+                _logger.LogWarning("User account locked out.");
+                ModelState.AddModelError("Input.Password",
+                    _sharedLocalizer.Get(ValidationMessage.AccountLockout));
+                return Page();
             }
 
             ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
