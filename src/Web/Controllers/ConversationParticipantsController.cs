@@ -18,8 +18,8 @@ public class ConversationParticipantsController(
     IConversationQueryService queryService) : ApiControllerBase
 {
     [HttpGet("group-participants")]
-    [ProducesResponseType(typeof(List<GroupParticipantResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<List<GroupParticipantResponse>>> GetGroupParticipants(
+    [ProducesResponseType(typeof(PaginatedList<GroupParticipantResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<PaginatedList<GroupParticipantResponse>>> GetGroupParticipants(
         [FromQuery] GetGroupParticipantsQuery query,
         CancellationToken cancellationToken)
     {
