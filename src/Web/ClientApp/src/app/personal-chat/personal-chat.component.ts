@@ -1,0 +1,760 @@
+import {
+  Component,
+  computed,
+  DestroyRef,
+  HostListener,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { ChatWindowComponent } from '../shared/chat/chat-window/chat-window.component';
+import { CreateGroupDialogComponent } from './create-group-dialog/create-group-dialog.component';
+import { GroupSettingsDialogComponent } from './group-settings-dialog/group-settings-dialog.component';
+import {
+  ChatMessageResponse,
+  ConversationMessagesClient,
+  ConversationParticipantsClient,
+  ConversationResponse,
+  ConversationsClient,
+  MarkAsReadCommand,
+  SendMessageCommand,
+  ConversationUsersClient,
+  BlockUserCommand,
+  UnblockUserCommand,
+} from '../web-api-client';
+import {
+  catchError,
+  filter,
+  finalize,
+  map,
+  switchMap,
+  tap,
+} from 'rxjs/operators';
+import { debounceTime, EMPTY, shareReplay, Subject, takeUntil } from 'rxjs';
+import { LanguageSupportService } from '../core/services/language-support.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { LoaderComponent } from '../shared/loader/loader.component';
+import { HubService } from '../core/services/hub.service';
+import { UnreadMessagesService } from '../core/services/unread-messages.service';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { UsersClient } from '../auth-api-client';
+import { ActivatedRoute } from '@angular/router';
+import { SnackbarService } from '../core/services/snackbar.service';
+
+@Component({
+  selector: 'app-personal-chat',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatIconModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatButtonModule,
+    ChatWindowComponent,
+    LoaderComponent,
+    TranslatePipe,
+  ],
+  templateUrl: './personal-chat.component.html',
+  styleUrl: './personal-chat.component.scss',
+})
+export class PersonalChatComponent implements OnInit, OnDestroy {
+  #activatedRoute = inject(ActivatedRoute);
+  #conversationParticipantsClient = inject(ConversationParticipantsClient);
+  #conversationsClient = inject(ConversationsClient);
+  #conversationMessagesClient = inject(ConversationMessagesClient);
+  #conversationUsersClient = inject(ConversationUsersClient);
+  #language = inject(LanguageSupportService);
+  #translate = inject(TranslateService);
+  #snackbar = inject(SnackbarService);
+  #hub = inject(HubService);
+  #unreadService = inject(UnreadMessagesService);
+  #destroyRef = inject(DestroyRef);
+  #user = inject(UsersClient);
+  #dialog = inject(MatDialog);
+
+  @ViewChild('chatWindow') chatWindow!: ChatWindowComponent;
+
+  // Pagination for conversations list
+  pageNumberConversations = 1;
+  pageSizeConversations = 15;
+  loadingConversations = signal<boolean>(true);
+  hasNextPageConversations = signal<boolean>(false);
+
+  // Pagination for messages
+  pageNumberMessages = 1;
+  pageSizeMessages = 15;
+  loadingMessages = signal<boolean>(false);
+  hasNextPageMessages = signal<boolean>(false);
+
+  // Global state
+  error = signal<boolean>(false);
+  isSubmitting = signal<boolean>(false);
+
+  supportConversationId = signal<string | null>(null);
+
+  // "activeConversationId" indicates the currently opened chat by conversation ID
+  // If we open a chat with a user that doesn't have a conversation yet, this will be null
+  activeConversationId = signal<string | null>(null);
+
+  // "activeRecipientId" indicates the user we are chatting with (if it's a 1-on-1)
+  activeRecipientId = signal<string | null>(null);
+
+  // Active Chat details for UI
+  activeChatTitle = signal<string>('');
+  activeChatAvatarUrl = signal<string | null>(null);
+  activeChatParticipantCount = signal<number>(0);
+  isActiveChatAdmin = signal<boolean>(false);
+  supportConversationFull = signal<ConversationResponse | null>(null);
+  isNewSupportChat = signal<boolean>(false);
+
+  // Data
+  conversations = signal<ConversationResponse[]>([]);
+  messages = signal<ChatMessageResponse[]>([]);
+
+  // Search
+  searchCtrl = new FormControl('');
+  searchResults = signal<ConversationResponse[]>([]);
+  isSearchMode = signal(false);
+  searchInProgress = signal(false);
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onKeydownHandler(event: KeyboardEvent) {
+    if (
+      this.activeConversationId() ||
+      this.activeRecipientId() ||
+      this.isNewSupportChat()
+    ) {
+      this.backToList();
+    }
+  }
+
+  private _onDestroy = new Subject<void>();
+
+  private user$ = computed(() =>
+    this.#user.users_GetUserInfo(this.#language.currentLanguageEnum),
+  );
+  currentUser = toSignal(this.user$(), { initialValue: null });
+
+  get currentUserId(): string | null {
+    return this.currentUser()?.id || null;
+  }
+
+  private receiveMessage$ = this.#hub
+    .listenToEvent$('ReceiveMessage')
+    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+
+  private receiveConversationUpdate$ = this.#hub
+    .listenToEvent$('ReceiveConversationUpdate')
+    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+
+  ngOnInit() {
+    this.getSupportConversationId();
+    this.getConversations();
+
+    // Setup Search
+    this.searchCtrl.valueChanges
+      .pipe(
+        debounceTime(300),
+        map((v) => v?.trim() ?? ''),
+        tap((v) => {
+          if (!v) {
+            this.searchResults.set([]);
+            this.isSearchMode.set(false);
+          } else {
+            this.isSearchMode.set(true);
+          }
+        }),
+        filter((v) => v.length > 0),
+        tap(() => this.searchInProgress.set(true)),
+        switchMap((v) =>
+          this.#conversationsClient
+            .conversations_GetConversationWithUser(
+              v,
+              this.#language.currentLanguageEnum,
+            )
+            .pipe(finalize(() => this.searchInProgress.set(false))),
+        ),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe((results) => {
+        this.searchResults.set(results);
+      });
+
+    // Handle incoming messages
+    this.receiveMessage$
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe((msg: any) => {
+        // If the message belongs to the active conversation
+        if (msg.conversationId === this.activeConversationId()) {
+          this.messages.update((list) => {
+            if (list.some((m) => m.id === msg.message.id)) return list;
+            return [...list, msg.message];
+          });
+          this.markAsRead();
+          setTimeout(() => {
+            this.chatWindow?.scrollToBottom();
+          });
+        }
+      });
+
+    // Handle conversation updates (Sidebar)
+    this.receiveConversationUpdate$
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe((updatedConv: ConversationResponse) => {
+        // Update support chat preview if it's the support chat
+        if (updatedConv.id === this.supportConversationId()) {
+          this.supportConversationFull.set(updatedConv);
+        }
+
+        // Keep active chat UI synced with realtime title/avatar updates
+        if (updatedConv.id === this.activeConversationId() && updatedConv.id !== this.supportConversationId()) {
+          this.activeChatTitle.set(
+            updatedConv.displayName ||
+            updatedConv.participant?.phoneNumber ||
+            'Unknown',
+          );
+          this.activeChatAvatarUrl.set(
+            updatedConv.participant?.profilePhoto?.path || null,
+          );
+        }
+
+        // We do not show support chat in the regular list, it's pinned manually
+        if (updatedConv.id === this.supportConversationId()) return;
+
+        this.conversations.update((currentList) => {
+          const index = currentList.findIndex((c) => c.id === updatedConv.id);
+
+          if (index === -1) {
+            return [updatedConv, ...currentList];
+          }
+
+          const conv = currentList[index];
+          const totalUnread =
+            (conv.unreadMessagesCount || 0) +
+            (updatedConv.unreadMessagesCount || 0);
+          const isActive = conv.id === this.activeConversationId();
+          let finalConv: ConversationResponse;
+
+          if (isActive) {
+            if (
+              updatedConv.unreadMessagesCount &&
+              updatedConv.unreadMessagesCount > 0
+            ) {
+              this.#unreadService.unreadCount.update(
+                (v) => v - updatedConv.unreadMessagesCount!,
+              );
+            }
+            finalConv = {
+              ...updatedConv,
+              unreadMessagesCount: 0,
+            } as ConversationResponse;
+          } else {
+            finalConv = {
+              ...updatedConv,
+              unreadMessagesCount: totalUnread,
+            } as ConversationResponse;
+          }
+
+          // Move the updated conversation to the top
+          const remainingList = currentList.filter(
+            (c) => c.id !== updatedConv.id,
+          );
+          return [finalConv, ...remainingList];
+        });
+      });
+
+    // Route data handling for openSupport: true
+    if (
+      this.#activatedRoute.snapshot.data['openSupport'] === true &&
+      this.supportConversationId()
+    ) {
+      this.selectSupportChat();
+    }
+
+    this.#unreadService.event$.subscribe((data) => {
+      const conv = this.conversations().find((x: any) => x.id === data);
+      if (conv?.unreadMessagesCount) {
+        const count = conv.unreadMessagesCount;
+        conv.unreadMessagesCount = 0;
+        this.#unreadService.unreadCount.update((value) => value - count);
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this._onDestroy.next();
+    this._onDestroy.complete();
+    this.activeConversationId.set(null);
+  }
+
+  getSupportConversationId() {
+    this.#conversationsClient
+      .conversations_GetSupportConversationId()
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((conversationId) => {
+          this.supportConversationId.set(conversationId);
+
+          // Auto-open support if routed with data openSupport: true
+          if (this.#activatedRoute.snapshot.data['openSupport'] === true) {
+            this.selectSupportChat();
+          }
+        }),
+        catchError((_) => {
+          this.error.set(true);
+          return EMPTY;
+        }),
+      )
+      .subscribe();
+  }
+
+  getConversations() {
+    this.#conversationsClient
+      .conversations_GetPaginated(
+        this.#language.currentLanguageEnum,
+        this.pageNumberConversations,
+        this.pageSizeConversations,
+      )
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((data) => {
+          console.log('conversations____________--');
+          console.log(data);
+          this.hasNextPageConversations.set(data.hasNextPage || false);
+
+          const suppConv = (data.items || []).find(
+            (c) => c.id === this.supportConversationId(),
+          );
+          if (suppConv) {
+            this.supportConversationFull.set(suppConv);
+          }
+
+          // Filter out support conversation from the general list
+          const items = (data.items || []).filter(
+            (c) => c.id !== this.supportConversationId(),
+          );
+          this.conversations.update((list) => [...list, ...items]);
+        }),
+        finalize(() => this.loadingConversations.set(false)),
+        catchError((_) => {
+          this.error.set(true);
+          return EMPTY;
+        }),
+      )
+      .subscribe();
+  }
+
+  onSidebarScrollEvent(event: any) {
+    const el = event.target;
+    const isNearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
+    if (
+      isNearBottom &&
+      !this.loadingConversations() &&
+      this.hasNextPageConversations()
+    ) {
+      this.loadingConversations.set(true);
+      this.pageNumberConversations++;
+      this.getConversations();
+    }
+  }
+
+  // selection logic
+  selectSupportChat() {
+    const suppId = this.supportConversationId();
+
+    this.activeConversationId.set(suppId);
+    this.activeRecipientId.set(null);
+    this.isNewSupportChat.set(!suppId);
+    this.messages.set([]); // clear
+    this.pageNumberMessages = 1;
+    this.hasNextPageMessages.set(false);
+
+    this.activeChatTitle.set('');
+    this.activeChatAvatarUrl.set('assets/images/applogo.svg');
+    this.isActiveChatAdmin.set(false);
+    this.activeChatParticipantCount.set(0);
+
+    if (suppId) {
+      this.loadingMessages.set(true);
+      this.loadSupportMessages();
+      this.markAsRead();
+      this.supportConversationFull.update((current) => {
+        if (!current) return current;
+
+        current.unreadMessagesCount = 0;
+        return current;
+      });
+    } else {
+      this.loadingMessages.set(false);
+    }
+  }
+
+  selectConversation(conv: ConversationResponse) {
+    this.isNewSupportChat.set(false);
+
+    // Support chat click fallback
+    if (conv.id === this.supportConversationId()) {
+      this.isSearchMode.set(false);
+      this.searchCtrl.setValue('', { emitEvent: false });
+      this.selectSupportChat();
+      return;
+    }
+
+    const convId =
+      conv.id && conv.id !== '00000000-0000-0000-0000-000000000000'
+        ? conv.id
+        : null;
+
+    // Explicitly clear search if we have a real conversation, or keep it open if it's a new user preview
+    if (convId) {
+      this.isSearchMode.set(false);
+      this.searchCtrl.setValue('', { emitEvent: false });
+    }
+    this.activeConversationId.set(convId);
+    this.activeChatTitle.set(
+      conv.displayName || conv.participant?.phoneNumber || 'Unknown',
+    );
+    const avatarUrl = conv.type === 3
+      ? (conv.groupPhoto?.copyPath ? `${conv.groupPhoto.copyPath}?t=${new Date().getTime()}` : null)
+      : (conv.participant?.profilePhoto?.copyPath || null);
+    this.activeChatAvatarUrl.set(avatarUrl);
+    this.isActiveChatAdmin.set(conv.isGroupAdmin || false);
+
+    // If it's a person/user chat, participant should have an ID
+    if (conv.participant) {
+      this.activeRecipientId.set(conv.participant.userId || null);
+    } else {
+      this.activeRecipientId.set(null);
+    }
+
+    // clear unread
+    if (conv.unreadMessagesCount && conv.unreadMessagesCount > 0) {
+      this.#unreadService.unreadCount.update((v) =>
+        Math.max(0, v - conv.unreadMessagesCount!),
+      );
+      this.conversations.update((list) =>
+        list.map((c) =>
+          c.id === conv.id
+            ? Object.assign({}, c, { unreadMessagesCount: 0 })
+            : c,
+        ),
+      );
+    }
+
+    this.messages.set([]); // clear
+    this.pageNumberMessages = 1;
+    this.hasNextPageMessages.set(false);
+    this.activeChatParticipantCount.set(0);
+
+    if (convId) {
+      if (conv.type === 3) {
+        // ConversationType.Group = 3
+        console.log('this is group');
+        this.#conversationParticipantsClient
+          .conversationParticipants_GetGroupParticipants(
+            convId,
+            undefined,
+            1,
+            999,
+          )
+          .pipe(takeUntilDestroyed(this.#destroyRef))
+          .subscribe((res) =>
+            this.activeChatParticipantCount.set(res.items.length),
+          );
+      }
+
+      this.loadingMessages.set(true);
+      this.loadMessages();
+      this.markAsRead();
+    } else {
+      // New chat. Wait for user to send the first message to create the conversation.
+    }
+  }
+
+  clearSearch() {
+    this.searchCtrl.setValue('', { emitEvent: true });
+    this.searchResults.set([]);
+    this.isSearchMode.set(false);
+  }
+
+  loadSupportMessages(previousScrollHeight?: number) {
+    this.#conversationMessagesClient
+      .conversationMessages_GetAllSupportMessages(
+        this.pageNumberMessages,
+        this.pageSizeMessages,
+      )
+      .pipe(
+        tap((data) => {
+          this.hasNextPageMessages.set(data.hasNextPage || false);
+          const olderMessages = (data.items || []).reverse();
+          this.messages.set([...olderMessages, ...this.messages()]);
+
+          setTimeout(() => {
+            if (previousScrollHeight !== undefined && this.chatWindow) {
+              this.chatWindow.restoreScrollPosition(previousScrollHeight);
+            } else if (this.chatWindow) {
+              this.chatWindow.scrollToBottom();
+            }
+          });
+        }),
+        finalize(() => this.loadingMessages.set(false)),
+        catchError((_) => {
+          this.error.set(true);
+          return EMPTY;
+        }),
+      )
+      .subscribe();
+  }
+
+  loadMessages(previousScrollHeight?: number) {
+    if (!this.activeConversationId()) return;
+
+    this.#conversationMessagesClient
+      .conversationMessages_GetMessages(
+        this.activeConversationId()!,
+        this.#language.currentLanguageEnum,
+        null,
+        this.pageNumberMessages,
+        this.pageSizeMessages,
+      )
+      .pipe(
+        tap((data) => {
+          this.hasNextPageMessages.set(data.hasNextPage || false);
+          const olderMessages = (data.items || []).reverse();
+          this.messages.set([...olderMessages, ...this.messages()]);
+
+          setTimeout(() => {
+            if (previousScrollHeight !== undefined && this.chatWindow) {
+              this.chatWindow.restoreScrollPosition(previousScrollHeight);
+            } else if (this.chatWindow) {
+              this.chatWindow.scrollToBottom();
+            }
+          });
+        }),
+        finalize(() => this.loadingMessages.set(false)),
+        catchError((_) => {
+          this.error.set(true);
+          return EMPTY;
+        }),
+      )
+      .subscribe();
+  }
+
+  handleLoadMoreMessages(previousScrollHeight: number) {
+    this.loadingMessages.set(true);
+    this.pageNumberMessages++;
+
+    if (this.activeConversationId() === this.supportConversationId()) {
+      this.loadSupportMessages(previousScrollHeight);
+    } else {
+      this.loadMessages(previousScrollHeight);
+    }
+  }
+
+  markAsRead() {
+    if (!this.activeConversationId()) return;
+
+    let cmd = new MarkAsReadCommand();
+    cmd.conversationId = this.activeConversationId()!;
+    this.#conversationMessagesClient
+      .conversationMessages_MarkAsRead(cmd)
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap(() => {
+          this.#unreadService.reload();
+        }),
+        catchError((_) => EMPTY),
+      )
+      .subscribe();
+  }
+
+  handleSendMessage(text: string) {
+    if (!text || this.isSubmitting()) return;
+
+    this.isSubmitting.set(true);
+    let cmd = new SendMessageCommand();
+    cmd.body = text;
+
+    // Use either conversationId if it exists, or recipientId if starting a new chat
+    if (this.activeConversationId()) {
+      cmd.conversationId = this.activeConversationId()!;
+      cmd.recipientId = null;
+    } else if (this.activeRecipientId()) {
+      cmd.conversationId = null;
+      cmd.recipientId = this.activeRecipientId()!;
+    } else if (this.isNewSupportChat()) {
+      cmd.conversationId = null;
+      cmd.recipientId = null;
+    }
+
+    this.#conversationMessagesClient
+      .conversationMessages_SendMessage(cmd)
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((res: any) => {
+          this.isSubmitting.set(false);
+          const msg = res.value || res;
+          if (!msg || !msg.id) return;
+
+          // Add to our message list optimistically
+          this.messages.update((list) => {
+            if (list.some((m) => m.id === msg.id)) return list;
+            return [...list, msg];
+          });
+
+          if (!this.activeConversationId() && msg.conversationId) {
+            this.activeConversationId.set(msg.conversationId);
+
+            if (this.isNewSupportChat()) {
+              this.supportConversationId.set(msg.conversationId);
+              this.isNewSupportChat.set(false);
+            }
+
+            this.isSearchMode.set(false);
+            this.searchCtrl.setValue('', { emitEvent: false });
+
+            // Refresh conversations to get the newly created one
+            this.pageNumberConversations = 1;
+            this.conversations.set([]);
+            this.getConversations();
+          }
+
+          setTimeout(() => this.chatWindow.scrollToBottom());
+        }),
+        catchError((x) => {
+          this.isSubmitting.set(false);
+          if (!x.errors)
+            this.#snackbar.error(
+              x.message ||
+              this.#translate.instant('messages.sendingMessageFailed'),
+            );
+          return EMPTY;
+        }),
+      )
+      .subscribe();
+  }
+
+  backToList() {
+    this.activeConversationId.set(null);
+    this.activeRecipientId.set(null);
+    this.isNewSupportChat.set(false);
+    this.isActiveChatAdmin.set(false);
+  }
+
+  get activeChatTitleI18nKey(): string {
+    if (
+      (this.activeConversationId() &&
+        this.activeConversationId() === this.supportConversationId()) ||
+      this.isNewSupportChat()
+    ) {
+      return 'supportChat.title';
+    }
+    return '';
+  }
+
+  openCreateGroupDialog() {
+    const dialogRef = this.#dialog.open(CreateGroupDialogComponent, {
+      width: '450px',
+      panelClass: 'create-group-dialog-container',
+      autoFocus: false,
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.pageNumberConversations = 1;
+        this.conversations.set([]);
+        this.getConversations();
+      }
+    });
+  }
+
+  openGroupSettings() {
+    const activeId = this.activeConversationId();
+    if (!activeId) return;
+
+    const activeConv = this.conversations().find((c) => c.id === activeId);
+    if (!activeConv) return;
+    console.log(activeConv);
+    this.#dialog.open(GroupSettingsDialogComponent, {
+      width: '450px',
+      panelClass: 'group-settings-dialog-container',
+      autoFocus: false,
+      data: { conversation: activeConv },
+    }).afterClosed().subscribe((result) => {
+      if (result === 'deleted' || result === 'left') {
+        this.activeConversationId.set(null);
+        this.activeChatTitle.set('');
+        this.activeChatAvatarUrl.set(null);
+        this.isActiveChatAdmin.set(false);
+        this.messages.set([]);
+        this.pageNumberConversations = 1;
+        this.conversations.set([]);
+        this.getConversations();
+      } else if (result) {
+        this.pageNumberConversations = 1;
+        this.conversations.set([]);
+        this.getConversations();
+      }
+    });
+  }
+
+  isBlockedByMe(): boolean {
+    const activeId = this.activeConversationId();
+    if (!activeId) return false;
+    const activeConv = this.conversations().find((c) => c.id === activeId);
+    return activeConv?.participant?.isBlockedByMe || false;
+  }
+
+  toggleBlockUser() {
+    const activeId = this.activeConversationId();
+    if (!activeId) return;
+    const activeConv = this.conversations().find((c) => c.id === activeId);
+    const participantUserId = activeConv?.participant?.userId;
+    if (!participantUserId) return;
+
+    this.isSubmitting.set(true);
+
+    if (this.isBlockedByMe()) {
+      const cmd = new UnblockUserCommand();
+      cmd.userId = participantUserId;
+      this.#conversationUsersClient.conversationUsers_UnblockUser(cmd)
+        .pipe(
+          takeUntilDestroyed(this.#destroyRef),
+          tap(() => {
+            this.isSubmitting.set(false);
+            if (activeConv && activeConv.participant) {
+              activeConv.participant.isBlockedByMe = false;
+            }
+          }),
+          catchError(() => {
+            this.isSubmitting.set(false);
+            return EMPTY;
+          })
+        ).subscribe();
+    } else {
+      const cmd = new BlockUserCommand();
+      cmd.userId = participantUserId;
+      this.#conversationUsersClient.conversationUsers_BlockUser(cmd)
+        .pipe(
+          takeUntilDestroyed(this.#destroyRef),
+          tap(() => {
+            this.isSubmitting.set(false);
+            if (activeConv && activeConv.participant) {
+              activeConv.participant.isBlockedByMe = true;
+            }
+          }),
+          catchError(() => {
+            this.isSubmitting.set(false);
+            return EMPTY;
+          })
+        ).subscribe();
+    }
+  }
+}
