@@ -72,28 +72,34 @@ public class UserNotificationService(
 
         if (DateTime.TryParse(request.ToCreated, out var toDate))
             query = query.Where(a => a.Notification.Created.Date <= toDate.Date);
-        
+
         if (!string.IsNullOrWhiteSpace(request.SocialCard))
-            query = query.Where(un => un.User.Person.SocialCard.Contains(request.SocialCard));
+        {
+            var socialCard = request.SocialCard.Trim().ToLower();
+            query = query.Where(un => un.User.Person.SocialCard.ToLower().Contains(socialCard));
+        }
 
         if (!string.IsNullOrWhiteSpace(request.FirstName))
         {
+            var firstName = request.FirstName.Trim().ToLower();
             query = query.Where(un =>
-                un.User.Person.PersonTranslations.Any(t => t.FirstName.Contains(request.FirstName))
+                un.User.Person.PersonTranslations.Any(t => t.FirstName.ToLower().Contains(firstName))
             );
         }
 
         if (!string.IsNullOrWhiteSpace(request.LastName))
         {
+            var lastName = request.LastName.Trim().ToLower();
             query = query.Where(un =>
-                un.User.Person.PersonTranslations.Any(t => t.LastName.Contains(request.LastName))
+                un.User.Person.PersonTranslations.Any(t => t.LastName.ToLower().Contains(lastName))
             );
         }
 
         if (!string.IsNullOrWhiteSpace(request.MiddleName))
         {
+            var middleName = request.MiddleName.Trim().ToLower();
             query = query.Where(un =>
-                un.User.Person.PersonTranslations.Any(t => t.MiddleName.Contains(request.MiddleName))
+                un.User.Person.PersonTranslations.Any(t => t.MiddleName.ToLower().Contains(middleName))
             );
         }
 

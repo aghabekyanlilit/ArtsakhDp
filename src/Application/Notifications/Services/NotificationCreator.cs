@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Interfaces;
+﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.EmailSender;
@@ -42,6 +43,11 @@ public class NotificationCreator(
                 notification.Id))
             .ToHashSetAsync(cancellationToken);
 
+        if (notification.UserNotifications.Count == 0)
+        {
+            throw new RestApiResponseException("Cannot create a notification with no receivers.");
+        }
+
         notification.NotificationUserFilter = new NotificationUserFilter()
         {
             BirthdateStart = request.Query.BirthdateStart,
@@ -82,8 +88,13 @@ public class NotificationCreator(
 
         notification.UserNotifications = await context.Users
             .Where(u => request.UserIds.Contains(u.Id))
-            .Select(u => new UserNotification(u.Id, u.Email, u.PhoneNumber, notification.Id))
+            .Select(u => new UserNotification(u.Id, u.Email, u.UserName, notification.Id))
             .ToListAsync(cancellationToken);
+
+        if (notification.UserNotifications.Count == 0)
+        {
+            throw new RestApiResponseException("Cannot create a notification with no receivers.");
+        }
 
         await context.Notifications.AddAsync(notification, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
@@ -181,7 +192,7 @@ public class NotificationCreator(
             ?? throw new ArgumentException($"User with Id {command.UserId} not found");
 
         notification.UserNotifications.Add(
-                new UserNotification(user.Id, user.Email, user.PhoneNumber, notification.Id)
+                new UserNotification(user.Id, user.Email, user.UserName, notification.Id)
         );
 
         await context.Notifications.AddAsync(notification, cancellationToken);

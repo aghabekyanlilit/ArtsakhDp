@@ -30,7 +30,7 @@ public class TechnicalNotificationService(
                           (isEmployee && un.TargetUserType.HasFlag(NotificationTargetUserType.Employee)) ||
                           (isCustomer && un.TargetUserType.HasFlag(NotificationTargetUserType.Customer))
                       ))
-         .OrderByDescending(un => un.StartDate)
+         .OrderByDescending(un => un.Created)
          .Select(un => new
          {
              un.Id,

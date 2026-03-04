@@ -75,8 +75,8 @@ public class NotificationReader(
 
         if (!string.IsNullOrWhiteSpace(request.Title))
         {
-            var searchTerm = request.Title.ToLower();
-            notificationsQuery = notificationsQuery.Where(x => x.Title.ToLower().Contains(searchTerm));
+            var searchTerm = request.Title.Trim().ToLower();
+            notificationsQuery = notificationsQuery.Where(x => x.Title.Trim().ToLower().Contains(searchTerm));
         }
 
         return notificationsQuery;
@@ -103,88 +103,87 @@ public class NotificationReader(
             //Birthplace
             .Include(u => u.User.Person.Birthplace.Republic.RepublicContents)
             .Include(u => u.User.Person.Birthplace.Community.CommunityContents)
-            .Include(u => u.User.Person.Birthplace.Province.ProvinceContents)
-            .Select(u => u.User);
+            .Include(u => u.User.Person.Birthplace.Province.ProvinceContents);
 
         var projectedQuery = usersQueryable
-            .Select(u => new
+            .Select(un => new
             {
-                u.PersonId,
-                u.UserName,
-                u.Email,
-                u.Person.SocialCard,
-                u.Person.Birthdate,
-                u.Person.VerificationStatus,
-                PersonTranslations = u.Person.PersonTranslations.ToList(),
+                un.User.PersonId,
+                UserName = un.UserPhoneNumber ?? un.User.UserName,
+                Email = un.UserEmail ?? un.User.Email,
+                un.User.Person.SocialCard,
+                un.User.Person.Birthdate,
+                un.User.Person.VerificationStatus,
+                PersonTranslations = un.User.Person.PersonTranslations.ToList(),
                 RegistrationAddress = new
                 {
-                    RepublicName = u.Person.RegistrationAddress!.Republic != null
-                        ? u.Person.RegistrationAddress.Republic.RepublicContents
+                    RepublicName = un.User.Person.RegistrationAddress!.Republic != null
+                        ? un.User.Person.RegistrationAddress.Republic.RepublicContents
                             .Where(rc => rc.Language == language)
                             .Select(rc => rc.Name)
                             .FirstOrDefault()
                         : null,
-                    ProvinceName = u.Person.RegistrationAddress.Province != null
-                        ? u.Person.RegistrationAddress.Province.ProvinceContents
+                    ProvinceName = un.User.Person.RegistrationAddress.Province != null
+                        ? un.User.Person.RegistrationAddress.Province.ProvinceContents
                             .Where(pc => pc.Language == language)
                             .Select(pc => pc.Name)
                             .FirstOrDefault()
                         : null,
-                    CommunityName = u.Person.RegistrationAddress.Community != null
-                        ? u.Person.RegistrationAddress.Community.CommunityContents
+                    CommunityName = un.User.Person.RegistrationAddress.Community != null
+                        ? un.User.Person.RegistrationAddress.Community.CommunityContents
                             .Where(cc => cc.Language == language)
                             .Select(cc => cc.Name)
                             .FirstOrDefault()
                         : null,
                     StreetAndNumber =
-                        u.Person.RegistrationAddress != null ? u.Person.RegistrationAddress.StreetAndNumber : null
+                        un.User.Person.RegistrationAddress != null ? un.User.Person.RegistrationAddress.StreetAndNumber : null
                 },
                 ResidentialAddress = new
                 {
-                    RepublicName = u.Person.ResidentialAddress!.Republic != null
-                        ? u.Person.ResidentialAddress.Republic.RepublicContents
+                    RepublicName = un.User.Person.ResidentialAddress!.Republic != null
+                        ? un.User.Person.ResidentialAddress.Republic.RepublicContents
                             .Where(rc => rc.Language == language)
                             .Select(rc => rc.Name)
                             .FirstOrDefault()
                         : null,
-                    ProvinceName = u.Person.ResidentialAddress.Province != null
-                        ? u.Person.ResidentialAddress.Province.ProvinceContents
+                    ProvinceName = un.User.Person.ResidentialAddress.Province != null
+                        ? un.User.Person.ResidentialAddress.Province.ProvinceContents
                             .Where(pc => pc.Language == language)
                             .Select(pc => pc.Name)
                             .FirstOrDefault()
                         : null,
-                    CommunityName = u.Person.ResidentialAddress.Community != null
-                        ? u.Person.ResidentialAddress.Community.CommunityContents
+                    CommunityName = un.User.Person.ResidentialAddress.Community != null
+                        ? un.User.Person.ResidentialAddress.Community.CommunityContents
                             .Where(cc => cc.Language == language)
                             .Select(cc => cc.Name)
                             .FirstOrDefault()
                         : null,
                     StreetAndNumber =
-                        u.Person.ResidentialAddress != null ? u.Person.ResidentialAddress.StreetAndNumber : null
+                        un.User.Person.ResidentialAddress != null ? un.User.Person.ResidentialAddress.StreetAndNumber : null
                 },
                 Birthplace = new
                 {
-                    RepublicName = u.Person.Birthplace!.Republic != null
-                        ? u.Person.Birthplace.Republic.RepublicContents
+                    RepublicName = un.User.Person.Birthplace!.Republic != null
+                        ? un.User.Person.Birthplace.Republic.RepublicContents
                             .Where(rc => rc.Language == language)
                             .Select(rc => rc.Name)
                             .FirstOrDefault()
                         : null,
-                    ProvinceName = u.Person.Birthplace.Province != null
-                        ? u.Person.Birthplace.Province.ProvinceContents
+                    ProvinceName = un.User.Person.Birthplace.Province != null
+                        ? un.User.Person.Birthplace.Province.ProvinceContents
                             .Where(pc => pc.Language == language)
                             .Select(pc => pc.Name)
                             .FirstOrDefault()
                         : null,
-                    CommunityName = u.Person.Birthplace.Community != null
-                        ? u.Person.Birthplace.Community.CommunityContents
+                    CommunityName = un.User.Person.Birthplace.Community != null
+                        ? un.User.Person.Birthplace.Community.CommunityContents
                             .Where(cc => cc.Language == language)
                             .Select(cc => cc.Name)
                             .FirstOrDefault()
                         : null,
-                    StreetAndNumber = u.Person.Birthplace != null ? u.Person.Birthplace.StreetAndNumber : null
+                    StreetAndNumber = un.User.Person.Birthplace != null ? un.User.Person.Birthplace.StreetAndNumber : null
                 },
-                u.CreatedAt
+                un.User.CreatedAt
             });
 
         var users = await projectedQuery
