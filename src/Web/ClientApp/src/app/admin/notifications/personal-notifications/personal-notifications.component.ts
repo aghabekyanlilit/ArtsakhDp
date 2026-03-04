@@ -99,8 +99,7 @@ export class PersonalNotificationsComponent implements OnInit {
 
   protected readonly displayedColumns = [
     'userId',
-    'firstName',
-    'lastName',
+    'fullName',
     'socialCard',
     'createdAt',
   ];
@@ -160,6 +159,7 @@ export class PersonalNotificationsComponent implements OnInit {
       userId: new FormControl(),
       firstName: new FormControl(),
       lastName: new FormControl(),
+      middleName: new FormControl(),
       socialCard: new FormControl(),
       isRead: new FormControl(),
       fromCreated: new FormControl(),
@@ -265,6 +265,7 @@ export class PersonalNotificationsComponent implements OnInit {
       !!query.userId ||
       !!query.firstName ||
       !!query.lastName ||
+      !!query.middleName ||
       !!query.socialCard ||
       !!query.isRead ||
       !!query.fromCreated ||

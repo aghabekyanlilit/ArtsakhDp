@@ -19,6 +19,7 @@ export class GetUserNotificationsForUserQuery extends PaginatedQuery {
   userId?: string;
   firstName?: string;
   lastName?: string;
+  middleName?: string;
   socialCard?: string;
   isRead?: boolean;
   fromCreated?: string;
@@ -45,6 +46,7 @@ export class NotificationService {
       query.userId,
       query.firstName,
       query.lastName,
+      query.middleName,
       query.socialCard,
       query.isRead,
       query.fromCreated,

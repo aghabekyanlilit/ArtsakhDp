@@ -5185,7 +5185,7 @@ export interface INotificationsClient {
     notifications_GetUserNotifications(skipCount: number | undefined, filter: NotificationFilterType | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse>;
     notifications_GetActiveTechnicalNotifications(language: Language | undefined): Observable<TechnicalNotificationResponse[]>;
     notifications_GetUnreadCount(): Observable<number>;
-    notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: string | null | undefined, toCreated: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonalNotificationResponse>;
+    notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: string | null | undefined, toCreated: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonalNotificationResponse>;
     notifications_MarkAsRead(id: string): Observable<FileResponse>;
     notifications_MarkAllAsRead(): Observable<FileResponse>;
 }
@@ -5943,7 +5943,7 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: string | null | undefined, toCreated: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonalNotificationResponse> {
+    notifications_GetPersonalNotifications(language: Language | undefined, userId: string | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, isRead: boolean | null | undefined, fromCreated: string | null | undefined, toCreated: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonalNotificationResponse> {
         let url_ = this.baseUrl + "/api/Notifications/personal?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -5955,6 +5955,8 @@ export class NotificationsClient implements INotificationsClient {
             url_ += "FirstName=" + encodeURIComponent("" + firstName) + "&";
         if (lastName !== undefined && lastName !== null)
             url_ += "LastName=" + encodeURIComponent("" + lastName) + "&";
+        if (middleName !== undefined && middleName !== null)
+            url_ += "MiddleName=" + encodeURIComponent("" + middleName) + "&";
         if (socialCard !== undefined && socialCard !== null)
             url_ += "SocialCard=" + encodeURIComponent("" + socialCard) + "&";
         if (isRead !== undefined && isRead !== null)
@@ -15738,8 +15740,7 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
     id?: string;
     title?: string;
     body?: string | undefined;
-    firstName?: string;
-    lastName?: string;
+    fullName?: string;
     socialCard?: string;
     isRead?: boolean;
     createdAt?: Date;
@@ -15759,8 +15760,7 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
             this.id = _data["id"];
             this.title = _data["title"];
             this.body = _data["body"];
-            this.firstName = _data["firstName"];
-            this.lastName = _data["lastName"];
+            this.fullName = _data["fullName"];
             this.socialCard = _data["socialCard"];
             this.isRead = _data["isRead"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
@@ -15780,8 +15780,7 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
         data["id"] = this.id;
         data["title"] = this.title;
         data["body"] = this.body;
-        data["firstName"] = this.firstName;
-        data["lastName"] = this.lastName;
+        data["fullName"] = this.fullName;
         data["socialCard"] = this.socialCard;
         data["isRead"] = this.isRead;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
@@ -15794,8 +15793,7 @@ export interface IPersonalNotificationResponse {
     id?: string;
     title?: string;
     body?: string | undefined;
-    firstName?: string;
-    lastName?: string;
+    fullName?: string;
     socialCard?: string;
     isRead?: boolean;
     createdAt?: Date;

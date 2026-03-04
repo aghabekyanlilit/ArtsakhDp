@@ -5150,7 +5150,7 @@
             "x-position": 4
           },
           {
-            "name": "SocialCard",
+            "name": "MiddleName",
             "in": "query",
             "schema": {
               "type": "string",
@@ -5159,13 +5159,22 @@
             "x-position": 5
           },
           {
+            "name": "SocialCard",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
             "name": "IsRead",
             "in": "query",
             "schema": {
               "type": "boolean",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 7
           },
           {
             "name": "FromCreated",
@@ -5174,7 +5183,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 7
+            "x-position": 8
           },
           {
             "name": "ToCreated",
@@ -5183,7 +5192,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 8
+            "x-position": 9
           },
           {
             "name": "PageNumber",
@@ -5192,7 +5201,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 9
+            "x-position": 10
           },
           {
             "name": "PageSize",
@@ -5201,7 +5210,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 10
+            "x-position": 11
           }
         ],
         "responses": {
@@ -12569,10 +12578,7 @@
             "type": "string",
             "nullable": true
           },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
+          "fullName": {
             "type": "string"
           },
           "socialCard": {

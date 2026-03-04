@@ -1,5 +1,6 @@
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.CurrentUsers;
@@ -8,6 +9,7 @@ using ArtsakhApp.Application.Notifications.Interfaces;
 using ArtsakhApp.Application.Notifications.Models.Commands;
 using ArtsakhApp.Application.Notifications.Models.Queries;
 using ArtsakhApp.Application.Notifications.Models.Responses;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Notifications.Services;
@@ -88,6 +90,13 @@ public class UserNotificationService(
             );
         }
 
+        if (!string.IsNullOrWhiteSpace(request.MiddleName))
+        {
+            query = query.Where(un =>
+                un.User.Person.PersonTranslations.Any(t => t.MiddleName.Contains(request.MiddleName))
+            );
+        }
+
         query = query.OrderByDescending(un => un.Notification.Created);
 
         var pagedNotifications = await query
@@ -100,10 +109,7 @@ public class UserNotificationService(
                 un.Notification.Created,
                 un.User.PersonId,
                 un.User.Person.SocialCard,
-                Translation = un.User.Person.PersonTranslations
-                    .Where(t => t.Language == langCode)
-                    .Select(t => new { t.FirstName, t.LastName })
-                    .FirstOrDefault(),
+                PersonTranslations = un.User.Person.PersonTranslations.ToList(),
                 CreatedById = un.Notification.CreatedBy
             })
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
@@ -130,6 +136,8 @@ public class UserNotificationService(
                     : creator.UserName)
                 : string.Empty;
 
+            var fullName = TranslationHelper.GetFullName(un.PersonTranslations, langCode, true);
+
             return new PersonalNotificationResponse
             {
                 Id = un.Id,
@@ -137,8 +145,7 @@ public class UserNotificationService(
                 Body = un.Body,
                 CreatedAt = un.Created,
                 IsRead = un.IsRead,
-                FirstName = un.Translation?.FirstName ?? string.Empty,
-                LastName = un.Translation?.LastName ?? string.Empty,
+                FullName = fullName,
                 SocialCard = un.SocialCard,
                 CreatedByFullName = createdByFullName ?? string.Empty
             };
