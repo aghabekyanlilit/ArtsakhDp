@@ -10,4 +10,5 @@ public class PersonalNotificationResponse
     public bool IsRead { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
     public string CreatedByFullName { get; init; }
+    public string UserId { get; init; }
 }

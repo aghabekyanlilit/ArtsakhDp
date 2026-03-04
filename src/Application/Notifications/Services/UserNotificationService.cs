@@ -60,7 +60,7 @@ public class UserNotificationService(
 
         var query = context.UserNotifications
             .AsNoTracking()
-            .Where(un =>         (string.IsNullOrEmpty(request.UserId) || un.UserId == request.UserId)
+            .Where(un => (string.IsNullOrEmpty(request.UserId) || un.UserId == request.UserId)
                              && un.Notification.Category == NotificationCategory.Personal
                              && un.Notification.NotificationUserFilter == null);
 
@@ -107,6 +107,7 @@ public class UserNotificationService(
                 un.Notification.Title,
                 un.Notification.Body,
                 un.Notification.Created,
+                un.UserId,
                 un.User.PersonId,
                 un.User.Person.SocialCard,
                 PersonTranslations = un.User.Person.PersonTranslations.ToList(),
@@ -147,7 +148,8 @@ public class UserNotificationService(
                 IsRead = un.IsRead,
                 FullName = fullName,
                 SocialCard = un.SocialCard,
-                CreatedByFullName = createdByFullName ?? string.Empty
+                CreatedByFullName = createdByFullName ?? string.Empty,
+                UserId = un.UserId
             };
         }).ToList();
 

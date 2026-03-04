@@ -15745,6 +15745,7 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
     isRead?: boolean;
     createdAt?: Date;
     createdByFullName?: string;
+    userId?: string;
 
     constructor(data?: IPersonalNotificationResponse) {
         if (data) {
@@ -15765,6 +15766,7 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
             this.isRead = _data["isRead"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
             this.createdByFullName = _data["createdByFullName"];
+            this.userId = _data["userId"];
         }
     }
 
@@ -15785,6 +15787,7 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
         data["isRead"] = this.isRead;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         data["createdByFullName"] = this.createdByFullName;
+        data["userId"] = this.userId;
         return data;
     }
 }
@@ -15798,6 +15801,7 @@ export interface IPersonalNotificationResponse {
     isRead?: boolean;
     createdAt?: Date;
     createdByFullName?: string;
+    userId?: string;
 }
 
 export class UpdatePersonNameCommand implements IUpdatePersonNameCommand {

@@ -48,7 +48,7 @@ public class CoOwnersController(ICoOwnerService coOwnerService) : ApiControllerB
         return result;
     }
 
-    [Authorize(Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     [HttpGet]
     public async Task<ActionResult<PaginatedList<CoOwnerResponse>>> GetCoOwners(
        [FromQuery] GetCoOwnersQuery query,

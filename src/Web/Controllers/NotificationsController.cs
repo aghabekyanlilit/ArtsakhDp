@@ -4,6 +4,7 @@ using ArtsakhApp.Application.Notifications.Models.Commands;
 using ArtsakhApp.Application.Notifications.Models.Queries;
 using ArtsakhApp.Application.Notifications.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,6 +21,7 @@ public class NotificationsController(
     ITechnicalNotificationService technicalNotificationService) : ApiControllerBase
 {
     [HttpPost("by-query")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<Guid>> CreateByFilter([FromBody] CreateNotificationByFilterCommand request,
         CancellationToken cancellationToken)
     {
@@ -28,6 +30,7 @@ public class NotificationsController(
     }
     
     [HttpPost("by-users")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<Guid>> CreateByUsers([FromBody] CreateNotificationByUsersCommand request,
         CancellationToken cancellationToken)
     {
@@ -36,6 +39,7 @@ public class NotificationsController(
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await notificationManager.DeleteAsync(id, cancellationToken);
@@ -43,6 +47,7 @@ public class NotificationsController(
     }
     
     [HttpPut("{id:guid}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateNotificationCommand request, CancellationToken cancellationToken)
     {
         await notificationManager.UpdateAsync(id, request, cancellationToken);
@@ -50,6 +55,7 @@ public class NotificationsController(
     }
 
     [HttpGet("{id:guid}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<NotificationResponse>> GetById(Guid id, [FromQuery] Language language, CancellationToken cancellationToken)
     {
         var result = await notificationReader.GetByIdAsync(id, language, cancellationToken);
@@ -57,6 +63,7 @@ public class NotificationsController(
     }
 
     [HttpGet("paginated")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<PaginatedList<NotificationResponse>>> GetPaginated(
         [FromQuery] GetPaginatedNotificationQuery query,
         CancellationToken cancellationToken)
@@ -66,6 +73,7 @@ public class NotificationsController(
     }
     
     [HttpGet("{id:guid}/people/paginated")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<PaginatedList<PersonForNotificationResponse>>> GetPeoplePaginated(
         Guid id,
         [FromQuery] GetNotificationPeopleRequest query,
@@ -77,6 +85,7 @@ public class NotificationsController(
     }
 
     [HttpPost("create-for-user")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<Guid>> CreateForUser(
         [FromBody] CreateNotificationForUserCommand command,
         CancellationToken cancellationToken)
@@ -87,6 +96,7 @@ public class NotificationsController(
     }
 
     [HttpPost("technical")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<Guid>> CreateTechnical(
         [FromBody] CreateTechnicalNotificationCommand request,
         CancellationToken cancellationToken)
@@ -121,6 +131,7 @@ public class NotificationsController(
     }
 
     [HttpGet("technical")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<PaginatedList<TechnicalNotificationResponse>>> GetTechnicalNotifications(
         [FromQuery] GetTechnicalNotificationsQuery query,
         CancellationToken cancellationToken)
@@ -132,6 +143,7 @@ public class NotificationsController(
     }
 
     [HttpGet("personal")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<PaginatedList<PersonalNotificationResponse>>> GetPersonalNotifications(
         [FromQuery] GetUserNotificationsForUserQuery query,
         CancellationToken cancellationToken)

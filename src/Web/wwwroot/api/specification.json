@@ -12593,6 +12593,9 @@
           },
           "createdByFullName": {
             "type": "string"
+          },
+          "userId": {
+            "type": "string"
           }
         }
       },

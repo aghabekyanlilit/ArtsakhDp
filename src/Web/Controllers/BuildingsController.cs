@@ -119,7 +119,7 @@ public class BuildingsController(IBuildingService buildingService) : ApiControll
         return Ok(buildings);
     }
 
-    [Authorize(Policy = Policies.EmployeeOnly)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     [HttpGet("family-buildings")]
     public async Task<ActionResult<List<BuildingResponse>>> GetFamilyBuildings(
         [FromQuery] GetFamilyBuildingsQuery query,
