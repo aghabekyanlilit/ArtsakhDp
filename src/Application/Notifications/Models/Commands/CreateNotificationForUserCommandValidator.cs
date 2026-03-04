@@ -8,10 +8,20 @@ public class CreateNotificationForUserCommandValidator : AbstractValidator<Creat
     public CreateNotificationForUserCommandValidator()
     {
         RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty);
+            .NotEmpty()
+            .WithMessage(ValidationMessage.NotEmpty)
+            .NotNull()
+            .WithMessage(ValidationMessage.Required);
 
         RuleFor(x => x.Title)
-            .NotEmpty().WithMessage(ValidationMessage.NotEmpty);
+            .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .NotNull()
+            .WithMessage(ValidationMessage.Required);
+
+        RuleFor(x => x.Body)
+           .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+           .NotNull()
+           .WithMessage(ValidationMessage.Required);
 
         When(x => x.SendingTypes != null && x.SendingTypes.Any(), () =>
         {
