@@ -3,6 +3,7 @@ using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses.Base;
 using ArtsakhApp.Application.People.Queries;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -33,6 +34,7 @@ public class PeopleQueriesController(
     }
 
     [HttpGet("for-notifications")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<PaginatedList<PersonForNotificationResponse>>> GetPeopleForNotification(
         [FromQuery] GetPeopleForNotificationQuery query,
         CancellationToken cancellationToken)
