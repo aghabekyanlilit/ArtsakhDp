@@ -51,10 +51,14 @@ public class ActionHistoryService(
         var actionHistories =
              from history in context.ActionHistories
              join user in context.Users on history.PerformedByUserId equals user.Id
+             join notification in context.Notifications
+                on history.EntityId equals notification.Id into notificationJoin
+             from notification in notificationJoin.DefaultIfEmpty()
              orderby history.PerformedAt descending
              select new
              {
                  history.Id,
+                 history.EntityId,
                  history.EntityType,
                  history.EventType,
                  history.Comment,
@@ -63,7 +67,14 @@ public class ActionHistoryService(
                  history.TargetDisplayName,
                  user.Email,
                  user.EmployeeProfile,
-                 user.Person.PersonTranslations
+                 user.Person.PersonTranslations,
+                 NotificationCategory = notification != null
+                    ? notification.Category
+                    : (NotificationCategory?)null,
+
+                 UserCount = notification != null
+                    ? notification.UserNotifications.Count
+                    : 0
              };
 
         if (query.EntityType.HasValue && query.EntityType != EntityType.None)
@@ -128,11 +139,27 @@ public class ActionHistoryService(
                 performedByUserFullName = "Superadmin";
             }
 
+            NotificationDeliveryScope? deliveryScope = null;
+
+            if (history.EntityType == EntityType.Notification)
+            {
+                var isTechnical = history.NotificationCategory == NotificationCategory.Technical;
+                var isGroup = history.UserCount > 1;
+
+                deliveryScope = isTechnical
+                    ? NotificationDeliveryScope.Technical
+                    : isGroup
+                        ? NotificationDeliveryScope.Group
+                        : NotificationDeliveryScope.Personal;
+            }
+
             return new ActionHistoryResponse
             {
                 Id = history.Id,
+                EntityId = history.EntityId,
                 EntityType = history.EntityType,
                 EventType = history.EventType,
+                NotificationDeliveryScope = deliveryScope,
                 TargetDisplayName = history.TargetDisplayName,
                 Comment = history.Comment,
                 PerformedByRole = history.PerformedByRole,

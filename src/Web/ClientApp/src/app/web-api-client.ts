@@ -10601,8 +10601,10 @@ export interface IPaginatedListOfActionHistoryResponse {
 
 export class ActionHistoryResponse implements IActionHistoryResponse {
     id?: string;
+    entityId?: string;
     entityType?: EntityType;
     eventType?: HistoryEventType;
+    notificationDeliveryScope?: NotificationDeliveryScope | undefined;
     targetDisplayName?: string | undefined;
     comment?: string | undefined;
     performedByRole?: string | undefined;
@@ -10622,8 +10624,10 @@ export class ActionHistoryResponse implements IActionHistoryResponse {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
+            this.entityId = _data["entityId"];
             this.entityType = _data["entityType"];
             this.eventType = _data["eventType"];
+            this.notificationDeliveryScope = _data["notificationDeliveryScope"];
             this.targetDisplayName = _data["targetDisplayName"];
             this.comment = _data["comment"];
             this.performedByRole = _data["performedByRole"];
@@ -10643,8 +10647,10 @@ export class ActionHistoryResponse implements IActionHistoryResponse {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
+        data["entityId"] = this.entityId;
         data["entityType"] = this.entityType;
         data["eventType"] = this.eventType;
+        data["notificationDeliveryScope"] = this.notificationDeliveryScope;
         data["targetDisplayName"] = this.targetDisplayName;
         data["comment"] = this.comment;
         data["performedByRole"] = this.performedByRole;
@@ -10657,8 +10663,10 @@ export class ActionHistoryResponse implements IActionHistoryResponse {
 
 export interface IActionHistoryResponse {
     id?: string;
+    entityId?: string;
     entityType?: EntityType;
     eventType?: HistoryEventType;
+    notificationDeliveryScope?: NotificationDeliveryScope | undefined;
     targetDisplayName?: string | undefined;
     comment?: string | undefined;
     performedByRole?: string | undefined;
@@ -10701,6 +10709,12 @@ export enum HistoryEventType {
     Rejected = 14,
     Deactivated = 15,
     Reactivated = 16,
+}
+
+export enum NotificationDeliveryScope {
+    Personal = 1,
+    Group = 2,
+    Technical = 3,
 }
 
 export enum Language {
