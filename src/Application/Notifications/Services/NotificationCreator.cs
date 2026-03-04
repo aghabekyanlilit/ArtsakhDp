@@ -1,6 +1,7 @@
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application.ActionHistories;
+using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.Notifications.Interfaces;
@@ -19,7 +20,8 @@ public class NotificationCreator(
     IPersonQueryService personQueryService,
     //ILogger<NotificationService> logger,
     IActionHistoryService actionHistoryService,
-    INotificationHub notificationHub)
+    INotificationHub notificationHub,
+    ICurrentUserService currentUserService)
     : INotificationCreator
 {
     private const int BatchSize = 300;
@@ -187,6 +189,11 @@ public class NotificationCreator(
 
         notification.Category = NotificationCategory.Personal;
         notification.TargetUserType = NotificationTargetUserType.Customer;
+
+        if (command.UserId == currentUserService.Id)
+        {
+            throw new RestApiResponseException("You cannot send a personal notification to yourself.");
+        }
 
         var user = await context.Users.FirstOrDefaultAsync(u => u.Id == command.UserId, cancellationToken)
             ?? throw new ArgumentException($"User with Id {command.UserId} not found");
