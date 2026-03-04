@@ -17,6 +17,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ChatWindowComponent } from '../shared/chat/chat-window/chat-window.component';
 import { CreateGroupDialogComponent } from './create-group-dialog/create-group-dialog.component';
 import { GroupSettingsDialogComponent } from './group-settings-dialog/group-settings-dialog.component';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import {
   ChatMessageResponse,
   ConversationMessagesClient,
@@ -661,7 +662,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
   openCreateGroupDialog() {
     const dialogRef = this.#dialog.open(CreateGroupDialogComponent, {
-      width: '450px',
+      width: '550px',
       panelClass: 'create-group-dialog-container',
       autoFocus: false,
     });
@@ -683,7 +684,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     if (!activeConv) return;
     console.log(activeConv);
     this.#dialog.open(GroupSettingsDialogComponent, {
-      width: '450px',
+      width: '550px',
       panelClass: 'group-settings-dialog-container',
       autoFocus: false,
       data: { conversation: activeConv },
@@ -719,42 +720,52 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     const participantUserId = activeConv?.participant?.userId;
     if (!participantUserId) return;
 
-    this.isSubmitting.set(true);
+    const isBlocking = !this.isBlockedByMe();
+    const translationKey = isBlocking ? 'supportChat.confirmBlockUser' : 'supportChat.confirmUnblockUser';
 
-    if (this.isBlockedByMe()) {
-      const cmd = new UnblockUserCommand();
-      cmd.userId = participantUserId;
-      this.#conversationUsersClient.conversationUsers_UnblockUser(cmd)
-        .pipe(
-          takeUntilDestroyed(this.#destroyRef),
-          tap(() => {
-            this.isSubmitting.set(false);
-            if (activeConv && activeConv.participant) {
-              activeConv.participant.isBlockedByMe = false;
-            }
-          }),
-          catchError(() => {
-            this.isSubmitting.set(false);
-            return EMPTY;
-          })
-        ).subscribe();
-    } else {
-      const cmd = new BlockUserCommand();
-      cmd.userId = participantUserId;
-      this.#conversationUsersClient.conversationUsers_BlockUser(cmd)
-        .pipe(
-          takeUntilDestroyed(this.#destroyRef),
-          tap(() => {
-            this.isSubmitting.set(false);
-            if (activeConv && activeConv.participant) {
-              activeConv.participant.isBlockedByMe = true;
-            }
-          }),
-          catchError(() => {
-            this.isSubmitting.set(false);
-            return EMPTY;
-          })
-        ).subscribe();
-    }
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant(translationKey);
+
+    dialogRef.afterClosed().subscribe((res) => {
+      if (!res) return;
+
+      this.isSubmitting.set(true);
+
+      if (!isBlocking) {
+        const cmd = new UnblockUserCommand();
+        cmd.userId = participantUserId;
+        this.#conversationUsersClient.conversationUsers_UnblockUser(cmd)
+          .pipe(
+            takeUntilDestroyed(this.#destroyRef),
+            tap(() => {
+              this.isSubmitting.set(false);
+              if (activeConv && activeConv.participant) {
+                activeConv.participant.isBlockedByMe = false;
+              }
+            }),
+            catchError(() => {
+              this.isSubmitting.set(false);
+              return EMPTY;
+            })
+          ).subscribe();
+      } else {
+        const cmd = new BlockUserCommand();
+        cmd.userId = participantUserId;
+        this.#conversationUsersClient.conversationUsers_BlockUser(cmd)
+          .pipe(
+            takeUntilDestroyed(this.#destroyRef),
+            tap(() => {
+              this.isSubmitting.set(false);
+              if (activeConv && activeConv.participant) {
+                activeConv.participant.isBlockedByMe = true;
+              }
+            }),
+            catchError(() => {
+              this.isSubmitting.set(false);
+              return EMPTY;
+            })
+          ).subscribe();
+      }
+    });
   }
 }

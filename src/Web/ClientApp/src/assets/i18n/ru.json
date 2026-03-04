@@ -16,6 +16,7 @@
   "disableReason": "Причина деактивации",
   "lostProperty": "Утерянное имущество",
   "noDataYet": "Пока нет данных",
+  "noData": "Данных нет",
   "minimum": "Минимум",
   "maximum": "Максимум",
   "amd": "AMD",
@@ -743,7 +744,21 @@
     "startNewConversation": "Наша служба поддержки готова помочь. Начните новый диалог.",
     "typeMessage": "Введите сообщение...",
     "noConversationsFound": "Диалог с запрошенными данными не найден.",
-    "userMessagingUnavailable": "Пользователю невозможно написать"
+    "userMessagingUnavailable": "Пользователю невозможно написать",
+    "confirmBlockUser": "Вы уверены, что хотите заблокировать этого пользователя?",
+    "confirmUnblockUser": "Вы уверены, что хотите разблокировать этого пользователя?",
+    "groupSettings": "Настройки группы",
+    "groupName": "Название группы",
+    "members": "Участники",
+    "addMember": "Добавить участника",
+    "you": "Вы",
+    "deleteGroup": "Удалить группу",
+    "leaveGroup": "Покинуть группу",
+    "createGroup": "Создать группу",
+    "settings": "Настройки",
+    "info": "Информация",
+    "unblockUser": "Разблокировать",
+    "blockUser": "Заблокировать"
   },
   "nots": {
     "title": "Уведомления",
@@ -782,5 +797,14 @@
     "landsCount": "Земельные участки",
     "movablePropertiesCount": "Движимое имущество",
     "legalPeopleCount": "Юридические лица"
+  },
+  "common": {
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "close": "Закрыть",
+    "add": "Добавить",
+    "create": "Создать",
+    "next": "Далее",
+    "back": "Назад"
   }
 }

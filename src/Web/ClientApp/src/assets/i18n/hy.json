@@ -16,6 +16,7 @@
   "disableReason": "Ապաակտիվացման պատճառը",
   "lostProperty": "Կորցրած ունեցվածք",
   "noDataYet": "Դեռևս տվյալներ չկան",
+  "noData": "Տվյալներ չկան",
   "minimum": "Նվազագույն",
   "maximum": "Առավելագույն",
   "amd": "AMD",
@@ -733,7 +734,21 @@
     "startNewConversation": "Մեր աջակցության թիմը պատրաստ է օգնել։ Սկսեք նոր զրույց։",
     "typeMessage": "Գրեք հաղորդագրություն...",
     "noConversationsFound": "Որոնվող տվյալով երկխոսություն չի գտնվել։",
-    "userMessagingUnavailable": "Օգտատիրոջը հնարավոր չէ գրել"
+    "userMessagingUnavailable": "Օգտատիրոջը հնարավոր չէ գրել",
+    "confirmBlockUser": "Համոզվա՞ծ եք, որ ցանկանում եք արգելափակել այս օգտատիրոջը:",
+    "confirmUnblockUser": "Համոզվա՞ծ եք, որ ցանկանում եք ապաարգելափակել այս օգտատիրոջը:",
+    "groupSettings": "Խմբի կարգավորումներ",
+    "groupName": "Խմբի անունը",
+    "members": "Անդամներ",
+    "addMember": "Ավելացնել անդամ",
+    "you": "Դուք",
+    "deleteGroup": "Ջնջել խումբը",
+    "leaveGroup": "Լքել խումբը",
+    "createGroup": "Ստեղծել խումբ",
+    "settings": "Կարգավորումներ",
+    "info": "Տեղեկություն",
+    "unblockUser": "Ապաարգելափակել",
+    "blockUser": "Արգելափակել"
   },
   "nots": {
     "title": "Ծանուցումներ",
@@ -772,5 +787,14 @@
     "landsCount": "Հողամասեր",
     "movablePropertiesCount": "Շարժական գույք",
     "legalPeopleCount": "Իրավաբանական անձինք"
+  },
+  "common": {
+    "cancel": "Չեղարկել",
+    "save": "Պահպանել",
+    "close": "Փակել",
+    "add": "Ավելացնել",
+    "create": "Ստեղծել",
+    "next": "Առաջ",
+    "back": "Ետ"
   }
 }
