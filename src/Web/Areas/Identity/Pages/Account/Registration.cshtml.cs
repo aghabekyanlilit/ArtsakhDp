@@ -249,6 +249,8 @@ public class Registration : PageModel
         try
         {
             var userId = await _registrationService.RegisterAsync(registrationRequest, cancellationToken);
+            TempData.Remove("ResendTime");
+            TempData.Remove("SubscriberId");
             TempData["TempUserId"] = userId.ToString();
 
             return RedirectToPage($"./PhoneVerification");

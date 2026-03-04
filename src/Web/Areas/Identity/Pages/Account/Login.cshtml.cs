@@ -84,6 +84,10 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
         {
+            TempData.Remove("ResendTime");
+            TempData.Remove("SubscriberId");
+            TempData.Remove("CodeSent");
+
             if (User?.Identity?.IsAuthenticated == true)
             {
                 var defaultUrl = _configuration["Urls:CustomerUrl"] ?? "/";
@@ -167,12 +171,16 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
 
             if (_userManager.SupportsUserPhoneNumber && !await _userManager.IsPhoneNumberConfirmedAsync(user))
             {
+                TempData.Remove("ResendTime");
+                TempData.Remove("SubscriberId");
                 TempData["TempUserId"] = user.Id;
                 return RedirectToPage($"./PhoneVerification");
             }
 
             if (_userManager.SupportsUserEmail && !await _userManager.IsEmailConfirmedAsync(user))
             {
+                TempData.Remove("ResendTime");
+                TempData.Remove("SubscriberId");
                 TempData["TempUserId"] = user.Id;
                 return RedirectToPage("./EmailVerification");
             }
@@ -219,6 +227,7 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
                 //user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(TwoFactorCodeSendLimitMinutes);
                 //await _userManager.UpdateAsync(user);
 
+                TempData.Remove("CodeSent");
                 return RedirectToPage($"./LoginWith2fa", new { ReturnUrl = returnUrl });
             }
 
@@ -234,6 +243,6 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
             return Page();
 
             // If we got this far, something failed, redisplay form
-        }
+        } 
     }
 }

@@ -75,6 +75,12 @@ public class ForgotPassword(SignInManager<User> signInManager,
             return Page();
         }
 
+        if (user.DisableDate != null || await _userManager.IsLockedOutAsync(user))
+        {
+            ModelState.AddModelError("Default",
+                _sharedLocalizer.Get(ValidationMessage.AccountLockout));
+            return Page();
+        }
         //var result = await mediator.Send(new RequestPasswordResetCommand(Input.Username), cancellationToken);
         //await _signInManager.SignInAsync(user, isPersistent: false, authenticationMethod: "ResetPassword");
 

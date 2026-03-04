@@ -50,8 +50,7 @@ public class EmailVerification : PageModel
         TempData.Keep("SubscriberId");
 
         if (!TempData.TryGetValue("ResendTime", out var stored) ||
-            !DateTime.TryParse(stored?.ToString(), out var storedResendTime) ||
-            storedResendTime <= DateTime.UtcNow)
+            !DateTime.TryParse(stored?.ToString(), out var storedResendTime))
         {
             await TrySendVerificationCodeAsync(tempUserId, subscriberId!, VerificationCodeType.EmailVerification, cancellationToken);
         }
@@ -93,6 +92,8 @@ public class EmailVerification : PageModel
 
             if (response.Succeeded)
             {
+                TempData.Remove("ResendTime");
+                TempData.Remove("SubscriberId");
                 return RedirectToPage("./Login");
             }
 

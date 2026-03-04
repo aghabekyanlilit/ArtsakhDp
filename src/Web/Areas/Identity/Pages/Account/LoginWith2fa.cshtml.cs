@@ -58,9 +58,13 @@ public class LoginWith2fa : PageModel
 
         if (await HandleLockoutAsync(user)) return Page();
 
-        await SendCodeIfNeededAsync(user);
+        if (TempData["CodeSent"] == null)
+        {
+            await SendCodeIfNeededAsync(user);
+        }
 
         SetLockoutCountdown(user);
+        TempData.Keep("CodeSent");
 
         return Page();
     }
@@ -128,6 +132,7 @@ public class LoginWith2fa : PageModel
         await SendTwoFactorCodeAsync(user, now);
 
         SetLockoutCountdown(user);
+        TempData.Keep("CodeSent");
 
         return RedirectToPage();
     }
@@ -168,6 +173,7 @@ public class LoginWith2fa : PageModel
 
         if (sent)
         {
+            TempData["CodeSent"] = true;
             user.CodeLockoutEndTime = now.AddMinutes(TwoFactorCodeSendLimitMinutes);
             await _userManager.UpdateAsync(user);
             _logger.LogInformation("2FA code sent.");
