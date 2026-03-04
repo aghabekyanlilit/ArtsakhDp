@@ -47,12 +47,12 @@ public class RegistrationModel
         ErrorMessageResourceName = ValidationMessage.Required)]
     public string Birthdate { set; get; }
 
-    public Boolean IsLocalCitizen { set; get; }
-
     //[Range(typeof(bool), "true", "true",
     //    ErrorMessageResourceType = typeof(SharedResource),
     //    ErrorMessageResourceName = ValidationMessage.Required)]
     public bool HasAcceptedTerms { set; get; }
+
+    public bool IsLocalCitizen { get; set; }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
@@ -137,6 +137,11 @@ public class Registration : PageModel
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken = default)
     {
         await Task.Delay(1000);
+
+        if (!RegistrationModel.HasAcceptedTerms)
+        {
+            ModelState.AddModelError("RegistrationModel.HasAcceptedTerms", _sharedLocalizer.Get(ValidationMessage.Required));
+        }
 
         if (!RegistrationModel.IsLocalCitizen)
         {

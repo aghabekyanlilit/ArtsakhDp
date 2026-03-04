@@ -338,8 +338,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
         {
           email: new FormControl(false),
           sms: new FormControl(false),
-        },
-        { validators: atLeastOneRequired(['email', 'sms']) },
+        }
       ),
     });
   }

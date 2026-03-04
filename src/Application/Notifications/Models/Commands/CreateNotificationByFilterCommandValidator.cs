@@ -13,13 +13,11 @@ public class CreateNotificationByFilterCommandValidator : AbstractValidator<Crea
         RuleFor(x => x.Body)
           .NotEmpty().WithMessage(ValidationMessage.NotEmpty);
 
-        RuleFor(x => x.SendingTypes)
-            .NotNull().WithMessage(ValidationMessage.NotNull)
-            .Must(x => x.Any())
-            .WithMessage(ValidationMessage.NotEmpty);
-
-        RuleForEach(x => x.SendingTypes)
-            .Must(value => Enum.IsDefined(typeof(NotificationSendingType), value))
-            .WithMessage((model, value) => $"Invalid sending type: {value}");
+        When(x => x.SendingTypes != null && x.SendingTypes.Any(), () =>
+        {
+            RuleForEach(x => x.SendingTypes)
+                .Must(value => Enum.IsDefined(typeof(NotificationSendingType), value))
+                .WithMessage((model, value) => $"Invalid sending type: {value}");
+        });
     }
 }

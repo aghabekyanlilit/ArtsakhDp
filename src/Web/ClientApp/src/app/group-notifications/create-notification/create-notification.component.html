@@ -360,15 +360,6 @@
                 "notifications.Sms" | translate
               }}</mat-checkbox>
             </ng-container>
-            <div
-              class="error error-font"
-              *ngIf="
-                secondForm.get('body').touched &&
-                secondForm.get('sendingTypes').hasError('atLeastOne')
-              "
-            >
-              {{ "validationMessages.atLeastOneRequired" | translate }}
-            </div>
           </div>
           <div class="flex-row-between w-100">
             <button type="button" mat-button matStepperPrevious>
