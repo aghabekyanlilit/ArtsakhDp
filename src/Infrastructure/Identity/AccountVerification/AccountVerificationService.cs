@@ -1,8 +1,11 @@
-using ArtsakhApp.Application.Identity.AccountVerification;
 ﻿using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Settings;
+using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.CurrentUsers;
+using ArtsakhApp.Application.Identity.AccountVerification;
+using ArtsakhApp.Application.Identity.AccountVerification.Models.Commands;
 using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Application.TimeProvider;
@@ -11,9 +14,9 @@ using ArtsakhApp.Application.VerificationCodes.Models.Commands;
 using ArtsakhApp.Application.VerificationCodes.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using ArtsakhApp.Application.Identity.AccountVerification.Models.Commands;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace ArtsakhApp.Infrastructure.Identity.AccountVerification;
 
@@ -25,6 +28,7 @@ public class AccountVerificationService : IAccountVerificationService
     private readonly ICurrentUserService _currentUserService;
     private readonly ISmsSenderService _smsSenderService;
     private readonly IDateTime _dateTime;
+    private readonly VerificationCodeSetting _verificationCodeSetting;
 
     public AccountVerificationService(
         UserManager<User> userManager,
@@ -32,7 +36,8 @@ public class AccountVerificationService : IAccountVerificationService
         ITempUserService tempUserService,
         ICurrentUserService currentUserService,
         ISmsSenderService smsSenderService,
-        IDateTime dateTime)
+        IDateTime dateTime,
+        IApplicationSettings settings)
     {
         _userManager = userManager;
         _verificationCodeService = verificationCodeService;
@@ -40,6 +45,7 @@ public class AccountVerificationService : IAccountVerificationService
         _currentUserService = currentUserService;
         _smsSenderService = smsSenderService;
         _dateTime = dateTime;
+        _verificationCodeSetting = settings.VerificationCodeSetting;
     }
 
     public async Task<Result<SmsResponse>> SendVerificationCodeAsync(string userId, string subscriberId, VerificationCodeType codeType, CancellationToken cancellationToken)
@@ -102,9 +108,17 @@ public class AccountVerificationService : IAccountVerificationService
         if (user == null || string.IsNullOrWhiteSpace(user.PhoneNumber))
             throw new RestApiResponseException("User or phone number not found.");
 
+        if (user.TwoFactorAttemptsCount >= _verificationCodeSetting.TwoFactorAttemptsMaxCnt)
+        {
+            throw new RestApiResponseException(ErrorMessage.ExceededMessageAttempts);
+        }
+
         var token = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultPhoneProvider);
 
         await _smsSenderService.SendMessage(user.PhoneNumber, $"Your verification code is: {token}");
+
+        user.TwoFactorAttemptsCount++;
+        await _userManager.UpdateAsync(user);
 
         var resendTime = _dateTime.Now.AddMinutes(2);
 
@@ -128,6 +142,9 @@ public class AccountVerificationService : IAccountVerificationService
         var isValid = await _userManager.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultPhoneProvider, request.Code);
         if (!isValid)
             throw new RestApiResponseException("Invalid or expired code.");
+
+        user.TwoFactorAttemptsCount = 0;
+        await _userManager.UpdateAsync(user);
     }
 
     private static bool IsContactAlreadyConfirmed(User tempUser, VerificationCodeType codeType) => codeType switch

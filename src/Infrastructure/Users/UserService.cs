@@ -202,6 +202,7 @@ public class UserService : IUserService
 
         user.SmsVerificationAttempts = 0;
         user.EmailVerificationAttempts = 0;
+        user.TwoFactorAttemptsCount = 0;
         user.MessageAttemptsLockoutEnd = null;
 
         await _userManager.UpdateAsync(user);

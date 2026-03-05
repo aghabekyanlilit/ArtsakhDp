@@ -2435,6 +2435,16 @@
               "type": "string"
             },
             "x-position": 3
+          },
+          {
+            "name": "AssetOwnerPersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 4
           }
         ],
         "responses": {
@@ -3183,6 +3193,50 @@
         "security": [
           {
             "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/Users/{userId}/reset-verification-attempts": {
+      "put": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "Users_ResetVerificationAttempts",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": [
+              "SuperAdmin",
+              "Admin",
+              "Coordinator",
+              "Operator"
+            ]
           }
         ]
       }
@@ -7199,6 +7253,16 @@
               "type": "string"
             },
             "x-position": 3
+          },
+          {
+            "name": "AssetOwnerPersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 4
           }
         ],
         "responses": {
@@ -10096,11 +10160,23 @@
             "type": "string",
             "format": "guid"
           },
+          "entityId": {
+            "type": "string",
+            "format": "guid"
+          },
           "entityType": {
             "$ref": "#/components/schemas/EntityType"
           },
           "eventType": {
             "$ref": "#/components/schemas/HistoryEventType"
+          },
+          "notificationDeliveryScope": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotificationDeliveryScope"
+              }
+            ]
           },
           "targetDisplayName": {
             "type": "string",
@@ -10202,6 +10278,20 @@
           16
         ]
       },
+      "NotificationDeliveryScope": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Personal",
+          "Group",
+          "Technical"
+        ],
+        "enum": [
+          1,
+          2,
+          3
+        ]
+      },
       "Language": {
         "type": "integer",
         "description": "",
@@ -10232,6 +10322,10 @@
             "items": {
               "$ref": "#/components/schemas/CoOwnerWithPercentage"
             }
+          },
+          "assetOwnerPersonId": {
+            "type": "string",
+            "format": "guid"
           }
         }
       },
@@ -13167,8 +13261,7 @@
             "type": "string"
           },
           "body": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "sendingTypes": {
             "type": "array",

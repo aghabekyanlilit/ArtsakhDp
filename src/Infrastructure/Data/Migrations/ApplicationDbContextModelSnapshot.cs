@@ -1574,6 +1574,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("SmsVerificationAttempts")
                         .HasColumnType("integer");
 
+                    b.Property<int>("TwoFactorAttemptsCount")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
 

@@ -76,6 +76,7 @@ public class VerificationCodeService : IVerificationCodeService
 
         verificationCode.CodeResendCount = ++verificationCode.CodeResendCount;
 
+        verificationCode.CodeCheckAttemptsCount = 0;
         verificationCode.CodeHash = request.CodeHash;
         verificationCode.Code = request.Code;
         verificationCode.Contact = request.Contact;
@@ -217,7 +218,7 @@ public class VerificationCodeService : IVerificationCodeService
             return AppErrors.VerificationErrors.CodeCheckMaxCountExceeded;
         }
 
-        if (verificationCode.ResendTime < _dateTime.Now)
+        if (verificationCode.ExpireAt < _dateTime.Now)
         {
             return AppErrors.VerificationErrors.VerificationCodeExpired;
         }
