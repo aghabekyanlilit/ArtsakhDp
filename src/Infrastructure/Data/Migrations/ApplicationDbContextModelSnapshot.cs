@@ -1533,6 +1533,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("MessageAttemptsLockoutEnd")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");

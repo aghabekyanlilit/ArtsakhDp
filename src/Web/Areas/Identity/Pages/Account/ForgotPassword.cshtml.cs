@@ -84,11 +84,20 @@ public class ForgotPassword(SignInManager<User> signInManager,
         //var result = await mediator.Send(new RequestPasswordResetCommand(Input.Username), cancellationToken);
         //await _signInManager.SignInAsync(user, isPersistent: false, authenticationMethod: "ResetPassword");
 
+        await _userManager.UpdateSecurityStampAsync(user);
+
         var smsCode = await _userManager.GenerateChangePhoneNumberTokenAsync(user, user.PhoneNumber!);
 
         var smsMessage = $"{smsCode}";
 
-        await _smsSender.SendMessage(user.PhoneNumber!, smsMessage);
+        var result = await _smsSender.SendMessage(user.PhoneNumber!, smsMessage);
+
+        if (!result)
+        {
+            ModelState.AddModelError("Default", _sharedLocalizer.Get(Application._Common.Constants.ErrorMessage.CannotSendCode));
+            return Page();
+        }
+
         user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(2);
         await _userManager.UpdateAsync(user);
 
