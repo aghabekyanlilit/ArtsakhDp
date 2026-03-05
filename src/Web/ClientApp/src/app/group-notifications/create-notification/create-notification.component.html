@@ -276,6 +276,7 @@
           matStepperNext
           class="next-button"
           [disabled]="receiversCount() == 0"
+          (click)="buildVisibleFilters()"
         >
           {{ "continue" | translate }}
           <mat-icon>arrow_forward_ios</mat-icon>
@@ -300,10 +301,8 @@
             {{ "notifications.receiversCriteria" | translate }}
           </div>
           <div class="flex-row-center gap-10">
-            @if (visibleFilters().length > 0) {
-              <ng-container
-                *ngFor="let item of visibleFilters(); let last = last"
-              >
+            @if (visibleFiltersList.length > 0) {
+              <ng-container *ngFor="let item of visibleFiltersList; let last = last">
                 <div class="filter-value">{{ item }}</div>
                 <div *ngIf="!last" class="dot"></div>
               </ng-container>

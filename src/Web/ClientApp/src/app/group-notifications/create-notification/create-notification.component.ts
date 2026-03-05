@@ -146,6 +146,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   receiversCount = signal<number>(0);
   addresses = new Addresses();
   submittedFormValues: any = null;
+  protected visibleFiltersList: string[] = [];
 
   constructor() {
     this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
@@ -217,13 +218,18 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
     });
   }
 
-  visibleFilters(): string[] {
-    if (!this.submittedFormValues) return [];
+  buildVisibleFilters(): void {
+    console.log('continue');
+    this.submittedFormValues = this.firstForm.value;
+
+    if (!this.submittedFormValues) {
+      this.visibleFiltersList = [];
+      return;
+    }
 
     const filters: string[] = [];
     const form = this.submittedFormValues;
 
-    // Registration Address
     if (form.registrationAddress?.republicId) {
       const text = this.#buildAddressText(
         this.addresses.registration,
@@ -236,7 +242,6 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Residential Address
     if (form.residentialAddress?.republicId) {
       const text = this.#buildAddressText(
         this.addresses.residential,
@@ -249,7 +254,6 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Birth Address
     if (form.birthAddress?.republicId) {
       const text = this.#buildAddressText(
         this.addresses.birthPlace,
@@ -260,15 +264,15 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Gender
     if (form.gender != null) {
       filters.push(
-        `${this.translate.instant('person.gender')}: ${this.translate.instant(form.gender == 1 ? 'person.male' : 'person.female')}`,
+        `${this.translate.instant('person.gender')}: ${
+          this.translate.instant(form.gender == 1 ? 'person.male' : 'person.female')
+        }`,
       );
     }
 
-    // Status
-    if (form.status) {
+    if (form.status != null) {
       const statusKey =
         'people.stages.' + VerificationStatus[Number.parseInt(form.status)];
       filters.push(
@@ -276,22 +280,27 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       );
     }
 
-    // Birthdate range
     if (form.birthDateRange?.start || form.birthDateRange?.end) {
       const birthStart = this.receiversQueryParams().birthdateStart;
       const birthEnd = this.receiversQueryParams().birthdateEnd;
+
       const startStr = birthStart
         ? this.datePipe.transform(birthStart, 'dd/MM-yyyy')
         : '';
+
       const endStr = birthEnd
         ? this.datePipe.transform(birthEnd, 'dd/MM-yyyy')
         : '';
+
       filters.push(
-        `${this.translate.instant('notifications.birthRange')} ${startStr}${endStr ? ' - ' + endStr : ''}`,
+        `${this.translate.instant('notifications.birthRange')} ${startStr}${
+          endStr ? ' - ' + endStr : ''
+        }`,
       );
     }
 
-    return filters;
+    this.visibleFiltersList = filters;
+    console.log(this.visibleFiltersList)
   }
 
   #buildAddressText(address: any, submittedFormAddress: any): string {
@@ -386,8 +395,6 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   }
 
   findReceivers() {
-    this.submittedFormValues = this.firstForm.value;
-
     let query: GetReceiversQuery = new GetReceiversQuery();
     query.gender = this.firstForm.get('gender').value;
     query.status = this.firstForm.get('status').value;
