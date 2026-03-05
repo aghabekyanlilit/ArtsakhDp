@@ -73,6 +73,7 @@ public partial class LegalPersonService
             HasCertificateFiles = x.LegalPerson.HasCertificateFiles,
             HasRegistryExtractFiles = x.LegalPerson.HasRegistryExtractFiles,
             Address = x.Address,
+            OwnerPersonId = x.LegalPerson.PersonId,
             OwnerFullName = TranslationHelper.GetFullName(x.LegalPerson.Person.PersonTranslations, langCode),
             FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
             AdditionalCoOwnerCount = x.AdditionalCoOwnerCount,

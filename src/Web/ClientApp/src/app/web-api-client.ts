@@ -7436,7 +7436,7 @@ export interface IPeopleQueriesClient {
     peopleQueries_GetPeopleByFilter(status: VerificationStatus | null | undefined, clientLanguage: Language | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
     peopleQueries_GetPersonFormDataById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailBaseResponse>;
     peopleQueries_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
-    peopleQueries_GetByIdentity(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined, assetOwnerPersonId: string | null | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
+    peopleQueries_GetByIdentity(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
     peopleQueries_GetById(fromPersonId: string | null | undefined, personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
     peopleQueries_ExportPeopleByFilter(status: VerificationStatus | null | undefined, clientLanguage: Language | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
     peopleQueries_GetOrphanedPeople(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, socialCard: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfOrphanedPersonResponse>;
@@ -7694,7 +7694,7 @@ export class PeopleQueriesClient implements IPeopleQueriesClient {
         return _observableOf(null as any);
     }
 
-    peopleQueries_GetByIdentity(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined, assetOwnerPersonId: string | null | undefined): Observable<ResultOfPersonSearchMinimalResponse> {
+    peopleQueries_GetByIdentity(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse> {
         let url_ = this.baseUrl + "/api/PeopleQueries/by-identity?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
@@ -7708,8 +7708,6 @@ export class PeopleQueriesClient implements IPeopleQueriesClient {
             throw new Error("The parameter 'birthdate' cannot be null.");
         else if (birthdate !== undefined)
             url_ += "Birthdate=" + encodeURIComponent("" + birthdate) + "&";
-        if (assetOwnerPersonId !== undefined && assetOwnerPersonId !== null)
-            url_ += "AssetOwnerPersonId=" + encodeURIComponent("" + assetOwnerPersonId) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -11633,6 +11631,7 @@ export interface IPaginatedListOfBuildingInfoResponse {
 }
 
 export class BuildingInfoResponse extends BuildingBaseResponse implements IBuildingInfoResponse {
+    ownerPersonId?: string | undefined;
     ownerFullName?: string | undefined;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
@@ -11644,6 +11643,7 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
+            this.ownerPersonId = _data["ownerPersonId"];
             this.ownerFullName = _data["ownerFullName"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
@@ -11659,6 +11659,7 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["ownerPersonId"] = this.ownerPersonId;
         data["ownerFullName"] = this.ownerFullName;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
@@ -11668,6 +11669,7 @@ export class BuildingInfoResponse extends BuildingBaseResponse implements IBuild
 }
 
 export interface IBuildingInfoResponse extends IBuildingBaseResponse {
+    ownerPersonId?: string | undefined;
     ownerFullName?: string | undefined;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
@@ -14616,6 +14618,7 @@ export interface IPaginatedListOfLandInfoResponse {
 }
 
 export class LandInfoResponse extends LandBaseResponse implements ILandInfoResponse {
+    ownerPersonId?: string | undefined;
     ownerFullName?: string | undefined;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
@@ -14627,6 +14630,7 @@ export class LandInfoResponse extends LandBaseResponse implements ILandInfoRespo
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
+            this.ownerPersonId = _data["ownerPersonId"];
             this.ownerFullName = _data["ownerFullName"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
@@ -14642,6 +14646,7 @@ export class LandInfoResponse extends LandBaseResponse implements ILandInfoRespo
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["ownerPersonId"] = this.ownerPersonId;
         data["ownerFullName"] = this.ownerFullName;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
@@ -14651,6 +14656,7 @@ export class LandInfoResponse extends LandBaseResponse implements ILandInfoRespo
 }
 
 export interface ILandInfoResponse extends ILandBaseResponse {
+    ownerPersonId?: string | undefined;
     ownerFullName?: string | undefined;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
@@ -15111,6 +15117,7 @@ export interface IPaginatedListOfLegalPersonInfoResponse {
 }
 
 export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements ILegalPersonInfoResponse {
+    ownerPersonId?: string | undefined;
     ownerFullName?: string | undefined;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
@@ -15122,6 +15129,7 @@ export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements 
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
+            this.ownerPersonId = _data["ownerPersonId"];
             this.ownerFullName = _data["ownerFullName"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
@@ -15137,6 +15145,7 @@ export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements 
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["ownerPersonId"] = this.ownerPersonId;
         data["ownerFullName"] = this.ownerFullName;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
@@ -15146,6 +15155,7 @@ export class LegalPersonInfoResponse extends LegalPersonBaseResponse implements 
 }
 
 export interface ILegalPersonInfoResponse extends ILegalPersonBaseResponse {
+    ownerPersonId?: string | undefined;
     ownerFullName?: string | undefined;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
@@ -15558,6 +15568,7 @@ export interface IPaginatedListOfMovablePropertyInfoResponse {
 }
 
 export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse implements IMovablePropertyInfoResponse {
+    ownerPersonId?: string | undefined;
     ownerFullName?: string | undefined;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;
@@ -15569,6 +15580,7 @@ export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse imp
     override init(_data?: any) {
         super.init(_data);
         if (_data) {
+            this.ownerPersonId = _data["ownerPersonId"];
             this.ownerFullName = _data["ownerFullName"];
             this.firstCoOwnerSocialCard = _data["firstCoOwnerSocialCard"];
             this.additionalCoOwnerCount = _data["additionalCoOwnerCount"];
@@ -15584,6 +15596,7 @@ export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse imp
 
     override toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["ownerPersonId"] = this.ownerPersonId;
         data["ownerFullName"] = this.ownerFullName;
         data["firstCoOwnerSocialCard"] = this.firstCoOwnerSocialCard;
         data["additionalCoOwnerCount"] = this.additionalCoOwnerCount;
@@ -15593,6 +15606,7 @@ export class MovablePropertyInfoResponse extends MovablePropertyBaseResponse imp
 }
 
 export interface IMovablePropertyInfoResponse extends IMovablePropertyBaseResponse {
+    ownerPersonId?: string | undefined;
     ownerFullName?: string | undefined;
     firstCoOwnerSocialCard?: string | undefined;
     additionalCoOwnerCount?: number;

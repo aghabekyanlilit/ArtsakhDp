@@ -2496,12 +2496,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
+        }
       }
     },
     "/api/FileMetadataEntries/download-by-path/{path}": {
@@ -2533,12 +2528,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "JWT": []
-          }
-        ]
+        }
       }
     },
     "/api/Auth/change-password": {
@@ -7262,16 +7252,6 @@
               "type": "string"
             },
             "x-position": 3
-          },
-          {
-            "name": "AssetOwnerPersonId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
-            },
-            "x-position": 4
           }
         ],
         "responses": {
@@ -10788,6 +10768,11 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "ownerPersonId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
               "ownerFullName": {
                 "type": "string",
                 "nullable": true
@@ -12206,6 +12191,11 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "ownerPersonId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
               "ownerFullName": {
                 "type": "string",
                 "nullable": true
@@ -12524,6 +12514,11 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "ownerPersonId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
               "ownerFullName": {
                 "type": "string",
                 "nullable": true
@@ -12782,6 +12777,11 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "ownerPersonId": {
+                "type": "string",
+                "format": "guid",
+                "nullable": true
+              },
               "ownerFullName": {
                 "type": "string",
                 "nullable": true

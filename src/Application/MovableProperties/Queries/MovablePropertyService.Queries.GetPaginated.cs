@@ -52,6 +52,7 @@ public partial class MovablePropertyService
             HasTechnicalPassportFiles = x.Property.HasTechnicalPassportFiles,
             FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,
             AdditionalCoOwnerCount = x.AdditionalCoOwnerCount,
+            OwnerPersonId = x.Property.LegalPerson != null ? x.Property.LegalPerson.PersonId : x.Property.PersonId,
             OwnerFullName = x.Property.LegalPerson != null ? x.Property.LegalPerson.Name
                 : TranslationHelper.GetFullName(x.Property.Person.PersonTranslations, langCode),
         }).ToList();
