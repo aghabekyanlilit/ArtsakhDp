@@ -79,6 +79,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   #destroyRef = inject(DestroyRef);
   #user = inject(UsersClient);
   #dialog = inject(MatDialog);
+  #snackBar = inject(SnackbarService);
 
   @ViewChild('chatWindow') chatWindow!: ChatWindowComponent;
 
@@ -287,6 +288,16 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         this.#unreadService.unreadCount.update((value) => value - count);
       }
     });
+
+    // Handle language shifts to force re-fetch of localized display names
+    this.#translate.onLangChange
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe(() => {
+        this.pageNumberConversations = 1;
+        this.conversations.set([]);
+        this.loadingConversations.set(true);
+        this.getConversations();
+      });
   }
 
   ngOnDestroy() {
@@ -316,8 +327,14 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       .subscribe();
   }
 
+  private conversationsSub: any;
+
   getConversations() {
-    this.#conversationsClient
+    if (this.conversationsSub) {
+      this.conversationsSub.unsubscribe();
+    }
+
+    this.conversationsSub = this.#conversationsClient
       .conversations_GetPaginated(
         this.#language.currentLanguageEnum,
         this.pageNumberConversations,
@@ -341,7 +358,24 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           const items = (data.items || []).filter(
             (c) => c.id !== this.supportConversationId(),
           );
-          this.conversations.update((list) => [...list, ...items]);
+
+          if (this.pageNumberConversations === 1) {
+            this.conversations.set(items);
+          } else {
+            this.conversations.update((list) => {
+              const existingIds = new Set(list.map((c) => c.id));
+              const newItems = items.filter((c) => !existingIds.has(c.id));
+              return [...list, ...newItems];
+            });
+          }
+
+          // Update active chat title if the conversation list just reloaded (e.g. from a language change)
+          if (this.activeConversationId() && this.activeConversationId() !== this.supportConversationId()) {
+            const currentActiveConv = this.conversations().find((c) => c.id === this.activeConversationId());
+            if (currentActiveConv) {
+              this.activeChatTitle.set(currentActiveConv.displayName || currentActiveConv.participant?.phoneNumber || 'Unknown');
+            }
+          }
         }),
         finalize(() => this.loadingConversations.set(false)),
         catchError((_) => {
@@ -600,6 +634,12 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this._onDestroy),
         tap((res: any) => {
+
+          if(res.failed) {
+            let msg = this.#translate.instant('supportChat.' + res.error.code);
+            this.#snackBar.error(msg);
+          }
+
           this.isSubmitting.set(false);
           const msg = res.value || res;
           if (!msg || !msg.id) return;

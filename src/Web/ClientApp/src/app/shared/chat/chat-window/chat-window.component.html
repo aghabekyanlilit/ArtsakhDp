@@ -1,72 +1,86 @@
 <div class="chat-wrapper">
-    @if (loading && messages.length == 0) {
+  @if (loading && messages.length == 0) {
     <div class="spinner">
-        <app-loader></app-loader>
+      <mat-spinner diameter="40"></mat-spinner>
     </div>
-    } @else {
+  } @else {
     <div class="chat-header flex-row-between w-100">
-        <div class="flex-row-start gap-10">
-            <ng-content select="[header-actions]"></ng-content>
-            <!--<img *ngIf="chatAvatarUrl" [src]="chatAvatarUrl" [alt]="chatTitle" class="avatar">-->
-            <div class="flex-column">
-                <h3 *ngIf="chatTitle" class="m-0">{{ chatTitle }}</h3>
-                <h1 *ngIf="chatTitleI18nKey" class="m-0">{{ chatTitleI18nKey | translate }}</h1>
-                <div *ngIf="chatSubtitle" class="mat-label-small text-muted">{{ chatSubtitle }}</div>
-            </div>
+      <div class="flex-row-start gap-10">
+        <ng-content select="[header-actions]"></ng-content>
+        <!--<img *ngIf="chatAvatarUrl" [src]="chatAvatarUrl" [alt]="chatTitle" class="avatar">-->
+        <div class="flex-column">
+          <h3 *ngIf="chatTitle" class="m-0">{{ chatTitle }}</h3>
+          <h1 *ngIf="chatTitleI18nKey" class="m-0">{{ chatTitleI18nKey | translate }}</h1>
+          <div *ngIf="chatSubtitle" class="mat-label-small text-muted">{{ chatSubtitle }}</div>
         </div>
-        <div>
-            <ng-content select="[header-icon]"></ng-content>
-        </div>
+      </div>
+      <div>
+        <ng-content select="[header-icon]"></ng-content>
+      </div>
     </div>
 
     @if (messages.length !== 0) {
-    <div class="chat-body" #chatBody (scroll)="onScroll($event)">
+      <div class="chat-body" #chatBody (scroll)="onScroll($event)">
+        @if (loading) {
+          <div class="flex-row-center w-100 py-10">
+            <mat-spinner diameter="30"></mat-spinner>
+          </div>
+        }
         <app-message *ngFor="let msg of messages" [message]="msg" [currentUserId]="currentUserId"
-            [isGroupChat]="isGroupChat"></app-message>
-    </div>
+                     [isGroupChat]="isGroupChat"></app-message>
+      </div>
     } @else {
-    <div class="empty-container">
+      <div class="empty-container">
         <div class="icon-container">
-            <mat-icon class="material-icons-outlined">message</mat-icon>
+          <mat-icon class="material-icons-outlined">message</mat-icon>
         </div>
         <div class="mat-title-medium">{{ 'supportChat.noConversationsYet' | translate }}</div>
         @if (chatTitleI18nKey === 'supportChat.title') {
-        <div class="mat-body-medium">{{ 'supportChat.startNewConversation' | translate }}</div>
+          <div class="mat-body-medium">{{ 'supportChat.startNewConversation' | translate }}</div>
         }
-    </div>
+      </div>
     }
-
-    <div class="chat-input flex-row-start gap-10">
+    @if(!isBlockedByMe) {
+      <div class="chat-input flex-row-start gap-10">
         <div class="input-wrapper flex-row-start flex-auto">
-            <textarea #messageInput [(ngModel)]="newMessage" rows="1"
-                [placeholder]="'supportChat.typeMessage' | translate" (input)="onInput($event)"
-                (keydown.enter)="$event.preventDefault(); sendMessage()" class="flex-auto"></textarea>
+          <textarea #messageInput [(ngModel)]="newMessage" rows="1"
+                    [placeholder]="'supportChat.typeMessage' | translate" (input)="onInput($event)"
+                    (keydown.enter)="$event.preventDefault(); sendMessage()" class="flex-auto"></textarea>
 
-            <div *ngIf="showEmojiPicker" (mouseleave)="onEmojiMenuLeave(emojiTrigger)"
-                class="emoji-trigger-container flex-column-center">
-                <button mat-icon-button color="primary" [matMenuTriggerFor]="emojiMenu" #emojiTrigger="matMenuTrigger"
+          <div *ngIf="showEmojiPicker" (mouseleave)="onEmojiMenuLeave(emojiTrigger)"
+               class="emoji-trigger-container flex-column-center">
+            <button mat-icon-button color="primary" [matMenuTriggerFor]="emojiMenu" #emojiTrigger="matMenuTrigger"
                     (mouseenter)="onEmojiTriggerEnter(emojiTrigger)">
-                    <mat-icon>sentiment_satisfied_alt</mat-icon>
-                </button>
-                <mat-menu #emojiMenu="matMenu" class="emoji-grid-menu" panelClass="emoji-grid-menu"
-                    [hasBackdrop]="false">
-                    <div class="emoji-grid-container" (mouseenter)="onEmojiContainerEnter()"
-                        (mouseleave)="onEmojiMenuLeave(emojiTrigger)" (click)="$event.stopPropagation()">
-                        @for (emoji of emojis; track $index) {
-                        <button mat-button class="emoji-btn" (click)="addEmoji(emoji)">
-                            {{ emoji }}
-                        </button>
-                        }
-                    </div>
-                </mat-menu>
-            </div>
+              <mat-icon>sentiment_satisfied_alt</mat-icon>
+            </button>
+            <mat-menu #emojiMenu="matMenu" class="emoji-grid-menu" panelClass="emoji-grid-menu"
+                      [hasBackdrop]="false">
+              <div class="emoji-grid-container" (mouseenter)="onEmojiContainerEnter()"
+                   (mouseleave)="onEmojiMenuLeave(emojiTrigger)"
+                   (click)="$event.stopPropagation()">
+                @for (emoji of emojis; track $index) {
+                  <button mat-button class="emoji-btn" (click)="addEmoji(emoji)">
+                    {{ emoji }}
+                  </button>
+                }
+              </div>
+            </mat-menu>
+          </div>
         </div>
 
         <button mat-mini-fab class="send-msg-button" color="primary" (click)="sendMessage()"
-            [disabled]="isSubmitting || !newMessage().trim()">
-            <mat-icon *ngIf="!isSubmitting">send</mat-icon>
-            <mat-progress-spinner *ngIf="isSubmitting" diameter="24" mode="indeterminate"></mat-progress-spinner>
+                [disabled]="isSubmitting || !newMessage().trim()">
+          <mat-icon *ngIf="!isSubmitting">send</mat-icon>
+          <mat-progress-spinner *ngIf="isSubmitting" diameter="24" mode="indeterminate"></mat-progress-spinner>
         </button>
-    </div>
+      </div>
+    } @else {
+      <div class="disabled-user">
+        <mat-card>
+          <mat-icon color="warn">info</mat-icon>
+          {{'supportChat.userMessagingUnavailable' | translate}}
+        </mat-card>
+      </div>
     }
+  }
 </div>

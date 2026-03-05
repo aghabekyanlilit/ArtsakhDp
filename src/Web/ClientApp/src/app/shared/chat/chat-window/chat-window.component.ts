@@ -19,6 +19,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { MessageComponent } from '../message/message.component';
 import { LoaderComponent } from '../../loader/loader.component';
 import { ChatMessageResponse } from '../../../web-api-client';
+import {MatCard} from "@angular/material/card";
 
 @Component({
   selector: 'app-chat-window',
@@ -34,7 +35,8 @@ import { ChatMessageResponse } from '../../../web-api-client';
     MatProgressSpinnerModule,
     TranslateModule,
     MessageComponent,
-    LoaderComponent
+    LoaderComponent,
+    MatCard
   ],
   templateUrl: './chat-window.component.html',
   styleUrl: './chat-window.component.scss'
@@ -48,6 +50,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
   @Input() chatTitleI18nKey: string = '';
   @Input() chatAvatarUrl: string | null | undefined = null;
   @Input() isGroupChat: boolean = false;
+  @Input() isBlockedByMe: boolean = false;
 
   @Input() loading: boolean = false;
   @Input() hasNextPage: boolean = false;

@@ -8,9 +8,10 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
-  MatDialogRef,
   MAT_DIALOG_DATA,
+  MatDialog,
   MatDialogModule,
+  MatDialogRef,
 } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -36,6 +37,7 @@ import {
 } from '../../web-api-client';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { LoaderComponent } from '../../shared/loader/loader.component';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { UsersClient } from '../../auth-api-client';
 
 @Component({
@@ -52,6 +54,7 @@ import { UsersClient } from '../../auth-api-client';
     ReactiveFormsModule,
     TranslateModule,
     LoaderComponent,
+    ConfirmDialogComponent,
   ],
   templateUrl: './group-settings-dialog.component.html',
   styleUrl: './group-settings-dialog.component.css',
@@ -59,6 +62,7 @@ import { UsersClient } from '../../auth-api-client';
 export class GroupSettingsDialogComponent implements OnInit {
   dialogRef = inject(MatDialogRef<GroupSettingsDialogComponent>);
   data = inject(MAT_DIALOG_DATA) as { conversation: ConversationResponse };
+  #dialog = inject(MatDialog);
 
   #conversationsClient = inject(ConversationsClient);
   #conversationUsersClient = inject(ConversationUsersClient);
@@ -102,6 +106,11 @@ export class GroupSettingsDialogComponent implements OnInit {
   searchResults = signal<GroupParticipantResponse[]>([]);
   selectedUsers = signal<GroupParticipantResponse[]>([]);
 
+  pageNumberSearch = 1;
+  pageSizeSearch = 20;
+  hasMoreSearch = signal<boolean>(false);
+  loadingMoreSearch = signal<boolean>(false);
+
   ngOnInit() {
     this.fetchMembers();
 
@@ -114,41 +123,65 @@ export class GroupSettingsDialogComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         debounceTime(300),
-        tap(() => this.loading.set(true)),
+        tap(() => {
+          this.loading.set(true);
+          this.pageNumberSearch = 1;
+          this.searchResults.set([]);
+          this.hasMoreSearch.set(false);
+        }),
         switchMap((query) => {
           if (!query) {
             this.searchResults.set([]);
             this.loading.set(false);
             return EMPTY;
           }
-          return this.#conversationUsersClient
-            .conversationUsers_SearchPeople(
-              query,
-              this.#language.currentLanguageEnum,
-              1,
-              20,
-            )
-            .pipe(
-              tap((res) => {
-                // Filter out existing members
-                const currentMemberIds = new Set(
-                  this.members().map((m) => m.userId),
-                );
-                const filteredResults = (res.items || []).filter(
-                  (u) => !currentMemberIds.has(u.userId),
-                );
-
-                this.searchResults.set(filteredResults);
-                this.loading.set(false);
-              }),
-              catchError(() => {
-                this.loading.set(false);
-                return EMPTY;
-              }),
-            );
+          return this.fetchUsers(query, this.pageNumberSearch);
         }),
       )
       .subscribe();
+  }
+
+  fetchUsers(query: string, pageNumber: number) {
+    return this.#conversationUsersClient
+      .conversationUsers_SearchPeople(
+        query,
+        this.#language.currentLanguageEnum,
+        pageNumber,
+        this.pageSizeSearch,
+      )
+      .pipe(
+        tap((res) => {
+          const results = res.items || [];
+
+          if (pageNumber === 1) {
+            this.searchResults.set(results);
+          } else {
+            this.searchResults.update(curr => [...curr, ...results]);
+          }
+
+          this.hasMoreSearch.set(res.hasNextPage || false);
+          this.loading.set(false);
+          this.loadingMoreSearch.set(false);
+        }),
+        catchError(() => {
+          this.loading.set(false);
+          this.loadingMoreSearch.set(false);
+          return EMPTY;
+        }),
+      );
+  }
+
+  onScrollSearch(event: any) {
+    const el = event.target;
+    // Check if we typed something and scroller is near bottom
+    const isNearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
+    if (isNearBottom && !this.loading() && !this.loadingMoreSearch() && this.hasMoreSearch() && this.searchCtrl.value) {
+      this.loadingMoreSearch.set(true);
+      this.pageNumberSearch++;
+      this.fetchUsers(this.searchCtrl.value, this.pageNumberSearch).pipe(
+        takeUntilDestroyed(this.#destroyRef)
+      ).subscribe();
+    }
   }
 
   fetchMembers() {
@@ -253,6 +286,10 @@ export class GroupSettingsDialogComponent implements OnInit {
     return !!this.selectedUsers().find((u) => u.userId === user.userId);
   }
 
+  isGroupMember(user: GroupParticipantResponse): boolean {
+    return !!this.members().find((m) => m.userId === user.userId);
+  }
+
   addParticipants() {
     if (this.selectedUsers().length === 0) return;
 
@@ -282,46 +319,60 @@ export class GroupSettingsDialogComponent implements OnInit {
   deleteGroup() {
     if (!this.conversationId) return;
 
-    const cmd = new DeleteConversationCommand();
-    cmd.conversationId = this.conversationId;
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant('supportChat.confirmDeleteGroup');
 
-    this.loading.set(true);
-    this.#conversationsClient
-      .conversations_DeleteConversation(cmd)
-      .pipe(
-        takeUntilDestroyed(this.#destroyRef),
-        tap(() => {
-          this.loading.set(false);
-          this.dialogRef.close('deleted');
-        }),
-        catchError(() => {
-          this.loading.set(false);
-          return EMPTY;
-        }),
-      )
-      .subscribe();
+    dialogRef.afterClosed().subscribe((res) => {
+      if (!res) return;
+
+      const cmd = new DeleteConversationCommand();
+      cmd.conversationId = this.conversationId;
+
+      this.loading.set(true);
+      this.#conversationsClient
+        .conversations_DeleteConversation(cmd)
+        .pipe(
+          takeUntilDestroyed(this.#destroyRef),
+          tap(() => {
+            this.loading.set(false);
+            this.dialogRef.close('deleted');
+          }),
+          catchError(() => {
+            this.loading.set(false);
+            return EMPTY;
+          }),
+        )
+        .subscribe();
+    });
   }
 
   leaveGroup() {
     if (!this.conversationId) return;
 
-    const cmd = new LeaveGroupConversationCommand();
-    cmd.conversationId = this.conversationId;
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant('supportChat.confirmLeaveGroup');
 
-    this.loading.set(true);
-    this.#conversationParticipantsClient
-      .conversationParticipants_LeaveGroup(cmd)
-      .pipe(
-        takeUntilDestroyed(this.#destroyRef),
-        tap(() => {
-          this.loading.set(false);
-          this.dialogRef.close('left');
-        }),
-        catchError(() => {
-          this.loading.set(false);
-          return EMPTY;
-        }),
-      )
-      .subscribe();
+    dialogRef.afterClosed().subscribe((res) => {
+      if (!res) return;
+
+      const cmd = new LeaveGroupConversationCommand();
+      cmd.conversationId = this.conversationId;
+
+      this.loading.set(true);
+      this.#conversationParticipantsClient
+        .conversationParticipants_LeaveGroup(cmd)
+        .pipe(
+          takeUntilDestroyed(this.#destroyRef),
+          tap(() => {
+            this.loading.set(false);
+            this.dialogRef.close('left');
+          }),
+          catchError(() => {
+            this.loading.set(false);
+            return EMPTY;
+          }),
+        )
+        .subscribe();
+    });
   }
 }

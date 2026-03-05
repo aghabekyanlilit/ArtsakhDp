@@ -16,14 +16,12 @@ import { catchError, finalize, tap } from "rxjs/operators";
 import { EMPTY, Subject, takeUntil } from "rxjs";
 import {
   ChatMessageResponse, ConversationMessagesClient, ConversationResponse,
-  ConversationsClient,
   MarkAsReadCommand, PersonNamePhotoResponse, SendMessageCommand, UserConversationStatus
 } from "../../../web-api-client";
 import { LanguageSupportService } from "../../../core/services/language-support.service";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { UsersClient } from "../../../auth-api-client";
-import { HubService } from "../../../core/services/hub.service";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { SnackbarService } from "../../../core/services/snackbar.service";
 import { MatSelectionList } from "@angular/material/list";
@@ -50,10 +48,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   #route = inject(ActivatedRoute);
   #user = inject(UsersClient);
-  #conversationsService = inject(ConversationsClient);
   #conversationMessagesService = inject(ConversationMessagesClient);
   #language = inject(LanguageSupportService);
-  #hub = inject(HubService);
   #translate = inject(TranslateService);
   #snackbar = inject(SnackbarService);
   #peopleService = inject(PeopleService);

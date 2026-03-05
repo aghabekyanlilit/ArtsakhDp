@@ -734,12 +734,16 @@
     "startNewConversation": "Our support team is ready to help. Start a new conversation.",
     "typeMessage": "Type a message...",
     "noConversationsFound": "No dialog found with the requested data.",
+    "noUsersFound": "No user found with the requested data.",
     "userMessagingUnavailable": "You can’t send messages to this user",
     "confirmBlockUser": "Are you sure you want to block this user?",
     "confirmUnblockUser": "Are you sure you want to unblock this user?",
     "groupSettings": "Group Settings",
     "groupName": "Group Name",
     "members": "Members",
+    "member": "Member",
+    "confirmDeleteGroup": "Are you sure you want to delete this group?",
+    "confirmLeaveGroup": "Are you sure you want to leave this group?",
     "addMember": "Add Member",
     "you": "You",
     "deleteGroup": "Delete Group",
@@ -748,7 +752,14 @@
     "settings": "Settings",
     "info": "Info",
     "unblockUser": "Unblock",
-    "blockUser": "Block"
+    "blockUser": "Block",
+    "SYS_MSG_GROUP_CREATED": "Created this group",
+    "SYS_MSG_USER_ADDED": "Added a member",
+    "SYS_MSG_GROUP_UPDATED": "Updated the group",
+    "SYS_MSG_USER_REMOVED": "Removed a member",
+    "SYS_MSG_USER_LEFT": "Left the group",
+    "RECIPIENT_BLOCKED_SENDER": "Your message could not be delivered.",
+    "conversations": "Chats"
   },
   "nots": {
     "title": "Notifications",
@@ -787,5 +798,14 @@
     "landsCount": "Lands",
     "movablePropertiesCount": "Movable properties",
     "legalPeopleCount": "Legal people"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "add": "Add",
+    "create": "Create",
+    "next": "Next",
+    "back": "Back"
   }
 }

@@ -1,13 +1,11 @@
-<h2 mat-dialog-title>
-    <div class="flex-row-between align-items-center w-100">
-        <div class="m-0">{{ "supportChat.groupSettings" | translate }}</div>
-        @if (viewMode() === "search") {
+<div class="flex-row-start align-items-center w-100">
+    @if (viewMode() === "search") {
         <button mat-icon-button (click)="viewMode.set('details')">
             <mat-icon>arrow_back</mat-icon>
         </button>
-        }
-    </div>
-</h2>
+    }
+    <div mat-dialog-title [class]="viewMode() === 'search' ? 'title-padding' : ''">{{ "supportChat.groupSettings" | translate }}</div>
+</div>
 
 <mat-dialog-content class="mat-typography">
     @if (viewMode() === "details") {
@@ -18,8 +16,15 @@
             @if (groupPhotoPreview()) {
             <img [src]="groupPhotoPreview()" class="group-photo-preview" />
             } @else {
-            <div class="upload-placeholder flex-column-center">
+            <div class="upload-placeholder flex-column-center"
+                [style.background-color]="isCreator ? '#F2F3FC' : '#E8EAF6'"
+                 [style.cursor]="isCreator ? 'pointer' : ''"
+                [style.color]="isCreator ? '#00458F' : '#3F51B5'">
+                @if (isCreator) {
                 <mat-icon>camera_alt</mat-icon>
+                } @else {
+                <mat-icon style="font-size: 48px; width: 48px; height: 48px;">groups</mat-icon>
+                }
             </div>
             }
             <input #fileInput type="file" accept="image/*" style="display: none" (change)="onFileSelected($event)"
@@ -112,9 +117,10 @@
     </div>
     } @else {
     @if (searchResults().length > 0) {
-    <div class="user-list">
+    <div class="user-list" (scroll)="onScrollSearch($event)">
         @for (user of searchResults(); track user.userId) {
-        <div class="user-item flex-row-between align-items-center" (click)="toggleSelection(user)">
+        <div class="user-item flex-row-between align-items-center" [class.cursor-pointer]="!isGroupMember(user)"
+            (click)="!isGroupMember(user) ? toggleSelection(user) : null">
             <div class="user-info flex-row-start gap-10">
                 <img class="avatar" [src]="
                     user.profilePhoto?.copyPath
@@ -122,17 +128,27 @@
                       : 'assets/images/default-avatar-male.svg'
                   " />
                 <div class="flex-column">
-                    <div class="name">{{ user.fullName }}</div>
+                    <div class="name" [class.text-muted]="isGroupMember(user)">{{ user.fullName }}</div>
                 </div>
             </div>
+            @if (isGroupMember(user)) {
+            <span class="mat-label-small text-muted" style="margin-right: 12px;">{{ "supportChat.member" | translate
+                }}</span>
+            } @else {
             <mat-checkbox [checked]="isSelected(user)" (change)="toggleSelection(user)"
                 (click)="$event.stopPropagation()"></mat-checkbox>
+            }
+        </div>
+        }
+        @if (loadingMoreSearch()) {
+        <div class="flex-row-center my-10">
+            <app-loader></app-loader>
         </div>
         }
     </div>
     } @else if (searchCtrl.value) {
     <div class="flex-row-center my-20">
-        {{ "supportChat.noConversationsFound" | translate }}
+        {{ "supportChat.noUsersFound" | translate }}
     </div>
     }
     }
