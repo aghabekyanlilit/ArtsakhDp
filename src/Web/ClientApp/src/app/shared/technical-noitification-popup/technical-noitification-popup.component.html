@@ -16,33 +16,35 @@
       </div>
     </button>
 
-    <div class="drawer-content" style="position: relative; min-height: 100px">
-      @if (isLoading()) {
-        <div class="loading-overlay">
-          <mat-spinner diameter="40"></mat-spinner>
-        </div>
-      }
+   @if(isOpen()) {
+     <div class="drawer-content" style="position: relative;">
+       @if (isLoading()) {
+         <div class="loading-overlay">
+           <mat-spinner diameter="40"></mat-spinner>
+         </div>
+       }
 
-      <div class="list-wrapper" [class.loading-blur]="isLoading()">
-        @for (notif of notifications(); track notif.id) {
-          <div class="tech-card">
-            <div class="tech-card-header">{{ notif.title }}</div>
-            <div class="tech-card-body" [innerHTML]="notif.body"></div>
-            <div class="tech-card-footer">
-              <mat-icon class="schedule">schedule</mat-icon>
-              {{ notif.startDate | date: "dd/MM, HH:mm" }} -
-              {{ notif.endDate | date: "dd/MM, HH:mm" }}
-            </div>
-          </div>
-        } @empty {
-          @if (!isLoading()) {
-            <div class="empty-state">
-              <mat-icon>check_circle_outline</mat-icon>
-              <p>{{ "nots.notNots" | translate }}</p>
-            </div>
-          }
-        }
-      </div>
-    </div>
+       <div class="list-wrapper" [class.loading-blur]="isLoading()">
+         @for (notif of notifications(); track notif.id) {
+           <div class="tech-card">
+             <div class="tech-card-header">{{ notif.title }}</div>
+             <div class="tech-card-body" [innerHTML]="notif.body"></div>
+             <div class="tech-card-footer">
+               <mat-icon class="schedule">schedule</mat-icon>
+               {{ notif.startDate | date: "dd/MM, HH:mm" }} -
+               {{ notif.endDate | date: "dd/MM, HH:mm" }}
+             </div>
+           </div>
+         } @empty {
+           @if (!isLoading()) {
+             <div class="empty-state">
+               <mat-icon>check_circle_outline</mat-icon>
+               <p>{{ "nots.notNots" | translate }}</p>
+             </div>
+           }
+         }
+       </div>
+     </div>
+   }
   </div>
 }
