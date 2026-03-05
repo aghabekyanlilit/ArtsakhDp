@@ -69,7 +69,7 @@ export const routes: Routes = [
     ]
   },
   {
-    path: 'chat-support', component: PersonalChatComponent
+    path: 'chats', component: PersonalChatComponent
   },
   {
     path: '',

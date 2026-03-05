@@ -166,7 +166,7 @@
 
   .emoji-grid-container {
     display: grid;
-    grid-template-columns: repeat(8, 1fr); // 8 emojis per row format
+    grid-template-columns: repeat(6, 1fr); // 8 emojis per row format
     gap: 4px;
     max-width: 320px; // Ensure it doesn't get too wide
     max-height: 250px; // Provide a fixed max-height to the inner container
@@ -202,6 +202,24 @@
       .mdc-button__label {
         margin: 0; // Fix alignment issue if mdc overrides
       }
+    }
+  }
+}
+
+.disabled-user {
+  width: 100%;
+  padding: 15px;
+  position: relative;
+
+  mat-card {
+    padding: 15px;
+    gap: 10px;
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+
+    mat-icon {
+      color: #f3ab0f;
     }
   }
 }

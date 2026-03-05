@@ -768,6 +768,7 @@
     "SYS_MSG_GROUP_UPDATED": "обновил(а) группу",
     "SYS_MSG_USER_REMOVED": "удалил(а) участника",
     "SYS_MSG_USER_LEFT": "покинул(а) группу",
+    "RECIPIENT_BLOCKED_SENDER": "Ваше сообщение не может быть доставлено.",
     "conversations": "Чаты"
   },
   "nots": {

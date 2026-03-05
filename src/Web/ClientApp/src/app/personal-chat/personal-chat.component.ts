@@ -79,6 +79,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   #destroyRef = inject(DestroyRef);
   #user = inject(UsersClient);
   #dialog = inject(MatDialog);
+  #snackBar = inject(SnackbarService);
 
   @ViewChild('chatWindow') chatWindow!: ChatWindowComponent;
 
@@ -633,6 +634,12 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this._onDestroy),
         tap((res: any) => {
+
+          if(res.failed) {
+            let msg = this.#translate.instant('supportChat.' + res.error.code);
+            this.#snackBar.error(msg);
+          }
+
           this.isSubmitting.set(false);
           const msg = res.value || res;
           if (!msg || !msg.id) return;

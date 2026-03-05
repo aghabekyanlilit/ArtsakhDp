@@ -758,6 +758,7 @@
     "SYS_MSG_GROUP_UPDATED": "Խումբը խմբագրվեց",
     "SYS_MSG_USER_REMOVED": "Հեռացվեց մասնակցին",
     "SYS_MSG_USER_LEFT": "Լքեց խումբը",
+    "RECIPIENT_BLOCKED_SENDER": "Ձեր հաղորդագրությունը չի կարող առաքվել։",
     "conversations": "Չատեր"
   },
   "nots": {

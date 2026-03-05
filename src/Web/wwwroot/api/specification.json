@@ -3197,6 +3197,50 @@
         ]
       }
     },
+    "/api/Users/{userId}/reset-verification-attempts": {
+      "put": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "Users_ResetVerificationAttempts",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": [
+              "SuperAdmin",
+              "Admin",
+              "Coordinator",
+              "Operator"
+            ]
+          }
+        ]
+      }
+    },
     "/api/Lands": {
       "post": {
         "tags": [
