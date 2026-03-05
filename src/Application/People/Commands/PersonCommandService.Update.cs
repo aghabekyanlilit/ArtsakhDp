@@ -413,6 +413,12 @@ public partial class PersonCommandService
 
         foreach (var dto in request.Translations)
         {
+            if (string.IsNullOrWhiteSpace(dto.FirstName) ||
+                string.IsNullOrWhiteSpace(dto.LastName))
+            {
+                continue;
+            }
+
             var langCode = LanguageHelper.ToCode(dto.Language);
 
             var translation = person.PersonTranslations
