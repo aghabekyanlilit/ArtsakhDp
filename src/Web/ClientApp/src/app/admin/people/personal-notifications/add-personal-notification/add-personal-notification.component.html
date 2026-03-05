@@ -57,17 +57,6 @@
             "notifications.Sms" | translate
           }}</mat-checkbox>
         </ng-container>
-
-        @if (
-          formGroup.get("sendingTypes")?.hasError("atLeastOne") &&
-          (submitted() ||
-            formGroup.get("sendingTypes")?.touched ||
-            formGroup.get("sendingTypes")?.dirty)
-        ) {
-          <div class="error error-font">
-            {{ "validationMessages.atLeastOneRequired" | translate }}
-          </div>
-        }
       </div>
     </div>
   </mat-dialog-content>

@@ -1,6 +1,3 @@
-﻿run from src/WebIdentity
-dotnet-ef migrations add AddedConversations -p ../Infrastructure/Infrastructure.csproj -s WebIdentity.csproj -c ApplicationDbContext -v -o ../Infrastructure/Data/Migrations
-dotnet-ef database update  -p ../Infrastructure/Infrastructure.csproj -s WebIdentity.csproj -c ApplicationDbContext -v 
-
-
-
+﻿run from solution
+dotnet-ef migrations add Init -p src/Infrastructure/Infrastructure.csproj -s src/Web/Web.csproj -c ApplicationDbContext -v -o Data/Migrations
+dotnet-ef database update -p src/Infrastructure/Infrastructure.csproj -s src/Web/Web.csproj -c ApplicationDbContext -v 

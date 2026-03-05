@@ -1,8 +1,12 @@
 ﻿using ArtsakhApp.Application.PersonFiles;
 using ArtsakhApp.Application.PersonFiles.Models.Commands;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
+
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 
 public class PersonFilesController(
     IPersonFileService personFileService) : ApiControllerBase

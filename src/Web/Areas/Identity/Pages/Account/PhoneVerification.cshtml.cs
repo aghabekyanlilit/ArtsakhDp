@@ -51,8 +51,7 @@ public class PhoneVerification : PageModel
         TempData.Keep("SubscriberId");
 
         if (!TempData.TryGetValue("ResendTime", out var stored) ||
-           !DateTime.TryParse(stored?.ToString(), out var storedResendTime) ||
-           storedResendTime <= DateTime.UtcNow)
+           !DateTime.TryParse(stored?.ToString(), out var storedResendTime))
         {
             var code = await TrySendVerificationCodeAsync(tempUserId, subscriberId!, VerificationCodeType.RegistrationPhoneNumberVerify, cancellationToken);
 
@@ -96,6 +95,7 @@ public class PhoneVerification : PageModel
             if (response.Succeeded)
             {
                 TempData.Remove("ResendTime");
+                TempData.Remove("SubscriberId");
 
                 return !tempUserData.EmailConfirmed ? RedirectToPage("./EmailVerification") : (IActionResult)RedirectToPage("./Login");
             }
@@ -104,7 +104,7 @@ public class PhoneVerification : PageModel
         }
         catch (RestApiResponseException ex)
         {
-            ViewData["ErrorMessage"] = ex.Message;
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get(ex.Message);
         }
         catch
         {
@@ -157,7 +157,7 @@ public class PhoneVerification : PageModel
 
             if (!response.Succeeded)
             {
-                ViewData["ErrorMessage"] = response?.Error?.Code;
+                ViewData["ErrorMessage"] = _sharedLocalizer.Get(response?.Error?.Code ?? "UnknownError");
                 return null;
             }
 
@@ -169,7 +169,7 @@ public class PhoneVerification : PageModel
         }
         catch (RestApiResponseException ex)
         {
-            ViewData["ErrorMessage"] = ex.Message;
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get(ex.Message);
             return null;
         }
         catch (Exception)

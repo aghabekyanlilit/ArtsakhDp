@@ -4,10 +4,13 @@ using ArtsakhApp.Application.Provinces.Models.Commands;
 using ArtsakhApp.Application.Provinces.Models.Queries;
 using ArtsakhApp.Application.Provinces.Models.Responses;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class ProvincesController(IProvinceService provinceService) : ApiControllerBase
 {
     [HttpPost]

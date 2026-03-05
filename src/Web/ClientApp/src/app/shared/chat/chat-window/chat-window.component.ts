@@ -1,0 +1,187 @@
+import {
+  AfterViewChecked,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input, Output, signal,
+  ViewChild,
+  OnChanges,
+  SimpleChanges
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TranslateModule } from '@ngx-translate/core';
+import { MessageComponent } from '../message/message.component';
+import { LoaderComponent } from '../../loader/loader.component';
+import { ChatMessageResponse } from '../../../web-api-client';
+import {MatCard} from "@angular/material/card";
+
+@Component({
+  selector: 'app-chat-window',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatIconModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatInputModule,
+    MatMenuModule,
+    MatProgressSpinnerModule,
+    TranslateModule,
+    MessageComponent,
+    LoaderComponent,
+    MatCard
+  ],
+  templateUrl: './chat-window.component.html',
+  styleUrl: './chat-window.component.scss'
+})
+export class ChatWindowComponent implements AfterViewChecked, OnChanges {
+
+  @Input() messages: any[] = [];
+  @Input() currentUserId: string | null | undefined = null;
+  @Input() chatTitle: string = '';
+  @Input() chatSubtitle: string = '';
+  @Input() chatTitleI18nKey: string = '';
+  @Input() chatAvatarUrl: string | null | undefined = null;
+  @Input() isGroupChat: boolean = false;
+  @Input() isBlockedByMe: boolean = false;
+
+  @Input() loading: boolean = false;
+  @Input() hasNextPage: boolean = false;
+  @Input() isSubmitting: boolean = false;
+
+  // Option to show/hide emoji picker
+  @Input() showEmojiPicker: boolean = true;
+
+  @Output() sendMessageEvent = new EventEmitter<string>();
+  @Output() loadMoreEvent = new EventEmitter<number>();
+
+  @ViewChild('chatBody') private chatBody!: ElementRef;
+  @ViewChild('messageInput') private messageInput!: ElementRef<HTMLTextAreaElement>;
+
+  newMessage = signal<string>('');
+
+  // Managing scrolling history
+  private startingScrollHeight = 0;
+  private isInitialLoad = true;
+
+  // Managing emoji menu hover state
+  private menuHoverTimeout: any;
+
+  emojis = [
+    '😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😭', '😉',
+    '😗', '😙', '😚', '😘', '🥰', '😍', '🤩', '🥳', '🫠', '🙃',
+    '🫠', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬',
+    '😮‍💨', '🤥', '😌', '😔', '😪', '🤤', '😴', '😷', '🤒', '🤕',
+    '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '😵‍💫', '🤯', '🤠',
+    '🥳', '😎', '🤓', '🧐', '😕', '😟', '🙁', '☹️', '😮', '😯',
+    '😲', '😳', '🥺', '🥹', '😦', '😧', '😨', '😰', '😥', '😢',
+    '😱', '😖', '😣', '😞', '😓', '😩', '😫', '🥱', '😤', '😡',
+    '😠', '🤬', '😈', '👿', '💀', '👻', '👽', '👾', '🤖', '💩',
+    '👋', '🤚', '🖐️', '✋', '🖖', '👌', '🤌', '🤏', '✌️', '🤞',
+    '🤟', '🤘', '🤙', '👈', '👉', '👆', '🖕', '👇', '☝️', '👍',
+    '👎', '✊', '👊', '🤛', '🤜', '👏', '🙌', '👐', '🤲', '🤝',
+    '🙏', '✍️', '💅', '🤳', '💪', '🦾', '🦵', '🦿', '🦶', '👣',
+    '❤️', '🧡', '💛', '💚', '💙', '💜', '🤎', '🖤', '🤍', '💔',
+    '❤️‍🔥', '❤️‍🩹', '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝'
+  ];
+
+  ngOnChanges(changes: SimpleChanges) {
+    if ((changes['loading'] && !changes['loading'].currentValue) || changes['chatTitle'] || changes['chatTitleI18nKey']) {
+      this.focusInput();
+    }
+  }
+
+  private focusInput() {
+    setTimeout(() => {
+      if (this.messageInput?.nativeElement) {
+        this.messageInput.nativeElement.focus();
+      }
+    });
+  }
+
+  ngAfterViewChecked() {
+    if (this.isInitialLoad && this.messages.length > 0) {
+      this.scrollToBottom();
+      this.isInitialLoad = false;
+    }
+  }
+
+  scrollToBottom(): void {
+    if (this.chatBody?.nativeElement) {
+      try {
+        this.chatBody.nativeElement.scrollTop = this.chatBody.nativeElement.scrollHeight;
+      } catch (err) { }
+    }
+  }
+
+  onScroll(event: any) {
+    // Check if the user has scrolled to the top
+    if (event.target.scrollTop === 0 && !this.loading && this.hasNextPage) {
+      this.startingScrollHeight = event.target.scrollHeight;
+      this.loadMoreEvent.emit(this.startingScrollHeight);
+    }
+  }
+
+  // Called from parent after new messages are loaded (prefixed)
+  public restoreScrollPosition(previousScrollHeight: number) {
+    setTimeout(() => {
+      if (this.chatBody?.nativeElement) {
+        const newScrollHeight = this.chatBody.nativeElement.scrollHeight;
+        this.chatBody.nativeElement.scrollTo(0, newScrollHeight - previousScrollHeight);
+      }
+    });
+  }
+
+  // Emoji Menu Hover Handlers
+  onEmojiTriggerEnter(trigger: any) {
+    if (this.menuHoverTimeout) {
+      clearTimeout(this.menuHoverTimeout);
+    }
+    trigger.openMenu();
+  }
+
+  onEmojiMenuLeave(trigger: any) {
+    this.menuHoverTimeout = setTimeout(() => {
+      trigger.closeMenu();
+    }, 150);
+  }
+
+  onEmojiContainerEnter() {
+    if (this.menuHoverTimeout) {
+      clearTimeout(this.menuHoverTimeout);
+    }
+  }
+
+  addEmoji(emoji: string) {
+    this.newMessage.update(current => current + emoji);
+  }
+
+  autoResize(event: Event) {
+    const textarea = event.target as HTMLTextAreaElement;
+    textarea.style.height = 'auto';
+    textarea.style.height = textarea.scrollHeight + 'px';
+  }
+
+  onInput(event: Event) {
+    this.autoResize(event);
+    this.scrollToBottom();
+  }
+
+  sendMessage() {
+    const text = this.newMessage().trim();
+    if (!text || this.isSubmitting) return;
+
+    this.sendMessageEvent.emit(text);
+    this.newMessage.set('');
+
+    // Auto scroll happens via ngAfterViewChecked, but can also be forced here if needed
+    // setTimeout(() => this.scrollToBottom(), 50);
+  }
+}

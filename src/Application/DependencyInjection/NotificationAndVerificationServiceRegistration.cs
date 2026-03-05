@@ -2,6 +2,8 @@
 using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application.ContactVerificationRequest;
 using ArtsakhApp.Application.Conversations;
+using ArtsakhApp.Application.Conversations.Commands;
+using ArtsakhApp.Application.Conversations.Queries;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.Notifications;
 using ArtsakhApp.Application.Notifications.Interfaces;
@@ -34,7 +36,8 @@ public static class NotificationAndVerificationServiceRegistration
         services.AddTransient<IEmailSenderService, EmailSenderService>();
 
         // --- Conversation ---
-        services.AddScoped<IConversationService, ConversationService>();
+        services.AddScoped<IConversationCommandService, ConversationCommandService>();
+        services.AddScoped<IConversationQueryService, ConversationQueryService>();
         services.AddScoped<INotificationHub, NotificationHubService>();
 
         return services;

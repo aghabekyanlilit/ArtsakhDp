@@ -1,0 +1,225 @@
+.chat-wrapper {
+  background-color: var(--white);
+  height: 100%;
+  width: 100%;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  position: relative; // Ensure absolute children are positioned relative to this wrapper
+
+  .spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+  }
+
+  .chat-header {
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 24px;
+
+    // Fallback if not using global flex utility classes
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    h1,
+    h3 {
+      font-size: 20px;
+      color: var(--black);
+      font-weight: 500;
+      margin: 0;
+      flex-grow: 1;
+    }
+  }
+
+  .chat-body::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .chat-body::-webkit-scrollbar-thumb {
+    background: #e4e6f1;
+    border-radius: 4px;
+  }
+
+  .chat-body {
+    flex-grow: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 24px 6px;
+  }
+
+  .empty-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+
+    .icon-container {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background-color: var(--background-default);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      .material-icons-outlined {
+        color: var(--text-color);
+      }
+    }
+
+    .mat-title-medium {
+      font-size: 20px;
+      color: var(--black);
+      font-weight: 500;
+      margin-top: 24px;
+    }
+
+    .mat-body-medium {
+      font-size: 14px;
+      color: var(--text-color);
+      font-weight: 400;
+      margin-top: 8px;
+      text-align: center;
+    }
+  }
+
+  .chat-input {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: flex-end; // Align input and send button to the bottom
+    gap: 10px;
+
+    .input-wrapper {
+      position: relative;
+      border-radius: 20px;
+      background-color: var(--background-default, #f5f5f5);
+      padding: 0 4px 0 16px; // Less padding on right to push emoji to the end
+      align-items: flex-end; // Align items to bottom instead of center
+      display: flex;
+      flex: 1 1 auto;
+
+      textarea {
+        background: transparent;
+        border: none;
+        outline: none;
+        font-size: 14px;
+        color: var(--black);
+        width: 100%;
+        flex: 1;
+        padding: 12px 8px 12px 0;
+        resize: none;
+        max-height: 120px;
+        min-height: 20px;
+        overflow-y: auto;
+
+        &::placeholder {
+          color: var(--text-color, #888);
+        }
+      }
+
+      .emoji-trigger-container {
+        margin-bottom: 4px; // Align nicely with textarea padding
+      }
+    }
+
+    button.send-msg-button {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      margin-bottom: 4px; // Align button nicely with the input wrapper
+    }
+  }
+}
+
+// Global scope overriding mat-menu for emojis (needed for the panel overlay)
+::ng-deep {
+  .emoji-grid-menu {
+    border-radius: 8px !important;
+    overflow: hidden !important;
+
+    // Remove scroll on the menu itself to prevent double scrollbars
+    .mat-mdc-menu-content {
+      padding: 8px !important;
+      overflow: hidden !important;
+    }
+  }
+
+  .emoji-grid-container {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr); // 8 emojis per row format
+    gap: 4px;
+    max-width: 320px; // Ensure it doesn't get too wide
+    max-height: 250px; // Provide a fixed max-height to the inner container
+    overflow-y: auto; // Only scroll the inner container vertically
+    overflow-x: hidden; // Prevent horizontal scrolling
+
+    // Custom scrollbar styling for the inner container
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 0, 0, 0.2);
+      border-radius: 4px;
+    }
+
+    .emoji-btn {
+      min-width: 36px !important;
+      width: 36px !important;
+      height: 36px !important;
+      padding: 0 !important;
+      font-size: 20px !important; // Size of the emojis
+      line-height: 36px !important;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 4px !important;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.05); // Subtle hover effect
+      }
+
+      .mdc-button__label {
+        margin: 0; // Fix alignment issue if mdc overrides
+      }
+    }
+  }
+}
+
+.disabled-user {
+  width: 100%;
+  padding: 15px;
+  position: relative;
+
+  mat-card {
+    padding: 15px;
+    gap: 10px;
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+
+    mat-icon {
+      color: #f3ab0f;
+    }
+  }
+}

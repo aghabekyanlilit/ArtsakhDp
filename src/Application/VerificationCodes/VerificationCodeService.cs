@@ -76,6 +76,7 @@ public class VerificationCodeService : IVerificationCodeService
 
         verificationCode.CodeResendCount = ++verificationCode.CodeResendCount;
 
+        verificationCode.CodeCheckAttemptsCount = 0;
         verificationCode.CodeHash = request.CodeHash;
         verificationCode.Code = request.Code;
         verificationCode.Contact = request.Contact;
@@ -124,6 +125,14 @@ public class VerificationCodeService : IVerificationCodeService
         if (createResult.Failed)
             return Result<SmsResponse>.Failure(createResult.Error!);
 
+        var lockoutExpired = user.MessageAttemptsLockoutEnd.HasValue && user.MessageAttemptsLockoutEnd.Value <= _dateTime.Now;
+        if (lockoutExpired)
+        {
+            user.SmsVerificationAttempts = 0;
+            user.EmailVerificationAttempts = 0;
+            user.MessageAttemptsLockoutEnd = null;
+        }
+
         bool sendSuccess = await SendCodeAsync(contactType, contact, code, user.PreferredLanguage);
 
         if (!sendSuccess)
@@ -134,9 +143,17 @@ public class VerificationCodeService : IVerificationCodeService
         }
 
         if (verificationCodeType == VerificationCodeType.RegistrationPhoneNumberVerify)
+        {
             user.SmsVerificationAttempts++;
+            if (user.SmsVerificationAttempts >= _verificationCodeSetting.SmsAttemptsMaxCnt)
+                user.MessageAttemptsLockoutEnd = _dateTime.Now.AddDays(7);
+        }
         else if (verificationCodeType == VerificationCodeType.EmailVerification)
+        {
             user.EmailVerificationAttempts++;
+            if (user.EmailVerificationAttempts >= _verificationCodeSetting.EmailAttemptsMaxCnt)
+                user.MessageAttemptsLockoutEnd = _dateTime.Now.AddDays(7);
+        }
 
         await _context.SaveChangesAsync(cancellationToken);
 
@@ -201,7 +218,7 @@ public class VerificationCodeService : IVerificationCodeService
             return AppErrors.VerificationErrors.CodeCheckMaxCountExceeded;
         }
 
-        if (verificationCode.ResendTime < _dateTime.Now)
+        if (verificationCode.ExpireAt < _dateTime.Now)
         {
             return AppErrors.VerificationErrors.VerificationCodeExpired;
         }

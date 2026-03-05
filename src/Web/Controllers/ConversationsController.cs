@@ -1,87 +1,38 @@
-﻿using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Application.Conversations;
+using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
-using ArtsakhApp.Domain._Common;
-using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Application.Conversations.Commands;
+using ArtsakhApp.Application.Conversations.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Route("api/conversations")]
 [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
-public class ConversationsController(IConversationService conversationService) : ApiControllerBase
+public class ConversationsController(
+    IConversationCommandService commandService,
+    IConversationQueryService queryService) : ApiControllerBase
 {
     [HttpGet]
-    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<PaginatedList<ConversationResponse>>> GetPaginated(
        [FromQuery] GetUserConversationsQuery query,
        CancellationToken cancellationToken)
     {
-        var result = await conversationService.GetUserConversationsAsync(query, cancellationToken);
+        var result = await queryService.GetUserConversationsAsync(query, cancellationToken);
         return Ok(result);
     }
 
-    [HttpGet("messages")]
-    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
-    public async Task<ActionResult<PaginatedList<ChatMessageResponse>>> GetMessages(
-        [FromQuery] GetMessagesQuery query, 
-        CancellationToken cancellationToken)
-    {
-        var messages = await conversationService.GetMessagesAsync(query, cancellationToken);
-        return Ok(messages);
-    }
-
     [HttpGet("with-user")]
-    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<List<ConversationResponse>>> GetConversationWithUser(
        [FromQuery] GetConversationQuery query,
        CancellationToken cancellationToken)
     {
-        var conversationId = await conversationService.GetConversationsAsync(query, cancellationToken);
+        var conversationId = await queryService.GetConversationsAsync(query, cancellationToken);
         return Ok(conversationId);
-    }
-
-    [HttpPost("send-message")]
-    [ProducesResponseType(typeof(ChatMessageResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ChatMessageResponse>> SendMessage(
-       [FromBody] SendMessageCommand request,
-       CancellationToken cancellationToken)
-    {
-        var response = await conversationService.SendMessageAsync(request, cancellationToken);
-
-        return Ok(response);
-    }
-
-    [HttpPost("mark-as-read")]
-    public async Task<IActionResult> MarkAsRead(
-        [FromBody] MarkAsReadCommand command,
-        CancellationToken cancellationToken)
-    {
-        await conversationService.MarkAsReadAsync(command, cancellationToken);
-
-        return NoContent();
-    }
-
-    [HttpGet("support-messages")]
-    public async Task<ActionResult<PaginatedList<ChatMessageResponse>>> GetAllSupportMessages(
-       [FromQuery] GetSupportMessagesQuery request,
-       CancellationToken cancellationToken)
-    {
-        var paginatedMessages = await conversationService
-            .GetAllSupportMessages(request, cancellationToken);
-
-        return Ok(paginatedMessages);
-    }
-
-    [HttpGet("unread-count")]
-    public async Task<ActionResult<int>> GetUnreadCount(CancellationToken cancellationToken)
-    {
-        var count = await conversationService.GetUnreadCountAsync(cancellationToken);
-        return Ok(count);
     }
 
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
@@ -89,12 +40,40 @@ public class ConversationsController(IConversationService conversationService) :
     public async Task<IActionResult> GetSupportConversationId(
       CancellationToken cancellationToken)
     {
-        var conversationId =
-            await conversationService.GetUserSupportConversationIdAsync(cancellationToken);
+        var conversationId = await queryService.GetUserSupportConversationIdAsync(cancellationToken);
+        return new JsonResult(conversationId) { StatusCode = StatusCodes.Status200OK };
+    }
 
-        return new JsonResult(conversationId)
-        {
-            StatusCode = StatusCodes.Status200OK
-        };
+    [HttpPost("create-group")]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<Guid>> CreateGroup(
+        [FromForm] CreateGroupConversationCommand command, 
+        CancellationToken cancellationToken)
+    {
+        var conversationId = await commandService.CreateGroupConversationAsync(command, cancellationToken);
+        return Ok(conversationId);
+    }
+
+    [HttpPut("update-group")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UpdateGroup(
+        [FromForm] UpdateGroupConversationCommand command,
+        CancellationToken cancellationToken)
+    {
+        await commandService.UpdateGroupConversationAsync(command, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete("delete")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DeleteConversation(
+        [FromBody] DeleteConversationCommand command,
+        CancellationToken cancellationToken)
+    {
+        await commandService.DeleteConversationAsync(command, cancellationToken);
+        return NoContent();
     }
 }

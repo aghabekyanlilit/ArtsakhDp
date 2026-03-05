@@ -377,7 +377,7 @@
     <value>Առավելագույն երկարությունը 50 նիշ է:</value>
   </data>
   <data name="VerificationUserLocked" xml:space="preserve">
-    <value>Ձեր հաշիվը ժամանակավորապես արգելափակված է բազմաթիվ անհաջող փորձերից հետո։</value>
+    <value>Բազմաթիվ անհաջող փորձերի պատճառով հաստատման կոդի հարցումը ժամանակավորապես արգելափակված է։</value>
   </data>
   <data name="VerificationResendLimit" xml:space="preserve">
     <value>Դուք կարող եք ստանալ նոր կոդ քիչ հետո։</value>
@@ -390,5 +390,8 @@
   </data>
   <data name="InvalidPhoneNumber" xml:space="preserve">
     <value>Անվավեր հեռախոսահամար</value>
+  </data>
+  <data name="ExceededMessageAttempts" xml:space="preserve">
+    <value>Դուք գերազանցել եք հաստատման կոդ պահանջելու փորձերի առավելագույն քանակը: Խնդրում ենք փորձել մի փոքր ուշ:</value>
   </data>
 </root>

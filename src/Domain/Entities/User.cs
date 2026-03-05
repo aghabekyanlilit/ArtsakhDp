@@ -11,6 +11,8 @@ public class User : IdentityUser
     public DateTimeOffset CreatedAt { set; get; } = DateTime.UtcNow;
     public int EmailVerificationAttempts { set; get; }
     public int SmsVerificationAttempts { set; get; }
+    public DateTime? MessageAttemptsLockoutEnd { get; set; }
+    public int TwoFactorAttemptsCount { get; set; }
     public int FailedCodeAttemptsLockCount { get; set; }
 
     public int DailyPhoneChangeAttempts { get; set; }

@@ -112,24 +112,6 @@
   }
 }
 
-.disabled-user {
-  width: 100%;
-  padding: 15px;
-  position: relative;
-
-  mat-card {
-    padding: 15px;
-    gap: 10px;
-    display: flex;
-    align-items: center;
-    flex-direction: row;
-
-    mat-icon {
-      color: #f3ab0f;
-    }
-  }
-}
-
 .chat-title {
   display: flex;
   justify-content: space-between;

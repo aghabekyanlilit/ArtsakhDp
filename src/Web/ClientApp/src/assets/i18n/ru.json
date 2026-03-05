@@ -16,6 +16,7 @@
   "disableReason": "Причина деактивации",
   "lostProperty": "Утерянное имущество",
   "noDataYet": "Пока нет данных",
+  "noData": "Данных нет",
   "minimum": "Минимум",
   "maximum": "Максимум",
   "amd": "AMD",
@@ -743,8 +744,33 @@
     "selectChat": "Выберите чат",
     "startNewConversation": "Наша служба поддержки готова помочь. Начните новый диалог.",
     "typeMessage": "Введите сообщение...",
-    "noConversationsFound": "Диалог с запрошенными данными не найден.",
-    "userMessagingUnavailable": "Пользователю невозможно написать"
+    "noConversationsFound": "По вашему запросу беседы не найдены",
+    "noUsersFound": "По вашему запросу пользователь не найден",
+    "userMessagingUnavailable": "Вы не можете отправить сообщение этому пользователю",
+    "confirmBlockUser": "Вы уверены, что хотите заблокировать этого пользователя?",
+    "confirmUnblockUser": "Вы уверены, что хотите разблокировать этого пользователя?",
+    "groupSettings": "Настройки группы",
+    "groupName": "Название группы",
+    "members": "Участники",
+    "member": "Участник",
+    "confirmDeleteGroup": "Вы уверены, что хотите удалить эту группу?",
+    "confirmLeaveGroup": "Вы уверены, что хотите покинуть эту группу?",
+    "addMember": "Добавить участника",
+    "you": "Вы",
+    "deleteGroup": "Удалить группу",
+    "leaveGroup": "Покинуть группу",
+    "createGroup": "Создать группу",
+    "settings": "Настройки",
+    "info": "Информация",
+    "unblockUser": "Разблокировать",
+    "blockUser": "Заблокировать",
+    "SYS_MSG_GROUP_CREATED": "создал(а) группу",
+    "SYS_MSG_USER_ADDED": "добавил(а) участника",
+    "SYS_MSG_GROUP_UPDATED": "обновил(а) группу",
+    "SYS_MSG_USER_REMOVED": "удалил(а) участника",
+    "SYS_MSG_USER_LEFT": "покинул(а) группу",
+    "RECIPIENT_BLOCKED_SENDER": "Ваше сообщение не может быть доставлено.",
+    "conversations": "Чаты"
   },
   "nots": {
     "title": "Уведомления",
@@ -783,5 +809,14 @@
     "landsCount": "Земельные участки",
     "movablePropertiesCount": "Движимое имущество",
     "legalPeopleCount": "Юридические лица"
+  },
+  "common": {
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "close": "Закрыть",
+    "add": "Добавить",
+    "create": "Создать",
+    "next": "Далее",
+    "back": "Назад"
   }
 }

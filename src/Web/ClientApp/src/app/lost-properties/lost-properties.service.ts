@@ -62,7 +62,7 @@ export class LostPropertiesService {
   }
 
   getCoOwnerBySSN(ssn: string, birthdate: string) {
-    return this.#coOwner.coOwners_GetCoOwnerBySocialCard(this.#languageService.currentLanguageEnum, ssn, birthdate);
+    return this.#coOwner.coOwners_GetCoOwnerBySocialCard(this.#languageService.currentLanguageEnum, ssn, birthdate, null);
   }
 
   getUserBuildings(personId = null, legalPersonId = null) {

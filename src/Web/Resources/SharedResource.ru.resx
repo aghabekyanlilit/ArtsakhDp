@@ -376,7 +376,7 @@
     <value>Максимальная длина — 50 символов.</value>
   </data>
   <data name="VerificationUserLocked" xml:space="preserve">
-    <value>Ваш аккаунт временно заблокирован из-за нескольких неудачных попыток.</value>
+    <value>Запрос кода подтверждения временно заблокирован из-за нескольких неудачных попыток.</value>
   </data>
   <data name="VerificationResendLimit" xml:space="preserve">
     <value>Вы сможете получить новый код через некоторое время.</value>
@@ -389,5 +389,8 @@
   </data>
   <data name="InvalidPhoneNumber" xml:space="preserve">
     <value>Неверный номер телефона</value>
+  </data>
+  <data name="ExceededMessageAttempts" xml:space="preserve">
+    <value>Вы превысили максимальное количество попыток запроса кода подтверждения. Пожалуйста, попробуйте позже.</value>
   </data>
 </root>

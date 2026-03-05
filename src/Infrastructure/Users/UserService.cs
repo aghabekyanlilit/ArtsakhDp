@@ -194,6 +194,29 @@ public class UserService : IUserService
        );
     }
 
+    public async Task ResetVerificationAttemptsAsync(string userId, CancellationToken cancellationToken)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+            throw new RestApiResponseException("User not found.");
+
+        user.SmsVerificationAttempts = 0;
+        user.EmailVerificationAttempts = 0;
+        user.TwoFactorAttemptsCount = 0;
+        user.MessageAttemptsLockoutEnd = null;
+
+        await _userManager.UpdateAsync(user);
+
+        await _actionHistoryService.CreateAsync(
+           entityId: Guid.Parse(user.Id),
+           entityType: EntityType.User,
+           eventType: HistoryEventType.Updated,
+           targetDisplayName: user.UserName,
+           comment: "Admin reset verification attempts",
+           cancellationToken: cancellationToken
+       );
+    }
+
     private async Task LockoutUserAsync(User user)
     {
         await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));

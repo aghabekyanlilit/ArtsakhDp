@@ -131,8 +131,7 @@ export class AddPersonalNotificationComponent {
         {
           email: new FormControl(false),
           sms: new FormControl(false),
-        },
-        { validators: atLeastOneRequired(['email', 'sms']) },
+        }
       ),
     });
   }

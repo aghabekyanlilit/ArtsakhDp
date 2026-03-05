@@ -8,4 +8,5 @@ public interface IUserService
     Task ChangeEmailAsync(ChangeEmailCommand request, CancellationToken cancellationToken);
     Task DisableUserAsync(DisableUserCommand request, CancellationToken cancellationToken);
     Task RestoreUserAsync(string userId, CancellationToken cancellationToken);
+    Task ResetVerificationAttemptsAsync(string userId, CancellationToken cancellationToken);
 }

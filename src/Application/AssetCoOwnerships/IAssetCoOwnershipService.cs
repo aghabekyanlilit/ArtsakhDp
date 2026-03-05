@@ -14,6 +14,7 @@ public interface IAssetCoOwnershipService
        Guid assetId,
        List<Guid> newCoOwnerIds,
        AssetType assetType,
+       Guid assetOwnerPersonId,
        CancellationToken cancellationToken);
     Task UpdateAssetCoOwnershipsWithPercentagesAsync(
         UpsertAssetCoOwnershipWithPercentageCommand request, 

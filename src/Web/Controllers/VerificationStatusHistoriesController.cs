@@ -2,10 +2,13 @@
 using ArtsakhApp.Application.VerificationStatusHistories;
 using ArtsakhApp.Application.VerificationStatusHistories.Models.Queries;
 using ArtsakhApp.Application.VerificationStatusHistories.Models.Responses;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
 
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class VerificationStatusHistoriesController(IVerificationStatusHistoryService verificationStatusHistoryService) : ApiControllerBase
 {
     [HttpGet]

@@ -56,11 +56,22 @@ public partial class MovablePropertyService
 
             if (request.CoOwnerIds != null && request.CoOwnerIds.Count > 0)
             {
+                Guid? assetOwnerPersonId = ownerPersonId;
+
+                if (request.LegalPersonId.HasValue)
+                {
+                    assetOwnerPersonId = await context.LegalPeople
+                        .Where(x => x.Id == request.LegalPersonId)
+                        .Select(x => x.PersonId)
+                        .FirstAsync(cancellationToken);
+                }
+
                 var createAssetCoOwnershipRequest = new CreateAssetCoOwnershipCommand
                 {
                     AssetId = movableProperty.Id,
                     AssetType = AssetType.MovableProperty,
-                    CoOwnerIds = request.CoOwnerIds
+                    CoOwnerIds = request.CoOwnerIds,
+                    AssetOwnerPersonId = assetOwnerPersonId!.Value
                 };
 
                 await assetCoOwnershipService.CreateAssetCoOwnershipsAsync(createAssetCoOwnershipRequest, cancellationToken);
@@ -106,11 +117,15 @@ public partial class MovablePropertyService
 
             if (request.CoOwnerIds != null)
             {
+                var assetOwnerPersonId =
+                    movableProperty.PersonId ?? movableProperty.LegalPerson?.PersonId;
+
                 await assetCoOwnershipService.UpdateCoOwnersAsync(
-                  movableProperty.Id,
-                  request.CoOwnerIds,
-                  AssetType.MovableProperty,
-                  cancellationToken);
+                    movableProperty.Id,
+                    request.CoOwnerIds,
+                    AssetType.MovableProperty,
+                    assetOwnerPersonId!.Value,
+                    cancellationToken);
             }
 
             await context.CommitTransactionAsync();

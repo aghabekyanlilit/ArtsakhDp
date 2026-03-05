@@ -60,6 +60,7 @@ public partial class LegalPersonService
                     AssetId = legalPerson.Id,
                     AssetType = AssetType.LegalPerson,
                     CoOwners = request.CoOwners,
+                    AssetOwnerPersonId = legalPerson.PersonId
                 };
 
                 await assetCoOwnershipService.CreateAssetCoOwnershipsWithPercentagesAsync(
@@ -115,7 +116,8 @@ public partial class LegalPersonService
                 {
                     AssetId = legalPerson.Id,
                     AssetType = AssetType.LegalPerson,
-                    CoOwners = request.CoOwners
+                    CoOwners = request.CoOwners,
+                    AssetOwnerPersonId = legalPerson.PersonId
                 };
                 await assetCoOwnershipService.UpdateAssetCoOwnershipsWithPercentagesAsync(updateAssetCoOwnershipRequest, cancellationToken);
             }

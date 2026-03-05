@@ -43,6 +43,12 @@ public partial class CoOwnerService
                 return AppErrors.PersonErrors.DataMismatch;
         }
 
+        if (request.AssetOwnerPersonId.HasValue && person.Id == request.AssetOwnerPersonId &&
+            currentUserService.IsEmployee())
+        {
+            return AppErrors.AssetErrors.OwnerCannotBeCoOwner;
+        }
+
         var langCode = LanguageHelper.ToCode(request.Language);
         var translation = TranslationHelper.GetLocalizedTranslation(person.PersonTranslations, langCode);
 

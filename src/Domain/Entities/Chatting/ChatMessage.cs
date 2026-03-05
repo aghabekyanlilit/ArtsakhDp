@@ -10,5 +10,6 @@ public class ChatMessage : BaseEntity
     public User Sender { get; set; }
 
     public string Body { get; set; }
+    public bool IsSystemMessage { get; set; } = false;
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

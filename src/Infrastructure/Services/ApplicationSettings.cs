@@ -43,7 +43,8 @@ public class ApplicationSettings : IApplicationSettings
             MaxDailyPhoneChangeAttempts = Convert.ToInt32(configuration["VerificationCode:MaxDailyPhoneChangeAttempts"]),
             MaxDailyEmailChangeAttempts = Convert.ToInt32(configuration["VerificationCode:MaxDailyEmailChangeAttempts"]),
             MaxDailyPhoneChanges = Convert.ToInt32(configuration["VerificationCode:MaxDailyPhoneChanges"]),
-            MaxDailyEmailChanges = Convert.ToInt32(configuration["VerificationCode:MaxDailyEmailChanges"])
+            MaxDailyEmailChanges = Convert.ToInt32(configuration["VerificationCode:MaxDailyEmailChanges"]),
+            TwoFactorAttemptsMaxCnt = Convert.ToInt32(configuration["VerificationCode:TwoFactorAttemptsMaxCnt"])
         };
 
         EmailSenderSetting = new EmailSenderSetting

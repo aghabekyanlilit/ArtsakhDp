@@ -64,6 +64,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+    public DbSet<UserBlock> UserBlocks => Set<UserBlock>();
 
     public override Task<int> SaveChangesAsync(
          CancellationToken cancellationToken = default)

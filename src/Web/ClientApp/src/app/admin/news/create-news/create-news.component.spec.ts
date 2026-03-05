@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ChatSupportComponent } from './chat-support.component';
+import { CreateNewsComponent } from './create-news.component';
 
-describe('ChatSupportComponent', () => {
-  let component: ChatSupportComponent;
-  let fixture: ComponentFixture<ChatSupportComponent>;
+describe('CreateNewsComponent', () => {
+  let component: CreateNewsComponent;
+  let fixture: ComponentFixture<CreateNewsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ChatSupportComponent]
+      imports: [CreateNewsComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(ChatSupportComponent);
+    fixture = TestBed.createComponent(CreateNewsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

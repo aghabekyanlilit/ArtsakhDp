@@ -159,4 +159,20 @@ public static class AppErrors
            "You have reached the maximum allowed number of family members."
         );
     }
+
+    public static class ChatErrors
+    {
+        public static readonly ResultError RecipientBlockedSender = new(
+            "RECIPIENT_BLOCKED_SENDER",
+            "Your message could not be delivered."
+        );
+    }
+
+    public static class AssetErrors
+    {
+        public static readonly ResultError OwnerCannotBeCoOwner = new(
+           "OWNER_CANNOT_BE_COOWNER",
+           "The property owner cannot be added as a co-owner."
+       );
+    }
 }

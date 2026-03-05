@@ -34,6 +34,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+
       mat-icon {
         font-size: 14px;
         width: 14px;
@@ -70,4 +71,27 @@
   }
 
 
+}
+
+.system-message {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #465A7F;
+  background: rgba(199, 217, 255, 0.4);
+  padding: 8px 16px;
+  border-radius: 20px;
+  margin: 15px auto;
+  max-width: 80%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(199, 217, 255, 0.6);
+  letter-spacing: 0.3px;
+  backdrop-filter: blur(4px);
+}
+
+.message-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
 }

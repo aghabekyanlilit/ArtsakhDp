@@ -84,6 +84,10 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
         {
+            TempData.Remove("ResendTime");
+            TempData.Remove("SubscriberId");
+            TempData.Remove("CodeSent");
+
             if (User?.Identity?.IsAuthenticated == true)
             {
                 var defaultUrl = _configuration["Urls:CustomerUrl"] ?? "/";
@@ -140,12 +144,12 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
                 return Page();
             }
 
-            var passwordValid = await _userManager.CheckPasswordAsync(user, Input.Password);
-            if (!passwordValid)
-            {
-                ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
-                return Page();
-            }
+            //var passwordValid = await _userManager.CheckPasswordAsync(user, Input.Password);
+            //if (!passwordValid)
+            //{
+            //    ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
+            //    return Page();
+            //}
 
             if (await _userManager.IsLockedOutAsync(user))
             {
@@ -167,12 +171,16 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
 
             if (_userManager.SupportsUserPhoneNumber && !await _userManager.IsPhoneNumberConfirmedAsync(user))
             {
+                TempData.Remove("ResendTime");
+                TempData.Remove("SubscriberId");
                 TempData["TempUserId"] = user.Id;
                 return RedirectToPage($"./PhoneVerification");
             }
 
             if (_userManager.SupportsUserEmail && !await _userManager.IsEmailConfirmedAsync(user))
             {
+                TempData.Remove("ResendTime");
+                TempData.Remove("SubscriberId");
                 TempData["TempUserId"] = user.Id;
                 return RedirectToPage("./EmailVerification");
             }
@@ -219,13 +227,22 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
                 //user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(TwoFactorCodeSendLimitMinutes);
                 //await _userManager.UpdateAsync(user);
 
+                TempData.Remove("CodeSent");
                 return RedirectToPage($"./LoginWith2fa", new { ReturnUrl = returnUrl });
+            }
+
+            if (result.IsLockedOut)
+            {
+                _logger.LogWarning("User account locked out.");
+                ModelState.AddModelError("Input.Password",
+                    _sharedLocalizer.Get(ValidationMessage.AccountLockout));
+                return Page();
             }
 
             ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
             return Page();
 
             // If we got this far, something failed, redisplay form
-        }
+        } 
     }
 }

@@ -5,5 +5,5 @@ namespace ArtsakhApp.Application.Notifications.Models.Commands;
 public record CreateNotificationForUserCommand(
     string UserId,
     string Title,
-    string? Body,
+    string Body,
     ISet<NotificationSendingType> SendingTypes);

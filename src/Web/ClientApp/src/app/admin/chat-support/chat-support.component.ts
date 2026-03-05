@@ -5,6 +5,7 @@ import {MatInput} from "@angular/material/input";
 import {MatSelectionList} from "@angular/material/list";
 import {ActivatedRoute, NavigationEnd, Router, RouterOutlet} from "@angular/router";
 import {
+  ConversationMessagesClient,
   ConversationResponse,
   ConversationsClient,
   PaginatedListOfChatMessageResponse, UserConversationStatus
@@ -44,6 +45,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
   #conversationsService = inject(ConversationsClient);
+  #conversationMessagesService = inject(ConversationMessagesClient);
   #language = inject(LanguageSupportService);
   #hub = inject(HubService);
   #unreadService = inject(UnreadMessagesService);

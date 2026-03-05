@@ -376,7 +376,7 @@
     <value />
   </data>
   <data name="VerificationUserLocked" xml:space="preserve">
-    <value />
+    <value>You have temporarily been blocked from requesting verification codes due to multiple failed attempts.</value>
   </data>
   <data name="VerificationResendLimit" xml:space="preserve">
     <value />
@@ -389,5 +389,8 @@
   </data>
   <data name="InvalidPhoneNumber" xml:space="preserve">
     <value />
+  </data>
+  <data name="ExceededMessageAttempts" xml:space="preserve">
+    <value>You have exceeded the maximum number of attempts to request a confirmation code. Please try again later.</value>
   </data>
 </root>
