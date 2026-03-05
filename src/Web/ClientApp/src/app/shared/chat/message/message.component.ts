@@ -2,11 +2,12 @@ import { Component, Input } from '@angular/core';
 import { DatePipe, NgIf } from "@angular/common";
 import { MatIcon } from "@angular/material/icon";
 import { ChatMessageResponse } from "../../../web-api-client";
+import {TranslatePipe} from "@ngx-translate/core";
 @Component({
   selector: 'app-message',
   standalone: true,
   imports: [
-    DatePipe, MatIcon, NgIf
+    DatePipe, MatIcon, NgIf, TranslatePipe
   ],
   templateUrl: './message.component.html',
   styleUrl: './message.component.css'

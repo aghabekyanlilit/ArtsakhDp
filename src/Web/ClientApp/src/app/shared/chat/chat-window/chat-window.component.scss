@@ -5,12 +5,17 @@
   border-radius: 12px;
   display: flex;
   flex-direction: column;
+  position: relative; // Ensure absolute children are positioned relative to this wrapper
 
   .spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     display: flex;
     justify-content: center;
     align-items: center;
-    flex-grow: 1;
+    z-index: 10;
   }
 
   .chat-header {

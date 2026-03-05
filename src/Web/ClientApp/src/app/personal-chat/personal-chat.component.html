@@ -31,10 +31,18 @@
               activeRecipientId() === user.participant?.userId ||
               activeConversationId() === user.id
             " (click)="selectConversation(user)">
-        <img [src]="
-                user.participant?.profilePhoto?.path ||
-                'assets/images/default-avatar-male.svg'
-              " [alt]="user.displayName" class="avatar" />
+        <div class="avatar-container" style="position: relative; width: 45px; height: 45px;">
+          @if (user.type === 3 && !user.groupPhoto?.copyPath) {
+          <div class="avatar flex-column-center" style="background-color: #E8EAF6; color: #3F51B5; border-radius: 50%;">
+            <mat-icon>groups</mat-icon>
+          </div>
+          } @else {
+          <img [src]="
+                    (user.type === 3 ? user.groupPhoto?.copyPath : user.participant?.profilePhoto?.copyPath) ||
+                    'assets/images/default-avatar-male.svg'
+                " [alt]="user.displayName" class="avatar" />
+          }
+        </div>
 
         <div class="user-info">
           <h4 class="user-name">
@@ -77,10 +85,18 @@
       @for (conv of conversations(); track conv.id) {
       <div class="user-item flex-row-start gap-10" [class.active]="activeConversationId() === conv.id"
         (click)="selectConversation(conv)">
-        <img [src]="
-                conv.participant?.profilePhoto?.path ||
-                'assets/images/default-avatar-male.svg'
-              " [alt]="conv.displayName" class="avatar" />
+        <div class="avatar-container" style="position: relative; width: 45px; height: 45px;">
+          @if (conv.type === 3 && !conv.groupPhoto?.copyPath) {
+          <div class="avatar flex-column-center" style="background-color: #E8EAF6; color: #3F51B5; border-radius: 50%;">
+            <mat-icon>groups</mat-icon>
+          </div>
+          } @else {
+          <img [src]="
+                    (conv.type === 3 ? conv.groupPhoto?.copyPath : conv.participant?.profilePhoto?.copyPath) ||
+                    'assets/images/default-avatar-male.svg'
+                " [alt]="conv.displayName" class="avatar" />
+          }
+        </div>
 
         <div class="user-info">
           <h4 class="user-name">

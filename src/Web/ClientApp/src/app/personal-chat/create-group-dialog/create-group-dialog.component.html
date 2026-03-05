@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>{{ 'supportChat.createGroup' | translate }}</h2>
+<p mat-dialog-title>{{ 'supportChat.createGroup' | translate }}</p>
 <mat-dialog-content class="mat-typography">
     @if (step() === 1) {
     @if (selectedUsers().length > 0) {
@@ -6,9 +6,7 @@
         <div class="flex-row-start gap-10" style="overflow-x: auto; padding-bottom: 5px;">
             @for (user of selectedUsers(); track user.userId) {
             <div class="selected-user flex-column-center gap-5 position-relative" style="min-width: 60px;">
-                <button mat-icon-button color="warn"
-                    style="position: absolute; top: -10px; right: -10px; z-index: 1; background: var(--mat-card-background-color); width: 20px; height: 20px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%;"
-                    (click)="toggleSelection(user)">
+                <button mat-icon-button color="warn" (click)="toggleSelection(user)">
                     <mat-icon style="font-size: 16px; width: 16px; height: 16px;">cancel</mat-icon>
                 </button>
                 <img class="avatar" style="width: 40px; height: 40px;"
@@ -33,7 +31,7 @@
     </div>
     } @else {
     @if (searchResults().length > 0) {
-    <div class="user-list">
+    <div class="user-list" (scroll)="onScrollSearch($event)">
         @for (user of searchResults(); track user.userId) {
         <div class="user-item flex-row-between align-items-center" (click)="toggleSelection(user)">
             <div class="user-info flex-row-start gap-10">
@@ -47,10 +45,15 @@
                 (click)="$event.stopPropagation()"></mat-checkbox>
         </div>
         }
+        @if (loadingMoreSearch()) {
+        <div class="flex-row-center my-10">
+            <app-loader></app-loader>
+        </div>
+        }
     </div>
     } @else if (searchCtrl.value) {
     <div class="flex-row-center my-20">
-        {{ 'supportChat.noConversationsFound' | translate }}
+        {{ 'supportChat.noUsersFound' | translate }}
     </div>
     }
     }

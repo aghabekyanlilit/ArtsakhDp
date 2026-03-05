@@ -1,7 +1,7 @@
 <div class="chat-wrapper">
     @if (loading && messages.length == 0) {
     <div class="spinner">
-        <app-loader></app-loader>
+        <mat-spinner diameter="40"></mat-spinner>
     </div>
     } @else {
     <div class="chat-header flex-row-between w-100">
@@ -21,6 +21,11 @@
 
     @if (messages.length !== 0) {
     <div class="chat-body" #chatBody (scroll)="onScroll($event)">
+        @if (loading) {
+        <div class="flex-row-center w-100 py-10">
+            <mat-spinner diameter="30"></mat-spinner>
+        </div>
+        }
         <app-message *ngFor="let msg of messages" [message]="msg" [currentUserId]="currentUserId"
             [isGroupChat]="isGroupChat"></app-message>
     </div>

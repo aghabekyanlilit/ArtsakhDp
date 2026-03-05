@@ -67,38 +67,72 @@ export class CreateGroupDialogComponent implements OnInit {
   groupPhotoFile = signal<File | null>(null);
   groupPhotoPreview = signal<string | null>(null);
 
+  pageNumberSearch = 1;
+  pageSizeSearch = 20;
+  hasMoreSearch = signal<boolean>(false);
+  loadingMoreSearch = signal<boolean>(false);
+
   ngOnInit() {
     this.searchCtrl.valueChanges
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         debounceTime(300),
-        tap(() => this.loading.set(true)),
+        tap(() => {
+          this.loading.set(true);
+          this.pageNumberSearch = 1;
+          this.searchResults.set([]);
+          this.hasMoreSearch.set(false);
+        }),
         switchMap((query) => {
           if (!query) {
             this.searchResults.set([]);
             this.loading.set(false);
             return EMPTY;
           }
-          return this.#conversationUsersClient
-            .conversationUsers_SearchPeople(
-              query,
-              this.#language.currentLanguageEnum,
-              1,
-              20,
-            )
-            .pipe(
-              tap((res) => {
-                this.searchResults.set(res.items || []);
-                this.loading.set(false);
-              }),
-              catchError(() => {
-                this.loading.set(false);
-                return EMPTY;
-              }),
-            );
+          return this.fetchUsers(query, this.pageNumberSearch);
         }),
       )
       .subscribe();
+  }
+
+  fetchUsers(query: string, pageNumber: number) {
+    return this.#conversationUsersClient
+      .conversationUsers_SearchPeople(
+        query,
+        this.#language.currentLanguageEnum,
+        pageNumber,
+        this.pageSizeSearch,
+      )
+      .pipe(
+        tap((res) => {
+          if (pageNumber === 1) {
+            this.searchResults.set(res.items || []);
+          } else {
+            this.searchResults.update(curr => [...curr, ...(res.items || [])]);
+          }
+          this.hasMoreSearch.set(res.hasNextPage || false);
+          this.loading.set(false);
+          this.loadingMoreSearch.set(false);
+        }),
+        catchError(() => {
+          this.loading.set(false);
+          this.loadingMoreSearch.set(false);
+          return EMPTY;
+        }),
+      );
+  }
+
+  onScrollSearch(event: any) {
+    const el = event.target;
+    // Check if we typed something and scroller is near bottom
+    const isNearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
+    if (isNearBottom && !this.loading() && !this.loadingMoreSearch() && this.hasMoreSearch() && this.searchCtrl.value) {
+      this.loadingMoreSearch.set(true);
+      this.pageNumberSearch++;
+      this.fetchUsers(this.searchCtrl.value, this.pageNumberSearch).pipe(
+        takeUntilDestroyed(this.#destroyRef)
+      ).subscribe();
+    }
   }
 
   toggleSelection(user: GroupParticipantResponse) {

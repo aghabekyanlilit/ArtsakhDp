@@ -16281,7 +16281,7 @@ export interface IPersonForNotificationResponse {
 export class CreateNotificationForUserCommand implements ICreateNotificationForUserCommand {
     userId?: string;
     title?: string;
-    body?: string | undefined;
+    body?: string;
     sendingTypes?: NotificationSendingType[];
 
     constructor(data?: ICreateNotificationForUserCommand) {
@@ -16330,7 +16330,7 @@ export class CreateNotificationForUserCommand implements ICreateNotificationForU
 export interface ICreateNotificationForUserCommand {
     userId?: string;
     title?: string;
-    body?: string | undefined;
+    body?: string;
     sendingTypes?: NotificationSendingType[];
 }
 
