@@ -31,6 +31,14 @@ public class TempUserService : ITempUserService
             throw new NotFoundException(nameof(User), tempUserId);
         }
 
+        if (tempUser.MessageAttemptsLockoutEnd.HasValue && tempUser.MessageAttemptsLockoutEnd.Value <= DateTime.Now)
+        {
+            tempUser.MessageAttemptsLockoutEnd = null;
+            tempUser.SmsVerificationAttempts = 0;
+            tempUser.EmailVerificationAttempts = 0;
+            await _userManager.UpdateAsync(tempUser);
+        }
+
         var hasExceededAttempts = contactType switch
         {
             ContactType.Phone => tempUser.SmsVerificationAttempts >= _verificationCodeSetting.SmsAttemptsMaxCnt,

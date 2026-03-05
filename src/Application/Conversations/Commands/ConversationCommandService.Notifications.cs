@@ -208,12 +208,44 @@ public partial class ConversationCommandService
     {
         return key switch
         {
-            "SYS_MSG_GROUP_CREATED" => langCode == "hy" ? "խումբը ստեղծված է" : "created this group",
-            "SYS_MSG_USER_ADDED" => langCode == "hy" ? "ավելացրեց մասնակից" : "added a member",
+            "SYS_MSG_GROUP_CREATED" => langCode switch
+            {
+                "hy" => "խումբը ստեղծված է",
+                "ru" => "создал(а) группу",
+                _ => "created this group"
+            },
+
+            "SYS_MSG_GROUP_UPDATED" => langCode switch
+            {
+                "hy" => "թարմացրեց խումբը",
+                "ru" => "обновил(а) группу",
+                _ => "updated the group"
+            },
+
+            "SYS_MSG_USER_ADDED" => langCode switch
+            {
+                "hy" => "ավելացրեց մասնակից",
+                "ru" => "добавил(а) участника",
+                _ => "added a member"
+            },
+
+            "SYS_MSG_USER_REMOVED" => langCode switch
+            {
+                "hy" => "հեռացրեց մասնակցին",
+                "ru" => "удалил(а) участника",
+                _ => "removed a member"
+            },
+
+            "SYS_MSG_USER_LEFT" => langCode switch
+            {
+                "hy" => "լքեց խումբը",
+                "ru" => "покинул(а) группу",
+                _ => "left the group"
+            },
+
             _ => key
         };
     }
-
     private UserConversationStatus GetUserStatus(User user)
     {
         if (user.DisableDate.HasValue)

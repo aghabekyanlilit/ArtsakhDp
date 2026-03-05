@@ -1,13 +1,14 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
-using ArtsakhApp.Application.CurrentUsers;
-using ArtsakhApp.Domain._Common;
-using ArtsakhApp.Domain.Entities;
-using ArtsakhApp.Domain.Enums;
 using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.Employees;
 using ArtsakhApp.Application.Users;
 using ArtsakhApp.Application.Users.Models.Commands;
+using ArtsakhApp.Domain._Common;
+using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -129,6 +130,16 @@ public class UsersController(UserManager<User> userManager,
     public async Task<IActionResult> RestoreUser(string userId, CancellationToken cancellationToken)
     {
         await userService.RestoreUserAsync(userId, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("{userId}/reset-verification-attempts")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.SuperAdmin},{Roles.Admin},{Roles.Coordinator},{Roles.Operator}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResetVerificationAttempts(string userId, CancellationToken cancellationToken)
+    {
+        await userService.ResetVerificationAttemptsAsync(userId, cancellationToken);
         return NoContent();
     }
 }
