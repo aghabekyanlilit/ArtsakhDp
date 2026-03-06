@@ -1,83 +1,67 @@
 <mat-drawer-container autosize class="ah-drawer">
-  <mat-drawer
-    #drawer
-    class="filter-sidenav"
-    mode="side"
-    [opened]="filterDrawerOpened()"
-  >
+  <mat-drawer #drawer class="filter-sidenav" mode="side" [opened]="filterDrawerOpened()">
     <div class="flex-column gap-20 p-5-10">
       <div class="flex-row-between">
-        <div class="mat-title-small">{{ "filters.filters" | translate }}</div>
+        <div class="mat-title-small">{{ 'filters.filters' | translate }}</div>
         <button mat-icon-button (click)="drawer.close()">
           <mat-icon>close</mat-icon>
         </button>
       </div>
-      <form class="flex-column-center filters" [formGroup]="filterForm" (keydown.enter)="$event.preventDefault()">
+      <form
+        class="flex-column-center filters"
+        [formGroup]="filterForm"
+        (keydown.enter)="$event.preventDefault()"
+      >
         <mat-form-field appearance="outline">
-          <mat-label>{{
-            "actionHistory.entityTypeTitle" | translate
-          }}</mat-label>
+          <mat-label>{{ 'actionHistory.entityTypeTitle' | translate }}</mat-label>
           <mat-select formControlName="entityType">
             <mat-option *ngFor="let type of entityTypes" [value]="type">
-              {{ "actionHistory.entityType." + EntityType[type] | translate }}
+              {{ 'actionHistory.entityType.' + EntityType[type] | translate }}
             </mat-option>
           </mat-select>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>{{
-            "actionHistory.eventTypeTitle" | translate
-          }}</mat-label>
+          <mat-label>{{ 'actionHistory.eventTypeTitle' | translate }}</mat-label>
           <mat-select formControlName="historyEventType">
             <mat-option *ngFor="let type of eventTypes" [value]="type">
-              {{
-                "actionHistory.eventType." + HistoryEventType[type] | translate
-              }}
+              {{ 'actionHistory.eventType.' + HistoryEventType[type] | translate }}
             </mat-option>
           </mat-select>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>{{
-            "actionHistory.targetDisplayName" | translate
-          }}</mat-label>
+          <mat-label>{{ 'actionHistory.targetDisplayName' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="targetDisplayName" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>{{ "actionHistory.userFirstName" | translate }}</mat-label>
+          <mat-label>{{ 'actionHistory.userFirstName' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="userFirstName" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>{{ "actionHistory.userLastName" | translate }}</mat-label>
+          <mat-label>{{ 'actionHistory.userLastName' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="userLastName" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>{{ "actionHistory.userEmail" | translate }}</mat-label>
+          <mat-label>{{ 'actionHistory.userEmail' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="userEmail" />
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-100">
-          <mat-label>{{ "dateRange" | translate }}</mat-label>
+          <mat-label>{{ 'dateRange' | translate }}</mat-label>
           <mat-date-range-input [rangePicker]="picker">
-            <input
-              matStartDate
-              formControlName="fromDate"
-              placeholder="Start date"
-            />
+            <input matStartDate formControlName="fromDate" placeholder="Start date" />
             <input matEndDate formControlName="toDate" placeholder="End date" />
           </mat-date-range-input>
-          <mat-datepicker-toggle
-            matIconSuffix
-            [for]="picker"
-          ></mat-datepicker-toggle>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-date-range-picker #picker></mat-date-range-picker>
         </mat-form-field>
 
         <button mat-button (click)="clearFilters()">
-          {{ "filters.clearAll" | translate }}
+          {{ 'filters.clearAll' | translate }}
         </button>
       </form>
     </div>
@@ -85,42 +69,47 @@
   <div class="ah-container">
     <button type="button" mat-stroked-button (click)="drawer.toggle()">
       <mat-icon>filter_list</mat-icon>
-      {{ "table.filters" | translate }}
+      {{ 'table.filters' | translate }}
     </button>
     <div class="w-100">
       <div class="table-container">
-        <table
-          mat-table
-          [dataSource]="dataSource()"
-          class="mat-elevation-z8 demo-table"
-        >
-          <ng-container matColumnDef="entityType">
+        <table mat-table [dataSource]="dataSource()" class="mat-elevation-z8 demo-table">
+          <ng-container matColumnDef="entityId">
             <th mat-header-cell *matHeaderCellDef>
-              {{ "actionHistory.entityTypeTitle" | translate }}
+              {{ 'audit.id' | translate }}
             </th>
             <td mat-cell *matCellDef="let element">
-              {{
-                "actionHistory.entityType." + EntityType[element.entityType]
-                  | translate
-              }}
+              <app-copy-content [value]="element.entityId"></app-copy-content>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="entityType">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'actionHistory.entityTypeTitle' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let element">
+              {{ 'actionHistory.entityType.' + EntityType[element.entityType] | translate }}
+              @if (element.notificationDeliveryScope) {
+                {{
+                  'NotificationDelivery.' +
+                    NotificationDeliveryScope[element.notificationDeliveryScope] | translate
+                }}
+              }
             </td>
           </ng-container>
 
           <ng-container matColumnDef="eventType">
             <th mat-header-cell *matHeaderCellDef>
-              {{ "actionHistory.eventTypeTitle" | translate }}
+              {{ 'actionHistory.eventTypeTitle' | translate }}
             </th>
             <td mat-cell *matCellDef="let element">
-              {{
-                "actionHistory.eventType." + HistoryEventType[element.eventType]
-                  | translate
-              }}
+              {{ 'actionHistory.eventType.' + HistoryEventType[element.eventType] | translate }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="targetDisplayName">
             <th mat-header-cell *matHeaderCellDef>
-              {{ "actionHistory.targetDisplayName" | translate }}
+              {{ 'actionHistory.targetDisplayName' | translate }}
             </th>
             <td mat-cell *matCellDef="let element">
               {{ element.targetDisplayName }}
@@ -129,31 +118,29 @@
 
           <ng-container matColumnDef="performedBy">
             <th mat-header-cell *matHeaderCellDef>
-              {{ "actionHistory.performedBy" | translate }}
+              {{ 'actionHistory.performedBy' | translate }}
             </th>
             <td mat-cell *matCellDef="let element">
               {{ element.performedByUser }}
-              <span class="mat-label-large color-blue"
-                >({{ element.performedByUserEmail }})</span
-              >
+              <span class="mat-label-large color-blue">({{ element.performedByUserEmail }})</span>
             </td>
           </ng-container>
 
           <ng-container matColumnDef="performedByRole">
             <th mat-header-cell *matHeaderCellDef>
-              {{ "actionHistory.performedBy" | translate }}
+              {{ 'actionHistory.performedBy' | translate }}
             </th>
             <td mat-cell *matCellDef="let element">
-              {{ "roles." + element.performedByRole | translate }}
+              {{ 'roles.' + element.performedByRole | translate }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="performedAt">
             <th mat-header-cell *matHeaderCellDef>
-              {{ "actionHistory.performedAt" | translate }}
+              {{ 'actionHistory.performedAt' | translate }}
             </th>
             <td mat-cell *matCellDef="let element">
-              {{ element.performedAt | date: "dd/MM/yyyy HH:mm" }}
+              {{ element.performedAt | date: 'dd/MM/yyyy HH:mm' }}
             </td>
           </ng-container>
 
@@ -163,10 +150,7 @@
               [attr.colspan]="displayedColumns.length"
               style="text-align: center; padding: 20px 0"
             >
-              <app-empty-view
-                [withButton]="false"
-                [imageHeight]="100"
-              ></app-empty-view>
+              <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
             </td>
           </tr>
 

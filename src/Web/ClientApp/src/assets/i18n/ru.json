@@ -25,6 +25,7 @@
   "editorPlaceholder": "Введите здесь...",
   "dateRange": "Диапазон дат",
   "seeAll": "Смотреть все",
+  "userId": "Идентификатор пользователя",
   "navbar": {
     "family": "Семья",
     "lostProperty": "Утерянное имущество",
@@ -458,6 +459,7 @@
     "translateData": "Перевести данные",
     "statusHistory": "Хронология переходов по статусам",
     "showBaseOnly": "Показать только базу",
+    "resetVerificationAttempts": "Сбросить попытки верификации",
     "mergeData": {
       "title": "Объединение данных",
       "first": "Первый человек",
@@ -818,5 +820,11 @@
     "create": "Создать",
     "next": "Далее",
     "back": "Назад"
+  },
+  "copied": "Успешно скопировано",
+  "NotificationDelivery": {
+    "Personal": "(Личное)",
+    "Group": "(Групповое)",
+    "Technical": "(Техническое)"
   }
 }

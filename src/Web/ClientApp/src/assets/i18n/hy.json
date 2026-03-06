@@ -25,6 +25,7 @@
   "dateRange": "Ամսաթվի միջակայք",
   "startConversation": "Սկսել երկխոսություն",
   "seeAll": "Տեսնել բոլորը",
+  "userId": "Օգտատերի նույնականացուցիչ",
   "navbar": {
     "family": "Ընտանիք",
     "lostProperty": "Կորցրած ունեցվածք",
@@ -456,6 +457,7 @@
     "translateData": "Թարգմանել տվյալները",
     "statusHistory": "Կարգավիճակի փոփոխման պատմություն",
     "showBaseOnly": "Ցուցադրել միայն հիմնականը",
+    "resetVerificationAttempts": "Վերականգնել վավերացման փորձերը",
     "mergeData": {
       "title": "Տվյալների միավորում",
       "first": "Առաջին անձը",
@@ -808,5 +810,11 @@
     "create": "Ստեղծել",
     "next": "Առաջ",
     "back": "Հետ"
+  },
+  "copied": "Հաջողությամբ պատճենվեց",
+  "NotificationDelivery": {
+    "Personal": "(Անհատական)",
+    "Group": "(Խմբային)",
+    "Technical": "(Տեխնիկական)"
   }
 }

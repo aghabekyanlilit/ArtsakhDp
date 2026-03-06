@@ -1,0 +1,15 @@
+<div class="header-container flex-row-start-center w-100">
+    <button mat-icon-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+</div>
+
+<div *ngIf="notification" class="note-container mat-elevation-z2">
+    <div>
+        <div class="note-title">{{ notification.title }}</div>
+        <div class="note-date">
+            {{ notification.createdAt | date: "dd/MM/yyyy HH:mm" }}
+        </div>
+    </div>
+    <div [innerHTML]="safeNotificationDescription"></div>
+</div>

@@ -1,11 +1,4 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-  ViewChild,
-} from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { DatePipe, formatDate, NgForOf } from '@angular/common';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
@@ -16,18 +9,10 @@ import {
   MatDateRangePicker,
 } from '@angular/material/datepicker';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
-import {
-  MatFormField,
-  MatFormFieldModule,
-  MatLabel,
-} from '@angular/material/form-field';
+import { MatFormField, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput, MatInputModule } from '@angular/material/input';
-import {
-  MAT_DATE_LOCALE,
-  MatOption,
-  provideNativeDateAdapter,
-} from '@angular/material/core';
+import { MAT_DATE_LOCALE, MatOption, provideNativeDateAdapter } from '@angular/material/core';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSelect } from '@angular/material/select';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
@@ -38,6 +23,7 @@ import {
   ActionHistoryResponse,
   EntityType,
   HistoryEventType,
+  NotificationDeliveryScope,
   OrganizationType,
   PaginatedListOfActionHistoryResponse,
 } from '../../web-api-client';
@@ -47,6 +33,7 @@ import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { GetActionHistoryQuery } from './action-history.service';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../core/constants/app.constants';
+import { CopyContentComponent } from '../../shared/copy-content/copy-content.component';
 
 @Component({
   selector: 'app-action-history',
@@ -76,6 +63,7 @@ import { AppConstants } from '../../core/constants/app.constants';
     MatFormFieldModule,
     MatDatepickerModule,
     MatInputModule,
+    CopyContentComponent,
   ],
   templateUrl: './action-history.component.html',
   styleUrl: './action-history.component.css',
@@ -90,6 +78,7 @@ export class ActionHistoryComponent implements OnInit {
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
   displayedColumns = [
+    'entityId',
     'entityType',
     'eventType',
     'targetDisplayName',
@@ -106,9 +95,7 @@ export class ActionHistoryComponent implements OnInit {
   pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
   entityTypes = Object.keys(EntityType).filter((key) => !isNaN(Number(key)));
-  eventTypes = Object.keys(HistoryEventType).filter(
-    (key) => !isNaN(Number(key)),
-  );
+  eventTypes = Object.keys(HistoryEventType).filter((key) => !isNaN(Number(key)));
 
   ngOnInit() {
     this.buildFilterForm();
@@ -116,18 +103,13 @@ export class ActionHistoryComponent implements OnInit {
     this.activatedRoute.data
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        map(
-          (data: any) =>
-            data.paginatedList as PaginatedListOfActionHistoryResponse,
-        ),
+        map((data: any) => data.paginatedList as PaginatedListOfActionHistoryResponse),
         tap((data) => {
           this.isLoading.set(true);
           this.dataSource.set(data.items);
 
           const queryParams = this.activatedRoute.snapshot.queryParams;
-          this.patchQueryParams(
-            Object.assign(new GetActionHistoryQuery(), queryParams),
-          );
+          this.patchQueryParams(Object.assign(new GetActionHistoryQuery(), queryParams));
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
           this.isLoading.set(false);
@@ -171,35 +153,22 @@ export class ActionHistoryComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         debounceTime(800),
-        distinctUntilChanged(
-          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr),
-        ),
+        distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
         tap((value) => {
           const queryParams = { ...value };
 
           if (queryParams.fromDate) {
-            queryParams.fromDate = formatDate(
-              queryParams.fromDate,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
+            queryParams.fromDate = formatDate(queryParams.fromDate, 'yyyy-MM-dd HH:mm', 'hy-AM');
           }
 
           if (queryParams.toDate) {
-            queryParams.toDate = formatDate(
-              queryParams.toDate,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
+            queryParams.toDate = formatDate(queryParams.toDate, 'yyyy-MM-dd HH:mm', 'hy-AM');
           }
 
           const currentParams = this.activatedRoute.snapshot.queryParams;
 
           const isSame = Object.keys(queryParams).every((key) => {
-            return (
-              String(queryParams[key] || '') ===
-              String(currentParams[key] || '')
-            );
+            return String(queryParams[key] || '') === String(currentParams[key] || '');
           });
 
           if (isSame) return;
@@ -260,4 +229,5 @@ export class ActionHistoryComponent implements OnInit {
   protected readonly HistoryEventType = HistoryEventType;
   protected readonly OrganizationType = OrganizationType;
   protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
+  protected readonly NotificationDeliveryScope = NotificationDeliveryScope;
 }

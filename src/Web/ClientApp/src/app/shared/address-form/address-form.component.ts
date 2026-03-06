@@ -1,17 +1,10 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  Input,
-  OnInit,
-  output,
-} from '@angular/core';
+import { Component, DestroyRef, inject, Input, OnInit, output } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInput } from '@angular/material/input';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { NgClass, NgFor, NgIf } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AddressService } from './address.service';
 import { tap } from 'rxjs/operators';
 import {
@@ -65,10 +58,33 @@ export class AddressFormComponent implements OnInit {
   communities: any[] = [];
   #address = inject(AddressService);
   #languageService = inject(LanguageSupportService);
+  #translateService = inject(TranslateService);
   private currentLanguage: Language;
 
   ngOnInit(): void {
     this.currentLanguage = this.#languageService.currentLanguageEnum;
+
+    this.#translateService.onLangChange
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((_) => {
+          this.currentLanguage = this.#languageService.currentLanguageEnum;
+
+          this.loadRepublics();
+
+          const republicId = this.formGroup.get('republicId')?.value;
+          const provinceId = this.formGroup.get('provinceId')?.value;
+
+          if (republicId) {
+            this.loadProvinces(republicId);
+          }
+
+          if (provinceId) {
+            this.loadCommunities(provinceId);
+          }
+        }),
+      )
+      .subscribe();
 
     this.loadRepublics();
     this.loadFormAddress();
@@ -129,12 +145,8 @@ export class AddressFormComponent implements OnInit {
       .subscribe();
   }
   loadFormAddress() {
-    this.formGroup.value.republicId
-      ? this.loadProvinces(this.formGroup.value.republicId)
-      : '';
-    this.formGroup.value.provinceId
-      ? this.loadCommunities(this.formGroup.value.provinceId)
-      : '';
+    this.formGroup.value.republicId ? this.loadProvinces(this.formGroup.value.republicId) : '';
+    this.formGroup.value.provinceId ? this.loadCommunities(this.formGroup.value.provinceId) : '';
   }
 
   loadRepublics() {
@@ -144,14 +156,9 @@ export class AddressFormComponent implements OnInit {
         tap((republics) => {
           this.republics = republics.items;
 
-          if (
-            this.republicFilter === RepublicFilter.OnlyArtsakh &&
-            this.republics.length === 1
-          ) {
+          if (this.republicFilter === RepublicFilter.OnlyArtsakh && this.republics.length === 1) {
             const artsakh = this.republics[0];
-            this.formGroup
-              .get('republicId')!
-              .patchValue(artsakh.id, { emitEvent: false });
+            this.formGroup.get('republicId')!.patchValue(artsakh.id, { emitEvent: false });
             this.addressName.republic = artsakh.name;
             this.addressChanges.emit(this.addressName);
             this.loadProvinces(artsakh.id);

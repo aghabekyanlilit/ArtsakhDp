@@ -1,11 +1,4 @@
-import {
-  DestroyRef,
-  Injectable,
-  computed,
-  inject,
-  signal,
-  effect,
-} from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal, effect } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { of, startWith, switchMap, tap } from 'rxjs';
 
@@ -36,9 +29,7 @@ export class NotificationStore {
   readonly #totalCount = signal(0);
   readonly #hubReceivedCount = signal(0);
 
-  readonly #filterType = signal<NotificationFilterType>(
-    NotificationFilterType.All,
-  );
+  readonly #filterType = signal<NotificationFilterType>(NotificationFilterType.All);
   readonly currentFilter = this.#filterType.asReadonly();
 
   readonly #unreadCount = signal<number>(0);
@@ -47,9 +38,7 @@ export class NotificationStore {
   readonly notifications = this.#notifications.asReadonly();
   readonly isLoading = this.#isLoading.asReadonly();
 
-  readonly hasMore = computed(
-    () => this.#notifications().length < this.#totalCount(),
-  );
+  readonly hasMore = computed(() => this.#notifications().length < this.#totalCount());
 
   readonly #notificationsTec = signal<TechnicalNotificationResponse[]>([]);
   readonly notificationsTec = this.#notificationsTec.asReadonly();
@@ -82,9 +71,7 @@ export class NotificationStore {
 
   #syncInitialState() {
     this.#notificationApi
-      .notifications_GetActiveTechnicalNotifications(
-        this.#languageSupport.currentLanguageEnum,
-      )
+      .notifications_GetActiveTechnicalNotifications(this.#languageSupport.currentLanguageEnum)
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         tap((data) => {
@@ -139,9 +126,7 @@ export class NotificationStore {
         tap((data) => {
           const idsToRemove = Array.isArray(data) ? data : [data];
 
-          this.#notificationsTec.update((list) =>
-            list.filter((n) => !idsToRemove.includes(n.id)),
-          );
+          this.#notificationsTec.update((list) => list.filter((n) => !idsToRemove.includes(n.id)));
         }),
       )
       .subscribe();
@@ -199,25 +184,17 @@ export class NotificationStore {
 
     this.#isLoading.set(true);
 
-    const skipCount =
-      (this.#pageNumber() - 1) * this.#pageSize + this.#hubReceivedCount();
+    const skipCount = (this.#pageNumber() - 1) * this.#pageSize + this.#hubReceivedCount();
 
     this.#notificationApi
-      .notifications_GetUserNotifications(
-        skipCount,
-        this.#filterType(),
-        1,
-        this.#pageSize,
-      )
+      .notifications_GetUserNotifications(skipCount, this.#filterType(), 1, this.#pageSize)
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         tap((response) => {
           const newItems = response.items ?? [];
 
           this.#notifications.update((prev) => {
-            const unique = newItems.filter(
-              (x) => !prev.some((p) => p.id === x.id),
-            );
+            const unique = newItems.filter((x) => !prev.some((p) => p.id === x.id));
             return [...prev, ...unique];
           });
 
@@ -255,16 +232,8 @@ export class NotificationStore {
 
           this.#notifications.update((list) =>
             list
-              .map((n) =>
-                n.id === id
-                  ? ({ ...n, isRead: true } as UserNotificationResponse)
-                  : n,
-              )
-              .filter(
-                (n) =>
-                  this.#filterType() !== NotificationFilterType.Unread ||
-                  !n.isRead,
-              ),
+              .map((n) => (n.id === id ? ({ ...n, isRead: true } as UserNotificationResponse) : n))
+              .filter((n) => this.#filterType() !== NotificationFilterType.Unread || !n.isRead),
           );
         }),
       )

@@ -25,6 +25,7 @@
   "dateRange": "Date Range",
   "startConversation": "Start conversation",
   "seeAll": "See all",
+  "userId": "User Id",
   "navbar": {
     "family": "Family",
     "lostProperty": "Lost property",
@@ -456,6 +457,7 @@
     "translateData": "Translate data",
     "statusHistory": "Status change history",
     "showBaseOnly": "Show base only",
+    "resetVerificationAttempts": "Reset Verification Attempts",
     "mergeData": {
       "title": "Merge data",
       "first": "First person",
@@ -808,5 +810,11 @@
     "create": "Create",
     "next": "Next",
     "back": "Back"
+  },
+  "copied": "Copied successfully",
+  "NotificationDelivery": {
+    "Personal": "(Personal)",
+    "Group": "(Group)",
+    "Technical": "(Technical)"
   }
 }

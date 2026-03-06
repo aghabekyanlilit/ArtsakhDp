@@ -1,6 +1,9 @@
 <button
   mat-icon-button
+  #menuTrigger="matMenuTrigger"
   [matMenuTriggerFor]="notificationsMenu"
+  (menuOpened)="onMenuOpened()"
+  (menuClosed)="onMenuClosed()"
   [matBadge]="store.unreadCount()"
   [matBadgeHidden]="store.unreadCount() === 0"
   matBadgeColor="warn"
@@ -9,7 +12,7 @@
 </button>
 
 <mat-menu #notificationsMenu="matMenu" class="notifications-menu">
-  <p class="menu-header">{{ "nots.title" | translate }}</p>
+  <p class="menu-header">{{ 'nots.title' | translate }}</p>
 
   <mat-tab-group
     class="notifications-tabs"
@@ -20,7 +23,7 @@
     <mat-tab [label]="'NotificationFilterType.Unread' | translate"></mat-tab>
   </mat-tab-group>
 
-  <div #scrollContainer class="notifications-scroll-container">
+  <div class="notifications-scroll-container">
     @if (store.notifications().length > 0) {
       @if (store.currentFilter() === NotificationFilterType.Unread) {
         <button
@@ -29,16 +32,15 @@
           [disabled]="store.unreadCount() === 0"
         >
           <mat-icon>done_all</mat-icon>
-          <span>{{ "nots.markAllAsRead" | translate }}</span>
+          <span>{{ 'nots.markAllAsRead' | translate }}</span>
         </button>
       }
 
       @for (item of store.notifications(); track item.id) {
-        <button
-          mat-menu-item
+        <div
           class="notification-item"
           [class.unread]="!item.isRead"
-          (click)="store.markAsRead(item.id); $event.stopPropagation()"
+          (click)="markAsReadAndKeepOpen(item, $event)"
         >
           <div class="notification-row flex-row-center w-100">
             <div class="notification-content">
@@ -46,34 +48,34 @@
                 <strong>{{ item.title }}</strong>
               </div>
 
-              <div class="item-body" [innerHTML]="item.body"></div>
-
               <div class="item-date">
-                {{ item.createdAt | date: "dd/MM/YY, HH:mm" }}
+                {{ item.createdAt | date: 'dd/MM/YY, HH:mm' }}
               </div>
             </div>
-
             @if (!item.isRead) {
               <span class="unread-indicator"></span>
             }
+            <button mat-icon-button (click)="navigateToDetails(item, $event)">
+              <mat-icon>arrow_outward</mat-icon>
+            </button>
           </div>
-        </button>
+        </div>
       }
     } @else if (!store.isLoading()) {
-      <div class="empty-state mat-menu-item">
+      <div class="empty-state">
         <div class="flex-column-center gap-10">
           <mat-icon>notifications_off</mat-icon>
 
           @if (store.currentFilter() === NotificationFilterType.Unread) {
-            <span>{{ "nots.noUnreadNotifications" | translate }}</span>
+            <span>{{ 'nots.noUnreadNotifications' | translate }}</span>
           } @else {
-            <span>{{ "nots.noNotifications" | translate }}</span>
+            <span>{{ 'nots.noNotifications' | translate }}</span>
           }
         </div>
       </div>
     }
 
-    <div #scrollSentinel class="scroll-sentinel"></div>
+    <div #scrollSentinel style="height: 1px; width: 100%"></div>
   </div>
 
   @if (store.isLoading()) {

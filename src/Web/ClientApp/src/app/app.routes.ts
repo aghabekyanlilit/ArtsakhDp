@@ -39,6 +39,7 @@ import { familyRoutes } from "./family/family.routes";
 import { lostPropertiesRoutes } from "./lost-properties/lost-properties.routes";
 import { adminRoutes } from "./admin/admin.routes";
 import { PersonalChatComponent } from "./personal-chat/personal-chat.component";
+import { UserNotificationDetailsComponent } from "./nav-menu/notification-bell/user-notification-details/user-notification-details.component";
 
 export const routes: Routes = [
   {
@@ -70,6 +71,10 @@ export const routes: Routes = [
   },
   {
     path: 'chats', component: PersonalChatComponent
+  },
+  {
+    path: 'notification-details/:id',
+    component: UserNotificationDetailsComponent
   },
   {
     path: '',

@@ -3,4 +3,5 @@ export const Messages = {
   RESTORE_EMPLOYEE: 'employees.restoreWarningMessage',
   DISABLE_PERSON: 'people.disableWarningMessage',
   RESTORE_PERSON: 'people.restoreWarningMessage',
+  REST_VERIFICATION_ATTEMPTS: 'people.resetVerificationAttempts',
 };

@@ -1,17 +1,5 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-  ViewChild,
-} from '@angular/core';
-import {
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -21,33 +9,24 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
-import {
-  MatPaginator,
-  MatPaginatorModule,
-  PageEvent,
-} from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
-import {
-  DatePipe,
-  NgClass,
-  NgForOf,
-  NgIf,
-  NgTemplateOutlet,
-} from '@angular/common';
+import { DatePipe, NgClass, NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { concatMap, debounceTime, filter, finalize, throwError } from 'rxjs';
+import { concatMap, debounceTime, filter, finalize, Subject, takeUntil, throwError } from 'rxjs';
 import {
   IdentityDocumentType,
   Language,
   PersonResponse,
+  UsersClient,
   VerificationStatus,
 } from '../../web-api-client';
 import { Role } from '../../core/enums/role.enum';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { catchError, map, tap } from 'rxjs/operators';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { DisableUserCommand, InformationType } from '../../auth-api-client';
 import { AddressFormComponent } from '../../shared/address-form/address-form.component';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
@@ -72,6 +51,8 @@ import { SnackbarService } from '../../core/services/snackbar.service';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../core/constants/app.constants';
 import { AddPersonalNotificationComponent } from './personal-notifications/add-personal-notification/add-personal-notification.component';
+import { UserStateService } from '../../core/services/user-state.service';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 
 export interface StatusTab {
   tab: number;
@@ -125,12 +106,25 @@ export class PeopleComponent implements OnInit {
   #dialog = inject(MatDialog);
   #translate = inject(TranslateService);
   #user = inject(UserService);
+  #usersController = inject(UsersClient);
   #peopleService = inject(PeopleService);
   #snackbar = inject(SnackbarService);
   filterForm: FormGroup;
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
   isLoading = signal<boolean>(false);
+  #userData = this.#user.user;
+  #onDestroy = new Subject<void>();
+
+  get userHasPermission() {
+    return (
+      this.#userData?.roles.includes('Admin') ||
+      this.#userData?.roles.includes('SuperAdmin') ||
+      this.#userData?.roles.includes('Coordinator') ||
+      this.#userData?.roles.includes('Operator')
+    );
+  }
+
   columnDefinitions = [
     { def: 'fullname', visible: true },
     { def: 'socialCard', visible: true },
@@ -146,9 +140,7 @@ export class PeopleComponent implements OnInit {
   ];
 
   getDisplayedColumns(): string[] {
-    return this.columnDefinitions
-      .filter((cd) => cd.visible)
-      .map((cd) => cd.def);
+    return this.columnDefinitions.filter((cd) => cd.visible).map((cd) => cd.def);
   }
 
   dataSource = new MatTableDataSource<PersonResponse>([]);
@@ -375,9 +367,7 @@ export class PeopleComponent implements OnInit {
           window.URL.revokeObjectURL(url);
         }),
         catchError((res) => {
-          this.#snackbar.error(
-            this.#translate.instant('messages.fileDownloadFailed'),
-          );
+          this.#snackbar.error(this.#translate.instant('messages.fileDownloadFailed'));
           return throwError(() => res);
         }),
         finalize(() => this.isLoading.set(false)),
@@ -387,10 +377,9 @@ export class PeopleComponent implements OnInit {
 
   disablePerson(data: any) {
     const dialogRef = this.#dialog.open(DisableUserDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(
-      Messages.DISABLE_PERSON,
-      { name: data.fullName },
-    );
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.DISABLE_PERSON, {
+      name: data.fullName,
+    });
 
     dialogRef
       .afterClosed()
@@ -473,17 +462,14 @@ export class PeopleComponent implements OnInit {
       ? this.statusTabs.find((x) => x.status == queryParams.status).tab
       : 0;
     this.selectedIndex.set(selectedTab);
-    this.columnDefinitions.find((c) => c.def == 'status').visible =
-      this.selectedIndex() == 0;
-    this.columnDefinitions.find(
-      (c) => c.def == 'identityDocumentNumber',
-    ).visible = this.selectedIndex() != 1;
+    this.columnDefinitions.find((c) => c.def == 'status').visible = this.selectedIndex() == 0;
+    this.columnDefinitions.find((c) => c.def == 'identityDocumentNumber').visible =
+      this.selectedIndex() != 1;
     this.columnDefinitions.find((c) => c.def == 'registrationAddress').visible =
       this.selectedIndex() != 1;
 
     if (!!this.checkQueryParams(queryParams)) {
-      const { republicId, provinceId, communityId, streetAndNumber, ...rest } =
-        queryParams;
+      const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
       this.filterForm.patchValue(
         {
           ...rest,
@@ -494,10 +480,9 @@ export class PeopleComponent implements OnInit {
 
       this.filterForm
         .get('showBaseOnly')
-        .patchValue(
-          queryParams.showBaseOnly ? queryParams.showBaseOnly == 'true' : null,
-          { emitEvent: false },
-        );
+        .patchValue(queryParams.showBaseOnly ? queryParams.showBaseOnly == 'true' : null, {
+          emitEvent: false,
+        });
 
       this.filterForm
         .get('isUser')
@@ -517,6 +502,26 @@ export class PeopleComponent implements OnInit {
       minWidth: '500px',
       height: 'auto',
     });
+  }
+
+  resetVerificationAttempts(userId: string) {
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent);
+
+    dialogRef.componentInstance.message = this.#translate.instant(
+      Messages.REST_VERIFICATION_ATTEMPTS,
+    );
+
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntil(this.#onDestroy),
+        filter(Boolean),
+        switchMap(() => this.#usersController.users_ResetVerificationAttempts(userId)),
+        tap(() => {
+          this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
+        }),
+      )
+      .subscribe();
   }
 
   protected readonly VerificationStatus = VerificationStatus;

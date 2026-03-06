@@ -30,14 +30,7 @@ import {
   BlockUserCommand,
   UnblockUserCommand,
 } from '../web-api-client';
-import {
-  catchError,
-  filter,
-  finalize,
-  map,
-  switchMap,
-  tap,
-} from 'rxjs/operators';
+import { catchError, filter, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { debounceTime, EMPTY, shareReplay, Subject, takeUntil } from 'rxjs';
 import { LanguageSupportService } from '../core/services/language-support.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -128,20 +121,14 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape', ['$event'])
   onKeydownHandler(event: KeyboardEvent) {
-    if (
-      this.activeConversationId() ||
-      this.activeRecipientId() ||
-      this.isNewSupportChat()
-    ) {
+    if (this.activeConversationId() || this.activeRecipientId() || this.isNewSupportChat()) {
       this.backToList();
     }
   }
 
   private _onDestroy = new Subject<void>();
 
-  private user$ = computed(() =>
-    this.#user.users_GetUserInfo(this.#language.currentLanguageEnum),
-  );
+  private user$ = computed(() => this.#user.users_GetUserInfo(this.#language.currentLanguageEnum));
   currentUser = toSignal(this.user$(), { initialValue: null });
 
   get currentUserId(): string | null {
@@ -177,10 +164,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         tap(() => this.searchInProgress.set(true)),
         switchMap((v) =>
           this.#conversationsClient
-            .conversations_GetConversationWithUser(
-              v,
-              this.#language.currentLanguageEnum,
-            )
+            .conversations_GetConversationWithUser(v, this.#language.currentLanguageEnum)
             .pipe(finalize(() => this.searchInProgress.set(false))),
         ),
         takeUntilDestroyed(this.#destroyRef),
@@ -190,21 +174,19 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       });
 
     // Handle incoming messages
-    this.receiveMessage$
-      .pipe(takeUntilDestroyed(this.#destroyRef))
-      .subscribe((msg: any) => {
-        // If the message belongs to the active conversation
-        if (msg.conversationId === this.activeConversationId()) {
-          this.messages.update((list) => {
-            if (list.some((m) => m.id === msg.message.id)) return list;
-            return [...list, msg.message];
-          });
-          this.markAsRead();
-          setTimeout(() => {
-            this.chatWindow?.scrollToBottom();
-          });
-        }
-      });
+    this.receiveMessage$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((msg: any) => {
+      // If the message belongs to the active conversation
+      if (msg.conversationId === this.activeConversationId()) {
+        this.messages.update((list) => {
+          if (list.some((m) => m.id === msg.message.id)) return list;
+          return [...list, msg.message];
+        });
+        this.markAsRead();
+        setTimeout(() => {
+          this.chatWindow?.scrollToBottom();
+        });
+      }
+    });
 
     // Handle conversation updates (Sidebar)
     this.receiveConversationUpdate$
@@ -216,15 +198,14 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         }
 
         // Keep active chat UI synced with realtime title/avatar updates
-        if (updatedConv.id === this.activeConversationId() && updatedConv.id !== this.supportConversationId()) {
+        if (
+          updatedConv.id === this.activeConversationId() &&
+          updatedConv.id !== this.supportConversationId()
+        ) {
           this.activeChatTitle.set(
-            updatedConv.displayName ||
-            updatedConv.participant?.phoneNumber ||
-            'Unknown',
+            updatedConv.displayName || updatedConv.participant?.phoneNumber || 'Unknown',
           );
-          this.activeChatAvatarUrl.set(
-            updatedConv.participant?.profilePhoto?.path || null,
-          );
+          this.activeChatAvatarUrl.set(updatedConv.participant?.profilePhoto?.path || null);
         }
 
         // We do not show support chat in the regular list, it's pinned manually
@@ -239,19 +220,13 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
           const conv = currentList[index];
           const totalUnread =
-            (conv.unreadMessagesCount || 0) +
-            (updatedConv.unreadMessagesCount || 0);
+            (conv.unreadMessagesCount || 0) + (updatedConv.unreadMessagesCount || 0);
           const isActive = conv.id === this.activeConversationId();
           let finalConv: ConversationResponse;
 
           if (isActive) {
-            if (
-              updatedConv.unreadMessagesCount &&
-              updatedConv.unreadMessagesCount > 0
-            ) {
-              this.#unreadService.unreadCount.update(
-                (v) => v - updatedConv.unreadMessagesCount!,
-              );
+            if (updatedConv.unreadMessagesCount && updatedConv.unreadMessagesCount > 0) {
+              this.#unreadService.unreadCount.update((v) => v - updatedConv.unreadMessagesCount!);
             }
             finalConv = {
               ...updatedConv,
@@ -265,9 +240,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           }
 
           // Move the updated conversation to the top
-          const remainingList = currentList.filter(
-            (c) => c.id !== updatedConv.id,
-          );
+          const remainingList = currentList.filter((c) => c.id !== updatedConv.id);
           return [finalConv, ...remainingList];
         });
       });
@@ -290,14 +263,12 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     });
 
     // Handle language shifts to force re-fetch of localized display names
-    this.#translate.onLangChange
-      .pipe(takeUntilDestroyed(this.#destroyRef))
-      .subscribe(() => {
-        this.pageNumberConversations = 1;
-        this.conversations.set([]);
-        this.loadingConversations.set(true);
-        this.getConversations();
-      });
+    this.#translate.onLangChange.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe(() => {
+      this.pageNumberConversations = 1;
+      this.conversations.set([]);
+      this.loadingConversations.set(true);
+      this.getConversations();
+    });
   }
 
   ngOnDestroy() {
@@ -347,17 +318,13 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           console.log(data);
           this.hasNextPageConversations.set(data.hasNextPage || false);
 
-          const suppConv = (data.items || []).find(
-            (c) => c.id === this.supportConversationId(),
-          );
+          const suppConv = (data.items || []).find((c) => c.id === this.supportConversationId());
           if (suppConv) {
             this.supportConversationFull.set(suppConv);
           }
 
           // Filter out support conversation from the general list
-          const items = (data.items || []).filter(
-            (c) => c.id !== this.supportConversationId(),
-          );
+          const items = (data.items || []).filter((c) => c.id !== this.supportConversationId());
 
           if (this.pageNumberConversations === 1) {
             this.conversations.set(items);
@@ -370,10 +337,19 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           }
 
           // Update active chat title if the conversation list just reloaded (e.g. from a language change)
-          if (this.activeConversationId() && this.activeConversationId() !== this.supportConversationId()) {
-            const currentActiveConv = this.conversations().find((c) => c.id === this.activeConversationId());
+          if (
+            this.activeConversationId() &&
+            this.activeConversationId() !== this.supportConversationId()
+          ) {
+            const currentActiveConv = this.conversations().find(
+              (c) => c.id === this.activeConversationId(),
+            );
             if (currentActiveConv) {
-              this.activeChatTitle.set(currentActiveConv.displayName || currentActiveConv.participant?.phoneNumber || 'Unknown');
+              this.activeChatTitle.set(
+                currentActiveConv.displayName ||
+                  currentActiveConv.participant?.phoneNumber ||
+                  'Unknown',
+              );
             }
           }
         }),
@@ -389,11 +365,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   onSidebarScrollEvent(event: any) {
     const el = event.target;
     const isNearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
-    if (
-      isNearBottom &&
-      !this.loadingConversations() &&
-      this.hasNextPageConversations()
-    ) {
+    if (isNearBottom && !this.loadingConversations() && this.hasNextPageConversations()) {
       this.loadingConversations.set(true);
       this.pageNumberConversations++;
       this.getConversations();
@@ -442,10 +414,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const convId =
-      conv.id && conv.id !== '00000000-0000-0000-0000-000000000000'
-        ? conv.id
-        : null;
+    const convId = conv.id && conv.id !== '00000000-0000-0000-0000-000000000000' ? conv.id : null;
 
     // Explicitly clear search if we have a real conversation, or keep it open if it's a new user preview
     if (convId) {
@@ -453,12 +422,13 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       this.searchCtrl.setValue('', { emitEvent: false });
     }
     this.activeConversationId.set(convId);
-    this.activeChatTitle.set(
-      conv.displayName || conv.participant?.phoneNumber || 'Unknown',
-    );
-    const avatarUrl = conv.type === 3
-      ? (conv.groupPhoto?.copyPath ? `${conv.groupPhoto.copyPath}?t=${new Date().getTime()}` : null)
-      : (conv.participant?.profilePhoto?.copyPath || null);
+    this.activeChatTitle.set(conv.displayName || conv.participant?.phoneNumber || 'Unknown');
+    const avatarUrl =
+      conv.type === 3
+        ? conv.groupPhoto?.copyPath
+          ? `${conv.groupPhoto.copyPath}?t=${new Date().getTime()}`
+          : null
+        : conv.participant?.profilePhoto?.copyPath || null;
     this.activeChatAvatarUrl.set(avatarUrl);
     this.isActiveChatAdmin.set(conv.isGroupAdmin || false);
 
@@ -471,15 +441,9 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
     // clear unread
     if (conv.unreadMessagesCount && conv.unreadMessagesCount > 0) {
-      this.#unreadService.unreadCount.update((v) =>
-        Math.max(0, v - conv.unreadMessagesCount!),
-      );
+      this.#unreadService.unreadCount.update((v) => Math.max(0, v - conv.unreadMessagesCount!));
       this.conversations.update((list) =>
-        list.map((c) =>
-          c.id === conv.id
-            ? Object.assign({}, c, { unreadMessagesCount: 0 })
-            : c,
-        ),
+        list.map((c) => (c.id === conv.id ? Object.assign({}, c, { unreadMessagesCount: 0 }) : c)),
       );
     }
 
@@ -493,16 +457,9 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         // ConversationType.Group = 3
         console.log('this is group');
         this.#conversationParticipantsClient
-          .conversationParticipants_GetGroupParticipants(
-            convId,
-            undefined,
-            1,
-            999,
-          )
+          .conversationParticipants_GetGroupParticipants(convId, undefined, 1, 999)
           .pipe(takeUntilDestroyed(this.#destroyRef))
-          .subscribe((res) =>
-            this.activeChatParticipantCount.set(res.items.length),
-          );
+          .subscribe((res) => this.activeChatParticipantCount.set(res.items.length));
       }
 
       this.loadingMessages.set(true);
@@ -521,10 +478,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
   loadSupportMessages(previousScrollHeight?: number) {
     this.#conversationMessagesClient
-      .conversationMessages_GetAllSupportMessages(
-        this.pageNumberMessages,
-        this.pageSizeMessages,
-      )
+      .conversationMessages_GetAllSupportMessages(this.pageNumberMessages, this.pageSizeMessages)
       .pipe(
         tap((data) => {
           this.hasNextPageMessages.set(data.hasNextPage || false);
@@ -634,8 +588,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this._onDestroy),
         tap((res: any) => {
-
-          if(res.failed) {
+          if (res.failed) {
             let msg = this.#translate.instant('supportChat.' + res.error.code);
             this.#snackBar.error(msg);
           }
@@ -673,8 +626,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           this.isSubmitting.set(false);
           if (!x.errors)
             this.#snackbar.error(
-              x.message ||
-              this.#translate.instant('messages.sendingMessageFailed'),
+              x.message || this.#translate.instant('messages.sendingMessageFailed'),
             );
           return EMPTY;
         }),
@@ -723,27 +675,30 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     const activeConv = this.conversations().find((c) => c.id === activeId);
     if (!activeConv) return;
     console.log(activeConv);
-    this.#dialog.open(GroupSettingsDialogComponent, {
-      width: '550px',
-      panelClass: 'group-settings-dialog-container',
-      autoFocus: false,
-      data: { conversation: activeConv },
-    }).afterClosed().subscribe((result) => {
-      if (result === 'deleted' || result === 'left') {
-        this.activeConversationId.set(null);
-        this.activeChatTitle.set('');
-        this.activeChatAvatarUrl.set(null);
-        this.isActiveChatAdmin.set(false);
-        this.messages.set([]);
-        this.pageNumberConversations = 1;
-        this.conversations.set([]);
-        this.getConversations();
-      } else if (result) {
-        this.pageNumberConversations = 1;
-        this.conversations.set([]);
-        this.getConversations();
-      }
-    });
+    this.#dialog
+      .open(GroupSettingsDialogComponent, {
+        width: '550px',
+        panelClass: 'group-settings-dialog-container',
+        autoFocus: false,
+        data: { conversation: activeConv },
+      })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result === 'deleted' || result === 'left') {
+          this.activeConversationId.set(null);
+          this.activeChatTitle.set('');
+          this.activeChatAvatarUrl.set(null);
+          this.isActiveChatAdmin.set(false);
+          this.messages.set([]);
+          this.pageNumberConversations = 1;
+          this.conversations.set([]);
+          this.getConversations();
+        } else if (result) {
+          this.pageNumberConversations = 1;
+          this.conversations.set([]);
+          this.getConversations();
+        }
+      });
   }
 
   isBlockedByMe(): boolean {
@@ -761,7 +716,9 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     if (!participantUserId) return;
 
     const isBlocking = !this.isBlockedByMe();
-    const translationKey = isBlocking ? 'supportChat.confirmBlockUser' : 'supportChat.confirmUnblockUser';
+    const translationKey = isBlocking
+      ? 'supportChat.confirmBlockUser'
+      : 'supportChat.confirmUnblockUser';
 
     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
     dialogRef.componentInstance.message = this.#translate.instant(translationKey);
@@ -774,7 +731,8 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       if (!isBlocking) {
         const cmd = new UnblockUserCommand();
         cmd.userId = participantUserId;
-        this.#conversationUsersClient.conversationUsers_UnblockUser(cmd)
+        this.#conversationUsersClient
+          .conversationUsers_UnblockUser(cmd)
           .pipe(
             takeUntilDestroyed(this.#destroyRef),
             tap(() => {
@@ -786,12 +744,14 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
             catchError(() => {
               this.isSubmitting.set(false);
               return EMPTY;
-            })
-          ).subscribe();
+            }),
+          )
+          .subscribe();
       } else {
         const cmd = new BlockUserCommand();
         cmd.userId = participantUserId;
-        this.#conversationUsersClient.conversationUsers_BlockUser(cmd)
+        this.#conversationUsersClient
+          .conversationUsers_BlockUser(cmd)
           .pipe(
             takeUntilDestroyed(this.#destroyRef),
             tap(() => {
@@ -803,8 +763,9 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
             catchError(() => {
               this.isSubmitting.set(false);
               return EMPTY;
-            })
-          ).subscribe();
+            }),
+          )
+          .subscribe();
       }
     });
   }
