@@ -51,7 +51,6 @@ import { SnackbarService } from '../../core/services/snackbar.service';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../core/constants/app.constants';
 import { AddPersonalNotificationComponent } from './personal-notifications/add-personal-notification/add-personal-notification.component';
-import { UserStateService } from '../../core/services/user-state.service';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 
 export interface StatusTab {
@@ -495,10 +494,10 @@ export class PeopleComponent implements OnInit {
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
-  openAddNotifDialog(userId: string) {
+  openAddNotifDialog(userId: string, fullName: string) {
     this.#dialog.open(AddPersonalNotificationComponent, {
       disableClose: true,
-      data: { userId },
+      data: { userId, fullName: fullName },
       minWidth: '500px',
       height: 'auto',
     });

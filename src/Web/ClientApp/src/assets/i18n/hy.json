@@ -70,7 +70,7 @@
     "movableProperty": "Շարժական գույք",
     "edit": "Խմբագրել",
     "new": "Ավելացնել",
-    "notifications": "Ծանուցումներ",
+    "notifications": "Խմբային ծանուցումներ",
     "create": "Ստեղծել",
     "dataForm": "Տվյալների հարցաթերթիկ",
     "republics": "Պետություններ",
@@ -506,7 +506,8 @@
     "back": "Հետ",
     "birthRange": "Ծննդյան միջակայք",
     "receivers": "Ստացողներ",
-    "all": "Բոլոր մարդիկ"
+    "all": "Բոլոր մարդիկ",
+    "birthStart": "Ծննդյան ամսաթիվ սկսած"
   },
   "audit": {
     "id": "Նույնականացման համար",
@@ -772,7 +773,7 @@
     "noUnreadNotifications": "Չկարդացած ծանուցումներ չկան",
     "noNotifications": "Ծանուցումներ չկան",
     "markAllAsRead": "Նշել բոլորը որպես կարդացված",
-    "sendNotification": "Ուղարկել ծանուցում",
+    "sendNotification": "Ուղարկել ծանուցում {{ name }} օգտատիրոջը",
     "sendTechnicalNotification": "Ուղարկել տեխնիկական ծանուցում",
     "sendWhom": "Ուղարկել ում",
     "body": "Նկարագրություն",

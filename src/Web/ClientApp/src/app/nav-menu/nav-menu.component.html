@@ -1,10 +1,8 @@
 <header>
-  <nav
-    class="navbar navbar-expand-lg navbar-toggleable-lg navbar-light bg-white"
-  >
+  <nav class="navbar navbar-expand-lg navbar-toggleable-lg navbar-light bg-white">
     <div class="container">
       <a class="navbar-brand" [routerLink]="['/']"
-      ><img src="assets/images/applogo.svg" height="60"
+        ><img src="assets/images/applogo.svg" height="60"
       /></a>
       <button
         class="navbar-toggler"
@@ -23,14 +21,13 @@
       >
         <ul class="navbar-nav flex-grow">
           @if (!!user() && !isCustomer) {
-
             <li
               class="nav-item"
               [class.link-active]="isAuditActive"
               [matMenuTriggerFor]="monitoringMenu"
             >
               <a class="nav-link text-dark">
-                {{ "navbar.monitoring" | translate }}
+                {{ 'navbar.monitoring' | translate }}
                 <mat-icon>expand_more</mat-icon>
               </a>
             </li>
@@ -39,11 +36,9 @@
               [routerLinkActive]="['link-active']"
               [routerLinkActiveOptions]="{ exact: false }"
             >
-              <a
-                class="nav-link text-dark"
-                [routerLink]="['admin/employees']"
-              >{{ "navbar.employees" | translate }}</a
-              >
+              <a class="nav-link text-dark" [routerLink]="['admin/employees']">{{
+                'navbar.employees' | translate
+              }}</a>
             </li>
             <li
               class="nav-item"
@@ -51,7 +46,7 @@
               [matMenuTriggerFor]="peopleMenu"
             >
               <a class="nav-link text-dark">
-                {{ "navbar.people" | translate }}
+                {{ 'navbar.people' | translate }}
                 <mat-icon>expand_more</mat-icon>
               </a>
             </li>
@@ -61,7 +56,7 @@
               [routerLinkActiveOptions]="{ exact: false }"
             >
               <a class="nav-link text-dark" routerLink="admin/family">
-                {{ "navbar.family" | translate }}
+                {{ 'navbar.family' | translate }}
               </a>
             </li>
             <li
@@ -70,7 +65,7 @@
               [matMenuTriggerFor]="lostPropertyMenu"
             >
               <a class="nav-link text-dark">
-                {{ "navbar.lostProperty" | translate }}
+                {{ 'navbar.lostProperty' | translate }}
                 <mat-icon>expand_more</mat-icon>
               </a>
             </li>
@@ -81,7 +76,7 @@
               [matMenuTriggerFor]="sendNotificationsMenu"
             >
               <a class="nav-link text-dark">
-                {{ "navbar.notifications" | translate }}
+                {{ 'navbar.notifications' | translate }}
                 <mat-icon>expand_more</mat-icon>
               </a>
             </li>
@@ -105,15 +100,13 @@
               [routerLinkActiveOptions]="{ exact: true }"
             >
               <a class="nav-link text-dark" [routerLink]="['family']">
-                {{ "navbar.family" | translate }}
+                {{ 'navbar.family' | translate }}
               </a>
             </li>
             <li class="nav-item" [routerLinkActive]="['link-active']">
-              <a
-                class="nav-link text-dark"
-                [routerLink]="['lost-properties']"
-              >{{ "navbar.lostProperty" | translate }}</a
-              >
+              <a class="nav-link text-dark" [routerLink]="['lost-properties']">{{
+                'navbar.lostProperty' | translate
+              }}</a>
             </li>
             <li class="nav-item" [routerLinkActive]="['link-active']">
               <a
@@ -124,8 +117,7 @@
                 [matBadgeHidden]="unreadCount() === 0"
               >
                 <mat-icon class="material-icons-outlined">chat</mat-icon>
-              </a
-              >
+              </a>
             </li>
           }
 
@@ -137,18 +129,11 @@
 
           <li class="nav-item">
             @if (user()) {
-              <a
-                class="nav-link flex-row-center gap-5"
-                [matMenuTriggerFor]="menu"
-              >
+              <a class="nav-link flex-row-center gap-5" [matMenuTriggerFor]="menu">
                 <!-- <mat-icon class="material-icons-outlined">account_circle</mat-icon>-->
                 <img
                   class="avatar"
-                  [src]="
-                    imageUrl()
-                      ? imageUrl()
-                      : 'assets/images/default-avatar-male.svg'
-                  "
+                  [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'"
                   height="32"
                   width="32"
                 />
@@ -158,17 +143,11 @@
                 <div class="flex-column-center gap-10">
                   <img
                     class="avatar"
-                    [src]="
-                      imageUrl()
-                        ? imageUrl()
-                        : 'assets/images/default-avatar-male.svg'
-                    "
+                    [src]="imageUrl() ? imageUrl() : 'assets/images/default-avatar-male.svg'"
                     height="50"
                     width="50"
                   />
-                  <div class="mat-title-medium">
-                    {{ user()?.firstName }} {{ user()?.lastName }}
-                  </div>
+                  <div class="mat-title-medium">{{ user()?.firstName }} {{ user()?.lastName }}</div>
                 </div>
                 @if (isCustomer) {
                   <button
@@ -179,16 +158,13 @@
                         : 'person-details/head-data-form',
                     ]"
                   >
-                    <mat-icon class="material-icons-outlined"
-                    >account_circle
-                    </mat-icon
-                    >
-                    <span>{{ "navbar.dataForm" | translate }}</span>
+                    <mat-icon class="material-icons-outlined">account_circle </mat-icon>
+                    <span>{{ 'navbar.dataForm' | translate }}</span>
                   </button>
                 }
                 <button mat-menu-item [matMenuTriggerFor]="language">
                   <mat-icon>language</mat-icon>
-                  <span>{{ "navbar.language" | translate }}</span>
+                  <span>{{ 'navbar.language' | translate }}</span>
                 </button>
                 <mat-menu #language="matMenu" class="language">
                   @for (language of languages; track language.key) {
@@ -202,18 +178,18 @@
                 </mat-menu>
                 <button mat-menu-item [routerLink]="['account']">
                   <mat-icon class="material-icons-outlined">settings</mat-icon>
-                  <span>{{ "navbar.accountSettings" | translate }}</span>
+                  <span>{{ 'navbar.accountSettings' | translate }}</span>
                 </button>
                 <button mat-menu-item (click)="logout()">
                   <mat-icon>logout</mat-icon>
-                  <span>{{ "navbar.logout" | translate }}</span>
+                  <span>{{ 'navbar.logout' | translate }}</span>
                 </button>
               </mat-menu>
             }
 
             <ng-template #loginTemplate>
               <a class="nav-link text-dark" (click)="login()">
-                {{ "navbar.login" | translate }}
+                {{ 'navbar.login' | translate }}
               </a>
             </ng-template>
           </li>
@@ -226,41 +202,41 @@
 
 <mat-menu #sendNotificationsMenu="matMenu">
   <button mat-menu-item [routerLink]="['admin/group-notifications']">
-    <span>{{ "navbar.groupNotifications" | translate }}</span>
+    <span>{{ 'navbar.groupNotifications' | translate }}</span>
   </button>
 
-  <button mat-menu-item [routerLink]="['admin/notifications/technical']">
-    <span>{{ "navbar.technicalNotifications" | translate }}</span>
+  <button mat-menu-item [routerLink]="['admin/technical']">
+    <span>{{ 'navbar.technicalNotifications' | translate }}</span>
   </button>
 
-  <button mat-menu-item [routerLink]="['admin/notifications/personal']">
-    <span>{{ "navbar.personalNotifications" | translate }}</span>
+  <button mat-menu-item [routerLink]="['admin/personal']">
+    <span>{{ 'navbar.personalNotifications' | translate }}</span>
   </button>
 </mat-menu>
 
 <mat-menu #peopleMenu="matMenu">
   <button mat-menu-item [routerLink]="['admin/people']">
-    {{ "navbar.people" | translate }}
+    {{ 'navbar.people' | translate }}
   </button>
   <button mat-menu-item [routerLink]="['admin/people/removed']">
-    {{ "navbar.removedPeople" | translate }}
+    {{ 'navbar.removedPeople' | translate }}
   </button>
 </mat-menu>
 
 <mat-menu #lostPropertyMenu="matMenu">
   <button mat-menu-item [routerLink]="['admin/lost-properties']">
-    {{ "navbar.lostProperty" | translate }}
+    {{ 'navbar.lostProperty' | translate }}
   </button>
   <button mat-menu-item [routerLink]="['admin/co-owners']">
-    {{ "navbar.coOwners" | translate }}
+    {{ 'navbar.coOwners' | translate }}
   </button>
 </mat-menu>
 
 <mat-menu #monitoringMenu="matMenu">
   <button mat-menu-item [routerLink]="['admin/action-history']">
-    {{ "navbar.actionHistory" | translate }}
+    {{ 'navbar.actionHistory' | translate }}
   </button>
   <button mat-menu-item [routerLink]="['admin/audit']">
-    {{ "navbar.actionAudit" | translate }}
+    {{ 'navbar.actionAudit' | translate }}
   </button>
 </mat-menu>

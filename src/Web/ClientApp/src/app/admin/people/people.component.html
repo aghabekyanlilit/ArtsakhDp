@@ -466,7 +466,7 @@
       mat-menu-item
       class="flat-icon-button"
       *ngIf="element.isUser"
-      (click)="openAddNotifDialog(element.userId)"
+      (click)="openAddNotifDialog(element.userId, element.fullName)"
     >
       <mat-icon class="material-symbols-outlined">notification_add</mat-icon>
       {{ 'nots.sendNotification' | translate }}

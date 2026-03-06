@@ -1,11 +1,4 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-  ViewChild,
-} from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   PaginatedListOfPersonalNotificationResponse,
@@ -42,15 +35,12 @@ import {
   MatStartDate,
 } from '@angular/material/datepicker';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
-import {
-  MatFormField,
-  MatLabel,
-  MatSuffix,
-} from '@angular/material/form-field';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { CopyContentComponent } from '../../../shared/copy-content/copy-content.component';
 
 @Component({
   selector: 'app-personal-notifications',
@@ -87,6 +77,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
     TranslatePipe,
     MatHeaderCellDef,
     MatNoDataRow,
+    CopyContentComponent,
   ],
   templateUrl: './personal-notifications.component.html',
   styleUrl: './personal-notifications.component.css',
@@ -97,12 +88,7 @@ export class PersonalNotificationsComponent implements OnInit {
   #router = inject(Router);
   #translate = inject(TranslateService);
 
-  protected readonly displayedColumns = [
-    'userId',
-    'fullName',
-    'socialCard',
-    'createdAt',
-  ];
+  protected readonly displayedColumns = ['userId', 'fullName', 'socialCard', 'createdAt'];
   protected dataSource = signal<PersonalNotificationResponse[]>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
@@ -133,18 +119,13 @@ export class PersonalNotificationsComponent implements OnInit {
     this.#activatedRoute.data
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
-        map(
-          (data: any) =>
-            data.paginatedList as PaginatedListOfPersonalNotificationResponse,
-        ),
+        map((data: any) => data.paginatedList as PaginatedListOfPersonalNotificationResponse),
         tap((data) => {
           this.isLoading.set(true);
           this.dataSource.set(data.items);
 
           const queryParams = this.#activatedRoute.snapshot.queryParams;
-          this.patchQueryParams(
-            Object.assign(new GetUserNotificationsForUserQuery(), queryParams),
-          );
+          this.patchQueryParams(Object.assign(new GetUserNotificationsForUserQuery(), queryParams));
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
           this.isLoading.set(false);
@@ -188,9 +169,7 @@ export class PersonalNotificationsComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         debounceTime(800),
-        distinctUntilChanged(
-          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr),
-        ),
+        distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
         tap((value) => {
           const queryParams = { ...value };
 
@@ -203,20 +182,13 @@ export class PersonalNotificationsComponent implements OnInit {
           }
 
           if (queryParams.toCreated) {
-            queryParams.toCreated = formatDate(
-              queryParams.toCreated,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
+            queryParams.toCreated = formatDate(queryParams.toCreated, 'yyyy-MM-dd HH:mm', 'hy-AM');
           }
 
           const currentParams = this.#activatedRoute.snapshot.queryParams;
 
           const isSame = Object.keys(queryParams).every((key) => {
-            return (
-              String(queryParams[key] || '') ===
-              String(currentParams[key] || '')
-            );
+            return String(queryParams[key] || '') === String(currentParams[key] || '');
           });
 
           if (isSame) return;

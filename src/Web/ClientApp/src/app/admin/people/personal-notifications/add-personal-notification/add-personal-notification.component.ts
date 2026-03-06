@@ -8,12 +8,7 @@ import {
   MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatButton } from '@angular/material/button';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Editor, NgxEditorModule } from 'ngx-editor';
@@ -54,7 +49,7 @@ class CreateNotificationDialogComponent {}
   styleUrl: './add-personal-notification.component.css',
 })
 export class AddPersonalNotificationComponent {
-  readonly data = inject<{ userId: string }>(MAT_DIALOG_DATA);
+  readonly data = inject<{ userId: string; fullName: string }>(MAT_DIALOG_DATA);
   #whiteSpace = inject(WhiteSpaceValidatorService);
 
   readonly #notificationClient = inject(NotificationsClient);
@@ -104,9 +99,7 @@ export class AddPersonalNotificationComponent {
         takeUntilDestroyed(this.#destroyRef),
         tap((_) => {
           this.#dialogRef.close(true);
-          this.#snackbar.success(
-            this.#translate.instant('messages.actionSucceeded'),
-          );
+          this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
         }),
         finalize(() => {
           this.submitted.set(false);
@@ -118,21 +111,16 @@ export class AddPersonalNotificationComponent {
   initForm() {
     this.editor = new Editor();
     this.formGroup = new FormGroup({
-      title: new FormControl('', [
-        Validators.required,
-        this.#whiteSpace.noWhitespaceValidator,
-      ]),
+      title: new FormControl('', [Validators.required, this.#whiteSpace.noWhitespaceValidator]),
       body: new FormControl('', [
         Validators.required,
         this.#whiteSpace.requiredValidatorForEditor,
         this.#whiteSpace.noWhitespaceValidatorForEditor,
       ]),
-      sendingTypes: new FormGroup(
-        {
-          email: new FormControl(false),
-          sms: new FormControl(false),
-        }
-      ),
+      sendingTypes: new FormGroup({
+        email: new FormControl(false),
+        sms: new FormControl(false),
+      }),
     });
   }
 }

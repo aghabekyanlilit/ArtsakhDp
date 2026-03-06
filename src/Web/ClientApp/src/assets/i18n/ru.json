@@ -70,7 +70,7 @@
     "movableProperty": "Движимое имущество",
     "edit": "Редактировать",
     "new": "Добавить",
-    "notifications": "Уведомления",
+    "notifications": "Групповые уведомления",
     "create": "Создать",
     "dataForm": "Анкета данных",
     "republics": "Государства",
@@ -516,7 +516,8 @@
     "back": "Назад",
     "birthRange": "Диапазон дат рождения",
     "receivers": "Получатели",
-    "all": "Все люди"
+    "all": "Все люди",
+    "birthStart": "Дата рождения с"
   },
   "audit": {
     "id": "Идентификатор",
@@ -782,7 +783,7 @@
     "noUnreadNotifications": "Нет непрочитанных уведомлений",
     "noNotifications": "Нет уведомлений",
     "markAllAsRead": "Отметить всё как прочитанное",
-    "sendNotification": "Отправить уведомление",
+    "sendNotification": "Отправить уведомление пользователю {{ name }}",
     "sendTechnicalNotification": "Отправить техническое уведомление",
     "sendWhom": "Кому отправить",
     "body": "Текст",

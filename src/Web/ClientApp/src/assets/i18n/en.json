@@ -70,7 +70,7 @@
     "movableProperty": "Movable property",
     "edit": "Edit",
     "new": "New",
-    "notifications": "Notifications",
+    "notifications": "Group Notifications",
     "create": "Create",
     "dataForm": "Data form",
     "republics": "Republics",
@@ -506,7 +506,8 @@
     "back": "Back",
     "birthRange": "Birth range",
     "receivers": "Receivers",
-    "all": "All people"
+    "all": "All people",
+    "birthStart": "Birth date from"
   },
   "audit": {
     "id": "ID",
@@ -771,7 +772,7 @@
     "noUnreadNotifications": "No unread notifications",
     "noNotifications": "No notifications yet",
     "markAllAsRead": "Mark all as read",
-    "sendNotification": "Send notification",
+    "sendNotification": "Send notification to {{ sendNotification }}",
     "sendTechnicalNotification": "Send technical notification",
     "sendWhom": "Send whom",
     "body": "Body",

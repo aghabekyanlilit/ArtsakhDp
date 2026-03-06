@@ -18,28 +18,17 @@ import {
 import { MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import {
-  MAT_DATE_LOCALE,
-  provideNativeDateAdapter,
-} from '@angular/material/core';
+import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
 import { DatePipe, formatDate, NgForOf, NgIf } from '@angular/common';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { Editor, NgxEditorModule } from 'ngx-editor';
-import {
-  GetReceiversQuery,
-  GroupNotificationsService,
-} from '../group-notifications.service';
+import { GetReceiversQuery, GroupNotificationsService } from '../group-notifications.service';
 import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, tap } from 'rxjs/operators';
@@ -165,14 +154,10 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
     this.activatedRoute.data
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        map(
-          (data: any) =>
-            data.paginatedList as PaginatedListOfPersonForNotificationResponse,
-        ),
+        map((data: any) => data.paginatedList as PaginatedListOfPersonForNotificationResponse),
         tap((data) => {
           if (!this.dataSource) {
-            this.dataSource =
-              new MatTableDataSource<PersonForNotificationResponse>(data.items);
+            this.dataSource = new MatTableDataSource<PersonForNotificationResponse>(data.items);
           } else {
             this.dataSource.data = data.items;
           }
@@ -181,8 +166,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
           this.patchQueryParams(queryParams);
           this.receiversCount.set(data.totalCount);
 
-          this.pageSize =
-            queryParams['pageSize'] || AppConstants.DefaultPageSize;
+          this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
           this.isLoading = false;
@@ -231,34 +215,21 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
     const form = this.submittedFormValues;
 
     if (form.registrationAddress?.republicId) {
-      const text = this.#buildAddressText(
-        this.addresses.registration,
-        form.registrationAddress,
-      );
+      const text = this.#buildAddressText(this.addresses.registration, form.registrationAddress);
       if (text) {
-        filters.push(
-          `${this.translate.instant('person.registrationAddress')}: ${text}`,
-        );
+        filters.push(`${this.translate.instant('person.registrationAddress')}: ${text}`);
       }
     }
 
     if (form.residentialAddress?.republicId) {
-      const text = this.#buildAddressText(
-        this.addresses.residential,
-        form.residentialAddress,
-      );
+      const text = this.#buildAddressText(this.addresses.residential, form.residentialAddress);
       if (text) {
-        filters.push(
-          `${this.translate.instant('person.residentialAddress')}: ${text}`,
-        );
+        filters.push(`${this.translate.instant('person.residentialAddress')}: ${text}`);
       }
     }
 
     if (form.birthAddress?.republicId) {
-      const text = this.#buildAddressText(
-        this.addresses.birthPlace,
-        form.birthAddress,
-      );
+      const text = this.#buildAddressText(this.addresses.birthPlace, form.birthAddress);
       if (text) {
         filters.push(`${this.translate.instant('person.birthplace')}: ${text}`);
       }
@@ -266,15 +237,14 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
 
     if (form.gender != null) {
       filters.push(
-        `${this.translate.instant('person.gender')}: ${
-          this.translate.instant(form.gender == 1 ? 'person.male' : 'person.female')
-        }`,
+        `${this.translate.instant('person.gender')}: ${this.translate.instant(
+          form.gender == 1 ? 'person.male' : 'person.female',
+        )}`,
       );
     }
 
     if (form.status != null) {
-      const statusKey =
-        'people.stages.' + VerificationStatus[Number.parseInt(form.status)];
+      const statusKey = 'people.stages.' + VerificationStatus[Number.parseInt(form.status)];
       filters.push(
         `${this.translate.instant('person.status')}: ${this.translate.instant(statusKey)}`,
       );
@@ -284,23 +254,19 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       const birthStart = this.receiversQueryParams().birthdateStart;
       const birthEnd = this.receiversQueryParams().birthdateEnd;
 
-      const startStr = birthStart
-        ? this.datePipe.transform(birthStart, 'dd/MM-yyyy')
-        : '';
+      const startStr = birthStart ? this.datePipe.transform(birthStart, 'dd/MM-yyyy') : '';
 
-      const endStr = birthEnd
-        ? this.datePipe.transform(birthEnd, 'dd/MM-yyyy')
-        : '';
+      const endStr = birthEnd ? this.datePipe.transform(birthEnd, 'dd/MM-yyyy') : '';
 
       filters.push(
-        `${this.translate.instant('notifications.birthRange')} ${startStr}${
-          endStr ? ' - ' + endStr : ''
-        }`,
+        `${this.translate.instant(
+          endStr ? 'notifications.birthRange' : 'notifications.birthStart',
+        )} ${startStr}${endStr ? ' - ' + endStr : ''}`,
       );
     }
 
     this.visibleFiltersList = filters;
-    console.log(this.visibleFiltersList)
+    console.log(this.visibleFiltersList);
   }
 
   #buildAddressText(address: any, submittedFormAddress: any): string {
@@ -334,21 +300,16 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   buildSecondForm() {
     this.editor = new Editor();
     this.secondForm = new FormGroup({
-      title: new FormControl('', [
-        Validators.required,
-        this.whiteSpace.noWhitespaceValidator,
-      ]),
+      title: new FormControl('', [Validators.required, this.whiteSpace.noWhitespaceValidator]),
       body: new FormControl('', [
         Validators.required,
         this.whiteSpace.requiredValidatorForEditor,
         this.whiteSpace.noWhitespaceValidatorForEditor,
       ]),
-      sendingTypes: new FormGroup(
-        {
-          email: new FormControl(false),
-          sms: new FormControl(false),
-        }
-      ),
+      sendingTypes: new FormGroup({
+        email: new FormControl(false),
+        sms: new FormControl(false),
+      }),
     });
   }
 
@@ -370,9 +331,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       command.sendingTypes.push(NotificationSendingType.Email);
     if (!!this.secondForm.get('sendingTypes.sms').value)
       command.sendingTypes.push(NotificationSendingType.Sms);
-    command.query = new GetPeopleForNotificationQuery(
-      this.receiversQueryParams(),
-    );
+    command.query = new GetPeopleForNotificationQuery(this.receiversQueryParams());
     command.query.language = this.languageService.currentLanguageEnum;
     this.groupNotificationsService
       .createNotification(command)
@@ -415,18 +374,12 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       );
     }
 
-    query.registrationAddressRepublicId =
-      this.registrationAddress.get('republicId')?.value;
-    query.registrationAddressProvinceId =
-      this.registrationAddress.get('provinceId')?.value;
-    query.registrationAddressCommunityId =
-      this.registrationAddress.get('communityId')?.value;
-    query.residentialAddressRepublicId =
-      this.residentialAddress.get('republicId')?.value;
-    query.residentialAddressProvinceId =
-      this.residentialAddress.get('provinceId')?.value;
-    query.residentialAddressCommunityId =
-      this.residentialAddress.get('communityId')?.value;
+    query.registrationAddressRepublicId = this.registrationAddress.get('republicId')?.value;
+    query.registrationAddressProvinceId = this.registrationAddress.get('provinceId')?.value;
+    query.registrationAddressCommunityId = this.registrationAddress.get('communityId')?.value;
+    query.residentialAddressRepublicId = this.residentialAddress.get('republicId')?.value;
+    query.residentialAddressProvinceId = this.residentialAddress.get('provinceId')?.value;
+    query.residentialAddressCommunityId = this.residentialAddress.get('communityId')?.value;
     query.birthplaceRepublicId = this.birthAddress.get('republicId')?.value;
     query.birthplaceProvinceId = this.birthAddress.get('provinceId')?.value;
     query.birthplaceCommunityId = this.birthAddress.get('communityId')?.value;
@@ -521,15 +474,10 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
     );
 
     // 6. Handle Date Range
-    const startDate = query.birthdateStart
-      ? new Date(query.birthdateStart)
-      : null;
+    const startDate = query.birthdateStart ? new Date(query.birthdateStart) : null;
     const endDate = query.birthdateEnd ? new Date(query.birthdateEnd) : null;
 
-    this.birthDateRange.patchValue(
-      { start: startDate, end: endDate },
-      { emitEvent: false },
-    );
+    this.birthDateRange.patchValue({ start: startDate, end: endDate }, { emitEvent: false });
   }
 
   reset() {
