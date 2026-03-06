@@ -63,10 +63,12 @@ public class RegistrationModel
 
     [Required] public string CountryCode { get; set; }
 
-    [Required(ErrorMessageResourceType = typeof(SharedResource),
-    ErrorMessageResourceName = ValidationMessage.Required)]
+
+
     private string? _phoneNumber;
 
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.Required)]
     [RegularExpression(@"^[\d\s\-\+\(\)]+$", ErrorMessageResourceType = typeof(SharedResource), ErrorMessageResourceName = ValidationMessage.InvalidPhoneFormat)]
     public string PhoneNumber
     {
