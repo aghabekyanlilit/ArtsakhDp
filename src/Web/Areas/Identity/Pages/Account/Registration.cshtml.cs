@@ -63,10 +63,16 @@ public class RegistrationModel
 
     [Required] public string CountryCode { get; set; }
 
+    private string? _phoneNumber;
+
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
-    /*[RegularExpression(@"^\d+$", ErrorMessage = ValidationMessage.InvalidPhoneFormat)]*/
-    public string PhoneNumber { set; get; }
+    [RegularExpression(@"^[0-9\-]+$", ErrorMessageResourceType = typeof(SharedResource), ErrorMessageResourceName = ValidationMessage.InvalidPhoneFormat)]
+    public string PhoneNumber 
+    { 
+        get => _phoneNumber!; 
+        set => _phoneNumber = value?.Trim(); 
+    }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.Required)]
@@ -185,6 +191,12 @@ public class Registration : PageModel
 
         if (!ModelState.IsValid)
         {
+            return Page();
+        }
+
+        if (!PhoneValidationHelper.BeValidPhone(RegistrationModel.CountryCode, RegistrationModel.PhoneNumber))
+        {
+            ModelState.AddModelError("RegistrationModel.PhoneNumber", _sharedLocalizer.Get(ValidationMessage.PhoneDoesNotMatchCountryCode));
             return Page();
         }
 

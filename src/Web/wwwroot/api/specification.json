@@ -13682,13 +13682,20 @@
           "status": {
             "$ref": "#/components/schemas/VerificationStatus"
           },
-          "disableDate": {
-            "type": "string",
-            "format": "date-time",
+          "isDisabled": {
+            "type": "boolean",
             "nullable": true
           },
           "disableReason": {
             "type": "string",
+            "nullable": true
+          },
+          "lockoutEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "messageLockoutEnabled": {
+            "type": "boolean",
             "nullable": true
           },
           "isUser": {
