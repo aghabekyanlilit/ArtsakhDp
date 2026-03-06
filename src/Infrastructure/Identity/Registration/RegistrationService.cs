@@ -65,6 +65,13 @@ public class RegistrationService(
 
         if (personUpdated)
         {
+            var person = await context.People.FindAsync(personId);
+            if (person != null)
+            {
+                person.OwnerPersonId = null;
+                await context.SaveChangesAsync(cancellationToken);
+            }
+
             await actionHistoryService.CreateAsync(
                 personId,
                 EntityType.Person,

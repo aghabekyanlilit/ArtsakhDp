@@ -43,6 +43,8 @@ public class Person : BaseAuditableEntity, IVerifiableEntity
     public Person? MergedToPerson { get; set; }
 
     public User? User { get; set; }
+    public Guid? OwnerPersonId { get; set; }
+    public Person? OwnerPerson { get; set; }
     public ICollection<PersonRelationship> RelationshipsFrom { get; set; }
     public ICollection<PersonRelationship> RelationshipsTo { get; set; }
     public ICollection<PersonFile> PersonFiles { get; set; }

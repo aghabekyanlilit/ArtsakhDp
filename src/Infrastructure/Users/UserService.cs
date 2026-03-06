@@ -172,8 +172,14 @@ public class UserService : IUserService
         if (user is null)
             throw new RestApiResponseException("User not found.");
 
-        if (user.DisableDate is null)
-            throw new RestApiResponseException("User is not disabled.");
+        var lockoutEnd = await _userManager.GetLockoutEndDateAsync(user);
+        var isLockedOut = lockoutEnd.HasValue && lockoutEnd.Value > DateTimeOffset.UtcNow;
+
+        if (user.DisableDate is null && !isLockedOut)
+        {
+            var status = user.DisableDate is null ? "active" : "disabled";
+            throw new RestApiResponseException($"User is {status} and not locked out.");
+        }
 
         user.DisableDate = null;
         user.DisableReason = null;

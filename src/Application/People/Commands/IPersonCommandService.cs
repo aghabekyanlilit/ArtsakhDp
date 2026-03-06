@@ -11,7 +11,7 @@ public interface IPersonCommandService
 {
     //creation
     Task<(Guid personId, string socialCard, bool created, bool updated)> StartPersonProfileAsync(PersonBasicCommand request, CancellationToken cancellationToken); // phase 1
-    Task<(Guid PersonId, string DisplayName)> CreateFamilyMemberAsync(UpsertFamilyMemberCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, CancellationToken cancellationToken);
+    Task<(Guid PersonId, string DisplayName)> CreateFamilyMemberAsync(UpsertFamilyMemberCommand request, List<CreateFileMetadataCommand> createFileMetadataRequests, Guid? ownerPersonId, CancellationToken cancellationToken);
 
     //update
     Task UpdateBasicInfo(Person person, PersonBasicCommand request, CancellationToken cancellationToken);
