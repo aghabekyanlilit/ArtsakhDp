@@ -39,7 +39,8 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { TechnicalNoitificationPopupComponent } from './shared/technical-noitification-popup/technical-noitification-popup.component';
 import { MatButton } from '@angular/material/button';
-import {StatisticsComponent} from "./admin/statistics/statistics.component";
+import { StatisticsComponent } from "./admin/statistics/statistics.component";
+import { NetworkInterceptor } from './core/interceptors/network.interceptor';
 
 registerLocaleData(localeHy, 'hy-AM');
 
@@ -112,6 +113,7 @@ export function initializeLanguageService(
     },
     { provide: APP_ID, useValue: 'ng-cli-universal' },
     { provide: HTTP_INTERCEPTORS, useClass: AuthorizeInterceptor, multi: true },
+    { provide: HTTP_INTERCEPTORS, useClass: NetworkInterceptor, multi: true },
     { provide: MatPaginatorIntl, useClass: CustomMatPaginatorIntl },
     provideHttpClient(withInterceptorsFromDi()),
     provideAnimationsAsync(),
@@ -127,4 +129,4 @@ export function initializeLanguageService(
     { provide: IDENTITY_API_BASE_URL, useValue: environment.auth_url },
   ],
 })
-export class AppModule {}
+export class AppModule { }

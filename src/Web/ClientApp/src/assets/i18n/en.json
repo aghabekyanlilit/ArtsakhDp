@@ -711,7 +711,7 @@
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LAND": "Merge conflict: land co-ownership",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_MOVABLE": "Merge conflict: movable property co-ownership",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL": "Merge conflict: legal entity co-ownership",
-    "OWNER_CANNOT_BE_COOWNER": "Owner can not be co-owner"
+    "offline": "No internet connection. Please check your network and try again."
   },
   "familyMember": {
     "notEditableReasons": {

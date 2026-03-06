@@ -149,7 +149,8 @@
                     </span>
                     <span>@Localizer.Get("AcceptTerms")</span>
                 </label>
-                <span id="terms-error" class="error-message">
+                <span id="terms-error" class="error-message @(ViewData.ModelState["RegistrationModel.HasAcceptedTerms"]?.Errors.Count > 0 ? "field-validation-error" : "")">
+                    @Html.Raw(ViewData.ModelState["RegistrationModel.HasAcceptedTerms"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
 
@@ -203,6 +204,7 @@
         const form             = document.getElementById('form');
 
         const invalidPhoneMessage = '@Html.Raw(Localizer.Get("InvalidPhoneNumber"))';
+        const requiredMessage = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer.Get("Required")));
 
         const clearError = () => {
             if (errorSpan) {
@@ -225,20 +227,19 @@
         phoneInput.addEventListener("blur", () => {
             clearError();
             const val = phoneInput.value.trim();
-            if (val && !iti.isValidNumber()) {
+            if (!val) {
+                setError(requiredMessage);
+            } else if (!iti.isValidNumber()) {
                 setError(invalidPhoneMessage);
             }
         });
 
         const terms = document.getElementById("terms");
         const termsErrorSpan = document.getElementById("terms-error");
-        const termsRequiredMessage =
-            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                Localizer.Get("Required")));
 
         function validateTerms() {
             if (!terms.checked) {
-                termsErrorSpan.textContent = termsRequiredMessage;
+                termsErrorSpan.textContent = requiredMessage;
                 termsErrorSpan.classList.add("field-validation-error");
                 return false;
             } else {
@@ -262,7 +263,10 @@
             }
 
             const val = phoneInput.value.trim();
-            if (val && !iti.isValidNumber()) {
+            if (!val) {
+                setError(requiredMessage);
+                hasError = true;
+            } else if (!iti.isValidNumber()) {
                 setError(invalidPhoneMessage);
                 hasError = true;
             }
