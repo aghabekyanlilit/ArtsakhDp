@@ -1145,6 +1145,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("Occupation")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("OwnerPersonId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Profession")
                         .HasColumnType("text");
 
@@ -1174,6 +1177,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("BirthplaceId");
 
                     b.HasIndex("MergedToPersonId");
+
+                    b.HasIndex("OwnerPersonId");
 
                     b.HasIndex("RegistrationAddressId");
 
@@ -2384,6 +2389,11 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("MergedToPersonId");
 
+                    b.HasOne("ArtsakhApp.Domain.Entities.Person", "OwnerPerson")
+                        .WithMany()
+                        .HasForeignKey("OwnerPersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ArtsakhApp.Domain.Entities.Address", "RegistrationAddress")
                         .WithMany()
                         .HasForeignKey("RegistrationAddressId");
@@ -2395,6 +2405,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("Birthplace");
 
                     b.Navigation("MergedToPerson");
+
+                    b.Navigation("OwnerPerson");
 
                     b.Navigation("RegistrationAddress");
 

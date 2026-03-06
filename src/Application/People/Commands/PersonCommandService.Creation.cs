@@ -68,6 +68,7 @@ public partial class PersonCommandService
     public async Task<(Guid PersonId, string DisplayName)> CreateFamilyMemberAsync(
         UpsertFamilyMemberCommand request,
         List<CreateFileMetadataCommand> createFileMetadataRequests,
+        Guid? ownerPersonId,
         CancellationToken cancellationToken)
     {
         var uploadedFileIds = new List<Guid>();
@@ -120,6 +121,7 @@ public partial class PersonCommandService
                 MotherTribeName = request.Common?.MotherTribeName,
                 AddressMatches = request.Address.AddressMatches,
                 VerificationStatus = VerificationStatus.Pending,
+                OwnerPersonId = ownerPersonId,
                 PersonTranslations = new List<PersonTranslation>
                 {
                     new PersonTranslation

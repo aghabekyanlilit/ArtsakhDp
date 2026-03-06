@@ -45,7 +45,8 @@ public partial class PersonRelationshipService
                  r.RelationshipType,
                  Person = r.ToPerson,
                  Language = r.Language.ToString().ToLower(),
-                 IsCreatedByCurrentUser = r.ToPerson.CreatedBy == currentUserService.Id,
+                 IsPrimaryOwner = r.ToPerson.CreatedBy == currentUserService.Id ||
+                                  r.ToPerson.OwnerPersonId == personId,
                  IsRegisteredUser = context.Users.Any(u => u.PersonId == r.ToPersonId)
              })
              .OrderByDescending(x => x.Person.Created)
@@ -64,7 +65,7 @@ public partial class PersonRelationshipService
                             ? NotEditableReason.VerificationInProgress
                             : x.Person.VerificationStatus == VerificationStatus.UnderReview
                                 ? NotEditableReason.VerificationUnderReview
-                                : !x.IsCreatedByCurrentUser
+                                : !x.IsPrimaryOwner
                                     ? NotEditableReason.NotCreatedByCurrentUser
                                     : NotEditableReason.None
                   )

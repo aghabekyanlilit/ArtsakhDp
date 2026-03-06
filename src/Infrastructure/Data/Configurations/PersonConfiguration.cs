@@ -17,6 +17,11 @@ public class PersonConfiguration : IEntityTypeConfiguration<Person>
 
         builder.ToTable(t => t.HasCheckConstraint("CK_People_SocialCard_Length",
                 "LENGTH(\"SocialCard\") = 10"));
+
+        builder.HasOne(x => x.OwnerPerson)
+            .WithMany()
+            .HasForeignKey(x => x.OwnerPersonId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

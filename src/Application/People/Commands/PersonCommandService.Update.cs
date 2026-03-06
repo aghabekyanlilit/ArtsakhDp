@@ -98,19 +98,25 @@ public partial class PersonCommandService
                         or VerificationStatus.Approved))
                         throw new InvalidOperationException("Person verification status must be either None, Pending, or Approved.");
                 }
-                else if (user == null && person.CreatedBy == currentUserService.Id)
+                else if (user == null)
                 {
-                    canEdit = true;
-                    isFamilyMemberEdit = true;
+                    var isCreator = person.CreatedBy == currentUserService.Id;
+                    var isOwner = person.OwnerPersonId == currentUserService.PersonId;
 
-                    var createdBy = await context.People
-                        .FirstOrDefaultAsync(u => u.Id == currentUserService.PersonId, cancellationToken)
-                        ?? throw new NotFoundException(nameof(Person), request.Id!);
+                    if (isCreator || isOwner)
+                    {
+                        canEdit = true;
+                        isFamilyMemberEdit = true;
 
-                    if (createdBy.VerificationStatus is not (
-                        VerificationStatus.Pending
-                        or VerificationStatus.Approved))
-                        throw new InvalidOperationException("Account verification status must be either Pending, or Approved.");
+                        var currentUserPerson = await context.People
+                            .FirstOrDefaultAsync(u => u.Id == currentUserService.PersonId, cancellationToken)
+                            ?? throw new NotFoundException(nameof(Person), currentUserService.PersonId ?? Guid.Empty);
+
+                        if (currentUserPerson.VerificationStatus is not (
+                            VerificationStatus.Pending
+                            or VerificationStatus.Approved))
+                            throw new InvalidOperationException("Account verification status must be either Pending, or Approved.");
+                    }
                 }
             }
             else

@@ -81,7 +81,7 @@ public partial class PersonRelationshipService
 
         var personRequest = request.Person;
 
-        var (familyMemberId, displayName) = await personCommandService.CreateFamilyMemberAsync(personRequest, createFileRequests, cancellationToken);
+        var (familyMemberId, displayName) = await personCommandService.CreateFamilyMemberAsync(personRequest, createFileRequests, ownerPersonId, cancellationToken);
 
         var relationship = CreatePersonRelationship(
             ownerPersonId,
