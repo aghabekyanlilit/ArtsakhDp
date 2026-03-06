@@ -460,6 +460,7 @@
     "statusHistory": "Хронология переходов по статусам",
     "showBaseOnly": "Показать только базу",
     "resetVerificationAttempts": "Сбросить попытки верификации",
+    "activateUser": "Активировать",
     "mergeData": {
       "title": "Объединение данных",
       "first": "Первый человек",
@@ -719,7 +720,8 @@
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_BUILDING": "Конфликт слияния: совместная собственность на здание",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LAND": "Конфликт слияния: совместная собственность на землю",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_MOVABLE": "Конфликт слияния: совместная собственность на движимое имущество",
-    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL": "Конфликт слияния: совместная собственность на юридическое лицо"
+    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL": "Конфликт слияния: совместная собственность на юридическое лицо",
+    "OWNER_CANNOT_BE_COOWNER": "Владелец не может быть совладельцем"
   },
   "familyMember": {
     "notEditableReasons": {

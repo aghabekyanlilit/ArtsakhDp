@@ -472,10 +472,22 @@
       {{ 'nots.sendNotification' | translate }}
     </button>
 
-    @if (userHasPermission) {
+    @if (
+      userHasPermission &&
+      element.isUser &&
+      !element.lockoutEnabled &&
+      element.messageLockoutEnabled
+    ) {
       <button mat-menu-item (click)="resetVerificationAttempts(element.userId)">
         <mat-icon>replay</mat-icon>
         {{ 'people.resetVerificationAttempts' | translate }}
+      </button>
+    }
+
+    @if (element.isUser && element.lockoutEnabled) {
+      <button mat-menu-item (click)="restorePerson(element.userId, element.fullName)">
+        <mat-icon>history</mat-icon>
+        {{ 'people.activateUser' | translate }}
       </button>
     }
   </ng-template>

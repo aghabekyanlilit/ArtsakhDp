@@ -524,6 +524,30 @@ export class PeopleComponent implements OnInit {
       .subscribe();
   }
 
+  private _onDestroy = new Subject<void>();
+  restorePerson(userId: any, fullName: string) {
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_PERSON, {
+      name: fullName,
+    });
+
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntil(this._onDestroy),
+        filter((res) => !!res),
+        concatMap((x) => this.#user.enable(userId)),
+        concatMap((_) => {
+          this.#router.navigated = false;
+          return this.#router.navigate([], {
+            queryParams: this.#activatedRoute.snapshot.queryParams,
+          });
+        }),
+        finalize(() => this.isLoading.set(false)),
+      )
+      .subscribe();
+  }
+
   protected readonly VerificationStatus = VerificationStatus;
   protected readonly IdentityDocumentType = IdentityDocumentType;
   protected readonly getActionType = getActionType;

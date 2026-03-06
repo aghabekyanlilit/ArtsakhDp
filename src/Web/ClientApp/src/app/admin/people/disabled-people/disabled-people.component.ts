@@ -1,24 +1,13 @@
 import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { Messages } from '../../../core/constants/messages';
-import {
-  concatMap,
-  debounceTime,
-  filter,
-  finalize,
-  Subject,
-  takeUntil,
-} from 'rxjs';
+import { concatMap, debounceTime, filter, finalize, Subject, takeUntil } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { UserService } from '../../user/user.service';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import {
-  MatPaginator,
-  MatPaginatorModule,
-  PageEvent,
-} from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -26,12 +15,7 @@ import { DatePipe, NgForOf } from '@angular/common';
 import { map, tap } from 'rxjs/operators';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatCheckbox } from '@angular/material/checkbox';
-import {
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AddressFormComponent } from '../../../shared/address-form/address-form.component';
 import {
   MatDatepicker,
@@ -39,21 +23,12 @@ import {
   MatDatepickerToggle,
 } from '@angular/material/datepicker';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
-import {
-  MatFormField,
-  MatLabel,
-  MatSuffix,
-} from '@angular/material/form-field';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatSelect } from '@angular/material/select';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
-import {
-  IdentityDocumentType,
-  PersonResponse,
-  VerificationStatus,
-} from '../../../web-api-client';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { IdentityDocumentType, PersonResponse, VerificationStatus } from '../../../web-api-client';
 import { VerificationStatusComponent } from '../../../shared/verification-status/verification-status.component';
 import { AppConstants } from '../../../core/constants/app.constants';
 
@@ -87,7 +62,6 @@ import { AppConstants } from '../../../core/constants/app.constants';
     MatSuffix,
     NgxIntlTelInputModule,
     ReactiveFormsModule,
-    RouterLink,
     VerificationStatusComponent,
   ],
   templateUrl: './disabled-people.component.html',
@@ -135,9 +109,7 @@ export class DisabledPeopleComponent implements OnInit {
   ];
 
   getDisplayedColumns(): string[] {
-    return this.columnDefinitions
-      .filter((cd) => cd.visible)
-      .map((cd) => cd.def);
+    return this.columnDefinitions.filter((cd) => cd.visible).map((cd) => cd.def);
   }
 
   handlePageEvent(e: PageEvent) {
@@ -181,12 +153,7 @@ export class DisabledPeopleComponent implements OnInit {
             this.filterDrawerOpened.set(true);
           }
           if (this.checkFilterForm()) {
-            const addressFields = [
-              'republicId',
-              'provinceId',
-              'communityId',
-              'streetAndNumber',
-            ];
+            const addressFields = ['republicId', 'provinceId', 'communityId', 'streetAndNumber'];
 
             // Extract address-related fields
             const address = {} as any;
@@ -208,8 +175,7 @@ export class DisabledPeopleComponent implements OnInit {
             //  this.filterForm.patchValue(formValue, {emitEvent: false});
           }
 
-          this.pageSize =
-            queryParams['pageSize'] || AppConstants.DefaultPageSize;
+          this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
         }),
@@ -301,10 +267,9 @@ export class DisabledPeopleComponent implements OnInit {
 
   restorePerson(data: any) {
     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(
-      Messages.RESTORE_PERSON,
-      { name: data.fullName },
-    );
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_PERSON, {
+      name: data.fullName,
+    });
 
     dialogRef
       .afterClosed()

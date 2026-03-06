@@ -58,14 +58,15 @@ export class LegalEntityCardComponent {
   activeTabIndex = 0;
 
   navigateToEdit(id: string) {
+    const personId = this.ownerPersonId;
     this.isAdmin
       ? this.#router.navigate(
-          [`/admin/lost-properties/legalEntities/${id}/edit`],
-          { relativeTo: this.#activatedRoute },
-        )
+        [`/admin/lost-properties/legalEntities/${id}/edit`],
+        { relativeTo: this.#activatedRoute, queryParams: { personId }, queryParamsHandling: 'merge' },
+      )
       : this.#router.navigate([`/lost-properties/legal-entities/${id}/edit`], {
-          relativeTo: this.#activatedRoute,
-        });
+        relativeTo: this.#activatedRoute, queryParams: { personId }, queryParamsHandling: 'merge'
+      });
   }
 
   trackById(index: number, item: any): string {

@@ -10,32 +10,32 @@
       <form class="flex-column-center filters" [formGroup]="filterForm" (keydown.enter)="$event.preventDefault()">
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.code' | translate }}</mat-label>
-          <input matInput formControlName="code"/>
+          <input matInput formControlName="code" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.movablePropertyType' | translate }}</mat-label>
           <mat-select formControlName="type">
             <mat-option *ngFor="let type of movablePropertyTypes"
-                        [value]="movablePropertyType[movablePropertyType[type]]">
+              [value]="movablePropertyType[movablePropertyType[type]]">
               {{ 'movablePropertyType.' + movablePropertyType[type] | translate }}
             </mat-option>
           </mat-select>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.brand' | translate }}</mat-label>
-          <input matInput formControlName="brand"/>
+          <input matInput formControlName="brand" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.bodyType' | translate }}</mat-label>
-          <input matInput formControlName="bodyType"/>
+          <input matInput formControlName="bodyType" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.vinCode' | translate }}</mat-label>
-          <input matInput formControlName="vinCode"/>
+          <input matInput formControlName="vinCode" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'lostProperties.registrationNumber' | translate }}</mat-label>
-          <input matInput formControlName="registrationNumber"/>
+          <input matInput formControlName="registrationNumber" />
         </mat-form-field>
         <mat-form-field appearance="outline" class="w-100">
           <mat-label>{{ "lostProperties.releaseDate" | translate }}</mat-label>
@@ -61,21 +61,20 @@
         {{ 'people.export' | translate }}
       </button>
     </div>
-    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start"
-                   (selectedIndexChange)="onTabChange($event)"
-                   [selectedIndex]="selectedIndex()">
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" (selectedIndexChange)="onTabChange($event)"
+      [selectedIndex]="selectedIndex()">
       @for (tab of statusTabs; track tab) {
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <div class="flex-row-center gap-10">
-              <mat-icon class="material-icons-outlined">{{ tab.icon }}</mat-icon>
-              {{ 'lostProperties.stages.' + VerificationStatus[tab.status] | translate }}
-            </div>
-          </ng-template>
-          <ng-container *ngIf="!isLoading">
-            <ng-container *ngTemplateOutlet="table; context: {dataSource: dataSource}"></ng-container>
-          </ng-container>
-        </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <div class="flex-row-center gap-10">
+            <mat-icon class="material-icons-outlined">{{ tab.icon }}</mat-icon>
+            {{ 'lostProperties.stages.' + VerificationStatus[tab.status] | translate }}
+          </div>
+        </ng-template>
+        <ng-container *ngIf="!isLoading">
+          <ng-container *ngTemplateOutlet="table; context: {dataSource: dataSource}"></ng-container>
+        </ng-container>
+      </mat-tab>
       }
     </mat-tab-group>
   </div>
@@ -92,8 +91,8 @@
 
       <ng-container matColumnDef="type">
         <th mat-header-cell *matHeaderCellDef>{{ 'lostProperties.movablePropertyType' | translate }}</th>
-        <td mat-cell
-            *matCellDef="let element">{{ 'movablePropertyType.' + movablePropertyType[element.type] | translate }}
+        <td mat-cell *matCellDef="let element">{{ 'movablePropertyType.' + movablePropertyType[element.type] | translate
+          }}
         </td>
       </ng-container>
 
@@ -114,7 +113,8 @@
 
       <ng-container matColumnDef="releaseDate">
         <th mat-header-cell *matHeaderCellDef>{{ 'lostProperties.releaseDate' | translate }}</th>
-        <td mat-cell *matCellDef="let element">{{ element.releaseDate ? (element.releaseDate | date: 'dd/MM/yyyy') : '-' }}</td>
+        <td mat-cell *matCellDef="let element">{{ element.releaseDate ? (element.releaseDate | date: 'dd/MM/yyyy') : '-'
+          }}</td>
       </ng-container>
 
       <ng-container matColumnDef="vinCode">
@@ -132,7 +132,7 @@
         <td mat-cell *matCellDef="let element">
           {{ element.firstCoOwnerSocialCard ? element.firstCoOwnerSocialCard : '-' }}
           <span *ngIf="!!element.additionalCoOwnerCount && element.additionalCoOwnerCount > 0"
-                class="additional-co-owner">
+            class="additional-co-owner">
             (+{{ element.additionalCoOwnerCount }})
           </span>
         </td>
@@ -141,7 +141,8 @@
       <ng-container matColumnDef="verificationStatus">
         <th mat-header-cell *matHeaderCellDef>{{ 'person.status' | translate }}</th>
         <td mat-cell *matCellDef="let element">
-          <app-verification-status [status]="element.verificationStatus" propertyName="lostProperties"></app-verification-status>
+          <app-verification-status [status]="element.verificationStatus"
+            propertyName="lostProperties"></app-verification-status>
         </td>
       </ng-container>
 
@@ -166,18 +167,15 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
   </div>
-  <mat-paginator #paginator
-                 (page)="onPageChange($event)"
-                 [length]="length"
-                 [pageSize]="pageSize"
-                 [showFirstLastButtons]="true"
-                 [pageIndex]="pageIndex">
+  <mat-paginator #paginator (page)="onPageChange($event)" [length]="length" [pageSize]="pageSize"
+    [showFirstLastButtons]="true" [pageIndex]="pageIndex">
   </mat-paginator>
 </ng-template>
 
 <mat-menu #menu="matMenu">
   <ng-template matMenuContent let-element="element">
-    <button mat-menu-item class="flat-icon-button" [routerLink]="[element.id, 'edit']">
+    <button mat-menu-item class="flat-icon-button" [routerLink]="[element.id, 'edit']"
+      [queryParams]="{ personId: element.ownerPersonId }" queryParamsHandling="merge">
       <mat-icon class="material-icons-outlined">edit</mat-icon>
       {{ 'edit' | translate }}
     </button>
@@ -185,8 +183,7 @@
       <mat-icon class="material-icons-outlined">history</mat-icon>
       {{ 'people.statusHistory' | translate }}
     </button>
-    <button mat-menu-item class="flat-icon-button" (click)="moveBack(element)"
-            *hasPermission="element.verificationStatus == VerificationStatus.Approved ||
+    <button mat-menu-item class="flat-icon-button" (click)="moveBack(element)" *hasPermission="element.verificationStatus == VerificationStatus.Approved ||
                      element.verificationStatus == VerificationStatus.Rejected ? ['Admin', 'Coordinator']
                      : ['Admin', 'Coordinator', 'Operator'];
                                     informationType: InformationType.MovableProperty;
@@ -196,8 +193,7 @@
       <mat-icon class="material-symbols-outlined icon-flip">tab_move</mat-icon>
       {{ 'changeStatus.previous' | translate }}
     </button>
-    <button mat-menu-item class="flat-icon-button" (click)="moveAhead(element)"
-            *hasPermission="['Admin', 'Coordinator', 'Operator'];
+    <button mat-menu-item class="flat-icon-button" (click)="moveAhead(element)" *hasPermission="['Admin', 'Coordinator', 'Operator'];
                                     show: element.verificationStatus != VerificationStatus.Rejected
                                       && element.verificationStatus != VerificationStatus.Approved;
                                     actionType: getActionType(element.verificationStatus);
@@ -205,8 +201,7 @@
       <mat-icon class="material-symbols-outlined">tab_move</mat-icon>
       {{ 'changeStatus.next' | translate }}
     </button>
-    <button mat-menu-item class="flat-icon-button" (click)="reject(element)"
-            *hasPermission="element.verificationStatus == VerificationStatus.Approved
+    <button mat-menu-item class="flat-icon-button" (click)="reject(element)" *hasPermission="element.verificationStatus == VerificationStatus.Approved
                       ? ['Admin', 'Coordinator'] : ['Admin', 'Coordinator', 'Operator'];
                                     show: element.verificationStatus != VerificationStatus.Rejected
                                       && element.verificationStatus != VerificationStatus.Pending;

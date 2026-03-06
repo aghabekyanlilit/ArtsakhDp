@@ -458,6 +458,7 @@
     "statusHistory": "Status change history",
     "showBaseOnly": "Show base only",
     "resetVerificationAttempts": "Reset Verification Attempts",
+    "activateUser": "Activate",
     "mergeData": {
       "title": "Merge data",
       "first": "First person",
@@ -709,7 +710,8 @@
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_BUILDING": "Merge conflict: building co-ownership",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LAND": "Merge conflict: land co-ownership",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_MOVABLE": "Merge conflict: movable property co-ownership",
-    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL": "Merge conflict: legal entity co-ownership"
+    "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL": "Merge conflict: legal entity co-ownership",
+    "OWNER_CANNOT_BE_COOWNER": "Owner can not be co-owner"
   },
   "familyMember": {
     "notEditableReasons": {
