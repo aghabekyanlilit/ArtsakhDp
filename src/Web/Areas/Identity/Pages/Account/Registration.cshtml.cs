@@ -63,15 +63,15 @@ public class RegistrationModel
 
     [Required] public string CountryCode { get; set; }
 
+    [Required(ErrorMessageResourceType = typeof(SharedResource),
+    ErrorMessageResourceName = ValidationMessage.Required)]
     private string? _phoneNumber;
 
-    [Required(ErrorMessageResourceType = typeof(SharedResource),
-        ErrorMessageResourceName = ValidationMessage.Required)]
-    [RegularExpression(@"^[0-9\-]+$", ErrorMessageResourceType = typeof(SharedResource), ErrorMessageResourceName = ValidationMessage.InvalidPhoneFormat)]
-    public string PhoneNumber 
-    { 
-        get => _phoneNumber!; 
-        set => _phoneNumber = value?.Trim(); 
+    [RegularExpression(@"^[\d\s\-\+\(\)]+$", ErrorMessageResourceType = typeof(SharedResource), ErrorMessageResourceName = ValidationMessage.InvalidPhoneFormat)]
+    public string PhoneNumber
+    {
+        get => _phoneNumber!;
+        set => _phoneNumber = value?.Trim();
     }
 
     [Required(ErrorMessageResourceType = typeof(SharedResource),
@@ -178,8 +178,8 @@ public class Registration : PageModel
         // Custom server-side validation based on language
         var language = Enum.Parse<Language>(RegistrationModel.Language, ignoreCase: true);
         ValidateLanguageField(RegistrationModel.FirstName, "FirstName", _sharedLocalizer.Get("FirstName"), language);
-        ValidateLanguageField(RegistrationModel.LastName, "LastName",  _sharedLocalizer.Get("LastName"), language);
-        ValidateLanguageField(RegistrationModel.MiddleName, "MiddleName",  _sharedLocalizer.Get("MiddleName"), language);
+        ValidateLanguageField(RegistrationModel.LastName, "LastName", _sharedLocalizer.Get("LastName"), language);
+        ValidateLanguageField(RegistrationModel.MiddleName, "MiddleName", _sharedLocalizer.Get("MiddleName"), language);
 
         //// If any model error exists, return early
         if (ModelState.GetValidationState("RegistrationModel.FirstName") != ModelValidationState.Valid
@@ -191,12 +191,6 @@ public class Registration : PageModel
 
         if (!ModelState.IsValid)
         {
-            return Page();
-        }
-
-        if (!PhoneValidationHelper.BeValidPhone(RegistrationModel.CountryCode, RegistrationModel.PhoneNumber))
-        {
-            ModelState.AddModelError("RegistrationModel.PhoneNumber", _sharedLocalizer.Get(ValidationMessage.PhoneDoesNotMatchCountryCode));
             return Page();
         }
 
@@ -281,7 +275,7 @@ public class Registration : PageModel
                 .Where(msg => !string.IsNullOrWhiteSpace(msg));
 
             ViewData["ErrorMessage"] = string.Join("\n", localizedMessages);
-            
+
             return Page();
         }
         catch (Exception)
@@ -296,7 +290,7 @@ public class Registration : PageModel
         string pattern = $@"^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{{{PasswordOptions.MinLength},}}$";
         return Regex.IsMatch(password ?? string.Empty, pattern);
     }
-    
+
     private void ValidateLanguageField(string fieldValue, string fieldName, string displayName, Language language)
     {
         string? pattern = language switch

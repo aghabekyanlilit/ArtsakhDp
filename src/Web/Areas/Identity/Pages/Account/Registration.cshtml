@@ -149,7 +149,8 @@
                     </span>
                     <span>@Localizer.Get("AcceptTerms")</span>
                 </label>
-                <span id="terms-error" class="error-message">
+                <span id="terms-error" class="error-message @(ViewData.ModelState["RegistrationModel.HasAcceptedTerms"]?.Errors.Count > 0 ? "field-validation-error" : "")">
+                    @Html.Raw(ViewData.ModelState["RegistrationModel.HasAcceptedTerms"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
 
