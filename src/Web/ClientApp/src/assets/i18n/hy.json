@@ -458,6 +458,7 @@
     "statusHistory": "Կարգավիճակի փոփոխման պատմություն",
     "showBaseOnly": "Ցուցադրել միայն հիմնականը",
     "resetVerificationAttempts": "Վերականգնել վավերացման փորձերը",
+    "activateUser": "Ակտիվացնել",
     "mergeData": {
       "title": "Տվյալների միավորում",
       "first": "Առաջին անձը",
@@ -709,8 +710,9 @@
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_BUILDING": "Միավորման հակասություն՝ շենքի համատեղ սեփականության պատճառով",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LAND": "Միավորման հակասություն՝ հողամասի համատեղ սեփականության պատճառով",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_MOVABLE": "Միավորման հակասություն՝ շարժական գույքի համատեղ սեփականության պատճառով",
+    "offline": "Ինտերնետ կապ չկա: Խնդրում ենք ստուգել Ձեր ցանցը և կրկին փորձել:",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL": "Միավորման հակասություն՝ իրավաբանական անձի համատեղ սեփականության պատճառով",
-    "offline": "Ինտերնետ կապ չկա: Խնդրում ենք ստուգել Ձեր ցանցը և կրկին փորձել:"
+    "OWNER_CANNOT_BE_COOWNER": "Սեփականատերը չի կարող լինել համասեփականատեր"
   },
   "familyMember": {
     "notEditableReasons": {

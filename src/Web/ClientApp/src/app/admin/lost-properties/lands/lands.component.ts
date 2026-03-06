@@ -1,51 +1,47 @@
-import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {MatDialog} from "@angular/material/dialog";
-import {GetBuildingsQuery, GetLandsQuery, LostPropertiesService} from "../lost-properties.service";
+import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { GetLandsQuery, LostPropertiesService } from '../lost-properties.service';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import {
-  MatTableDataSource, MatTableModule
-} from "@angular/material/table";
-import {
-  BuildingInfoResponse,
   LandInfoResponse,
-  LandType, PaginatedListOfLandInfoResponse,
+  LandType,
+  PaginatedListOfLandInfoResponse,
   RepublicFilter,
-  VerificationStatus
-} from "../../../web-api-client";
-import {MatPaginator, PageEvent} from "@angular/material/paginator";
-import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {StatusTab} from "../../people/people.component";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {catchError, filter, map, switchMap, tap} from "rxjs/operators";
-import {concatMap, debounceTime, distinctUntilChanged, finalize, throwError} from "rxjs";
+  VerificationStatus,
+} from '../../../web-api-client';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { StatusTab } from '../../people/people.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, filter, map, switchMap, tap } from 'rxjs/operators';
+import { concatMap, debounceTime, distinctUntilChanged, finalize, throwError } from 'rxjs';
 import {
   PropertyDetails,
   PropertyDetailsDialogComponent,
-  PropertyType
-} from "../property-details-dialog/property-details-dialog.component";
-import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
-import {MatButton, MatIconButton} from "@angular/material/button";
-import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
-import {MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
-import {MatIcon} from "@angular/material/icon";
-import {MatInput} from "@angular/material/input";
-import {MatOption} from "@angular/material/autocomplete";
-import {MatSelect} from "@angular/material/select";
-import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
-import {NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
-import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {MatTooltip} from "@angular/material/tooltip";
-import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
-import {MatProgressSpinner} from "@angular/material/progress-spinner";
-import {LoaderComponent} from "../../../shared/loader/loader.component";
-import {InformationType} from "../../../auth-api-client";
+  PropertyType,
+} from '../property-details-dialog/property-details-dialog.component';
+import { AddressFormComponent } from '../../../shared/address-form/address-form.component';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelect } from '@angular/material/select';
+import { MatTab, MatTabGroup, MatTabLabel } from '@angular/material/tabs';
+import { NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ChangeStatusComponent, ChangeStatusData } from '../change-status/change-status.component';
+import { LoaderComponent } from '../../../shared/loader/loader.component';
+import { InformationType } from '../../../auth-api-client';
 import { getActionType } from '../change-status/getActionType';
-import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
-import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
-import {SnackbarService} from "../../../core/services/snackbar.service";
-import {VerificationStatusComponent} from "../../../shared/verification-status/verification-status.component";
-import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.component";
+import { HasPermissionDirective } from '../../../core/directives/permissions/has-permission.directive';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { SnackbarService } from '../../../core/services/snackbar.service';
+import { VerificationStatusComponent } from '../../../shared/verification-status/verification-status.component';
+import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../../core/constants/app.constants';
 
 @Component({
@@ -65,7 +61,6 @@ import { AppConstants } from '../../../core/constants/app.constants';
     MatOption,
     MatPaginator,
     MatSelect,
-    MatSuffix,
     MatTab,
     MatTabGroup,
     MatTabLabel,
@@ -76,9 +71,7 @@ import { AppConstants } from '../../../core/constants/app.constants';
     ReactiveFormsModule,
     TranslatePipe,
     NgForOf,
-    MatTooltip,
     RouterLink,
-    MatProgressSpinner,
     LoaderComponent,
     HasPermissionDirective,
     MatMenu,
@@ -86,12 +79,12 @@ import { AppConstants } from '../../../core/constants/app.constants';
     MatMenuItem,
     MatMenuTrigger,
     VerificationStatusComponent,
-    EmptyViewComponent
+    EmptyViewComponent,
   ],
   templateUrl: './lands.component.html',
-  styleUrl: './lands.component.css'
+  styleUrl: './lands.component.css',
 })
-export class LandsComponent implements OnInit{
+export class LandsComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
@@ -102,9 +95,18 @@ export class LandsComponent implements OnInit{
   protected readonly landType = LandType;
   filterDrawerOpened = signal<boolean>(false);
   selectedIndex = signal<number>(0);
-  displayedColumns = ['code', 'landType', 'registrationNumber', 'square', 'registrationAddress', 'owner', 'coOwners', 'actions'];
+  displayedColumns = [
+    'code',
+    'landType',
+    'registrationNumber',
+    'square',
+    'registrationAddress',
+    'owner',
+    'coOwners',
+    'actions',
+  ];
   dataSource = new MatTableDataSource<LandInfoResponse>([]);
-  landTypes = Object.keys(LandType).filter(key => !isNaN(Number(key)));
+  landTypes = Object.keys(LandType).filter((key) => !isNaN(Number(key)));
   @ViewChild(MatPaginator) paginator: MatPaginator;
   protected readonly VerificationStatus = VerificationStatus;
   filterForm: FormGroup;
@@ -118,54 +120,63 @@ export class LandsComponent implements OnInit{
     { tab: 2, status: VerificationStatus.InProgress, icon: 'autorenew' },
     { tab: 3, status: VerificationStatus.UnderReview, icon: 'rule' },
     { tab: 4, status: VerificationStatus.Approved, icon: 'task_alt' },
-    { tab: 5, status: VerificationStatus.Rejected, icon: 'highlight_off' }
-  ]
+    { tab: 5, status: VerificationStatus.Rejected, icon: 'highlight_off' },
+  ];
 
   ngOnInit() {
     this.buildFilterForm();
     this.subscribeToFilter();
 
-    this.translate.onLangChange.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      concatMap(_ => {
-        this.router.navigated = false;
-        return this.router.navigate([], { queryParams: this.activatedRoute.snapshot.queryParams });
-      })
-    ).subscribe()
+    this.translate.onLangChange
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        concatMap((_) => {
+          this.router.navigated = false;
+          return this.router.navigate([], {
+            queryParams: this.activatedRoute.snapshot.queryParams,
+          });
+        }),
+      )
+      .subscribe();
 
-    this.activatedRoute.data.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      map((data: any) => data.paginatedList as PaginatedListOfLandInfoResponse),
-      tap(data=>{
-        this.isLoading = true;
-        const queryParams = Object.assign(new GetLandsQuery(), this.activatedRoute.snapshot.queryParams);
-        this.patchQueryParams(queryParams);
+    this.activatedRoute.data
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        map((data: any) => data.paginatedList as PaginatedListOfLandInfoResponse),
+        tap((data) => {
+          this.isLoading = true;
+          const queryParams = Object.assign(
+            new GetLandsQuery(),
+            this.activatedRoute.snapshot.queryParams,
+          );
+          this.patchQueryParams(queryParams);
 
-        if (!this.dataSource) {
-          this.dataSource = new MatTableDataSource<LandInfoResponse>(data.items);
-        } else {
-          this.dataSource.data = data.items;
-        }
+          if (!this.dataSource) {
+            this.dataSource = new MatTableDataSource<LandInfoResponse>(data.items);
+          } else {
+            this.dataSource.data = data.items;
+          }
 
-        this.pageIndex = data.pageNumber - 1;
-        this.length = data.totalCount;
-        this.isLoading = false;
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe();
+          this.pageIndex = data.pageNumber - 1;
+          this.length = data.totalCount;
+          this.isLoading = false;
+        }),
+        finalize(() => (this.isLoading = false)),
+      )
+      .subscribe();
   }
 
   onTabChange(event: any) {
     this.isLoading = true;
-    const status = this.statusTabs.find(x => x.tab === event).status;
+    const status = this.statusTabs.find((x) => x.tab === event).status;
 
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: {
-        verificationStatus: status
+        verificationStatus: status,
       },
       queryParamsHandling: 'merge',
-    })
+    });
   }
 
   onPageChange(event: PageEvent) {
@@ -178,14 +189,14 @@ export class LandsComponent implements OnInit{
       relativeTo: this.activatedRoute,
       queryParams: {
         pageNumber: this.pageIndex + 1,
-        pageSize: this.pageSize
+        pageSize: this.pageSize,
       },
-      queryParamsHandling: 'merge'
+      queryParamsHandling: 'merge',
     });
     this.isLoading = false;
   }
 
-  buildFilterForm(){
+  buildFilterForm() {
     this.filterForm = new FormGroup({
       code: new FormControl(),
       certificateNumber: new FormControl(),
@@ -196,31 +207,33 @@ export class LandsComponent implements OnInit{
         republicId: new FormControl(),
         provinceId: new FormControl(),
         communityId: new FormControl(),
-        streetAndNumber: new FormControl()
+        streetAndNumber: new FormControl(),
       }),
-    })
+    });
   }
 
-  subscribeToFilter(){
-    this.filterForm.valueChanges.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      debounceTime(800),
-      distinctUntilChanged(),
-      tap(value=>{
-        const { address, ...rest } = value;
+  subscribeToFilter() {
+    this.filterForm.valueChanges
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        debounceTime(800),
+        distinctUntilChanged(),
+        tap((value) => {
+          const { address, ...rest } = value;
 
-        const queryParams = {
-          ...rest,
-          ...address // flatten address fields
-        };
+          const queryParams = {
+            ...rest,
+            ...address, // flatten address fields
+          };
 
-        this.router.navigate([], {
-          relativeTo: this.activatedRoute,
-          queryParams: queryParams
-        })
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe()
+          this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: queryParams,
+          });
+        }),
+        finalize(() => (this.isLoading = false)),
+      )
+      .subscribe();
   }
 
   clearFilters() {
@@ -231,128 +244,158 @@ export class LandsComponent implements OnInit{
     event.stopPropagation();
   }
 
-  get address(){
+  get address() {
     return this.filterForm.get('address') as FormGroup;
   }
 
-  showDetails(land: LandInfoResponse){
+  showDetails(land: LandInfoResponse) {
     this.isLoading = true;
 
-    this.lostProperties.getLandById(land.id).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      map(res => {
-        let landData = new PropertyDetails();
-        landData.propertyType = PropertyType.landPlots;
-        landData.propertyData = res;
-        return landData;
-      }),
-      tap(() => this.isLoading = false),
-      switchMap(landData => this.dialog.open(PropertyDetailsDialogComponent, {
-        data: landData,
-        width: '40%',
-        height: '100vh',
-        minHeight: '100vh',
-        position: {
-          right: '0'
-        },
-        panelClass: 'property-details-dialog'
-      }).afterClosed())
-    ).subscribe()
+    this.lostProperties
+      .getLandById(land.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        map((res) => {
+          let landData = new PropertyDetails();
+          landData.propertyType = PropertyType.landPlots;
+          landData.propertyData = res;
+          return landData;
+        }),
+        tap(() => (this.isLoading = false)),
+        switchMap((landData) =>
+          this.dialog
+            .open(PropertyDetailsDialogComponent, {
+              data: landData,
+              width: '40%',
+              height: '100vh',
+              minHeight: '100vh',
+              position: {
+                right: '0',
+              },
+              panelClass: 'property-details-dialog',
+            })
+            .afterClosed(),
+        ),
+      )
+      .subscribe();
   }
 
-  checkQueryParams(query: GetLandsQuery){
-    return !!query.code || !!query.certificateNumber || !!query.minArea || !!query.maxArea || !!query.landType
-      || !!query.republicId || !!query.provinceId || !!query.communityId || !!query.streetAndNumber;
+  checkQueryParams(query: GetLandsQuery) {
+    return (
+      !!query.code ||
+      !!query.certificateNumber ||
+      !!query.minArea ||
+      !!query.maxArea ||
+      !!query.landType ||
+      !!query.republicId ||
+      !!query.provinceId ||
+      !!query.communityId ||
+      !!query.streetAndNumber
+    );
   }
-  patchQueryParams(queryParams){
+  patchQueryParams(queryParams) {
     let selectedTab = !!queryParams.verificationStatus
-      ? this.statusTabs.find(x => x.status == queryParams.verificationStatus).tab : 0;
+      ? this.statusTabs.find((x) => x.status == queryParams.verificationStatus).tab
+      : 0;
     this.selectedIndex.set(selectedTab);
 
     if (this.selectedIndex() == 0) {
       if (!this.displayedColumns.includes('verificationStatus')) {
         this.displayedColumns.splice(this.displayedColumns.length - 1, 0, 'verificationStatus');
       }
-    }
-    else{
-      this.displayedColumns = this.displayedColumns.filter(name => name != 'verificationStatus')
+    } else {
+      this.displayedColumns = this.displayedColumns.filter((name) => name != 'verificationStatus');
     }
 
-    if(!!this.checkQueryParams(queryParams)){
+    if (!!this.checkQueryParams(queryParams)) {
       const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
-      this.filterForm.patchValue({
-        ...rest,
-        address: { republicId, provinceId, communityId, streetAndNumber }
-      }, {emitEvent: false});
+      this.filterForm.patchValue(
+        {
+          ...rest,
+          address: { republicId, provinceId, communityId, streetAndNumber },
+        },
+        { emitEvent: false },
+      );
       this.filterDrawerOpened.set(true);
     }
 
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
-  moveAhead(land: LandInfoResponse){
-    this.changeStatus(land, 'ahead')
+  moveAhead(land: LandInfoResponse) {
+    this.changeStatus(land, 'ahead');
   }
 
-  moveBack(land: LandInfoResponse){
-    this.changeStatus(land, 'back')
+  moveBack(land: LandInfoResponse) {
+    this.changeStatus(land, 'back');
   }
 
-  reject(land: LandInfoResponse){
-    this.changeStatus(land, 'reject')
+  reject(land: LandInfoResponse) {
+    this.changeStatus(land, 'reject');
   }
 
-  changeStatus(land: LandInfoResponse, direction: 'ahead' | 'back' | 'reject'){
+  changeStatus(land: LandInfoResponse, direction: 'ahead' | 'back' | 'reject') {
     const dialogRef = this.dialog.open(ChangeStatusComponent, {
       data: {
         entityId: land.id,
         informationType: InformationType.Land,
         direction: direction,
-        title: 'changeStatus.' + direction + ".land",
+        title: 'changeStatus.' + direction + '.land',
         currentStatus: land.verificationStatus,
-        titleValue: ''
+        titleValue: '',
       } as ChangeStatusData,
-      width: '30%'
+      width: '30%',
     });
 
-    dialogRef.afterClosed().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      filter(res => !!res),
-      concatMap(_ => {
-        this.router.navigated = false;
-        return this.router.navigate([], {
-          relativeTo: this.activatedRoute,
-          queryParams: {
-            pageNumber: this.dataSource.data.length == 1 && this.pageIndex != 0 ? this.pageIndex : this.pageIndex + 1
-          },
-          queryParamsHandling: 'merge'
-        });
-      })
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        filter((res) => !!res),
+        concatMap((_) => {
+          this.router.navigated = false;
+          return this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: {
+              pageNumber:
+                this.dataSource.data.length == 1 && this.pageIndex != 0
+                  ? this.pageIndex
+                  : this.pageIndex + 1,
+            },
+            queryParamsHandling: 'merge',
+          });
+        }),
+      )
+      .subscribe();
   }
 
-  exportLands(){
+  exportLands() {
     this.isLoading = true;
     const queryParams = this.activatedRoute.snapshot.queryParams;
     let query = Object.assign(new GetLandsQuery(), queryParams);
 
-    this.lostProperties.exportLands(query).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(res=>{
-        const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'lands.xlsx';
-        a.click();
-        window.URL.revokeObjectURL(url);
-      }),
-      catchError(res => {
-        this.snackbar.error(this.translate.instant('messages.fileDownloadFailed'))
-        return throwError(() => res)
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe();
+    this.lostProperties
+      .exportLands(query)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((res) => {
+          const blob = new Blob([res.data], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'lands.xlsx';
+          a.click();
+          window.URL.revokeObjectURL(url);
+        }),
+        catchError((res) => {
+          this.snackbar.error(this.translate.instant('messages.fileDownloadFailed'));
+          return throwError(() => res);
+        }),
+        finalize(() => (this.isLoading = false)),
+      )
+      .subscribe();
   }
 
   protected readonly getActionType = getActionType;

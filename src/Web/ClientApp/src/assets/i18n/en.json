@@ -458,6 +458,7 @@
     "statusHistory": "Status change history",
     "showBaseOnly": "Show base only",
     "resetVerificationAttempts": "Reset Verification Attempts",
+    "activateUser": "Activate",
     "mergeData": {
       "title": "Merge data",
       "first": "First person",
@@ -762,7 +763,7 @@
     "SYS_MSG_GROUP_UPDATED": "Updated the group",
     "SYS_MSG_USER_REMOVED": "Removed a member",
     "SYS_MSG_USER_LEFT": "Left the group",
-    "RECIPIENT_BLOCKED_SENDER": "Your message could not be delivered.",
+    "RECIPIENT_BLOCKED_SENDER": "Your message could not be delivered",
     "conversations": "Chats"
   },
   "nots": {

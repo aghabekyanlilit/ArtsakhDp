@@ -1,3 +1,4 @@
 export const environment = {
-  production: true
+  production: true,
+  auth_url: 'https://localhost:5001'
 };

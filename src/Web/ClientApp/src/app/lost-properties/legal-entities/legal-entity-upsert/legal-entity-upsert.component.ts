@@ -1,34 +1,44 @@
-import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
-import {AddressFormComponent} from "../../../shared/address-form/address-form.component";
-import {MatButton} from "@angular/material/button";
-import {MatCheckbox} from "@angular/material/checkbox";
-import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
-import {MatError, MatFormField, MatHint, MatLabel, MatSuffix} from "@angular/material/form-field";
-import {MatIcon} from "@angular/material/icon";
-import {MatInput} from "@angular/material/input";
-import {MatOption} from "@angular/material/autocomplete";
-import {MatSelect} from "@angular/material/select";
-import {NgForOf, NgIf} from "@angular/common";
-import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {TranslatePipe, TranslateService} from "@ngx-translate/core";
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { AddressFormComponent } from '../../../shared/address-form/address-form.component';
+import { MatButton } from '@angular/material/button';
+import { MatCheckbox } from '@angular/material/checkbox';
 import {
-    CoOwnerResponse, CoOwnerWithPercentage, CreateBuildingCommand, CreateLegalPersonCommand,
-    OrganizationType, RepublicFilter, UpdateBuildingCommand,
-    UpdateLegalPersonCommand, UpsertAddressCommand
-} from "../../../web-api-client";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {catchError, map, switchMap, tap} from "rxjs/operators";
-import {filter, finalize, Observable, throwError} from "rxjs";
-import {MatDialog} from "@angular/material/dialog";
-import {ActivatedRoute, Router} from "@angular/router";
-import {LostPropertiesService} from "../../lost-properties.service";
-import {CoOwnerDialogComponent} from "../../co-owner-dialog/co-owner-dialog.component";
-import {CoOwnerComponent} from "../../co-owner/co-owner.component";
-import {MatProgressSpinner} from "@angular/material/progress-spinner";
-import {LoaderComponent} from "../../../shared/loader/loader.component";
-import {ServerErrorHandlerService} from "../../../core/services/server-error-handler.service";
-import {MatTooltip} from "@angular/material/tooltip";
-import {BreadcrumbService} from "../../../shared/breadcrumb/breadcrumb.service";
+  MatDatepicker,
+  MatDatepickerInput,
+  MatDatepickerToggle,
+} from '@angular/material/datepicker';
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelect } from '@angular/material/select';
+import { NgForOf, NgIf } from '@angular/common';
+import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import {
+  CoOwnerResponse,
+  CoOwnerWithPercentage,
+  CreateBuildingCommand,
+  CreateLegalPersonCommand,
+  OrganizationType,
+  RepublicFilter,
+  UpdateBuildingCommand,
+  UpdateLegalPersonCommand,
+  UpsertAddressCommand,
+} from '../../../web-api-client';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { filter, finalize, Observable, throwError } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router } from '@angular/router';
+import { LostPropertiesService } from '../../lost-properties.service';
+import { CoOwnerDialogComponent } from '../../co-owner-dialog/co-owner-dialog.component';
+import { CoOwnerComponent } from '../../co-owner/co-owner.component';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { LoaderComponent } from '../../../shared/loader/loader.component';
+import { ServerErrorHandlerService } from '../../../core/services/server-error-handler.service';
+import { MatTooltip } from '@angular/material/tooltip';
+import { BreadcrumbService } from '../../../shared/breadcrumb/breadcrumb.service';
 
 @Component({
   selector: 'app-legal-entity-upsert',
@@ -56,10 +66,10 @@ import {BreadcrumbService} from "../../../shared/breadcrumb/breadcrumb.service";
     MatProgressSpinner,
     MatError,
     LoaderComponent,
-    MatTooltip
+    MatTooltip,
   ],
   templateUrl: './legal-entity-upsert.component.html',
-  styleUrl: './legal-entity-upsert.component.css'
+  styleUrl: './legal-entity-upsert.component.css',
 })
 export class LegalEntityUpsertComponent implements OnInit {
   readonly dialog = inject(MatDialog);
@@ -73,45 +83,49 @@ export class LegalEntityUpsertComponent implements OnInit {
   coOwners = signal<CoOwnerResponse[]>([]);
   isLoading = signal(false);
   organizationTypeEnum = OrganizationType;
-  organizationTypes = Object.keys(OrganizationType).filter(key => !isNaN(Number(key)));
+  organizationTypes = Object.keys(OrganizationType).filter((key) => !isNaN(Number(key)));
   protected readonly OrganizationType = OrganizationType;
   formGroup: FormGroup;
   id: string;
   ownerPersonId?: string;
 
   ngOnInit(): void {
-    this.buildForm()
+    this.buildForm();
     this.subscribeToPercentageChanges();
     this.ownerPersonId = this.route.snapshot.queryParamMap.get('ownerPersonId');
     this.id = this.route.snapshot.paramMap.get('id');
 
-    if (this.id)
-      this.getLegalEntity();
+    if (this.id) this.getLegalEntity();
 
-    this.translate.onLangChange.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(() => {
-        this.getLegalEntity();
-      })
-    ).subscribe()
+    this.translate.onLangChange
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap(() => {
+          this.getLegalEntity();
+        }),
+      )
+      .subscribe();
   }
 
-  getLegalEntity(){
+  getLegalEntity() {
     this.isLoading.set(true);
-    this.lostPropertiesService.getLegalEntityById(this.id).pipe(
-      tap(res => {
-        this.id = res.id;
-        this.formGroup.patchValue(res);
-        this.address.patchValue(res.address);
-        this.coOwners.set(res.coOwners);
-        this.breadcrumb.setPersonName(res.code);
-        this.isLoading.set(false)
-      }),
-        catchError(res => {
-          this.isLoading.set(false)
-          return throwError(() => res.errors)
-        })
-    ).subscribe();
+    this.lostPropertiesService
+      .getLegalEntityById(this.id)
+      .pipe(
+        tap((res) => {
+          this.id = res.id;
+          this.formGroup.patchValue(res);
+          this.address.patchValue(res.address);
+          this.coOwners.set(res.coOwners);
+          this.breadcrumb.setPersonName(res.code);
+          this.isLoading.set(false);
+        }),
+        catchError((res) => {
+          this.isLoading.set(false);
+          return throwError(() => res.errors);
+        }),
+      )
+      .subscribe();
   }
 
   buildForm(): any {
@@ -133,9 +147,11 @@ export class LegalEntityUpsertComponent implements OnInit {
         republicId: new FormControl('', Validators.required),
         provinceId: new FormControl('', Validators.required),
         communityId: new FormControl('', Validators.required),
-        streetAndNumber: new FormControl('',
-          [Validators.required, Validators.pattern(/^(?!\s+$).+/)])
-      })
+        streetAndNumber: new FormControl('', [
+          Validators.required,
+          Validators.pattern(/^(?!\s+$).+/),
+        ]),
+      }),
     });
   }
 
@@ -151,14 +167,14 @@ export class LegalEntityUpsertComponent implements OnInit {
 
     const command = this.id
       ? Object.assign(new UpdateLegalPersonCommand(), this.formGroup.value, {
-        id: this.id,
-        address: Object.assign(new UpsertAddressCommand(), this.formGroup.get('address').value)
-      })
+          id: this.id,
+          address: Object.assign(new UpsertAddressCommand(), this.formGroup.get('address').value),
+        })
       : Object.assign(new CreateLegalPersonCommand(), this.formGroup.value, {
-        address: Object.assign(new UpsertAddressCommand(), this.formGroup.get('address').value)
-      });
+          address: Object.assign(new UpsertAddressCommand(), this.formGroup.get('address').value),
+        });
 
-    command.coOwners = this.coOwners().map(x => {
+    command.coOwners = this.coOwners().map((x) => {
       let coOwner = new CoOwnerWithPercentage();
       coOwner.coOwnerId = x.id;
       coOwner.ownershipPercentage = x.ownershipPercentage;
@@ -168,62 +184,71 @@ export class LegalEntityUpsertComponent implements OnInit {
     command.ownerPersonId = this.ownerPersonId ?? null;
 
     const request$ = this.id
-      ? this.lostPropertiesService.updateLegalEntity(command) as Observable<any>
-      : this.lostPropertiesService.createLegalEntity(command) as Observable<any>;
+      ? (this.lostPropertiesService.updateLegalEntity(command) as Observable<any>)
+      : (this.lostPropertiesService.createLegalEntity(command) as Observable<any>);
 
-    request$.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(res => {
-        this.router.navigate([this.id ? '../../' : '../'], { relativeTo: this.route });
-      }),
-      finalize(() => this.isLoading.set(false)),
-      catchError(res => {
-        this.serverErrorHandler.handleServerError(res, this.formGroup)
-        return throwError(() => res)
-      })
-    ).subscribe();
+    request$
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((res) => {
+          this.router.navigate([this.id ? '../../' : '../'], { relativeTo: this.route });
+        }),
+        finalize(() => this.isLoading.set(false)),
+        catchError((res) => {
+          this.serverErrorHandler.handleServerError(res, this.formGroup);
+          return throwError(() => res);
+        }),
+      )
+      .subscribe();
   }
 
   get address(): FormGroup {
     return this.formGroup.get('address') as FormGroup;
   }
 
-  addCoOwner(){
-    this.dialog.open(CoOwnerDialogComponent, {
-      autoFocus: false,
-      minWidth: '80vw',
-      disableClose: true,
-      data: { isLegal: true, coOwners: this.coOwners() }
-    }).afterClosed().pipe(
-      takeUntilDestroyed(this.destroyRef),
-      filter(res => !!res),
-      tap(res=>{
-        this.coOwners.set([...this.coOwners(), res])
-        console.log(this.coOwners())
+  addCoOwner() {
+    this.dialog
+      .open(CoOwnerDialogComponent, {
+        autoFocus: false,
+        minWidth: '80vw',
+        disableClose: true,
+        data: { isLegal: true, coOwners: this.coOwners(), personId: this.ownerPersonId },
       })
-    ).subscribe();
+      .afterClosed()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        filter((res) => !!res),
+        tap((res) => {
+          this.coOwners.set([...this.coOwners(), res]);
+          console.log(this.coOwners());
+        }),
+      )
+      .subscribe();
   }
 
-  deleteCoOwner(idToRemove: string){
-    this.coOwners.set(this.coOwners().filter(x => x.id !== idToRemove));
-    this.formGroup.get('coOwners').clearValidators()
-    this.formGroup.get('coOwners').updateValueAndValidity()
+  deleteCoOwner(idToRemove: string) {
+    this.coOwners.set(this.coOwners().filter((x) => x.id !== idToRemove));
+    this.formGroup.get('coOwners').clearValidators();
+    this.formGroup.get('coOwners').updateValueAndValidity();
   }
 
   protected readonly RepublicFilter = RepublicFilter;
 
-  subscribeToPercentageChanges(){
-    this.formGroup.get('ownershipPercentage').valueChanges.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(res => {
-        this.formGroup.get('coOwners').clearValidators()
-        this.formGroup.get('coOwners').updateValueAndValidity()
-      })
-    ).subscribe()
+  subscribeToPercentageChanges() {
+    this.formGroup
+      .get('ownershipPercentage')
+      .valueChanges.pipe(
+        takeUntilDestroyed(this.destroyRef),
+        tap((res) => {
+          this.formGroup.get('coOwners').clearValidators();
+          this.formGroup.get('coOwners').updateValueAndValidity();
+        }),
+      )
+      .subscribe();
   }
 
-  percentageChanged(){
-    this.formGroup.get('coOwners').clearValidators()
-    this.formGroup.get('coOwners').updateValueAndValidity()
+  percentageChanged() {
+    this.formGroup.get('coOwners').clearValidators();
+    this.formGroup.get('coOwners').updateValueAndValidity();
   }
 }

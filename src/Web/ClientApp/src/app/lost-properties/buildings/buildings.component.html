@@ -1,41 +1,55 @@
 <div class="main-container">
   <div class="flex-row-between">
     @if (!legalPersonId) {
-    <div class="mat-headline-large m-0">{{ 'lostProperties.buildings' | translate }}</div>
+      <div class="mat-headline-large m-0">{{ 'lostProperties.buildings' | translate }}</div>
     }
-    @if (buildings().length > 0 && (isApprovedCustomer || isAdmin)) {
-    <button mat-stroked-button (click)="addBuilding()">
-      {{ 'lostProperties.addBuilding' | translate }}
-      <mat-icon class="material-icons-outlined">add</mat-icon>
-    </button>
+    @if (buildings().length > 0 && (isApprovedCustomer || isAdmin) && hideAddButton) {
+      <button mat-stroked-button (click)="addBuilding()">
+        {{ 'lostProperties.addBuilding' | translate }}
+        <mat-icon class="material-icons-outlined">add</mat-icon>
+      </button>
     }
   </div>
   <div class="flex-column gap-30">
     @if (buildings().length > 0) {
-    @for (building of buildings(); track building.id) {
-    <app-building-card class="w-100" [building]="building"
-                       [edit]="isApprovedCustomer && (building.verificationStatus == VerificationStatus.Pending
-                              || building.verificationStatus == VerificationStatus.Approved)">
-    </app-building-card>
-    }
+      @for (building of buildings(); track building.id) {
+        <app-building-card
+          class="w-100"
+          [building]="building"
+          [edit]="
+            isApprovedCustomer &&
+            (building.verificationStatus == VerificationStatus.Pending ||
+              building.verificationStatus == VerificationStatus.Approved)
+          "
+        >
+        </app-building-card>
+      }
     } @else {
-    <app-empty-view [withButton]="isApprovedCustomer || isAdmin"
-                    [imageUrl]="'assets/images/buildings.svg'"
-                    [text]="'lostProperties.noBuildingsYet'"
-                    [buttonText]="'lostProperties.addBuilding'"
-                    [buttonIcon]="'add'"
-                    (buttonClick)="addBuilding()">
-    </app-empty-view>
+      <app-empty-view
+        [withButton]="isApprovedCustomer || isAdmin"
+        [imageUrl]="'assets/images/buildings.svg'"
+        [text]="'lostProperties.noBuildingsYet'"
+        [buttonText]="'lostProperties.addBuilding'"
+        [buttonIcon]="'add'"
+        (buttonClick)="addBuilding()"
+      >
+      </app-empty-view>
     }
 
-    @if(this.coOwnedBuildings().length > 0){
-    <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+    @if (this.coOwnedBuildings().length > 0) {
+      <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
       @for (building of coOwnedBuildings(); track building.id) {
-      <app-building-card class="w-100" [building]="building"
-                         [edit]="isApprovedCustomer && (building.verificationStatus == VerificationStatus.Pending
-                                || building.verificationStatus == VerificationStatus.Approved)">
-      </app-building-card>
-    }
+        <app-building-card
+          class="w-100"
+          [building]="building"
+          [edit]="
+            isApprovedCustomer &&
+            (building.verificationStatus == VerificationStatus.Pending ||
+              building.verificationStatus == VerificationStatus.Approved)
+          "
+        >
+        </app-building-card>
+      }
     }
   </div>
 </div>
