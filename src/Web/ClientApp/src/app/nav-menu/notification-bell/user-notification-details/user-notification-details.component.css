@@ -1,25 +1,26 @@
 .header-container {
-    padding-bottom: 10px;
+  padding-top: 10px;
+  padding-left: 20px;
 }
 
 .note-container {
-    padding: 30px;
-    background: white;
-    border-radius: 12px;
-    margin-top: 10px;
+  padding: 30px;
+  background: white;
+  border-radius: 12px;
+  margin: 10px 20px 20px 20px;
 }
 
 .note-title {
-    font-size: 1.5rem;
-    font-weight: 500;
-    margin-bottom: 8px;
-    color: #212529;
+  font-size: 1.5rem;
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: #212529;
 }
 
 .note-date {
-    font-size: 0.9rem;
-    color: #6c757d;
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #e9ecef;
+  font-size: 0.9rem;
+  color: #6c757d;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e9ecef;
 }
