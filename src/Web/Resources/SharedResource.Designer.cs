@@ -692,5 +692,16 @@ namespace ArtsakhApp.Web.Resources {
                 return ResourceManager.GetString("InvalidPasswordFormat", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        internal static string InvalidPhoneFormat
+        {
+            get
+            {
+                return ResourceManager.GetString("InvalidPhoneFormat", resourceCulture);
+            }
+        }
     }
 }

@@ -67,6 +67,7 @@ public partial class LandService
             HasCertificateFiles = x.Land.HasCertificateFiles,
             VerificationStatus = x.Land.VerificationStatus,
             Address = x.Address,
+            OwnerPersonId = x.Land.LegalPerson != null ? x.Land.LegalPerson.PersonId : x.Land.PersonId,
             OwnerFullName = x.Land.LegalPerson != null ? x.Land.LegalPerson.Name
                             : TranslationHelper.GetFullName(x.Land.Person.PersonTranslations, langCode),
             FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,

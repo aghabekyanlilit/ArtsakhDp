@@ -93,7 +93,7 @@ export class PeopleService {
   }
 
   getByIdentity(language: Language, socialCard: string, birthdate: string) {
-    return this.#peopleQueries.peopleQueries_GetByIdentity(language, socialCard, null, birthdate)
+    return this.#peopleQueries.peopleQueries_GetByIdentity(language, socialCard, birthdate)
   }
 
   getBySSN(ssn: string){

@@ -393,4 +393,7 @@
   <data name="ExceededMessageAttempts" xml:space="preserve">
     <value>Вы превысили максимальное количество попыток запроса кода подтверждения. Пожалуйста, попробуйте позже.</value>
   </data>
+  <data name="InvalidPhoneFormat" xml:space="preserve">
+    <value>Неверный формат номера телефона</value>
+  </data>
 </root>

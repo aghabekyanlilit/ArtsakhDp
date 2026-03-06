@@ -68,6 +68,7 @@ public partial class BuildingService
             HasCertificateFiles = x.Building.HasCertificateFiles,
             VerificationStatus = x.Building.VerificationStatus,
             Address = x.Address,
+            OwnerPersonId = x.Building.LegalPerson != null ? x.Building.LegalPerson.PersonId : x.Building.PersonId,
             OwnerFullName = x.Building.LegalPerson != null ? x.Building.LegalPerson.Name
                             : TranslationHelper.GetFullName(x.Building.Person.PersonTranslations, langCode),
             FirstCoOwnerSocialCard = x.FirstCoOwnerSocialCard,

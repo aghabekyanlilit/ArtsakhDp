@@ -41,7 +41,7 @@ public class CoOwnersController(ICoOwnerService coOwnerService) : ApiControllerB
 
     [HttpGet("by-social-card")]
     public async Task<Result<CoOwnerResponse?>> GetCoOwnerBySocialCard(
-        [FromQuery] GetPersonByIdentityQuery request, 
+        [FromQuery] GetCoOwnerBySocialCardQuery request, 
         CancellationToken cancellationToken)
     {
         var result = await coOwnerService.GetCoOwnerBySocialCardAsync(request, cancellationToken);
