@@ -16,8 +16,10 @@ public class PersonResponse
     public string? PhoneNumber { get; set; }
     public AddressResponse? RegistrationAddressResponse { get; set; }
     public VerificationStatus Status { get; set; }
-    public DateTimeOffset? DisableDate { get; set; }
+    public bool? IsDisabled { get; set; }
     public string? DisableReason { get; set; }
+    public bool? LockoutEnabled { get; set; }
+    public bool? MessageLockoutEnabled { get; set; }
     public bool IsUser { get; set; }
     public Guid? ConversationId { get; set; }
 }

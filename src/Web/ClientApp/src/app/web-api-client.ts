@@ -17093,8 +17093,10 @@ export class PersonResponse implements IPersonResponse {
     phoneNumber?: string | undefined;
     registrationAddressResponse?: AddressResponse | undefined;
     status?: VerificationStatus;
-    disableDate?: Date | undefined;
+    isDisabled?: boolean | undefined;
     disableReason?: string | undefined;
+    lockoutEnabled?: boolean | undefined;
+    messageLockoutEnabled?: boolean | undefined;
     isUser?: boolean;
     conversationId?: string | undefined;
 
@@ -17121,8 +17123,10 @@ export class PersonResponse implements IPersonResponse {
             this.phoneNumber = _data["phoneNumber"];
             this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
             this.status = _data["status"];
-            this.disableDate = _data["disableDate"] ? new Date(_data["disableDate"].toString()) : <any>undefined;
+            this.isDisabled = _data["isDisabled"];
             this.disableReason = _data["disableReason"];
+            this.lockoutEnabled = _data["lockoutEnabled"];
+            this.messageLockoutEnabled = _data["messageLockoutEnabled"];
             this.isUser = _data["isUser"];
             this.conversationId = _data["conversationId"];
         }
@@ -17149,8 +17153,10 @@ export class PersonResponse implements IPersonResponse {
         data["phoneNumber"] = this.phoneNumber;
         data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
         data["status"] = this.status;
-        data["disableDate"] = this.disableDate ? this.disableDate.toISOString() : <any>undefined;
+        data["isDisabled"] = this.isDisabled;
         data["disableReason"] = this.disableReason;
+        data["lockoutEnabled"] = this.lockoutEnabled;
+        data["messageLockoutEnabled"] = this.messageLockoutEnabled;
         data["isUser"] = this.isUser;
         data["conversationId"] = this.conversationId;
         return data;
@@ -17170,8 +17176,10 @@ export interface IPersonResponse {
     phoneNumber?: string | undefined;
     registrationAddressResponse?: AddressResponse | undefined;
     status?: VerificationStatus;
-    disableDate?: Date | undefined;
+    isDisabled?: boolean | undefined;
     disableReason?: string | undefined;
+    lockoutEnabled?: boolean | undefined;
+    messageLockoutEnabled?: boolean | undefined;
     isUser?: boolean;
     conversationId?: string | undefined;
 }

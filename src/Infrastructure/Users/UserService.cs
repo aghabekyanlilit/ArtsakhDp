@@ -177,6 +177,10 @@ public class UserService : IUserService
 
         user.DisableDate = null;
         user.DisableReason = null;
+        user.SmsVerificationAttempts = 0;
+        user.EmailVerificationAttempts = 0;
+        user.TwoFactorAttemptsCount = 0;
+        user.MessageAttemptsLockoutEnd = null;
         user.IsSignalROnline = false;
 
         await _userManager.SetLockoutEndDateAsync(user, null);

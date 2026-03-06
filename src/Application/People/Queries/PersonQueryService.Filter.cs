@@ -14,6 +14,7 @@ public partial class PersonQueryService
         CancellationToken cancellationToken)
     {
         var peopleQueryable = BuildPeopleFilterQuery(query);
+        var now = DateTime.UtcNow;
 
         var projectedQuery = peopleQueryable
             .Select(p => new
@@ -45,8 +46,10 @@ public partial class PersonQueryService
                     p.RegistrationAddress.StreetAndNumber
                 },
                 CreatedAt = p.Created,
-                DisableDate = p.User != null ? p.User.DisableDate : null,
+                IsDisabled = p.User != null && p.User.DisableDate != null,
                 DisableReason = p.User != null ? p.User.DisableReason : null,
+                LockoutEnabled = p.User != null && p.User.LockoutEnd > now,
+                MessageLockoutEnabled = p.User != null && p.User.MessageAttemptsLockoutEnd > now,
                 ConversationId = p.User != null
                     ? p.User.Id != null
                         ? context.ConversationParticipants
@@ -124,8 +127,10 @@ public partial class PersonQueryService
                     StreetAndNumber = p.RegistrationAddress.StreetAndNumber
                 },
                 Status = p.VerificationStatus,
-                DisableDate = p.DisableDate,
+                IsDisabled = p.IsDisabled,
                 DisableReason = p.DisableReason,
+                LockoutEnabled = p.LockoutEnabled,
+                MessageLockoutEnabled = p.MessageLockoutEnabled,
                 ConversationId = p.ConversationId
             };
         }).ToList();
