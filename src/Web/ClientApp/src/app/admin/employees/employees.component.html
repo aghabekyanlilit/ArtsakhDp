@@ -10,29 +10,28 @@
       <form class="flex-column-center filters" [formGroup]="filterForm" (keydown.enter)="$event.preventDefault()">
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.firstName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="firstName"/>
+          <input matInput placeholder="" formControlName="firstName" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.lastName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="lastName"/>
+          <input matInput placeholder="" formControlName="lastName" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.middleName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="middleName"/>
+          <input matInput placeholder="" formControlName="middleName" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.phoneNumber' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="phoneNumber"/>
+          <input matInput placeholder="" formControlName="phoneNumber" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.email' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="email"/>
+          <input matInput placeholder="" formControlName="email" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'employees.role' | translate }}</mat-label>
           <mat-select formControlName="roles" multiple>
-            <mat-option *ngFor="let role of roles"
-                        [value]="role">
+            <mat-option *ngFor="let role of roles" [value]="role">
               {{ 'roles.' + role | translate }}
             </mat-option>
           </mat-select>
@@ -55,9 +54,7 @@
         <mat-menu #menu="matMenu">
           <div class="mat-title-small p-5-10">{{ 'table.columnVisibility' | translate }}</div>
           <div class="flex-column">
-            <mat-checkbox
-              *ngFor="let cd of columnDefinitions; let i = index"
-              (click)="$event.stopPropagation()"
+            <mat-checkbox *ngFor="let cd of columnDefinitions; let i = index" (click)="$event.stopPropagation()"
               [(ngModel)]="cd.visible">
               {{ 'employees.' + cd.def | translate }}
             </mat-checkbox>
@@ -70,10 +67,8 @@
         </button>
       </div>
     </div>
-    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start"
-                   [animationDuration]="'0ms'"
-                   (selectedIndexChange)="onTabChange($event)"
-                   [selectedIndex]="selectedIndex()">
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" [animationDuration]="'0ms'"
+      (selectedIndexChange)="onTabChange($event)" [selectedIndex]="selectedIndex()">
       <mat-tab>
         <ng-template mat-tab-label>
           <div class="flex-row-center gap-10">
@@ -82,13 +77,12 @@
           </div>
         </ng-template>
         @if (dataSource.data.length > 0) {
-          <ng-container
-            *ngTemplateOutlet="table; context: {dataSource: dataSource, isDisabled: false}">
-          </ng-container>
+        <ng-container *ngTemplateOutlet="table; context: { dataSource: dataSource, isDisabled: false }">
+        </ng-container>
         } @else {
-          <div class="flex-column gap-20 p-20 border">
-            <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
-          </div>
+        <div class="flex-column gap-20 p-20 border">
+          <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
+        </div>
         }
       </mat-tab>
       <mat-tab>
@@ -99,15 +93,13 @@
           </div>
         </ng-template>
         @if (dataSource.data.length > 0) {
-          <ng-container
-            *ngTemplateOutlet="table; context: {dataSource: dataSource, isDisabled: true}">
-          </ng-container>
+        <ng-container *ngTemplateOutlet="table; context: { dataSource: dataSource, isDisabled: true }">
+        </ng-container>
         } @else {
-          <div class="flex-column gap-20 p-20 border">
-            <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
-          </div>
+        <div class="flex-column gap-20 p-20 border">
+          <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
+        </div>
         }
-
       </mat-tab>
     </mat-tab-group>
   </div>
@@ -162,44 +154,53 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef>{{ 'employees.actions' | translate }}</th>
       <td mat-cell *matCellDef="let element">
-        <div class="flex-row gap-10">
+        <button mat-icon-button [matMenuTriggerFor]="menu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
           @if (!isDisabled) {
-            <button mat-icon-button class="flat-icon-button" [matTooltip]="'employees.edit' | translate"
-                    (click)="updateEmployee(element.id)">
-              <mat-icon class="material-icons-outlined">edit</mat-icon>
-            </button>
-            <button mat-icon-button class="flat-icon-button" [matTooltip]="'employees.changePassword' | translate"
-                    (click)="openChangePasswordDialog(element)">
-              <mat-icon class="material-icons-outlined">password</mat-icon>
-            </button>
-            <button mat-icon-button class="flat-icon-button" [matTooltip]="'disable' | translate"
-                    (click)="disableEmployee(element)">
-              <mat-icon class="material-icons-outlined">lock_person</mat-icon>
-            </button>
+          <button mat-menu-item (click)="updateEmployee(element.id)">
+            <mat-icon class="material-icons-outlined">edit</mat-icon>
+            <span>{{ 'employees.edit' | translate }}</span>
+          </button>
+          <button mat-menu-item (click)="openChangePasswordDialog(element)">
+            <mat-icon class="material-icons-outlined">password</mat-icon>
+            <span>{{ 'employees.changePassword' | translate }}</span>
+          </button>
+          <button mat-menu-item (click)="disableEmployee(element)">
+            <mat-icon class="material-icons-outlined">lock_person</mat-icon>
+            <span>{{ 'disable' | translate }}</span>
+          </button>
+
+          @if (!element.lockoutEnabled && element.messageLockoutEnabled) {
+          <button mat-menu-item (click)="resetVerificationAttempts(element.userId)">
+            <mat-icon>replay</mat-icon>
+            <span>{{ 'people.resetVerificationAttempts' | translate }}</span>
+          </button>
           }
-          @else {
-            <button mat-icon-button class="flat-icon-button" [matTooltip]="'restore' | translate"
-                    (click)="restoreEmployee(element)">
-              <mat-icon class="material-icons-outlined">lock_open_right</mat-icon>
-            </button>
+
+          @if (element.lockoutEnabled) {
+          <button mat-menu-item (click)="restorePerson(element.userId, element.fullName)">
+            <mat-icon class="material-icons-outlined">history</mat-icon>
+            <span>{{ 'people.activateUser' | translate }}</span>
+          </button>
           }
-        </div>
+          } @else {
+          <button mat-menu-item (click)="restoreEmployee(element)">
+            <mat-icon class="material-icons-outlined">lock_open_right</mat-icon>
+            <span>{{ 'restore' | translate }}</span>
+          </button>
+          }
+        </mat-menu>
       </td>
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="getDisplayedColumns()"></tr>
-    <tr mat-row *matRowDef="let row; columns: getDisplayedColumns();"></tr>
+    <tr mat-row *matRowDef="let row; columns: getDisplayedColumns()"></tr>
   </table>
-  <mat-paginator #paginator
-                 class="demo-paginator"
-                 (page)="handlePageEvent($event)"
-                 [length]="length"
-                 [pageSize]="pageSize"
-                 [disabled]="disabled"
-                 [showFirstLastButtons]="showFirstLastButtons"
-                 [pageSizeOptions]="showPageSizeOptions ? pageSizeOptions : []"
-                 [hidePageSize]="hidePageSize"
-                 [pageIndex]="pageIndex"
-                 aria-label="Select page">
+  <mat-paginator #paginator class="demo-paginator" (page)="handlePageEvent($event)" [length]="length"
+    [pageSize]="pageSize" [disabled]="disabled" [showFirstLastButtons]="showFirstLastButtons"
+    [pageSizeOptions]="showPageSizeOptions ? pageSizeOptions : []" [hidePageSize]="hidePageSize" [pageIndex]="pageIndex"
+    aria-label="Select page">
   </mat-paginator>
 </ng-template>

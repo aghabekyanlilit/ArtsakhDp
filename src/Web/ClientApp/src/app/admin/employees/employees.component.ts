@@ -1,44 +1,68 @@
-import {Component, inject, OnInit, signal, ViewChild, ViewEncapsulation} from '@angular/core';
-import {MatTableDataSource, MatTableModule} from "@angular/material/table";
-import {MatSidenavModule} from "@angular/material/sidenav";
-import {MatButtonModule} from "@angular/material/button";
-import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {MatIconModule} from "@angular/material/icon";
-import {MatDivider} from "@angular/material/divider";
-import {MatTabsModule} from "@angular/material/tabs";
-import {NgFor, NgTemplateOutlet} from "@angular/common";
-import {MatTooltip} from "@angular/material/tooltip";
-import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {MatFormField, MatLabel} from "@angular/material/form-field";
-import {MatInput} from "@angular/material/input";
-import {MatOption} from "@angular/material/autocomplete";
-import {MatSelect} from "@angular/material/select";
-import {MatPaginator, PageEvent} from "@angular/material/paginator";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {MatDialog} from "@angular/material/dialog";
-import {EmployeePasswordChangeComponent} from "./employee-password-change/employee-password-change.component";
-import {ConfirmDialogComponent} from "../../shared/confirm-dialog/confirm-dialog.component";
-import {Messages} from "../../core/constants/messages";
-import {concatMap, debounceTime, filter, finalize, Subject, takeUntil} from "rxjs";
-import {map, tap} from "rxjs/operators";
-import {EmployeesResponse} from "../../resolvers/employees/employees.resolver";
-import {MatMenuModule} from "@angular/material/menu";
-import {MatCheckboxModule} from "@angular/material/checkbox";
-import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {Role} from "../../core/enums/role.enum";
-import {UserService} from "../user/user.service";
-import {DisableUserDialogComponent} from "../user/disable-user-dialog/disable-user-dialog.component";
-import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
+import { Component, inject, OnInit, signal, ViewChild, ViewEncapsulation } from '@angular/core';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatButtonModule } from '@angular/material/button';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDivider } from '@angular/material/divider';
+import { MatTabsModule } from '@angular/material/tabs';
+import { NgFor, NgTemplateOutlet } from '@angular/common';
+import { MatTooltip } from '@angular/material/tooltip';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelect } from '@angular/material/select';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { EmployeePasswordChangeComponent } from './employee-password-change/employee-password-change.component';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { Messages } from '../../core/constants/messages';
+import { concatMap, debounceTime, filter, finalize, Subject, takeUntil } from 'rxjs';
+import { map, switchMap, tap } from 'rxjs/operators';
+import { EmployeesResponse } from '../../resolvers/employees/employees.resolver';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { Role } from '../../core/enums/role.enum';
+import { UserService } from '../user/user.service';
+import { DisableUserDialogComponent } from '../user/disable-user-dialog/disable-user-dialog.component';
+import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../core/constants/app.constants';
-import { DisableUserCommand, EmployeeResponse } from '../../web-api-client';
+import { DisableUserCommand, EmployeeResponse, UsersClient } from '../../web-api-client';
+import { SnackbarService } from '../../core/services/snackbar.service';
 
 @Component({
   selector: 'app-employees',
   standalone: true,
-  imports: [MatTableModule, MatSidenavModule, MatButtonModule, TranslatePipe, MatIconModule, MatDivider, MatTabsModule, NgTemplateOutlet, MatTooltip, FormsModule, MatFormField, MatInput, MatLabel, ReactiveFormsModule, MatOption, MatSelect, MatPaginator, MatMenuModule, MatCheckboxModule, NgFor, NgxIntlTelInputModule, EmptyViewComponent],
+  imports: [
+    MatTableModule,
+    MatSidenavModule,
+    MatButtonModule,
+    TranslatePipe,
+    MatIconModule,
+    MatDivider,
+    MatTabsModule,
+    NgTemplateOutlet,
+    MatTooltip,
+    FormsModule,
+    MatFormField,
+    MatInput,
+    MatLabel,
+    ReactiveFormsModule,
+    MatOption,
+    MatSelect,
+    MatPaginator,
+    MatMenuModule,
+    MatCheckboxModule,
+    NgFor,
+    NgxIntlTelInputModule,
+    EmptyViewComponent,
+  ],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
 })
 export class EmployeesComponent implements OnInit {
   #router = inject(Router);
@@ -47,27 +71,31 @@ export class EmployeesComponent implements OnInit {
   #dialog = inject(MatDialog);
   #translate = inject(TranslateService);
   #user = inject(UserService);
+  #snackbar = inject(SnackbarService);
+  #usersController = inject(UsersClient);
   filterForm: FormGroup;
 
   private _onDestroy = new Subject<void>();
   isLoading = false;
-  columnDefinitions = this.#activatedRoute.snapshot.data['isDisabled'] ? [
-    {def: "fullname", visible: true},
-    {def: "phoneNumber", visible: true},
-    {def: "email", visible: true},
-    {def: "role", visible: true},
-    {def: "disableReason", visible: true},
-    {def: "actions", visible: true}
-  ] : [
-    {def: "fullname", visible: true},
-    {def: "phoneNumber", visible: true},
-    {def: "email", visible: true},
-    {def: "role", visible: true},
-    {def: "actions", visible: true}
-  ];
+  columnDefinitions = this.#activatedRoute.snapshot.data['isDisabled']
+    ? [
+        { def: 'fullname', visible: true },
+        { def: 'phoneNumber', visible: true },
+        { def: 'email', visible: true },
+        { def: 'role', visible: true },
+        { def: 'disableReason', visible: true },
+        { def: 'actions', visible: true },
+      ]
+    : [
+        { def: 'fullname', visible: true },
+        { def: 'phoneNumber', visible: true },
+        { def: 'email', visible: true },
+        { def: 'role', visible: true },
+        { def: 'actions', visible: true },
+      ];
 
   getDisplayedColumns(): string[] {
-    return this.columnDefinitions.filter(cd => cd.visible).map(cd => cd.def);
+    return this.columnDefinitions.filter((cd) => cd.visible).map((cd) => cd.def);
   }
 
   dataSource = new MatTableDataSource<EmployeesResponse>([]);
@@ -99,9 +127,9 @@ export class EmployeesComponent implements OnInit {
       relativeTo: this.#activatedRoute,
       queryParams: {
         pageNumber: this.pageIndex + 1,
-        pageSize: this.pageSize
+        pageSize: this.pageSize,
       },
-      queryParamsHandling: 'merge' // merge with existing query params
+      queryParamsHandling: 'merge', // merge with existing query params
     });
     this.isLoading = false;
   }
@@ -121,34 +149,35 @@ export class EmployeesComponent implements OnInit {
     this.buildFilterForm();
     this.subscribeToFilter();
 
-    this.#activatedRoute.data.pipe(
-      takeUntil(this._onDestroy),
-      map((data: any) => data.paginatedList),
-      tap(data => {
-        if (!this.dataSource) {
-          this.dataSource = new MatTableDataSource<any>(data.items);
-        } else {
-          this.dataSource.data = data.items;
-        }
-        const queryParams = this.#activatedRoute.snapshot.queryParams;
+    this.#activatedRoute.data
+      .pipe(
+        takeUntil(this._onDestroy),
+        map((data: any) => data.paginatedList),
+        tap((data) => {
+          if (!this.dataSource) {
+            this.dataSource = new MatTableDataSource<any>(data.items);
+          } else {
+            this.dataSource.data = data.items;
+          }
+          const queryParams = this.#activatedRoute.snapshot.queryParams;
 
-        let formValue = Object.assign(queryParams, new EmployeeResponse());
+          let formValue = Object.assign(queryParams, new EmployeeResponse());
 
-        if (this.checkQueryParams(formValue)) {
-          this.filterDrawerOpened.set(true);
-        }
+          if (this.checkQueryParams(formValue)) {
+            this.filterDrawerOpened.set(true);
+          }
 
-        if (!this.checkFilterForm()) {
-          this.filterForm.patchValue(formValue, {emitEvent: false});
-        }
+          if (!this.checkFilterForm()) {
+            this.filterForm.patchValue(formValue, { emitEvent: false });
+          }
 
-        this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
-        this.pageIndex = data.pageNumber - 1;
-        this.length = data.totalCount;
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe();
-
+          this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
+          this.pageIndex = data.pageNumber - 1;
+          this.length = data.totalCount;
+        }),
+        finalize(() => (this.isLoading = false)),
+      )
+      .subscribe();
   }
 
   buildFilterForm() {
@@ -159,34 +188,42 @@ export class EmployeesComponent implements OnInit {
       email: new FormControl(),
       phoneNumber: new FormControl(),
       roles: new FormControl(),
-    })
+    });
   }
 
   checkQueryParams(query: any) {
-    return !!query.firstName || !!query.lastName || !!query.middleName
-      || !!query.email || !!query.phoneNumber || !!query.roles;
+    return (
+      !!query.firstName ||
+      !!query.lastName ||
+      !!query.middleName ||
+      !!query.email ||
+      !!query.phoneNumber ||
+      !!query.roles
+    );
   }
 
   checkFilterForm(): boolean {
-    return Object.keys(this.filterForm.controls).some(key => {
+    return Object.keys(this.filterForm.controls).some((key) => {
       const control = this.filterForm.get(key);
       return control?.value !== null && control?.value !== '';
     });
   }
 
   subscribeToFilter() {
-    this.filterForm.valueChanges.pipe(
-      debounceTime(500),
-      takeUntil(this._onDestroy),
-      tap(value => {
-        this.isLoading = true;
-        this.#router.navigate([], {
-          relativeTo: this.#activatedRoute,
-          queryParams: value
-        });
-        this.isLoading = false;
-      })
-    ).subscribe()
+    this.filterForm.valueChanges
+      .pipe(
+        debounceTime(500),
+        takeUntil(this._onDestroy),
+        tap((value) => {
+          this.isLoading = true;
+          this.#router.navigate([], {
+            relativeTo: this.#activatedRoute,
+            queryParams: value,
+          });
+          this.isLoading = false;
+        }),
+      )
+      .subscribe();
   }
 
   clearFilters() {
@@ -194,69 +231,130 @@ export class EmployeesComponent implements OnInit {
   }
 
   addEmployee() {
-    this.#router.navigate(['../register'], {relativeTo: this.#activatedRoute});
+    this.#router.navigate(['../register'], { relativeTo: this.#activatedRoute });
   }
 
   updateEmployee(id: string) {
-    this.#router.navigate([id, 'update'], {relativeTo: this.#activatedRoute});
+    this.#router.navigate([id, 'update'], { relativeTo: this.#activatedRoute });
   }
 
   openChangePasswordDialog(employee: any): void {
     const dialogRef = this.#dialog.open(EmployeePasswordChangeComponent, {
       data: {
         userId: employee.id,
-        name: employee.fullName
+        name: employee.fullName,
       },
     });
-    dialogRef.afterClosed().pipe(
-      takeUntil(this._onDestroy),
-      filter(res => !!res),
-      concatMap(_ => {
-        this.#router.navigated = false;
-        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntil(this._onDestroy),
+        filter((res) => !!res),
+        concatMap((_) => {
+          this.#router.navigated = false;
+          return this.#router.navigate([], {
+            queryParams: this.#activatedRoute.snapshot.queryParams,
+          });
+        }),
+        finalize(() => (this.isLoading = false)),
+      )
+      .subscribe();
   }
 
   disableEmployee(data: any) {
     const dialogRef = this.#dialog.open(DisableUserDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(Messages.DISABLE_EMPLOYEE, {name: data.fullName});
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.DISABLE_EMPLOYEE, {
+      name: data.fullName,
+    });
 
-    dialogRef.afterClosed().pipe(
-      takeUntil(this._onDestroy),
-      filter(res => !!res),
-      concatMap((x) => {
-        const command = new DisableUserCommand({
-          userId: data.id,
-          reason: x.reason,
-        });
-        return this.#user.disable(command);
-      }),
-      concatMap(_ => {
-        this.#router.navigated = false;
-        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntil(this._onDestroy),
+        filter((res) => !!res),
+        concatMap((x) => {
+          const command = new DisableUserCommand({
+            userId: data.id,
+            reason: x.reason,
+          });
+          return this.#user.disable(command);
+        }),
+        concatMap((_) => {
+          this.#router.navigated = false;
+          return this.#router.navigate([], {
+            queryParams: this.#activatedRoute.snapshot.queryParams,
+          });
+        }),
+        finalize(() => (this.isLoading = false)),
+      )
+      .subscribe();
   }
 
   restoreEmployee(data: any) {
     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_EMPLOYEE, {name: data.fullName});
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_EMPLOYEE, {
+      name: data.fullName,
+    });
 
-    dialogRef.afterClosed().pipe(
-      takeUntil(this._onDestroy),
-      filter(res => !!res),
-      concatMap(x => this.#user.enable(data.id)),
-      concatMap(_ => {
-        this.#router.navigated = false;
-        return this.#router.navigate([], {queryParams: this.#activatedRoute.snapshot.queryParams});
-      }),
-      finalize(() => this.isLoading = false)
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntil(this._onDestroy),
+        filter((res) => !!res),
+        concatMap((x) => this.#user.enable(data.id)),
+        concatMap((_) => {
+          this.#router.navigated = false;
+          return this.#router.navigate([], {
+            queryParams: this.#activatedRoute.snapshot.queryParams,
+          });
+        }),
+        finalize(() => (this.isLoading = false)),
+      )
+      .subscribe();
   }
 
+  resetVerificationAttempts(userId: string) {
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent);
+
+    dialogRef.componentInstance.message = this.#translate.instant(
+      Messages.REST_VERIFICATION_ATTEMPTS,
+    );
+
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntil(this._onDestroy),
+        filter(Boolean),
+        switchMap(() => this.#usersController.users_ResetVerificationAttempts(userId)),
+        tap(() => {
+          this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
+        }),
+      )
+      .subscribe();
+  }
+
+  restorePerson(userId: any, fullName: string) {
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.RESTORE_PERSON, {
+      name: fullName,
+    });
+
+    dialogRef
+      .afterClosed()
+      .pipe(
+        takeUntil(this._onDestroy),
+        filter((res) => !!res),
+        concatMap((x) => this.#user.enable(userId)),
+        concatMap((_) => {
+          this.#router.navigated = false;
+          return this.#router.navigate([], {
+            queryParams: this.#activatedRoute.snapshot.queryParams,
+          });
+        }),
+        finalize(() => (this.isLoading = false)),
+      )
+      .subscribe();
+  }
 
   protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }
