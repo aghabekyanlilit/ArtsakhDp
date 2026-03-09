@@ -91,14 +91,18 @@ public partial class ConversationQueryService
         var langCode = LanguageHelper.ToCode(query.Language);
         var search = query.Search?.Trim()?.ToLower() ?? "";
 
+        if (string.IsNullOrEmpty(search))
+        {
+            return new PaginatedList<GroupParticipantResponse>(new List<GroupParticipantResponse>(), 0, query.PageNumber, query.PageSize);
+        }
+
         var baseQuery = context.Users
             .AsNoTracking()
             .Include(u => u.Person)
                 .ThenInclude(p => p.PersonTranslations)
             .Include(u => u.ProfilePhoto)
             .Where(u => u.Id != currentUserId && u.EmployeeProfile == null && (
-                string.IsNullOrEmpty(search) || 
-                (u.UserName != null && u.UserName.ToLower() == search) ||
+                (u.UserName != null && (u.UserName.ToLower() == search || u.UserName.ToLower() == "+" + search)) ||
                 (u.Email != null && u.Email.ToLower() == search) ||
                 u.Person.PersonTranslations.Any(t =>
                     (t.FirstName.Trim().ToLower() + " " + t.LastName.Trim().ToLower()) == search ||

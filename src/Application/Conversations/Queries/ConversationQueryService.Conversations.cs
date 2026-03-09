@@ -220,6 +220,11 @@ public partial class ConversationQueryService
         var langCode = LanguageHelper.ToCode(query.Language);
         var currentUserId = currentUserService.Id!;
 
+        if (string.IsNullOrEmpty(search))
+        {
+            return new List<ConversationResponse>();
+        }
+
         var existingGroups = await context.Conversations
             .AsNoTracking()
             .Include(c => c.GroupPhoto)
@@ -227,14 +232,13 @@ public partial class ConversationQueryService
             .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
             .Where(c => c.Type == ConversationType.Group &&
                         c.Participants.Any(p => p.UserId == currentUserId) &&
-                        (string.IsNullOrEmpty(search) || c.Name!.ToLower() == search))
+                        (c.Name!.ToLower() == search))
             .ToListAsync(cancellationToken);
 
         var users = await context.Users
             .AsNoTracking()
             .Where(u => u.Id != currentUserId && (
-                string.IsNullOrEmpty(search) ||
-                (u.UserName != null && u.UserName.ToLower() == search) ||
+                (u.UserName != null && (u.UserName.ToLower() == search || u.UserName.ToLower() == "+" + search)) ||
                 (u.Email != null && u.Email.ToLower() == search) ||
                 u.Person.PersonTranslations.Any(t =>
                     (t.FirstName.Trim().ToLower() + " " + t.LastName.Trim().ToLower()) == search ||
