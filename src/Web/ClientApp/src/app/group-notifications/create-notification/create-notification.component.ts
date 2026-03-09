@@ -7,6 +7,7 @@ import {
   OnInit,
   signal,
   ViewChild,
+  ChangeDetectorRef,
 } from '@angular/core';
 import {
   MatStep,
@@ -23,7 +24,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
-import { DatePipe, formatDate, NgForOf, NgIf } from '@angular/common';
+import { DatePipe, formatDate, NgForOf, NgIf, Location } from '@angular/common';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -111,6 +112,8 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   private translate = inject(TranslateService);
   private datePipe = inject(DatePipe);
   private whiteSpace = inject(WhiteSpaceValidatorService);
+  private location = inject(Location);
+  private cdr = inject(ChangeDetectorRef);
   public secondForm: FormGroup;
   protected firstForm: FormGroup;
   dataSource = new MatTableDataSource<PersonForNotificationResponse>([]);
@@ -127,6 +130,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   editor: Editor;
   progressStatusEnum = VerificationStatus;
   @ViewChild(MatPaginator) paginator: MatPaginator;
+  @ViewChild('stepper') stepper: MatStepper;
   isLoading = false;
   length = 100; // total number of items
   pageSize = AppConstants.DefaultPageSize; // items per page
@@ -136,12 +140,17 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   addresses = new Addresses();
   submittedFormValues: any = null;
   protected visibleFiltersList: string[] = [];
+  private lastQueryParams: any = null;
 
   constructor() {
     this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
       this.router.navigate([], {
         relativeTo: this.activatedRoute,
-        queryParamsHandling: 'preserve',
+        queryParams: {
+          step:
+            this.stepper?.selectedIndex !== undefined ? this.stepper.selectedIndex + 1 : undefined,
+        },
+        queryParamsHandling: 'merge',
         onSameUrlNavigation: 'reload',
       });
     });
@@ -169,6 +178,22 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
           this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
+
+          if (queryParams['step'] === '2' && data.totalCount > 0) {
+            setTimeout(() => {
+              this.buildVisibleFilters();
+              if (this.stepper && this.stepper.selectedIndex !== 1) {
+                this.stepper.selectedIndex = 1;
+              }
+            });
+          } else {
+            setTimeout(() => {
+              if (this.stepper && this.stepper.selectedIndex !== 0) {
+                this.stepper.selectedIndex = 0;
+              }
+            });
+          }
+
           this.isLoading = false;
         }),
         finalize(() => (this.isLoading = false)),
@@ -407,16 +432,39 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
     this.isLoading = false;
   }
 
+  onStepChange(event: any) {
+    const urlTree = this.router.createUrlTree([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        step: event.selectedIndex + 1,
+      },
+      queryParamsHandling: 'merge',
+    });
+    this.location.replaceState(this.router.serializeUrl(urlTree));
+  }
+
   residentialAddressChanges(address: AddressName) {
     this.addresses.residential = address;
+    if (this.stepper?.selectedIndex === 1) {
+      this.buildVisibleFilters();
+      this.cdr.detectChanges();
+    }
   }
 
   birthAddressChanges(address: AddressName) {
     this.addresses.birthPlace = address;
+    if (this.stepper?.selectedIndex === 1) {
+      this.buildVisibleFilters();
+      this.cdr.detectChanges();
+    }
   }
 
   registrationAddressChanges(address: AddressName) {
     this.addresses.registration = address;
+    if (this.stepper?.selectedIndex === 1) {
+      this.buildVisibleFilters();
+      this.cdr.detectChanges();
+    }
   }
 
   ngOnDestroy(): void {
@@ -424,6 +472,11 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   }
 
   patchQueryParams(queryParams) {
+    if (this.areQueryParamsEqual(this.lastQueryParams, queryParams)) {
+      return;
+    }
+    this.lastQueryParams = { ...queryParams };
+
     // 1. Initialize query with base values
     const query = Object.assign(new GetReceiversQuery(), queryParams);
 
@@ -493,8 +546,20 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
     this.firstForm.get(controlName).setValue(undefined);
   }
 
+  private areQueryParamsEqual(params1: any, params2: any): boolean {
+    if (!params1 || !params2) return params1 === params2;
+    const keys1 = Object.keys(params1);
+    const keys2 = Object.keys(params2);
+    if (keys1.length !== keys2.length) return false;
+    for (const key of keys1) {
+      if (params1[key] !== params2[key]) return false;
+    }
+    return true;
+  }
+
   protected readonly Gender = Gender;
   protected readonly NotificationSendingType = NotificationSendingType;
   protected readonly RepublicFilter = RepublicFilter;
   protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
+  protected readonly Boolean = Boolean;
 }
