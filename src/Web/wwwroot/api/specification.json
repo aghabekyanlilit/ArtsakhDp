@@ -11884,17 +11884,24 @@
           "role": {
             "type": "string"
           },
-          "disableDate": {
-            "type": "string",
-            "format": "date-time",
+          "preferredLanguage": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "isDisabled": {
+            "type": "boolean",
             "nullable": true
           },
           "disableReason": {
             "type": "string",
             "nullable": true
           },
-          "preferredLanguage": {
-            "$ref": "#/components/schemas/Language"
+          "lockoutEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "messageLockoutEnabled": {
+            "type": "boolean",
+            "nullable": true
           }
         }
       },

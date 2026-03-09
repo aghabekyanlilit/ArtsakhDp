@@ -245,6 +245,7 @@ public class EmployeeService(
         var pagedUsers = await usersQuery.PaginatedListAsync(query.PageNumber, query.PageSize, cancellationToken);
 
         var userResponses = new List<UserResponse>();
+        var now = DateTime.UtcNow;
 
         foreach (var user in pagedUsers.Items)
         {
@@ -263,8 +264,10 @@ public class EmployeeService(
                 Email = user.Email,
                 PhoneNumber = user.UserName,
                 Role = role ?? string.Empty,
-                DisableDate = user.DisableDate,
                 DisableReason = user.DisableReason,
+                IsDisabled = user.DisableDate != null,
+                LockoutEnabled = user.LockoutEnd > now,
+                MessageLockoutEnabled = user.MessageAttemptsLockoutEnd > now,
                 PreferredLanguage = user.PreferredLanguage
             });
         }

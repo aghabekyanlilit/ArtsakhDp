@@ -14015,9 +14015,11 @@ export class UserResponse implements IUserResponse {
     phoneNumber?: string | undefined;
     email?: string | undefined;
     role?: string;
-    disableDate?: Date | undefined;
-    disableReason?: string | undefined;
     preferredLanguage?: Language;
+    isDisabled?: boolean | undefined;
+    disableReason?: string | undefined;
+    lockoutEnabled?: boolean | undefined;
+    messageLockoutEnabled?: boolean | undefined;
 
     constructor(data?: IUserResponse) {
         if (data) {
@@ -14035,9 +14037,11 @@ export class UserResponse implements IUserResponse {
             this.phoneNumber = _data["phoneNumber"];
             this.email = _data["email"];
             this.role = _data["role"];
-            this.disableDate = _data["disableDate"] ? new Date(_data["disableDate"].toString()) : <any>undefined;
-            this.disableReason = _data["disableReason"];
             this.preferredLanguage = _data["preferredLanguage"];
+            this.isDisabled = _data["isDisabled"];
+            this.disableReason = _data["disableReason"];
+            this.lockoutEnabled = _data["lockoutEnabled"];
+            this.messageLockoutEnabled = _data["messageLockoutEnabled"];
         }
     }
 
@@ -14055,9 +14059,11 @@ export class UserResponse implements IUserResponse {
         data["phoneNumber"] = this.phoneNumber;
         data["email"] = this.email;
         data["role"] = this.role;
-        data["disableDate"] = this.disableDate ? this.disableDate.toISOString() : <any>undefined;
-        data["disableReason"] = this.disableReason;
         data["preferredLanguage"] = this.preferredLanguage;
+        data["isDisabled"] = this.isDisabled;
+        data["disableReason"] = this.disableReason;
+        data["lockoutEnabled"] = this.lockoutEnabled;
+        data["messageLockoutEnabled"] = this.messageLockoutEnabled;
         return data;
     }
 }
@@ -14068,9 +14074,11 @@ export interface IUserResponse {
     phoneNumber?: string | undefined;
     email?: string | undefined;
     role?: string;
-    disableDate?: Date | undefined;
-    disableReason?: string | undefined;
     preferredLanguage?: Language;
+    isDisabled?: boolean | undefined;
+    disableReason?: string | undefined;
+    lockoutEnabled?: boolean | undefined;
+    messageLockoutEnabled?: boolean | undefined;
 }
 
 export class UserInfoResponse implements IUserInfoResponse {
