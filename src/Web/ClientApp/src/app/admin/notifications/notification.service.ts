@@ -1,8 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { AuditsClient, NotificationsClient } from '../../web-api-client';
+import { Language, NotificationsClient } from '../../web-api-client';
 import { LanguageSupportService } from '../../core/services/language-support.service';
-import { GetActionHistoryQuery } from '../action-history/action-history.service';
-import { Language } from '@ngx-translate/core';
 
 export class PaginatedQuery {
   pageNumber?: number;
@@ -12,6 +10,7 @@ export class PaginatedQuery {
 export class GetTechnicalNotificationsQuery extends PaginatedQuery {
   pageNumber: number;
   pageSize: number;
+  language: Language;
 }
 
 export class GetUserNotificationsForUserQuery extends PaginatedQuery {
@@ -35,7 +34,7 @@ export class NotificationService {
 
   getTechnicalNotifications(query: GetTechnicalNotificationsQuery) {
     return this.#service.notifications_GetTechnicalNotifications(
-      null,
+      query.language,
       query.pageNumber,
       query.pageSize,
     );

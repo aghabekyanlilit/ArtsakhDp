@@ -697,7 +697,8 @@
     "CoOwnersPercentageExceeded": "Co-owners percentage exceeded",
     "CoOwnersShouldBeEmptyIfFullOwnership": "Co-owners should be empty if full ownership",
     "customerEditAccess": "Editing is not allowed while the status is In Progress, Under Review, or Rejected",
-    "atLeastOneRequired": "At least one option must be selected"
+    "atLeastOneRequired": "At least one option must be selected",
+    "dateTimeRangeInvalid": "End date must be after start date"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Entered data are incorrect",
@@ -772,7 +773,8 @@
     "noUnreadNotifications": "No unread notifications",
     "noNotifications": "No notifications yet",
     "markAllAsRead": "Mark all as read",
-    "sendNotification": "Send notification to {{ sendNotification }}",
+    "sendNotificationParam": "Send notification to {{ sendNotification }}",
+    "sendNotification": "Send notification",
     "sendTechnicalNotification": "Send technical notification",
     "sendWhom": "Send whom",
     "body": "Body",

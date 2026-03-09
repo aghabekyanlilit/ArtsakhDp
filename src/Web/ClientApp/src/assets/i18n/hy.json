@@ -697,7 +697,8 @@
     "CoOwnersPercentageExceeded": "Համատիրապետողների տոկոսը գերազանցվել է",
     "CoOwnersShouldBeEmptyIfFullOwnership": "Եթե ամբողջական սեփականություն է, համասեփականատերերի դաշտը պետք է դատարկ լինի",
     "customerEditAccess": "Խմբագրումը հնարավոր չէ, քանի որ կարգավիճակը ընթացքի մեջ է, ստուգման փուլում կամ մերժված է",
-    "atLeastOneRequired": "Անհրաժեշտ է ընտրել առնվազն մեկ տարբերակ"
+    "atLeastOneRequired": "Անհրաժեշտ է ընտրել առնվազն մեկ տարբերակ",
+    "dateTimeRangeInvalid": "Ավարտի ամսաթիվը պետք է լինի սկզբի ամսաթվից հետո"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Մուտքագրված տվյալները սխալ են",
@@ -773,7 +774,8 @@
     "noUnreadNotifications": "Չկարդացած ծանուցումներ չկան",
     "noNotifications": "Ծանուցումներ չկան",
     "markAllAsRead": "Նշել բոլորը որպես կարդացված",
-    "sendNotification": "Ուղարկել ծանուցում {{ name }} օգտատիրոջը",
+    "sendNotificationParam": "Ուղարկել ծանուցում {{ name }} օգտատիրոջը",
+    "sendNotification": "Ուղարկել ծանուցում",
     "sendTechnicalNotification": "Ուղարկել տեխնիկական ծանուցում",
     "sendWhom": "Ուղարկել ում",
     "body": "Նկարագրություն",
@@ -791,7 +793,7 @@
   "NotificationTargetUserType": {
     "Employee": "Աշխատակից",
     "Customer": "Օգտատեր",
-    "Both": "Երկուսին"
+    "Both": "Բոլորին"
   },
   "created": "Ստեղծվել է",
   "NotificationStatus": {

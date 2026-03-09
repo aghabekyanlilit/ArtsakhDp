@@ -707,7 +707,8 @@
     "CoOwnersPercentageExceeded": "Превышен процент совладельцев",
     "CoOwnersShouldBeEmptyIfFullOwnership": "Если полная собственность, поле совладельцев должно быть пустым",
     "customerEditAccess": "Редактирование недоступно, так как статус — В процессе, На проверке или Отклонено",
-    "atLeastOneRequired": "Необходимо выбрать хотя бы один вариант"
+    "atLeastOneRequired": "Необходимо выбрать хотя бы один вариант",
+    "dateTimeRangeInvalid": "Дата окончания должна быть позже даты начала"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Введённые данные неверны",
@@ -783,11 +784,12 @@
     "noUnreadNotifications": "Нет непрочитанных уведомлений",
     "noNotifications": "Нет уведомлений",
     "markAllAsRead": "Отметить всё как прочитанное",
-    "sendNotification": "Отправить уведомление пользователю {{ name }}",
+    "sendNotificationParam": "Отправить уведомление пользователю {{ name }}",
+    "sendNotification": "Отправить уведомление",
     "sendTechnicalNotification": "Отправить техническое уведомление",
     "sendWhom": "Кому отправить",
     "body": "Текст",
-    "techMaintenance": "Техническое уведомлений",
+    "techMaintenance": "Технические уведомления",
     "notNots": "Технических уведомлений пока нет"
   },
   "startDate": "Дата начала",

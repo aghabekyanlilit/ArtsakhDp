@@ -22,21 +22,19 @@ import {
   FormGroup,
   ReactiveFormsModule,
   Validators,
+  AbstractControl,
+  ValidationErrors,
 } from '@angular/forms';
 import { Editor, NgxEditorModule } from 'ngx-editor';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, tap } from 'rxjs';
-import {
-  MatError,
-  MatFormField,
-  MatFormFieldModule,
-  MatLabel,
-} from '@angular/material/form-field';
+import { MatError, MatFormField, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { DatePipe } from '@angular/common';
 import {
+  DateAdapter,
   MAT_DATE_LOCALE,
   MatNativeDateModule,
   provideNativeDateAdapter,
@@ -44,6 +42,8 @@ import {
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
+import { LanguageSupportService } from '../../../../core/services/language-support.service';
+
 type LangKey = 'hy' | 'ru' | 'en';
 @Component({
   selector: 'app-create-technical-noitification',
@@ -63,21 +63,16 @@ type LangKey = 'hy' | 'ru' | 'en';
     MatDialogClose,
     MatSelect,
     MatOption,
+    MatTabsModule,
     MatDatepickerModule,
     MatNativeDateModule,
     MatIconModule,
-
     MatFormFieldModule,
-    MatNativeDateModule,
-    MatDatepickerModule,
     MatInputModule,
-    TranslatePipe,
-    MatTabsModule,
   ],
   providers: [
     DatePipe,
     provideNativeDateAdapter(),
-    { provide: MAT_DATE_LOCALE, useValue: 'hy-am' },
   ],
   templateUrl: './create-technical-noitification.component.html',
   styleUrl: './create-technical-noitification.component.css',
@@ -107,7 +102,11 @@ export class CreateTechnicalNoitificationComponent {
     ru: new Editor(),
     en: new Editor(),
   };
-  constructor() {
+  constructor(
+    private _adapter: DateAdapter<any>,
+    private _languageService: LanguageSupportService
+  ) {
+    this._adapter.setLocale(this._languageService.localeMappingValue);
     this.initForm();
   }
   submit() {
@@ -144,9 +143,7 @@ export class CreateTechnicalNoitificationComponent {
     command.startDate = startDateValue
       ? this.#mergeDateAndTime(startDateValue, startTimeValue)
       : undefined;
-    command.endDate = endDateValue
-      ? this.#mergeDateAndTime(endDateValue, endTimeValue)
-      : undefined;
+    command.endDate = endDateValue ? this.#mergeDateAndTime(endDateValue, endTimeValue) : undefined;
 
     this.#notificationClient;
     this.#notificationClient
@@ -155,9 +152,7 @@ export class CreateTechnicalNoitificationComponent {
         takeUntilDestroyed(this.#destroyRef),
         tap(() => {
           this.#dialogRef.close(true);
-          this.#snackbar.success(
-            this.#translate.instant('messages.actionSucceeded'),
-          );
+          this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
         }),
         finalize(() => {
           this.submitted.set(false);
@@ -169,22 +164,43 @@ export class CreateTechnicalNoitificationComponent {
   initForm() {
     this.editor = new Editor();
 
-    this.formGroup = new FormGroup({
-      targetUserType: new FormControl<NotificationTargetUserType | null>(null, [
-        Validators.required,
-      ]),
+    this.formGroup = new FormGroup(
+      {
+        targetUserType: new FormControl<NotificationTargetUserType | null>(null, [
+          Validators.required,
+        ]),
 
-      startDate: new FormControl<Date | null>(null, [Validators.required]),
-      startTime: new FormControl<string>('00:00', [Validators.required]),
+        startDate: new FormControl<Date | null>(null, [Validators.required]),
+        startTime: new FormControl<string>('00:00', [Validators.required]),
 
-      endDate: new FormControl<Date | null>(null, [Validators.required]),
-      endTime: new FormControl<string>('00:00', [Validators.required]),
-      translations: new FormGroup({
-        hy: this.#createTranslationGroup(),
-        ru: this.#createTranslationGroup(),
-        en: this.#createTranslationGroup(),
-      }),
-    });
+        endDate: new FormControl<Date | null>(null, [Validators.required]),
+        endTime: new FormControl<string>('00:00', [Validators.required]),
+        translations: new FormGroup({
+          hy: this.#createTranslationGroup(),
+          ru: this.#createTranslationGroup(),
+          en: this.#createTranslationGroup(),
+        }),
+      },
+      { validators: this.dateRangeValidator.bind(this) },
+    );
+  }
+
+  dateRangeValidator(control: AbstractControl): ValidationErrors | null {
+    const startDate = control.get('startDate')?.value;
+    const startTime = control.get('startTime')?.value;
+    const endDate = control.get('endDate')?.value;
+    const endTime = control.get('endTime')?.value;
+
+    if (startDate && endDate) {
+      const start = this.#mergeDateAndTime(startDate, startTime);
+      const end = this.#mergeDateAndTime(endDate, endTime);
+
+      if (end <= start) {
+        return { dateTimeRangeInvalid: true };
+      }
+    }
+
+    return null;
   }
 
   targetUserTypes = [
@@ -202,10 +218,7 @@ export class CreateTechnicalNoitificationComponent {
 
   #createTranslationGroup() {
     return new FormGroup({
-      title: new FormControl('', [
-        Validators.required,
-        this.#whiteSpace.noWhitespaceValidator,
-      ]),
+      title: new FormControl('', [Validators.required, this.#whiteSpace.noWhitespaceValidator]),
       body: new FormControl('', [
         Validators.required,
         this.#whiteSpace.requiredValidatorForEditor,

@@ -1,14 +1,8 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-  ViewChild,
-} from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
+import { LanguageSupportService } from '../../../core/services/language-support.service';
 import { CreateTechnicalNoitificationComponent } from './create-technical-noitification/create-technical-noitification.component';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -27,7 +21,9 @@ import {
   MatTableDataSource,
 } from '@angular/material/table';
 import {
+  Language,
   NotificationStatus,
+  NotificationTargetUserType,
   PaginatedListOfTechnicalNotificationResponse,
   TechnicalNotificationResponse,
 } from '../../../web-api-client';
@@ -49,12 +45,10 @@ import {
   MatStartDate,
 } from '@angular/material/datepicker';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
-import {
-  MatFormField,
-  MatLabel,
-  MatSuffix,
-} from '@angular/material/form-field';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatTabsModule } from '@angular/material/tabs';
 
 @Component({
   selector: 'app-technical-notifications',
@@ -92,6 +86,8 @@ import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
     MatStartDate,
     MatHeaderCellDef,
     MatNoDataRow,
+    MatTooltip,
+    MatTabsModule,
   ],
   templateUrl: './technical-notifications.component.html',
   styleUrl: './technical-notifications.component.css',
@@ -102,6 +98,7 @@ export class TechnicalNotificationsComponent implements OnInit {
   #activatedRoute = inject(ActivatedRoute);
   #router = inject(Router);
   #translate = inject(TranslateService);
+  #languageService = inject(LanguageSupportService);
 
   filterDrawerOpened = signal<boolean>(false);
   displayedColumns = [
@@ -110,6 +107,7 @@ export class TechnicalNotificationsComponent implements OnInit {
     'startDate',
     'endDate',
     'created',
+    'targetUserType',
     'status',
   ];
   dataSource = new MatTableDataSource<TechnicalNotificationResponse>([]);
@@ -120,6 +118,17 @@ export class TechnicalNotificationsComponent implements OnInit {
   pageIndex = 0;
   length = 50;
   expandedElement: TechnicalNotificationResponse | null;
+  currentLanguageTab = Language.Hy;
+
+  protected readonly languages = [
+    { key: 'hy', label: 'Հայերեն', enum: Language.Hy },
+    { key: 'ru', label: 'Русский', enum: Language.Ru },
+    { key: 'en', label: 'English', enum: Language.En },
+  ];
+
+  get languageTabIndex(): number {
+    return this.languages.findIndex((l) => l.enum === this.currentLanguageTab);
+  }
 
   constructor() {
     this.#translate.onLangChange
@@ -142,10 +151,7 @@ export class TechnicalNotificationsComponent implements OnInit {
     this.#activatedRoute.data
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
-        map(
-          (data: any) =>
-            data.paginatedList as PaginatedListOfTechnicalNotificationResponse,
-        ),
+        map((data: any) => data.paginatedList as PaginatedListOfTechnicalNotificationResponse),
         tap((data) => {
           const queryParams = Object.assign(
             new GetTechnicalNotificationsQuery(),
@@ -154,8 +160,7 @@ export class TechnicalNotificationsComponent implements OnInit {
           this.patchQueryParams(queryParams);
 
           if (!this.dataSource) {
-            this.dataSource =
-              new MatTableDataSource<TechnicalNotificationResponse>(data.items);
+            this.dataSource = new MatTableDataSource<TechnicalNotificationResponse>(data.items);
           } else {
             this.dataSource.data = data.items;
           }
@@ -183,6 +188,19 @@ export class TechnicalNotificationsComponent implements OnInit {
     this.isLoading = false;
   }
 
+  onTabChange(index: number) {
+    const lang = this.languages[index];
+    this.currentLanguageTab = lang.enum;
+    this.#router.navigate([], {
+      relativeTo: this.#activatedRoute,
+      queryParams: {
+        language: lang.key,
+        pageNumber: 1,
+      },
+      queryParamsHandling: 'merge',
+    });
+  }
+
   buildFilterForm() {
     this.filterForm = new FormGroup({
       dateFrom: new FormControl(),
@@ -195,25 +213,15 @@ export class TechnicalNotificationsComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         debounceTime(800),
-        distinctUntilChanged(
-          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr),
-        ),
+        distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
         tap((value) => {
           const formattedValue = { ...value };
 
           if (value.dateFrom) {
-            formattedValue.dateFrom = formatDate(
-              value.dateFrom,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
+            formattedValue.dateFrom = formatDate(value.dateFrom, 'yyyy-MM-dd HH:mm', 'hy-AM');
           }
           if (value.dateTo) {
-            formattedValue.dateTo = formatDate(
-              value.dateTo,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
+            formattedValue.dateTo = formatDate(value.dateTo, 'yyyy-MM-dd HH:mm', 'hy-AM');
           }
 
           const currentParams = this.#activatedRoute.snapshot.queryParams;
@@ -236,10 +244,7 @@ export class TechnicalNotificationsComponent implements OnInit {
   }
 
   private isDataSame(params: any, formValue: any): boolean {
-    return (
-      params.dateFrom === formValue.dateFrom &&
-      params.dateTo === formValue.dateTo
-    );
+    return params.dateFrom === formValue.dateFrom && params.dateTo === formValue.dateTo;
   }
 
   clearFilters() {
@@ -281,6 +286,17 @@ export class TechnicalNotificationsComponent implements OnInit {
     }*/
 
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
+
+    const langParam = queryParams['language'];
+    if (langParam) {
+      if (isNaN(Number(langParam))) {
+        this.currentLanguageTab = this.#languageService.convertLangStrToEnum(langParam);
+      } else {
+        this.currentLanguageTab = Number(langParam);
+      }
+    } else {
+      this.currentLanguageTab = Language.Hy;
+    }
   }
 
   openCreateDianlog() {
@@ -295,7 +311,6 @@ export class TechnicalNotificationsComponent implements OnInit {
         filter(Boolean),
         tap((_) => {
           this.isLoading = true;
-          console.log('navigating');
           /*
           this.router.navigate([], {
             relativeTo: this.activatedRoute,
@@ -305,13 +320,13 @@ export class TechnicalNotificationsComponent implements OnInit {
             queryParamsHandling: 'merge',
           });
 */
-
           this.#router.navigate([], {
             relativeTo: this.#activatedRoute,
             queryParams: {
               pageNumber: 1,
             },
             queryParamsHandling: 'merge',
+            onSameUrlNavigation: 'reload',
           });
           this.isLoading = false;
         }),
@@ -319,6 +334,13 @@ export class TechnicalNotificationsComponent implements OnInit {
       .subscribe();
   }
 
+  getPlainText(html: string): string {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    return div.textContent || div.innerText || '';
+  }
+
   protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
   protected readonly NotificationStatus = NotificationStatus;
+  protected readonly NotificationTargetUserType = NotificationTargetUserType;
 }

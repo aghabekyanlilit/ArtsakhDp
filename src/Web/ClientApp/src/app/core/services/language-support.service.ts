@@ -1,6 +1,10 @@
-import { registerLocaleData } from '@angular/common';
-import { inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { registerLocaleData } from '@angular/common';
+import localeHy from '@angular/common/locales/hy';
+import localeEn from '@angular/common/locales/en';
+import localeRu from '@angular/common/locales/ru';
+import { DatePipe } from '@angular/common';
 import { Language } from '../../web-api-client';
 
 export interface DisplayLanguage {
@@ -10,10 +14,7 @@ export interface DisplayLanguage {
 
 @Injectable({ providedIn: 'root' })
 export class LanguageSupportService {
-  en(language: string) {
-      throw new Error('Method not implemented.');
-  }
-
+  // Supported languages
   languages = ['hy', 'en', 'ru'];
 
   languagesToDisplay: DisplayLanguage[] = [
@@ -22,94 +23,101 @@ export class LanguageSupportService {
     { key: 'ru', value: 'Русский' },
   ];
 
+  // Mapping to Angular-compatible locale strings
   private localeMapping: Record<string, string> = {
-    hy: 'am-AM',
+    hy: 'hy-AM',
     en: 'en-US',
     ru: 'ru-RU',
   };
 
   constructor(private translateService: TranslateService) {
-    this.registerLocaleData(this.currentLanguage);
+    // Register all locales synchronously
+    registerLocaleData(localeHy);
+    registerLocaleData(localeEn);
+    registerLocaleData(localeRu);
+
+    // Initialize language from local storage or default
+    this.initLanguage();
   }
 
+  /** Initialize language from localStorage or default */
   initLanguage() {
-    // Check if a language is stored in local storage
-    const language =
-      localStorage.getItem('selectedLanguage') ?? 'ru';
-    localStorage.setItem('selectedLanguage', language!);
-    this.translateService.use(language!);
-    this.translateService.currentLang = language!;
+    const language = localStorage.getItem('selectedLanguage') || 'ru';
+    this.setCurrentLanguage(language);
     this.translateService.setDefaultLang('ru');
   }
 
+  /** Dynamically set the current language */
   set currentLanguage(language: string) {
-    this.translateService.use(language);
-    localStorage.setItem('selectedLanguage', language);
-    this.translateService.currentLang = language;
-    this.registerLocaleData(language);
+    this.setCurrentLanguage(language);
   }
 
-  get localeMappingValue() {
-    return this.localeMapping[this.currentLanguage];
-  }
-
-  get currentLanguage() {
+  /** Get the current language key */
+  get currentLanguage(): string {
     return (
-      this.translateService.currentLang ?? localStorage.getItem('selectedLanguage') ?? this.translateService.defaultLang
+      this.translateService.currentLang ||
+      localStorage.getItem('selectedLanguage') ||
+      this.translateService.defaultLang
     );
   }
 
-  get currentLanguageEnum() {
-    const lang =
-      this.translateService.currentLang ??
-      localStorage.getItem('selectedLanguage') ??
-      this.translateService.defaultLang;
-
-    return this.convertLangStrToEnum(lang);
+  /** Get current language enum */
+  get currentLanguageEnum(): Language {
+    return this.convertLangStrToEnum(this.currentLanguage);
   }
 
+  /** Get the Angular locale string for MAT_DATE_LOCALE, DatePipe, etc. */
+  get localeMappingValue(): string {
+    return this.localeMapping[this.currentLanguage] || 'en-US';
+  }
+
+  /** Translate a key with optional value */
   getTranslationWithKeyAndValue(key: string, value: string): string {
     return this.translateService.instant(`${key}.${value}`);
   }
 
+  /** Translate a single message key */
   getTranslation(message: string) {
     return this.translateService.instant(message);
   }
 
-  private convertLangStrToEnum(lang: string) {
+  /** Convert language string to enum */
+  convertLangStrToEnum(lang: string): Language {
     return this.langStrToEnumMapping[lang] || Language.En;
   }
 
-  langStrToEnumMapping: Record<string, Language> = {
-    ['hy']: Language.Hy,
-    ['en']: Language.En,
-    ['ru']: Language.Ru,
-  };
-
+  /** Check if a language is supported */
   isValidLanguage(lang: string): boolean {
     return this.languages.includes(lang);
   }
 
-  registerLocaleData(data: string) {
-    const localeMap: Record<string, () => Promise<any>> = {
-      hy: () => import('@angular/common/locales/am'),
-      en: () => import('@angular/common/locales/en'),
-      ru: () => import('@angular/common/locales/ru'),
-    };
+  /** Internal helper to set language consistently */
+  private setCurrentLanguage(language: string) {
+    if (!this.isValidLanguage(language)) {
+      language = 'ru';
+    }
 
-    const loadLocale = localeMap[data] || localeMap['ru'];
-    loadLocale().then(locale => {
-      registerLocaleData(locale.default);
-    });
+    localStorage.setItem('selectedLanguage', language);
+    this.translateService.use(language);
+    this.translateService.currentLang = language;
   }
 
+  /** Mapping from string to Language enum */
+  private langStrToEnumMapping: Record<string, Language> = {
+    hy: Language.Hy,
+    en: Language.En,
+    ru: Language.Ru,
+  };
+
+  /** Mapping from Language enum to string */
   private langEnumToStringMap: Record<Language, string> = {
     [Language.Hy]: 'hy',
     [Language.En]: 'en',
-    [Language.Ru]: 'ru'
+    [Language.Ru]: 'ru',
   };
 
+  /** Convert enum to string key */
   convertEnumToString(lang: Language): string {
-    return this.langEnumToStringMap[lang] ?? 'ru';
+    return this.langEnumToStringMap[lang] || 'ru';
   }
 }
