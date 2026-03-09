@@ -8,7 +8,6 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTab, MatTabChangeEvent, MatTabGroup, MatTabLabel } from '@angular/material/tabs';
 import { MovablePropertyCardComponent } from '../lost-property-cards/movable-property-card/movable-property-card.component';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ActionType, InformationType } from '../../auth-api-client';
 import { LostPropertiesService } from '../../admin/lost-properties/lost-properties.service';
 import { LostPropertiesService as UserLPService } from '../../lost-properties/lost-properties.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,6 +17,8 @@ import {
   LegalPersonResponse,
   MovablePropertyResponse,
   BuildingType,
+  InformationType,
+  ActionType,
 } from '../../web-api-client';
 import { catchError, tap } from 'rxjs/operators';
 import { Observable, throwError } from 'rxjs';

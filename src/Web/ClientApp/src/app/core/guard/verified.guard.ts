@@ -1,9 +1,8 @@
 import {inject, Injectable} from '@angular/core';
 import {ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
 import {Observable, map} from 'rxjs';
-import {UsersClient} from "../../auth-api-client";
 import {LanguageSupportService} from "../services/language-support.service";
-import { VerificationStatus } from '../../web-api-client';
+import { UsersClient, VerificationStatus } from '../../web-api-client';
 
 @Injectable({
   providedIn: 'root'

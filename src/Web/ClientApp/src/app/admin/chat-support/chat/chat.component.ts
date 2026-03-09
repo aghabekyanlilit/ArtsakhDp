@@ -16,12 +16,12 @@ import { catchError, finalize, tap } from "rxjs/operators";
 import { EMPTY, Subject, takeUntil } from "rxjs";
 import {
   ChatMessageResponse, ConversationMessagesClient, ConversationResponse,
-  MarkAsReadCommand, PersonNamePhotoResponse, SendMessageCommand, UserConversationStatus
+  MarkAsReadCommand, PersonNamePhotoResponse, SendMessageCommand, UserConversationStatus,
+  UsersClient
 } from "../../../web-api-client";
 import { LanguageSupportService } from "../../../core/services/language-support.service";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { UsersClient } from "../../../auth-api-client";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { SnackbarService } from "../../../core/services/snackbar.service";
 import { MatSelectionList } from "@angular/material/list";

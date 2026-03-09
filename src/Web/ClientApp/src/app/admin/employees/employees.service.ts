@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { AuthClient, EmployeesClient, RegisterEmployeeCommand, ResetPasswordCommand, UpdateEmployeeCommand, UsersClient } from "../../auth-api-client";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {catchError, tap} from "rxjs/operators";
 import {throwError} from "rxjs";
 import {TranslateService} from "@ngx-translate/core";
 import {EmployeesResponse} from "../../resolvers/employees/employees.resolver";
+import { AuthClient, EmployeesClient, RegisterEmployeeCommand, ResetPasswordCommand, UpdateEmployeeCommand } from '../../web-api-client';
 
 @Injectable({
   providedIn: 'root'

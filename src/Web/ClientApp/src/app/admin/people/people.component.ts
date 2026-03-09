@@ -18,7 +18,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { concatMap, debounceTime, filter, finalize, Subject, takeUntil, throwError } from 'rxjs';
 import {
+    DisableUserCommand,
   IdentityDocumentType,
+  InformationType,
   Language,
   PersonResponse,
   UsersClient,
@@ -27,7 +29,6 @@ import {
 import { Role } from '../../core/enums/role.enum';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
-import { DisableUserCommand, InformationType } from '../../auth-api-client';
 import { AddressFormComponent } from '../../shared/address-form/address-form.component';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import {

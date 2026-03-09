@@ -1,6 +1,6 @@
 import {Directive, inject, input, OnInit, signal, TemplateRef, ViewContainerRef} from '@angular/core';
-import {ActionType, InformationType} from "../../../auth-api-client";
 import {UserService} from "../../../admin/user/user.service";
+import { ActionType, InformationType } from '../../../web-api-client';
 
 export type RoleType = 'SuperAdmin' | 'Admin' | 'Coordinator' | 'Operator' | 'Secretary';
 

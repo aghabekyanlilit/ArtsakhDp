@@ -4,6 +4,7 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import { GetMovablePropertiesQuery, LostPropertiesService} from "../lost-properties.service";
 import {
+    InformationType,
   LandInfoResponse, MovablePropertyInfoResponse,
   MovablePropertyType, PaginatedListOfMovablePropertyInfoResponse,
   VerificationStatus
@@ -44,7 +45,6 @@ import {
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
-import {InformationType} from "../../../auth-api-client";
 import { getActionType } from '../change-status/getActionType';
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";

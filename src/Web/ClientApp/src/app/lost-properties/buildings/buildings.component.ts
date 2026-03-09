@@ -11,8 +11,6 @@ import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component
 import { BuildingCardComponent } from '../../shared/lost-property-cards/building-card/building-card.component';
 import { LostPropertiesService } from '../lost-properties.service';
 import { UserStateService } from '../../core/services/user-state.service';
-import { ActionType, InformationType } from '../../auth-api-client';
-import { concatMap } from 'rxjs';
 
 @Component({
   selector: 'app-buildings',

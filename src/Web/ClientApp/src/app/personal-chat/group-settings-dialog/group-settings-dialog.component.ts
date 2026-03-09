@@ -34,11 +34,11 @@ import {
   ConversationParticipantsClient,
   DeleteConversationCommand,
   LeaveGroupConversationCommand,
+  UsersClient,
 } from '../../web-api-client';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { LoaderComponent } from '../../shared/loader/loader.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
-import { UsersClient } from '../../auth-api-client';
 
 @Component({
   selector: 'app-group-settings-dialog',

@@ -19,12 +19,12 @@ import {
   Validators
 } from "@angular/forms";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {AuthClient, ChangePasswordCommand} from "../../auth-api-client";
 import {VerifyCodeComponent} from "../verify-code/verify-code.component";
 import {concatMap, EMPTY, filter, iif, Subject, switchMap, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {PasswordMatchValidatorService} from "../../core/services/password-match-validator.service";
+import { AuthClient, ChangePasswordCommand } from '../../web-api-client';
 
 @Component({
   selector: 'app-change-password-dialog',

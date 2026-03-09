@@ -8,11 +8,11 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {TranslatePipe} from "@ngx-translate/core";
 import {NgIf} from "@angular/common";
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
-import {ResetPasswordCommand} from "../../../auth-api-client";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {EmployeesService} from "../employees.service";
 import {PasswordMatchValidatorService} from "../../../core/services/password-match-validator.service";
+import { ResetPasswordCommand } from '../../../web-api-client';
 
 @Component({
   selector: 'app-employee-password-change',

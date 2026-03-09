@@ -1,9 +1,8 @@
 import { ResolveFn } from '@angular/router';
 import {inject} from "@angular/core";
 import {Observable} from "rxjs";
-import {Language} from "../../auth-api-client";
 import {PeopleService} from "../../admin/people/people.service";
-import {IdentityDocumentType, PaginatedListOfPersonResponse, VerificationStatus,} from "../../web-api-client";
+import {IdentityDocumentType, Language, PaginatedListOfPersonResponse, VerificationStatus,} from "../../web-api-client";
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { AppConstants } from '../../core/constants/app.constants';
 export class CustomersResponse {

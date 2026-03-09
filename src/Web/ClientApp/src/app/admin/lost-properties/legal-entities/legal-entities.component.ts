@@ -3,7 +3,7 @@ import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {GetLegalEntitiesQuery, LostPropertiesService} from "../lost-properties.service";
-import {LegalPersonInfoResponse, OrganizationType,
+import {InformationType, LegalPersonInfoResponse, OrganizationType,
   PaginatedListOfLegalPersonInfoResponse,
   RepublicFilter,
   VerificationStatus
@@ -44,7 +44,6 @@ import {MatTooltip} from "@angular/material/tooltip";
 import {ChangeStatusComponent, ChangeStatusData} from "../change-status/change-status.component";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {LoaderComponent} from "../../../shared/loader/loader.component";
-import {InformationType} from "../../../auth-api-client";
 import { getActionType } from '../change-status/getActionType';
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";

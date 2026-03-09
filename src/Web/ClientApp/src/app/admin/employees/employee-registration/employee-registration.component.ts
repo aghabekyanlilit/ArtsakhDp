@@ -18,18 +18,12 @@ import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {MatIcon} from "@angular/material/icon";
 import {MatTooltip} from "@angular/material/tooltip";
 import {PhoneInputComponent} from "../../../shared/phone-input/phone-input.component";
-import {
-  ActionType,
-  InformationActionPermissionDto,
-  InformationType,
-  RegisterEmployeeCommand
-} from "../../../auth-api-client";
 import {MatDatepickerModule} from "@angular/material/datepicker";
 import {animate, style, transition, trigger} from "@angular/animations";
 import {EmployeesService} from "../employees.service";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
-import { Language, PersonNameInfo } from "../../../web-api-client";
+import { ActionType, InformationActionPermissionDto, InformationType, Language, PersonNameInfo, RegisterEmployeeCommand } from "../../../web-api-client";
 import {Role} from "../../../core/enums/role.enum";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatCardModule} from "@angular/material/card";

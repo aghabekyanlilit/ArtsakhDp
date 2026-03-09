@@ -10,12 +10,12 @@ import { LanguageSupportService } from '../core/services/language-support.servic
 import { UserStateService } from '../core/services/user-state.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { AvatarService } from '../account/avatar.service';
-import { UsersClient, VerificationStatus } from '../auth-api-client';
 import { BreadcrumbComponent } from '../shared/breadcrumb/breadcrumb.component';
 import { MatTooltip } from '@angular/material/tooltip';
 import { UnreadMessagesService } from '../core/services/unread-messages.service';
 import { NotificationBellComponent } from './notification-bell/notification-bell.component';
 import { MatBadge } from '@angular/material/badge';
+import { UsersClient, VerificationStatus } from '../web-api-client';
 
 @Component({
   selector: 'app-nav-menu',

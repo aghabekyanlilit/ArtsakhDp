@@ -26,11 +26,11 @@ import {MatMenuModule} from "@angular/material/menu";
 import {MatCheckboxModule} from "@angular/material/checkbox";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {Role} from "../../core/enums/role.enum";
-import {DisableUserCommand, EmployeeResponse} from "../../auth-api-client";
 import {UserService} from "../user/user.service";
 import {DisableUserDialogComponent} from "../user/disable-user-dialog/disable-user-dialog.component";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 import { AppConstants } from '../../core/constants/app.constants';
+import { DisableUserCommand, EmployeeResponse } from '../../web-api-client';
 
 @Component({
   selector: 'app-employees',

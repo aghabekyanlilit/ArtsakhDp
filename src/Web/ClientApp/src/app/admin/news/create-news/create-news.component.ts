@@ -8,7 +8,6 @@ import {
   Validators,
 } from '@angular/forms';
 import { Editor, NgxEditorModule, Toolbar } from 'ngx-editor';
-import { Language } from 'src/app/auth-api-client';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   MatError,
@@ -30,6 +29,7 @@ import {
   MatMiniFabButton,
 } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { Language } from '../../../web-api-client';
 
 @Component({
   selector: 'app-create-news',

@@ -9,10 +9,11 @@ import {
   PersonRelationshipsClient,
   RelationshipType,
   VerificationStatus,
-  NotEditableReason, FamilyParticipationResponse, FamilyPageResponse, FamilyMemberResponse
+  NotEditableReason, FamilyParticipationResponse, FamilyPageResponse, FamilyMemberResponse,
+  InformationType,
+  ActionType
 } from "../web-api-client";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {ActionType, InformationType} from "../auth-api-client";
 import {concatMap, filter, finalize, of, Subject} from "rxjs";
 import {LoaderComponent} from "../shared/loader/loader.component";
 import {AsyncPipe, DatePipe, NgClass, NgIf} from "@angular/common";

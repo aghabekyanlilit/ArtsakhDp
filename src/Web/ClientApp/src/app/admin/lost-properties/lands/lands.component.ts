@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { GetLandsQuery, LostPropertiesService } from '../lost-properties.service';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import {
+    InformationType,
   LandInfoResponse,
   LandType,
   PaginatedListOfLandInfoResponse,
@@ -35,7 +36,6 @@ import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ChangeStatusComponent, ChangeStatusData } from '../change-status/change-status.component';
 import { LoaderComponent } from '../../../shared/loader/loader.component';
-import { InformationType } from '../../../auth-api-client';
 import { getActionType } from '../change-status/getActionType';
 import { HasPermissionDirective } from '../../../core/directives/permissions/has-permission.directive';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';

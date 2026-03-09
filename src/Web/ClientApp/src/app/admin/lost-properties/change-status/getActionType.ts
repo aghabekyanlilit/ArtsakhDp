@@ -1,5 +1,4 @@
-import {VerificationStatus} from "../../../web-api-client";
-import {ActionType} from "../../../auth-api-client";
+import {ActionType, VerificationStatus} from "../../../web-api-client";
 
 export function getActionType(verificationStatus: VerificationStatus): ActionType {
   switch (verificationStatus) {

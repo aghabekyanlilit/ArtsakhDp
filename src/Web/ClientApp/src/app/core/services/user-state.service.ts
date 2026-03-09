@@ -1,6 +1,5 @@
 import { Injectable, signal } from "@angular/core";
-import { UserInfoResponse } from "../../auth-api-client";
-import { Language } from "../../web-api-client";
+import { Language, UserInfoResponse } from "../../web-api-client";
 import { LanguageSupportService } from "./language-support.service";
 
 @Injectable({ providedIn: 'root' })

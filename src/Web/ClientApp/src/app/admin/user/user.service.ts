@@ -1,11 +1,11 @@
 import {DestroyRef, inject, Injectable, signal} from '@angular/core';
 import {catchError, tap} from "rxjs/operators";
 import {Observable, of, take, throwError} from "rxjs";
-import {DisableUserCommand, UserInfoResponse, UsersClient} from "../../auth-api-client";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {TranslateService} from "@ngx-translate/core";
 import {LanguageSupportService} from "../../core/services/language-support.service";
 import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
+import { DisableUserCommand, UsersClient } from '../../web-api-client';
 
 @Injectable({
   providedIn: 'root'

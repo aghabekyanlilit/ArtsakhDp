@@ -29,7 +29,6 @@ export class LostPropertiesComponent {
   loadedCount = 0;
 
   onLoad() {
-    console.log('aaaaaaaaaaaaaaa')
     this.loadedCount++;
     if (this.loadedCount === this.cards.length) {
       this.isLoading.set(false);

@@ -1,8 +1,8 @@
 import { CanActivateFn } from '@angular/router';
 import {inject} from "@angular/core";
 import {map} from "rxjs/operators";
-import {UsersClient} from "../../auth-api-client";
 import {LanguageSupportService} from "../services/language-support.service";
+import { UsersClient } from '../../web-api-client';
 
 export const permissionGuard: CanActivateFn = (route, state) => {
   const users = inject(UsersClient);

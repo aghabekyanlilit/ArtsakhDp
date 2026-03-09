@@ -20,14 +20,8 @@ import {NgForOf, NgIf} from "@angular/common";
 import {PhoneInputComponent} from "../../../shared/phone-input/phone-input.component";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import { EmployeesService } from "../employees.service";
-import { Language, PersonNameInfo } from "../../../web-api-client";
+import { ActionType, InformationActionPermissionDto, InformationType, Language, PersonNameInfo, UpdateEmployeeCommand } from "../../../web-api-client";
 import {Role} from "../../../core/enums/role.enum";
-import {
-  ActionType,
-  InformationActionPermissionDto,
-  InformationType,
-  UpdateEmployeeCommand
-} from "../../../auth-api-client";
 import {MatTooltip} from "@angular/material/tooltip";
 import {CountryISO, NgxIntlTelInputModule, PhoneNumberFormat, SearchCountryField} from "ngx-intl-tel-input";
 import {animate, style, transition, trigger} from "@angular/animations";

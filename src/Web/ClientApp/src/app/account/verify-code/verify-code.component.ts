@@ -14,9 +14,9 @@ import {MatInput} from "@angular/material/input";
 import {NgIf} from "@angular/common";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {TranslatePipe} from "@ngx-translate/core";
-import {AuthClient, ResetPasswordCommand, VerifyCodeCommand} from "../../auth-api-client";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
+import { AuthClient, VerifyCodeCommand } from '../../web-api-client';
 
 @Component({
   selector: 'app-verify-code',

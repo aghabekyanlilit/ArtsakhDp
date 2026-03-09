@@ -16,12 +16,11 @@ import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} fr
 import {TranslatePipe} from "@ngx-translate/core";
 import {EMPTY, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
-import {ChangeVerificationStatusCommand, VerificationStatus} from "../../../web-api-client";
+import {ActionType, ChangeVerificationStatusCommand, InformationType, VerificationStatus} from "../../../web-api-client";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 import {LostPropertiesService} from "../lost-properties.service";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {ActionType, InformationType} from "../../../auth-api-client";
 import {HasPermissionDirective} from "../../../core/directives/permissions/has-permission.directive";
 import {getActionType} from "./getActionType";
 import {UserService} from "../../user/user.service";

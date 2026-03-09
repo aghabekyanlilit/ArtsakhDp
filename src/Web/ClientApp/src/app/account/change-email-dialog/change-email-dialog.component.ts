@@ -7,9 +7,10 @@ import {NgIf} from "@angular/common";
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {SnackbarService} from "../../core/services/snackbar.service";
-import {ChangeEmailCommand, UsersClient} from "../../auth-api-client";
 import {
+    ChangeEmailCommand,
   RequestEmailChangeVerificationCommand,
+  UsersClient,
   VerificationCodesClient
 } from "../../web-api-client";
 import {concatMap, EMPTY, filter, Subject, switchMap, takeUntil} from "rxjs";

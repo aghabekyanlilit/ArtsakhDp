@@ -3,6 +3,7 @@ import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {TranslateModule} from "@ngx-translate/core";
 import {DatePipe} from "@angular/common";
 import {
+    InformationType,
   PaginatedListOfVerificationStatusHistoryResponse, VerificationStatus
 } from "../../../web-api-client";
 import {concatMap, finalize, Subject, takeUntil} from "rxjs";
@@ -13,7 +14,6 @@ import {MatIcon} from "@angular/material/icon";
 import {VerificationStatusComponent} from "../../../shared/verification-status/verification-status.component";
 import {BreadcrumbService} from "../../../shared/breadcrumb/breadcrumb.service";
 import {LostPropertiesService} from "../lost-properties.service";
-import {InformationType} from "../../../auth-api-client";
 
 @Component({
   selector: 'app-status-history',

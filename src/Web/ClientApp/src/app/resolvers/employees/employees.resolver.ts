@@ -1,10 +1,10 @@
 import {ResolveFn} from '@angular/router';
-import {Language, PaginatedListOfUserResponse} from "../../auth-api-client";
 import {Observable} from "rxjs";
 import {EmployeesService} from "../../admin/employees/employees.service";
 import {inject} from "@angular/core";
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { AppConstants } from '../../core/constants/app.constants';
+import { Language, PaginatedListOfUserResponse } from '../../web-api-client';
 
 export interface EmployeesResponse {
   isDisabled: boolean | undefined,

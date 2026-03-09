@@ -6,13 +6,13 @@ import {MatListModule} from "@angular/material/list";
 import {MatIcon} from "@angular/material/icon";
 import {MatDialog} from "@angular/material/dialog";
 import {ChangePasswordDialogComponent} from "./change-password-dialog/change-password-dialog.component";
-import {UsersClient} from "../auth-api-client";
 import {toSignal} from "@angular/core/rxjs-interop";
 import {LanguageSupportService} from '../core/services/language-support.service';
 import {ChangePhoneNumberDialogComponent} from "./change-phone-number-dialog/change-phone-number-dialog.component";
 import {ChangeEmailDialogComponent} from "./change-email-dialog/change-email-dialog.component";
 import {LoaderComponent} from "../shared/loader/loader.component";
 import {AvatarService} from "./avatar.service";
+import { UsersClient } from '../web-api-client';
 
 @Component({
   selector: 'app-account',

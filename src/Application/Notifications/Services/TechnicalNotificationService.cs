@@ -68,13 +68,24 @@ public class TechnicalNotificationService(
 
         var query = context.Notifications
             .AsNoTracking()
+            .Include(n => n.Translations)
             .Where(n => n.Category == NotificationCategory.Technical)
-            .OrderByDescending(n => n.Created)
-            .Select(n => new TechnicalNotificationResponse
+            .OrderByDescending(n => n.Created);
+
+        var pagedNotifications = await query.PaginatedListAsync(
+            request.PageNumber,
+            request.PageSize,
+            cancellationToken);
+
+        var mappedItems = pagedNotifications.Items.Select(n =>
+        {
+            var translation = n.Translations.FirstOrDefault(t => t.Language == request.Language);
+
+            return new TechnicalNotificationResponse
             {
                 Id = n.Id,
-                Title = n.Title,
-                Body = n.Body,
+                Title = translation?.Title ?? n.Title,
+                Body = translation?.Body ?? n.Body,
                 Created = n.Created,
                 StartDate = n.StartDate,
                 EndDate = n.EndDate,
@@ -85,11 +96,13 @@ public class TechnicalNotificationService(
                         : n.EndDate.HasValue && now > n.EndDate.Value
                             ? NotificationStatus.Expired
                             : NotificationStatus.Active
-            });
+            };
+        }).ToList();
 
-        return await query.PaginatedListAsync(
+        return new PaginatedList<TechnicalNotificationResponse>(
+            mappedItems,
+            pagedNotifications.TotalCount,
             request.PageNumber,
-            request.PageSize,
-            cancellationToken);
+            request.PageSize);
     }
 }

@@ -6,10 +6,10 @@ import {
   movablePropertiesResolver
 } from "../../resolvers/admin/lost-properties/movable-properties/movable-properties.resolver";
 import {permissionGuard} from "../../core/guard/permission.guard";
-import {ActionType, InformationType} from "../../auth-api-client";
 import {statusHistoryResolver} from "../../resolvers/admin/lost-properties/status-history/status-history.resolver";
 import {LostPropertiesComponent} from "./lost-properties.component";
 import {coOwnersListResolver} from "../../resolvers/admin/lost-properties/co-owners-list/co-owners-list.resolver";
+import { ActionType, InformationType } from "../../web-api-client";
 
 export const lostPropertiesRoutes: Routes = [
   {

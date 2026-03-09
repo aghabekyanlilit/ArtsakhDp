@@ -9,8 +9,10 @@ import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import {
+    ActionType,
   BuildingInfoResponse,
   BuildingType,
+  InformationType,
   PaginatedListOfBuildingInfoResponse,
   RepublicFilter,
   VerificationStatus,
@@ -34,7 +36,6 @@ import {
 } from '../property-details-dialog/property-details-dialog.component';
 import { GetBuildingsQuery, LostPropertiesService } from '../lost-properties.service';
 import { ChangeStatusComponent, ChangeStatusData } from '../change-status/change-status.component';
-import { ActionType, InformationType } from '../../../auth-api-client';
 import { HasPermissionDirective } from '../../../core/directives/permissions/has-permission.directive';
 import { getActionType } from '../change-status/getActionType';
 import { LoaderComponent } from '../../../shared/loader/loader.component';

@@ -1,6 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {
   BuildingsClient, BuildingType, ChangeVerificationStatusCommand,
+  InformationType,
   LandsClient, LandType,
   LegalPeopleClient,
   MovablePropertiesClient, MovablePropertyType, OrganizationType, VerificationStatus
@@ -10,7 +11,6 @@ import {catchError, tap} from "rxjs/operators";
 import {Observable, throwError} from "rxjs";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {TranslateService} from "@ngx-translate/core";
-import {InformationType} from "../../auth-api-client";
 
 export class LostPropertiesQuery{
   verificationStatus: VerificationStatus;

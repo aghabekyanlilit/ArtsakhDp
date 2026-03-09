@@ -29,6 +29,7 @@ import {
   ConversationUsersClient,
   BlockUserCommand,
   UnblockUserCommand,
+  UsersClient,
 } from '../web-api-client';
 import { catchError, filter, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { debounceTime, EMPTY, shareReplay, Subject, takeUntil } from 'rxjs';
@@ -38,7 +39,6 @@ import { LoaderComponent } from '../shared/loader/loader.component';
 import { HubService } from '../core/services/hub.service';
 import { UnreadMessagesService } from '../core/services/unread-messages.service';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { UsersClient } from '../auth-api-client';
 import { ActivatedRoute } from '@angular/router';
 import { SnackbarService } from '../core/services/snackbar.service';
 

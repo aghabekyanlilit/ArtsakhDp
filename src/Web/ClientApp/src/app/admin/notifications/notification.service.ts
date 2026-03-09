@@ -35,6 +35,7 @@ export class NotificationService {
 
   getTechnicalNotifications(query: GetTechnicalNotificationsQuery) {
     return this.#service.notifications_GetTechnicalNotifications(
+      null,
       query.pageNumber,
       query.pageSize,
     );

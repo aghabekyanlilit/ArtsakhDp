@@ -12,10 +12,9 @@ import {NgIf} from "@angular/common";
 import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
 import {PhoneInputComponent} from "../../shared/phone-input/phone-input.component";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {ChangePhoneNumberCommand, UsersClient} from "../../auth-api-client";
 import {concatMap, EMPTY, filter, Subject, switchMap, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
-import {RequestPhoneChangeVerificationCommand, VerificationCodesClient} from "../../web-api-client";
+import {ChangePhoneNumberCommand, RequestPhoneChangeVerificationCommand, UsersClient, VerificationCodesClient} from "../../web-api-client";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {VerifyPhoneNumberComponent} from "./verify-phone-number/verify-phone-number.component";
 

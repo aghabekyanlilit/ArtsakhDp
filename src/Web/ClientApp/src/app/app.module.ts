@@ -27,7 +27,6 @@ import { LanguageSupportService } from './core/services/language-support.service
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { CustomMatPaginatorIntl } from './core/paginator-intl';
 import { MatPaginatorIntl } from '@angular/material/paginator';
-import { IDENTITY_API_BASE_URL } from './auth-api-client';
 import { FileSelectorComponent } from './shared/file-selector/file-selector.component';
 import { routes } from './app.routes';
 import { registerLocaleData } from '@angular/common';
@@ -126,7 +125,6 @@ export function initializeLanguageService(
         },
       }),
     ),
-    { provide: IDENTITY_API_BASE_URL, useValue: environment.auth_url },
   ],
 })
 export class AppModule { }
