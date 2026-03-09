@@ -227,20 +227,21 @@ public partial class ConversationQueryService
             .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
             .Where(c => c.Type == ConversationType.Group &&
                         c.Participants.Any(p => p.UserId == currentUserId) &&
-                        (string.IsNullOrEmpty(search) || c.Name!.ToLower().Contains(search)))
+                        (string.IsNullOrEmpty(search) || c.Name!.ToLower() == search))
             .ToListAsync(cancellationToken);
 
         var users = await context.Users
             .AsNoTracking()
             .Where(u => u.Id != currentUserId && (
                 string.IsNullOrEmpty(search) ||
-                u.UserName!.Contains(search) ||
+                (u.UserName != null && u.UserName.ToLower() == search) ||
+                (u.Email != null && u.Email.ToLower() == search) ||
                 u.Person.PersonTranslations.Any(t =>
-                    t.FirstName.ToLower().Contains(search) ||
-                    t.LastName.ToLower().Contains(search)) ||
+                    (t.FirstName.Trim().ToLower() + " " + t.LastName.Trim().ToLower()) == search ||
+                    (t.LastName.Trim().ToLower() + " " + t.FirstName.Trim().ToLower()) == search) ||
                 (u.EmployeeProfile != null && (
-                    u.EmployeeProfile.FirstName.ToLower().Contains(search) ||
-                    u.EmployeeProfile.LastName.ToLower().Contains(search)))
+                    (u.EmployeeProfile.FirstName.ToLower() + " " + u.EmployeeProfile.LastName.ToLower()) == search ||
+                    (u.EmployeeProfile.LastName.ToLower() + " " + u.EmployeeProfile.FirstName.ToLower()) == search))
             ))
             .Select(u => new
             {

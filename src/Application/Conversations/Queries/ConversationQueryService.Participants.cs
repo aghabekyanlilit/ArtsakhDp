@@ -98,10 +98,11 @@ public partial class ConversationQueryService
             .Include(u => u.ProfilePhoto)
             .Where(u => u.Id != currentUserId && u.EmployeeProfile == null && (
                 string.IsNullOrEmpty(search) || 
-                u.UserName!.Contains(search) ||
+                (u.UserName != null && u.UserName.ToLower() == search) ||
+                (u.Email != null && u.Email.ToLower() == search) ||
                 u.Person.PersonTranslations.Any(t =>
-                    t.FirstName.ToLower().Contains(search) ||
-                    t.LastName.ToLower().Contains(search))
+                    (t.FirstName.Trim().ToLower() + " " + t.LastName.Trim().ToLower()) == search ||
+                    (t.LastName.Trim().ToLower() + " " + t.FirstName.Trim().ToLower()) == search)
             ));
 
         var pagedUsers = await baseQuery.PaginatedListAsync(
