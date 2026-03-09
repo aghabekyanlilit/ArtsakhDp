@@ -76,11 +76,19 @@ export class AddressFormComponent implements OnInit {
           const provinceId = this.formGroup.get('provinceId')?.value;
 
           if (republicId) {
-            this.loadProvinces(republicId);
+            this.loadProvinces(republicId, true);
+          } else {
+            this.provinces = [];
+            this.formGroup.get('provinceId')!.reset({ emitEvent: false });
+            this.addressName.province = '';
           }
 
           if (provinceId) {
-            this.loadCommunities(provinceId);
+            this.loadCommunities(provinceId, true);
+          } else {
+            this.communities = [];
+            this.formGroup.get('communityId')!.reset({ emitEvent: false });
+            this.addressName.community = '';
           }
         }),
       )
@@ -155,6 +163,7 @@ export class AddressFormComponent implements OnInit {
       .pipe(
         tap((republics) => {
           this.republics = republics.items;
+          const currentRepublicId = this.formGroup.get('republicId')?.value;
 
           if (this.republicFilter === RepublicFilter.OnlyArtsakh && this.republics.length === 1) {
             const artsakh = this.republics[0];
@@ -162,29 +171,50 @@ export class AddressFormComponent implements OnInit {
             this.addressName.republic = artsakh.name;
             this.addressChanges.emit(this.addressName);
             this.loadProvinces(artsakh.id);
+          } else if (currentRepublicId) {
+            this.addressName.republic = this.republics.find(
+              (r: RepublicResponse) => r.id == currentRepublicId,
+            )?.name;
+            this.addressChanges.emit(this.addressName);
           }
         }),
       )
       .subscribe();
   }
 
-  loadProvinces(republicId: any) {
+  loadProvinces(republicId: any, isTranslationRefresh = false) {
     this.#address
       .getProvincesByRepublic(republicId, this.currentLanguage)
       .pipe(
         tap((provinces) => {
           this.provinces = provinces;
+
+          const currentProvinceId = this.formGroup.get('provinceId')?.value;
+          if (currentProvinceId) {
+            this.addressName.province = this.provinces.find(
+              (p: ProvinceResponse) => p.id == currentProvinceId,
+            )?.name;
+            this.addressChanges.emit(this.addressName);
+          }
         }),
       )
       .subscribe();
   }
 
-  loadCommunities(provinceId: any) {
+  loadCommunities(provinceId: any, isTranslationRefresh = false) {
     this.#address
       .getCommunitiesByProvince(provinceId, this.currentLanguage, 1, 100000)
       .pipe(
         tap((communities) => {
           this.communities = communities;
+
+          const currentCommunityId = this.formGroup.get('communityId')?.value;
+          if (currentCommunityId) {
+            this.addressName.community = this.communities.find(
+              (p: CommunityResponse) => p.id == currentCommunityId,
+            )?.name;
+            this.addressChanges.emit(this.addressName);
+          }
         }),
       )
       .subscribe();
