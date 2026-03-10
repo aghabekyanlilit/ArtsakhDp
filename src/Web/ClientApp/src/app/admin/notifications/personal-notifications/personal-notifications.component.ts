@@ -10,7 +10,7 @@ import { AppConstants } from '../../../core/constants/app.constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, tap } from 'rxjs/operators';
 import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
-import { DatePipe, formatDate, NgForOf } from '@angular/common';
+import { DatePipe, formatDate, NgClass, NgForOf } from '@angular/common';
 import { GetUserNotificationsForUserQuery } from '../notification.service';
 import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -41,6 +41,7 @@ import { MatInput } from '@angular/material/input';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CopyContentComponent } from '../../../shared/copy-content/copy-content.component';
+import { FilterUtils } from '../../../core/utils/filter-utils';
 
 @Component({
   selector: 'app-personal-notifications',
@@ -78,6 +79,7 @@ import { CopyContentComponent } from '../../../shared/copy-content/copy-content.
     MatHeaderCellDef,
     MatNoDataRow,
     CopyContentComponent,
+    NgClass,
   ],
   templateUrl: './personal-notifications.component.html',
   styleUrl: './personal-notifications.component.css',
@@ -93,6 +95,7 @@ export class PersonalNotificationsComponent implements OnInit {
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
   filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
   isLoading = signal<boolean>(false);
   length = 50;
   pageSize = AppConstants.DefaultPageSize;
@@ -126,6 +129,7 @@ export class PersonalNotificationsComponent implements OnInit {
 
           const queryParams = this.#activatedRoute.snapshot.queryParams;
           this.patchQueryParams(Object.assign(new GetUserNotificationsForUserQuery(), queryParams));
+          this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
           this.isLoading.set(false);

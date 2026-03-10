@@ -7,43 +7,37 @@
         <mat-label>{{ 'notifications.title' | translate }}</mat-label>
         <input matInput formControlName="title" />
         @if (formGroup.get('title').hasError('required') && formGroup.get('title').touched) {
-          <mat-error>{{ 'validationMessages.required' | translate }}</mat-error>
+        <mat-error>{{ 'validationMessages.required' | translate }}</mat-error>
         }
         @if (formGroup.get('title')?.errors?.whitespace) {
-          <mat-error>
-            {{ 'validationMessages.whitespace' | translate }}
-          </mat-error>
+        <mat-error>
+          {{ 'validationMessages.whitespace' | translate }}
+        </mat-error>
         }
       </mat-form-field>
 
       <div class="w-100">
-        <div
-          class="editor"
-          [class.error]="formGroup.get('body').touched && formGroup.get('body').invalid"
-        >
+        <div class="editor" [class.error]="formGroup.get('body').touched && formGroup.get('body').invalid">
           <ngx-editor-menu [editor]="editor"> </ngx-editor-menu>
-          <ngx-editor
-            placeholder="{{ 'editorPlaceholder' | translate }}"
-            [editor]="editor"
-            formControlName="body"
-          ></ngx-editor>
+          <ngx-editor placeholder="{{ 'editorPlaceholder' | translate }}" [editor]="editor"
+            formControlName="body"></ngx-editor>
         </div>
         @if (formGroup.get('body').touched) {
-          <div class="error error-font">
-            @if (formGroup.get('body').hasError('whitespace')) {
-              {{ 'validationMessages.whitespace' | translate }}
-            }
-            @if (formGroup.get('body').hasError('required')) {
-              {{ 'validationMessages.required' | translate }}
-            }
-          </div>
+        <div class="error error-font">
+          @if (formGroup.get('body').hasError('whitespace')) {
+          {{ 'validationMessages.whitespace' | translate }}
+          }
+          @if (formGroup.get('body').hasError('required')) {
+          {{ 'validationMessages.required' | translate }}
+          }
+        </div>
         }
       </div>
       <div>
         <ng-container formGroupName="sendingTypes">
           <mat-checkbox formControlName="email">{{
             'notifications.Email' | translate
-          }}</mat-checkbox>
+            }}</mat-checkbox>
           <mat-checkbox formControlName="sms">{{ 'notifications.Sms' | translate }}</mat-checkbox>
         </ng-container>
       </div>
@@ -51,8 +45,8 @@
   </mat-dialog-content>
   <mat-dialog-actions>
     <button mat-button mat-dialog-close>{{ 'cancel' | translate }}</button>
-    <button mat-flat-button class="bg-gradient" type="submit" [disabled]="submitted()">
-      {{ 'confirm' | translate }}
+    <button mat-flat-button class="bg-gradient" type="submit" [disabled]="submitted() || isLoading()">
+      {{ 'send' | translate }}
     </button>
   </mat-dialog-actions>
 </form>

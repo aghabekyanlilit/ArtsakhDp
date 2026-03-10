@@ -10,19 +10,19 @@
       <form class="flex-column-center filters" [formGroup]="filterForm" (keydown.enter)="$event.preventDefault()">
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.firstName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="firstName"/>
+          <input matInput placeholder="" formControlName="firstName" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.lastName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="lastName"/>
+          <input matInput placeholder="" formControlName="lastName" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.middleName' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="middleName"/>
+          <input matInput placeholder="" formControlName="middleName" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.ssn' | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="socialCard"/>
+          <input matInput placeholder="" formControlName="socialCard" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.birthdateStart' | translate }}</mat-label>
@@ -41,9 +41,13 @@
     </div>
   </mat-drawer>
   <div class="ah-container">
-    <button type="button" mat-stroked-button (click)="drawer.toggle()">
+    <button type="button" mat-stroked-button (click)="drawer.toggle()"
+      [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }">
       <mat-icon>filter_list</mat-icon>
       {{ 'table.filters' | translate }}
+      @if (activeFiltersCount() > 0) {
+      ({{ activeFiltersCount() }})
+      }
     </button>
     <div class="w-100">
       <div class="table-container">
@@ -75,7 +79,7 @@
             <td mat-cell *matCellDef="let element">
               <div class="flex-row-center gap-10">
                 <button mat-icon-button class="flat-icon-button" [routerLink]="element.personId"
-                        [matTooltip]="'details' | translate">
+                  [matTooltip]="'details' | translate">
                   <mat-icon class="material-icons-outlined">info</mat-icon>
                 </button>
               </div>
@@ -94,13 +98,8 @@
           <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
         </table>
       </div>
-      <mat-paginator #paginator
-                     (page)="onPageChange($event)"
-                     [length]="length"
-                     [pageSize]="pageSize"
-                     [pageSizeOptions]="ItemsPerPages"
-                     [showFirstLastButtons]="true"
-                     [pageIndex]="pageIndex">
+      <mat-paginator #paginator (page)="onPageChange($event)" [length]="length" [pageSize]="pageSize"
+        [pageSizeOptions]="ItemsPerPages" [showFirstLastButtons]="true" [pageIndex]="pageIndex">
       </mat-paginator>
     </div>
   </div>

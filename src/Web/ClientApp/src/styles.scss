@@ -1,14 +1,10 @@
 @use "@angular/material" as mat;
 @use "sass:map";
 
-$theme: mat.define-theme(
-  (
-    color: (
-      theme-type: light,
-      primary: mat.$azure-palette,
-    ),
-  )
-);
+$theme: mat.define-theme((color: (theme-type: light,
+        primary: mat.$azure-palette,
+      ),
+    ));
 $typography: mat.define-typography();
 
 :root {
@@ -218,11 +214,9 @@ main.container {
   background: linear-gradient(270.66deg, var(--pomegranate-bright) 14.48%, var(--pomegranate) 96.6%) !important;
 }*/
 button.bg-gradient:not(:disabled) {
-  background: linear-gradient(
-    270.66deg,
-    var(--pomegranate-bright) 14.48%,
-    var(--pomegranate) 96.6%
-  ) !important;
+  background: linear-gradient(270.66deg,
+      var(--pomegranate-bright) 14.48%,
+      var(--pomegranate) 96.6%) !important;
 }
 
 .dot {
@@ -288,10 +282,7 @@ table {
     width: 5px !important;
   }
 
-  .mat-mdc-text-field-wrapper
-    .mat-mdc-form-field-flex
-    .mdc-notched-outline--notched
-    .mat-mdc-floating-label {
+  .mat-mdc-text-field-wrapper .mat-mdc-form-field-flex .mdc-notched-outline--notched .mat-mdc-floating-label {
     top: 28px !important;
   }
 
@@ -302,6 +293,15 @@ table {
   .mdc-text-field--outlined {
     padding-left: 7px !important;
     padding-right: 7px !important;
+  }
+}
+
+.filter-active {
+  color: var(--mdc-primary-40) !important;
+  font-weight: 500 !important;
+
+  mat-icon {
+    color: var(--mdc-primary-40) !important;
   }
 }
 
@@ -421,6 +421,7 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     }
   }
 }
+
 /*
 .mat-mdc-form-field-hint-wrapper,
 .mat-mdc-form-field-error-wrapper {

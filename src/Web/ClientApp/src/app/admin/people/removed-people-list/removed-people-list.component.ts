@@ -1,29 +1,32 @@
-import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
-import {DatePipe, formatDate, NgForOf} from "@angular/common";
-import {MatButton, MatIconButton} from "@angular/material/button";
-import {MatTableModule
+import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { DatePipe, formatDate, NgClass, NgForOf } from "@angular/common";
+import { MatButton, MatIconButton } from "@angular/material/button";
+import {
+  MatTableModule
 } from "@angular/material/table";
-import {MatDrawer, MatDrawerContainer} from "@angular/material/sidenav";
-import {MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
-import {MatIcon} from "@angular/material/icon";
-import {MatPaginator, PageEvent} from "@angular/material/paginator";
-import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
-import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import { MatDrawer, MatDrawerContainer } from "@angular/material/sidenav";
+import { MatFormField, MatLabel, MatSuffix } from "@angular/material/form-field";
+import { MatIcon } from "@angular/material/icon";
+import { MatPaginator, PageEvent } from "@angular/material/paginator";
+import { NgxIntlTelInputModule } from "ngx-intl-tel-input";
+import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import {
   OrphanedPersonResponse, PaginatedListOfOrphanedPersonResponse
 } from "../../../web-api-client";
-import {VerificationStatusComponent} from "../../../shared/verification-status/verification-status.component";
-import {MatInput} from "@angular/material/input";
-import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {concatMap, debounceTime, distinctUntilChanged, finalize} from "rxjs";
-import {map, tap} from "rxjs/operators";
-import {GetRemovedPeopleQuery} from "../people.service";
-import {MatTooltip} from "@angular/material/tooltip";
-import {EmptyViewComponent} from "../../../shared/empty-view/empty-view.component";
+import { VerificationStatusComponent } from "../../../shared/verification-status/verification-status.component";
+import { MatInput } from "@angular/material/input";
+import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular/material/datepicker";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { concatMap, debounceTime, distinctUntilChanged, finalize } from "rxjs";
+import { map, tap } from "rxjs/operators";
+import { GetRemovedPeopleQuery } from "../people.service";
+import { MatTooltip } from "@angular/material/tooltip";
+import { EmptyViewComponent } from "../../../shared/empty-view/empty-view.component";
 import { AppConstants } from '../../../core/constants/app.constants';
+
+import { FilterUtils } from "../../../core/utils/filter-utils";
 
 @Component({
   selector: 'app-removed-people-list',
@@ -50,12 +53,13 @@ import { AppConstants } from '../../../core/constants/app.constants';
     MatSuffix,
     MatTooltip,
     RouterLink,
-    EmptyViewComponent
+    EmptyViewComponent,
+    NgClass
   ],
   templateUrl: './removed-people-list.component.html',
   styleUrl: './removed-people-list.component.css'
 })
-export class RemovedPeopleListComponent implements OnInit{
+export class RemovedPeopleListComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
@@ -65,6 +69,7 @@ export class RemovedPeopleListComponent implements OnInit{
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
   filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
   isLoading = signal<boolean>(false);
   length = 100;
   pageSize = AppConstants.DefaultPageSize;
@@ -85,7 +90,7 @@ export class RemovedPeopleListComponent implements OnInit{
     this.activatedRoute.data.pipe(
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfOrphanedPersonResponse),
-      tap(data=>{
+      tap(data => {
         this.isLoading.set(true);
         this.dataSource.set(data.items);
 
@@ -99,7 +104,7 @@ export class RemovedPeopleListComponent implements OnInit{
     ).subscribe();
   }
 
-  buildFilterForm(){
+  buildFilterForm() {
     this.filterForm = new FormGroup({
       firstName: new FormControl(),
       lastName: new FormControl(),
@@ -127,19 +132,19 @@ export class RemovedPeopleListComponent implements OnInit{
     this.isLoading.set(false);
   }
 
-  subscribeToFilter(){
+  subscribeToFilter() {
     this.filterForm.valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef),
       debounceTime(800),
       distinctUntilChanged(),
-      tap(value=>{
+      tap(value => {
 
-        if(!!this.filterForm.get('birthdateStart')?.value){
+        if (!!this.filterForm.get('birthdateStart')?.value) {
           value.birthdateStart = formatDate(this.filterForm
             .get('birthdateStart')?.value, 'yyyy-MM-dd', 'hy-AM');
         }
 
-        if(!!this.filterForm.get('birthdateEnd')?.value){
+        if (!!this.filterForm.get('birthdateEnd')?.value) {
           value.birthdateEnd = formatDate(this.filterForm
             .get('birthdateEnd')?.value, 'yyyy-MM-dd', 'hy-AM');
         }
@@ -157,26 +162,27 @@ export class RemovedPeopleListComponent implements OnInit{
     this.filterForm.reset();
   }
 
-  patchQueryParams(queryParams: GetRemovedPeopleQuery){
-    if(!!this.checkQueryParams(queryParams)){
-      this.filterForm.patchValue(queryParams, {emitEvent: false});
+  patchQueryParams(queryParams: GetRemovedPeopleQuery) {
+    if (!!this.checkQueryParams(queryParams)) {
+      this.filterForm.patchValue(queryParams, { emitEvent: false });
       this.filterDrawerOpened.set(true);
 
-      if(queryParams.birthdateStart) {
+      if (queryParams.birthdateStart) {
         this.filterForm.get('birthdateStart')
-          .patchValue(new Date(queryParams.birthdateStart), {emitEvent: false})
+          .patchValue(new Date(queryParams.birthdateStart), { emitEvent: false })
       }
 
-      if(queryParams.birthdateEnd) {
+      if (queryParams.birthdateEnd) {
         this.filterForm.get('birthdateEnd')
-          .patchValue(new Date(queryParams.birthdateEnd), {emitEvent: false})
+          .patchValue(new Date(queryParams.birthdateEnd), { emitEvent: false })
       }
     }
+    this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
 
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
-  checkQueryParams(query: GetRemovedPeopleQuery){
+  checkQueryParams(query: GetRemovedPeopleQuery) {
     return !!query.firstName || !!query.lastName || !!query.middleName || !!query.socialCard
       || !!query.birthdateStart || query.birthdateEnd;
   }

@@ -42,9 +42,13 @@
   </mat-drawer>
   <div class="flex-column p-20 gap-16">
     <div class="flex-row-between">
-      <button type="button" mat-stroked-button (click)="drawer.toggle()">
+      <button type="button" mat-stroked-button (click)="drawer.toggle()"
+        [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }">
         <mat-icon>filter_list</mat-icon>
         {{ 'table.filters' | translate }}
+        @if (activeFiltersCount() > 0) {
+        ({{ activeFiltersCount() }})
+        }
       </button>
       <div class="flex-row gap-20">
         <button mat-stroked-button [matMenuTriggerFor]="menu">

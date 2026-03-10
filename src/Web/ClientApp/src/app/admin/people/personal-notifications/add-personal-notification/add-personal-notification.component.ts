@@ -6,6 +6,7 @@ import {
   MatDialogContent,
   MatDialogRef,
   MatDialogTitle,
+  MatDialog,
 } from '@angular/material/dialog';
 import { MatButton } from '@angular/material/button';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -21,11 +22,13 @@ import {
   NotificationsClient,
   CreateNotificationForUserCommand,
 } from '../../../../web-api-client';
-import { finalize, tap } from 'rxjs/operators';
+import { filter, finalize, switchMap, tap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { Messages } from '../../../../core/constants/messages';
 
-class CreateNotificationDialogComponent {}
+class CreateNotificationDialogComponent { }
 
 @Component({
   selector: 'app-add-personal-notification',
@@ -56,11 +59,13 @@ export class AddPersonalNotificationComponent {
   readonly #snackbar = inject(SnackbarService);
   readonly #translate = inject(TranslateService);
   readonly #destroyRef = inject(DestroyRef);
-  #dialogRef = inject(MatDialogRef<CreateNotificationDialogComponent>);
+  #dialogRef = inject(MatDialogRef<AddPersonalNotificationComponent>);
+  #dialog = inject(MatDialog);
 
   protected formGroup: FormGroup;
   protected editor: Editor;
   protected submitted = signal(false);
+  protected isLoading = signal(false);
   constructor() {
     this.initForm();
   }
@@ -93,17 +98,27 @@ export class AddPersonalNotificationComponent {
       command.sendingTypes.push(NotificationSendingType.Sms);
     }
 
-    this.#notificationClient
-      .notifications_CreateForUser(command)
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent);
+    dialogRef.componentInstance.message = this.#translate.instant(
+      Messages.CONFIRM_PERSONAL_NOTIFICATION,
+      { name: this.data.fullName }
+    );
+
+    dialogRef
+      .afterClosed()
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
+        filter(Boolean),
+        tap(() => this.isLoading.set(true)),
+        switchMap(() => this.#notificationClient.notifications_CreateForUser(command)),
         tap((_) => {
           this.#dialogRef.close(true);
           this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
         }),
         finalize(() => {
           this.submitted.set(false);
-        }),
+          this.isLoading.set(false);
+        })
       )
       .subscribe();
   }

@@ -1,18 +1,11 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-  ViewChild,
-} from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
 import {
   NotificationResponse,
   NotificationSendingType,
   PaginatedListOfNotificationResponse,
 } from '../web-api-client';
-import { DatePipe, formatDate, NgForOf } from '@angular/common';
+import { DatePipe, formatDate, NgClass, NgForOf, NgIf } from '@angular/common';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatIcon } from '@angular/material/icon';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -22,12 +15,7 @@ import { map, tap } from 'rxjs/operators';
 import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import {
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   MatDatepickerToggle,
   MatDateRangeInput,
@@ -35,17 +23,14 @@ import {
   MatEndDate,
   MatStartDate,
 } from '@angular/material/datepicker';
-import {
-  MatFormField,
-  MatLabel,
-  MatSuffix,
-} from '@angular/material/form-field';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatSelect } from '@angular/material/select';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { EmptyViewComponent } from '../shared/empty-view/empty-view.component';
 import { AppConstants } from '../core/constants/app.constants';
+import { FilterUtils } from '../core/utils/filter-utils';
 
 @Component({
   selector: 'app-group-notifications',
@@ -77,6 +62,8 @@ import { AppConstants } from '../core/constants/app.constants';
     NgForOf,
     RouterLink,
     EmptyViewComponent,
+    NgClass,
+    NgIf,
   ],
   templateUrl: './group-notifications.component.html',
   styleUrl: './group-notifications.component.css',
@@ -86,16 +73,11 @@ export class GroupNotificationsComponent implements OnInit {
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
   filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
   protected readonly sendingType = NotificationSendingType;
   protected readonly NotificationSendingType = NotificationSendingType;
   dataSource = new MatTableDataSource<NotificationResponse>([]);
-  displayedColumns: string[] = [
-    'title',
-    'date',
-    'sendingTypes',
-    'receiversCount',
-    'details',
-  ];
+  displayedColumns: string[] = ['title', 'date', 'sendingTypes', 'receiversCount', 'details'];
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
   isLoading = false;
@@ -109,15 +91,10 @@ export class GroupNotificationsComponent implements OnInit {
     this.activatedRoute.data
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        map(
-          (data: any) =>
-            data.paginatedList as PaginatedListOfNotificationResponse,
-        ),
+        map((data: any) => data.paginatedList as PaginatedListOfNotificationResponse),
         tap((data) => {
           if (!this.dataSource) {
-            this.dataSource = new MatTableDataSource<NotificationResponse>(
-              data.items,
-            );
+            this.dataSource = new MatTableDataSource<NotificationResponse>(data.items);
           } else {
             this.dataSource.data = data.items;
           }
@@ -160,9 +137,7 @@ export class GroupNotificationsComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         debounceTime(800),
-        distinctUntilChanged(
-          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr),
-        ),
+        distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
         tap((value) => {
           const currentParams = this.activatedRoute.snapshot.queryParams;
 
@@ -170,22 +145,11 @@ export class GroupNotificationsComponent implements OnInit {
 
           // Formatting dates...
           if (value.createdStart)
-            query.createdStart = formatDate(
-              value.createdStart,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
+            query.createdStart = formatDate(value.createdStart, 'yyyy-MM-dd HH:mm', 'hy-AM');
           if (value.createdEnd)
-            query.createdEnd = formatDate(
-              value.createdEnd,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
+            query.createdEnd = formatDate(value.createdEnd, 'yyyy-MM-dd HH:mm', 'hy-AM');
 
-          const filtersChanged = this.checkIfFiltersChanged(
-            currentParams,
-            query,
-          );
+          const filtersChanged = this.checkIfFiltersChanged(currentParams, query);
 
           if (filtersChanged) {
             query.pageNumber = 1;
@@ -235,22 +199,20 @@ export class GroupNotificationsComponent implements OnInit {
 
       if (queryParams.sendingType != null) {
         const typeValue = Number(queryParams.sendingType);
-        this.filterForm
-          .get('sendingType')
-          .patchValue(typeValue, { emitEvent: false });
+        this.filterForm.get('sendingType').patchValue(typeValue, { emitEvent: false });
       }
     }
+    this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
 
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
   checkQueryParams(query) {
-    return (
-      !!query.title ||
-      !!query.createdStart ||
-      !!query.createdEnd ||
-      !!query.sendingType
-    );
+    return !!query.title || !!query.createdStart || !!query.createdEnd || !!query.sendingType;
+  }
+
+  clearValue(controlName: string) {
+    this.filterForm.get(controlName)?.reset();
   }
 
   protected readonly ItemsPerPages = AppConstants.ItemsPerPages;

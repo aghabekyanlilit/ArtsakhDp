@@ -7,11 +7,7 @@
           <mat-icon>close</mat-icon>
         </button>
       </div>
-      <form
-        class="flex-column-center filters"
-        [formGroup]="filterForm"
-        (keydown.enter)="$event.preventDefault()"
-      >
+      <form class="flex-column-center filters" [formGroup]="filterForm" (keydown.enter)="$event.preventDefault()">
         <mat-form-field appearance="outline">
           <mat-label>{{ 'userId' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="userId" />
@@ -55,9 +51,13 @@
   </mat-drawer>
   <div>
     <div class="p-20">
-      <button type="button" mat-stroked-button (click)="drawer.toggle()">
+      <button type="button" mat-stroked-button (click)="drawer.toggle()"
+        [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }">
         <mat-icon>filter_list</mat-icon>
         {{ 'table.filters' | translate }}
+        @if (activeFiltersCount() > 0) {
+        ({{ activeFiltersCount() }})
+        }
       </button>
     </div>
 
@@ -110,15 +110,8 @@
         <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
       </table>
     </div>
-    <mat-paginator
-      #paginator
-      (page)="onPageChange($event)"
-      [length]="length"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="ItemsPerPages"
-      [showFirstLastButtons]="true"
-      [pageIndex]="pageIndex"
-    >
+    <mat-paginator #paginator (page)="onPageChange($event)" [length]="length" [pageSize]="pageSize"
+      [pageSizeOptions]="ItemsPerPages" [showFirstLastButtons]="true" [pageIndex]="pageIndex">
     </mat-paginator>
   </div>
 </mat-drawer-container>

@@ -127,7 +127,7 @@
     "passport": "Անձնագիր",
     "birthCertificate": "Ծննդյան վկայական",
     "identityDocumentNumber": "Փաստաթղթի համարը",
-    "identityDocumentType": "Անձը հաստատող փաստաթղթի տեսակը",
+    "identityDocumentType": "Անձը հաստատող փաստ. տեսակ",
     "documentIssueDate": "Տրման ամսաթիվ",
     "documentExpiryDate": "Ավարտման ամսաթիվ",
     "documentIssuer": "Տրվել է",
@@ -507,7 +507,9 @@
     "birthRange": "Ծննդյան միջակայք",
     "receivers": "Ստացողներ",
     "all": "Բոլոր մարդիկ",
-    "birthStart": "Ծննդյան ամսաթիվ սկսած"
+    "birthStart": "Ծննդյան ամսաթիվ սկսած",
+    "confirmTechnical": "Վստա՞հ եք, որ ցանկանում եք ստեղծել այս տեխնիկական ծանուցումը:",
+    "confirmPersonal": "Վստա՞հ եք, որ ցանկանում եք ուղարկել այս անհատական ծանուցումը {{name}} օգտատիրոջը:"
   },
   "audit": {
     "id": "Նույնականացման համար",

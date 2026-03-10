@@ -1,17 +1,7 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-  ViewChild,
-} from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, switchMap, tap } from 'rxjs/operators';
-import {
-  AuditResponse,
-  PaginatedListOfAuditResponse,
-} from '../../web-api-client';
+import { AuditResponse, PaginatedListOfAuditResponse } from '../../web-api-client';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuditService, GetAuditQuery } from './audit.service';
@@ -19,14 +9,10 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { DatePipe, formatDate, NgForOf } from '@angular/common';
+import { DatePipe, formatDate, NgClass, NgForOf } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
-import {
-  MatFormField,
-  MatLabel,
-  MatSuffix,
-} from '@angular/material/form-field';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatSelect } from '@angular/material/select';
@@ -42,6 +28,7 @@ import {
 } from '@angular/material/datepicker';
 import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { AppConstants } from '../../core/constants/app.constants';
+import { FilterUtils } from '../../core/utils/filter-utils';
 
 @Component({
   selector: 'app-audit',
@@ -72,6 +59,7 @@ import { AppConstants } from '../../core/constants/app.constants';
     MatEndDate,
     MatStartDate,
     NgForOf,
+    NgClass,
   ],
   templateUrl: './audit.component.html',
   styleUrl: './audit.component.css',
@@ -82,6 +70,7 @@ export class AuditComponent implements OnInit {
   private router = inject(Router);
   private auditService = inject(AuditService);
   filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
   displayedColumns = ['id', 'tableName', 'loggedAt', 'expand'];
   dataSource = new MatTableDataSource<AuditResponse>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -154,25 +143,15 @@ export class AuditComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         debounceTime(800),
-        distinctUntilChanged(
-          (prev, curr) => JSON.stringify(prev) === JSON.stringify(curr),
-        ),
+        distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
         tap((value) => {
           const formattedValue = { ...value };
 
           if (value.dateFrom) {
-            formattedValue.dateFrom = formatDate(
-              value.dateFrom,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
+            formattedValue.dateFrom = formatDate(value.dateFrom, 'yyyy-MM-dd HH:mm', 'hy-AM');
           }
           if (value.dateTo) {
-            formattedValue.dateTo = formatDate(
-              value.dateTo,
-              'yyyy-MM-dd HH:mm',
-              'hy-AM',
-            );
+            formattedValue.dateTo = formatDate(value.dateTo, 'yyyy-MM-dd HH:mm', 'hy-AM');
           }
 
           const currentParams = this.activatedRoute.snapshot.queryParams;
@@ -218,9 +197,7 @@ export class AuditComponent implements OnInit {
   }
 
   checkQueryParams(query: GetAuditQuery) {
-    return (
-      !!query.id || !!query.dateFrom || !!query.dateTo || !!query.tableName
-    );
+    return !!query.id || !!query.dateFrom || !!query.dateTo || !!query.tableName;
   }
 
   patchQueryParams(queryParams) {
@@ -240,7 +217,7 @@ export class AuditComponent implements OnInit {
           .patchValue(new Date(queryParams.dateTo), { emitEvent: false });
       }
     }
-
+    this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }
 
