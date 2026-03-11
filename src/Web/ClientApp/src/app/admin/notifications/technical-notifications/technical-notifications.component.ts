@@ -21,9 +21,11 @@ import {
   MatTableDataSource,
 } from '@angular/material/table';
 import {
+  AuditResponse,
   Language,
   NotificationStatus,
   NotificationTargetUserType,
+  PaginatedListOfAuditResponse,
   PaginatedListOfTechnicalNotificationResponse,
   TechnicalNotificationResponse,
 } from '../../../web-api-client';
@@ -31,7 +33,7 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AppConstants } from '../../../core/constants/app.constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, map, tap } from 'rxjs/operators';
+import { filter, map, switchMap, tap } from 'rxjs/operators';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { DatePipe, formatDate, NgClass, NgTemplateOutlet } from '@angular/common';
 import { GetTechnicalNotificationsQuery } from '../notification.service';
@@ -50,6 +52,7 @@ import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatTabsModule } from '@angular/material/tabs';
 import { FilterUtils } from '../../../core/utils/filter-utils';
+import { GetAuditQuery } from '../../audit/audit.service';
 
 @Component({
   selector: 'app-technical-notifications',
@@ -206,8 +209,8 @@ export class TechnicalNotificationsComponent implements OnInit {
 
   buildFilterForm() {
     this.filterForm = new FormGroup({
-      dateFrom: new FormControl(),
-      dateTo: new FormControl(),
+      startDate: new FormControl(),
+      endDate: new FormControl(),
     });
   }
 
@@ -220,11 +223,11 @@ export class TechnicalNotificationsComponent implements OnInit {
         tap((value) => {
           const formattedValue = { ...value };
 
-          if (value.dateFrom) {
-            formattedValue.dateFrom = formatDate(value.dateFrom, 'yyyy-MM-dd HH:mm', 'hy-AM');
+          if (value.startDate) {
+            formattedValue.startDate = formatDate(value.startDate, 'yyyy-MM-dd HH:mm', 'hy-AM');
           }
-          if (value.dateTo) {
-            formattedValue.dateTo = formatDate(value.dateTo, 'yyyy-MM-dd HH:mm', 'hy-AM');
+          if (value.endDate) {
+            formattedValue.endDate = formatDate(value.endDate, 'yyyy-MM-dd HH:mm', 'hy-AM');
           }
 
           const currentParams = this.#activatedRoute.snapshot.queryParams;
@@ -241,13 +244,15 @@ export class TechnicalNotificationsComponent implements OnInit {
             },
             queryParamsHandling: 'merge',
           });
+
+          this.isLoading = false;
         }),
       )
       .subscribe();
   }
 
   private isDataSame(params: any, formValue: any): boolean {
-    return params.dateFrom === formValue.dateFrom && params.dateTo === formValue.dateTo;
+    return params.startDate === formValue.startDate && params.endDate === formValue.endDate;
   }
 
   clearFilters() {
@@ -265,28 +270,26 @@ export class TechnicalNotificationsComponent implements OnInit {
   }
 
   checkQueryParams(query: GetTechnicalNotificationsQuery) {
-    /*return (
-      //!!query.dateFrom || !!query.dateTo || !!query.tableName
-    );*/
+    return !!query.startDate || !!query.endDate;
   }
 
   patchQueryParams(queryParams) {
-    /* if (!!this.checkQueryParams(queryParams)) {
+    if (!!this.checkQueryParams(queryParams)) {
       this.filterForm.patchValue(queryParams, { emitEvent: false });
       this.filterDrawerOpened.set(true);
 
-      if (queryParams.dateFrom) {
+      if (queryParams.startDate) {
         this.filterForm
-          .get('dateFrom')
-          .patchValue(new Date(queryParams.dateFrom), { emitEvent: false });
+          .get('startDate')
+          .patchValue(new Date(queryParams.startDate), { emitEvent: false });
       }
 
-      if (queryParams.dateTo) {
+      if (queryParams.endDate) {
         this.filterForm
-          .get('dateTo')
-          .patchValue(new Date(queryParams.dateTo), { emitEvent: false });
+          .get('endDate')
+          .patchValue(new Date(queryParams.endDate), { emitEvent: false });
       }
-    }*/
+    }
 
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
 
@@ -315,23 +318,21 @@ export class TechnicalNotificationsComponent implements OnInit {
         filter(Boolean),
         tap((_) => {
           this.isLoading = true;
-          /*
-          this.router.navigate([], {
-            relativeTo: this.activatedRoute,
+          this.#router.navigate([], {
+            relativeTo: this.#activatedRoute,
             queryParams: {
-              ...this.activatedRoute.snapshot.queryParams,
+              ...this.#activatedRoute.snapshot.queryParams,
             },
             queryParamsHandling: 'merge',
           });
-*/
-          this.#router.navigate([], {
+          /*          this.#router.navigate([], {
             relativeTo: this.#activatedRoute,
             queryParams: {
               pageNumber: 1,
             },
             queryParamsHandling: 'merge',
             onSameUrlNavigation: 'reload',
-          });
+          });*/
           this.isLoading = false;
         }),
       )

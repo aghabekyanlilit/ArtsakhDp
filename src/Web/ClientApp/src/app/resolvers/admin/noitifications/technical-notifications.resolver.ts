@@ -1,8 +1,5 @@
 import { ResolveFn } from '@angular/router';
-import {
-  Language,
-  PaginatedListOfTechnicalNotificationResponse,
-} from '../../../web-api-client';
+import { Language, PaginatedListOfTechnicalNotificationResponse } from '../../../web-api-client';
 import { AppConstants } from '../../../core/constants/app.constants';
 import { LanguageSupportService } from '../../../core/services/language-support.service';
 import { inject } from '@angular/core';
@@ -18,7 +15,12 @@ export const technicalNotificationsResolver: ResolveFn<
 
   const languageService = inject(LanguageSupportService);
 
-  query.pageNumber = !!route.queryParams['pageNumber'] ? Number(route.queryParams['pageNumber']) : 1;
+  query.startDate = route.queryParams['startDate'];
+  query.endDate = route.queryParams['endDate'];
+
+  query.pageNumber = !!route.queryParams['pageNumber']
+    ? Number(route.queryParams['pageNumber'])
+    : 1;
   query.pageSize = !!route.queryParams['pageSize']
     ? Number(route.queryParams['pageSize'])
     : AppConstants.DefaultPageSize;
