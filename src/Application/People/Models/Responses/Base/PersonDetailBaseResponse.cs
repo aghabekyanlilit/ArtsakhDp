@@ -39,6 +39,8 @@ public class PersonDetailBaseResponse
     public string? FatherTribeName { get; set; }
     public string? MotherTribeName { get; set; }
     public VerificationStatus VerificationStatus { get; set; }
+    public string? Phone { get; set; }
+    public string? Email { get; set; }
     public List<FileMetadataResponse> PersonFiles { get; set; }
     public List<PersonTranslationResponse> PersonTranslations { get; set; }
 }

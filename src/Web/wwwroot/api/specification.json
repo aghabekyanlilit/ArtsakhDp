@@ -13932,6 +13932,14 @@
           "verificationStatus": {
             "$ref": "#/components/schemas/VerificationStatus"
           },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
           "personFiles": {
             "type": "array",
             "items": {

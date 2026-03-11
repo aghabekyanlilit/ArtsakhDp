@@ -17269,6 +17269,8 @@ export class PersonDetailBaseResponse implements IPersonDetailBaseResponse {
     fatherTribeName?: string | undefined;
     motherTribeName?: string | undefined;
     verificationStatus?: VerificationStatus;
+    phone?: string | undefined;
+    email?: string | undefined;
     personFiles?: FileMetadataResponse[];
     personTranslations?: PersonTranslationResponse[];
 
@@ -17317,6 +17319,8 @@ export class PersonDetailBaseResponse implements IPersonDetailBaseResponse {
             this.fatherTribeName = _data["fatherTribeName"];
             this.motherTribeName = _data["motherTribeName"];
             this.verificationStatus = _data["verificationStatus"];
+            this.phone = _data["phone"];
+            this.email = _data["email"];
             if (Array.isArray(_data["personFiles"])) {
                 this.personFiles = [] as any;
                 for (let item of _data["personFiles"])
@@ -17373,6 +17377,8 @@ export class PersonDetailBaseResponse implements IPersonDetailBaseResponse {
         data["fatherTribeName"] = this.fatherTribeName;
         data["motherTribeName"] = this.motherTribeName;
         data["verificationStatus"] = this.verificationStatus;
+        data["phone"] = this.phone;
+        data["email"] = this.email;
         if (Array.isArray(this.personFiles)) {
             data["personFiles"] = [];
             for (let item of this.personFiles)
@@ -17422,6 +17428,8 @@ export interface IPersonDetailBaseResponse {
     fatherTribeName?: string | undefined;
     motherTribeName?: string | undefined;
     verificationStatus?: VerificationStatus;
+    phone?: string | undefined;
+    email?: string | undefined;
     personFiles?: FileMetadataResponse[];
     personTranslations?: PersonTranslationResponse[];
 }

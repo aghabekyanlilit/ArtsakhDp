@@ -97,7 +97,9 @@ public partial class PersonQueryService
            .Select(u => new
            {
                u.ProfilePhotoId,
-               u.ProfilePhoto
+               u.ProfilePhoto,
+               u.UserName,
+               u.Email
            })
            .FirstOrDefaultAsync(cancellationToken);
 
@@ -178,6 +180,12 @@ public partial class PersonQueryService
         response.BirthplaceResponse = AddressMappings.MapProjectedAddress(birthplaceAddress!, langCode);
         response.RelationshipType = relationshipType;
 
+        if (currentUserService.IsEmployee())
+        {
+            response.Phone = user?.UserName;
+            response.Email = user?.Email;
+        }
+
         return response;
     }
 
@@ -203,9 +211,20 @@ public partial class PersonQueryService
         {
             var user = await context.Users
                .AsNoTracking()
+               .Select(u => new
+               {
+                   u.PersonId,
+                   u.PreferredLanguage,
+                   u.PhoneNumber,
+                   u.Email
+               })
                .FirstOrDefaultAsync(u => u.PersonId == id, cancellationToken);
 
             query.Language = user?.PreferredLanguage;
+        }
+        else if (currentUserService.IsEmployee())
+        {
+            // user will be fetched again later if needed or already fetched in the block above
         }
 
         var personData = await context.People
@@ -252,6 +271,18 @@ public partial class PersonQueryService
         response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
         response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
         response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
+
+        if (currentUserService.IsEmployee())
+        {
+            var user = await context.Users
+                .AsNoTracking()
+                .Where(u => u.PersonId == id)
+                .Select(u => new { u.PhoneNumber, u.Email })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            response.Phone = user?.PhoneNumber;
+            response.Email = user?.Email;
+        }
 
         return response;
     }
