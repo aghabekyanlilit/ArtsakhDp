@@ -11,4 +11,5 @@ public class ConversationParticipant : BaseEntity
 
     public DateTimeOffset JoinedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? LastReadAt { get; set; }
+    public DateTimeOffset? LeftAt { get; set; }
 }

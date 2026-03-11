@@ -12953,6 +12953,7 @@ export enum UserConversationStatus {
     Active = 0,
     Blocked = 1,
     Merged = 2,
+    Left = 3,
 }
 
 export class DeleteConversationCommand implements IDeleteConversationCommand {

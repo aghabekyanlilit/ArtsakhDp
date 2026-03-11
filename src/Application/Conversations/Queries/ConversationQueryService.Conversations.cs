@@ -3,7 +3,9 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.Conversations;
 
@@ -28,6 +30,7 @@ public partial class ConversationQueryService
                  c.Id,
                  c.CreatedAt,
                  LastMessageCreatedAt = c.Messages
+                     .Where(m => c.Participants.Any(p => p.UserId == currentUserId && (p.LeftAt == null || m.CreatedAt <= p.LeftAt)))
                      .OrderByDescending(m => m.CreatedAt)
                      .Select(m => (DateTimeOffset?)m.CreatedAt)
                      .FirstOrDefault()
@@ -61,6 +64,7 @@ public partial class ConversationQueryService
                     c.GroupPhoto.Extenstion
                 } : null,
                 LastMessage = c.Messages
+                    .Where(m => c.Participants.Any(p => p.UserId == currentUserId && (p.LeftAt == null || m.CreatedAt <= p.LeftAt)))
                     .OrderByDescending(m => m.CreatedAt)
                     .Select(m => new
                     {
@@ -98,9 +102,9 @@ public partial class ConversationQueryService
                         MergedToUserId = p.User.Person.MergedToPersonId,
                     })
                     .FirstOrDefault(),
-                UserLastReadAt = c.Participants
+                UserParticipant = c.Participants
                     .Where(p => p.UserId == currentUserId)
-                    .Select(p => p.LastReadAt)
+                    .Select(p => new { p.LastReadAt, p.LeftAt })
                     .FirstOrDefault(),
                 IsCurrentUserAdmin = c.CreatedBy == currentUserId
             })
@@ -185,7 +189,8 @@ public partial class ConversationQueryService
                         LastReadAt = c.OtherParticipant?.LastReadAt,
                         ProfilePhoto = profilePhoto,
                         PhoneNumber = c.OtherParticipant?.UserName ?? "",
-                        Status = c.OtherParticipant?.IsBlocked ?? false ? UserConversationStatus.Blocked : UserConversationStatus.Active,
+                        Status = c.OtherParticipant?.IsBlocked ?? false ? UserConversationStatus.Blocked : 
+                                 c.UserParticipant?.LeftAt != null ? UserConversationStatus.Left : UserConversationStatus.Active,
                         IsBlockedByMe = c.OtherParticipant?.IsBlockedByMe ?? false
                     },
                     LastMessage = c.LastMessage == null ? null : new ChatMessageResponse
@@ -201,7 +206,8 @@ public partial class ConversationQueryService
                         ? 0
                         : c.Conversation.Messages.Count(m =>
                             m.SenderId != currentUserId &&
-                            m.CreatedAt > (c.UserLastReadAt ?? DateTimeOffset.MinValue)),
+                            m.CreatedAt > (c.UserParticipant?.LastReadAt ?? DateTimeOffset.MinValue) &&
+                            (c.UserParticipant?.LeftAt == null || m.CreatedAt <= c.UserParticipant.LeftAt)),
                     IsGroupAdmin = c.IsCurrentUserAdmin
                 };
             })
@@ -246,7 +252,7 @@ public partial class ConversationQueryService
                 (u.EmployeeProfile != null && (
                     (u.EmployeeProfile.FirstName.ToLower() + " " + u.EmployeeProfile.LastName.ToLower()) == search ||
                     (u.EmployeeProfile.LastName.ToLower() + " " + u.EmployeeProfile.FirstName.ToLower()) == search))
-            ))
+            ) && !context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)))
             .Select(u => new
             {
                 User = u,
