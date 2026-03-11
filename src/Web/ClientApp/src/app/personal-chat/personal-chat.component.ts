@@ -189,6 +189,18 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         setTimeout(() => {
           this.chatWindow?.scrollToBottom();
         });
+
+        // Update participant count if a member was added, removed, or left
+        if (msg.message.isSystemMessage && typeof msg.message.body === 'string') {
+          const bodyStr = msg.message.body;
+          if (
+            bodyStr.includes('SYS_MSG_USER_ADDED') ||
+            bodyStr.includes('SYS_MSG_USER_REMOVED') ||
+            bodyStr.includes('SYS_MSG_USER_LEFT')
+          ) {
+            this.fetchGroupParticipantCount(msg.conversationId);
+          }
+        }
       }
     });
 
@@ -460,10 +472,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       if (conv.type === 3) {
         // ConversationType.Group = 3
         console.log('this is group');
-        this.#conversationParticipantsClient
-          .conversationParticipants_GetGroupParticipants(convId, undefined, 1, 999)
-          .pipe(takeUntilDestroyed(this.#destroyRef))
-          .subscribe((res) => this.activeChatParticipantCount.set(res.items.length));
+        this.fetchGroupParticipantCount(convId);
       }
 
       this.loadingMessages.set(true);
@@ -472,6 +481,13 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     } else {
       // New chat. Wait for user to send the first message to create the conversation.
     }
+  }
+
+  fetchGroupParticipantCount(conversationId: string) {
+    this.#conversationParticipantsClient
+      .conversationParticipants_GetGroupParticipants(conversationId, undefined, 1, 999)
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe((res) => this.activeChatParticipantCount.set(res.items.length));
   }
 
   clearSearch() {
