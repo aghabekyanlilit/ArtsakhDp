@@ -24,6 +24,8 @@ export class FilterUtils {
             else if (normalizedKey.startsWith('max')) baseKey = normalizedKey.slice(3) || normalizedKey;
             else if (normalizedKey.startsWith('from') && normalizedKey.length > 4) baseKey = normalizedKey.slice(4);
             else if (normalizedKey.startsWith('to') && normalizedKey.length > 2) baseKey = normalizedKey.slice(2);
+            else if (normalizedKey.startsWith('start') && normalizedKey.length > 5) baseKey = normalizedKey.slice(5);
+            else if (normalizedKey.startsWith('end') && normalizedKey.length > 3) baseKey = normalizedKey.slice(3);
 
             // Handle common range suffixes (can be combined with prefixes, so we check baseKey)
             if (baseKey.endsWith('start')) baseKey = baseKey.substring(0, baseKey.length - 5);

@@ -8,9 +8,11 @@ export class PaginatedQuery {
 }
 
 export class GetTechnicalNotificationsQuery extends PaginatedQuery {
+  language: Language;
+  startDate: string;
+  endDate: string;
   pageNumber: number;
   pageSize: number;
-  language: Language;
 }
 
 export class GetUserNotificationsForUserQuery extends PaginatedQuery {
@@ -35,7 +37,8 @@ export class NotificationService {
   getTechnicalNotifications(query: GetTechnicalNotificationsQuery) {
     return this.#service.notifications_GetTechnicalNotifications(
       query.language,
-      null, null,
+      query.startDate,
+      query.endDate,
       query.pageNumber,
       query.pageSize,
     );

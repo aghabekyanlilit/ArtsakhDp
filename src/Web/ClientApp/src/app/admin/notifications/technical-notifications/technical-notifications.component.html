@@ -1,15 +1,19 @@
 <div class="p-20 flex-row gap-20">
-  <button mat-stroked-button (click)="openCreateDianlog()">
-    <mat-icon class="material-icons-outlined">add</mat-icon>
-    {{ 'nots.sendTechnicalNotification' | translate }}
-  </button>
-  <button type="button" mat-stroked-button (click)="drawer.toggle()"
-    [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }">
+  <button
+    type="button"
+    mat-stroked-button
+    (click)="drawer.toggle()"
+    [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }"
+  >
     <mat-icon>filter_list</mat-icon>
     {{ 'table.filters' | translate }}
     @if (activeFiltersCount() > 0) {
-    ({{ activeFiltersCount() }})
+      ({{ activeFiltersCount() }})
     }
+  </button>
+  <button mat-stroked-button (click)="openCreateDianlog()">
+    <mat-icon class="material-icons-outlined">add</mat-icon>
+    {{ 'nots.sendTechnicalNotification' | translate }}
   </button>
 </div>
 
@@ -22,12 +26,16 @@
           <mat-icon>close</mat-icon>
         </button>
       </div>
-      <form class="flex-column-center filters" [formGroup]="filterForm" (keydown.enter)="$event.preventDefault()">
+      <form
+        class="flex-column-center filters"
+        [formGroup]="filterForm"
+        (keydown.enter)="$event.preventDefault()"
+      >
         <mat-form-field appearance="outline" class="w-100">
-          <mat-label>{{ 'audit.loggedAt' | translate }}</mat-label>
+          <mat-label>{{ 'dateRange' | translate }}</mat-label>
           <mat-date-range-input [rangePicker]="picker">
-            <input matStartDate formControlName="dateFrom" placeholder="Start date" />
-            <input matEndDate formControlName="dateTo" placeholder="End date" />
+            <input matStartDate formControlName="startDate" placeholder="Start date" />
+            <input matEndDate formControlName="endDate" placeholder="End date" />
           </mat-date-range-input>
           <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-date-range-picker #picker></mat-date-range-picker>
@@ -39,20 +47,25 @@
     </div>
   </mat-drawer>
   <div class="flex-column gap-16 p-20">
-    <mat-tab-group animationDuration="700ms" [selectedIndex]="languageTabIndex"
-      (selectedIndexChange)="onTabChange($event)">
+    <mat-tab-group
+      animationDuration="700ms"
+      [selectedIndex]="languageTabIndex"
+      (selectedIndexChange)="onTabChange($event)"
+    >
       @for (lang of languages; track lang.enum) {
-      <mat-tab [label]="lang.label">
-        <div class="pt-20">
-          <ng-container *ngTemplateOutlet="
+        <mat-tab [label]="lang.label">
+          <div class="pt-20">
+            <ng-container
+              *ngTemplateOutlet="
                 table;
                 context: {
                   dataSource: dataSource,
                 }
-              ">
-          </ng-container>
-        </div>
-      </mat-tab>
+              "
+            >
+            </ng-container>
+          </div>
+        </mat-tab>
       }
     </mat-tab-group>
   </div>
@@ -79,8 +92,12 @@
         </th>
 
         <td mat-cell *matCellDef="let element">
-          <div class="ellipsis" [matTooltip]="getPlainText(element.body)" matTooltipPosition="above"
-            [innerHTML]="element.body"></div>
+          <div
+            class="ellipsis"
+            [matTooltip]="getPlainText(element.body)"
+            matTooltipPosition="above"
+            [innerHTML]="element.body"
+          ></div>
         </td>
       </ng-container>
 
@@ -117,8 +134,8 @@
         </th>
         <td mat-cell *matCellDef="let element">
           {{
-          'NotificationTargetUserType.' + NotificationTargetUserType[element.targetUserType]
-          | translate
+            'NotificationTargetUserType.' + NotificationTargetUserType[element.targetUserType]
+              | translate
           }}
         </td>
       </ng-container>
@@ -142,13 +159,20 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
     </table>
   </div>
-  <mat-paginator #paginator (page)="onPageChange($event)" [length]="length" [pageSize]="pageSize"
-    [pageSizeOptions]="ItemsPerPages" [showFirstLastButtons]="true" [pageIndex]="pageIndex">
+  <mat-paginator
+    #paginator
+    (page)="onPageChange($event)"
+    [length]="length"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="ItemsPerPages"
+    [showFirstLastButtons]="true"
+    [pageIndex]="pageIndex"
+  >
   </mat-paginator>
 </ng-template>
 
 @if (isLoading) {
-<div class="mat-spinner-container">
-  <app-loader></app-loader>
-</div>
+  <div class="mat-spinner-container">
+    <app-loader></app-loader>
+  </div>
 }
