@@ -1,7 +1,15 @@
-<div class="p-20">
+<div class="p-20 flex-row gap-20">
   <button mat-stroked-button (click)="openCreateDianlog()">
     <mat-icon class="material-icons-outlined">add</mat-icon>
     {{ 'nots.sendTechnicalNotification' | translate }}
+  </button>
+  <button type="button" mat-stroked-button (click)="drawer.toggle()"
+    [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }">
+    <mat-icon>filter_list</mat-icon>
+    {{ 'table.filters' | translate }}
+    @if (activeFiltersCount() > 0) {
+    ({{ activeFiltersCount() }})
+    }
   </button>
 </div>
 

@@ -55,9 +55,17 @@
   </mat-drawer>
   <div>
     <div class="p-20">
-      <button type="button" mat-stroked-button (click)="drawer.toggle()">
+      <button
+        type="button"
+        mat-stroked-button
+        (click)="drawer.toggle()"
+        [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }"
+      >
         <mat-icon>filter_list</mat-icon>
         {{ 'table.filters' | translate }}
+        @if (activeFiltersCount() > 0) {
+          ({{ activeFiltersCount() }})
+        }
       </button>
     </div>
 
@@ -87,6 +95,63 @@
           </th>
           <td mat-cell *matCellDef="let element">
             {{ element.socialCard }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'notifications.title' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <span class="ellipsis" [matTooltip]="element.title">{{ element.title }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="body">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'notifications.description' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <div
+              class="ellipsis"
+              [matTooltip]="getPlainText(element.body)"
+              matTooltipPosition="above"
+              [innerHTML]="element.body"
+            ></div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="sendingTypes">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'notifications.sendingType' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">
+            @for (type of element.sendingTypes; track type) {
+              <div class="sending-types">
+                <mat-icon class="material-symbols-outlined">
+                  {{ sendingTypeIcons[type] }}
+                </mat-icon>
+                <span>{{ 'notifications.' + sendingType[type] | translate }}</span>
+              </div>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'account.email' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.email }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="phoneNumber">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'account.phone' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.phoneNumber }}
           </td>
         </ng-container>
 

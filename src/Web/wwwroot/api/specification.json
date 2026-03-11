@@ -13578,6 +13578,20 @@
           },
           "userId": {
             "type": "string"
+          },
+          "sendingTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneNumber": {
+            "type": "string",
+            "nullable": true
           }
         }
       },

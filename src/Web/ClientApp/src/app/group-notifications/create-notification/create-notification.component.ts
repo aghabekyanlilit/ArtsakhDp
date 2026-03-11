@@ -99,7 +99,11 @@ export class Addresses {
   providers: [
     DatePipe,
     provideNativeDateAdapter(),
-    { provide: MAT_DATE_LOCALE, useValue: 'hy-AM' },
+    {
+      provide: MAT_DATE_LOCALE,
+      useFactory: (languageService: LanguageSupportService) => languageService.localeMappingValue,
+      deps: [LanguageSupportService],
+    },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

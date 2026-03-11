@@ -12,13 +12,13 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
-import { DatePipe, NgClass, NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
+import { DatePipe, formatDate, NgClass, NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { concatMap, debounceTime, filter, finalize, Subject, takeUntil, throwError } from 'rxjs';
 import {
-    DisableUserCommand,
+  DisableUserCommand,
   IdentityDocumentType,
   InformationType,
   Language,
@@ -26,15 +26,25 @@ import {
   UsersClient,
   VerificationStatus,
 } from '../../web-api-client';
+import { LanguageSupportService } from '../../core/services/language-support.service';
 import { Role } from '../../core/enums/role.enum';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { catchError, distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
 import { AddressFormComponent } from '../../shared/address-form/address-form.component';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import {
-  MatDatepicker,
-  MatDatepickerInput,
+  DateAdapter,
+  MAT_DATE_LOCALE,
+  MatNativeDateModule,
+  provideNativeDateAdapter,
+} from '@angular/material/core';
+import {
+  MatDatepickerModule,
   MatDatepickerToggle,
+  MatDateRangeInput,
+  MatDateRangePicker,
+  MatStartDate,
+  MatEndDate,
 } from '@angular/material/datepicker';
 import { TranslateDataComponent } from './translate-data/translate-data.component';
 import { Messages } from '../../core/constants/messages';
@@ -53,6 +63,7 @@ import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component
 import { AppConstants } from '../../core/constants/app.constants';
 import { AddPersonalNotificationComponent } from './personal-notifications/add-personal-notification/add-personal-notification.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { FilterUtils } from '../../core/utils/filter-utils';
 
 export interface StatusTab {
   tab: number;
@@ -84,8 +95,6 @@ export interface StatusTab {
     DatePipe,
     AddressFormComponent,
     NgxIntlTelInputModule,
-    MatDatepicker,
-    MatDatepickerInput,
     MatDatepickerToggle,
     RouterLink,
     HasPermissionDirective,
@@ -95,11 +104,30 @@ export interface StatusTab {
     NgForOf,
     LoaderComponent,
     EmptyViewComponent,
+    MatDateRangeInput,
+    MatDateRangePicker,
+    MatStartDate,
+    MatEndDate,
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css',
+  providers: [
+    DatePipe,
+    provideNativeDateAdapter(),
+    {
+      provide: MAT_DATE_LOCALE,
+      useFactory: (languageService: LanguageSupportService) => languageService.localeMappingValue,
+      deps: [LanguageSupportService],
+    },
+  ],
 })
 export class PeopleComponent implements OnInit {
+  constructor(
+    private _adapter: DateAdapter<any>,
+    private _languageService: LanguageSupportService,
+  ) {
+    this._adapter.setLocale(this._languageService.localeMappingValue);
+  }
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
   showFiller = false;
@@ -113,6 +141,7 @@ export class PeopleComponent implements OnInit {
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
   isLoading = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
   #userData = this.#user.user;
   #onDestroy = new Subject<void>();
 
@@ -147,6 +176,7 @@ export class PeopleComponent implements OnInit {
   selectedIndex = signal<number>(0);
   filterDrawerOpened = signal<boolean>(false);
   languages = Object.keys(Language).filter((key) => !isNaN(Number(key)));
+  identityDocumentTypes = Object.keys(IdentityDocumentType).filter((key) => !isNaN(Number(key)));
 
   roles = Object.values(Role);
   statusTabs: StatusTab[] = [
@@ -203,6 +233,7 @@ export class PeopleComponent implements OnInit {
 
   ngOnInit() {
     this.buildFilterForm();
+    this.handleShowBaseOnlyLogic();
     this.subscribeToFilter();
 
     this.#activatedRoute.data
@@ -253,15 +284,50 @@ export class PeopleComponent implements OnInit {
       .pipe(
         debounceTime(500),
         takeUntilDestroyed(this.destroyRef),
-        tap((value) => {
-          this.isLoading.set(true);
+        distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
+        tap((_) => {
+          const value = this.filterForm.getRawValue();
           const queryParams = {
             ...value,
             ...value.address,
             pageNumber: 1,
-            //  ...this.#activatedRoute.snapshot.queryParams
           };
-          delete queryParams.address; // optional: remove nested object
+
+          if (queryParams.birthdateStart instanceof Date) {
+            queryParams.birthdateStart = formatDate(
+              queryParams.birthdateStart,
+              'yyyy-MM-dd HH:mm',
+              this._languageService.localeMappingValue || 'hy-AM',
+            );
+          }
+
+          if (queryParams.birthdateEnd instanceof Date) {
+            queryParams.birthdateEnd = formatDate(
+              queryParams.birthdateEnd,
+              'yyyy-MM-dd HH:mm',
+              this._languageService.localeMappingValue || 'hy-AM',
+            );
+          }
+
+          const currentParams = this.#activatedRoute.snapshot.queryParams;
+
+          if (queryParams.showBaseOnly === false || queryParams.showBaseOnly === undefined) {
+            queryParams.showBaseOnly = null;
+          }
+
+          if (queryParams.isUser === null || queryParams.isUser === undefined) {
+            queryParams.isUser = null;
+          }
+
+          const isSame = Object.keys(queryParams).every((key) => {
+            if (key === 'address') return true;
+            return String(queryParams[key] || '') === String(currentParams[key] || '');
+          });
+
+          if (isSame) return;
+          this.isLoading.set(true);
+          delete queryParams.address;
+
           this.#router.navigate([], {
             relativeTo: this.#activatedRoute,
             queryParams: queryParams,
@@ -338,12 +404,36 @@ export class PeopleComponent implements OnInit {
     });
   }
 
+  handleShowBaseOnlyLogic() {
+    this.filterForm
+      .get('language')
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((language) => {
+        const showBaseOnly = this.filterForm.get('showBaseOnly');
+        if (language) {
+          showBaseOnly.enable();
+        } else {
+          showBaseOnly.patchValue(false, { emitEvent: false });
+          showBaseOnly.disable();
+        }
+      });
+
+    // Initial state
+    if (!this.filterForm.get('language').value) {
+      this.filterForm.get('showBaseOnly').disable();
+    }
+  }
+
   get address(): FormGroup {
     return this.filterForm.get('address') as FormGroup;
   }
 
   clearFilters() {
     this.filterForm.reset();
+  }
+
+  clearValue(controlName: string) {
+    this.filterForm.get(controlName)?.reset();
   }
 
   export() {
@@ -462,6 +552,7 @@ export class PeopleComponent implements OnInit {
       ? this.statusTabs.find((x) => x.status == queryParams.status).tab
       : 0;
     this.selectedIndex.set(selectedTab);
+    this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
     this.columnDefinitions.find((c) => c.def == 'status').visible = this.selectedIndex() == 0;
     this.columnDefinitions.find((c) => c.def == 'identityDocumentNumber').visible =
       this.selectedIndex() != 1;
@@ -470,19 +561,33 @@ export class PeopleComponent implements OnInit {
 
     if (!!this.checkQueryParams(queryParams)) {
       const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
-      this.filterForm.patchValue(
-        {
-          ...rest,
-          address: { republicId, provinceId, communityId, streetAndNumber },
-        },
-        { emitEvent: false },
-      );
+
+      const patchValue: any = {
+        ...rest,
+        address: { republicId, provinceId, communityId, streetAndNumber },
+      };
+
+      if (rest.birthdateStart) {
+        patchValue.birthdateStart = new Date(rest.birthdateStart);
+      }
+      if (rest.birthdateEnd) {
+        patchValue.birthdateEnd = new Date(rest.birthdateEnd);
+      }
+
+      this.filterForm.patchValue(patchValue, { emitEvent: false });
 
       this.filterForm
         .get('showBaseOnly')
-        .patchValue(queryParams.showBaseOnly ? queryParams.showBaseOnly == 'true' : null, {
+        .patchValue(queryParams.showBaseOnly ? queryParams.showBaseOnly == 'true' : false, {
           emitEvent: false,
         });
+
+      if (rest.language) {
+        this.filterForm.get('showBaseOnly').enable();
+      } else {
+        this.filterForm.get('showBaseOnly').patchValue(false, { emitEvent: false });
+        this.filterForm.get('showBaseOnly').disable();
+      }
 
       this.filterForm
         .get('isUser')

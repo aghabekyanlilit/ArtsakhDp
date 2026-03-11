@@ -4,7 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { GetLandsQuery, LostPropertiesService } from '../lost-properties.service';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import {
-    InformationType,
+  InformationType,
   LandInfoResponse,
   LandType,
   PaginatedListOfLandInfoResponse,
@@ -31,7 +31,7 @@ import { MatInput } from '@angular/material/input';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatSelect } from '@angular/material/select';
 import { MatTab, MatTabGroup, MatTabLabel } from '@angular/material/tabs';
-import { NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ChangeStatusComponent, ChangeStatusData } from '../change-status/change-status.component';
@@ -43,6 +43,7 @@ import { SnackbarService } from '../../../core/services/snackbar.service';
 import { VerificationStatusComponent } from '../../../shared/verification-status/verification-status.component';
 import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../../core/constants/app.constants';
+import { FilterUtils } from '../../../core/utils/filter-utils';
 
 @Component({
   selector: 'app-lands',
@@ -80,6 +81,7 @@ import { AppConstants } from '../../../core/constants/app.constants';
     MatMenuTrigger,
     VerificationStatusComponent,
     EmptyViewComponent,
+    NgClass,
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css',
@@ -94,6 +96,7 @@ export class LandsComponent implements OnInit {
   private snackbar = inject(SnackbarService);
   protected readonly landType = LandType;
   filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
   selectedIndex = signal<number>(0);
   displayedColumns = [
     'code',
@@ -318,6 +321,7 @@ export class LandsComponent implements OnInit {
       );
       this.filterDrawerOpened.set(true);
     }
+    this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
 
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }

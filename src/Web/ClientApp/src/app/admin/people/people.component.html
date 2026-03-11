@@ -7,19 +7,7 @@
           <mat-icon>close</mat-icon>
         </button>
       </div>
-      <form
-        class="flex-column-center filters"
-        [formGroup]="filterForm"
-        (keydown.enter)="$event.preventDefault()"
-      >
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.language' | translate }}</mat-label>
-          <mat-select formControlName="language">
-            <mat-option *ngFor="let language of languages" [value]="language">
-              {{ 'languages.' + Language[language] | translate }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+      <form class="flex-column-center filters" [formGroup]="filterForm" (keydown.enter)="$event.preventDefault()">
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.firstName' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="firstName" />
@@ -44,35 +32,41 @@
           <mat-label>{{ 'person.ssn' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="socialCard" />
         </mat-form-field>
-        <mat-form-field appearance="outline" class="">
+
+        <mat-form-field appearance="outline">
           <mat-label>{{ 'person.identityDocumentType' | translate }}</mat-label>
           <mat-select formControlName="identityDocumentType">
-            <mat-option>--</mat-option>
-            <mat-option [value]="IdentityDocumentType.Passport">{{
-              'person.passport' | translate
-            }}</mat-option>
-            <mat-option [value]="IdentityDocumentType.BirthCertificate">
-              {{ 'person.birthCertificate' | translate }}
+            <mat-option *ngFor="let item of identityDocumentTypes" [value]="item">
+              {{
+              'person.' +
+              (IdentityDocumentType[item].charAt(0).toLowerCase() +
+              IdentityDocumentType[item].slice(1)) | translate
+              }}
             </mat-option>
           </mat-select>
+          <button mat-icon-button matSuffix type="button" *ngIf="filterForm.get('identityDocumentType')?.value !== null"
+            (click)="clearValue('identityDocumentType'); $event.stopPropagation()">
+            <mat-icon>close</mat-icon>
+          </button>
         </mat-form-field>
+
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.identityDocumentNumber' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="identityDocumentNumber" />
         </mat-form-field>
         <div class="w-100">{{ 'person.birthdate' | translate }}</div>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.birthdateStart' | translate }}</mat-label>
-          <input matInput [matDatepicker]="birthdateStart" formControlName="birthdateStart" />
-          <mat-datepicker-toggle matIconSuffix [for]="birthdateStart"></mat-datepicker-toggle>
-          <mat-datepicker #birthdateStart></mat-datepicker>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>{{ 'dateRange' | translate }}</mat-label>
+          <mat-date-range-input [rangePicker]="picker">
+            <input matStartDate formControlName="birthdateStart" placeholder="Start date" />
+            <input matEndDate formControlName="birthdateEnd" placeholder="End date" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-date-range-picker #picker></mat-date-range-picker>
         </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'person.birthdateEnd' | translate }}</mat-label>
-          <input matInput [matDatepicker]="birthdateEnd" formControlName="birthdateEnd" />
-          <mat-datepicker-toggle matIconSuffix [for]="birthdateEnd"></mat-datepicker-toggle>
-          <mat-datepicker #birthdateEnd></mat-datepicker>
-        </mat-form-field>
+
+        <div class="w-100">{{ 'person.registrationAddress' | translate }}</div>
         <app-address-form [formGroup]="address" class="address"></app-address-form>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.hasAccount' | translate }}</mat-label>
@@ -80,14 +74,23 @@
             <mat-option [value]="true">{{ 'person.authorized' | translate }}</mat-option>
             <mat-option [value]="false">{{ 'person.unauthorized' | translate }}</mat-option>
           </mat-select>
+          <button mat-icon-button matSuffix type="button" *ngIf="filterForm.get('isUser')?.value !== null"
+            (click)="clearValue('isUser'); $event.stopPropagation()">
+            <mat-icon>close</mat-icon>
+          </button>
         </mat-form-field>
+
         <mat-form-field appearance="outline">
           <mat-label>{{ 'person.language' | translate }}</mat-label>
           <mat-select formControlName="language">
-            <mat-option *ngFor="let language of languages" [value]="Language[language]">
+            <mat-option *ngFor="let language of languages" [value]="language">
               {{ 'languages.' + Language[language] | translate }}
             </mat-option>
           </mat-select>
+          <button mat-icon-button matSuffix type="button" *ngIf="filterForm.get('language')?.value !== null"
+            (click)="clearValue('language'); $event.stopPropagation()">
+            <mat-icon>close</mat-icon>
+          </button>
         </mat-form-field>
         <mat-checkbox formControlName="showBaseOnly" class="w-100">
           {{ 'people.showBaseOnly' | translate }}
@@ -100,9 +103,13 @@
   </mat-drawer>
   <div class="flex-column gap-16 p-20">
     <div class="flex-row-between">
-      <button type="button" mat-stroked-button (click)="drawer.toggle()">
+      <button type="button" mat-stroked-button (click)="drawer.toggle()"
+        [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }">
         <mat-icon>filter_list</mat-icon>
         {{ 'table.filters' | translate }}
+        @if (activeFiltersCount() > 0) {
+        ({{ activeFiltersCount() }})
+        }
       </button>
       <div class="flex-row gap-20">
         <button mat-stroked-button [matMenuTriggerFor]="menu">
@@ -115,9 +122,9 @@
           </div>
           <div class="flex-column">
             @for (cd of columnDefinitions; track cd.def) {
-              <mat-checkbox (click)="$event.stopPropagation()" [(ngModel)]="cd.visible">
-                {{ 'person.' + cd.def | translate }}
-              </mat-checkbox>
+            <mat-checkbox (click)="$event.stopPropagation()" [(ngModel)]="cd.visible">
+              {{ 'person.' + cd.def | translate }}
+            </mat-checkbox>
             }
           </div>
         </mat-menu>
@@ -145,35 +152,29 @@
         </mat-menu>
       </div>
     </div>
-    <mat-tab-group
-      mat-stretch-tabs="false"
-      mat-align-tabs="start"
-      (selectedIndexChange)="onTabChange($event)"
-      [selectedIndex]="selectedIndex()"
-    >
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" (selectedIndexChange)="onTabChange($event)"
+      [selectedIndex]="selectedIndex()">
       @for (tab of statusTabs; track tab) {
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <div class="flex-row-center gap-10">
-              <mat-icon class="material-icons-outlined">{{ tab.icon }}</mat-icon>
-              {{
-                'people.stages.' + (tab.status == null ? 'All' : VerificationStatus[tab.status])
-                  | translate
-              }}
-            </div>
-          </ng-template>
-          <ng-container
-            *ngTemplateOutlet="
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <div class="flex-row-center gap-10">
+            <mat-icon class="material-icons-outlined">{{ tab.icon }}</mat-icon>
+            {{
+            'people.stages.' + (tab.status == null ? 'All' : VerificationStatus[tab.status])
+            | translate
+            }}
+          </div>
+        </ng-template>
+        <ng-container *ngTemplateOutlet="
               table;
               context: {
                 dataSource: dataSource,
                 isDisabled: false,
                 status: tab.status,
               }
-            "
-          >
-          </ng-container>
-        </mat-tab>
+            ">
+        </ng-container>
+      </mat-tab>
       }
     </mat-tab-group>
   </div>
@@ -226,20 +227,20 @@
         </th>
         <td mat-cell *matCellDef="let element">
           @if (
-            !element?.registrationAddressResponse?.republicName &&
-            !element?.registrationAddressResponse?.provinceName &&
-            !element?.registrationAddressResponse?.communityName &&
-            !element?.registrationAddressResponse?.streetAndNumber
+          !element?.registrationAddressResponse?.republicName &&
+          !element?.registrationAddressResponse?.provinceName &&
+          !element?.registrationAddressResponse?.communityName &&
+          !element?.registrationAddressResponse?.streetAndNumber
           ) {
-            -
+          -
           } @else {
-            {{ element?.registrationAddressResponse?.republicName }}
-            {{ element?.registrationAddressResponse?.provinceName ? ',' : '' }}
-            {{ element?.registrationAddressResponse?.provinceName }}
-            {{ element?.registrationAddressResponse?.communityName ? ',' : '' }}
-            {{ element?.registrationAddressResponse?.communityName }}
-            {{ element?.registrationAddressResponse?.streetAndNumber ? ',' : '' }}
-            {{ element?.registrationAddressResponse?.streetAndNumber }}
+          {{ element?.registrationAddressResponse?.republicName }}
+          {{ element?.registrationAddressResponse?.provinceName ? ',' : '' }}
+          {{ element?.registrationAddressResponse?.provinceName }}
+          {{ element?.registrationAddressResponse?.communityName ? ',' : '' }}
+          {{ element?.registrationAddressResponse?.communityName }}
+          {{ element?.registrationAddressResponse?.streetAndNumber ? ',' : '' }}
+          {{ element?.registrationAddressResponse?.streetAndNumber }}
           }
         </td>
       </ng-container>
@@ -272,7 +273,7 @@
             <mat-icon class="material-symbols-outlined">account_box</mat-icon>
             <span>{{
               (element.isUser ? 'person.authorized' : 'person.unauthorized') | translate
-            }}</span>
+              }}</span>
           </div>
         </td>
       </ng-container>
@@ -284,9 +285,9 @@
         </th>
         <td mat-cell *matCellDef="let element">
           @if (element.isPreverified) {
-            <mat-icon class="material-icons-outlined pre-verified">beenhere</mat-icon>
+          <mat-icon class="material-icons-outlined pre-verified">beenhere</mat-icon>
           } @else {
-            -
+          -
           }
         </td>
       </ng-container>
@@ -306,11 +307,7 @@
           {{ 'table.actions' | translate }}
         </th>
         <td mat-cell *matCellDef="let element">
-          <button
-            mat-icon-button
-            [matMenuTriggerFor]="menuActions"
-            [matMenuTriggerData]="{ element: element }"
-          >
+          <button mat-icon-button [matMenuTriggerFor]="menuActions" [matMenuTriggerData]="{ element: element }">
             <mat-icon>more_vert</mat-icon>
           </button>
         </td>
@@ -318,10 +315,7 @@
 
       <!-- No results row -->
       <tr class="mat-row" *matNoDataRow>
-        <td
-          [attr.colspan]="getDisplayedColumns().length"
-          style="text-align: center; padding: 20px 0"
-        >
+        <td [attr.colspan]="getDisplayedColumns().length" style="text-align: center; padding: 20px 0">
           <app-empty-view [withButton]="false" [imageHeight]="100"></app-empty-view>
         </td>
       </tr>
@@ -329,30 +323,17 @@
       <tr mat-row *matRowDef="let row; columns: getDisplayedColumns()"></tr>
     </table>
   </div>
-  <mat-paginator
-    #paginator
-    class="demo-paginator"
-    (page)="handlePageEvent($event)"
-    [length]="length"
-    [pageSize]="pageSize"
-    [disabled]="disabled"
-    [showFirstLastButtons]="showFirstLastButtons"
-    [pageSizeOptions]="showPageSizeOptions ? pageSizeOptions : []"
-    [hidePageSize]="hidePageSize"
-    [pageIndex]="pageIndex"
-    aria-label="Select page"
-  >
+  <mat-paginator #paginator class="demo-paginator" (page)="handlePageEvent($event)" [length]="length"
+    [pageSize]="pageSize" [disabled]="disabled" [showFirstLastButtons]="showFirstLastButtons"
+    [pageSizeOptions]="showPageSizeOptions ? pageSizeOptions : []" [hidePageSize]="hidePageSize" [pageIndex]="pageIndex"
+    aria-label="Select page">
   </mat-paginator>
 </ng-template>
 
 <mat-menu #menuActions="matMenu">
   <ng-template matMenuContent let-element="element">
-    <button
-      mat-menu-item
-      class="flat-icon-button"
-      *ngIf="element.status !== VerificationStatus.None"
-      (click)="openStatusHistory(element.personId)"
-    >
+    <button mat-menu-item class="flat-icon-button" *ngIf="element.status !== VerificationStatus.None"
+      (click)="openStatusHistory(element.personId)">
       <mat-icon class="material-icons-outlined">history</mat-icon>
       {{ 'people.statusHistory' | translate }}
     </button>
@@ -360,50 +341,27 @@
       {{ 'details' | translate }}
       <mat-icon class="material-icons-outlined">info</mat-icon>
     </button>
-    <button
-      mat-menu-item
-      class="flat-icon-button"
-      *ngIf="element.isUser"
-      [routerLink]="[element.personId, 'family']"
-    >
+    <button mat-menu-item class="flat-icon-button" *ngIf="element.isUser" [routerLink]="[element.personId, 'family']">
       {{ 'navbar.family' | translate }}
       <mat-icon class="material-symbols-outlined">family_group</mat-icon>
     </button>
-    <button
-      mat-menu-item
-      class="flat-icon-button"
-      *ngIf="element.status !== VerificationStatus.None"
-      (click)="viewLostProperty(element.personId)"
-    >
+    <button mat-menu-item class="flat-icon-button" *ngIf="element.status !== VerificationStatus.None"
+      (click)="viewLostProperty(element.personId)">
       {{ 'lostProperty' | translate }}
       <mat-icon class="material-icons-outlined">inventory_2</mat-icon>
     </button>
-    <button
-      mat-menu-item
-      class="flat-icon-button"
-      *ngIf="
+    <button mat-menu-item class="flat-icon-button" *ngIf="
         element.status === VerificationStatus.InProgress ||
         element.status === VerificationStatus.UnderReview
-      "
-      (click)="translateData(element.personId)"
-    >
+      " (click)="translateData(element.personId)">
       {{ 'people.translateData' | translate }}
       <mat-icon class="material-icons-outlined">language</mat-icon>
     </button>
-    <button
-      mat-menu-item
-      class="flat-icon-button"
-      *ngIf="element.isUser"
-      (click)="disablePerson(element)"
-    >
+    <button mat-menu-item class="flat-icon-button" *ngIf="element.isUser" (click)="disablePerson(element)">
       {{ 'disable' | translate }}
       <mat-icon class="material-icons-outlined">lock_person</mat-icon>
     </button>
-    <button
-      mat-menu-item
-      class="flat-icon-button"
-      (click)="moveBack(element)"
-      *hasPermission="
+    <button mat-menu-item class="flat-icon-button" (click)="moveBack(element)" *hasPermission="
         element.status == VerificationStatus.Approved ||
         element.status == VerificationStatus.Rejected
           ? ['Admin', 'Coordinator']
@@ -412,32 +370,22 @@
         actionType: getActionType(element.status);
         show: element.status != VerificationStatus.None &&
           element.status != VerificationStatus.Pending
-      "
-    >
+      ">
       <mat-icon class="material-symbols-outlined icon-flip">tab_move</mat-icon>
       {{ 'changeStatus.previous' | translate }}
     </button>
-    <button
-      mat-menu-item
-      class="flat-icon-button"
-      (click)="moveAhead(element)"
-      *hasPermission="
+    <button mat-menu-item class="flat-icon-button" (click)="moveAhead(element)" *hasPermission="
         ['Admin', 'Coordinator', 'Operator'];
         show: element.status !== VerificationStatus.None &&
           element.status != VerificationStatus.Rejected &&
           element.status != VerificationStatus.Approved;
         actionType: getActionType(element.status);
         informationType: InformationType.Person
-      "
-    >
+      ">
       <mat-icon class="material-symbols-outlined">tab_move</mat-icon>
       {{ 'changeStatus.next' | translate }}
     </button>
-    <button
-      mat-menu-item
-      class="flat-icon-button"
-      (click)="reject(element)"
-      *hasPermission="
+    <button mat-menu-item class="flat-icon-button" (click)="reject(element)" *hasPermission="
         element.status == VerificationStatus.Approved
           ? ['Admin', 'Coordinator']
           : ['Admin', 'Coordinator', 'Operator'];
@@ -447,48 +395,39 @@
         actionType: getActionType(element.status);
         rejection: true;
         informationType: InformationType.Person
-      "
-    >
+      ">
       <mat-icon class="material-symbols-outlined">close</mat-icon>
       {{ 'changeStatus.rejected' | translate }}
     </button>
-    <button
-      mat-menu-item
-      class="flat-icon-button"
-      *ngIf="element.isUser"
-      (click)="startConversation(element.conversationId, element.userId, element.personId)"
-    >
+    <button mat-menu-item class="flat-icon-button" *ngIf="element.isUser"
+      (click)="startConversation(element.conversationId, element.userId, element.personId)">
       <mat-icon class="material-symbols-outlined">email</mat-icon>
       {{ 'startConversation' | translate }}
     </button>
 
-    <button
-      mat-menu-item
-      class="flat-icon-button"
-      *ngIf="element.isUser"
-      (click)="openAddNotifDialog(element.userId, element.fullName)"
-    >
+    <button mat-menu-item class="flat-icon-button" *ngIf="element.isUser"
+      (click)="openAddNotifDialog(element.userId, element.fullName)">
       <mat-icon class="material-symbols-outlined">notification_add</mat-icon>
       {{ 'nots.sendNotification' | translate }}
     </button>
 
     @if (
-      userHasPermission &&
-      element.isUser &&
-      !element.lockoutEnabled &&
-      element.messageLockoutEnabled
+    userHasPermission &&
+    element.isUser &&
+    !element.lockoutEnabled &&
+    element.messageLockoutEnabled
     ) {
-      <button mat-menu-item (click)="resetVerificationAttempts(element.userId)">
-        <mat-icon>replay</mat-icon>
-        {{ 'people.resetVerificationAttempts' | translate }}
-      </button>
+    <button mat-menu-item (click)="resetVerificationAttempts(element.userId)">
+      <mat-icon>replay</mat-icon>
+      {{ 'people.resetVerificationAttempts' | translate }}
+    </button>
     }
 
     @if (element.isUser && element.lockoutEnabled) {
-      <button mat-menu-item (click)="restorePerson(element.userId, element.fullName)">
-        <mat-icon>history</mat-icon>
-        {{ 'people.activateUser' | translate }}
-      </button>
+    <button mat-menu-item (click)="restorePerson(element.userId, element.fullName)">
+      <mat-icon>history</mat-icon>
+      {{ 'people.activateUser' | translate }}
+    </button>
     }
   </ng-template>
 </mat-menu>

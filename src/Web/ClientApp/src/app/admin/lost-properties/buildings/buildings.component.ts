@@ -9,7 +9,7 @@ import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import {
-    ActionType,
+  ActionType,
   BuildingInfoResponse,
   BuildingType,
   InformationType,
@@ -18,7 +18,7 @@ import {
   VerificationStatus,
 } from '../../../web-api-client';
 import { MatTab, MatTabGroup, MatTabLabel } from '@angular/material/tabs';
-import { NgIf, NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgIf, NgTemplateOutlet } from '@angular/common';
 import { StatusTab } from '../../people/people.component';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -44,6 +44,7 @@ import { SnackbarService } from '../../../core/services/snackbar.service';
 import { VerificationStatusComponent } from '../../../shared/verification-status/verification-status.component';
 import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../../core/constants/app.constants';
+import { FilterUtils } from '../../../core/utils/filter-utils';
 
 @Component({
   selector: 'app-buildings',
@@ -80,6 +81,7 @@ import { AppConstants } from '../../../core/constants/app.constants';
     MatMenuContent,
     VerificationStatusComponent,
     EmptyViewComponent,
+    NgClass,
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css',
@@ -94,6 +96,7 @@ export class BuildingsComponent implements OnInit {
   private snackbar = inject(SnackbarService);
   protected readonly BuildingType = BuildingType;
   filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
   selectedIndex = signal<number>(0);
   displayedColumns = [
     'code',
@@ -320,6 +323,7 @@ export class BuildingsComponent implements OnInit {
       );
       this.filterDrawerOpened.set(true);
     }
+    this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
 
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }

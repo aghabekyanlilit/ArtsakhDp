@@ -32,9 +32,10 @@ export class LanguageSupportService {
 
   constructor(private translateService: TranslateService) {
     // Register all locales synchronously
-    registerLocaleData(localeHy);
-    registerLocaleData(localeEn);
-    registerLocaleData(localeRu);
+    // Register all locales synchronously with full IDs
+    registerLocaleData(localeHy, 'hy-AM');
+    registerLocaleData(localeEn, 'en-US');
+    registerLocaleData(localeRu, 'ru-RU');
 
     // Initialize language from local storage or default
     this.initLanguage();

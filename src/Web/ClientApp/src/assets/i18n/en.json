@@ -115,8 +115,8 @@
     "relationshipType": "Degree of kinship",
     "socialCard": "Social service number (SSN)",
     "ssn": "SSN",
-    "firstName": "Firstname",
-    "lastName": "Lastname",
+    "firstName": "First name",
+    "lastName": "Last name",
     "middleName": "Middle name",
     "fatherTribeName": "Father family name",
     "motherTribeName": "Mother family name",
@@ -362,8 +362,8 @@
     "employees": "Employees",
     "employeeRegistration": "Employee Registration",
     "employeeUpdate": "Edit Employee Data",
-    "firstName": "Firstname",
-    "lastName": "Lastname",
+    "firstName": "First name",
+    "lastName": "Last name",
     "middleName": "Middle name",
     "role": "Role",
     "isLocalCitizen": "Is a citizen of the Republic of Armenia or the Republic of Artsakh",
@@ -507,7 +507,9 @@
     "birthRange": "Birth range",
     "receivers": "Receivers",
     "all": "All people",
-    "birthStart": "Birth date from"
+    "birthStart": "Birth date from",
+    "confirmTechnical": "Are you sure you want to create this technical notification?",
+    "confirmPersonal": "Are you sure you want to send this personal notification to {{name}}?"
   },
   "audit": {
     "id": "ID",

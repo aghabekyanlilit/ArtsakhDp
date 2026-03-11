@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Mappings;
@@ -117,6 +117,9 @@ public class UserNotificationService(
                 un.User.PersonId,
                 un.User.Person.SocialCard,
                 PersonTranslations = un.User.Person.PersonTranslations.ToList(),
+                un.Notification.SendingTypes,
+                un.UserEmail,
+                un.UserPhoneNumber,
                 CreatedById = un.Notification.CreatedBy
             })
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
@@ -155,7 +158,10 @@ public class UserNotificationService(
                 FullName = fullName,
                 SocialCard = un.SocialCard,
                 CreatedByFullName = createdByFullName ?? string.Empty,
-                UserId = un.UserId
+                UserId = un.UserId,
+                SendingTypes = un.SendingTypes,
+                Email = un.UserEmail,
+                PhoneNumber = un.UserPhoneNumber
             };
         }).ToList();
 

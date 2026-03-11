@@ -33,7 +33,7 @@ import { AppConstants } from '../../../core/constants/app.constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, map, tap } from 'rxjs/operators';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { DatePipe, formatDate, NgTemplateOutlet } from '@angular/common';
+import { DatePipe, formatDate, NgClass, NgTemplateOutlet } from '@angular/common';
 import { GetTechnicalNotificationsQuery } from '../notification.service';
 import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
 import { LoaderComponent } from '../../../shared/loader/loader.component';
@@ -49,6 +49,7 @@ import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field'
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatTabsModule } from '@angular/material/tabs';
+import { FilterUtils } from '../../../core/utils/filter-utils';
 
 @Component({
   selector: 'app-technical-notifications',
@@ -88,6 +89,7 @@ import { MatTabsModule } from '@angular/material/tabs';
     MatNoDataRow,
     MatTooltip,
     MatTabsModule,
+    NgClass,
   ],
   templateUrl: './technical-notifications.component.html',
   styleUrl: './technical-notifications.component.css',
@@ -101,6 +103,7 @@ export class TechnicalNotificationsComponent implements OnInit {
   #languageService = inject(LanguageSupportService);
 
   filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
   displayedColumns = [
     'title',
     'body',
@@ -297,6 +300,7 @@ export class TechnicalNotificationsComponent implements OnInit {
     } else {
       this.currentLanguageTab = Language.Hy;
     }
+    this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
   }
 
   openCreateDianlog() {

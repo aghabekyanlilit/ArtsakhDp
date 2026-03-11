@@ -52,9 +52,13 @@
   </mat-drawer>
   <div class="movable-properties-container">
     <div class="flex-row-between w-100">
-      <button type="button" mat-stroked-button (click)="drawer.toggle()">
+      <button type="button" mat-stroked-button (click)="drawer.toggle()"
+        [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }">
         <mat-icon>filter_list</mat-icon>
         {{ 'table.filters' | translate }}
+        @if (activeFiltersCount() > 0) {
+        ({{ activeFiltersCount() }})
+        }
       </button>
       <button mat-stroked-button (click)="export()">
         <mat-icon class="material-icons-outlined">file_download</mat-icon>

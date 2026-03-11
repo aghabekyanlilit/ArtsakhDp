@@ -1,5 +1,5 @@
 import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
-import { DatePipe, formatDate, NgForOf } from '@angular/common';
+import { DatePipe, formatDate, NgClass, NgForOf } from '@angular/common';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import {
@@ -12,7 +12,12 @@ import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
 import { MatFormField, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput, MatInputModule } from '@angular/material/input';
-import { MAT_DATE_LOCALE, MatOption, provideNativeDateAdapter } from '@angular/material/core';
+import {
+  MAT_DATE_LOCALE,
+  MatOption,
+  provideNativeDateAdapter,
+  DateAdapter,
+} from '@angular/material/core';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSelect } from '@angular/material/select';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
@@ -34,6 +39,8 @@ import { GetActionHistoryQuery } from './action-history.service';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../core/constants/app.constants';
 import { CopyContentComponent } from '../../shared/copy-content/copy-content.component';
+import { LanguageSupportService } from '../../core/services/language-support.service';
+import { FilterUtils } from '../../core/utils/filter-utils';
 
 @Component({
   selector: 'app-action-history',
@@ -64,16 +71,27 @@ import { CopyContentComponent } from '../../shared/copy-content/copy-content.com
     MatDatepickerModule,
     MatInputModule,
     CopyContentComponent,
+    NgClass,
   ],
   templateUrl: './action-history.component.html',
   styleUrl: './action-history.component.css',
   providers: [
     DatePipe,
     provideNativeDateAdapter(),
-    { provide: MAT_DATE_LOCALE, useValue: 'hy-am' },
+    {
+      provide: MAT_DATE_LOCALE,
+      useFactory: (languageService: LanguageSupportService) => languageService.localeMappingValue,
+      deps: [LanguageSupportService],
+    },
   ],
 })
 export class ActionHistoryComponent implements OnInit {
+  constructor(
+    private _adapter: DateAdapter<any>,
+    private _languageService: LanguageSupportService,
+  ) {
+    this._adapter.setLocale(this._languageService.localeMappingValue);
+  }
   private destroyRef = inject(DestroyRef);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
@@ -90,6 +108,7 @@ export class ActionHistoryComponent implements OnInit {
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
   filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
   isLoading = signal<boolean>(false);
   length = 100;
   pageSize = AppConstants.DefaultPageSize;
@@ -157,12 +176,20 @@ export class ActionHistoryComponent implements OnInit {
         tap((value) => {
           const queryParams = { ...value };
 
-          if (queryParams.fromDate) {
-            queryParams.fromDate = formatDate(queryParams.fromDate, 'yyyy-MM-dd HH:mm', 'hy-AM');
+          if (queryParams.fromDate instanceof Date) {
+            queryParams.fromDate = formatDate(
+              queryParams.fromDate,
+              'yyyy-MM-dd HH:mm',
+              this._languageService.localeMappingValue || 'hy-AM',
+            );
           }
 
-          if (queryParams.toDate) {
-            queryParams.toDate = formatDate(queryParams.toDate, 'yyyy-MM-dd HH:mm', 'hy-AM');
+          if (queryParams.toDate instanceof Date) {
+            queryParams.toDate = formatDate(
+              queryParams.toDate,
+              'yyyy-MM-dd HH:mm',
+              this._languageService.localeMappingValue || 'hy-AM',
+            );
           }
 
           const currentParams = this.activatedRoute.snapshot.queryParams;
@@ -193,21 +220,20 @@ export class ActionHistoryComponent implements OnInit {
 
   patchQueryParams(queryParams: GetActionHistoryQuery) {
     if (!!this.checkQueryParams(queryParams)) {
-      this.filterForm.patchValue(queryParams, { emitEvent: false });
-      this.filterDrawerOpened.set(true);
+      const patchValue: any = { ...queryParams };
 
       if (queryParams.fromDate) {
-        this.filterForm
-          .get('fromDate')
-          .patchValue(new Date(queryParams.fromDate), { emitEvent: false });
+        patchValue.fromDate = new Date(queryParams.fromDate);
       }
 
       if (queryParams.toDate) {
-        this.filterForm
-          .get('toDate')
-          .patchValue(new Date(queryParams.toDate), { emitEvent: false });
+        patchValue.toDate = new Date(queryParams.toDate);
       }
+
+      this.filterForm.patchValue(patchValue, { emitEvent: false });
+      this.filterDrawerOpened.set(true);
     }
+    this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
 
     this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
   }

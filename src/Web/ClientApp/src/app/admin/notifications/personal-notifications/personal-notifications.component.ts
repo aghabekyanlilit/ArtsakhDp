@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  NotificationSendingType,
   PaginatedListOfPersonalNotificationResponse,
   PersonalNotificationResponse,
 } from '../../../web-api-client';
@@ -10,7 +11,7 @@ import { AppConstants } from '../../../core/constants/app.constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, tap } from 'rxjs/operators';
 import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
-import { DatePipe, formatDate, NgForOf } from '@angular/common';
+import { DatePipe, formatDate, NgClass, NgForOf } from '@angular/common';
 import { GetUserNotificationsForUserQuery } from '../notification.service';
 import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -41,6 +42,8 @@ import { MatInput } from '@angular/material/input';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CopyContentComponent } from '../../../shared/copy-content/copy-content.component';
+import { FilterUtils } from '../../../core/utils/filter-utils';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-personal-notifications',
@@ -78,6 +81,8 @@ import { CopyContentComponent } from '../../../shared/copy-content/copy-content.
     MatHeaderCellDef,
     MatNoDataRow,
     CopyContentComponent,
+    NgClass,
+    MatTooltip,
   ],
   templateUrl: './personal-notifications.component.html',
   styleUrl: './personal-notifications.component.css',
@@ -88,11 +93,22 @@ export class PersonalNotificationsComponent implements OnInit {
   #router = inject(Router);
   #translate = inject(TranslateService);
 
-  protected readonly displayedColumns = ['userId', 'fullName', 'socialCard', 'createdAt'];
+  protected readonly displayedColumns = [
+    'userId',
+    'fullName',
+    'socialCard',
+    'title',
+    'body',
+    'sendingTypes',
+    'email',
+    'phoneNumber',
+    'createdAt',
+  ];
   protected dataSource = signal<PersonalNotificationResponse[]>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
   filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
   isLoading = signal<boolean>(false);
   length = 50;
   pageSize = AppConstants.DefaultPageSize;
@@ -126,6 +142,7 @@ export class PersonalNotificationsComponent implements OnInit {
 
           const queryParams = this.#activatedRoute.snapshot.queryParams;
           this.patchQueryParams(Object.assign(new GetUserNotificationsForUserQuery(), queryParams));
+          this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
           this.isLoading.set(false);
@@ -244,5 +261,19 @@ export class PersonalNotificationsComponent implements OnInit {
       !!query.toCreated
     );
   }
+
+  getPlainText(html: string): string {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    return div.textContent || div.innerText || '';
+  }
+
+  protected readonly sendingTypeIcons: Record<number, string> = {
+    [NotificationSendingType.Sms]: 'perm_phone_msg',
+    [NotificationSendingType.Email]: 'check_circle',
+    [NotificationSendingType.InApp]: 'business_messages',
+  };
+
   protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
+  protected readonly sendingType = NotificationSendingType;
 }

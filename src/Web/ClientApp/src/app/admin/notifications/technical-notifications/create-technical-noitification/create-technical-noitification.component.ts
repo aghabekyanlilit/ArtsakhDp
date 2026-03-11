@@ -6,7 +6,10 @@ import {
   MatDialogContent,
   MatDialogRef,
   MatDialogTitle,
+  MatDialog,
 } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { Messages } from '../../../../core/constants/messages';
 import { WhiteSpaceValidatorService } from '../../../../core/services/white-space-validator.service';
 import {
   CreateTechnicalNotificationCommand,
@@ -27,7 +30,7 @@ import {
 } from '@angular/forms';
 import { Editor, NgxEditorModule } from 'ngx-editor';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize, tap } from 'rxjs';
+import { filter, finalize, switchMap, tap } from 'rxjs';
 import { MatError, MatFormField, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
@@ -86,10 +89,12 @@ export class CreateTechnicalNoitificationComponent {
   readonly #translate = inject(TranslateService);
   readonly #destroyRef = inject(DestroyRef);
   #dialogRef = inject(MatDialogRef<CreateTechnicalNoitificationComponent>);
+  #dialog = inject(MatDialog);
 
   protected formGroup: FormGroup;
   protected editor: Editor;
   protected submitted = signal(false);
+  protected isLoading = signal(false);
 
   protected readonly languages = [
     { key: 'hy' as const, label: 'Հայերեն', enum: Language.Hy },
@@ -145,17 +150,23 @@ export class CreateTechnicalNoitificationComponent {
       : undefined;
     command.endDate = endDateValue ? this.#mergeDateAndTime(endDateValue, endTimeValue) : undefined;
 
-    this.#notificationClient;
-    this.#notificationClient
-      .notifications_CreateTechnical(command)
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent);
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.CONFIRM_TECHNICAL_NOTIFICATION);
+
+    dialogRef
+      .afterClosed()
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
+        filter(Boolean),
+        tap(() => this.isLoading.set(true)),
+        switchMap(() => this.#notificationClient.notifications_CreateTechnical(command)),
         tap(() => {
           this.#dialogRef.close(true);
           this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
         }),
         finalize(() => {
           this.submitted.set(false);
+          this.isLoading.set(false);
         }),
       )
       .subscribe();

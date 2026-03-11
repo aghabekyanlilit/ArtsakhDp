@@ -1,5 +1,5 @@
-@use "@angular/material" as mat;
-@use "sass:map";
+@use '@angular/material' as mat;
+@use 'sass:map';
 
 $theme: mat.define-theme(
   (
@@ -46,7 +46,7 @@ body {
 body {
   padding-bottom: 100px;
   margin: 0;
-  font-family: Roboto, "Roboto", sans-serif;
+  font-family: Roboto, 'Roboto', sans-serif;
 }
 
 @include mat.core();
@@ -62,7 +62,7 @@ body {
     0 0 0 0.25rem #258cfb;
 }
 
-@import "bootstrap/scss/bootstrap.scss";
+@import 'bootstrap/scss/bootstrap.scss';
 
 /* Importing Bootstrap SCSS file. */
 /*@import "node_modules/bootstrap/scss/bootstrap";
@@ -305,6 +305,15 @@ table {
   }
 }
 
+.filter-active {
+  color: var(--mdc-primary-40) !important;
+  font-weight: 500 !important;
+
+  mat-icon {
+    color: var(--mdc-primary-40) !important;
+  }
+}
+
 .mat-drawer {
   border-radius: 0 !important;
 }
@@ -393,10 +402,10 @@ table {
 }
 
 /* Hide password reveal icon in Chrome, Edge, and Firefox */
-input[type="password"]::-ms-reveal,
-input[type="password"]::-ms-clear,
-input[type="password"]::-webkit-credentials-auto-fill-button,
-input[type="password"]::-webkit-contacts-auto-fill-button {
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear,
+input[type='password']::-webkit-credentials-auto-fill-button,
+input[type='password']::-webkit-contacts-auto-fill-button {
   display: none !important;
 }
 
@@ -421,6 +430,7 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     }
   }
 }
+
 /*
 .mat-mdc-form-field-hint-wrapper,
 .mat-mdc-form-field-error-wrapper {
@@ -527,4 +537,35 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
   max-width: 420px !important;
   max-height: 600px;
   --mat-menu-container-color: white;
+}
+
+.ellipsis {
+  display: block;
+  max-width: 250px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sending-types {
+  background-color: rgba(242, 243, 252, 1);
+  border: 1px solid rgba(199, 217, 255, 1);
+  border-radius: 5px;
+  padding: 0 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: rgba(0, 69, 143, 1);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  width: fit-content;
+}
+
+.sending-types mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
 }

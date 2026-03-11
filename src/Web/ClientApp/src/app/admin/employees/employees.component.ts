@@ -6,7 +6,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDivider } from '@angular/material/divider';
 import { MatTabsModule } from '@angular/material/tabs';
-import { NgFor, NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgFor, NgTemplateOutlet } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
@@ -32,6 +32,7 @@ import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component
 import { AppConstants } from '../../core/constants/app.constants';
 import { DisableUserCommand, EmployeeResponse, UsersClient } from '../../web-api-client';
 import { SnackbarService } from '../../core/services/snackbar.service';
+import { FilterUtils } from '../../core/utils/filter-utils';
 
 @Component({
   selector: 'app-employees',
@@ -59,6 +60,7 @@ import { SnackbarService } from '../../core/services/snackbar.service';
     NgFor,
     NgxIntlTelInputModule,
     EmptyViewComponent,
+    NgClass,
   ],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
@@ -79,20 +81,20 @@ export class EmployeesComponent implements OnInit {
   isLoading = false;
   columnDefinitions = this.#activatedRoute.snapshot.data['isDisabled']
     ? [
-        { def: 'fullname', visible: true },
-        { def: 'phoneNumber', visible: true },
-        { def: 'email', visible: true },
-        { def: 'role', visible: true },
-        { def: 'disableReason', visible: true },
-        { def: 'actions', visible: true },
-      ]
+      { def: 'fullname', visible: true },
+      { def: 'phoneNumber', visible: true },
+      { def: 'email', visible: true },
+      { def: 'role', visible: true },
+      { def: 'disableReason', visible: true },
+      { def: 'actions', visible: true },
+    ]
     : [
-        { def: 'fullname', visible: true },
-        { def: 'phoneNumber', visible: true },
-        { def: 'email', visible: true },
-        { def: 'role', visible: true },
-        { def: 'actions', visible: true },
-      ];
+      { def: 'fullname', visible: true },
+      { def: 'phoneNumber', visible: true },
+      { def: 'email', visible: true },
+      { def: 'role', visible: true },
+      { def: 'actions', visible: true },
+    ];
 
   getDisplayedColumns(): string[] {
     return this.columnDefinitions.filter((cd) => cd.visible).map((cd) => cd.def);
@@ -101,6 +103,7 @@ export class EmployeesComponent implements OnInit {
   dataSource = new MatTableDataSource<EmployeesResponse>([]);
   selectedIndex = signal<number>(0);
   filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
 
   roles = Object.values(Role);
 
@@ -171,6 +174,7 @@ export class EmployeesComponent implements OnInit {
             this.filterForm.patchValue(formValue, { emitEvent: false });
           }
 
+          this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
           this.pageSize = queryParams['pageSize'] || AppConstants.DefaultPageSize;
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
