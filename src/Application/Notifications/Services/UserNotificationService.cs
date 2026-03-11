@@ -1,4 +1,5 @@
 using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Mappings;
@@ -117,7 +118,7 @@ public class UserNotificationService(
                 un.User.PersonId,
                 un.User.Person.SocialCard,
                 PersonTranslations = un.User.Person.PersonTranslations.ToList(),
-                un.Notification.SendingTypes,
+                SendingTypes = un.Notification.SendingTypes.ToNotificationSendingTypeEnum(),
                 un.UserEmail,
                 un.UserPhoneNumber,
                 CreatedById = un.Notification.CreatedBy
