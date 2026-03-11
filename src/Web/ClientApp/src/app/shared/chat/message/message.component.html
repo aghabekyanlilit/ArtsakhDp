@@ -1,8 +1,12 @@
 @if (message.isSystemMessage) {
-<div class="system-message">
-  {{ message.body | chatSystemMessage }}
-   <span class="system-time">{{ message.createdAt | date: 'shortTime' }}</span>
-</div>
+  <div class="flex-row-center">
+    <div class="system-message">
+      <div class="flex-row-center gap-10">
+        {{ message.body | chatSystemMessage }}
+        <span class="system-time">{{ message.createdAt | date: 'HH:mm' }}</span>
+      </div>
+    </div>
+  </div>
 } @else {
   <div class="message-container" [class.outgoing]="message.senderId === currentUserId">
     <div class="message">
@@ -27,7 +31,7 @@
         {{ message.body }}
       </div>
       <div class="meta">
-        {{ message.createdAt | date: 'shortTime' }}
+        {{ message.createdAt | date: 'HH:mm' }}
       </div>
     </div>
   </div>

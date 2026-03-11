@@ -94,7 +94,7 @@
                 <span>{{ "supportChat.deleteGroup" | translate }}</span>
             </div>
         </button>
-        } @else {
+        } @else if (!data.conversation.isLeft) {
         <button mat-stroked-button color="warn" class="w-100 mt-10 p-20" (click)="leaveGroup()" [disabled]="loading()"
             style="border-width: 1px; border-style: dashed;">
             <div class="flex-row-center gap-10">
@@ -182,7 +182,7 @@
             }}
         </button>
         @if (isCreator) {
-        <button mat-flat-button color="primary" [disabled]="groupNameCtrl.invalid || loading() || membersLoading()"
+        <button mat-flat-button color="primary" [disabled]="groupNameCtrl.invalid || loading() || membersLoading() || !isDirty"
             (click)="saveGroupDetails()">
             {{ "common.save" | translate }}
         </button>
