@@ -12836,6 +12836,7 @@ export class ConversationResponse implements IConversationResponse {
     lastMessage?: ChatMessageResponse | undefined;
     unreadMessagesCount?: number;
     isGroupAdmin?: boolean;
+    isLeft?: boolean;
 
     constructor(data?: IConversationResponse) {
         if (data) {
@@ -12857,6 +12858,7 @@ export class ConversationResponse implements IConversationResponse {
             this.lastMessage = _data["lastMessage"] ? ChatMessageResponse.fromJS(_data["lastMessage"]) : <any>undefined;
             this.unreadMessagesCount = _data["unreadMessagesCount"];
             this.isGroupAdmin = _data["isGroupAdmin"];
+            this.isLeft = _data["isLeft"];
         }
     }
 
@@ -12878,6 +12880,7 @@ export class ConversationResponse implements IConversationResponse {
         data["lastMessage"] = this.lastMessage ? this.lastMessage.toJSON() : <any>undefined;
         data["unreadMessagesCount"] = this.unreadMessagesCount;
         data["isGroupAdmin"] = this.isGroupAdmin;
+        data["isLeft"] = this.isLeft;
         return data;
     }
 }
@@ -12892,6 +12895,7 @@ export interface IConversationResponse {
     lastMessage?: ChatMessageResponse | undefined;
     unreadMessagesCount?: number;
     isGroupAdmin?: boolean;
+    isLeft?: boolean;
 }
 
 export enum ConversationType {

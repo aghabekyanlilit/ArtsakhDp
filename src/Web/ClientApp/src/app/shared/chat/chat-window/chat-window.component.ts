@@ -19,7 +19,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { MessageComponent } from '../message/message.component';
 import { LoaderComponent } from '../../loader/loader.component';
 import { ChatMessageResponse } from '../../../web-api-client';
-import {MatCard} from "@angular/material/card";
+import { MatCard } from "@angular/material/card";
 
 @Component({
   selector: 'app-chat-window',
@@ -55,6 +55,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
   @Input() loading: boolean = false;
   @Input() hasNextPage: boolean = false;
   @Input() isSubmitting: boolean = false;
+  @Input() isLeft: boolean = false;
 
   // Option to show/hide emoji picker
   @Input() showEmojiPicker: boolean = true;

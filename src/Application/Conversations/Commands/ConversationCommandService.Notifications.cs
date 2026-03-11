@@ -264,7 +264,8 @@ public partial class ConversationCommandService
             CreatedAt = conversation.CreatedAt,
             Participant = participantDto,
             LastMessage = lastMessageDto,
-            UnreadMessagesCount = unreadCount
+            UnreadMessagesCount = unreadCount,
+            IsLeft = recipientParticipant?.LeftAt != null
         };
     }
 

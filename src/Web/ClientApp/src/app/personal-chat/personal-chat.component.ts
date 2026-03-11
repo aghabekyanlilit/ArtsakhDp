@@ -110,6 +110,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   activeChatAvatarUrl = signal<string | null>(null);
   activeChatParticipantCount = signal<number>(0);
   isActiveChatAdmin = signal<boolean>(false);
+  isActiveChatLeft = signal<boolean>(false);
   supportConversationFull = signal<ConversationResponse | null>(null);
   isNewSupportChat = signal<boolean>(false);
 
@@ -402,6 +403,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     this.activeChatTitle.set('');
     this.activeChatAvatarUrl.set('assets/images/applogo.svg');
     this.isActiveChatAdmin.set(false);
+    this.isActiveChatLeft.set(false);
     this.activeChatParticipantCount.set(0);
 
     if (suppId) {
@@ -447,6 +449,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         : conv.participant?.profilePhoto?.copyPath || null;
     this.activeChatAvatarUrl.set(avatarUrl);
     this.isActiveChatAdmin.set(conv.isGroupAdmin || false);
+    this.isActiveChatLeft.set(conv.isLeft || false);
 
     // If it's a person/user chat, participant should have an ID
     if (conv.participant) {

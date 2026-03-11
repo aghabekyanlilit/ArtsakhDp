@@ -205,7 +205,8 @@ public partial class ConversationQueryService
                             m.SenderId != currentUserId &&
                             m.CreatedAt > (c.UserParticipant?.LastReadAt ?? DateTimeOffset.MinValue) &&
                             (c.UserParticipant?.LeftAt == null || m.CreatedAt <= c.UserParticipant.LeftAt)),
-                    IsGroupAdmin = c.IsCurrentUserAdmin
+                    IsGroupAdmin = c.IsCurrentUserAdmin,
+                    IsLeft = c.UserParticipant?.LeftAt != null
                 };
             })
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt)
@@ -281,6 +282,7 @@ public partial class ConversationQueryService
             }
 
             var lastMsg = group.Messages.FirstOrDefault();
+            var groupPart = group.Participants.FirstOrDefault(p => p.UserId == currentUserId);
             result.Add(new ConversationResponse
             {
                 Id = group.Id,
@@ -295,7 +297,8 @@ public partial class ConversationQueryService
                     CreatedAt = lastMsg.CreatedAt,
                     IsSystemMessage = lastMsg.IsSystemMessage
                 },
-                IsGroupAdmin = group.CreatedBy == currentUserId
+                IsGroupAdmin = group.CreatedBy == currentUserId,
+                IsLeft = groupPart?.LeftAt != null
             });
         }
 
@@ -330,6 +333,7 @@ public partial class ConversationQueryService
             }
 
             var lastMsg = directChat?.Messages.FirstOrDefault();
+            var directPart = directChat?.Participants.FirstOrDefault(p => p.UserId == currentUserId);
 
             result.Add(new ConversationResponse
             {
@@ -351,7 +355,8 @@ public partial class ConversationQueryService
                     Id = lastMsg.Id,
                     Body = lastMsg.Body,
                     CreatedAt = lastMsg.CreatedAt
-                }
+                },
+                IsLeft = directPart?.LeftAt != null
             });
         }
 

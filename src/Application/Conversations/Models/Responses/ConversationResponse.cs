@@ -14,4 +14,5 @@ public class ConversationResponse
     public ChatMessageResponse? LastMessage { get; set; }
     public int UnreadMessagesCount { get; set; }
     public bool IsGroupAdmin { get; set; }
+    public bool IsLeft { get; set; }
 }
