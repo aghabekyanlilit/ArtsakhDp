@@ -7,7 +7,7 @@ using ArtsakhApp.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Web.Services;
-
+using ArtsakhApp.Web.Resources;
 
 namespace ArtsakhApp.Web.Areas.Identity.Pages.Account;
 
@@ -49,7 +49,7 @@ public class ForgotPassword(SignInManager<User> signInManager,
     /// </summary>
     public class InputModel
     {
-        [Required(ErrorMessage = ValidationMessage.Required)]
+        [Required(ErrorMessageResourceType = typeof(SharedResource), ErrorMessageResourceName = ValidationMessage.Required)]
         public string Username { get; set; }
     }
 
