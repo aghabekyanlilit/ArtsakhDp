@@ -28,6 +28,7 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
         [BindProperty] public PasswordOptionsResponse PasswordOptions { get; set; }
 
         [BindProperty(SupportsGet = true)] public string Username { get; set; } = string.Empty;
+        [BindProperty(SupportsGet = true)] public string? ReturnUrl { get; set; }
 
         public class InputModel
         {
@@ -52,6 +53,11 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnPostAsync(string returnUrl, CancellationToken cancellationToken)
         {
+            if (!ModelState.IsValid)
+            {
+                return Page();
+            }
+
             var command = new ChangeForgottenPasswordCommand
             {
                 Username = Username,
@@ -62,7 +68,7 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
 
             if (!IsStrongPassword(command.NewPassword))
             {
-                ModelState.AddModelError("Command.NewPassword", 
+                ModelState.AddModelError("Input.NewPassword", 
                     _localizer.Get("PasswordWeakStrength"));
                 return Page();
             }
@@ -70,6 +76,11 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
             try
             {
                 await _authService.ChangeForgottenPasswordAsync(command, cancellationToken);
+
+                if (!string.IsNullOrEmpty(ReturnUrl))
+                {
+                    return LocalRedirect(ReturnUrl);
+                }
 
                 return RedirectToPage("./Login");
             }
@@ -81,7 +92,6 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
             catch (Exception e)
             {
                 _logger.LogError(e, e.Message);
-
             }
 
             return Page();

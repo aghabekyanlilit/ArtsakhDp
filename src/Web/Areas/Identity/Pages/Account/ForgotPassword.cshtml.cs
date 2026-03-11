@@ -43,6 +43,8 @@ public class ForgotPassword(SignInManager<User> signInManager,
 
     [BindProperty] public bool IsReset { get; set; }
 
+    [BindProperty(SupportsGet = true)] public string? ReturnUrl { get; set; }
+
     /// <summary>
     ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
     ///     directly from your code. This API may change or be removed in future releases.
@@ -71,13 +73,13 @@ public class ForgotPassword(SignInManager<User> signInManager,
         var user = await _userManager.FindByNameAsync(Input.Username);
         if (user == null)
         {
-            ModelState.AddModelError("Default", _sharedLocalizer.Get(Application._Common.Constants.ErrorMessage.PhoneNumberDoesntExist));
+            ModelState.AddModelError("Input.Username", _sharedLocalizer.Get(Application._Common.Constants.ErrorMessage.PhoneNumberDoesntExist));
             return Page();
         }
 
         if (user.DisableDate != null || await _userManager.IsLockedOutAsync(user))
         {
-            ModelState.AddModelError("Default",
+            ModelState.AddModelError("Input.Username",
                 _sharedLocalizer.Get(ValidationMessage.AccountLockout));
             return Page();
         }
@@ -94,14 +96,14 @@ public class ForgotPassword(SignInManager<User> signInManager,
 
         if (!result)
         {
-            ModelState.AddModelError("Default", _sharedLocalizer.Get(Application._Common.Constants.ErrorMessage.CannotSendCode));
+            ModelState.AddModelError("Input.Username", _sharedLocalizer.Get(Application._Common.Constants.ErrorMessage.CannotSendCode));
             return Page();
         }
 
         user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(2);
         await _userManager.UpdateAsync(user);
 
-        return RedirectToPage($"./ResetForgottenPassword", new { Username = user.UserName, Code = smsCode });
+        return RedirectToPage($"./ResetForgottenPassword", new { Username = user.UserName, Code = smsCode, ReturnUrl = ReturnUrl });
 
     }
 }
