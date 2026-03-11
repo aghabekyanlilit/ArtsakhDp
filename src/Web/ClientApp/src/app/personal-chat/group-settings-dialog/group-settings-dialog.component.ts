@@ -23,6 +23,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { catchError, debounceTime, switchMap, tap } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import {
   ConversationsClient,
   ConversationResponse,
@@ -38,7 +39,6 @@ import {
 } from '../../web-api-client';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { LoaderComponent } from '../../shared/loader/loader.component';
-import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-group-settings-dialog',
@@ -61,7 +61,10 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
 })
 export class GroupSettingsDialogComponent implements OnInit {
   dialogRef = inject(MatDialogRef<GroupSettingsDialogComponent>);
-  data = inject(MAT_DIALOG_DATA) as { conversation: ConversationResponse };
+  data = inject(MAT_DIALOG_DATA) as {
+    conversation: ConversationResponse;
+    participantCount?: any;
+  };
   #dialog = inject(MatDialog);
 
   #conversationsClient = inject(ConversationsClient);
@@ -198,6 +201,9 @@ export class GroupSettingsDialogComponent implements OnInit {
         tap((res) => {
           this.members.set(res.items || []);
           this.membersLoading.set(false);
+          if (this.data.participantCount) {
+            this.data.participantCount.set(res.items.length);
+          }
         }),
         catchError(() => {
           this.membersLoading.set(false);
@@ -251,25 +257,35 @@ export class GroupSettingsDialogComponent implements OnInit {
   removeMember(userId: string) {
     if (!this.isCreator || this.isCurrentUser(userId)) return;
 
-    const cmd = new RemoveGroupParticipantCommand();
-    cmd.conversationId = this.conversationId;
-    cmd.userId = userId;
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {
+      data: {
+        message: this.#translate.instant('supportChat.confirmRemoveMember'),
+      },
+    });
 
-    this.loading.set(true);
-    this.#conversationParticipantsClient
-      .conversationParticipants_RemoveParticipant(cmd)
-      .pipe(
-        takeUntilDestroyed(this.#destroyRef),
-        tap(() => {
-          this.loading.set(false);
-          this.fetchMembers(); // refresh local list seamlessly
-        }),
-        catchError(() => {
-          this.loading.set(false);
-          return EMPTY;
-        }),
-      )
-      .subscribe();
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        const cmd = new RemoveGroupParticipantCommand();
+        cmd.conversationId = this.conversationId;
+        cmd.userId = userId;
+
+        this.loading.set(true);
+        this.#conversationParticipantsClient
+          .conversationParticipants_RemoveParticipant(cmd)
+          .pipe(
+            takeUntilDestroyed(this.#destroyRef),
+            tap(() => {
+              this.loading.set(false);
+              this.fetchMembers(); // refresh local list seamlessly
+            }),
+            catchError(() => {
+              this.loading.set(false);
+              return EMPTY;
+            }),
+          )
+          .subscribe();
+      }
+    });
   }
 
   toggleSelection(user: GroupParticipantResponse) {

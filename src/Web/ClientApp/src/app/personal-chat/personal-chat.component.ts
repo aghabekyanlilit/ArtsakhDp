@@ -42,6 +42,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { SnackbarService } from '../core/services/snackbar.service';
 import { ChatSystemMessagePipe } from '../shared/chat/pipes/chat-system-message.pipe';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-personal-chat',
@@ -55,6 +56,7 @@ import { ChatSystemMessagePipe } from '../shared/chat/pipes/chat-system-message.
     ChatWindowComponent,
     LoaderComponent,
     TranslatePipe,
+    MatTooltip,
     ChatSystemMessagePipe,
   ],
   templateUrl: './personal-chat.component.html',
@@ -682,7 +684,10 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         width: '550px',
         panelClass: 'group-settings-dialog-container',
         autoFocus: false,
-        data: { conversation: activeConv },
+        data: {
+          conversation: activeConv,
+          participantCount: this.activeChatParticipantCount,
+        },
       })
       .afterClosed()
       .subscribe((result) => {

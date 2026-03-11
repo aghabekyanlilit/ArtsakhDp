@@ -1,25 +1,34 @@
 @if (message.isSystemMessage) {
 <div class="system-message">
   {{ message.body | chatSystemMessage }}
+   <span class="system-time">{{ message.createdAt | date: 'shortTime' }}</span>
 </div>
 } @else {
-<div class="message-container" [class.outgoing]="message.senderId === currentUserId">
-  <div class="message">
-    <div class="sender flex-row-start align-items-center gap-10"
-      *ngIf="(message.isEmployee && isAdmin) || (isGroupChat && message.senderId !== currentUserId)">
-      <!--      <img *ngIf="isGroupChat && message.senderProfilePhoto?.copyPath" class="message-avatar"
+  <div class="message-container" [class.outgoing]="message.senderId === currentUserId">
+    <div class="message">
+      <div
+        class="sender flex-row-start align-items-center gap-10"
+        *ngIf="
+          (message.isEmployee && isAdmin) || (isGroupChat && message.senderId !== currentUserId)
+        "
+      >
+        <!--      <img *ngIf="isGroupChat && message.senderProfilePhoto?.copyPath" class="message-avatar"
         [src]="message.senderProfilePhoto.copyPath" />
       <img *ngIf="isGroupChat && !message.senderProfilePhoto?.copyPath" class="message-avatar"
         src="assets/images/default-avatar-male.svg" />-->
-      <img *ngIf="isGroupChat" class="message-avatar" src="assets/images/default-avatar-male.svg" />
-      {{ message.senderName }}
-    </div>
-    <div class="bubble">
-      {{ message.body }}
-    </div>
-    <div class="meta">
-      {{ message.createdAt | date:'shortTime' }}
+        <img
+          *ngIf="isGroupChat"
+          class="message-avatar"
+          src="assets/images/default-avatar-male.svg"
+        />
+        {{ message.senderName }}
+      </div>
+      <div class="bubble">
+        {{ message.body }}
+      </div>
+      <div class="meta">
+        {{ message.createdAt | date: 'shortTime' }}
+      </div>
     </div>
   </div>
-</div>
 }

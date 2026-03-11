@@ -753,6 +753,7 @@
     "member": "Member",
     "confirmDeleteGroup": "Are you sure you want to delete this group?",
     "confirmLeaveGroup": "Are you sure you want to leave this group?",
+    "confirmRemoveMember": "Are you sure you want to remove this member?",
     "addMember": "Add Member",
     "you": "You",
     "deleteGroup": "Delete Group",
