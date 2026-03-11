@@ -15,6 +15,7 @@ using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace ArtsakhApp.Application.Conversations;
 
@@ -25,6 +26,8 @@ public partial class ConversationCommandService(
     IFileMetadataUrlHelper fileMetadataUrlHelper,
     IFileMetadataService fileMetadataService) : IConversationCommandService
 {
+    private static readonly JsonSerializerOptions _jsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
     public async Task<Result<ChatMessageResponse>> SendMessageAsync(
        SendMessageCommand command,
        CancellationToken cancellationToken)
@@ -257,12 +260,13 @@ public partial class ConversationCommandService(
 
         context.Conversations.Add(conversation);
 
+        var senderName = await GetUserNameAsync(senderId, ct);
         var systemMessage = new ChatMessage
         {
             ConversationId = conversation.Id,
             SenderId = senderId,
             IsSystemMessage = true,
-            Body = "SYS_MSG_GROUP_CREATED",
+            Body = JsonSerializer.Serialize(new { key = "SYS_MSG_GROUP_CREATED", @params = new { senderId } }, _jsonOptions),
             CreatedAt = DateTimeOffset.UtcNow
         };
         context.ChatMessages.Add(systemMessage);
@@ -289,8 +293,12 @@ public partial class ConversationCommandService(
         if (conversation == null)
             throw new Exception("Group conversation not found.");
 
-        var existingUserIds = conversation.Participants.Select(p => p.UserId).ToList();
-        var newUserIds = command.UserIds.Except(existingUserIds).ToList();
+        var activeUserIds = conversation.Participants
+            .Where(p => p.LeftAt == null)
+            .Select(p => p.UserId)
+            .ToList();
+            
+        var newUserIds = command.UserIds.Except(activeUserIds).ToList();
 
         if (!newUserIds.Any()) return;
 
@@ -333,21 +341,29 @@ public partial class ConversationCommandService(
             }
         }
 
-        var systemMessage = new ChatMessage
+        var senderName = await GetUserNameAsync(senderId, ct);
+        var targetNames = new List<string>();
+        foreach (var userId in newUserIds)
         {
-            ConversationId = conversation.Id,
-            SenderId = senderId,
-            IsSystemMessage = true,
-            Body = "SYS_MSG_USER_ADDED",
-            CreatedAt = DateTimeOffset.UtcNow
-        };
-
-        context.ChatMessages.Add(systemMessage);
-
-        await context.SaveChangesAsync(ct);
+            targetNames.Add(await GetUserNameAsync(userId, ct));
+        }
+        var targetName = string.Join(", ", targetNames);
 
         var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
-        await NotifyParticipants(loadedConversation, systemMessage, ct);
+        foreach (var userId in newUserIds)
+        {
+            var systemMessage = new ChatMessage
+            {
+                ConversationId = conversation.Id,
+                SenderId = senderId,
+                IsSystemMessage = true,
+                Body = JsonSerializer.Serialize(new { key = "SYS_MSG_USER_ADDED", @params = new { senderId, targetId = userId } }, _jsonOptions),
+                CreatedAt = DateTimeOffset.UtcNow
+            };
+            context.ChatMessages.Add(systemMessage);
+            await context.SaveChangesAsync(ct);
+            await NotifyParticipants(loadedConversation, systemMessage, ct);
+        }
     }
 
     public async Task UpdateGroupConversationAsync(
@@ -362,9 +378,22 @@ public partial class ConversationCommandService(
         if (conversation == null)
             throw new Exception("Group conversation not found.");
 
-        if (!string.IsNullOrEmpty(command.Name))
+        var senderName = await GetUserNameAsync(senderId, ct);
+        if (!string.IsNullOrEmpty(command.Name) && conversation.Name != command.Name)
         {
             conversation.Name = command.Name;
+            var systemMessage = new ChatMessage
+            {
+                ConversationId = conversation.Id,
+                SenderId = senderId,
+                IsSystemMessage = true,
+                Body = JsonSerializer.Serialize(new { key = "SYS_MSG_GROUP_NAME_CHANGED", @params = new { senderId, newName = command.Name } }, _jsonOptions),
+                CreatedAt = DateTimeOffset.UtcNow
+            };
+            context.ChatMessages.Add(systemMessage);
+            await context.SaveChangesAsync(ct);
+            var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
+            await NotifyParticipants(loadedConversation, systemMessage, ct);
         }
 
         if (command.GroupPhoto != null)
@@ -377,22 +406,20 @@ public partial class ConversationCommandService(
             var metaCmd = fileMetadataService.PrepareFileMetadataEntriesRequests(new List<IFormFile> { command.GroupPhoto }).First();
             var groupPhotoId = await fileMetadataService.CreateFileMetadataEntryAsync(metaCmd, ct);
             conversation.GroupPhotoId = groupPhotoId;
+
+            var systemMessage = new ChatMessage
+            {
+                ConversationId = conversation.Id,
+                SenderId = senderId,
+                IsSystemMessage = true,
+                Body = JsonSerializer.Serialize(new { key = "SYS_MSG_GROUP_PHOTO_UPDATED", @params = new { senderId } }, _jsonOptions),
+                CreatedAt = DateTimeOffset.UtcNow
+            };
+            context.ChatMessages.Add(systemMessage);
+            await context.SaveChangesAsync(ct);
+            var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
+            await NotifyParticipants(loadedConversation, systemMessage, ct);
         }
-
-        var systemMessage = new ChatMessage
-        {
-            ConversationId = conversation.Id,
-            SenderId = senderId,
-            IsSystemMessage = true,
-            Body = "SYS_MSG_GROUP_UPDATED",
-            CreatedAt = DateTimeOffset.UtcNow
-        };
-
-        context.ChatMessages.Add(systemMessage);
-        await context.SaveChangesAsync(ct);
-
-        var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
-        await NotifyParticipants(loadedConversation, systemMessage, ct);
     }
 
     public async Task RemoveGroupParticipantAsync(
@@ -415,12 +442,15 @@ public partial class ConversationCommandService(
         var removalTime = DateTimeOffset.UtcNow;
         participantToRemove.LeftAt = removalTime;
 
+        var senderName = await GetUserNameAsync(senderId, ct);
+        var targetName = await GetUserNameAsync(command.UserId, ct);
+
         var systemMessage = new ChatMessage
         {
             ConversationId = conversation.Id,
             SenderId = senderId,
             IsSystemMessage = true,
-            Body = "SYS_MSG_USER_REMOVED",
+            Body = JsonSerializer.Serialize(new { key = "SYS_MSG_USER_REMOVED", @params = new { senderId, targetId = command.UserId } }, _jsonOptions),
             CreatedAt = removalTime
         };
 
@@ -451,12 +481,14 @@ public partial class ConversationCommandService(
         var leaveTime = DateTimeOffset.UtcNow;
         participantToRemove.LeftAt = leaveTime;
 
+        var senderName = await GetUserNameAsync(senderId, ct);
+
         var systemMessage = new ChatMessage
         {
             ConversationId = conversation.Id,
             SenderId = senderId,
             IsSystemMessage = true,
-            Body = "SYS_MSG_USER_LEFT",
+            Body = JsonSerializer.Serialize(new { key = "SYS_MSG_USER_LEFT", @params = new { senderId } }, _jsonOptions),
             CreatedAt = leaveTime
         };
 
@@ -533,5 +565,31 @@ public partial class ConversationCommandService(
 
         context.Conversations.Remove(conversation);
         await context.SaveChangesAsync(ct);
+    }
+
+    private async Task<string> GetUserNameAsync(string userId, CancellationToken ct)
+    {
+        var user = await context.Users
+            .AsNoTracking()
+            .Include(u => u.EmployeeProfile)
+            .Include(u => u.Person.PersonTranslations)
+            .FirstOrDefaultAsync(u => u.Id == userId, ct);
+
+        if (user == null) return "Unknown";
+
+        if (user.EmployeeProfile != null)
+            return $"{user.EmployeeProfile.FirstName} {user.EmployeeProfile.LastName}";
+
+        if (user.Person?.PersonTranslations != null && user.Person.PersonTranslations.Any())
+        {
+            // Try to find any name, or use the first translation
+            var translation = user.Person.PersonTranslations.FirstOrDefault(t => t.Language == "hy") 
+                           ?? user.Person.PersonTranslations.FirstOrDefault(t => t.Language == "en")
+                           ?? user.Person.PersonTranslations.First();
+            
+            return $"{translation.FirstName} {translation.LastName}";
+        }
+
+        return user.UserName ?? "Unknown";
     }
 }

@@ -1,6 +1,6 @@
 @if (message.isSystemMessage) {
 <div class="system-message">
-  {{ 'supportChat.' + message.body | translate }}
+  {{ message.body | chatSystemMessage }}
 </div>
 } @else {
 <div class="message-container" [class.outgoing]="message.senderId === currentUserId">

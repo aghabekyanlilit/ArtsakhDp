@@ -65,6 +65,8 @@ public partial class ConversationQueryService
             request.PageSize,
             cancellationToken);
 
+        await HydrateSystemMessagesAsync(paginatedMessages.Items, langCode, cancellationToken);
+
         if (participant != null && participant.LeftAt == null)
         {
             var lastRead = participant.LastReadAt ?? DateTimeOffset.MinValue;
@@ -117,6 +119,9 @@ public partial class ConversationQueryService
 
         var pagedMessages = await query.PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
 
+        var langCode = LanguageHelper.ToCode(request.Language);
+        await HydrateSystemMessagesAsync(pagedMessages.Items, langCode, cancellationToken);
+        
         var conversationIds = pagedMessages.Items.Select(m => m.ConversationId).Distinct().ToList();
         var trackedConversations = await context.ConversationParticipants
             .Where(p => conversationIds.Contains(p.ConversationId) && p.UserId == currentUserId)

@@ -1,25 +1,26 @@
-import {Component, DestroyRef, HostListener, inject, OnDestroy, OnInit, signal, ViewChild} from '@angular/core';
-import {MatFormFieldModule, MatPrefix} from "@angular/material/form-field";
-import {MatIcon} from "@angular/material/icon";
-import {MatInput} from "@angular/material/input";
-import {MatSelectionList} from "@angular/material/list";
-import {ActivatedRoute, NavigationEnd, Router, RouterOutlet} from "@angular/router";
+import { Component, DestroyRef, HostListener, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { MatFormFieldModule, MatPrefix } from "@angular/material/form-field";
+import { MatIcon } from "@angular/material/icon";
+import { MatInput } from "@angular/material/input";
+import { MatSelectionList } from "@angular/material/list";
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import {
   ConversationMessagesClient,
   ConversationResponse,
   ConversationsClient,
   PaginatedListOfChatMessageResponse, UserConversationStatus
 } from "../../web-api-client";
-import {catchError, filter, finalize, map, switchMap, tap} from "rxjs/operators";
-import {debounceTime, EMPTY, shareReplay, Subject, takeUntil} from "rxjs";
-import {LanguageSupportService} from "../../core/services/language-support.service";
-import {FormControl, FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {TranslatePipe} from "@ngx-translate/core";
-import {LoaderComponent} from "../../shared/loader/loader.component";
-import {HubService} from "../../core/services/hub.service";
-import {DatePipePipe} from "../../core/pipes/date-pipe.pipe";
-import {UnreadMessagesService} from "../../core/services/unread-messages.service";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import { catchError, filter, finalize, map, switchMap, tap } from "rxjs/operators";
+import { debounceTime, EMPTY, shareReplay, Subject, takeUntil } from "rxjs";
+import { LanguageSupportService } from "../../core/services/language-support.service";
+import { FormControl, FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { TranslatePipe } from "@ngx-translate/core";
+import { LoaderComponent } from "../../shared/loader/loader.component";
+import { HubService } from "../../core/services/hub.service";
+import { DatePipePipe } from "../../core/pipes/date-pipe.pipe";
+import { UnreadMessagesService } from "../../core/services/unread-messages.service";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { ChatSystemMessagePipe } from "../../shared/chat/pipes/chat-system-message.pipe";
 
 @Component({
   selector: 'app-chat-support',
@@ -35,6 +36,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
     LoaderComponent,
     TranslatePipe,
     DatePipePipe,
+    ChatSystemMessagePipe
   ],
   templateUrl: './chat-support.component.html',
   styleUrl: './chat-support.component.css'
@@ -72,7 +74,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   private _onDestroy = new Subject<void>();
 
   private receiveConversationUpdate$ = this.#hub.listenToEvent$('ReceiveConversationUpdate').pipe(
-    shareReplay({bufferSize: 1, refCount: true})
+    shareReplay({ bufferSize: 1, refCount: true })
   );
 
   ngOnInit() {
@@ -97,7 +99,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe((updatedConv: ConversationResponse) => {
         this.conversations.update(currentList => {
-          const index = currentList.findIndex((c:any) => c.id === updatedConv.id);
+          const index = currentList.findIndex((c: any) => c.id === updatedConv.id);
 
           if (index === -1) {
             return [...currentList, updatedConv];
@@ -189,7 +191,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
     if (conversation.id) {
       this.#router.navigate([conversation.id], {
         relativeTo: this.#activatedRoute,
-        queryParams: {conversation: JSON.stringify(conversation)}
+        queryParams: { conversation: JSON.stringify(conversation) }
       })
     }
 
@@ -203,13 +205,13 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   }
 
   onSearchSelect(conversation: ConversationResponse): void {
-    this.searchCtrl.setValue('', {emitEvent: false});
+    this.searchCtrl.setValue('', { emitEvent: false });
     this.isSearchMode.set(false);
     this.openConversation(conversation);
   }
 
   clearSearch() {
-    this.searchCtrl.setValue('', {emitEvent: true});
+    this.searchCtrl.setValue('', { emitEvent: true });
     this.searchResults.set([]);
     this.isSearchMode.set(false);
   }

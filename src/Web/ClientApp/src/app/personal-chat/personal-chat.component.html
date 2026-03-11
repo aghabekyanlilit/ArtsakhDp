@@ -67,7 +67,8 @@
           <h4 class="user-name">{{ "supportChat.title" | translate }}</h4>
           @if (supportConversationFull()?.lastMessage?.body) {
           <p class="last-message">
-            {{ supportConversationFull()?.lastMessage?.body }}
+            {{ supportConversationFull()?.lastMessage?.body |
+            chatSystemMessage:supportConversationFull()?.lastMessage?.isSystemMessage }}
           </p>
           }
         </div>
@@ -103,7 +104,7 @@
             {{ conv.displayName || conv.participant?.phoneNumber }}
           </h4>
           @if (conv.lastMessage?.body) {
-          <p class="last-message">{{ conv.lastMessage?.body }}</p>
+          <p class="last-message">{{ conv.lastMessage?.body | chatSystemMessage:conv.lastMessage?.isSystemMessage }}</p>
           }
         </div>
 
@@ -137,10 +138,9 @@
     <!-- Active Chat View -->
     @if (activeConversationId() || activeRecipientId() || isNewSupportChat()) {
     <div class="chat-view">
-      <app-chat-window style="height: 100%; display: flex" [messages]="messages()"
-                       [currentUserId]="currentUserId"
-                       [isBlockedByMe]="isBlockedByMe()"
-        [chatTitle]="activeChatTitle()" [chatTitleI18nKey]="activeChatTitleI18nKey" [chatSubtitle]="
+      <app-chat-window style="height: 100%; display: flex" [messages]="messages()" [currentUserId]="currentUserId"
+        [isBlockedByMe]="isBlockedByMe()" [chatTitle]="activeChatTitle()" [chatTitleI18nKey]="activeChatTitleI18nKey"
+        [chatSubtitle]="
             activeChatParticipantCount() > 0
               ? activeChatParticipantCount() +
                 ' ' +

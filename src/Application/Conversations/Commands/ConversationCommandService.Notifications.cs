@@ -88,17 +88,71 @@ public partial class ConversationCommandService
               ?? data.UserName
               ?? "Unknown";
 
+        var body = data.Body;
+        if (data.IsSystemMessage)
+        {
+            body = await HydrateSystemMessageBodyAsync(body, data.SenderId, senderName, ct);
+        }
+
         return new ChatMessageSignalRDto
         {
             Id = data.Id,
             ConversationId = data.ConversationId,
             SenderId = data.SenderId,
             SenderName = senderName,
-            Body = data.Body,
+            Body = body,
             CreatedAt = data.CreatedAt,
             IsEmployee = data.EmployeeProfile != null || data.IsAdmin,
             IsSystemMessage = data.IsSystemMessage
         };
+    }
+
+    private async Task<string> HydrateSystemMessageBodyAsync(string body, string? senderId, string senderName, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(body)) return body;
+
+        var deserializeOptions = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var serializeOptions = new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
+
+        try
+        {
+            var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(body, deserializeOptions);
+            if (data == null) return body;
+
+            var paramsKey = data.Keys.FirstOrDefault(k => k.Equals("params", StringComparison.OrdinalIgnoreCase));
+            if (paramsKey != null && data[paramsKey] is System.Text.Json.JsonElement paramsElem && paramsElem.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                var newParams = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+                foreach (var prop in paramsElem.EnumerateObject())
+                {
+                    newParams[prop.Name] = prop.Value.ValueKind == System.Text.Json.JsonValueKind.String ? prop.Value.GetString()! : prop.Value;
+
+                    if (prop.Name.EndsWith("Id", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == System.Text.Json.JsonValueKind.String)
+                    {
+                        var id = prop.Value.GetString()!;
+                        var name = await GetUserNameAsync(id, ct);
+                        
+                        var nameKey = prop.Name.EndsWith("Id", StringComparison.Ordinal) 
+                            ? prop.Name.Substring(0, prop.Name.Length - 2) + "Name"
+                            : prop.Name.ToLower().EndsWith("id")
+                                ? prop.Name.Substring(0, prop.Name.Length - 2) + "Name"
+                                : prop.Name + "Name";
+                        newParams[nameKey] = name;
+                    }
+                }
+                
+                if (!string.IsNullOrEmpty(senderId))
+                {
+                    if (!newParams.ContainsKey("senderName")) newParams["senderName"] = senderName;
+                }
+                
+                data[paramsKey] = newParams;
+                return System.Text.Json.JsonSerializer.Serialize(data, serializeOptions);
+            }
+        }
+        catch { }
+
+        return body;
     }
 
     private async Task<ConversationResponse> BuildConversationSidebarDtoAsync(
@@ -176,9 +230,13 @@ public partial class ConversationCommandService
         ChatMessageResponse? lastMessageDto = null;
         if (lastMessageEntity != null)
         {
-            string displayBody = lastMessageEntity.IsSystemMessage
-                ? LocalizeSystemMessage(lastMessageEntity.Body, langCode)
-                : lastMessageEntity.Body;
+            string displayBody = lastMessageEntity.Body;
+
+            if (lastMessageEntity.IsSystemMessage && !string.IsNullOrEmpty(lastMessageEntity.Body))
+            {
+                var sName = await GetUserNameAsync(lastMessageEntity.SenderId, cancellationToken);
+                displayBody = await HydrateSystemMessageBodyAsync(displayBody, lastMessageEntity.SenderId, sName, cancellationToken);
+            }
 
             lastMessageDto = new ChatMessageResponse
             {
@@ -210,48 +268,6 @@ public partial class ConversationCommandService
         };
     }
 
-    private string LocalizeSystemMessage(string key, string langCode)
-    {
-        return key switch
-        {
-            "SYS_MSG_GROUP_CREATED" => langCode switch
-            {
-                "hy" => "խումբը ստեղծված է",
-                "ru" => "создал(а) группу",
-                _ => "created this group"
-            },
-
-            "SYS_MSG_GROUP_UPDATED" => langCode switch
-            {
-                "hy" => "թարմացրեց խումբը",
-                "ru" => "обновил(а) группу",
-                _ => "updated the group"
-            },
-
-            "SYS_MSG_USER_ADDED" => langCode switch
-            {
-                "hy" => "ավելացրեց մասնակից",
-                "ru" => "добавил(а) участника",
-                _ => "added a member"
-            },
-
-            "SYS_MSG_USER_REMOVED" => langCode switch
-            {
-                "hy" => "հեռացրեց մասնակցին",
-                "ru" => "удалил(а) участника",
-                _ => "removed a member"
-            },
-
-            "SYS_MSG_USER_LEFT" => langCode switch
-            {
-                "hy" => "լքեց խումբը",
-                "ru" => "покинул(а) группу",
-                _ => "left the group"
-            },
-
-            _ => key
-        };
-    }
     private UserConversationStatus GetUserStatus(User user)
     {
         if (user.DisableDate.HasValue)

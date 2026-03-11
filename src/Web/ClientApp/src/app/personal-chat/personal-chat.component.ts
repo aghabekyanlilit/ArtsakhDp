@@ -41,6 +41,7 @@ import { UnreadMessagesService } from '../core/services/unread-messages.service'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { SnackbarService } from '../core/services/snackbar.service';
+import { ChatSystemMessagePipe } from '../shared/chat/pipes/chat-system-message.pipe';
 
 @Component({
   selector: 'app-personal-chat',
@@ -54,6 +55,7 @@ import { SnackbarService } from '../core/services/snackbar.service';
     ChatWindowComponent,
     LoaderComponent,
     TranslatePipe,
+    ChatSystemMessagePipe,
   ],
   templateUrl: './personal-chat.component.html',
   styleUrl: './personal-chat.component.scss',
@@ -347,8 +349,8 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
             if (currentActiveConv) {
               this.activeChatTitle.set(
                 currentActiveConv.displayName ||
-                  currentActiveConv.participant?.phoneNumber ||
-                  'Unknown',
+                currentActiveConv.participant?.phoneNumber ||
+                'Unknown',
               );
             }
           }
@@ -478,7 +480,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
   loadSupportMessages(previousScrollHeight?: number) {
     this.#conversationMessagesClient
-      .conversationMessages_GetAllSupportMessages(this.pageNumberMessages, this.pageSizeMessages)
+      .conversationMessages_GetAllSupportMessages(this.#language.currentLanguageEnum, this.pageNumberMessages, this.pageSizeMessages)
       .pipe(
         tap((data) => {
           this.hasNextPageMessages.set(data.hasNextPage || false);

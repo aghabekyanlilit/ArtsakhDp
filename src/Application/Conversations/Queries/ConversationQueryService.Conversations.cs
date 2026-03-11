@@ -158,10 +158,7 @@ public partial class ConversationQueryService
 
                 if (c.LastMessage != null)
                 {
-                    if (c.LastMessage.IsSystemMessage)
-                    {
-                        displayBody = LocalizeSystemMessage(c.LastMessage.Body, langCode);
-                    }
+                    displayBody = c.LastMessage.Body;
 
                     senderName = c.LastMessage.SenderEmployeeFirstName != null
                       ? c.LastMessage.SenderEmployeeFirstName + " " + c.LastMessage.SenderEmployeeLastName
@@ -213,6 +210,8 @@ public partial class ConversationQueryService
             })
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt)
             .ToList();
+
+        await HydrateSystemMessagesAsync(projected.Where(c => c.LastMessage != null).Select(c => c.LastMessage!), langCode, cancellationToken);
 
         return new PaginatedList<ConversationResponse>(projected, totalCount, request.PageNumber, request.PageSize);
     }
@@ -292,7 +291,7 @@ public partial class ConversationQueryService
                 LastMessage = lastMsg == null ? null : new ChatMessageResponse
                 {
                     Id = lastMsg.Id,
-                    Body = lastMsg.IsSystemMessage ? LocalizeSystemMessage(lastMsg.Body, langCode) : lastMsg.Body,
+                    Body = lastMsg.Body,
                     CreatedAt = lastMsg.CreatedAt,
                     IsSystemMessage = lastMsg.IsSystemMessage
                 },
@@ -355,6 +354,8 @@ public partial class ConversationQueryService
                 }
             });
         }
+
+        await HydrateSystemMessagesAsync(result.Where(c => c.LastMessage != null).Select(c => c.LastMessage!), langCode, cancellationToken);
 
         return result
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? DateTimeOffset.MinValue)

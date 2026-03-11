@@ -3,6 +3,7 @@ using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.Conversations.Queries;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
+using System.Text.Json;
 
 namespace ArtsakhApp.Application.Conversations;
 
@@ -11,14 +12,104 @@ public partial class ConversationQueryService(
     ICurrentUserService currentUserService,
     IFileMetadataUrlHelper fileMetadataUrlHelper) : IConversationQueryService
 {
-    private string LocalizeSystemMessage(string key, string langCode)
+    private async Task HydrateSystemMessagesAsync(IEnumerable<ChatMessageResponse> messages, string langCode, CancellationToken ct)
     {
-        return key switch
+        if (messages == null) return;
+        var systemMessages = messages.Where(m => m.IsSystemMessage && !string.IsNullOrEmpty(m.Body)).ToList();
+        if (!systemMessages.Any()) return;
+
+        var userIds = new HashSet<string>();
+        foreach (var msg in systemMessages)
         {
-            "SYS_MSG_GROUP_CREATED" => langCode == "hy" ? "խումբը ստեղծված է" : "created this group",
-            "SYS_MSG_USER_ADDED" => langCode == "hy" ? "ավելացրեց մասնակից" : "added a member",
-            _ => key
-        };
+            if (!string.IsNullOrEmpty(msg.SenderId)) userIds.Add(msg.SenderId);
+            try
+            {
+                using var doc = JsonDocument.Parse(msg.Body);
+                if (doc.RootElement.TryGetProperty("params", out var paramsElem))
+                {
+                    foreach (var prop in paramsElem.EnumerateObject())
+                    {
+                        if (prop.Name.EndsWith("Id", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.String)
+                        {
+                            userIds.Add(prop.Value.GetString()!);
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        if (!userIds.Any()) return;
+
+        var userNames = await context.Users
+            .AsNoTracking()
+            .Where(u => userIds.Contains(u.Id))
+            .Select(u => new
+            {
+                u.Id,
+                u.UserName,
+                EmployeeName = u.EmployeeProfile != null ? u.EmployeeProfile.FirstName + " " + u.EmployeeProfile.LastName : null,
+                PersonName = u.Person != null ? u.Person.PersonTranslations
+                    .Where(t => t.Language == langCode)
+                    .Select(t => t.FirstName + " " + t.LastName)
+                    .FirstOrDefault() ?? u.Person.PersonTranslations
+                    .Select(t => t.FirstName + " " + t.LastName)
+                    .FirstOrDefault() : null
+            })
+            .ToDictionaryAsync(u => u.Id, u => u.EmployeeName ?? u.PersonName ?? u.UserName ?? "Unknown", ct);
+
+        var deserializeOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var serializeOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+        foreach (var msg in systemMessages)
+        {
+            try
+            {
+                var data = JsonSerializer.Deserialize<Dictionary<string, object>>(msg.Body, deserializeOptions);
+                if (data == null) continue;
+
+                // Normalize keys to find "params" regardless of case
+                var paramsKey = data.Keys.FirstOrDefault(k => k.Equals("params", StringComparison.OrdinalIgnoreCase));
+                if (paramsKey != null && data[paramsKey] is JsonElement paramsElem && paramsElem.ValueKind == JsonValueKind.Object)
+                {
+                    var newParams = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var prop in paramsElem.EnumerateObject())
+                    {
+                        newParams[prop.Name] = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString()! : prop.Value;
+
+                        if (prop.Name.EndsWith("Id", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.String)
+                        {
+                            var id = prop.Value.GetString()!;
+                            if (userNames.TryGetValue(id, out var name))
+                            {
+                                var nameKey = prop.Name.EndsWith("Id", StringComparison.Ordinal) 
+                                    ? prop.Name.Substring(0, prop.Name.Length - 2) + "Name"
+                                    : prop.Name.ToLower().EndsWith("id")
+                                        ? prop.Name.Substring(0, prop.Name.Length - 2) + "Name"
+                                        : prop.Name + "Name";
+                                newParams[nameKey] = name;
+                            }
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(msg.SenderId) && userNames.TryGetValue(msg.SenderId, out var sName))
+                    {
+                        if (!newParams.ContainsKey("senderName")) newParams["senderName"] = sName;
+                        msg.SenderName = sName;
+                    }
+
+                    data[paramsKey] = newParams;
+                    msg.Body = JsonSerializer.Serialize(data, serializeOptions);
+                }
+            }
+            catch { }
+        }
+    }
+
+    private Task HydrateSystemMessageAsync(ChatMessageResponse? message, string langCode, CancellationToken ct)
+    {
+        if (message == null || !message.IsSystemMessage) return Task.CompletedTask;
+        return HydrateSystemMessagesAsync(new[] { message }, langCode, ct);
     }
 
     private UserConversationStatus GetUserStatus(ArtsakhApp.Domain.Entities.User user)

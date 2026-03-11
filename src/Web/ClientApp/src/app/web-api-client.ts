@@ -1593,7 +1593,7 @@ export class CommunitiesClient implements ICommunitiesClient {
 
 export interface IConversationMessagesClient {
     conversationMessages_GetMessages(conversationId: string | undefined, language: Language | undefined, search: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
-    conversationMessages_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
+    conversationMessages_GetAllSupportMessages(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
     conversationMessages_GetUnreadCount(): Observable<number>;
     conversationMessages_SendMessage(request: SendMessageCommand): Observable<ResultOfChatMessageResponse>;
     conversationMessages_MarkAsRead(command: MarkAsReadCommand): Observable<FileResponse>;
@@ -1678,8 +1678,12 @@ export class ConversationMessagesClient implements IConversationMessagesClient {
         return _observableOf(null as any);
     }
 
-    conversationMessages_GetAllSupportMessages(pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse> {
+    conversationMessages_GetAllSupportMessages(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse> {
         let url_ = this.baseUrl + "/api/conversations/support-messages?";
+        if (language === null)
+            throw new Error("The parameter 'language' cannot be null.");
+        else if (language !== undefined)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
