@@ -5870,7 +5870,7 @@ export interface INotificationsClient {
     notifications_GetPeoplePaginated(id: string, notificationId: string | undefined, language: Language | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
     notifications_CreateForUser(command: CreateNotificationForUserCommand): Observable<string>;
     notifications_CreateTechnical(request: CreateTechnicalNotificationCommand): Observable<string>;
-    notifications_GetTechnicalNotifications(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfTechnicalNotificationResponse>;
+    notifications_GetTechnicalNotifications(language: Language | undefined, startDate: string | null | undefined, endDate: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfTechnicalNotificationResponse>;
     notifications_GetUserNotifications(skipCount: number | undefined, filter: NotificationFilterType | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfUserNotificationResponse>;
     notifications_GetActiveTechnicalNotifications(language: Language | undefined): Observable<TechnicalNotificationResponse[]>;
     notifications_GetUnreadCount(): Observable<number>;
@@ -6404,12 +6404,16 @@ export class NotificationsClient implements INotificationsClient {
         return _observableOf(null as any);
     }
 
-    notifications_GetTechnicalNotifications(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfTechnicalNotificationResponse> {
+    notifications_GetTechnicalNotifications(language: Language | undefined, startDate: string | null | undefined, endDate: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfTechnicalNotificationResponse> {
         let url_ = this.baseUrl + "/api/Notifications/technical?";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");
         else if (language !== undefined)
             url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        if (startDate !== undefined && startDate !== null)
+            url_ += "StartDate=" + encodeURIComponent("" + startDate) + "&";
+        if (endDate !== undefined && endDate !== null)
+            url_ += "EndDate=" + encodeURIComponent("" + endDate) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)
@@ -16883,7 +16887,7 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
     createdAt?: Date;
     createdByFullName?: string;
     userId?: string;
-    sendingTypes?: string[];
+    sendingTypes?: NotificationSendingType[];
     email?: string | undefined;
     phoneNumber?: string | undefined;
 
@@ -16956,7 +16960,7 @@ export interface IPersonalNotificationResponse {
     createdAt?: Date;
     createdByFullName?: string;
     userId?: string;
-    sendingTypes?: string[];
+    sendingTypes?: NotificationSendingType[];
     email?: string | undefined;
     phoneNumber?: string | undefined;
 }

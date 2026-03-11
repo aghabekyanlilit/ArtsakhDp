@@ -1,3 +1,5 @@
+using ArtsakhApp.Domain.Enums;
+
 namespace ArtsakhApp.Application.Notifications.Models.Responses;
 
 public class PersonalNotificationResponse
@@ -11,7 +13,7 @@ public class PersonalNotificationResponse
     public DateTimeOffset CreatedAt { get; init; }
     public string CreatedByFullName { get; init; }
     public string UserId { get; init; }
-    public ICollection<string> SendingTypes { get; init; } = new List<string>();
+    public IEnumerable<NotificationSendingType> SendingTypes { get; init; }
     public string? Email { get; init; }
     public string? PhoneNumber { get; init; }
 }

@@ -69,8 +69,15 @@ public class TechnicalNotificationService(
         var query = context.Notifications
             .AsNoTracking()
             .Include(n => n.Translations)
-            .Where(n => n.Category == NotificationCategory.Technical)
-            .OrderByDescending(n => n.Created);
+            .Where(n => n.Category == NotificationCategory.Technical);
+
+        if (DateTime.TryParse(request.StartDate, out var startDate))
+            query = query.Where(p => p.Created >= startDate.Date);
+
+        if (DateTime.TryParse(request.EndDate, out var endDate))
+            query = query.Where(p => p.Created <= endDate.Date);
+
+        query = query.OrderByDescending(n => n.Created);
 
         var pagedNotifications = await query.PaginatedListAsync(
             request.PageNumber,
