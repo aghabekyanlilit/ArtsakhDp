@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { MatButtonModule} from '@angular/material/button';
 import {
+  MAT_DIALOG_DATA,
   MatDialogModule
 } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
@@ -13,6 +14,13 @@ import { TranslateModule } from '@ngx-translate/core';
   styleUrl: './confirm-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ConfirmDialogComponent {
+export class ConfirmDialogComponent implements OnInit {
   message: string | undefined;
+  data = inject(MAT_DIALOG_DATA, { optional: true });
+
+  ngOnInit(): void {
+    if (this.data?.message) {
+      this.message = this.data.message;
+    }
+  }
 }
