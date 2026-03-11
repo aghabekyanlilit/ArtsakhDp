@@ -17,6 +17,7 @@ public partial class ConversationCommandService
         CancellationToken ct)
     {
         var participantIds = conversation.Participants
+            .Where(p => p.LeftAt == null || message.CreatedAt <= p.LeftAt)
             .Select(p => p.UserId)
             .ToList();
 
@@ -165,7 +166,10 @@ public partial class ConversationCommandService
             }
         }
 
+        var recipientParticipant = conversation.Participants.FirstOrDefault(p => p.UserId == recipientUserId);
+
         var lastMessageEntity = conversation.Messages
+            .Where(m => recipientParticipant == null || recipientParticipant.LeftAt == null || m.CreatedAt <= recipientParticipant.LeftAt)
             .OrderByDescending(m => m.CreatedAt)
             .FirstOrDefault();
 
@@ -190,7 +194,9 @@ public partial class ConversationCommandService
         var userRecord = conversation.Participants.FirstOrDefault(p => p.UserId == recipientUserId);
         var lastReadAt = userRecord?.LastReadAt ?? DateTimeOffset.MinValue;
         int unreadCount = conversation.Messages
-            .Count(m => m.SenderId != recipientUserId && m.CreatedAt > lastReadAt);
+            .Count(m => m.SenderId != recipientUserId && 
+                        m.CreatedAt > lastReadAt &&
+                        (userRecord?.LeftAt == null || m.CreatedAt <= userRecord.LeftAt));
 
         return new ConversationResponse
         {

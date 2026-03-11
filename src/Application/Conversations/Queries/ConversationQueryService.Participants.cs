@@ -4,6 +4,8 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+using ArtsakhApp.Domain.Constants;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.Conversations;
 
@@ -17,7 +19,7 @@ public partial class ConversationQueryService
 
         var baseQuery = context.ConversationParticipants
             .AsNoTracking()
-            .Where(p => p.ConversationId == query.ConversationId)
+            .Where(p => p.ConversationId == query.ConversationId && p.LeftAt == null)
             .Select(p => new { User = p.User, IsAdmin = p.Conversation.CreatedBy == p.UserId });
 
         var pagedUsers = await baseQuery.PaginatedListAsync(
@@ -78,7 +80,7 @@ public partial class ConversationQueryService
         return await context.Conversations
             .AsNoTracking()
             .Where(c => c.Id == conversationId)
-            .SelectMany(c => c.Participants)
+            .SelectMany(c => c.Participants.Where(p => p.LeftAt == null))
             .Select(p => p.UserId)
             .ToListAsync();
     }
@@ -107,7 +109,7 @@ public partial class ConversationQueryService
                 u.Person.PersonTranslations.Any(t =>
                     (t.FirstName.Trim().ToLower() + " " + t.LastName.Trim().ToLower()) == search ||
                     (t.LastName.Trim().ToLower() + " " + t.FirstName.Trim().ToLower()) == search)
-            ));
+            ) && u.Person.MergedToPersonId == null && !context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)));
 
         var pagedUsers = await baseQuery.PaginatedListAsync(
             query.PageNumber,

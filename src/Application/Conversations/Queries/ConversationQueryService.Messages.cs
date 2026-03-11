@@ -17,16 +17,16 @@ public partial class ConversationQueryService
         var currentUserId = currentUserService.Id;
         var langCode = LanguageHelper.ToCode(request.Language);
 
-        if (!currentUserService.IsEmployee())
-        {
-            var isParticipant = await context.ConversationParticipants
-                .AnyAsync(p => p.ConversationId == request.ConversationId && p.UserId == currentUserId, cancellationToken);
+        var participant = await context.ConversationParticipants
+            .FirstOrDefaultAsync(p => p.ConversationId == request.ConversationId && p.UserId == currentUserId, cancellationToken);
 
-            if (!isParticipant)
-                throw new UnauthorizedAccessException();
+        if (!currentUserService.IsEmployee() && participant == null)
+        {
+            throw new UnauthorizedAccessException();
         }
 
         var search = request.Search?.Trim()?.ToLower();
+        var leftAt = participant?.LeftAt;
 
         var query = from m in context.ChatMessages
                     join u in context.Users on m.SenderId equals u.Id
@@ -36,6 +36,7 @@ public partial class ConversationQueryService
                     from r in roles.DefaultIfEmpty()
                     where m.ConversationId == request.ConversationId
                           && (string.IsNullOrEmpty(search) || m.Body.ToLower().Contains(search))
+                          && (leftAt == null || m.CreatedAt <= leftAt.Value)
                     orderby m.CreatedAt descending
                     select new ChatMessageResponse
                     {
@@ -64,10 +65,7 @@ public partial class ConversationQueryService
             request.PageSize,
             cancellationToken);
 
-        var participant = await context.ConversationParticipants
-            .FirstOrDefaultAsync(p => p.ConversationId == request.ConversationId && p.UserId == currentUserId, cancellationToken);
-
-        if (participant != null)
+        if (participant != null && participant.LeftAt == null)
         {
             var lastRead = participant.LastReadAt ?? DateTimeOffset.MinValue;
             var hasUnread = await context.ChatMessages

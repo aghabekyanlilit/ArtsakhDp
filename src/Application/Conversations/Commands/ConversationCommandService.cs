@@ -9,10 +9,12 @@ using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.Conversations;
 
@@ -38,9 +40,13 @@ public partial class ConversationCommandService(
                 .FirstOrDefaultAsync(c => c.Id == command.ConversationId.Value, cancellationToken)
                 ?? throw new NotFoundException(nameof(Conversation), command.ConversationId.Value);
 
-            if (conversation.Type != ConversationType.Support && !conversation.Participants.Any(p => p.UserId == senderId))
+            if (conversation.Type != ConversationType.Support)
             {
-                throw new UnauthorizedAccessException("You are not a participant of this group/chat.");
+                var participant = conversation.Participants.FirstOrDefault(p => p.UserId == senderId);
+                if (participant == null || participant.LeftAt.HasValue)
+                {
+                    throw new UnauthorizedAccessException("You are not an active participant of this group/chat.");
+                }
             }
 
             if (conversation.Type == ConversationType.Direct)
@@ -219,6 +225,27 @@ public partial class ConversationCommandService(
             .Distinct()
             .ToList();
 
+        var invalidUsers = await context.Users
+            .Where(u => allParticipantIds.Contains(u.Id))
+            .Select(u => new
+            {
+                u.Id,
+                IsSuperAdmin = context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && 
+                                                                 context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)),
+                IsMerged = u.Person.MergedToPersonId != null
+            })
+            .Where(x => x.IsSuperAdmin || x.IsMerged)
+            .ToListAsync(ct);
+
+        if (invalidUsers.Any())
+        {
+            if (invalidUsers.Any(x => x.IsSuperAdmin))
+                throw new InvalidOperationException("SuperAdmin cannot be added to a group chat.");
+            
+            if (invalidUsers.Any(x => x.IsMerged))
+                throw new InvalidOperationException("Merged user cannot be added to a group chat.");
+        }
+
         foreach (var userId in allParticipantIds)
         {
             conversation.Participants.Add(new ConversationParticipant
@@ -267,14 +294,43 @@ public partial class ConversationCommandService(
 
         if (!newUserIds.Any()) return;
 
+        var invalidUsers = await context.Users
+            .Where(u => newUserIds.Contains(u.Id))
+            .Select(u => new
+            {
+                u.Id,
+                IsSuperAdmin = context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && 
+                                                                 context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)),
+                IsMerged = u.Person.MergedToPersonId != null
+            })
+            .Where(x => x.IsSuperAdmin || x.IsMerged)
+            .ToListAsync(ct);
+
+        if (invalidUsers.Any())
+        {
+            if (invalidUsers.Any(x => x.IsSuperAdmin))
+                throw new InvalidOperationException("SuperAdmin cannot be added to a group chat.");
+            
+            if (invalidUsers.Any(x => x.IsMerged))
+                throw new InvalidOperationException("Merged user cannot be added to a group chat.");
+        }
+
         foreach (var userId in newUserIds)
         {
-            context.ConversationParticipants.Add(new ConversationParticipant
+            var alreadyExisted = conversation.Participants.FirstOrDefault(p => p.UserId == userId);
+            if (alreadyExisted != null)
             {
-                ConversationId = conversation.Id,
-                UserId = userId,
-                LastReadAt = null 
-            });
+                alreadyExisted.LeftAt = null;
+            }
+            else
+            {
+                context.ConversationParticipants.Add(new ConversationParticipant
+                {
+                    ConversationId = conversation.Id,
+                    UserId = userId,
+                    LastReadAt = null
+                });
+            }
         }
 
         var systemMessage = new ChatMessage
@@ -356,7 +412,8 @@ public partial class ConversationCommandService(
         
         if (participantToRemove == null) return;
 
-        context.ConversationParticipants.Remove(participantToRemove);
+        var removalTime = DateTimeOffset.UtcNow;
+        participantToRemove.LeftAt = removalTime;
 
         var systemMessage = new ChatMessage
         {
@@ -364,7 +421,7 @@ public partial class ConversationCommandService(
             SenderId = senderId,
             IsSystemMessage = true,
             Body = "SYS_MSG_USER_REMOVED",
-            CreatedAt = DateTimeOffset.UtcNow
+            CreatedAt = removalTime
         };
 
         context.ChatMessages.Add(systemMessage);
@@ -391,7 +448,8 @@ public partial class ConversationCommandService(
         
         if (participantToRemove == null) return;
 
-        context.ConversationParticipants.Remove(participantToRemove);
+        var leaveTime = DateTimeOffset.UtcNow;
+        participantToRemove.LeftAt = leaveTime;
 
         var systemMessage = new ChatMessage
         {
@@ -399,7 +457,7 @@ public partial class ConversationCommandService(
             SenderId = senderId,
             IsSystemMessage = true,
             Body = "SYS_MSG_USER_LEFT",
-            CreatedAt = DateTimeOffset.UtcNow
+            CreatedAt = leaveTime
         };
 
         context.ChatMessages.Add(systemMessage);

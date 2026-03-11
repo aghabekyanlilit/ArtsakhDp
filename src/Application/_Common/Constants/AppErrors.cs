@@ -166,6 +166,16 @@ public static class AppErrors
             "RECIPIENT_BLOCKED_SENDER",
             "Your message could not be delivered."
         );
+
+        public static readonly ResultError SuperAdminCannotBeAdded = new(
+            "SUPERADMIN_CANNOT_BE_ADDED",
+            "SuperAdmin cannot be added to a group chat."
+        );
+
+        public static readonly ResultError MergedUserCannotBeAdded = new(
+            "MERGED_USER_CANNOT_BE_ADDED",
+            "Merged user cannot be added to a group chat."
+        );
     }
 
     public static class AssetErrors
