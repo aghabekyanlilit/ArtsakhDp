@@ -16882,6 +16882,9 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
     createdAt?: Date;
     createdByFullName?: string;
     userId?: string;
+    sendingTypes?: string[];
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
 
     constructor(data?: IPersonalNotificationResponse) {
         if (data) {
@@ -16903,6 +16906,13 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
             this.createdByFullName = _data["createdByFullName"];
             this.userId = _data["userId"];
+            if (Array.isArray(_data["sendingTypes"])) {
+                this.sendingTypes = [] as any;
+                for (let item of _data["sendingTypes"])
+                    this.sendingTypes!.push(item);
+            }
+            this.email = _data["email"];
+            this.phoneNumber = _data["phoneNumber"];
         }
     }
 
@@ -16924,6 +16934,13 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         data["createdByFullName"] = this.createdByFullName;
         data["userId"] = this.userId;
+        if (Array.isArray(this.sendingTypes)) {
+            data["sendingTypes"] = [];
+            for (let item of this.sendingTypes)
+                data["sendingTypes"].push(item);
+        }
+        data["email"] = this.email;
+        data["phoneNumber"] = this.phoneNumber;
         return data;
     }
 }
@@ -16938,6 +16955,9 @@ export interface IPersonalNotificationResponse {
     createdAt?: Date;
     createdByFullName?: string;
     userId?: string;
+    sendingTypes?: string[];
+    email?: string | undefined;
+    phoneNumber?: string | undefined;
 }
 
 export class UpdatePersonNameCommand implements IUpdatePersonNameCommand {

@@ -15,11 +15,3 @@
 .mat-drawer.mat-drawer-side {
   max-width: 320px;
 }
-
-.ellipsis {
-  display: block;
-  max-width: 250px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
