@@ -39,7 +39,7 @@ import { LoaderComponent } from '../shared/loader/loader.component';
 import { HubService } from '../core/services/hub.service';
 import { UnreadMessagesService } from '../core/services/unread-messages.service';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SnackbarService } from '../core/services/snackbar.service';
 import { ChatSystemMessagePipe } from '../shared/chat/pipes/chat-system-message.pipe';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -64,6 +64,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 })
 export class PersonalChatComponent implements OnInit, OnDestroy {
   #activatedRoute = inject(ActivatedRoute);
+  #router = inject(Router);
   #conversationParticipantsClient = inject(ConversationParticipantsClient);
   #conversationsClient = inject(ConversationsClient);
   #conversationMessagesClient = inject(ConversationMessagesClient);
@@ -248,11 +249,15 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
             finalConv = {
               ...updatedConv,
               unreadMessagesCount: 0,
+              isGroupAdmin: conv.isGroupAdmin,
+              isLeft: conv.isLeft,
             } as ConversationResponse;
           } else {
             finalConv = {
               ...updatedConv,
               unreadMessagesCount: totalUnread,
+              isGroupAdmin: conv.isGroupAdmin,
+              isLeft: conv.isLeft,
             } as ConversationResponse;
           }
 
@@ -262,10 +267,45 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         });
       });
 
+    this.#activatedRoute.queryParams
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe((params) => {
+        const queryConvId = params['conversationId'];
+        if (queryConvId && queryConvId !== this.activeConversationId()) {
+          if (this.supportConversationId() && queryConvId === this.supportConversationId()) {
+            this.selectSupportChat();
+          } else {
+            const conv = this.conversations().find((c) => c.id === queryConvId);
+            if (conv) {
+              this.selectConversation(conv);
+            } else {
+              this.activeConversationId.set(queryConvId);
+              this.activeChatTitle.set('');
+              this.activeChatAvatarUrl.set(null);
+              this.isActiveChatAdmin.set(false);
+              this.isActiveChatLeft.set(false);
+              this.activeChatParticipantCount.set(0);
+              this.messages.set([]);
+              this.pageNumberMessages = 1;
+              this.hasNextPageMessages.set(false);
+              this.loadingMessages.set(true);
+              this.loadMessages();
+              this.markAsRead();
+            }
+          }
+        } else if (!queryConvId && this.activeConversationId()) {
+          this.activeConversationId.set(null);
+          this.activeRecipientId.set(null);
+          this.isNewSupportChat.set(false);
+          this.isActiveChatAdmin.set(false);
+        }
+      });
+
     // Route data handling for openSupport: true
     if (
       this.#activatedRoute.snapshot.data['openSupport'] === true &&
-      this.supportConversationId()
+      this.supportConversationId() &&
+      !this.#activatedRoute.snapshot.queryParams['conversationId']
     ) {
       this.selectSupportChat();
     }
@@ -302,8 +342,12 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         tap((conversationId) => {
           this.supportConversationId.set(conversationId);
 
+          const queryConvId = this.#activatedRoute.snapshot.queryParams['conversationId'];
+
           // Auto-open support if routed with data openSupport: true
-          if (this.#activatedRoute.snapshot.data['openSupport'] === true) {
+          if (this.#activatedRoute.snapshot.data['openSupport'] === true && !queryConvId) {
+            this.selectSupportChat();
+          } else if (queryConvId && queryConvId === conversationId && queryConvId !== this.activeConversationId()) {
             this.selectSupportChat();
           }
         }),
@@ -364,9 +408,28 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
             if (currentActiveConv) {
               this.activeChatTitle.set(
                 currentActiveConv.displayName ||
-                currentActiveConv.participant?.phoneNumber ||
-                'Unknown',
+                  currentActiveConv.participant?.phoneNumber ||
+                  'Unknown',
               );
+              const avatarUrl =
+                currentActiveConv.type === 3
+                  ? currentActiveConv.groupPhoto?.copyPath
+                    ? `${currentActiveConv.groupPhoto.copyPath}?t=${new Date().getTime()}`
+                    : null
+                  : currentActiveConv.participant?.profilePhoto?.copyPath || null;
+              this.activeChatAvatarUrl.set(avatarUrl);
+              this.isActiveChatAdmin.set(currentActiveConv.isGroupAdmin || false);
+              this.isActiveChatLeft.set(currentActiveConv.isLeft || false);
+
+              if (currentActiveConv.participant) {
+                this.activeRecipientId.set(currentActiveConv.participant.userId || null);
+              } else {
+                this.activeRecipientId.set(null);
+              }
+
+              if (currentActiveConv.type === 3 && this.activeChatParticipantCount() === 0) {
+                this.fetchGroupParticipantCount(currentActiveConv.id!);
+              }
             }
           }
         }),
@@ -392,6 +455,14 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   // selection logic
   selectSupportChat() {
     const suppId = this.supportConversationId();
+
+    if (suppId) {
+      this.#router.navigate([], {
+        relativeTo: this.#activatedRoute,
+        queryParams: { conversationId: suppId },
+        queryParamsHandling: 'merge',
+      });
+    }
 
     this.activeConversationId.set(suppId);
     this.activeRecipientId.set(null);
@@ -436,6 +507,11 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
     // Explicitly clear search if we have a real conversation, or keep it open if it's a new user preview
     if (convId) {
+      this.#router.navigate([], {
+        relativeTo: this.#activatedRoute,
+        queryParams: { conversationId: convId },
+        queryParamsHandling: 'merge',
+      });
       this.isSearchMode.set(false);
       this.searchCtrl.setValue('', { emitEvent: false });
     }
@@ -501,7 +577,11 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
   loadSupportMessages(previousScrollHeight?: number) {
     this.#conversationMessagesClient
-      .conversationMessages_GetAllSupportMessages(this.#language.currentLanguageEnum, this.pageNumberMessages, this.pageSizeMessages)
+      .conversationMessages_GetAllSupportMessages(
+        this.#language.currentLanguageEnum,
+        this.pageNumberMessages,
+        this.pageSizeMessages,
+      )
       .pipe(
         tap((data) => {
           this.hasNextPageMessages.set(data.hasNextPage || false);
@@ -634,6 +714,12 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
               this.isNewSupportChat.set(false);
             }
 
+            this.#router.navigate([], {
+              relativeTo: this.#activatedRoute,
+              queryParams: { conversationId: msg.conversationId },
+              queryParamsHandling: 'merge',
+            });
+
             this.isSearchMode.set(false);
             this.searchCtrl.setValue('', { emitEvent: false });
 
@@ -658,6 +744,11 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   }
 
   backToList() {
+    this.#router.navigate([], {
+      relativeTo: this.#activatedRoute,
+      queryParams: { conversationId: null },
+      queryParamsHandling: 'merge',
+    });
     this.activeConversationId.set(null);
     this.activeRecipientId.set(null);
     this.isNewSupportChat.set(false);
@@ -705,7 +796,6 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         autoFocus: false,
         data: {
           conversation: activeConv,
-          participantCount: this.activeChatParticipantCount,
         },
       })
       .afterClosed()

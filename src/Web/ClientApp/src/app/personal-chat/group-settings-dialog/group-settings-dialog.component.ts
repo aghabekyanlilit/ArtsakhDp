@@ -1,11 +1,4 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-  Inject,
-} from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   MAT_DIALOG_DATA,
@@ -54,7 +47,6 @@ import { LoaderComponent } from '../../shared/loader/loader.component';
     ReactiveFormsModule,
     TranslateModule,
     LoaderComponent,
-    ConfirmDialogComponent,
   ],
   templateUrl: './group-settings-dialog.component.html',
   styleUrl: './group-settings-dialog.component.css',
@@ -63,7 +55,6 @@ export class GroupSettingsDialogComponent implements OnInit {
   dialogRef = inject(MatDialogRef<GroupSettingsDialogComponent>);
   data = inject(MAT_DIALOG_DATA) as {
     conversation: ConversationResponse;
-    participantCount?: any;
   };
   #dialog = inject(MatDialog);
 
@@ -82,12 +73,9 @@ export class GroupSettingsDialogComponent implements OnInit {
   conversationId = this.data.conversation.id!;
   members = signal<GroupParticipantResponse[]>([]);
   currentUser = signal<any>(null);
-
   get isCreator(): boolean {
-    console.log(this.data);
     return this.data.conversation.isGroupAdmin;
   }
-
   isCurrentUser(userId: string): boolean {
     return userId === this.currentUser()?.id;
   }
@@ -103,6 +91,12 @@ export class GroupSettingsDialogComponent implements OnInit {
       ? `${this.data.conversation.groupPhoto.copyPath}?t=${new Date().getTime()}`
       : null,
   );
+
+  get isDirty(): boolean {
+    const nameChanged = this.groupNameCtrl.value !== (this.data.conversation.displayName || '');
+    const photoChanged = this.groupPhotoFile() !== null;
+    return nameChanged || photoChanged;
+  }
 
   // Search Add
   searchCtrl = new FormControl('');
@@ -159,7 +153,7 @@ export class GroupSettingsDialogComponent implements OnInit {
           if (pageNumber === 1) {
             this.searchResults.set(results);
           } else {
-            this.searchResults.update(curr => [...curr, ...results]);
+            this.searchResults.update((curr) => [...curr, ...results]);
           }
 
           this.hasMoreSearch.set(res.hasNextPage || false);
@@ -178,12 +172,18 @@ export class GroupSettingsDialogComponent implements OnInit {
     const el = event.target;
     // Check if we typed something and scroller is near bottom
     const isNearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
-    if (isNearBottom && !this.loading() && !this.loadingMoreSearch() && this.hasMoreSearch() && this.searchCtrl.value) {
+    if (
+      isNearBottom &&
+      !this.loading() &&
+      !this.loadingMoreSearch() &&
+      this.hasMoreSearch() &&
+      this.searchCtrl.value
+    ) {
       this.loadingMoreSearch.set(true);
       this.pageNumberSearch++;
-      this.fetchUsers(this.searchCtrl.value, this.pageNumberSearch).pipe(
-        takeUntilDestroyed(this.#destroyRef)
-      ).subscribe();
+      this.fetchUsers(this.searchCtrl.value, this.pageNumberSearch)
+        .pipe(takeUntilDestroyed(this.#destroyRef))
+        .subscribe();
     }
   }
 
@@ -201,9 +201,6 @@ export class GroupSettingsDialogComponent implements OnInit {
         tap((res) => {
           this.members.set(res.items || []);
           this.membersLoading.set(false);
-          if (this.data.participantCount) {
-            this.data.participantCount.set(res.items.length);
-          }
         }),
         catchError(() => {
           this.membersLoading.set(false);
@@ -218,8 +215,7 @@ export class GroupSettingsDialogComponent implements OnInit {
     if (file) {
       this.groupPhotoFile.set(file);
       const reader = new FileReader();
-      reader.onload = (e) =>
-        this.groupPhotoPreview.set(reader.result as string);
+      reader.onload = (e) => this.groupPhotoPreview.set(reader.result as string);
       reader.readAsDataURL(file);
     }
   }
@@ -235,11 +231,7 @@ export class GroupSettingsDialogComponent implements OnInit {
     }
 
     this.#conversationsClient
-      .conversations_UpdateGroup(
-        this.conversationId,
-        this.groupNameCtrl.value,
-        photoParam,
-      )
+      .conversations_UpdateGroup(this.conversationId, this.groupNameCtrl.value, photoParam)
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         tap(() => {
@@ -368,27 +360,32 @@ export class GroupSettingsDialogComponent implements OnInit {
     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
     dialogRef.componentInstance.message = this.#translate.instant('supportChat.confirmLeaveGroup');
 
-    dialogRef.afterClosed().subscribe((res) => {
-      if (!res) return;
+    dialogRef
+      .afterClosed()
+      .pipe(
+        tap((res) => {
+          if (!res) return;
 
-      const cmd = new LeaveGroupConversationCommand();
-      cmd.conversationId = this.conversationId;
+          const cmd = new LeaveGroupConversationCommand();
+          cmd.conversationId = this.conversationId;
 
-      this.loading.set(true);
-      this.#conversationParticipantsClient
-        .conversationParticipants_LeaveGroup(cmd)
-        .pipe(
-          takeUntilDestroyed(this.#destroyRef),
-          tap(() => {
-            this.loading.set(false);
-            this.dialogRef.close('left');
-          }),
-          catchError(() => {
-            this.loading.set(false);
-            return EMPTY;
-          }),
-        )
-        .subscribe();
-    });
+          this.loading.set(true);
+          this.#conversationParticipantsClient
+            .conversationParticipants_LeaveGroup(cmd)
+            .pipe(
+              takeUntilDestroyed(this.#destroyRef),
+              tap(() => {
+                this.loading.set(false);
+                this.dialogRef.close(true);
+              }),
+              catchError(() => {
+                this.loading.set(false);
+                return EMPTY;
+              }),
+            )
+            .subscribe();
+        }),
+      )
+      .subscribe();
   }
 }

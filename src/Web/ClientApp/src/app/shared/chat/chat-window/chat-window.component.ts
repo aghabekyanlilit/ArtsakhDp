@@ -3,10 +3,12 @@ import {
   Component,
   ElementRef,
   EventEmitter,
-  Input, Output, signal,
+  Input,
+  Output,
+  signal,
   ViewChild,
   OnChanges,
-  SimpleChanges
+  SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,7 +21,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { MessageComponent } from '../message/message.component';
 import { LoaderComponent } from '../../loader/loader.component';
 import { ChatMessageResponse } from '../../../web-api-client';
-import { MatCard } from "@angular/material/card";
+import { MatCard } from '@angular/material/card';
 
 @Component({
   selector: 'app-chat-window',
@@ -36,13 +38,12 @@ import { MatCard } from "@angular/material/card";
     TranslateModule,
     MessageComponent,
     LoaderComponent,
-    MatCard
+    MatCard,
   ],
   templateUrl: './chat-window.component.html',
-  styleUrl: './chat-window.component.scss'
+  styleUrl: './chat-window.component.scss',
 })
 export class ChatWindowComponent implements AfterViewChecked, OnChanges {
-
   @Input() messages: any[] = [];
   @Input() currentUserId: string | null | undefined = null;
   @Input() chatTitle: string = '';
@@ -51,11 +52,11 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
   @Input() chatAvatarUrl: string | null | undefined = null;
   @Input() isGroupChat: boolean = false;
   @Input() isBlockedByMe: boolean = false;
+  @Input() isLeft: boolean = false;
 
   @Input() loading: boolean = false;
   @Input() hasNextPage: boolean = false;
   @Input() isSubmitting: boolean = false;
-  @Input() isLeft: boolean = false;
 
   // Option to show/hide emoji picker
   @Input() showEmojiPicker: boolean = true;
@@ -76,25 +77,164 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
   private menuHoverTimeout: any;
 
   emojis = [
-    '😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😭', '😉',
-    '😗', '😙', '😚', '😘', '🥰', '😍', '🤩', '🥳', '🫠', '🙃',
-    '🫠', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬',
-    '😮‍💨', '🤥', '😌', '😔', '😪', '🤤', '😴', '😷', '🤒', '🤕',
-    '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '😵‍💫', '🤯', '🤠',
-    '🥳', '😎', '🤓', '🧐', '😕', '😟', '🙁', '☹️', '😮', '😯',
-    '😲', '😳', '🥺', '🥹', '😦', '😧', '😨', '😰', '😥', '😢',
-    '😱', '😖', '😣', '😞', '😓', '😩', '😫', '🥱', '😤', '😡',
-    '😠', '🤬', '😈', '👿', '💀', '👻', '👽', '👾', '🤖', '💩',
-    '👋', '🤚', '🖐️', '✋', '🖖', '👌', '🤌', '🤏', '✌️', '🤞',
-    '🤟', '🤘', '🤙', '👈', '👉', '👆', '🖕', '👇', '☝️', '👍',
-    '👎', '✊', '👊', '🤛', '🤜', '👏', '🙌', '👐', '🤲', '🤝',
-    '🙏', '✍️', '💅', '🤳', '💪', '🦾', '🦵', '🦿', '🦶', '👣',
-    '❤️', '🧡', '💛', '💚', '💙', '💜', '🤎', '🖤', '🤍', '💔',
-    '❤️‍🔥', '❤️‍🩹', '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝'
+    '😀',
+    '😃',
+    '😄',
+    '😁',
+    '😆',
+    '😅',
+    '😂',
+    '🤣',
+    '😭',
+    '😉',
+    '😗',
+    '😙',
+    '😚',
+    '😘',
+    '🥰',
+    '😍',
+    '🤩',
+    '🥳',
+    '🫠',
+    '🙃',
+    '🫠',
+    '🤐',
+    '🤨',
+    '😐',
+    '😑',
+    '😶',
+    '😏',
+    '😒',
+    '🙄',
+    '😬',
+    '😮‍💨',
+    '🤥',
+    '😌',
+    '😔',
+    '😪',
+    '🤤',
+    '😴',
+    '😷',
+    '🤒',
+    '🤕',
+    '🤢',
+    '🤮',
+    '🤧',
+    '🥵',
+    '🥶',
+    '🥴',
+    '😵',
+    '😵‍💫',
+    '🤯',
+    '🤠',
+    '🥳',
+    '😎',
+    '🤓',
+    '🧐',
+    '😕',
+    '😟',
+    '🙁',
+    '☹️',
+    '😮',
+    '😯',
+    '😲',
+    '😳',
+    '🥺',
+    '🥹',
+    '😦',
+    '😧',
+    '😨',
+    '😰',
+    '😥',
+    '😢',
+    '😱',
+    '😖',
+    '😣',
+    '😞',
+    '😓',
+    '😩',
+    '😫',
+    '🥱',
+    '😤',
+    '😡',
+    '😠',
+    '🤬',
+    '😈',
+    '👿',
+    '💀',
+    '👻',
+    '👽',
+    '👾',
+    '🤖',
+    '💩',
+    '👋',
+    '🤚',
+    '🖐️',
+    '✋',
+    '🖖',
+    '👌',
+    '🤌',
+    '🤏',
+    '✌️',
+    '🤞',
+    '🤟',
+    '🤘',
+    '🤙',
+    '👈',
+    '👉',
+    '👆',
+    '🖕',
+    '👇',
+    '☝️',
+    '👍',
+    '👎',
+    '✊',
+    '👊',
+    '🤛',
+    '🤜',
+    '👏',
+    '🙌',
+    '👐',
+    '🤲',
+    '🤝',
+    '🙏',
+    '✍️',
+    '💅',
+    '🤳',
+    '💪',
+    '🦾',
+    '🦵',
+    '🦿',
+    '🦶',
+    '👣',
+    '❤️',
+    '🧡',
+    '💛',
+    '💚',
+    '💙',
+    '💜',
+    '🤎',
+    '🖤',
+    '🤍',
+    '💔',
+    '❤️‍🔥',
+    '❤️‍🩹',
+    '❣️',
+    '💕',
+    '💞',
+    '💓',
+    '💗',
+    '💖',
+    '💘',
+    '💝',
   ];
 
   ngOnChanges(changes: SimpleChanges) {
-    if ((changes['loading'] && !changes['loading'].currentValue) || changes['chatTitle'] || changes['chatTitleI18nKey']) {
+    if (
+      (changes['loading'] && !changes['loading'].currentValue) ||
+      changes['chatTitle'] ||
+      changes['chatTitleI18nKey']
+    ) {
       this.focusInput();
     }
   }
@@ -118,7 +258,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
     if (this.chatBody?.nativeElement) {
       try {
         this.chatBody.nativeElement.scrollTop = this.chatBody.nativeElement.scrollHeight;
-      } catch (err) { }
+      } catch (err) {}
     }
   }
 
@@ -161,7 +301,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
   }
 
   addEmoji(emoji: string) {
-    this.newMessage.update(current => current + emoji);
+    this.newMessage.update((current) => current + emoji);
   }
 
   autoResize(event: Event) {
