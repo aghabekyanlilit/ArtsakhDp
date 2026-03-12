@@ -256,7 +256,7 @@
     <value>Неверный номер телефона и/или пароль</value>
   </data>
   <data name="InvalidPasswordConfirm" xml:space="preserve">
-    <value>Пароли не совпадают</value>
+    <value>Новый пароль и подтверждение не совпадают.</value>
   </data>
   <data name="InvalidSocialCardFormat" xml:space="preserve">
     <value>Номерной знак общественных услуг должен содержать только 10 цифр</value>
@@ -395,5 +395,8 @@
   </data>
   <data name="InvalidPhoneFormat" xml:space="preserve">
     <value>Неверный формат номера телефона</value>
+  </data>
+  <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
+    <value>Невозможно сбросить пароль деактивированного сотрудника.</value>
   </data>
 </root>

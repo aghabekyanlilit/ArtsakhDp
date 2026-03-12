@@ -396,4 +396,10 @@
   <data name="InvalidPhoneFormat" xml:space="preserve">
     <value>Invalid phone number format</value>
   </data>
+  <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
+    <value>Cannot reset password of a deactivated employee.</value>
+  </data>
+  <data name="InvalidPasswordConfirm" xml:space="preserve">
+    <value>The new password and confirmation do not match.</value>
+  </data>
 </root>

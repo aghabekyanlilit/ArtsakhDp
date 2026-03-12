@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -397,5 +397,11 @@
   </data>
   <data name="InvalidPhoneFormat" xml:space="preserve">
     <value>Invalid phone number format.</value>
+  </data>
+  <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
+    <value>Cannot reset password of a deactivated employee.</value>
+  </data>
+  <data name="InvalidPasswordConfirm" xml:space="preserve">
+    <value>The new password and confirmation do not match.</value>
   </data>
 </root>

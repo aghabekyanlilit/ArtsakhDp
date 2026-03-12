@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ArtsakhApp.Application._Common.Constants;
@@ -86,7 +86,7 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
             }
             catch (RestApiResponseException ex)
             {
-                ModelState.AddModelError("error", ex.Message);
+                ModelState.AddModelError("error", _localizer.Get(ex.Message));
                 return Page();
             }
             catch (Exception e)

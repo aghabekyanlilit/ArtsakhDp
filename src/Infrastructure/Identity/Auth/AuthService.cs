@@ -44,7 +44,7 @@ public class AuthService(
     {
         if (request.NewPassword != request.ConfirmPassword)
         {
-            throw new RestApiResponseException("The new password and confirmation do not match.");
+            throw new RestApiResponseException(ErrorMessage.InvalidPasswordConfirm);
         }
 
         var user = await userManager.FindByNameAsync(request.Username)
@@ -53,7 +53,7 @@ public class AuthService(
         var isValid = await userManager.VerifyChangePhoneNumberTokenAsync(user, request.SmsCode, user.PhoneNumber!);
         if (!isValid)
         {
-            throw new RestApiResponseException("The provided SMS verification code is invalid.");
+            throw new RestApiResponseException(ErrorMessage.InvalidCode);
         }
 
         var resetToken = await userManager.GeneratePasswordResetTokenAsync(user);
@@ -61,7 +61,7 @@ public class AuthService(
 
         if (!resetPasswordResult.Succeeded)
         {
-            throw new RestApiResponseException("Failed to reset the password. Please try again later.");
+            throw new RestApiResponseException(ErrorMessage.PasswordResetFailed);
         }
 
         await userManager.ResetAccessFailedCountAsync(user);
@@ -84,7 +84,7 @@ public class AuthService(
             ?? throw new NotFoundException(nameof(User), request.UserId);
 
         if (user.DisableDate != null)
-            throw new RestApiResponseException("Cannot reset password of a deactivated employee.");
+            throw new RestApiResponseException(ErrorMessage.DeactivatedEmployeePasswordReset);
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
         var validToken = token.Replace(' ', '+');

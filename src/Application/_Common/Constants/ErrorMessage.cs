@@ -44,4 +44,6 @@ public class ErrorMessage
     public const string ExceededMessageAttempts = "ExceededMessageAttempts";
     public const string ExceededDailyPhoneChanges = "ExceededDailyPhoneChanges";
     public const string ExceededDailyEmailChanges = "ExceededDailyEmailChanges";
+    public const string DeactivatedEmployeePasswordReset = "DeactivatedEmployeePasswordReset";
+    public const string InvalidPasswordConfirm = "InvalidPasswordConfirm";
 }

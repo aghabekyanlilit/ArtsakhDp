@@ -257,7 +257,7 @@
     <value>Սխալ հեռախոսահամար և/կամ գաղտնաբառ</value>
   </data>
   <data name="InvalidPasswordConfirm" xml:space="preserve">
-    <value>Գաղտնաբառերը չեն համընկնում</value>
+    <value>Նոր գաղտնաբառը և հաստատումը չեն համընկնում:</value>
   </data>
   <data name="InvalidSocialCardFormat" xml:space="preserve">
     <value>Հանրային ծառայության համարանիշը պետք է պարունակի միայն 10 թվանշան</value>
@@ -396,5 +396,8 @@
   </data>
   <data name="InvalidPhoneFormat" xml:space="preserve">
     <value>Հեռախոսահամարի անվավեր ձևաչափ</value>
+  </data>
+  <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
+    <value>Այս օգտատիրոջ գաղտնաբառի վերականգնումը հնարավոր չէ, քանի որ նա ապաակտիվացված է:</value>
   </data>
 </root>

@@ -262,6 +262,12 @@ option {
     display: block!important;
 }
 
+.general-error-message {
+    font-size: 16px;
+    margin-top: -10px; /* Bring it closer to the field above since the form has a 30px gap */
+    margin-bottom: 10px;
+}
+
 .validation-summary-message {
     margin: 10px 0;
     padding: 0;
@@ -551,6 +557,7 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     display: inline-block;
     background: linear-gradient(270.66deg, #c00100 14.48%, #a90100 96.6%);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
