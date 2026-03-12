@@ -13,36 +13,58 @@
   @if (viewMode() === 'details') {
     <!-- Detail and Member Edit Mode -->
     <div class="flex-column gap-20 align-items-center mt-10">
-      <div
-        class="photo-upload-container"
-        [class.cursor-pointer]="isCreator"
-        (click)="isCreator ? fileInput.click() : null"
-      >
-        @if (groupPhotoPreview()) {
-          <img [src]="groupPhotoPreview()" class="group-photo-preview" />
-        } @else {
-          <div
-            class="upload-placeholder flex-column-center"
-            [style.background-color]="isCreator ? '#F2F3FC' : '#E8EAF6'"
-            [style.cursor]="isCreator ? 'pointer' : ''"
-            [style.color]="isCreator ? '#00458F' : '#3F51B5'"
+      <div class="position-relative">
+        <div
+          class="photo-upload-container"
+          [class.cursor-pointer]="isCreator"
+          (click)="isCreator ? fileInput.click() : null"
+        >
+          @if (groupPhotoPreview()) {
+            <img [src]="groupPhotoPreview()" class="group-photo-preview" />
+          } @else {
+            <div
+              class="upload-placeholder flex-column-center"
+              [style.background-color]="isCreator ? '#F2F3FC' : '#E8EAF6'"
+              [style.cursor]="isCreator ? 'pointer' : ''"
+              [style.color]="isCreator ? '#00458F' : '#3F51B5'"
+            >
+              @if (isCreator) {
+                <mat-icon>camera_alt</mat-icon>
+              } @else {
+                <mat-icon style="font-size: 48px; width: 48px; height: 48px">groups</mat-icon>
+              }
+            </div>
+          }
+          @if (isCreator) {
+            <div class="photo-overlay flex-row-center">
+              <mat-icon>edit</mat-icon>
+            </div>
+          }
+        </div>
+
+        <!-- Delete avatar -->
+
+        <!--@if (isCreator && groupPhotoPreview()) {
+          <button
+            mat-icon-button
+            color="warn"
+            class="delete-photo-btn"
+            (click)="deleteAvatar(); $event.stopPropagation()"
+            [disabled]="loading()"
           >
-            @if (isCreator) {
-              <mat-icon>camera_alt</mat-icon>
-            } @else {
-              <mat-icon style="font-size: 48px; width: 48px; height: 48px">groups</mat-icon>
-            }
-          </div>
-        }
-        <input
-          #fileInput
-          type="file"
-          accept="image/*"
-          style="display: none"
-          (change)="onFileSelected($event)"
-          [disabled]="!isCreator"
-        />
+            <mat-icon>delete</mat-icon>
+          </button>
+        }-->
       </div>
+
+      <input
+        #fileInput
+        type="file"
+        accept="image/*"
+        style="display: none"
+        (change)="onFileSelected($event)"
+        [disabled]="!isCreator"
+      />
 
       <mat-form-field appearance="outline" class="w-100">
         <mat-label>{{ 'supportChat.groupName' | translate }}</mat-label>

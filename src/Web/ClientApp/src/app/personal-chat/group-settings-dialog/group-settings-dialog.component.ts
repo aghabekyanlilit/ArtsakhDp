@@ -220,6 +220,10 @@ export class GroupSettingsDialogComponent implements OnInit {
     }
   }
 
+  deleteAvatar() {
+    // Empty method as requested
+  }
+
   saveGroupDetails() {
     if (this.groupNameCtrl.invalid) return;
 
