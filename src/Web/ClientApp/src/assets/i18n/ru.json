@@ -764,7 +764,7 @@
     "member": "Участник",
     "confirmDeleteGroup": "Вы уверены, что хотите удалить эту группу?",
     "confirmLeaveGroup": "Вы уверены, что хотите покинуть эту группу?",
-    "confirmRemoveMember": "Вы уверены, что хотите удалить этого участника?",
+    "confirmRemoveMember": "Удалить {{fullName}} из группы?",
     "addMember": "Добавить участника",
     "you": "Вы",
     "deleteGroup": "Удалить группу",

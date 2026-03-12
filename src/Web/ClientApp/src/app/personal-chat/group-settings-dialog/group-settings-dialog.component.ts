@@ -249,9 +249,12 @@ export class GroupSettingsDialogComponent implements OnInit {
   removeMember(userId: string) {
     if (!this.isCreator || this.isCurrentUser(userId)) return;
 
+    const member = this.members().find((m) => m.userId === userId);
+    const fullName = member?.fullName || '';
+
     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {
       data: {
-        message: this.#translate.instant('supportChat.confirmRemoveMember'),
+        message: this.#translate.instant('supportChat.confirmRemoveMember', { fullName }),
       },
     });
 

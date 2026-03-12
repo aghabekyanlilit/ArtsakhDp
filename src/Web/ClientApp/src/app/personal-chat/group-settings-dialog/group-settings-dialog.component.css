@@ -58,3 +58,11 @@
     justify-content: center;
   }
 }
+
+.admin-indicator {
+  background-color: rgba(0, 92, 187, 0.1);
+  color: #005cbb;
+  border: 1px solid #005cbb;
+  border-radius: 13px;
+  padding: 3px 10px 3px 10px;
+}
