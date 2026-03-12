@@ -5,7 +5,8 @@ using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.PersonMerge;
-public partial class PersonMergeService 
+
+public partial class PersonMergeService
 {
     public async Task<Guid> MergePeopleAsync(MergePeopleCommand request, CancellationToken cancellationToken)
     {
@@ -67,6 +68,8 @@ public partial class PersonMergeService
 
             await CreateAsync(mergedPerson.Id, retainedPerson.Id, mergedPersonOldCard, retainedPersonOldCard, cancellationToken);
 
+            await context.SaveChangesAsync(cancellationToken);
+
             await LogMergeHistory(retainedPerson, mergedPerson, cancellationToken);
 
             await context.CommitTransactionAsync();
@@ -124,19 +127,8 @@ public partial class PersonMergeService
         merged.RelationshipsFrom ??= new List<PersonRelationship>();
         foreach (var rel in merged.RelationshipsFrom)
         {
-            bool exists = retained.RelationshipsFrom.Any(r =>
-                r.ToPersonId == rel.ToPersonId
-            );
-
-            if (!exists)
-            {
-                rel.FromPersonId = retained.Id;
-                retained.RelationshipsFrom.Add(rel);
-            }
-            else
-            {
-                context.PersonRelationships.Remove(rel);
-            }
+            rel.FromPersonId = retained.Id;
+            retained.RelationshipsFrom.Add(rel);
         }
 
         merged.RelationshipsTo ??= new List<PersonRelationship>();
@@ -169,7 +161,7 @@ public partial class PersonMergeService
             {
                 var copy = new PersonTranslation
                 {
-                    PersonId = retained.Id,       
+                    PersonId = retained.Id,
                     Language = t.Language,
                     FirstName = t.FirstName,
                     LastName = t.LastName,
@@ -196,10 +188,9 @@ public partial class PersonMergeService
             var retainedSocialCard = retained.SocialCard;
             var mergedSocialCard = merged.SocialCard;
 
-            // Step 1: Give merged person a temporary unique card to free up their original card
             merged.SocialCard = tempSocialCard;
+            await context.SaveChangesAsync(cancellationToken);
 
-            // Step 2: Swap values in memory
             retained.IsLocalCitizen = true;
             retained.SocialCard = mergedSocialCard;
             retained.IsPreverified = merged.IsPreverified;
@@ -487,7 +478,7 @@ public partial class PersonMergeService
     public async Task CreateAsync(
         Guid mergedPersonId,
         Guid retainedPersonId,
-        string mergedPersonOldCard, 
+        string mergedPersonOldCard,
         string retainedPersonOldCard,
         CancellationToken cancellationToken)
     {
@@ -502,6 +493,7 @@ public partial class PersonMergeService
         };
 
         await context.PersonMergeHistories.AddAsync(history, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
     }
 
     private async Task MoveOwnedPropertiesAsync(Person retainedPerson, Person mergedPerson, CancellationToken cancellationToken)
