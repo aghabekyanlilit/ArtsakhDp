@@ -124,7 +124,7 @@ public partial class ConversationQueryService
                 u.Person.PersonTranslations.Any(t =>
                     (t.FirstName.Trim().ToLower() + " " + t.LastName.Trim().ToLower()) == search ||
                     (t.LastName.Trim().ToLower() + " " + t.FirstName.Trim().ToLower()) == search)
-            ) && u.Person.MergedToPersonId == null && !context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)));
+            ) && u.DisableDate == null && u.Person.MergedToPersonId == null && !context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)));
 
         var pagedUsers = await baseQuery.PaginatedListAsync(
             query.PageNumber,

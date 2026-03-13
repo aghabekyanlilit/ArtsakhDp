@@ -259,7 +259,7 @@ public partial class ConversationQueryService
                 (u.EmployeeProfile != null && (
                     (u.EmployeeProfile.FirstName.ToLower() + " " + u.EmployeeProfile.LastName.ToLower()) == search ||
                     (u.EmployeeProfile.LastName.ToLower() + " " + u.EmployeeProfile.FirstName.ToLower()) == search))
-            ) && !context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)))
+            ) && u.DisableDate == null && !context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)))
             .Select(u => new
             {
                 User = u,
