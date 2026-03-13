@@ -229,9 +229,12 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       }
 
       // If the message belongs to the active conversation
-      if (msg.conversationId === this.activeConversationId()) {
+      const activeId = this.activeConversationId();
+      if (activeId && String(msg.conversationId).toLowerCase() === activeId.toLowerCase()) {
         this.messages.update((list) => {
-          if (list.some((m) => m.id === msg.message.id)) return list;
+          // Robust duplicate check: compare by ID (case-insensitive)
+          const messageId = String(msg.message.id).toLowerCase();
+          if (list.some((m) => m && m.id && String(m.id).toLowerCase() === messageId)) return list;
           return [...list, msg.message];
         });
         this.markAsRead();
@@ -813,29 +816,26 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           if (res.failed) {
             let msg = this.#translate.instant('supportChat.' + res.error.code);
             this.#snackBar.error(msg);
+            this.isSubmitting.set(false);
+            return;
           }
 
           this.isSubmitting.set(false);
-          const msg = res.value || res;
-          if (!msg || !msg.id) return;
+          const msgResult = res.value || res;
+          if (!msgResult || !msgResult.id) return;
 
-          // Add to our message list optimistically
-          this.messages.update((list) => {
-            if (list.some((m) => m.id === msg.id)) return list;
-            return [...list, msg];
-          });
-
-          if (!this.activeConversationId() && msg.conversationId) {
-            this.activeConversationId.set(msg.conversationId);
+          // Set active ID first if it was missing (new conversation)
+          if (!this.activeConversationId() && msgResult.conversationId) {
+            this.activeConversationId.set(msgResult.conversationId);
 
             if (this.isNewSupportChat()) {
-              this.supportConversationId.set(msg.conversationId);
+              this.supportConversationId.set(msgResult.conversationId);
               this.isNewSupportChat.set(false);
             }
 
             this.#router.navigate([], {
               relativeTo: this.#activatedRoute,
-              queryParams: { conversationId: msg.conversationId },
+              queryParams: { conversationId: msgResult.conversationId },
               queryParamsHandling: 'merge',
             });
 
@@ -847,6 +847,13 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
             this.conversations.set([]);
             this.getConversations();
           }
+
+          // Add to our message list optimistically with robust duplicate check
+          this.messages.update((list) => {
+            const messageId = String(msgResult.id).toLowerCase();
+            if (list.some((m) => m && m.id && String(m.id).toLowerCase() === messageId)) return list;
+            return [...list, msgResult];
+          });
 
           setTimeout(() => this.chatWindow.scrollToBottom());
         }),
