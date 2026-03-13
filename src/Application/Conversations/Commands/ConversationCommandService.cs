@@ -78,19 +78,6 @@ public partial class ConversationCommandService(
 
             if (!string.IsNullOrEmpty(recipientId))
             {
-                var recipient = await context.Users
-                    .AsNoTracking()
-                    .Include(u => u.Person)
-                    .FirstOrDefaultAsync(u => u.Id == recipientId, cancellationToken);
-
-                if (recipient == null)
-                    throw new Exception("Recipient not found.");
-
-                if (recipient.DisableDate != null || recipient.Person?.MergedToPersonId != null)
-                {
-                    return Result<ChatMessageResponse>.Failure(AppErrors.ChatErrors.RecipientIsDisabledOrMerged);
-                }
-
                 var isBlocked = await context.UserBlocks
                     .AnyAsync(ub => 
                         (ub.BlockerId == senderId && ub.BlockedId == recipientId) ||
