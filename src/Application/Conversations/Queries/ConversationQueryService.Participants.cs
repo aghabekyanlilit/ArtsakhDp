@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
@@ -19,6 +19,13 @@ public partial class ConversationQueryService
 
         var baseQuery = context.ConversationParticipants
             .AsNoTracking()
+            .Include(p => p.User)
+                .ThenInclude(u => u.EmployeeProfile)
+            .Include(p => p.User)
+                .ThenInclude(u => u.Person)
+                    .ThenInclude(p => p.PersonTranslations)
+            .Include(p => p.User)
+                .ThenInclude(u => u.ProfilePhoto)
             .Where(p => p.ConversationId == query.ConversationId && p.LeftAt == null)
             .Select(p => new { User = p.User, IsAdmin = p.Conversation.CreatedBy == p.UserId });
 
@@ -100,6 +107,7 @@ public partial class ConversationQueryService
 
         var baseQuery = context.Users
             .AsNoTracking()
+            .Include(u => u.EmployeeProfile)
             .Include(u => u.Person)
                 .ThenInclude(p => p.PersonTranslations)
             .Include(u => u.ProfilePhoto)
@@ -118,7 +126,9 @@ public partial class ConversationQueryService
 
         var projectedItems = pagedUsers.Items.Select(user =>
         {
-            var fullName = user.Person?.PersonTranslations?
+            var fullName = user.EmployeeProfile != null
+                ? $"{user.EmployeeProfile.FirstName} {user.EmployeeProfile.LastName}"
+                : user.Person?.PersonTranslations?
                       .Where(t => t.Language == langCode)
                       .Select(t => $"{t.FirstName} {t.LastName}")
                       .FirstOrDefault()
