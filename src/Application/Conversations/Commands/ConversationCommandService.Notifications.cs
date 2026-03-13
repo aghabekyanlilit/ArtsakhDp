@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Domain.Constants;
@@ -162,6 +162,7 @@ public partial class ConversationCommandService
     {
         var recipient = await context.Users
             .AsNoTracking()
+            .Include(u => u.EmployeeProfile)
             .FirstOrDefaultAsync(p => p.Id == recipientUserId, cancellationToken)
              ?? throw new Exception($"User {recipientUserId} not found");
 
@@ -183,17 +184,54 @@ public partial class ConversationCommandService
 
             if (participant?.User != null)
             {
-                displayName = participant.User.EmployeeProfile != null
-                     ? $"{participant.User.EmployeeProfile.FirstName} {participant.User.EmployeeProfile.LastName}"
-                     : participant.User.Person?.PersonTranslations
-                         .Where(t => t.Language == langCode)
-                         .Select(t => $"{t.FirstName} {t.LastName}")
-                         .FirstOrDefault()
-                       ?? participant.User.Person?.PersonTranslations
-                         .Select(t => $"{t.FirstName} {t.LastName}")
-                         .FirstOrDefault()
-                       ?? participant.User.UserName
-                       ?? "Unknown";
+                if (conversation.Type == ConversationType.Support)
+                {
+                    var isEmployeeRecipient = recipient.EmployeeProfile != null ||
+                                               await context.AspNetUserRoles.AnyAsync(ur => ur.UserId == recipientUserId && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin), cancellationToken);
+
+                    if (isEmployeeRecipient)
+                    {
+                        var participantIds = conversation.Participants.Select(p => p.UserId).ToList();
+                        var superAdminIds = await context.AspNetUserRoles
+                            .Where(ur => participantIds.Contains(ur.UserId))
+                            .Join(context.AspNetRoles, ur => ur.RoleId, r => r.Id, (ur, r) => new { ur, r })
+                            .Where(x => x.r.Name == Roles.SuperAdmin)
+                            .Select(x => x.ur.UserId)
+                            .ToListAsync(cancellationToken);
+
+                        var customerParticipant = conversation.Participants
+                            .FirstOrDefault(p => p.User != null && p.User.EmployeeProfile == null && !superAdminIds.Contains(p.UserId));
+
+                        if (customerParticipant?.User != null)
+                        {
+                            displayName = customerParticipant.User.EmployeeProfile != null
+                                 ? $"{customerParticipant.User.EmployeeProfile.FirstName} {customerParticipant.User.EmployeeProfile.LastName}"
+                                 : customerParticipant.User.Person?.PersonTranslations
+                                     .Where(t => t.Language == langCode)
+                                     .Select(t => $"{t.FirstName} {t.LastName}")
+                                     .FirstOrDefault()
+                                   ?? customerParticipant.User.Person?.PersonTranslations
+                                     .Select(t => $"{t.FirstName} {t.LastName}")
+                                     .FirstOrDefault()
+                                   ?? customerParticipant.User.UserName
+                                   ?? "Unknown";
+                        }
+                    }
+                }
+                else
+                {
+                    displayName = participant.User.EmployeeProfile != null
+                         ? $"{participant.User.EmployeeProfile.FirstName} {participant.User.EmployeeProfile.LastName}"
+                         : participant.User.Person?.PersonTranslations
+                             .Where(t => t.Language == langCode)
+                             .Select(t => $"{t.FirstName} {t.LastName}")
+                             .FirstOrDefault()
+                           ?? participant.User.Person?.PersonTranslations
+                             .Select(t => $"{t.FirstName} {t.LastName}")
+                             .FirstOrDefault()
+                           ?? participant.User.UserName
+                           ?? "Unknown";
+                }
 
                 if (participant.User.ProfilePhoto != null)
                 {
