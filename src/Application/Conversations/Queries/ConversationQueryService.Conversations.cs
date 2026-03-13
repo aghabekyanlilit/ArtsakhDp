@@ -81,7 +81,9 @@ public partial class ConversationQueryService
                     .FirstOrDefault(),
                 OtherParticipant = c.Type == ConversationType.Group
                     ? null : c.Participants
-                    .Where(p => p.UserId != currentUserId)
+                    .Where(p => (isEmployee && c.Type == ConversationType.Support)
+                        ? (p.User.EmployeeProfile == null && !context.AspNetUserRoles.Any(ur => ur.UserId == p.UserId && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)))
+                        : (p.UserId != currentUserId))
                     .Select(p => new
                     {
                         p.UserId,

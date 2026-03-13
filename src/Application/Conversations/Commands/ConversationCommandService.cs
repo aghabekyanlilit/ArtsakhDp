@@ -89,13 +89,40 @@ public partial class ConversationCommandService(
                 }
             }
 
-            conversation = await GetExistingDirectChat(senderId, recipientId, cancellationToken);
+            if (type == ConversationType.Support)
+            {
+                conversation = await GetExistingSupportChat(senderId, recipientId, isEmployee, cancellationToken);
+            }
+            else
+            {
+                conversation = await GetExistingDirectChat(senderId, recipientId, cancellationToken);
+            }
 
             if (conversation == null)
             {
+                if (!string.IsNullOrEmpty(recipientId))
+                {
+                    var recipientExists = await context.Users.AnyAsync(u => u.Id == recipientId, cancellationToken);
+                    if (!recipientExists)
+                        throw new Exception("Recipient not found.");
+                }
+
                 conversation = CreateNewConversation(type, senderId, recipientId);
                 context.Conversations.Add(conversation);
                 await context.SaveChangesAsync(cancellationToken);
+            }
+            else if (isEmployee && type == ConversationType.Support)
+            {
+                // If an employee joins an existing support chat, ensure they are added as a participant
+                if (!conversation.Participants.Any(p => p.UserId == senderId))
+                {
+                    conversation.Participants.Add(new ConversationParticipant
+                    {
+                        UserId = senderId,
+                        LastReadAt = DateTimeOffset.UtcNow
+                    });
+                    await context.SaveChangesAsync(cancellationToken);
+                }
             }
         }
 
@@ -143,6 +170,18 @@ public partial class ConversationCommandService(
                 c.Type == ConversationType.Direct &&
                 c.Participants.Any(p => p.UserId == senderId) &&
                 c.Participants.Any(p => p.UserId == recipientId), ct);
+    }
+
+    private async Task<Conversation?> GetExistingSupportChat(string senderId, string? recipientId, bool isEmployee, CancellationToken ct)
+    {
+        var targetCustomerId = isEmployee ? recipientId : senderId;
+        if (string.IsNullOrEmpty(targetCustomerId)) return null;
+
+        return await context.Conversations
+            .Include(c => c.Participants)
+            .FirstOrDefaultAsync(c =>
+                c.Type == ConversationType.Support &&
+                c.Participants.Any(p => p.UserId == targetCustomerId), ct);
     }
 
     private static Conversation CreateNewConversation(ConversationType type, string senderId, string? recipientId)
