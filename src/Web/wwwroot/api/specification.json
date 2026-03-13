@@ -11215,7 +11215,8 @@
             "type": "string"
           },
           "fullName": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "phoneNumber": {
             "type": "string"

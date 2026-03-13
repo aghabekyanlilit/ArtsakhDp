@@ -5,6 +5,7 @@ using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.Conversations;
@@ -27,7 +28,7 @@ public partial class ConversationQueryService
             .Include(p => p.User)
                 .ThenInclude(u => u.ProfilePhoto)
             .Where(p => p.ConversationId == query.ConversationId && p.LeftAt == null)
-            .Select(p => new { User = p.User, IsAdmin = p.Conversation.CreatedBy == p.UserId });
+            .Select(p => new { User = p.User, IsAdmin = p.Conversation.CreatedBy == p.UserId, ConversationType = p.Conversation.Type });
 
         var pagedUsers = await baseQuery.PaginatedListAsync(
             query.PageNumber,
@@ -38,17 +39,23 @@ public partial class ConversationQueryService
         {
             var user = item.User;
             var isAdmin = item.IsAdmin;
-            var fullName = user.EmployeeProfile != null
-                ? $"{user.EmployeeProfile.FirstName} {user.EmployeeProfile.LastName}"
-                : user.Person?.PersonTranslations?
-                      .Where(t => t.Language == langCode)
-                      .Select(t => $"{t.FirstName} {t.LastName}")
-                      .FirstOrDefault()
-                  ?? user.Person?.PersonTranslations?
-                      .Select(t => $"{t.FirstName} {t.LastName}")
-                      .FirstOrDefault()
-                  ?? user.UserName
-                  ?? "Unknown";
+            var isEmployee = currentUserService.IsEmployee();
+            var isCustomer = !isEmployee;
+            var isSupport = item.ConversationType == ConversationType.Support;
+
+            var fullName = (isCustomer && isSupport && user.EmployeeProfile != null)
+                ? null
+                : user.EmployeeProfile != null
+                    ? $"{user.EmployeeProfile.FirstName} {user.EmployeeProfile.LastName}"
+                    : user.Person?.PersonTranslations?
+                          .Where(t => t.Language == langCode)
+                          .Select(t => $"{t.FirstName} {t.LastName}")
+                          .FirstOrDefault()
+                      ?? user.Person?.PersonTranslations?
+                          .Select(t => $"{t.FirstName} {t.LastName}")
+                          .FirstOrDefault()
+                      ?? user.UserName
+                      ?? "Unknown";
 
             FileMetadataResponse? profilePhoto = null;
             if (user.ProfilePhoto != null)

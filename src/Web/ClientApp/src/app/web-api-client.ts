@@ -12528,7 +12528,7 @@ export interface IPaginatedListOfGroupParticipantResponse {
 
 export class GroupParticipantResponse implements IGroupParticipantResponse {
     userId?: string;
-    fullName?: string;
+    fullName?: string | undefined;
     phoneNumber?: string;
     profilePhoto?: FileMetadataResponse | undefined;
     isBlockedByMe?: boolean;
@@ -12575,7 +12575,7 @@ export class GroupParticipantResponse implements IGroupParticipantResponse {
 
 export interface IGroupParticipantResponse {
     userId?: string;
-    fullName?: string;
+    fullName?: string | undefined;
     phoneNumber?: string;
     profilePhoto?: FileMetadataResponse | undefined;
     isBlockedByMe?: boolean;

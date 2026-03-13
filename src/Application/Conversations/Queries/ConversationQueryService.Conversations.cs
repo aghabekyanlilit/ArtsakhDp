@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
@@ -30,7 +30,7 @@ public partial class ConversationQueryService
                  c.Id,
                  c.CreatedAt,
                  LastMessageCreatedAt = c.Messages
-                     .Where(m => c.Participants.Any(p => p.UserId == currentUserId && (p.LeftAt == null || m.CreatedAt <= p.LeftAt)))
+                     .Where(m => (isEmployee && c.Type == ConversationType.Support) || c.Participants.Any(p => p.UserId == currentUserId && (p.LeftAt == null || m.CreatedAt <= p.LeftAt)))
                      .OrderByDescending(m => m.CreatedAt)
                      .Select(m => (DateTimeOffset?)m.CreatedAt)
                      .FirstOrDefault()
@@ -64,7 +64,7 @@ public partial class ConversationQueryService
                     c.GroupPhoto.Extenstion
                 } : null,
                 LastMessage = c.Messages
-                    .Where(m => c.Participants.Any(p => p.UserId == currentUserId && (p.LeftAt == null || m.CreatedAt <= p.LeftAt)))
+                    .Where(m => (isEmployee && c.Type == ConversationType.Support) || c.Participants.Any(p => p.UserId == currentUserId && (p.LeftAt == null || m.CreatedAt <= p.LeftAt)))
                     .OrderByDescending(m => m.CreatedAt)
                     .Select(m => new
                     {
@@ -115,16 +115,18 @@ public partial class ConversationQueryService
             {
                 string? displayName = c.Conversation.Type == ConversationType.Group
                     ? c.Conversation.Name
-                    : c.OtherParticipant?.EmployeeProfile != null
-                        ? $"{c.OtherParticipant.EmployeeProfile.FirstName} {c.OtherParticipant.EmployeeProfile.LastName}"
-                        : c.OtherParticipant?.Translations
-                            .Where(t => t.Language == langCode)
-                            .Select(t => t.FirstName + " " + t.LastName)
-                            .FirstOrDefault()
-                          ?? c.OtherParticipant?.Translations
-                            .Select(t => t.FirstName + " " + t.LastName)
-                            .FirstOrDefault()
-                          ?? c.OtherParticipant?.UserName;
+                    : (isEmployee || c.Conversation.Type != ConversationType.Support)
+                        ? c.OtherParticipant?.EmployeeProfile != null
+                            ? $"{c.OtherParticipant.EmployeeProfile.FirstName} {c.OtherParticipant.EmployeeProfile.LastName}"
+                            : c.OtherParticipant?.Translations
+                                .Where(t => t.Language == langCode)
+                                .Select(t => t.FirstName + " " + t.LastName)
+                                .FirstOrDefault()
+                              ?? c.OtherParticipant?.Translations
+                                .Select(t => t.FirstName + " " + t.LastName)
+                                .FirstOrDefault()
+                              ?? c.OtherParticipant?.UserName
+                        : null;
 
                 FileMetadataResponse? groupPhoto = null;
                 if (c.Conversation.Type == ConversationType.Group && c.GroupPhoto != null)
@@ -160,17 +162,19 @@ public partial class ConversationQueryService
                 {
                     displayBody = c.LastMessage.Body;
 
-                    senderName = c.LastMessage.SenderEmployeeFirstName != null
-                      ? c.LastMessage.SenderEmployeeFirstName + " " + c.LastMessage.SenderEmployeeLastName
-                      : c.LastMessage.SenderPersonTranslations != null && c.LastMessage.SenderPersonTranslations.Any()
-                          ? c.LastMessage.SenderPersonTranslations
-                              .Where(t => t.Language == langCode)
-                              .Select(t => t.FirstName + " " + t.LastName)
-                              .FirstOrDefault()
-                            ?? c.LastMessage.SenderPersonTranslations
-                              .Select(t => t.FirstName + " " + t.LastName)
-                              .FirstOrDefault()
-                          : c.LastMessage.SenderUserName ?? "Unknown";
+                    senderName = (isEmployee || c.Conversation.Type != ConversationType.Support || c.LastMessage.SenderEmployeeFirstName == null)
+                        ? c.LastMessage.SenderEmployeeFirstName != null
+                            ? c.LastMessage.SenderEmployeeFirstName + " " + c.LastMessage.SenderEmployeeLastName
+                            : c.LastMessage.SenderPersonTranslations != null && c.LastMessage.SenderPersonTranslations.Any()
+                                ? c.LastMessage.SenderPersonTranslations
+                                    .Where(t => t.Language == langCode)
+                                    .Select(t => t.FirstName + " " + t.LastName)
+                                    .FirstOrDefault()
+                                  ?? c.LastMessage.SenderPersonTranslations
+                                    .Select(t => t.FirstName + " " + t.LastName)
+                                    .FirstOrDefault()
+                                : c.LastMessage.SenderUserName ?? "Unknown"
+                        : null;
                 }
 
                 return new ConversationResponse
@@ -212,7 +216,8 @@ public partial class ConversationQueryService
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt)
             .ToList();
 
-        await HydrateSystemMessagesAsync(projected.Where(c => c.LastMessage != null).Select(c => c.LastMessage!), langCode, cancellationToken);
+        var isCustomer = !isEmployee;
+        await HydrateSystemMessagesAsync(projected.Where(c => c.LastMessage != null).Select(c => c.LastMessage!), langCode, isCustomer, cancellationToken);
 
         return new PaginatedList<ConversationResponse>(projected, totalCount, request.PageNumber, request.PageSize);
     }
@@ -360,7 +365,8 @@ public partial class ConversationQueryService
             });
         }
 
-        await HydrateSystemMessagesAsync(result.Where(c => c.LastMessage != null).Select(c => c.LastMessage!), langCode, cancellationToken);
+        var isCustomer = !currentUserService.IsEmployee();
+        await HydrateSystemMessagesAsync(result.Where(c => c.LastMessage != null).Select(c => c.LastMessage!), langCode, isCustomer, cancellationToken);
 
         return result
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? DateTimeOffset.MinValue)

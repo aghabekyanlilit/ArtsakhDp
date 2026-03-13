@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
@@ -17,13 +18,27 @@ public partial class ConversationQueryService
         var currentUserId = currentUserService.Id;
         var langCode = LanguageHelper.ToCode(request.Language);
 
+        var conversation = await context.Conversations
+            .AsNoTracking()
+            .Select(c => new { c.Id, c.Type })
+            .FirstOrDefaultAsync(c => c.Id == request.ConversationId, cancellationToken);
+
+        if (conversation == null)
+        {
+            throw new NotFoundException(nameof(Domain.Entities.Chatting.Conversation), request.ConversationId);
+        }
+
         var participant = await context.ConversationParticipants
             .FirstOrDefaultAsync(p => p.ConversationId == request.ConversationId && p.UserId == currentUserId, cancellationToken);
 
-        if (!currentUserService.IsEmployee() && participant == null)
+        var isEmployee = currentUserService.IsEmployee();
+        if (!isEmployee && participant == null)
         {
             throw new UnauthorizedAccessException();
         }
+
+        var isSupport = conversation.Type == ConversationType.Support;
+        var isCustomer = !isEmployee;
 
         var search = request.Search?.Trim()?.ToLower();
         var leftAt = participant?.LeftAt;
@@ -42,17 +57,19 @@ public partial class ConversationQueryService
                     {
                         Id = m.Id,
                         SenderId = m.SenderId,
-                        SenderName = u.EmployeeProfile != null
-                            ? u.EmployeeProfile!.FirstName + " " + u.EmployeeProfile!.LastName
-                            : u.Person != null
-                                ? u.Person.PersonTranslations
-                                    .Where(t => t.Language == langCode)
-                                    .Select(t => t.FirstName + " " + t.LastName)
-                                    .FirstOrDefault()
-                                  ?? u.Person.PersonTranslations
-                                    .Select(t => t.FirstName + " " + t.LastName)
-                                    .FirstOrDefault()
-                                : u.UserName ?? "Unknown",
+                        SenderName = (isCustomer && isSupport && u.EmployeeProfile != null)
+                            ? null
+                            : u.EmployeeProfile != null
+                                ? u.EmployeeProfile!.FirstName + " " + u.EmployeeProfile!.LastName
+                                : u.Person != null
+                                    ? u.Person.PersonTranslations
+                                        .Where(t => t.Language == langCode)
+                                        .Select(t => t.FirstName + " " + t.LastName)
+                                        .FirstOrDefault()
+                                      ?? u.Person.PersonTranslations
+                                        .Select(t => t.FirstName + " " + t.LastName)
+                                        .FirstOrDefault()
+                                    : u.UserName ?? "Unknown",
                         Body = m.Body,
                         CreatedAt = m.CreatedAt,
                         IsEmployee = u.EmployeeProfile != null
@@ -65,7 +82,7 @@ public partial class ConversationQueryService
             request.PageSize,
             cancellationToken);
 
-        await HydrateSystemMessagesAsync(paginatedMessages.Items, langCode, cancellationToken);
+        await HydrateSystemMessagesAsync(paginatedMessages.Items, langCode, isCustomer, cancellationToken);
 
         if (participant != null && participant.LeftAt == null)
         {
@@ -104,13 +121,15 @@ public partial class ConversationQueryService
             {
                 Id = m.Id,
                 SenderId = m.SenderId,
-                SenderName = m.Sender.EmployeeProfile != null
-                    ? m.Sender.EmployeeProfile.FirstName + " " + m.Sender.EmployeeProfile.LastName
-                    : m.Sender.Person != null
-                        ? m.Sender.Person.PersonTranslations
-                            .Select(t => t.FirstName + " " + t.LastName)
-                            .FirstOrDefault()
-                        : m.Sender.UserName ?? "Unknown",
+                SenderName = (!isEmployee && m.Sender.EmployeeProfile != null)
+                    ? null
+                    : m.Sender.EmployeeProfile != null
+                        ? m.Sender.EmployeeProfile.FirstName + " " + m.Sender.EmployeeProfile.LastName
+                        : m.Sender.Person != null
+                            ? m.Sender.Person.PersonTranslations
+                                .Select(t => t.FirstName + " " + t.LastName)
+                                .FirstOrDefault()
+                            : m.Sender.UserName ?? "Unknown",
                 Body = m.Body,
                 CreatedAt = m.CreatedAt,
                 ConversationId = m.ConversationId,
@@ -120,7 +139,8 @@ public partial class ConversationQueryService
         var pagedMessages = await query.PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
 
         var langCode = LanguageHelper.ToCode(request.Language);
-        await HydrateSystemMessagesAsync(pagedMessages.Items, langCode, cancellationToken);
+        var isCustomer = !isEmployee;
+        await HydrateSystemMessagesAsync(pagedMessages.Items, langCode, isCustomer, cancellationToken);
         
         var conversationIds = pagedMessages.Items.Select(m => m.ConversationId).Distinct().ToList();
         var trackedConversations = await context.ConversationParticipants
