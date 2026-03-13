@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 
 namespace ArtsakhApp.Application._Common.Constants;
 public static class AppErrors
@@ -175,6 +175,16 @@ public static class AppErrors
         public static readonly ResultError MergedUserCannotBeAdded = new(
             "MERGED_USER_CANNOT_BE_ADDED",
             "Merged user cannot be added to a group chat."
+        );
+
+        public static readonly ResultError DisabledUserCannotBeAdded = new(
+            "DISABLED_USER_CANNOT_BE_ADDED",
+            "Disabled user cannot be added to a group chat."
+        );
+
+        public static readonly ResultError RecipientIsDisabledOrMerged = new(
+            "RECIPIENT_DISABLED_OR_MERGED",
+            "Your message could not be delivered to this recipient."
         );
     }
 

@@ -78,6 +78,19 @@ public partial class ConversationCommandService(
 
             if (!string.IsNullOrEmpty(recipientId))
             {
+                var recipient = await context.Users
+                    .AsNoTracking()
+                    .Include(u => u.Person)
+                    .FirstOrDefaultAsync(u => u.Id == recipientId, cancellationToken);
+
+                if (recipient == null)
+                    throw new Exception("Recipient not found.");
+
+                if (recipient.DisableDate != null || recipient.Person?.MergedToPersonId != null)
+                {
+                    return Result<ChatMessageResponse>.Failure(AppErrors.ChatErrors.RecipientIsDisabledOrMerged);
+                }
+
                 var isBlocked = await context.UserBlocks
                     .AnyAsync(ub => 
                         (ub.BlockerId == senderId && ub.BlockedId == recipientId) ||
@@ -100,13 +113,6 @@ public partial class ConversationCommandService(
 
             if (conversation == null)
             {
-                if (!string.IsNullOrEmpty(recipientId))
-                {
-                    var recipientExists = await context.Users.AnyAsync(u => u.Id == recipientId, cancellationToken);
-                    if (!recipientExists)
-                        throw new Exception("Recipient not found.");
-                }
-
                 conversation = CreateNewConversation(type, senderId, recipientId);
                 context.Conversations.Add(conversation);
                 await context.SaveChangesAsync(cancellationToken);
@@ -273,18 +279,22 @@ public partial class ConversationCommandService(
                 u.Id,
                 IsSuperAdmin = context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && 
                                                                  context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)),
+                IsDisabled = u.DisableDate != null,
                 IsMerged = u.Person.MergedToPersonId != null
             })
-            .Where(x => x.IsSuperAdmin || x.IsMerged)
+            .Where(x => x.IsSuperAdmin || x.IsDisabled || x.IsMerged)
             .ToListAsync(ct);
 
         if (invalidUsers.Any())
         {
             if (invalidUsers.Any(x => x.IsSuperAdmin))
-                throw new InvalidOperationException("SuperAdmin cannot be added to a group chat.");
+                throw new InvalidOperationException(AppErrors.ChatErrors.SuperAdminCannotBeAdded.Message);
+            
+            if (invalidUsers.Any(x => x.IsDisabled))
+                throw new InvalidOperationException(AppErrors.ChatErrors.DisabledUserCannotBeAdded.Message);
             
             if (invalidUsers.Any(x => x.IsMerged))
-                throw new InvalidOperationException("Merged user cannot be added to a group chat.");
+                throw new InvalidOperationException(AppErrors.ChatErrors.MergedUserCannotBeAdded.Message);
         }
 
         foreach (var userId in allParticipantIds)
@@ -347,18 +357,22 @@ public partial class ConversationCommandService(
                 u.Id,
                 IsSuperAdmin = context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && 
                                                                  context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)),
+                IsDisabled = u.DisableDate != null,
                 IsMerged = u.Person.MergedToPersonId != null
             })
-            .Where(x => x.IsSuperAdmin || x.IsMerged)
+            .Where(x => x.IsSuperAdmin || x.IsDisabled || x.IsMerged)
             .ToListAsync(ct);
 
         if (invalidUsers.Any())
         {
             if (invalidUsers.Any(x => x.IsSuperAdmin))
-                throw new InvalidOperationException("SuperAdmin cannot be added to a group chat.");
+                throw new InvalidOperationException(AppErrors.ChatErrors.SuperAdminCannotBeAdded.Message);
+            
+            if (invalidUsers.Any(x => x.IsDisabled))
+                throw new InvalidOperationException(AppErrors.ChatErrors.DisabledUserCannotBeAdded.Message);
             
             if (invalidUsers.Any(x => x.IsMerged))
-                throw new InvalidOperationException("Merged user cannot be added to a group chat.");
+                throw new InvalidOperationException(AppErrors.ChatErrors.MergedUserCannotBeAdded.Message);
         }
 
         foreach (var userId in newUserIds)
