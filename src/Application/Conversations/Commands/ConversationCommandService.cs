@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
@@ -72,10 +72,9 @@ public partial class ConversationCommandService(
         else
         {
             var recipientId = command.RecipientId;
-            var type = string.IsNullOrEmpty(recipientId) ? ConversationType.Support : ConversationType.Direct;
-
-            if (isEmployee && type == ConversationType.Support)
-                throw new InvalidOperationException("Employee must specify a recipient to start a chat.");
+            var type = (string.IsNullOrEmpty(recipientId) || isEmployee) 
+                ? ConversationType.Support 
+                : ConversationType.Direct;
 
             if (!string.IsNullOrEmpty(recipientId))
             {
