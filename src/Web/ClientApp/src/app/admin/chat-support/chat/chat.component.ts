@@ -84,7 +84,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   hasNextPage = signal<boolean>(false);
   conversationId = signal<string>(null);
   conversation = signal<ConversationResponse>(null);
-  messages = signal<ChatMessageResponse[] | []>([]);
+  messages = signal<ChatMessageResponse[]>([]);
   personNameAndPhoto = signal<PersonNamePhotoResponse>(null);
   receiptId = signal<string>(null);
   isSubmitting = signal<boolean>(false);
@@ -115,7 +115,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       this.#unreadService.emitEvent(params.get('id'));
 
       this.pageNumber = 1;
-      this.conversationId.set(params.get('id'));
+      this.conversationId.set(params.get('id') === 'null' ? null : params.get('id'));
 
       this.getMessages(params.get('id'));
 
@@ -129,7 +129,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       // prevent duplicates if needed
       const isEmptyGuid = this.conversationId() === AppConstants.GuidEmpty;
       if (
-        (this.conversationId() === 'null' || isEmptyGuid) &&
+        (this.conversationId() === null || isEmptyGuid) &&
         this.#route.snapshot.queryParams.isNewChat &&
         (this.#route.snapshot.queryParams.userId === msg?.participant?.userId ||
           this.user()?.id === msg?.message?.senderId)
@@ -141,7 +141,10 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         this.markAsRead();
         this.#unreadService.emitEvent(this.conversationId());
 
-        this.messages.update((list) => [...list, msg.message]);
+        this.messages.update((list) => {
+          if (list.some((m) => m.id === msg.message.id)) return list;
+          return [...list, msg.message];
+        });
         setTimeout(() => {
           this.keepScrollAtBottom();
         });
@@ -269,7 +272,20 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         takeUntil(this._onDestroy),
         tap((res: any) => {
           const msg = res.value || res;
-          if (msg && msg.conversationId && this.conversationId() === AppConstants.GuidEmpty) {
+
+          if (msg && msg.id) {
+            // Add to our message list optimistically
+            this.messages.update((list) => {
+              if (list.some((m) => m.id === msg.id)) return list;
+              return [...list, msg];
+            });
+          }
+
+          if (
+            msg &&
+            msg.conversationId &&
+            (!this.conversationId() || this.conversationId() === AppConstants.GuidEmpty)
+          ) {
             this.conversationId.set(msg.conversationId);
             this.#router.navigate(['../', msg.conversationId], {
               relativeTo: this.#route,
@@ -278,6 +294,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
           }
           this.formGroup.reset();
           this.isSubmitting.set(false);
+          setTimeout(() => this.keepScrollAtBottom());
         }),
         catchError((x) => {
           if (!x.errors)

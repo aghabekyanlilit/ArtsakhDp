@@ -89,7 +89,8 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
     this.getConversations();
 
     const child = this.#activatedRoute.firstChild;
-    const id = child?.snapshot.paramMap.get('id') ?? null;
+    const rawId = child?.snapshot.paramMap.get('id') ?? null;
+    const id = (rawId === 'null' || rawId === AppConstants.GuidEmpty) ? null : rawId;
     this.activeConversationId.set(id);
 
     this.#router.events
@@ -99,7 +100,8 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         const child = this.#activatedRoute.firstChild;
-        const id = child?.snapshot.paramMap.get('id') ?? null;
+        const rawId = child?.snapshot.paramMap.get('id') ?? null;
+        const id = (rawId === 'null' || rawId === AppConstants.GuidEmpty) ? null : rawId;
         this.activeConversationId.set(id);
       });
 
@@ -108,30 +110,25 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
       .subscribe((updatedConv: ConversationResponse) => {
         this.conversations.update((currentList) => {
           const index = currentList.findIndex((c: any) => c.id === updatedConv.id);
+          const isActive = updatedConv.id === this.activeConversationId();
+          const totalUnread = index !== -1 
+            ? currentList[index].unreadMessagesCount + (updatedConv.unreadMessagesCount || 0)
+            : updatedConv.unreadMessagesCount;
 
-          if (index === -1) {
-            return [...currentList, updatedConv];
+          let finalConv = { 
+            ...updatedConv, 
+            unreadMessagesCount: isActive ? 0 : totalUnread 
+          } as ConversationResponse;
+
+          if (isActive && updatedConv.unreadMessagesCount > 0) {
+            this.#unreadService.unreadCount.update(
+              (v: number) => Math.max(0, v - updatedConv.unreadMessagesCount),
+            );
           }
 
-          return currentList.map((conv, i) => {
-            if (i !== index) return conv;
-
-            const totalUnread = conv.unreadMessagesCount + (updatedConv.unreadMessagesCount || 0);
-
-            const isActive = conv.id === this.activeConversationId();
-
-            if (isActive) {
-              if (updatedConv.unreadMessagesCount > 0) {
-                this.#unreadService.unreadCount.update(
-                  (v: number) => v - updatedConv.unreadMessagesCount,
-                );
-              }
-
-              return { ...updatedConv, unreadMessagesCount: 0 };
-            }
-
-            return { ...updatedConv, unreadMessagesCount: totalUnread };
-          });
+          // Move the updated/new conversation to the top
+          const remainingList = currentList.filter((c: any) => c.id !== updatedConv.id);
+          return [finalConv, ...remainingList];
         });
       });
 
@@ -185,8 +182,16 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
         takeUntil(this._onDestroy),
         tap((data) => {
           this.hasNextPage.set(data.hasNextPage);
-          // prepend older conversations
-          this.conversations.update((list) => [...list, ...data.items]);
+          // Handle page 1 replace vs pagination append
+          if (this.pageNumber === 1) {
+            this.conversations.set(data.items || []);
+          } else {
+            this.conversations.update((list) => {
+              const existingIds = new Set(list.map((c) => c.id));
+              const newItems = (data.items || []).filter((c) => !existingIds.has(c.id));
+              return [...list, ...newItems];
+            });
+          }
         }),
         finalize(() => this.loading.set(false)),
         catchError((_) => {

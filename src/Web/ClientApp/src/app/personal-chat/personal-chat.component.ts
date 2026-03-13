@@ -30,6 +30,7 @@ import {
   BlockUserCommand,
   UnblockUserCommand,
   UsersClient,
+  ConversationType,
 } from '../web-api-client';
 import { catchError, filter, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { debounceTime, EMPTY, shareReplay, Subject, takeUntil } from 'rxjs';
@@ -182,6 +183,51 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
     // Handle incoming messages
     this.receiveMessage$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((msg: any) => {
+      const isSupportMessage = msg.message?.isEmployee === true;
+
+      if (isSupportMessage) {
+        if (!this.supportConversationId()) {
+          this.supportConversationId.set(msg.conversationId);
+        }
+
+        // If the user was in "New Support Chat" mode, transition to the real conversation
+        if (this.isNewSupportChat()) {
+          this.activeConversationId.set(msg.conversationId);
+          this.isNewSupportChat.set(false);
+          this.#router.navigate([], {
+            relativeTo: this.#activatedRoute,
+            queryParams: { conversationId: msg.conversationId },
+            queryParamsHandling: 'merge',
+          });
+        }
+
+        // Update support chat preview in the sidebar
+        this.supportConversationFull.update((curr) => {
+          const isActive = this.activeConversationId() === msg.conversationId;
+          const newUnreadCount = isActive ? 0 : (curr?.unreadMessagesCount || 0) + 1;
+
+          // Also increment global counter if not active
+          if (!isActive) {
+            this.#unreadService.unreadCount.update((v) => v + 1);
+          }
+
+          if (!curr) {
+            return ConversationResponse.fromJS({
+              id: msg.conversationId,
+              lastMessage: msg.message,
+              unreadMessagesCount: newUnreadCount,
+              type: ConversationType.Support,
+            });
+          }
+
+          return ConversationResponse.fromJS({
+            ...curr,
+            lastMessage: msg.message,
+            unreadMessagesCount: newUnreadCount,
+          });
+        });
+      }
+
       // If the message belongs to the active conversation
       if (msg.conversationId === this.activeConversationId()) {
         this.messages.update((list) => {
@@ -212,18 +258,46 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe((updatedConv: ConversationResponse) => {
         // Update support chat preview if it's the support chat
-        if (updatedConv.id === this.supportConversationId()) {
+        if (
+          updatedConv.id === this.supportConversationId() ||
+          (updatedConv.type as any) === ConversationType.Support ||
+          updatedConv.lastMessage?.isEmployee === true
+        ) {
+          // If we didn't have a support ID yet, set it now
+          if (!this.supportConversationId()) {
+            this.supportConversationId.set(updatedConv.id!);
+          }
+
           const isActive = this.activeConversationId() === this.supportConversationId();
+
+          // If the user was in "New Support Chat" mode, transition to the real conversation
+          if (this.isNewSupportChat()) {
+            this.activeConversationId.set(updatedConv.id!);
+            this.isNewSupportChat.set(false);
+            this.#router.navigate([], {
+              relativeTo: this.#activatedRoute,
+              queryParams: { conversationId: updatedConv.id },
+              queryParamsHandling: 'merge',
+            });
+          }
+
           if (isActive) {
             if (updatedConv.unreadMessagesCount && updatedConv.unreadMessagesCount > 0) {
-              this.#unreadService.unreadCount.update((v) => v - updatedConv.unreadMessagesCount!);
+              this.#unreadService.unreadCount.update((v) => Math.max(0, v - updatedConv.unreadMessagesCount!));
             }
-            this.supportConversationFull.set({
+            this.supportConversationFull.set(ConversationResponse.fromJS({
               ...updatedConv,
               unreadMessagesCount: 0,
-            } as ConversationResponse);
+            }));
           } else {
-            this.supportConversationFull.set(updatedConv);
+            this.supportConversationFull.update(curr => {
+              // Trust the server if it's higher, otherwise keep our local increment (might be more recent than server broadcast)
+              const totalUnread = Math.max(curr?.unreadMessagesCount || 0, updatedConv.unreadMessagesCount || 0);
+              return ConversationResponse.fromJS({
+                ...updatedConv,
+                unreadMessagesCount: totalUnread
+              });
+            });
           }
         }
 
@@ -252,7 +326,14 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         }
 
         // We do not show support chat in the regular list, it's pinned manually
-        if (updatedConv.id === this.supportConversationId()) return;
+        if (
+          updatedConv.id === this.supportConversationId() ||
+          (updatedConv.type as any) === ConversationType.Support ||
+          updatedConv.lastMessage?.isEmployee === true ||
+          (updatedConv.displayName === 'Support Chat' &&
+            (updatedConv.type as any) === ConversationType.Support)
+        )
+          return;
 
         this.conversations.update((currentList) => {
           const index = currentList.findIndex((c) => c.id === updatedConv.id);
@@ -418,7 +499,12 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           }
 
           // Filter out support conversation from the general list
-          const items = (data.items || []).filter((c) => c.id !== this.supportConversationId());
+          const items = (data.items || []).filter(
+            (c) =>
+              c.id !== this.supportConversationId() &&
+              (c.type as any) !== ConversationType.Support &&
+              c.lastMessage?.isEmployee !== true,
+          );
 
           if (this.pageNumberConversations === 1) {
             this.conversations.set(items);

@@ -36,7 +36,10 @@ export class UnreadMessagesService {
   private loadInitial() {
     this.#conversationMessagesService.conversationMessages_GetUnreadCount().pipe(
       takeUntil(this._onDestroy),
-      tap(count => this._count.set(count)),
+      tap(count => {
+        this._count.set(count);
+        this.unreadCount.set(count);
+      }),
       catchError(_ => {
         return EMPTY;
       })
@@ -68,7 +71,10 @@ export class UnreadMessagesService {
   reload() {
     this.#conversationMessagesService.conversationMessages_GetUnreadCount().pipe(
       takeUntil(this._onDestroy),
-      tap(count => this._count.set(count)),
+      tap(count => {
+        this._count.set(count);
+        this.unreadCount.set(count);
+      }),
       catchError(_ => {
         return EMPTY;
       })
