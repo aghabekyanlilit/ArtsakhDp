@@ -4,49 +4,67 @@ import {
   computed,
   ElementRef,
   HostListener,
-  inject, OnDestroy,
+  inject,
+  OnDestroy,
   OnInit,
   signal,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
-import { ActivatedRoute } from "@angular/router";
-import { MatIconModule } from "@angular/material/icon";
-import { MessageComponent } from "../../../shared/chat/message/message.component";
-import { catchError, finalize, tap } from "rxjs/operators";
-import { EMPTY, Subject, takeUntil } from "rxjs";
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { MessageComponent } from '../../../shared/chat/message/message.component';
+import { catchError, finalize, tap } from 'rxjs/operators';
+import { EMPTY, Subject, takeUntil } from 'rxjs';
 import {
-  ChatMessageResponse, ConversationMessagesClient, ConversationResponse,
-  MarkAsReadCommand, PersonNamePhotoResponse, SendMessageCommand, UserConversationStatus,
-  UsersClient
-} from "../../../web-api-client";
-import { LanguageSupportService } from "../../../core/services/language-support.service";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import { SnackbarService } from "../../../core/services/snackbar.service";
-import { MatSelectionList } from "@angular/material/list";
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from "@angular/forms";
-import { MatInput } from "@angular/material/input";
-import { MatButtonModule, MatMiniFabButton } from "@angular/material/button";
-import { LoaderComponent } from "../../../shared/loader/loader.component";
-import { PeopleService } from "../../people/people.service";
-import { UnreadMessagesService } from "../../../core/services/unread-messages.service";
-import { MatProgressSpinner } from "@angular/material/progress-spinner";
-import { NgIf } from "@angular/common";
-import { MatCard } from "@angular/material/card";
+  ChatMessageResponse,
+  ConversationMessagesClient,
+  ConversationResponse,
+  MarkAsReadCommand,
+  PersonNamePhotoResponse,
+  SendMessageCommand,
+  UserConversationStatus,
+  UsersClient,
+} from '../../../web-api-client';
+import { LanguageSupportService } from '../../../core/services/language-support.service';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { SnackbarService } from '../../../core/services/snackbar.service';
+import { MatSelectionList } from '@angular/material/list';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatInput } from '@angular/material/input';
+import { MatButtonModule, MatMiniFabButton } from '@angular/material/button';
+import { LoaderComponent } from '../../../shared/loader/loader.component';
+import { PeopleService } from '../../people/people.service';
+import { UnreadMessagesService } from '../../../core/services/unread-messages.service';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { NgIf } from '@angular/common';
+import { MatCard } from '@angular/material/card';
 
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [MatIconModule, MatButtonModule, MessageComponent, MatFormFieldModule, MatInput, MatMiniFabButton,
+  imports: [
+    MatIconModule,
+    MatButtonModule,
+    MessageComponent,
+    MatFormFieldModule,
+    MatInput,
+    MatMiniFabButton,
     ReactiveFormsModule,
-    FormsModule, TranslatePipe, LoaderComponent, MatProgressSpinner, NgIf, MatCard],
+    FormsModule,
+    TranslatePipe,
+    LoaderComponent,
+    MatProgressSpinner,
+    NgIf,
+    MatCard,
+  ],
   templateUrl: './chat.component.html',
-  styleUrl: './chat.component.css'
+  styleUrl: './chat.component.css',
 })
 export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
-
   #route = inject(ActivatedRoute);
+  #router = inject(Router);
   #user = inject(UsersClient);
   #conversationMessagesService = inject(ConversationMessagesClient);
   #language = inject(LanguageSupportService);
@@ -58,10 +76,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private _onDestroy = new Subject<void>();
 
-  private user$ = computed(() =>
-    this.#user.users_GetUserInfo(this.#language.currentLanguageEnum)
-  );
-
+  private user$ = computed(() => this.#user.users_GetUserInfo(this.#language.currentLanguageEnum));
 
   readonly error = signal<boolean>(false);
   protected readonly isLoading = signal(true);
@@ -84,17 +99,14 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   pageSize = 10;
 
   ngOnInit() {
-
     this.buildForm();
     this.conversationId.set(null);
 
-    this.#route.paramMap.subscribe(params => {
+    this.#route.paramMap.subscribe((params) => {
       const conversationParam = this.#route.snapshot.queryParams?.conversation;
 
       if (conversationParam) {
-        this.conversation.set(
-          conversationParam ? JSON.parse(conversationParam) : null
-        );
+        this.conversation.set(conversationParam ? JSON.parse(conversationParam) : null);
       } else {
         this.getPersonData();
         this.receiptId.set(this.#route.snapshot.queryParams.userId);
@@ -107,33 +119,37 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       this.conversationId.set(params.get('id'));
       this.getMessages(params.get('id'));
 
-      if (this.conversationId() !== 'null') {
+      if (
+        this.conversationId() !== 'null' &&
+        this.conversationId() !== '00000000-0000-0000-0000-000000000000'
+      ) {
         this.markAsRead();
       }
     });
 
-    this.#unreadService.receiveMessage$
-      .pipe(takeUntil(this._onDestroy))
-      .subscribe((msg: any) => {
-        console.log('received', msg);
-        // prevent duplicates if needed
-        if (this.conversationId() === 'null' && this.#route.snapshot.queryParams.isNewChat
-          && (this.#route.snapshot.queryParams.userId === msg?.participant?.userId
-            || this.user()?.id === msg?.message?.senderId)) {
-          this.conversationId.set(msg.conversationId);
-        }
+    this.#unreadService.receiveMessage$.pipe(takeUntil(this._onDestroy)).subscribe((msg: any) => {
+      console.log('received', msg);
+      // prevent duplicates if needed
+      const isEmptyGuid = this.conversationId() === '00000000-0000-0000-0000-000000000000';
+      if (
+        (this.conversationId() === 'null' || isEmptyGuid) &&
+        this.#route.snapshot.queryParams.isNewChat &&
+        (this.#route.snapshot.queryParams.userId === msg?.participant?.userId ||
+          this.user()?.id === msg?.message?.senderId)
+      ) {
+        this.conversationId.set(msg.conversationId);
+      }
 
-        if (msg.conversationId === this.conversationId()) {
-          this.markAsRead();
-          this.#unreadService.emitEvent(this.conversationId());
+      if (msg.conversationId === this.conversationId()) {
+        this.markAsRead();
+        this.#unreadService.emitEvent(this.conversationId());
 
-          this.messages.update(list => [...list, msg.message]);
-          setTimeout(() => {
-            this.keepScrollAtBottom();
-          })
-        }
-
-      });
+        this.messages.update((list) => [...list, msg.message]);
+        setTimeout(() => {
+          this.keepScrollAtBottom();
+        });
+      }
+    });
   }
 
   ngOnDestroy() {
@@ -143,13 +159,16 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   markAsRead() {
     let cmd = new MarkAsReadCommand();
     cmd.conversationId = this.conversationId();
-    this.#conversationMessagesService.conversationMessages_MarkAsRead(cmd).pipe(
-      takeUntil(this._onDestroy),
-      tap(() => this.#unreadService.reload()),
-      catchError(_ => {
-        return EMPTY;
-      })
-    ).subscribe();
+    this.#conversationMessagesService
+      .conversationMessages_MarkAsRead(cmd)
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap(() => this.#unreadService.reload()),
+        catchError((_) => {
+          return EMPTY;
+        }),
+      )
+      .subscribe();
   }
 
   ngAfterViewInit() {
@@ -161,8 +180,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   buildForm(): any {
     this.formGroup = this.#fb.group({
-      body: ['']
-    })
+      body: [''],
+    });
   }
 
   onInput(event: Event) {
@@ -184,9 +203,16 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getMessages(conversationId: string) {
-    this.#conversationMessagesService.conversationMessages_GetMessages(conversationId, this.#language.currentLanguageEnum, null, this.pageNumber, this.pageSize)
+    this.#conversationMessagesService
+      .conversationMessages_GetMessages(
+        conversationId,
+        this.#language.currentLanguageEnum,
+        null,
+        this.pageNumber,
+        this.pageSize,
+      )
       .pipe(
-        tap(data => {
+        tap((data) => {
           this.hasNextPage.set(data.hasNextPage);
 
           const olderMessages = data.items.reverse();
@@ -206,11 +232,12 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
           });
         }),
         finalize(() => this.isLoading.set(false)),
-        catchError(_ => {
+        catchError((_) => {
           this.error.set(true);
           return EMPTY;
-        })
-      ).subscribe();
+        }),
+      )
+      .subscribe();
   }
 
   sendMessage() {
@@ -229,22 +256,46 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
     let cmd = new SendMessageCommand();
     cmd.body = trimmed;
-    cmd.conversationId = this.conversationId() === 'null' ? null : this.conversationId();
-    cmd.recipientId = this.conversation() ?
-      this.conversation().participant.userId : this.receiptId();
+    //const isEmptyGuid = this.conversationId() === '00000000-0000-0000-0000-000000000000';
+    const convId =
+      this.conversationId() && this.conversationId() !== '00000000-0000-0000-0000-000000000000'
+        ? this.conversationId()
+        : null;
+    cmd.conversationId = convId;
+    // this.conversationId() === 'null' || isEmptyGuid ? null : this.conversationId();
+    cmd.recipientId = this.conversation()
+      ? this.conversation().participant.userId
+      : this.receiptId();
 
-    this.#conversationMessagesService.conversationMessages_SendMessage(cmd).pipe(
-      takeUntil(this._onDestroy),
-      tap(_ => {
-        this.formGroup.reset();
-        this.isSubmitting.set(false);
-      }),
-      catchError(x => {
-        if (!x.errors)
-          this.#snackbar.error(x.message || this.#translate.instant('messages.sendingMessageFailed'));
-        return EMPTY
-      })
-    ).subscribe();
+    this.#conversationMessagesService
+      .conversationMessages_SendMessage(cmd)
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((res: any) => {
+          const msg = res.value || res;
+          if (
+            msg &&
+            msg.conversationId &&
+            this.conversationId() === '00000000-0000-0000-0000-000000000000'
+          ) {
+            this.conversationId.set(msg.conversationId);
+            this.#router.navigate(['../', msg.conversationId], {
+              relativeTo: this.#route,
+              queryParamsHandling: 'merge',
+            });
+          }
+          this.formGroup.reset();
+          this.isSubmitting.set(false);
+        }),
+        catchError((x) => {
+          if (!x.errors)
+            this.#snackbar.error(
+              x.message || this.#translate.instant('messages.sendingMessageFailed'),
+            );
+          return EMPTY;
+        }),
+      )
+      .subscribe();
   }
 
   @HostListener('scroll', ['$event']) onScroll(event: any) {
@@ -259,15 +310,21 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getPersonData() {
-    this.#peopleService.getPersonNameAndPhoto(this.#route.snapshot.queryParams?.personId, this.#language.currentLanguageEnum).pipe(
-      takeUntil(this._onDestroy),
-      tap(data => {
-        this.personNameAndPhoto.set(data);
-      }),
-      catchError(x => {
-        return EMPTY
-      })
-    ).subscribe();
+    this.#peopleService
+      .getPersonNameAndPhoto(
+        this.#route.snapshot.queryParams?.personId,
+        this.#language.currentLanguageEnum,
+      )
+      .pipe(
+        takeUntil(this._onDestroy),
+        tap((data) => {
+          this.personNameAndPhoto.set(data);
+        }),
+        catchError((x) => {
+          return EMPTY;
+        }),
+      )
+      .subscribe();
   }
 
   private focusInput() {
