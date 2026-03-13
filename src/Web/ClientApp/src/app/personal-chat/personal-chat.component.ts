@@ -79,7 +79,6 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   #destroyRef = inject(DestroyRef);
   #user = inject(UsersClient);
   #dialog = inject(MatDialog);
-  #snackBar = inject(SnackbarService);
 
   @ViewChild('chatWindow') chatWindow!: ChatWindowComponent;
 
@@ -149,6 +148,10 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
   private receiveConversationUpdate$ = this.#hub
     .listenToEvent$('ReceiveConversationUpdate')
+    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+
+  private receiveConversationDeleted$ = this.#hub
+    .listenToEvent$('ReceiveConversationDeleted')
     .pipe(shareReplay({ bufferSize: 1, refCount: true }));
 
   ngOnInit() {
@@ -378,6 +381,36 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           const remainingList = currentList.filter((c) => c.id !== updatedConv.id);
           return [finalConv, ...remainingList];
         });
+      });
+
+    // Handle conversation deletion
+    this.receiveConversationDeleted$
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe((deletedId: string) => {
+        if (!deletedId) return;
+
+        const activeId = this.activeConversationId();
+        const supportId = this.supportConversationId();
+
+        // If the active conversation was deleted, exit it
+        if (activeId && String(deletedId).toLowerCase() === activeId.toLowerCase()) {
+          this.backToList();
+          this.#snackbar.success(this.#translate.instant('supportChat.conversationDeleted'));
+        }
+
+        // Remove from the main list
+        this.conversations.update((list) => {
+          return list.filter((c) => String(c.id).toLowerCase() !== String(deletedId).toLowerCase());
+        });
+
+        // Handle support chat removal
+        if (supportId && String(deletedId).toLowerCase() === supportId.toLowerCase()) {
+          this.supportConversationId.set(null);
+          this.supportConversationFull.set(null);
+        }
+
+        // Always reload unread count to be safe
+        this.#unreadService.reload();
       });
 
     this.#activatedRoute.queryParams
@@ -815,7 +848,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         tap((res: any) => {
           if (res.failed) {
             let msg = this.#translate.instant('supportChat.' + res.error.code);
-            this.#snackBar.error(msg);
+            this.#snackbar.error(msg);
             this.isSubmitting.set(false);
             return;
           }
