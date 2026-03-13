@@ -1419,7 +1419,8 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid"
+              "format": "guid",
+              "nullable": true
             },
             "x-position": 1
           },

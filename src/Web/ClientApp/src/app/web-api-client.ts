@@ -1592,7 +1592,7 @@ export class CommunitiesClient implements ICommunitiesClient {
 }
 
 export interface IConversationMessagesClient {
-    conversationMessages_GetMessages(conversationId: string | undefined, language: Language | undefined, search: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
+    conversationMessages_GetMessages(conversationId: string | null | undefined, language: Language | undefined, search: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
     conversationMessages_GetAllSupportMessages(language: Language | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse>;
     conversationMessages_GetUnreadCount(): Observable<number>;
     conversationMessages_SendMessage(request: SendMessageCommand): Observable<ResultOfChatMessageResponse>;
@@ -1612,11 +1612,9 @@ export class ConversationMessagesClient implements IConversationMessagesClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    conversationMessages_GetMessages(conversationId: string | undefined, language: Language | undefined, search: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse> {
+    conversationMessages_GetMessages(conversationId: string | null | undefined, language: Language | undefined, search: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfChatMessageResponse> {
         let url_ = this.baseUrl + "/api/conversations/messages?";
-        if (conversationId === null)
-            throw new Error("The parameter 'conversationId' cannot be null.");
-        else if (conversationId !== undefined)
+        if (conversationId !== undefined && conversationId !== null)
             url_ += "ConversationId=" + encodeURIComponent("" + conversationId) + "&";
         if (language === null)
             throw new Error("The parameter 'language' cannot be null.");

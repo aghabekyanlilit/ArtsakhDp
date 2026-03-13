@@ -18,6 +18,11 @@ public partial class ConversationQueryService
         var currentUserId = currentUserService.Id;
         var langCode = LanguageHelper.ToCode(request.Language);
 
+        if (request.ConversationId == null || request.ConversationId == Guid.Empty)
+        {
+            return new PaginatedList<ChatMessageResponse>(new List<ChatMessageResponse>(), 0, request.PageNumber, request.PageSize);
+        }
+
         var conversation = await context.Conversations
             .AsNoTracking()
             .Select(c => new { c.Id, c.Type })
