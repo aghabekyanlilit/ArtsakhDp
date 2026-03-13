@@ -117,8 +117,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       this.pageNumber = 1;
       this.conversationId.set(params.get('id'));
 
-      if (params.get('id') !== null && params.get('id') !== AppConstants.GuidEmpty)
-        this.getMessages(params.get('id'));
+      this.getMessages(params.get('id'));
 
       if (this.conversationId() !== 'null' && this.conversationId() !== AppConstants.GuidEmpty) {
         this.markAsRead();
@@ -201,9 +200,11 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getMessages(conversationId: string) {
+    const convId =
+      conversationId && conversationId !== AppConstants.GuidEmpty ? conversationId : null;
     this.#conversationMessagesService
       .conversationMessages_GetMessages(
-        conversationId,
+        convId,
         this.#language.currentLanguageEnum,
         null,
         this.pageNumber,
