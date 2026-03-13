@@ -232,10 +232,23 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           updatedConv.id === this.activeConversationId() &&
           updatedConv.id !== this.supportConversationId()
         ) {
+          const currentConv = this.conversations().find((c) => c.id === updatedConv.id);
           this.activeChatTitle.set(
-            updatedConv.displayName || updatedConv.participant?.phoneNumber || 'Unknown',
+            updatedConv.displayName ||
+              currentConv?.displayName ||
+              updatedConv.participant?.phoneNumber ||
+              currentConv?.participant?.phoneNumber ||
+              'Unknown',
           );
-          this.activeChatAvatarUrl.set(updatedConv.participant?.profilePhoto?.path || null);
+
+          const avatarUrl =
+            updatedConv.type === 3
+              ? updatedConv.groupPhoto?.copyPath || currentConv?.groupPhoto?.copyPath || null
+              : updatedConv.participant?.profilePhoto?.copyPath ||
+                currentConv?.participant?.profilePhoto?.copyPath ||
+                null;
+
+          this.activeChatAvatarUrl.set(avatarUrl);
         }
 
         // We do not show support chat in the regular list, it's pinned manually
@@ -263,6 +276,8 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
               unreadMessagesCount: 0,
               isGroupAdmin: conv.isGroupAdmin,
               isLeft: conv.isLeft,
+              groupPhoto: updatedConv.groupPhoto || conv.groupPhoto,
+              participant: updatedConv.participant || conv.participant,
             } as ConversationResponse;
           } else {
             finalConv = {
@@ -270,6 +285,8 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
               unreadMessagesCount: totalUnread,
               isGroupAdmin: conv.isGroupAdmin,
               isLeft: conv.isLeft,
+              groupPhoto: updatedConv.groupPhoto || conv.groupPhoto,
+              participant: updatedConv.participant || conv.participant,
             } as ConversationResponse;
           }
 
