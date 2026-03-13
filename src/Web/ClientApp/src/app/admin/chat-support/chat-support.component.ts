@@ -30,6 +30,7 @@ import { HubService } from '../../core/services/hub.service';
 import { DatePipePipe } from '../../core/pipes/date-pipe.pipe';
 import { UnreadMessagesService } from '../../core/services/unread-messages.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AppConstants } from '../../core/constants/app.constants';
 
 @Component({
   selector: 'app-chat-support',
@@ -198,9 +199,9 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
 
   openConversation(conversation: ConversationResponse) {
     const convId =
-      conversation.id && conversation.id !== '00000000-0000-0000-0000-000000000000'
+      conversation.id && conversation.id !== AppConstants.GuidEmpty
         ? conversation.id
-        : '00000000-0000-0000-0000-000000000000';
+        : AppConstants.GuidEmpty;
 
     if (convId !== this.activeConversationId()) {
       this.activeConversationId.set(convId);

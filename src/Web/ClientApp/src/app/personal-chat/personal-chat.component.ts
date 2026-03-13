@@ -43,6 +43,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { SnackbarService } from '../core/services/snackbar.service';
 import { ChatSystemMessagePipe } from '../shared/chat/pipes/chat-system-message.pipe';
 import { MatTooltip } from '@angular/material/tooltip';
+import { AppConstants } from '../core/constants/app.constants';
 
 @Component({
   selector: 'app-personal-chat',
@@ -212,7 +213,18 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       .subscribe((updatedConv: ConversationResponse) => {
         // Update support chat preview if it's the support chat
         if (updatedConv.id === this.supportConversationId()) {
-          this.supportConversationFull.set(updatedConv);
+          const isActive = this.activeConversationId() === this.supportConversationId();
+          if (isActive) {
+            if (updatedConv.unreadMessagesCount && updatedConv.unreadMessagesCount > 0) {
+              this.#unreadService.unreadCount.update((v) => v - updatedConv.unreadMessagesCount!);
+            }
+            this.supportConversationFull.set({
+              ...updatedConv,
+              unreadMessagesCount: 0,
+            } as ConversationResponse);
+          } else {
+            this.supportConversationFull.set(updatedConv);
+          }
         }
 
         // Keep active chat UI synced with realtime title/avatar updates
@@ -347,7 +359,11 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           // Auto-open support if routed with data openSupport: true
           if (this.#activatedRoute.snapshot.data['openSupport'] === true && !queryConvId) {
             this.selectSupportChat();
-          } else if (queryConvId && queryConvId === conversationId && queryConvId !== this.activeConversationId()) {
+          } else if (
+            queryConvId &&
+            queryConvId === conversationId &&
+            queryConvId !== this.activeConversationId()
+          ) {
             this.selectSupportChat();
           }
         }),
@@ -503,7 +519,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const convId = conv.id && conv.id !== '00000000-0000-0000-0000-000000000000' ? conv.id : null;
+    const convId = conv.id && conv.id !== AppConstants.GuidEmpty ? conv.id : null;
 
     // Explicitly clear search if we have a real conversation, or keep it open if it's a new user preview
     if (convId) {

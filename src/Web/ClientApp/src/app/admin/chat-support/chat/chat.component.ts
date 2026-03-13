@@ -39,7 +39,7 @@ import { PeopleService } from '../../people/people.service';
 import { UnreadMessagesService } from '../../../core/services/unread-messages.service';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { NgIf } from '@angular/common';
-import { MatCard } from '@angular/material/card';
+import { AppConstants } from 'src/app/core/constants/app.constants';
 
 @Component({
   selector: 'app-chat',
@@ -57,7 +57,6 @@ import { MatCard } from '@angular/material/card';
     LoaderComponent,
     MatProgressSpinner,
     NgIf,
-    MatCard,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.css',
@@ -119,10 +118,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       this.conversationId.set(params.get('id'));
       this.getMessages(params.get('id'));
 
-      if (
-        this.conversationId() !== 'null' &&
-        this.conversationId() !== '00000000-0000-0000-0000-000000000000'
-      ) {
+      if (this.conversationId() !== 'null' && this.conversationId() !== AppConstants.GuidEmpty) {
         this.markAsRead();
       }
     });
@@ -130,7 +126,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     this.#unreadService.receiveMessage$.pipe(takeUntil(this._onDestroy)).subscribe((msg: any) => {
       console.log('received', msg);
       // prevent duplicates if needed
-      const isEmptyGuid = this.conversationId() === '00000000-0000-0000-0000-000000000000';
+      const isEmptyGuid = this.conversationId() === AppConstants.GuidEmpty;
       if (
         (this.conversationId() === 'null' || isEmptyGuid) &&
         this.#route.snapshot.queryParams.isNewChat &&
@@ -256,13 +252,10 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
     let cmd = new SendMessageCommand();
     cmd.body = trimmed;
-    //const isEmptyGuid = this.conversationId() === '00000000-0000-0000-0000-000000000000';
-    const convId =
-      this.conversationId() && this.conversationId() !== '00000000-0000-0000-0000-000000000000'
+    cmd.conversationId =
+      this.conversationId() && this.conversationId() !== AppConstants.GuidEmpty
         ? this.conversationId()
         : null;
-    cmd.conversationId = convId;
-    // this.conversationId() === 'null' || isEmptyGuid ? null : this.conversationId();
     cmd.recipientId = this.conversation()
       ? this.conversation().participant.userId
       : this.receiptId();
@@ -273,11 +266,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         takeUntil(this._onDestroy),
         tap((res: any) => {
           const msg = res.value || res;
-          if (
-            msg &&
-            msg.conversationId &&
-            this.conversationId() === '00000000-0000-0000-0000-000000000000'
-          ) {
+          if (msg && msg.conversationId && this.conversationId() === AppConstants.GuidEmpty) {
             this.conversationId.set(msg.conversationId);
             this.#router.navigate(['../', msg.conversationId], {
               relativeTo: this.#route,
