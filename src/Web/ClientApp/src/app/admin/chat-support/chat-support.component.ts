@@ -198,11 +198,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   }
 
   openConversation(conversation: ConversationResponse) {
-    const convId =
-      conversation.id && conversation.id !== AppConstants.GuidEmpty
-        ? conversation.id
-        : AppConstants.GuidEmpty;
-
+    const convId = conversation.id;
     if (convId !== this.activeConversationId()) {
       this.activeConversationId.set(convId);
     }

@@ -199,9 +199,12 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getMessages(conversationId: string) {
+    const convId =
+      conversationId && conversationId !== AppConstants.GuidEmpty ? conversationId : null;
+
     this.#conversationMessagesService
       .conversationMessages_GetMessages(
-        conversationId,
+        convId,
         this.#language.currentLanguageEnum,
         null,
         this.pageNumber,
@@ -237,6 +240,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   sendMessage() {
+    console.log('submitting');
     this.isSubmitting.set(true);
 
     const bodyControl = this.formGroup.get('body');
@@ -259,7 +263,9 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     cmd.recipientId = this.conversation()
       ? this.conversation().participant.userId
       : this.receiptId();
-
+    console.log('________________CONDITION_________________');
+    console.log(this.conversationId() && this.conversationId() !== AppConstants.GuidEmpty);
+    console.log(cmd);
     this.#conversationMessagesService
       .conversationMessages_SendMessage(cmd)
       .pipe(
