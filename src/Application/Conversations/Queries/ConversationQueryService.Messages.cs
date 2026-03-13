@@ -30,7 +30,7 @@ public partial class ConversationQueryService
 
         if (conversation == null)
         {
-            throw new NotFoundException(nameof(Domain.Entities.Chatting.Conversation), request.ConversationId);
+          throw new NotFoundException(nameof(Domain.Entities.Chatting.Conversation), request.ConversationId);
         }
 
         var participant = await context.ConversationParticipants

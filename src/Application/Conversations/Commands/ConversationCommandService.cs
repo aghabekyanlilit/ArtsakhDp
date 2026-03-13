@@ -615,8 +615,32 @@ public partial class ConversationCommandService(
             await fileMetadataService.DeleteFileMetadataAsync(conversation.GroupPhotoId.Value, ct);
         }
 
+        var participantIds = conversation.Participants.Select(p => p.UserId).ToList();
+        var conversationId = conversation.Id;
+        var conversationType = conversation.Type;
+
         context.Conversations.Remove(conversation);
         await context.SaveChangesAsync(ct);
+
+        List<string> employeeIds = new();
+        if (conversationType == ConversationType.Support)
+        {
+            employeeIds = await (
+                from u in context.Users
+                join ur in context.AspNetUserRoles on u.Id equals ur.UserId
+                join r in context.AspNetRoles on ur.RoleId equals r.Id
+                where u.EmployeeProfile != null || r.Name == Roles.SuperAdmin
+                select u.Id
+            ).Distinct().ToListAsync(ct);
+        }
+
+        var targetIds = participantIds
+            .Concat(employeeIds)
+            .Distinct()
+            .ToList();
+
+        await hubContext.Clients.Users(targetIds)
+            .SendAsync("ReceiveConversationDeleted", conversationId, ct);
     }
 
     private async Task<string> GetUserNameAsync(string userId, CancellationToken ct)
