@@ -11499,14 +11499,12 @@
         "x-enumNames": [
           "Active",
           "Blocked",
-          "Merged",
-          "Left"
+          "Merged"
         ],
         "enum": [
           0,
           1,
-          2,
-          3
+          2
         ]
       },
       "DeleteConversationCommand": {

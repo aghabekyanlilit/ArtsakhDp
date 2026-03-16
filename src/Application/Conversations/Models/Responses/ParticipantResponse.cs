@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 
 namespace ArtsakhApp.Application.Conversations.Models.Responses;
 
@@ -18,6 +18,5 @@ public enum UserConversationStatus
 {
     Active = 0,
     Blocked = 1,
-    Merged = 2,
-    Left = 3
+    Merged = 2
 }

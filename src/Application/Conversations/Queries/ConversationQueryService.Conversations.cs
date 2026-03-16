@@ -1,4 +1,4 @@
-using ArtsakhApp.Application._Common.Helpers;
+﻿using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
@@ -194,7 +194,8 @@ public partial class ConversationQueryService
                         ProfilePhoto = profilePhoto,
                         PhoneNumber = c.OtherParticipant?.UserName ?? "",
                         Status = c.OtherParticipant?.IsBlocked ?? false ? UserConversationStatus.Blocked : 
-                            c.UserParticipant?.LeftAt != null ? UserConversationStatus.Left : UserConversationStatus.Active,
+                            c.OtherParticipant?.MergedToUserId != null ? UserConversationStatus.Merged :
+                            UserConversationStatus.Active,
                         IsBlockedByMe = c.OtherParticipant?.IsBlockedByMe ?? false
                     },
                     LastMessage = c.LastMessage == null ? null : new ChatMessageResponse
@@ -229,146 +230,214 @@ public partial class ConversationQueryService
         GetConversationQuery query,
         CancellationToken cancellationToken)
     {
-        //TODO: pagination
-        var search = query.Search?.Trim()?.ToLower() ?? "";
+        var search = query.Search?.Trim()?.ToLower();
+        if (string.IsNullOrEmpty(search))
+            return [];
+
         var langCode = LanguageHelper.ToCode(query.Language);
         var currentUserId = currentUserService.Id!;
         var isEmployee = currentUserService.IsEmployee();
+        var isCustomer = !isEmployee;
 
-        if (string.IsNullOrEmpty(search))
-        {
-            return new List<ConversationResponse>();
-        }
-
-        var existingGroups = await context.Conversations
+        var groups = await context.Conversations
             .AsNoTracking()
-            .Include(c => c.GroupPhoto)
-            .Include(c => c.Participants)
-            .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
-            .Where(c => !isEmployee && 
-                        c.Type == ConversationType.Group &&
-                        c.Participants.Any(p => p.UserId == currentUserId) &&
-                        (c.Name!.ToLower() == search))
+            .Where(c =>
+                !isEmployee &&
+                c.Type == ConversationType.Group &&
+                c.Participants.Any(p => p.UserId == currentUserId) &&
+                c.Name!.ToLower() == search)
+            .Select(c => new
+            {
+                c.Id,
+                c.Type,
+                c.Name,
+                c.CreatedAt,
+                c.CreatedBy,
+                c.GroupPhoto,
+
+                LastMessage = c.Messages
+                    .OrderByDescending(m => m.CreatedAt)
+                    .Select(m => new
+                    {
+                        m.Id,
+                        m.Body,
+                        m.CreatedAt,
+                        m.IsSystemMessage
+                    })
+                    .FirstOrDefault(),
+
+                Participant = c.Participants
+                    .Where(p => p.UserId == currentUserId)
+                    .Select(p => new { p.LeftAt })
+                    .FirstOrDefault()
+            })
             .ToListAsync(cancellationToken);
 
         var users = await context.Users
             .AsNoTracking()
-            .Where(u => u.Id != currentUserId && u.EmployeeProfile == null && (
-                (u.UserName != null && (u.UserName.ToLower() == search || u.UserName.ToLower() == "+" + search)) ||
-                (u.Email != null && u.Email.ToLower() == search) ||
-                u.Person.PersonTranslations.Any(t =>
-                    (t.FirstName.Trim().ToLower() + " " + t.LastName.Trim().ToLower()) == search ||
-                    (t.LastName.Trim().ToLower() + " " + t.FirstName.Trim().ToLower()) == search)
-                ) && u.DisableDate == null && 
-                !context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)))
+            .Where(u =>
+                u.Id != currentUserId &&
+                u.EmployeeProfile == null &&
+                (
+                    (u.UserName != null &&
+                     (u.UserName.ToLower() == search ||
+                      u.UserName.ToLower() == "+" + search)) ||
+
+                    (u.Email != null && u.Email.ToLower() == search) ||
+
+                    u.Person.PersonTranslations.Any(t =>
+                        (t.FirstName.Trim().ToLower() + " " +
+                         t.LastName.Trim().ToLower()) == search ||
+
+                        (t.LastName.Trim().ToLower() + " " +
+                         t.FirstName.Trim().ToLower()) == search)
+                ))
             .Select(u => new
             {
-                User = u,
-                Translations = u.Person.PersonTranslations,
+                u.Id,
+                u.UserName,
+                u.DisableDate,
                 u.ProfilePhoto,
-                IsBlockedByMe = context.UserBlocks.Any(ub => ub.BlockerId == currentUserId && ub.BlockedId == u.Id)
+                u.Person.MergedToPersonId,
+                Translations = u.Person.PersonTranslations,
+                IsBlockedByMe = context.UserBlocks.Any(ub =>
+                    ub.BlockerId == currentUserId &&
+                    ub.BlockedId == u.Id)
             })
             .ToListAsync(cancellationToken);
 
+        var userIds = users.Select(u => u.Id).ToList();
+
+        var directChats = await context.Conversations
+            .AsNoTracking()
+            .Where(c =>
+                c.Type == ConversationType.Direct &&
+                c.Participants.Any(p => p.UserId == currentUserId) &&
+                c.Participants.Any(p => userIds.Contains(p.UserId)))
+            .Select(c => new
+            {
+                c.Id,
+                c.CreatedAt,
+
+                Participants = c.Participants
+                    .Select(p => new
+                    {
+                        p.UserId,
+                        p.LastReadAt,
+                        p.LeftAt
+                    }),
+
+                LastMessage = c.Messages
+                    .OrderByDescending(m => m.CreatedAt)
+                    .Select(m => new
+                    {
+                        m.Id,
+                        m.Body,
+                        m.CreatedAt
+                    })
+                    .FirstOrDefault()
+            })
+            .ToListAsync(cancellationToken);
+
+        var directChatByUserId = directChats
+            .SelectMany(c => c.Participants
+                .Where(p => p.UserId != currentUserId)
+                .Select(p => new { p.UserId, Chat = c }))
+            .ToDictionary(x => x.UserId, x => x.Chat);
+
         var result = new List<ConversationResponse>();
 
-        foreach (var group in existingGroups)
+        foreach (var g in groups)
         {
-            FileMetadataResponse? groupPhoto = null;
-            if (group.GroupPhoto != null)
-            {
-                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
-                groupPhoto = new FileMetadataResponse
-                {
-                    Id = group.GroupPhoto.Id,
-                    Filename = group.GroupPhoto.Filename,
-                    Path = group.GroupPhoto.Path,
-                    Extenstion = group.GroupPhoto.Extenstion,
-                    FileSize = group.GroupPhoto.FileSize,
-                    CopyPath = $"{copyPath}/{group.GroupPhoto.Path}"
-                };
-            }
-
-            var lastMsg = group.Messages.FirstOrDefault();
-            var groupPart = group.Participants.FirstOrDefault(p => p.UserId == currentUserId);
             result.Add(new ConversationResponse
             {
-                Id = group.Id,
-                Type = group.Type,
-                DisplayName = group.Name,
-                GroupPhoto = groupPhoto,
-                CreatedAt = group.CreatedAt,
-                LastMessage = lastMsg == null ? null : new ChatMessageResponse
-                {
-                    Id = lastMsg.Id,
-                    Body = lastMsg.Body,
-                    CreatedAt = lastMsg.CreatedAt,
-                    IsSystemMessage = lastMsg.IsSystemMessage
-                },
-                IsGroupAdmin = group.CreatedBy == currentUserId,
-                IsLeft = groupPart?.LeftAt != null
+                Id = g.Id,
+                Type = g.Type,
+                DisplayName = g.Name,
+                CreatedAt = g.CreatedAt,
+
+                GroupPhoto = g.GroupPhoto == null
+                    ? null
+                    : new FileMetadataResponse
+                    {
+                        Id = g.GroupPhoto.Id,
+                        Filename = g.GroupPhoto.Filename,
+                        Path = g.GroupPhoto.Path,
+                        CopyPath = $"{fileMetadataUrlHelper.GetFileMetadataCopyPath()}/{g.GroupPhoto.Path}"
+                    },
+
+                LastMessage = g.LastMessage == null
+                    ? null
+                    : new ChatMessageResponse
+                    {
+                        Id = g.LastMessage.Id,
+                        Body = g.LastMessage.Body,
+                        CreatedAt = g.LastMessage.CreatedAt,
+                        IsSystemMessage = g.LastMessage.IsSystemMessage
+                    },
+
+                IsGroupAdmin = g.CreatedBy == currentUserId,
+                IsLeft = g.Participant?.LeftAt != null
             });
         }
 
-        foreach (var userData in users)
+        foreach (var u in users)
         {
-            var directChat = await context.Conversations
-                .AsNoTracking()
-                .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
-                .Include(c => c.Participants)
-                .FirstOrDefaultAsync(c =>
-                    c.Type == ConversationType.Direct &&
-                    c.Participants.Any(p => p.UserId == currentUserId) &&
-                    c.Participants.Any(p => p.UserId == userData.User.Id),
-                    cancellationToken);
+            directChatByUserId.TryGetValue(u.Id, out var chat);
 
-            string displayName = userData.Translations.Where(t => t.Language == langCode).Select(t => $"{t.FirstName} {t.LastName}").FirstOrDefault()
-                  ?? userData.Translations.Select(t => $"{t.FirstName} {t.LastName}").FirstOrDefault()
-                  ?? userData.User.UserName ?? "Unknown";
+            var displayName =
+                u.Translations
+                    .Where(t => t.Language == langCode)
+                    .Select(t => t.FirstName + " " + t.LastName)
+                    .FirstOrDefault()
+                ?? u.Translations
+                    .Select(t => t.FirstName + " " + t.LastName)
+                    .FirstOrDefault()
+                ?? u.UserName
+                ?? "Unknown";
 
-            FileMetadataResponse? profilePhoto = null;
-            if (userData.ProfilePhoto != null)
-            {
-                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
-                profilePhoto = new FileMetadataResponse
-                {
-                    Id = userData.ProfilePhoto.Id,
-                    Filename = userData.ProfilePhoto.Filename,
-                    Path = userData.ProfilePhoto.Path,
-                    CopyPath = $"{copyPath}/{userData.ProfilePhoto.Path}"
-                };
-            }
-
-            var lastMsg = directChat?.Messages.FirstOrDefault();
-            var directPart = directChat?.Participants.FirstOrDefault(p => p.UserId == currentUserId);
+            var meParticipant = chat?.Participants
+                .FirstOrDefault(p => p.UserId == currentUserId);
 
             result.Add(new ConversationResponse
             {
-                Id = directChat?.Id ?? Guid.Empty,
+                Id = chat?.Id ?? Guid.Empty,
                 Type = ConversationType.Direct,
                 DisplayName = displayName,
-                CreatedAt = directChat?.CreatedAt ?? DateTimeOffset.UtcNow,
+                CreatedAt = chat?.CreatedAt ?? DateTimeOffset.UtcNow,
+
                 Participant = new ParticipantResponse
                 {
-                    UserId = userData.User.Id,
-                    PhoneNumber = userData.User.UserName!,
-                    ProfilePhoto = profilePhoto,
-                    Status = GetUserStatus(userData.User),
-                    LastReadAt = directChat?.Participants.FirstOrDefault(p => p.UserId == currentUserId)?.LastReadAt,
-                    IsBlockedByMe = userData.IsBlockedByMe
+                    UserId = u.Id,
+                    PhoneNumber = u.UserName!,
+                    Status = u.DisableDate != null
+                        ? UserConversationStatus.Blocked
+                        : u.MergedToPersonId != null
+                            ? UserConversationStatus.Merged
+                            : UserConversationStatus.Active,
+                    LastReadAt = meParticipant?.LastReadAt,
+                    IsBlockedByMe = u.IsBlockedByMe
                 },
-                LastMessage = lastMsg == null ? null : new ChatMessageResponse
-                {
-                    Id = lastMsg.Id,
-                    Body = lastMsg.Body,
-                    CreatedAt = lastMsg.CreatedAt
-                },
-                IsLeft = directPart?.LeftAt != null
+
+                LastMessage = chat?.LastMessage == null
+                    ? null
+                    : new ChatMessageResponse
+                    {
+                        Id = chat.LastMessage.Id,
+                        Body = chat.LastMessage.Body,
+                        CreatedAt = chat.LastMessage.CreatedAt
+                    },
+
+                IsLeft = meParticipant?.LeftAt != null
             });
         }
 
-        var isCustomer = !currentUserService.IsEmployee();
-        await HydrateSystemMessagesAsync(result.Where(c => c.LastMessage != null).Select(c => c.LastMessage!), langCode, isCustomer, cancellationToken);
+        await HydrateSystemMessagesAsync(
+            result.Where(c => c.LastMessage != null)
+                  .Select(c => c.LastMessage!),
+            langCode,
+            isCustomer,
+            cancellationToken);
 
         return result
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? DateTimeOffset.MinValue)
