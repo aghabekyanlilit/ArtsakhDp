@@ -59,6 +59,29 @@
     display: flex;
     flex-direction: column;
     padding: 24px 24px 6px;
+
+    .date-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      gap: 15px;
+      color: #8e8e8e;
+      font-size: 0.85rem;
+      font-weight: 500;
+
+      mat-divider {
+        flex: 1;
+        border-top-color: #e0e0e0;
+      }
+
+      div {
+        white-space: nowrap;
+        background: #f7f9fc;
+        padding: 4px 12px;
+        border-radius: 12px;
+      }
+    }
   }
 
   .empty-container {

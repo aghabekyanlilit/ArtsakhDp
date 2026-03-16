@@ -7,9 +7,11 @@ import {
   Output,
   signal,
   ViewChild,
+  inject,
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
+import { LanguageSupportService } from '../../../core/services/language-support.service';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -22,6 +24,7 @@ import { MessageComponent } from '../message/message.component';
 import { LoaderComponent } from '../../loader/loader.component';
 import { ChatMessageResponse } from '../../../web-api-client';
 import { MatCard } from '@angular/material/card';
+import { MatDivider } from '@angular/material/divider';
 
 @Component({
   selector: 'app-chat-window',
@@ -39,6 +42,7 @@ import { MatCard } from '@angular/material/card';
     MessageComponent,
     LoaderComponent,
     MatCard,
+    MatDivider,
   ],
   templateUrl: './chat-window.component.html',
   styleUrl: './chat-window.component.scss',
@@ -66,6 +70,8 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
 
   @ViewChild('chatBody') private chatBody!: ElementRef;
   @ViewChild('messageInput') private messageInput!: ElementRef<HTMLTextAreaElement>;
+
+  #language = inject(LanguageSupportService);
 
   newMessage = signal<string>('');
 
@@ -324,5 +330,27 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
 
     // Auto scroll happens via ngAfterViewChecked, but can also be forced here if needed
     // setTimeout(() => this.scrollToBottom(), 50);
+  }
+
+  isDifferentDay(date1: Date | string | undefined, date2: Date | string | undefined): boolean {
+    if (!date1) return true;
+    if (!date2) return true;
+    const d1 = new Date(date1);
+    const d2 = new Date(date2);
+    return (
+      d1.getFullYear() !== d2.getFullYear() ||
+      d1.getMonth() !== d2.getMonth() ||
+      d1.getDate() !== d2.getDate()
+    );
+  }
+
+  getDividerTitle(date: Date | string): string {
+    const d = new Date(date);
+
+    return new Intl.DateTimeFormat(this.#language.localeMappingValue, {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(d);
   }
 }
