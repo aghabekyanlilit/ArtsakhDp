@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;

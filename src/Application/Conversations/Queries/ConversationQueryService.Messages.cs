@@ -91,11 +91,12 @@ public partial class ConversationQueryService
 
         if (participant != null && participant.LeftAt == null)
         {
-            var lastRead = participant.LastReadAt ?? DateTimeOffset.MinValue;
             var hasUnread = await context.ChatMessages
                 .AnyAsync(m => m.ConversationId == request.ConversationId
                                && m.SenderId != currentUserId
-                               && m.CreatedAt > lastRead,
+                               && (participant.LastReadAt != null 
+                                   ? m.CreatedAt > participant.LastReadAt 
+                                   : m.CreatedAt >= participant.JoinedAt),
                     cancellationToken);
 
             if (hasUnread)
@@ -171,7 +172,7 @@ public partial class ConversationQueryService
             .AsNoTracking()
             .Where(p => p.UserId == userId)
             .SelectMany(p => p.Conversation.Messages
-                .Where(m => m.SenderId != userId && m.CreatedAt > (p.LastReadAt ?? DateTimeOffset.MinValue)))
+                .Where(m => m.SenderId != userId && (p.LastReadAt != null ? m.CreatedAt > p.LastReadAt : m.CreatedAt >= p.JoinedAt)))
             .CountAsync(ct);
 
         if (!isEmployee)

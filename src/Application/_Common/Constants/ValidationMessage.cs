@@ -65,4 +65,7 @@ public static class ValidationMessage
     public const string CommunityDeactivated = "CommunityDeactivated";
     public const string CommentNotAllowed = "CommentNotAllowed";
     public const string InvalidLength = "InvalidLength";
+    public const string MaxLength100 = "MaxLength100";
+    public const string InvalidFileFormat = "InvalidFileFormat";
+    public const string ExceededFileSize = "ExceededFileSize";
 }

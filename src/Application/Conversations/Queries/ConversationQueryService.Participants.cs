@@ -114,7 +114,6 @@ public partial class ConversationQueryService
 
         var baseQuery = context.Users
             .AsNoTracking()
-            .Include(u => u.EmployeeProfile)
             .Include(u => u.Person)
                 .ThenInclude(p => p.PersonTranslations)
             .Include(u => u.ProfilePhoto)
@@ -133,9 +132,8 @@ public partial class ConversationQueryService
 
         var projectedItems = pagedUsers.Items.Select(user =>
         {
-            var fullName = user.EmployeeProfile != null
-                ? $"{user.EmployeeProfile.FirstName} {user.EmployeeProfile.LastName}"
-                : user.Person?.PersonTranslations?
+            var fullName =
+                user.Person?.PersonTranslations?
                       .Where(t => t.Language == langCode)
                       .Select(t => $"{t.FirstName} {t.LastName}")
                       .FirstOrDefault()

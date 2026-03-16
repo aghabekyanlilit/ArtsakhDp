@@ -182,6 +182,16 @@ public static class AppErrors
             "Disabled user cannot be added to a group chat."
         );
 
+        public static readonly ResultError EmployeeCannotBeAdded = new(
+            "EMPLOYEE_CANNOT_BE_ADDED",
+            "Employees cannot be added to a group chat."
+        );
+
+        public static readonly ResultError DirectChatWithEmployeeNotAllowed = new(
+            "DIRECT_CHAT_WITH_EMPLOYEE_NOT_ALLOWED",
+            "Direct chat with employees is not allowed."
+        );
+
         //public static readonly ResultError RecipientIsDisabledOrMerged = new(
         //    "RECIPIENT_DISABLED_OR_MERGED",
         //    "Your message could not be delivered to this recipient."

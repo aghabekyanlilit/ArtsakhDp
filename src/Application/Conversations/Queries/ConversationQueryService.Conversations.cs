@@ -106,7 +106,7 @@ public partial class ConversationQueryService
                     .FirstOrDefault(),
                 UserParticipant = c.Participants
                     .Where(p => p.UserId == currentUserId)
-                    .Select(p => new { p.LastReadAt, p.LeftAt })
+                    .Select(p => new { p.LastReadAt, p.LeftAt, p.JoinedAt })
                     .FirstOrDefault(),
                 IsCurrentUserAdmin = c.CreatedBy == currentUserId
             })
@@ -209,7 +209,7 @@ public partial class ConversationQueryService
                         ? 0
                         : c.Conversation.Messages.Count(m =>
                             m.SenderId != currentUserId &&
-                            m.CreatedAt > (c.UserParticipant?.LastReadAt ?? DateTimeOffset.MinValue) &&
+                            (c.UserParticipant?.LastReadAt != null ? m.CreatedAt > c.UserParticipant.LastReadAt : m.CreatedAt >= c.UserParticipant!.JoinedAt) &&
                             (c.UserParticipant?.LeftAt == null || m.CreatedAt <= c.UserParticipant.LeftAt)),
                     IsGroupAdmin = c.IsCurrentUserAdmin,
                     IsLeft = c.UserParticipant?.LeftAt != null
@@ -250,21 +250,18 @@ public partial class ConversationQueryService
 
         var users = await context.Users
             .AsNoTracking()
-            .Where(u => u.Id != currentUserId && (
+            .Where(u => u.Id != currentUserId && u.EmployeeProfile == null && (
                 (u.UserName != null && (u.UserName.ToLower() == search || u.UserName.ToLower() == "+" + search)) ||
                 (u.Email != null && u.Email.ToLower() == search) ||
                 u.Person.PersonTranslations.Any(t =>
                     (t.FirstName.Trim().ToLower() + " " + t.LastName.Trim().ToLower()) == search ||
-                    (t.LastName.Trim().ToLower() + " " + t.FirstName.Trim().ToLower()) == search) ||
-                (u.EmployeeProfile != null && (
-                    (u.EmployeeProfile.FirstName.ToLower() + " " + u.EmployeeProfile.LastName.ToLower()) == search ||
-                    (u.EmployeeProfile.LastName.ToLower() + " " + u.EmployeeProfile.FirstName.ToLower()) == search))
-            ) && u.DisableDate == null && !context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)))
+                    (t.LastName.Trim().ToLower() + " " + t.FirstName.Trim().ToLower()) == search)
+                ) && u.DisableDate == null && 
+                !context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)))
             .Select(u => new
             {
                 User = u,
                 Translations = u.Person.PersonTranslations,
-                u.EmployeeProfile,
                 u.ProfilePhoto,
                 IsBlockedByMe = context.UserBlocks.Any(ub => ub.BlockerId == currentUserId && ub.BlockedId == u.Id)
             })
@@ -321,9 +318,7 @@ public partial class ConversationQueryService
                     c.Participants.Any(p => p.UserId == userData.User.Id),
                     cancellationToken);
 
-            string displayName = userData.EmployeeProfile != null
-                ? $"{userData.EmployeeProfile.FirstName} {userData.EmployeeProfile.LastName}"
-                : userData.Translations.Where(t => t.Language == langCode).Select(t => $"{t.FirstName} {t.LastName}").FirstOrDefault()
+            string displayName = userData.Translations.Where(t => t.Language == langCode).Select(t => $"{t.FirstName} {t.LastName}").FirstOrDefault()
                   ?? userData.Translations.Select(t => $"{t.FirstName} {t.LastName}").FirstOrDefault()
                   ?? userData.User.UserName ?? "Unknown";
 
