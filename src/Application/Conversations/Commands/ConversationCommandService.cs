@@ -354,6 +354,9 @@ public partial class ConversationCommandService(
         if (conversation == null)
             throw new Exception("Group conversation not found.");
 
+        if (conversation.CreatedBy != senderId)
+            throw new UnauthorizedAccessException("Only the group owner can add participants.");
+
         var activeUserIds = conversation.Participants
             .Where(p => p.LeftAt == null)
             .Select(p => p.UserId)
