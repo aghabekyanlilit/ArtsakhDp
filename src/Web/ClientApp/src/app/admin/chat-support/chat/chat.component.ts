@@ -245,6 +245,10 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   sendMessage() {
+    if (this.isSubmitting() || this.conversation()?.participant?.status === UserConversationStatus.Blocked) {
+      return;
+    }
+
     this.isSubmitting.set(true);
 
     const bodyControl = this.formGroup.get('body');
