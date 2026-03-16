@@ -5,6 +5,7 @@ using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.Conversations;
 
@@ -21,8 +22,9 @@ public partial class ConversationQueryService
         var conversationIdsQuery = context.Conversations
              .AsNoTracking()
              .Where(c =>
-                (isEmployee && c.Type == ConversationType.Support) ||
-                c.Participants.Any(p => p.UserId == currentUserId)
+                isEmployee 
+                    ? c.Type == ConversationType.Support 
+                    : c.Participants.Any(p => p.UserId == currentUserId)
              )
              .Select(c => new
              {
@@ -231,6 +233,7 @@ public partial class ConversationQueryService
         var search = query.Search?.Trim()?.ToLower() ?? "";
         var langCode = LanguageHelper.ToCode(query.Language);
         var currentUserId = currentUserService.Id!;
+        var isEmployee = currentUserService.IsEmployee();
 
         if (string.IsNullOrEmpty(search))
         {
@@ -242,14 +245,15 @@ public partial class ConversationQueryService
             .Include(c => c.GroupPhoto)
             .Include(c => c.Participants)
             .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
-            .Where(c => c.Type == ConversationType.Group &&
+            .Where(c => !isEmployee && 
+                        c.Type == ConversationType.Group &&
                         c.Participants.Any(p => p.UserId == currentUserId) &&
                         (c.Name!.ToLower() == search))
             .ToListAsync(cancellationToken);
 
         var users = await context.Users
             .AsNoTracking()
-            .Where(u => u.Id != currentUserId && u.EmployeeProfile == null && (
+            .Where(u => !isEmployee && u.Id != currentUserId && u.EmployeeProfile == null && (
                 (u.UserName != null && (u.UserName.ToLower() == search || u.UserName.ToLower() == "+" + search)) ||
                 (u.Email != null && u.Email.ToLower() == search) ||
                 u.Person.PersonTranslations.Any(t =>
@@ -273,6 +277,7 @@ public partial class ConversationQueryService
             FileMetadataResponse? groupPhoto = null;
             if (group.GroupPhoto != null)
             {
+                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
                 groupPhoto = new FileMetadataResponse
                 {
                     Id = group.GroupPhoto.Id,
@@ -280,7 +285,7 @@ public partial class ConversationQueryService
                     Path = group.GroupPhoto.Path,
                     Extenstion = group.GroupPhoto.Extenstion,
                     FileSize = group.GroupPhoto.FileSize,
-                    CopyPath = $"{fileMetadataUrlHelper.GetFileMetadataCopyPath()}/{group.GroupPhoto.Path}"
+                    CopyPath = $"{copyPath}/{group.GroupPhoto.Path}"
                 };
             }
 
@@ -324,12 +329,13 @@ public partial class ConversationQueryService
             FileMetadataResponse? profilePhoto = null;
             if (userData.ProfilePhoto != null)
             {
+                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
                 profilePhoto = new FileMetadataResponse
                 {
                     Id = userData.ProfilePhoto.Id,
                     Filename = userData.ProfilePhoto.Filename,
                     Path = userData.ProfilePhoto.Path,
-                    CopyPath = $"{fileMetadataUrlHelper.GetFileMetadataCopyPath()}/{userData.ProfilePhoto.Path}"
+                    CopyPath = $"{copyPath}/{userData.ProfilePhoto.Path}"
                 };
             }
 
