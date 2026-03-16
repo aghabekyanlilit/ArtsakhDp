@@ -97,11 +97,12 @@ export class GroupSettingsDialogComponent implements OnInit {
       ? `${this.data.conversation.groupPhoto.copyPath}?t=${new Date().getTime()}`
       : null,
   );
+  isPhotoDeleted = signal<boolean>(false);
 
   get isDirty(): boolean {
     const nameChanged = this.groupNameCtrl.value !== (this.data.conversation.displayName || '');
     const photoChanged = this.groupPhotoFile() !== null;
-    return nameChanged || photoChanged;
+    return nameChanged || photoChanged || this.isPhotoDeleted();
   }
 
   // Search Add
@@ -236,6 +237,7 @@ export class GroupSettingsDialogComponent implements OnInit {
     }
 
     this.groupPhotoFile.set(file);
+    this.isPhotoDeleted.set(false);
     const reader = new FileReader();
     reader.onload = () => this.groupPhotoPreview.set(reader.result as string);
     reader.readAsDataURL(file);
@@ -250,34 +252,40 @@ export class GroupSettingsDialogComponent implements OnInit {
       },
     });
 
-    dialogRef.afterClosed().subscribe((res) => {
-      if (!res) return;
+    dialogRef
+      .afterClosed()
+      .pipe(
+        tap((res) => {
+          if (!res) return;
 
-      const cmd = new DeleteGroupPhotoCommand();
-      cmd.conversationId = this.conversationId;
+          const cmd = new DeleteGroupPhotoCommand();
+          cmd.conversationId = this.conversationId;
 
-      this.loading.set(true);
-      this.#conversationsClient
-        .conversations_DeleteGroupPhoto(cmd)
-        .pipe(
-          takeUntilDestroyed(this.#destroyRef),
-          tap(() => {
-            this.loading.set(false);
-            this.groupPhotoFile.set(null);
-            this.groupPhotoPreview.set(null);
-            if (this.data.conversation.groupPhoto) {
-              this.data.conversation.groupPhoto = undefined;
-            }
-            this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
-          }),
-          catchError(() => {
-            this.loading.set(false);
-            this.#snackbar.error(this.#translate.instant('messages.actionFailed'));
-            return EMPTY;
-          }),
-        )
-        .subscribe();
-    });
+          this.loading.set(true);
+          this.#conversationsClient
+            .conversations_DeleteGroupPhoto(cmd)
+            .pipe(
+              takeUntilDestroyed(this.#destroyRef),
+              tap(() => {
+                this.loading.set(false);
+                this.groupPhotoFile.set(null);
+                this.groupPhotoPreview.set(null);
+                this.isPhotoDeleted.set(true);
+                if (this.data.conversation.groupPhoto) {
+                  this.data.conversation.groupPhoto = undefined;
+                }
+                this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
+              }),
+              catchError(() => {
+                this.loading.set(false);
+                this.#snackbar.error(this.#translate.instant('messages.actionFailed'));
+                return EMPTY;
+              }),
+            )
+            .subscribe();
+        }),
+      )
+      .subscribe();
   }
 
   saveGroupDetails() {
