@@ -491,6 +491,38 @@ public partial class ConversationCommandService(
         }
     }
 
+    public async Task DeleteGroupPhotoAsync(
+        DeleteGroupPhotoCommand command,
+        CancellationToken ct)
+    {
+        var senderId = currentUserService.Id!;
+
+        var conversation = await context.Conversations
+            .FirstOrDefaultAsync(c => c.Id == command.ConversationId && c.Type == ConversationType.Group, ct);
+
+        if (conversation == null)
+            throw new Exception("Group conversation not found.");
+
+        if (conversation.GroupPhotoId.HasValue)
+        {
+            await fileMetadataService.DeleteFileMetadataAsync(conversation.GroupPhotoId.Value, ct);
+            conversation.GroupPhotoId = null;
+
+            var systemMessage = new ChatMessage
+            {
+                ConversationId = conversation.Id,
+                SenderId = senderId,
+                IsSystemMessage = true,
+                Body = JsonSerializer.Serialize(new { key = "SYS_MSG_GROUP_PHOTO_REMOVED", @params = new { senderId } }, _jsonOptions),
+                CreatedAt = DateTimeOffset.UtcNow
+            };
+            context.ChatMessages.Add(systemMessage);
+            await context.SaveChangesAsync(ct);
+            var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
+            await NotifyParticipants(loadedConversation, systemMessage, ct);
+        }
+    }
+
     public async Task RemoveGroupParticipantAsync(
         RemoveGroupParticipantCommand command,
         CancellationToken ct)

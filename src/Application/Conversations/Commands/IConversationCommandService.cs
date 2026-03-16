@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 
@@ -11,6 +11,7 @@ public interface IConversationCommandService
     Task<Guid> CreateGroupConversationAsync(CreateGroupConversationCommand command, CancellationToken ct);
     Task AddParticipantsToGroupAsync(AddGroupParticipantsCommand command, CancellationToken ct);
     Task UpdateGroupConversationAsync(UpdateGroupConversationCommand command, CancellationToken ct);
+    Task DeleteGroupPhotoAsync(DeleteGroupPhotoCommand command, CancellationToken ct);
     Task RemoveGroupParticipantAsync(RemoveGroupParticipantCommand command, CancellationToken ct);
     Task LeaveGroupConversationAsync(LeaveGroupConversationCommand command, CancellationToken ct);
     Task BlockUserAsync(BlockUserCommand command, CancellationToken ct);

@@ -76,4 +76,15 @@ public class ConversationsController(
         await commandService.DeleteConversationAsync(command, cancellationToken);
         return NoContent();
     }
+
+    [HttpDelete("delete-group-photo")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DeleteGroupPhoto(
+        [FromBody] DeleteGroupPhotoCommand command,
+        CancellationToken cancellationToken)
+    {
+        await commandService.DeleteGroupPhotoAsync(command, cancellationToken);
+        return NoContent();
+    }
 }
