@@ -192,7 +192,7 @@ public partial class ConversationQueryService
                         ProfilePhoto = profilePhoto,
                         PhoneNumber = c.OtherParticipant?.UserName ?? "",
                         Status = c.OtherParticipant?.IsBlocked ?? false ? UserConversationStatus.Blocked : 
-                                 c.UserParticipant?.LeftAt != null ? UserConversationStatus.Left : UserConversationStatus.Active,
+                            c.UserParticipant?.LeftAt != null ? UserConversationStatus.Left : UserConversationStatus.Active,
                         IsBlockedByMe = c.OtherParticipant?.IsBlockedByMe ?? false
                     },
                     LastMessage = c.LastMessage == null ? null : new ChatMessageResponse

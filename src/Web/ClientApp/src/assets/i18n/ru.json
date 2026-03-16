@@ -608,6 +608,7 @@
     "registrationFailed": "Ошибка при регистрации",
     "updateSucceeded": "Данные успешно обновлены",
     "updateFailed": "Не удалось обновить данные",
+    "unsupportedFileFormat": "Неподдерживаемый формат файла. Пожалуйста, загрузите изображение (JPG, JPEG, PNG, WEBP).",
     "disableSucceeded": "Пользователь успешно деактивирован",
     "disableFailed": "Не удалось деактивировать пользователя",
     "restoreSucceeded": "Пользователь успешно активирован",
@@ -682,7 +683,9 @@
     "fileDownloadFailed": "Не удалось скачать файл",
     "peopleMergeSucceeded": "Люди успешно объединены",
     "peopleMergeFailed": "Не удалось объединить людей",
-    "actionSucceeded": "Действие выполнено успешно"
+    "actionSucceeded": "Действие выполнено успешно",
+    "actionFailed": "Действие не удалось",
+    "fileTooLarge": "Файл слишком большой. Максимальный допустимый размер — 5 МБ"
   },
   "validationMessages": {
     "languagePatternHy": "Допустимы только армянские символы, пробелы и тире",
@@ -759,13 +762,16 @@
     "confirmBlockUser": "Вы уверены, что хотите заблокировать этого пользователя?",
     "confirmUnblockUser": "Вы уверены, что хотите разблокировать этого пользователя?",
     "groupSettings": "Настройки группы",
+    "groupDetails": "Детали группы",
     "groupName": "Название группы",
     "members": "Участники",
     "member": "Участник",
     "confirmDeleteGroup": "Вы уверены, что хотите удалить эту группу?",
+    "confirmDeleteGroupPhoto": "Вы уверены, что хотите удалить фото группы?",
     "confirmLeaveGroup": "Вы уверены, что хотите покинуть эту группу?",
     "confirmRemoveMember": "Удалить {{fullName}} из группы?",
     "addMember": "Добавить участника",
+    "addMembers": "Добавить участников",
     "you": "Вы",
     "deleteGroup": "Удалить группу",
     "leaveGroup": "Покинуть группу",
@@ -781,8 +787,10 @@
     "SYS_MSG_GROUP_PHOTO_UPDATED": "{{senderName}} обновил(а) фото группы",
     "SYS_MSG_USER_REMOVED": "{{senderName}} удалил(а) {{targetName}} из группы",
     "SYS_MSG_USER_LEFT": "{{senderName}} покинул(а) группу",
-    "RECIPIENT_BLOCKED_SENDER": "Ваше сообщение не может быть доставлено.",
-    "conversations": "Чаты"
+    "SYS_MSG_GROUP_PHOTO_REMOVED": "{{senderName}} удалил фото группы",
+    "conversations": "Чаты",
+    "blocked": "Заблокирован",
+    "merged": "Объединен"
   },
   "nots": {
     "title": "Уведомления",

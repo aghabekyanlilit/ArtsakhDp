@@ -289,19 +289,26 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
           if (isActive) {
             if (updatedConv.unreadMessagesCount && updatedConv.unreadMessagesCount > 0) {
-              this.#unreadService.unreadCount.update((v) => Math.max(0, v - updatedConv.unreadMessagesCount!));
+              this.#unreadService.unreadCount.update((v) =>
+                Math.max(0, v - updatedConv.unreadMessagesCount!),
+              );
             }
-            this.supportConversationFull.set(ConversationResponse.fromJS({
-              ...updatedConv,
-              unreadMessagesCount: 0,
-            }));
+            this.supportConversationFull.set(
+              ConversationResponse.fromJS({
+                ...updatedConv,
+                unreadMessagesCount: 0,
+              }),
+            );
           } else {
-            this.supportConversationFull.update(curr => {
+            this.supportConversationFull.update((curr) => {
               // Trust the server if it's higher, otherwise keep our local increment (might be more recent than server broadcast)
-              const totalUnread = Math.max(curr?.unreadMessagesCount || 0, updatedConv.unreadMessagesCount || 0);
+              const totalUnread = Math.max(
+                curr?.unreadMessagesCount || 0,
+                updatedConv.unreadMessagesCount || 0,
+              );
               return ConversationResponse.fromJS({
                 ...updatedConv,
-                unreadMessagesCount: totalUnread
+                unreadMessagesCount: totalUnread,
               });
             });
           }
@@ -395,7 +402,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         // If the active conversation was deleted, exit it
         if (activeId && String(deletedId).toLowerCase() === activeId.toLowerCase()) {
           this.backToList();
-          this.#snackbar.success(this.#translate.instant('supportChat.conversationDeleted'));
+          this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
         }
 
         // Remove from the main list
@@ -884,7 +891,8 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           // Add to our message list optimistically with robust duplicate check
           this.messages.update((list) => {
             const messageId = String(msgResult.id).toLowerCase();
-            if (list.some((m) => m && m.id && String(m.id).toLowerCase() === messageId)) return list;
+            if (list.some((m) => m && m.id && String(m.id).toLowerCase() === messageId))
+              return list;
             return [...list, msgResult];
           });
 
@@ -930,6 +938,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       width: '550px',
       panelClass: 'create-group-dialog-container',
       autoFocus: false,
+      disableClose: true,
     });
 
     dialogRef.afterClosed().subscribe((result) => {
@@ -953,6 +962,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         width: '550px',
         panelClass: 'group-settings-dialog-container',
         autoFocus: false,
+        disableClose: true,
         data: {
           conversation: activeConv,
         },

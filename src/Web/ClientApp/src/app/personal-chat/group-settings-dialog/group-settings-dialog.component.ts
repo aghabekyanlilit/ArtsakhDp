@@ -28,10 +28,13 @@ import {
   ConversationParticipantsClient,
   DeleteConversationCommand,
   LeaveGroupConversationCommand,
+  DeleteGroupPhotoCommand,
   UsersClient,
 } from '../../web-api-client';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { LoaderComponent } from '../../shared/loader/loader.component';
+import { SnackbarService } from '../../core/services/snackbar.service';
+import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
 
 @Component({
   selector: 'app-group-settings-dialog',
@@ -65,6 +68,8 @@ export class GroupSettingsDialogComponent implements OnInit {
   #language = inject(LanguageSupportService);
   #destroyRef = inject(DestroyRef);
   #translate = inject(TranslateService);
+  #snackbar = inject(SnackbarService);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
 
   viewMode = signal<'details' | 'search'>('details');
   loading = signal<boolean>(false);
@@ -84,6 +89,7 @@ export class GroupSettingsDialogComponent implements OnInit {
   groupNameCtrl = new FormControl(this.data.conversation.displayName || '', [
     Validators.required,
     Validators.maxLength(100),
+    this.#whiteSpace.noWhitespaceValidator,
   ]);
   groupPhotoFile = signal<File | null>(null);
   groupPhotoPreview = signal<string | null>(
@@ -210,18 +216,68 @@ export class GroupSettingsDialogComponent implements OnInit {
       .subscribe();
   }
 
-  onFileSelected(event: any) {
-    const file = event.target.files[0] as File;
-    if (file) {
-      this.groupPhotoFile.set(file);
-      const reader = new FileReader();
-      reader.onload = (e) => this.groupPhotoPreview.set(reader.result as string);
-      reader.readAsDataURL(file);
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+    const maxSizeMB = 5;
+    const extension = file.name.split('.').pop()?.toLowerCase() || '';
+
+    if (!allowedExtensions.includes(extension)) {
+      this.#snackbar.error(this.#translate.instant('messages.unsupportedFileFormat'));
+      return;
     }
+
+    if (file.size > maxSizeMB * 1024 * 1024) {
+      this.#snackbar.error(this.#translate.instant('messages.fileTooLarge'));
+      return;
+    }
+
+    this.groupPhotoFile.set(file);
+    const reader = new FileReader();
+    reader.onload = () => this.groupPhotoPreview.set(reader.result as string);
+    reader.readAsDataURL(file);
   }
 
   deleteAvatar() {
-    // Empty method as requested
+    if (!this.conversationId) return;
+
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {
+      data: {
+        message: this.#translate.instant('supportChat.confirmDeleteGroupPhoto'),
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((res) => {
+      if (!res) return;
+
+      const cmd = new DeleteGroupPhotoCommand();
+      cmd.conversationId = this.conversationId;
+
+      this.loading.set(true);
+      this.#conversationsClient
+        .conversations_DeleteGroupPhoto(cmd)
+        .pipe(
+          takeUntilDestroyed(this.#destroyRef),
+          tap(() => {
+            this.loading.set(false);
+            this.groupPhotoFile.set(null);
+            this.groupPhotoPreview.set(null);
+            if (this.data.conversation.groupPhoto) {
+              this.data.conversation.groupPhoto = undefined;
+            }
+            this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
+          }),
+          catchError(() => {
+            this.loading.set(false);
+            this.#snackbar.error(this.#translate.instant('messages.actionFailed'));
+            return EMPTY;
+          }),
+        )
+        .subscribe();
+    });
   }
 
   saveGroupDetails() {
@@ -294,6 +350,9 @@ export class GroupSettingsDialogComponent implements OnInit {
       this.selectedUsers.set(current.filter((u) => u.userId !== user.userId));
     } else {
       this.selectedUsers.set([...current, user]);
+      // Clear search state when a user is selected
+      this.searchCtrl.setValue('', { emitEvent: true });
+      this.searchResults.set([]);
     }
   }
 

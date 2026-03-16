@@ -43,7 +43,15 @@
                         "
                       />
                       <div class="flex-column">
-                        <div class="mat-label-large name">{{ item.displayName }}</div>
+                        <div class="mat-label-large name">
+                          {{ item.displayName }}
+                          <span *ngIf="item.participant.status === UserConversationStatus.Blocked" class="status-indicator blocked">
+                            ({{ 'supportChat.blocked' | translate }})
+                          </span>
+                          <span *ngIf="item.participant.status === UserConversationStatus.Merged" class="status-indicator merged">
+                            ({{ 'supportChat.merged' | translate }})
+                          </span>
+                        </div>
                         <div class="flex-row gap-5">
                           <div class="ellipsis mat-label-small">{{ item.lastMessage.body }}</div>
                           <div class="mat-label-small date">
@@ -90,7 +98,15 @@
                           "
                         />
                         <div class="flex-column">
-                          <div class="mat-label-large name">{{ item.displayName }}</div>
+                          <div class="mat-label-large name">
+                            {{ item.displayName }}
+                            <span *ngIf="item.participant.status === UserConversationStatus.Blocked" class="status-indicator blocked">
+                              ({{ 'supportChat.blocked' | translate }})
+                            </span>
+                            <span *ngIf="item.participant.status === UserConversationStatus.Merged" class="status-indicator merged">
+                              ({{ 'supportChat.merged' | translate }})
+                            </span>
+                          </div>
                           <div class="flex-row gap-5">
                             @if (item.lastMessage) {
                               <div class="ellipsis mat-label-small">{{ item.lastMessage.body }}</div>
