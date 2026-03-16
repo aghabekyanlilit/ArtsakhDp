@@ -432,6 +432,9 @@ public partial class ConversationCommandService(
         if (conversation == null)
             throw new Exception("Group conversation not found.");
 
+        if (conversation.CreatedBy != senderId)
+            throw new UnauthorizedAccessException("Only the group owner can update the group.");
+
         var senderName = await GetUserNameAsync(senderId, ct);
         if (!string.IsNullOrEmpty(command.Name) && conversation.Name != command.Name)
         {
@@ -488,6 +491,9 @@ public partial class ConversationCommandService(
         if (conversation == null)
             throw new Exception("Group conversation not found.");
 
+        if (conversation.CreatedBy != senderId)
+            throw new UnauthorizedAccessException("Only the group owner can delete the group photo.");
+
         if (conversation.GroupPhotoId.HasValue)
         {
             await fileMetadataService.DeleteFileMetadataAsync(conversation.GroupPhotoId.Value, ct);
@@ -520,6 +526,9 @@ public partial class ConversationCommandService(
 
         if (conversation == null)
             throw new Exception("Group conversation not found.");
+
+        if (conversation.CreatedBy != senderId)
+            throw new UnauthorizedAccessException("Only the group owner can remove participants.");
 
         var participantToRemove = conversation.Participants.FirstOrDefault(p => p.UserId == command.UserId);
         
@@ -565,7 +574,7 @@ public partial class ConversationCommandService(
         if (participantToRemove == null) return;
 
         var leaveTime = DateTimeOffset.UtcNow;
-        participantToRemove.LeftAt = leaveTime;
+        context.ConversationParticipants.Remove(participantToRemove);
 
         var senderName = await GetUserNameAsync(senderId, ct);
 
