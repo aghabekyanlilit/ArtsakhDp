@@ -406,4 +406,5 @@ export class BuildingsComponent implements OnInit {
 
   protected readonly getActionType = getActionType;
   protected readonly RepublicFilter = RepublicFilter;
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

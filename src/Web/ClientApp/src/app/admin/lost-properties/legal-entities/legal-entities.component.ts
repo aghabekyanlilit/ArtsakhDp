@@ -41,9 +41,7 @@ import {
   MatEndDate,
   MatStartDate,
 } from '@angular/material/datepicker';
-import { MatTooltip } from '@angular/material/tooltip';
 import { ChangeStatusComponent, ChangeStatusData } from '../change-status/change-status.component';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { LoaderComponent } from '../../../shared/loader/loader.component';
 import { getActionType } from '../change-status/getActionType';
 import { HasPermissionDirective } from '../../../core/directives/permissions/has-permission.directive';
@@ -87,10 +85,8 @@ import { FilterUtils } from '../../../core/utils/filter-utils';
     MatDatepickerToggle,
     MatEndDate,
     MatStartDate,
-    MatTooltip,
     DatePipe,
     RouterLink,
-    MatProgressSpinner,
     LoaderComponent,
     HasPermissionDirective,
     MatMenu,
@@ -465,4 +461,5 @@ export class LegalEntitiesComponent implements OnInit {
   protected readonly getActionType = getActionType;
   protected readonly InformationType = InformationType;
   protected readonly RepublicFilter = RepublicFilter;
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

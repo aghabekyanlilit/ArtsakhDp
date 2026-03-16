@@ -88,8 +88,15 @@
           <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
         </table>
       </div>
-      <mat-paginator #paginator (page)="onPageChange($event)" [length]="length" [pageSize]="pageSize"
-        [pageSizeOptions]="ItemsPerPages" [showFirstLastButtons]="true" [pageIndex]="pageIndex">
+      <mat-paginator
+        #paginator
+        (page)="onPageChange($event)"
+        [length]="length"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="ItemsPerPages"
+        [showFirstLastButtons]="true"
+        [pageIndex]="pageIndex"
+      >
       </mat-paginator>
     </div>
   </div>

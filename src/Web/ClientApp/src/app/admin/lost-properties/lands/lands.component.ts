@@ -405,4 +405,5 @@ export class LandsComponent implements OnInit {
   protected readonly getActionType = getActionType;
   protected readonly InformationType = InformationType;
   protected readonly RepublicFilter = RepublicFilter;
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

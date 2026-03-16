@@ -22,7 +22,6 @@ import {
   PropertyDetailsDialogComponent,
   PropertyType,
 } from '../property-details-dialog/property-details-dialog.component';
-import { AddressFormComponent } from '../../../shared/address-form/address-form.component';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
 import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
@@ -34,7 +33,6 @@ import { MatTab, MatTabGroup, MatTabLabel } from '@angular/material/tabs';
 import { DatePipe, formatDate, NgClass, NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MatTooltip } from '@angular/material/tooltip';
 import {
   MatDatepickerToggle,
   MatDateRangeInput,
@@ -43,7 +41,6 @@ import {
   MatStartDate,
 } from '@angular/material/datepicker';
 import { ChangeStatusComponent, ChangeStatusData } from '../change-status/change-status.component';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { LoaderComponent } from '../../../shared/loader/loader.component';
 import { getActionType } from '../change-status/getActionType';
 import { HasPermissionDirective } from '../../../core/directives/permissions/has-permission.directive';
@@ -58,7 +55,6 @@ import { FilterUtils } from '../../../core/utils/filter-utils';
   selector: 'app-movable-properties',
   standalone: true,
   imports: [
-    AddressFormComponent,
     FormsModule,
     MatButton,
     MatDrawer,
@@ -82,7 +78,6 @@ import { FilterUtils } from '../../../core/utils/filter-utils';
     NgxIntlTelInputModule,
     ReactiveFormsModule,
     TranslatePipe,
-    MatTooltip,
     DatePipe,
     MatDateRangeInput,
     MatDateRangePicker,
@@ -90,7 +85,6 @@ import { FilterUtils } from '../../../core/utils/filter-utils';
     MatEndDate,
     MatStartDate,
     RouterLink,
-    MatProgressSpinner,
     LoaderComponent,
     HasPermissionDirective,
     MatMenu,
@@ -435,4 +429,5 @@ export class MovablePropertiesComponent implements OnInit {
 
   protected readonly getActionType = getActionType;
   protected readonly InformationType = InformationType;
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }
