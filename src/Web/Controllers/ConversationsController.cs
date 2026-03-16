@@ -1,10 +1,11 @@
 using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Domain._Common;
+using ArtsakhApp.Application.Conversations.Commands;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
-using ArtsakhApp.Application.Conversations.Commands;
 using ArtsakhApp.Application.Conversations.Queries;
+using ArtsakhApp.Domain._Common;
+using ArtsakhApp.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
@@ -47,6 +48,7 @@ public class ConversationsController(
     [HttpPost("create-group")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Customer}")]
     public async Task<ActionResult<Guid>> CreateGroup(
         [FromForm] CreateGroupConversationCommand command, 
         CancellationToken cancellationToken)
@@ -58,6 +60,7 @@ public class ConversationsController(
     [HttpPut("update-group")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Customer}")]
     public async Task<IActionResult> UpdateGroup(
         [FromForm] UpdateGroupConversationCommand command,
         CancellationToken cancellationToken)
@@ -69,6 +72,7 @@ public class ConversationsController(
     [HttpDelete("delete")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Customer}")]
     public async Task<IActionResult> DeleteConversation(
         [FromBody] DeleteConversationCommand command,
         CancellationToken cancellationToken)
@@ -80,6 +84,7 @@ public class ConversationsController(
     [HttpDelete("delete-group-photo")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Customer}")]
     public async Task<IActionResult> DeleteGroupPhoto(
         [FromBody] DeleteGroupPhotoCommand command,
         CancellationToken cancellationToken)

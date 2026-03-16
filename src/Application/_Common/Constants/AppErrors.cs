@@ -167,11 +167,6 @@ public static class AppErrors
             "Your message could not be delivered."
         );
 
-        public static readonly ResultError SuperAdminCannotBeAdded = new(
-            "SUPERADMIN_CANNOT_BE_ADDED",
-            "SuperAdmin cannot be added to a group chat."
-        );
-
         public static readonly ResultError MergedUserCannotBeAdded = new(
             "MERGED_USER_CANNOT_BE_ADDED",
             "Merged user cannot be added to a group chat."
@@ -180,11 +175,6 @@ public static class AppErrors
         public static readonly ResultError DisabledUserCannotBeAdded = new(
             "DISABLED_USER_CANNOT_BE_ADDED",
             "Disabled user cannot be added to a group chat."
-        );
-
-        public static readonly ResultError EmployeeCannotBeAdded = new(
-            "EMPLOYEE_CANNOT_BE_ADDED",
-            "Employees cannot be added to a group chat."
         );
 
         public static readonly ResultError DirectChatWithEmployeeNotAllowed = new(

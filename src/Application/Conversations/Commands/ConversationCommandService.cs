@@ -286,23 +286,14 @@ public partial class ConversationCommandService(
             .Select(u => new
             {
                 u.Id,
-                IsSuperAdmin = context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && 
-                                                                 context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)),
-                IsEmployee = u.EmployeeProfile != null,
                 IsDisabled = u.DisableDate != null,
                 IsMerged = u.Person.MergedToPersonId != null
             })
-            .Where(x => x.IsSuperAdmin || x.IsEmployee || x.IsDisabled || x.IsMerged)
+            .Where(x => x.IsDisabled || x.IsMerged)
             .ToListAsync(ct);
 
         if (invalidUsers.Any())
         {
-            if (invalidUsers.Any(x => x.IsSuperAdmin))
-                throw new InvalidOperationException(AppErrors.ChatErrors.SuperAdminCannotBeAdded.Message);
-            
-            if (invalidUsers.Any(x => x.IsEmployee))
-                throw new InvalidOperationException(AppErrors.ChatErrors.EmployeeCannotBeAdded.Message);
-
             if (invalidUsers.Any(x => x.IsDisabled))
                 throw new InvalidOperationException(AppErrors.ChatErrors.DisabledUserCannotBeAdded.Message);
             
@@ -371,23 +362,14 @@ public partial class ConversationCommandService(
             .Select(u => new
             {
                 u.Id,
-                IsSuperAdmin = context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && 
-                                                                 context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)),
-                IsEmployee = u.EmployeeProfile != null,
                 IsDisabled = u.DisableDate != null,
                 IsMerged = u.Person.MergedToPersonId != null
             })
-            .Where(x => x.IsSuperAdmin || x.IsEmployee || x.IsDisabled || x.IsMerged)
+            .Where(x => x.IsDisabled || x.IsMerged)
             .ToListAsync(ct);
 
         if (invalidUsers.Any())
         {
-            if (invalidUsers.Any(x => x.IsSuperAdmin))
-                throw new InvalidOperationException(AppErrors.ChatErrors.SuperAdminCannotBeAdded.Message);
-            
-            if (invalidUsers.Any(x => x.IsEmployee))
-                throw new InvalidOperationException(AppErrors.ChatErrors.EmployeeCannotBeAdded.Message);
-
             if (invalidUsers.Any(x => x.IsDisabled))
                 throw new InvalidOperationException(AppErrors.ChatErrors.DisabledUserCannotBeAdded.Message);
             

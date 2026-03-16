@@ -5,7 +5,6 @@ using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.Conversations;
 

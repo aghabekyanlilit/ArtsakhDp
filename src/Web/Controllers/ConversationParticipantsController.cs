@@ -1,10 +1,11 @@
 using ArtsakhApp.Application._Common.Models;
-using ArtsakhApp.Domain._Common;
+using ArtsakhApp.Application.Conversations.Commands;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
-using ArtsakhApp.Application.Conversations.Commands;
 using ArtsakhApp.Application.Conversations.Queries;
+using ArtsakhApp.Domain._Common;
+using ArtsakhApp.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
@@ -12,7 +13,7 @@ using OpenIddict.Validation.AspNetCore;
 namespace ArtsakhApp.Web.Controllers;
 
 [Route("api/conversations")]
-[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Customer}")]
 public class ConversationParticipantsController(
     IConversationCommandService commandService,
     IConversationQueryService queryService) : ApiControllerBase

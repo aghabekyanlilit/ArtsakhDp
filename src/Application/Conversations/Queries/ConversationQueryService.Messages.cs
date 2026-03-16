@@ -37,7 +37,14 @@ public partial class ConversationQueryService
             .FirstOrDefaultAsync(p => p.ConversationId == request.ConversationId && p.UserId == currentUserId, cancellationToken);
 
         var isEmployee = currentUserService.IsEmployee();
-        if (!isEmployee && participant == null)
+        if (isEmployee)
+        {
+            if (conversation.Type != ConversationType.Support)
+            {
+                throw new UnauthorizedAccessException();
+            }
+        }
+        else if (participant == null)
         {
             throw new UnauthorizedAccessException();
         }
@@ -170,7 +177,7 @@ public partial class ConversationQueryService
 
         var personalUnreadCount = await context.ConversationParticipants
             .AsNoTracking()
-            .Where(p => p.UserId == userId)
+            .Where(p => p.UserId == userId && (!isEmployee || p.Conversation.Type == ConversationType.Support))
             .SelectMany(p => p.Conversation.Messages
                 .Where(m => m.SenderId != userId && (p.LastReadAt != null ? m.CreatedAt > p.LastReadAt : m.CreatedAt >= p.JoinedAt)))
             .CountAsync(ct);

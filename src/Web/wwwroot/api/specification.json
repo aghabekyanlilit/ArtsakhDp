@@ -1700,7 +1700,9 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "Customer"
+            ]
           }
         ]
       }
@@ -1740,7 +1742,9 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "Customer"
+            ]
           }
         ]
       }
@@ -1780,7 +1784,9 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "Customer"
+            ]
           }
         ]
       }
@@ -1820,7 +1826,9 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "Customer"
+            ]
           }
         ]
       }
@@ -2008,7 +2016,9 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "Customer"
+            ]
           }
         ]
       }
@@ -2060,7 +2070,9 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "Customer"
+            ]
           }
         ]
       }
@@ -2100,7 +2112,9 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "Customer"
+            ]
           }
         ]
       }
@@ -2140,7 +2154,9 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "Customer"
+            ]
           }
         ]
       }
@@ -2202,7 +2218,9 @@
         },
         "security": [
           {
-            "JWT": []
+            "JWT": [
+              "Customer"
+            ]
           }
         ]
       }
