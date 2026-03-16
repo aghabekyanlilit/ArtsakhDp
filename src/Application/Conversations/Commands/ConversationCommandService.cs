@@ -532,8 +532,11 @@ public partial class ConversationCommandService(
 
         var participantToRemove = conversation.Participants.FirstOrDefault(p => p.UserId == command.UserId);
         
-        if (participantToRemove == null) return;
+        if (participantToRemove == null)
+            throw new Exception("User is not a participant of this group.");
 
+        if (participantToRemove.LeftAt != null) return;
+        
         var removalTime = DateTimeOffset.UtcNow;
         participantToRemove.LeftAt = removalTime;
 
