@@ -40,6 +40,7 @@ import { TechnicalNoitificationPopupComponent } from './shared/technical-noitifi
 import { MatButton } from '@angular/material/button';
 import { StatisticsComponent } from "./admin/statistics/statistics.component";
 import { NetworkInterceptor } from './core/interceptors/network.interceptor';
+import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 
 registerLocaleData(localeHy, 'hy-AM');
 
@@ -114,6 +115,12 @@ export function initializeLanguageService(
     { provide: HTTP_INTERCEPTORS, useClass: AuthorizeInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: NetworkInterceptor, multi: true },
     { provide: MatPaginatorIntl, useClass: CustomMatPaginatorIntl },
+    provideNativeDateAdapter(),
+    {
+      provide: MAT_DATE_LOCALE,
+      useFactory: (languageService: LanguageSupportService) => languageService.localeMappingValue,
+      deps: [LanguageSupportService],
+    },
     provideHttpClient(withInterceptorsFromDi()),
     provideAnimationsAsync(),
     importProvidersFrom(

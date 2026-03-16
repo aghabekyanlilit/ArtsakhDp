@@ -113,20 +113,12 @@ export interface StatusTab {
   styleUrl: './people.component.css',
   providers: [
     DatePipe,
-    provideNativeDateAdapter(),
-    {
-      provide: MAT_DATE_LOCALE,
-      useFactory: (languageService: LanguageSupportService) => languageService.localeMappingValue,
-      deps: [LanguageSupportService],
-    },
   ],
 })
 export class PeopleComponent implements OnInit {
   constructor(
-    private _adapter: DateAdapter<any>,
     private _languageService: LanguageSupportService,
   ) {
-    this._adapter.setLocale(this._languageService.localeMappingValue);
   }
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);

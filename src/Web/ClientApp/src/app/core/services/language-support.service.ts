@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { registerLocaleData } from '@angular/common';
 import localeHy from '@angular/common/locales/hy';
@@ -6,6 +6,7 @@ import localeEn from '@angular/common/locales/en';
 import localeRu from '@angular/common/locales/ru';
 import { DatePipe } from '@angular/common';
 import { Language } from '../../web-api-client';
+import { DateAdapter } from '@angular/material/core';
 
 export interface DisplayLanguage {
   key: string;
@@ -30,15 +31,24 @@ export class LanguageSupportService {
     ru: 'ru-RU',
   };
 
-  constructor(private translateService: TranslateService) {
+  constructor(
+    private translateService: TranslateService,
+    private injector: Injector
+  ) {
+    // Synchronize DateAdapter locale on language change
+    this.translateService.onLangChange.subscribe((event) => {
+      try {
+        const dateAdapter = this.injector.get(DateAdapter);
+        dateAdapter.setLocale(this.localeMapping[event.lang] || 'ru-RU');
+      } catch (e) {
+        // Handle cases where DateAdapter might not be provided yet
+      }
+    });
+
     // Register all locales synchronously
-    // Register all locales synchronously with full IDs
     registerLocaleData(localeHy, 'hy-AM');
     registerLocaleData(localeEn, 'en-US');
     registerLocaleData(localeRu, 'ru-RU');
-
-    // Initialize language from local storage or default
-    this.initLanguage();
   }
 
   /** Initialize language from localStorage or default */

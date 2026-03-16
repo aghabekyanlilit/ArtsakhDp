@@ -75,7 +75,6 @@ type LangKey = 'hy' | 'ru' | 'en';
   ],
   providers: [
     DatePipe,
-    provideNativeDateAdapter(),
   ],
   templateUrl: './create-technical-noitification.component.html',
   styleUrl: './create-technical-noitification.component.css',
@@ -108,10 +107,8 @@ export class CreateTechnicalNoitificationComponent {
     en: new Editor(),
   };
   constructor(
-    private _adapter: DateAdapter<any>,
     private _languageService: LanguageSupportService
   ) {
-    this._adapter.setLocale(this._languageService.localeMappingValue);
     this.initForm();
   }
   submit() {
