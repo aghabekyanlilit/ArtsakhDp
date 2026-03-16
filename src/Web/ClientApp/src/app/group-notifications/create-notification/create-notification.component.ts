@@ -98,12 +98,6 @@ export class Addresses {
   styleUrl: './create-notification.component.css',
   providers: [
     DatePipe,
-    provideNativeDateAdapter(),
-    {
-      provide: MAT_DATE_LOCALE,
-      useFactory: (languageService: LanguageSupportService) => languageService.localeMappingValue,
-      deps: [LanguageSupportService],
-    },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

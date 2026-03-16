@@ -777,7 +777,7 @@
     "SYS_MSG_GROUP_PHOTO_UPDATED": "{{senderName}}-ը թարմացրեց խմբի լուսանկարը",
     "SYS_MSG_USER_REMOVED": "{{senderName}}-ը հեռացրեց {{targetName}}-ին խմբից",
     "SYS_MSG_USER_LEFT": "{{senderName}}-ը լքեց խումբը",
-    "SYS_MSG_GROUP_PHOTO_REMOVED": "{{senderName}} հեռացրեց խմբի լուսանկարը",
+    "SYS_MSG_GROUP_PHOTO_REMOVED": "{{senderName}}-ը հեռացրեց խմբի լուսանկարը",
     "conversations": "Չատեր",
     "blocked": "Արգելափակված",
     "merged": "Միավորված"

@@ -77,20 +77,12 @@ import { FilterUtils } from '../../core/utils/filter-utils';
   styleUrl: './action-history.component.css',
   providers: [
     DatePipe,
-    provideNativeDateAdapter(),
-    {
-      provide: MAT_DATE_LOCALE,
-      useFactory: (languageService: LanguageSupportService) => languageService.localeMappingValue,
-      deps: [LanguageSupportService],
-    },
   ],
 })
 export class ActionHistoryComponent implements OnInit {
   constructor(
-    private _adapter: DateAdapter<any>,
     private _languageService: LanguageSupportService,
   ) {
-    this._adapter.setLocale(this._languageService.localeMappingValue);
   }
   private destroyRef = inject(DestroyRef);
   private activatedRoute = inject(ActivatedRoute);
