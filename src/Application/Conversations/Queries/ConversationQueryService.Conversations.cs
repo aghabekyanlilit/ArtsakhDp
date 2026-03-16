@@ -253,7 +253,7 @@ public partial class ConversationQueryService
 
         var users = await context.Users
             .AsNoTracking()
-            .Where(u => !isEmployee && u.Id != currentUserId && u.EmployeeProfile == null && (
+            .Where(u => u.Id != currentUserId && u.EmployeeProfile == null && (
                 (u.UserName != null && (u.UserName.ToLower() == search || u.UserName.ToLower() == "+" + search)) ||
                 (u.Email != null && u.Email.ToLower() == search) ||
                 u.Person.PersonTranslations.Any(t =>
