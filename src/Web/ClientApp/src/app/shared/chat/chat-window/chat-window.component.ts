@@ -323,7 +323,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
 
   sendMessage() {
     const text = this.newMessage().trim();
-    if (!text || this.isSubmitting) return;
+    if (!text || this.isSubmitting || this.isBlockedByMe || this.isLeft) return;
 
     this.sendMessageEvent.emit(text);
     this.newMessage.set('');
