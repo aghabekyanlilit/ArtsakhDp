@@ -26,8 +26,14 @@
       <mat-spinner diameter="30"></mat-spinner>
     </div>
     }
-    <app-message *ngFor="let msg of messages" [message]="msg" [currentUserId]="currentUserId"
-      [isGroupChat]="isGroupChat"></app-message>
+    <ng-container *ngFor="let msg of messages; let i = index">
+      <div class="date-container" *ngIf="i === 0 || isDifferentDay(msg.createdAt, messages[i-1].createdAt)">
+        <mat-divider></mat-divider>
+        <div>{{ getDividerTitle(msg.createdAt) }}</div>
+        <mat-divider></mat-divider>
+      </div>
+      <app-message [message]="msg" [currentUserId]="currentUserId" [isGroupChat]="isGroupChat"></app-message>
+    </ng-container>
   </div>
   } @else {
   <div class="empty-container">
