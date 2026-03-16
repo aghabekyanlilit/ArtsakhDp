@@ -145,4 +145,18 @@
     object-fit: cover;
     border-radius: 50%;
   }
+
+  .status-indicator {
+    font-size: 14px;
+    font-weight: 500;
+    margin-left: 5px;
+
+    &.blocked {
+      color: #f44336;
+    }
+
+    &.merged {
+      color: #ff9800;
+    }
+  }
 }

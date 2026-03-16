@@ -5,7 +5,14 @@
     </button>
   }
   <div mat-dialog-title [class]="viewMode() === 'search' ? 'title-padding' : ''">
-    {{ 'supportChat.groupSettings' | translate }}
+    {{
+      (viewMode() === 'details'
+        ? isCreator
+          ? 'supportChat.groupSettings'
+          : 'supportChat.groupDetails'
+        : 'supportChat.addMembers'
+      ) | translate
+    }}
   </div>
 </div>
 
@@ -44,23 +51,23 @@
 
         <!-- Delete avatar -->
 
-        <!--@if (isCreator && groupPhotoPreview()) {
+        @if (isCreator && groupPhotoPreview()) {
           <button
             mat-icon-button
             color="warn"
             class="delete-photo-btn"
-            (click)="deleteAvatar(); $event.stopPropagation()"
+            (click)="deleteAvatar()"
             [disabled]="loading()"
           >
             <mat-icon>delete</mat-icon>
           </button>
-        }-->
+        }
       </div>
 
       <input
         #fileInput
         type="file"
-        accept="image/*"
+        accept=".jpg,.jpeg,.png,.webp"
         style="display: none"
         (change)="onFileSelected($event)"
         [disabled]="!isCreator"
@@ -69,7 +76,12 @@
       <mat-form-field appearance="outline" class="w-100">
         <mat-label>{{ 'supportChat.groupName' | translate }}</mat-label>
         <input matInput [formControl]="groupNameCtrl" maxlength="100" [readonly]="!isCreator" />
-        <mat-error *ngIf="groupNameCtrl.hasError('required')">Required</mat-error>
+        <mat-error *ngIf="groupNameCtrl.hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
+        <mat-error *ngIf="groupNameCtrl?.errors?.whitespace">
+          {{ 'validationMessages.whitespace' | translate }}
+        </mat-error>
       </mat-form-field>
 
       <div class="w-100 flex-column mt-10">

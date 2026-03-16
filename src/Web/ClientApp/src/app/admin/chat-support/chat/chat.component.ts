@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDividerModule } from '@angular/material/divider';
 import { MessageComponent } from '../../../shared/chat/message/message.component';
 import { catchError, finalize, tap } from 'rxjs/operators';
 import { EMPTY, Subject, takeUntil } from 'rxjs';
@@ -57,6 +58,7 @@ import { AppConstants } from 'src/app/core/constants/app.constants';
     LoaderComponent,
     MatProgressSpinner,
     NgIf,
+    MatDividerModule,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.css',
@@ -342,6 +344,28 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         this.messageInput.nativeElement.focus();
       }
     });
+  }
+
+  isDifferentDay(date1: Date | string | undefined, date2: Date | string | undefined): boolean {
+    if (!date1) return true;
+    if (!date2) return true;
+    const d1 = new Date(date1);
+    const d2 = new Date(date2);
+    return (
+      d1.getFullYear() !== d2.getFullYear() ||
+      d1.getMonth() !== d2.getMonth() ||
+      d1.getDate() !== d2.getDate()
+    );
+  }
+
+  getDividerTitle(date: Date | string): string {
+    const d = new Date(date);
+
+    return new Intl.DateTimeFormat(this.#language.localeMappingValue, {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(d);
   }
 
   protected readonly UserConversationStatus = UserConversationStatus;

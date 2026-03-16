@@ -8,13 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import {
-  catchError,
-  debounceTime,
-  filter,
-  switchMap,
-  tap,
-} from 'rxjs/operators';
+import { catchError, debounceTime, switchMap, tap } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -25,6 +19,8 @@ import {
 } from '../../web-api-client';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { LoaderComponent } from '../../shared/loader/loader.component';
+import { SnackbarService } from '../../core/services/snackbar.service';
+import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
 
 @Component({
   selector: 'app-create-group-dialog',
@@ -51,6 +47,8 @@ export class CreateGroupDialogComponent implements OnInit {
   #language = inject(LanguageSupportService);
   #destroyRef = inject(DestroyRef);
   #translate = inject(TranslateService);
+  #snackbar = inject(SnackbarService);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
 
   step = signal<number>(1);
   loading = signal<boolean>(false);
@@ -63,6 +61,7 @@ export class CreateGroupDialogComponent implements OnInit {
   groupNameCtrl = new FormControl('', [
     Validators.required,
     Validators.maxLength(100),
+    this.#whiteSpace.noWhitespaceValidator,
   ]);
   groupPhotoFile = signal<File | null>(null);
   groupPhotoPreview = signal<string | null>(null);
@@ -108,7 +107,7 @@ export class CreateGroupDialogComponent implements OnInit {
           if (pageNumber === 1) {
             this.searchResults.set(res.items || []);
           } else {
-            this.searchResults.update(curr => [...curr, ...(res.items || [])]);
+            this.searchResults.update((curr) => [...curr, ...(res.items || [])]);
           }
           this.hasMoreSearch.set(res.hasNextPage || false);
           this.loading.set(false);
@@ -126,12 +125,18 @@ export class CreateGroupDialogComponent implements OnInit {
     const el = event.target;
     // Check if we typed something and scroller is near bottom
     const isNearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
-    if (isNearBottom && !this.loading() && !this.loadingMoreSearch() && this.hasMoreSearch() && this.searchCtrl.value) {
+    if (
+      isNearBottom &&
+      !this.loading() &&
+      !this.loadingMoreSearch() &&
+      this.hasMoreSearch() &&
+      this.searchCtrl.value
+    ) {
       this.loadingMoreSearch.set(true);
       this.pageNumberSearch++;
-      this.fetchUsers(this.searchCtrl.value, this.pageNumberSearch).pipe(
-        takeUntilDestroyed(this.#destroyRef)
-      ).subscribe();
+      this.fetchUsers(this.searchCtrl.value, this.pageNumberSearch)
+        .pipe(takeUntilDestroyed(this.#destroyRef))
+        .subscribe();
     }
   }
 
@@ -142,6 +147,9 @@ export class CreateGroupDialogComponent implements OnInit {
       this.selectedUsers.set(current.filter((u) => u.userId !== user.userId));
     } else {
       this.selectedUsers.set([...current, user]);
+      // Clear search state when a user is selected
+      this.searchCtrl.setValue('', { emitEvent: true });
+      this.searchResults.set([]);
     }
   }
 
@@ -159,15 +167,29 @@ export class CreateGroupDialogComponent implements OnInit {
     this.step.set(1);
   }
 
-  onFileSelected(event: any) {
-    const file = event.target.files[0] as File;
-    if (file) {
-      this.groupPhotoFile.set(file);
-      const reader = new FileReader();
-      reader.onload = (e) =>
-        this.groupPhotoPreview.set(reader.result as string);
-      reader.readAsDataURL(file);
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+    const maxSizeMB = 5;
+    const extension = file.name.split('.').pop()?.toLowerCase() || '';
+
+    if (!allowedExtensions.includes(extension)) {
+      this.#snackbar.error(this.#translate.instant('messages.unsupportedFileFormat'));
+      return;
     }
+
+    if (file.size > maxSizeMB * 1024 * 1024) {
+      this.#snackbar.error(this.#translate.instant('messages.fileTooLarge'));
+      return;
+    }
+
+    this.groupPhotoFile.set(file);
+    const reader = new FileReader();
+    reader.onload = () => this.groupPhotoPreview.set(reader.result as string);
+    reader.readAsDataURL(file);
   }
 
   createGroup() {
@@ -187,11 +209,7 @@ export class CreateGroupDialogComponent implements OnInit {
     const participantIds = this.selectedUsers().map((u) => u.userId!);
 
     this.#conversationClient
-      .conversations_CreateGroup(
-        this.groupNameCtrl.value,
-        photoParam,
-        participantIds,
-      )
+      .conversations_CreateGroup(this.groupNameCtrl.value, photoParam, participantIds)
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
         tap((newGroupId) => {

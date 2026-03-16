@@ -75,6 +75,20 @@
 
     .name {
       color: #4B5F84;
+
+      .status-indicator {
+        font-size: 12px;
+        font-weight: 500;
+        margin-left: 5px;
+
+        &.blocked {
+          color: #f44336;
+        }
+
+        &.merged {
+          color: #ff9800;
+        }
+      }
     }
 
     .date {

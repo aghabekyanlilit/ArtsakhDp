@@ -4,7 +4,15 @@
       <img class="avatar"
         [src]="conversation().participant?.profilePhoto?.copyPath
                            ? conversation().participant.profilePhoto.copyPath : 'assets/images/default-avatar-male.svg'" />
-      <div class="mat-title-medium name">{{ conversation()?.displayName }}</div>
+      <div class="mat-title-medium name">
+        {{ conversation()?.displayName }}
+        <span *ngIf="conversation()?.participant?.status === UserConversationStatus.Blocked" class="status-indicator blocked">
+          ({{ 'supportChat.blocked' | translate }})
+        </span>
+        <span *ngIf="conversation()?.participant?.status === UserConversationStatus.Merged" class="status-indicator merged">
+          ({{ 'supportChat.merged' | translate }})
+        </span>
+      </div>
     } @else if (personNameAndPhoto()) {
       <img class="avatar" [src]="personNameAndPhoto().profilePhoto?.copyPath
                            ? personNameAndPhoto().profilePhoto.copyPath : 'assets/images/default-avatar-male.svg'" />
@@ -19,7 +27,14 @@
     </div>
   } @else {
       @if (messages().length !== 0) {
-      @for (msg of messages(); track msg.id) {
+      @for (msg of messages(); track msg.id; let i = $index) {
+        @if (i === 0 || isDifferentDay(msg.createdAt, messages()[i-1].createdAt)) {
+          <div class="date-container">
+            <mat-divider></mat-divider>
+              <div>{{ getDividerTitle(msg.createdAt) }}</div>
+            <mat-divider></mat-divider>
+          </div>
+        }
         <app-message [message]="msg" [currentUserId]="user()?.id" [isAdmin]="true"></app-message>
       }
     } @else {
@@ -42,7 +57,8 @@
     formControlName="body"
     [placeholder]="'supportChat.typeMessage' | translate"
     (input)="onInput($event)"
-    (keydown.enter)="$event.preventDefault(); sendMessage()">
+    (keydown.enter)="$event.preventDefault(); sendMessage()"
+    [disabled]="conversation()?.participant?.status === 2">
   </textarea>
   </mat-form-field>
 
@@ -51,7 +67,7 @@
     class="send-msg-button"
     matSuffix
     type="submit"
-    [disabled]="isSubmitting()">
+    [disabled]="isSubmitting() || conversation()?.participant?.status === 2">
 
     <mat-icon *ngIf="!isSubmitting()">arrow_upward</mat-icon>
     <mat-progress-spinner

@@ -598,6 +598,7 @@
     "registrationFailed": "Գրանցման սխալ",
     "updateSucceeded": "Տվյալները հաջողությամբ թարմացվել են",
     "updateFailed": "Տվյալների թարմացումը ձախողվեց",
+    "unsupportedFileFormat": "Ֆայլի չաջակցվող ձևաչափ: Խնդրում ենք վերբեռնել պատկեր (JPG, JPEG, PNG, WEBP):",
     "disableSucceeded": "Օգտատերը հաջողությամբ ապաակտիվացվել է",
     "disableFailed": "Չհաջողվեց ապաակտիվացնել օգտատիրոջը",
     "restoreSucceeded": "Օգտատերը հաջողությամբ ակտիվացվել է",
@@ -672,7 +673,9 @@
     "fileDownloadFailed": "Ֆայլը չհաջողվեց ներբեռնել",
     "peopleMergeSucceeded": "Մարդիկ հաջողությամբ միավորվեցին",
     "peopleMergeFailed": "Չհաջողվեց միավորել մարդկանց",
-    "actionSucceeded": "Գործողությունը հաջողվեց"
+    "actionSucceeded": "Գործողությունը հաջողվեց",
+    "actionFailed": "Գործողությունը ձախողվեց",
+    "fileTooLarge": "Ֆայլը չափից մեծ է։ Մաքսիմալ թույլատրելի չափը՝ 5 ՄԲ է։"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",
@@ -749,13 +752,16 @@
     "confirmBlockUser": "Համոզվա՞ծ եք, որ ցանկանում եք արգելափակել այս օգտատիրոջը:",
     "confirmUnblockUser": "Համոզվա՞ծ եք, որ ցանկանում եք ապաարգելափակել այս օգտատիրոջը:",
     "groupSettings": "Խմբի կարգավորումներ",
+    "groupDetails": "Խմբի տվյալները",
     "groupName": "Խմբի անվանում",
     "members": "Մասնակիցներ",
     "member": "Մասնակից",
     "confirmDeleteGroup": "Վստա՞հ եք, որ ցանկանում եք ջնջել այս խումբը:",
+    "confirmDeleteGroupPhoto": "Վստա՞հ եք, որ ցանկանում եք ջնջել խմբի լուսանկարը:",
     "confirmLeaveGroup": "Վստա՞հ եք, որ ցանկանում եք լքել այս խումբը:",
     "confirmRemoveMember": "Հեռացնե՞լ {{fullName}}-ին խմբից:",
-    "addMember": "Ավելացնել մասնակից",
+    "addMember": "Ավելացնել անդամ",
+    "addMembers": "Ավելացնել անդամներ",
     "you": "Դուք",
     "deleteGroup": "Ջնջել խումբը",
     "leaveGroup": "Լքել խումբը",
@@ -771,8 +777,10 @@
     "SYS_MSG_GROUP_PHOTO_UPDATED": "{{senderName}}-ը թարմացրեց խմբի լուսանկարը",
     "SYS_MSG_USER_REMOVED": "{{senderName}}-ը հեռացրեց {{targetName}}-ին խմբից",
     "SYS_MSG_USER_LEFT": "{{senderName}}-ը լքեց խումբը",
-    "RECIPIENT_BLOCKED_SENDER": "Ձեր հաղորդագրությունը չի կարող առաքվել։",
-    "conversations": "Չատեր"
+    "SYS_MSG_GROUP_PHOTO_REMOVED": "{{senderName}} հեռացրեց խմբի լուսանկարը",
+    "conversations": "Չատեր",
+    "blocked": "Արգելափակված",
+    "merged": "Միավորված"
   },
   "nots": {
     "title": "Ծանուցումներ",
