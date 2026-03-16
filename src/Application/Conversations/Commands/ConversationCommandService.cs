@@ -530,6 +530,9 @@ public partial class ConversationCommandService(
         if (conversation.CreatedBy != senderId)
             throw new UnauthorizedAccessException("Only the group owner can remove participants.");
 
+        if (command.UserId == conversation.CreatedBy)
+            throw new Exception("The group owner cannot be removed from the group.");
+
         var participantToRemove = conversation.Participants.FirstOrDefault(p => p.UserId == command.UserId);
         
         if (participantToRemove == null)
@@ -572,29 +575,40 @@ public partial class ConversationCommandService(
         if (conversation == null)
             throw new Exception("Group conversation not found.");
 
+        if (conversation.CreatedBy == senderId)
+            throw new Exception("The group owner cannot leave the group.");
+
         var participantToRemove = conversation.Participants.FirstOrDefault(p => p.UserId == senderId);
         
         if (participantToRemove == null) return;
 
         var leaveTime = DateTimeOffset.UtcNow;
+        var wasAlreadyRemoved = participantToRemove.LeftAt != null;
         context.ConversationParticipants.Remove(participantToRemove);
 
-        var senderName = await GetUserNameAsync(senderId, ct);
-
-        var systemMessage = new ChatMessage
+        if (!wasAlreadyRemoved)
         {
-            ConversationId = conversation.Id,
-            SenderId = senderId,
-            IsSystemMessage = true,
-            Body = JsonSerializer.Serialize(new { key = "SYS_MSG_USER_LEFT", @params = new { senderId } }, _jsonOptions),
-            CreatedAt = leaveTime
-        };
+            var senderName = await GetUserNameAsync(senderId, ct);
 
-        context.ChatMessages.Add(systemMessage);
-        await context.SaveChangesAsync(ct);
+            var systemMessage = new ChatMessage
+            {
+                ConversationId = conversation.Id,
+                SenderId = senderId,
+                IsSystemMessage = true,
+                Body = JsonSerializer.Serialize(new { key = "SYS_MSG_USER_LEFT", @params = new { senderId } }, _jsonOptions),
+                CreatedAt = leaveTime
+            };
 
-        var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
-        await NotifyParticipants(loadedConversation, systemMessage, ct);
+            context.ChatMessages.Add(systemMessage);
+            await context.SaveChangesAsync(ct);
+
+            var loadedConversation = await LoadConversationAsync(conversation.Id, ct);
+            await NotifyParticipants(loadedConversation, systemMessage, ct);
+        }
+        else
+        {
+            await context.SaveChangesAsync(ct);
+        }
     }
 
     public async Task BlockUserAsync(BlockUserCommand command, CancellationToken ct)

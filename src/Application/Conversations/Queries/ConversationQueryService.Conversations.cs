@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
@@ -273,6 +273,16 @@ public partial class ConversationQueryService
             })
             .ToListAsync(cancellationToken);
 
+        var allowedUserIds = context.ConversationParticipants
+            .Where(cp =>
+                cp.UserId != currentUserId && (
+                    cp.Conversation.Type == ConversationType.Support ||
+                    (cp.Conversation.Type == ConversationType.Direct &&
+                     cp.Conversation.Participants.Any(p => p.UserId == currentUserId))
+                ))
+            .Select(cp => cp.UserId)
+            .Distinct();
+
         var users = await context.Users
             .AsNoTracking()
             .Where(u =>
@@ -291,7 +301,8 @@ public partial class ConversationQueryService
 
                         (t.LastName.Trim().ToLower() + " " +
                          t.FirstName.Trim().ToLower()) == search)
-                ))
+                )
+                && (u.DisableDate == null || allowedUserIds.Contains(u.Id)))
             .Select(u => new
             {
                 u.Id,
