@@ -75,7 +75,7 @@
       [placeholder]="'supportChat.typeMessage' | translate"
       (input)="onInput($event)"
       (keydown.enter)="$event.preventDefault(); sendMessage()"
-      [disabled]="conversation()?.participant?.status === 2"
+      [disabled]="conversation()?.participant?.status === UserConversationStatus.Merged"
     >
     </textarea>
   </mat-form-field>
@@ -86,7 +86,7 @@
     matSuffix
     type="submit"
     [disabled]="
-      isSubmitting() || conversation()?.participant?.status === UserConversationStatus.Blocked
+      isSubmitting() || conversation()?.participant?.status === UserConversationStatus.Merged
     "
   >
     <mat-icon *ngIf="!isSubmitting()">arrow_upward</mat-icon>
