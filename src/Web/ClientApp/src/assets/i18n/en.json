@@ -779,7 +779,8 @@
     "SYS_MSG_GROUP_PHOTO_REMOVED": "{{senderName}} removed the group photo",
     "conversations": "Chats",
     "blocked": "Blocked",
-    "merged": "Merged"
+    "merged": "Merged",
+    "searchRuleInfo": "Enter first and last name, phone number with country code, or email to search for a user."
   },
   "nots": {
     "title": "Notifications",

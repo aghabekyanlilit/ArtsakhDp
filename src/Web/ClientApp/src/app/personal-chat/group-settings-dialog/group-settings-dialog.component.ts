@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { catchError, debounceTime, switchMap, tap } from 'rxjs/operators';
@@ -47,6 +48,7 @@ import { WhiteSpaceValidatorService } from '../../core/services/white-space-vali
     MatInputModule,
     MatFormFieldModule,
     MatCheckboxModule,
+    MatTooltipModule,
     ReactiveFormsModule,
     TranslateModule,
     LoaderComponent,

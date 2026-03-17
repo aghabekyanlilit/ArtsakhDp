@@ -187,6 +187,7 @@
             <div
               class="selected-user flex-column-center gap-5 position-relative"
               style="min-width: 60px"
+              [matTooltip]="user.fullName"
             >
               <button mat-icon-button color="warn" (click)="toggleSelection(user)">
                 <mat-icon style="font-size: 16px; width: 16px; height: 16px">cancel</mat-icon>
@@ -216,6 +217,7 @@
         [placeholder]="'supportChat.searchUser' | translate"
         [formControl]="searchCtrl"
       />
+      <mat-hint>{{ 'supportChat.searchRuleInfo' | translate }}</mat-hint>
     </mat-form-field>
 
     @if (loading()) {

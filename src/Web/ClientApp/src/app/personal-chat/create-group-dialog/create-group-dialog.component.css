@@ -1,6 +1,11 @@
+:host {
+  --mat-dialog-with-actions-content-padding: 20px 24px 30px;
+}
+
 .user-list {
-    max-height: 300px;
-    overflow-y: auto;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-top: 30px;
 }
 
 .user-item {

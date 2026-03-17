@@ -1,21 +1,38 @@
 <div class="chat-title">
   <div class="flex-row-center gap-10">
     @if (conversation()) {
-      <img class="avatar"
-        [src]="conversation().participant?.profilePhoto?.copyPath
-                           ? conversation().participant.profilePhoto.copyPath : 'assets/images/default-avatar-male.svg'" />
+      <img
+        class="avatar"
+        [src]="
+          conversation().participant?.profilePhoto?.copyPath
+            ? conversation().participant.profilePhoto.copyPath
+            : 'assets/images/default-avatar-male.svg'
+        "
+      />
       <div class="mat-title-medium name">
         {{ conversation()?.displayName }}
-        <span *ngIf="conversation()?.participant?.status === UserConversationStatus.Blocked" class="status-indicator blocked">
+        <span
+          *ngIf="conversation()?.participant?.status === UserConversationStatus.Blocked"
+          class="status-indicator blocked"
+        >
           ({{ 'supportChat.blocked' | translate }})
         </span>
-        <span *ngIf="conversation()?.participant?.status === UserConversationStatus.Merged" class="status-indicator merged">
+        <span
+          *ngIf="conversation()?.participant?.status === UserConversationStatus.Merged"
+          class="status-indicator merged"
+        >
           ({{ 'supportChat.merged' | translate }})
         </span>
       </div>
     } @else if (personNameAndPhoto()) {
-      <img class="avatar" [src]="personNameAndPhoto().profilePhoto?.copyPath
-                           ? personNameAndPhoto().profilePhoto.copyPath : 'assets/images/default-avatar-male.svg'" />
+      <img
+        class="avatar"
+        [src]="
+          personNameAndPhoto().profilePhoto?.copyPath
+            ? personNameAndPhoto().profilePhoto.copyPath
+            : 'assets/images/default-avatar-male.svg'
+        "
+      />
       <div class="mat-title-medium name">{{ personNameAndPhoto()?.fullName }}</div>
     }
   </div>
@@ -26,12 +43,12 @@
       <app-loader></app-loader>
     </div>
   } @else {
-      @if (messages().length !== 0) {
+    @if (messages().length !== 0) {
       @for (msg of messages(); track msg.id; let i = $index) {
-        @if (i === 0 || isDifferentDay(msg.createdAt, messages()[i-1].createdAt)) {
+        @if (i === 0 || isDifferentDay(msg.createdAt, messages()[i - 1].createdAt)) {
           <div class="date-container">
             <mat-divider></mat-divider>
-              <div>{{ getDividerTitle(msg.createdAt) }}</div>
+            <div>{{ getDividerTitle(msg.createdAt) }}</div>
             <mat-divider></mat-divider>
           </div>
         }
@@ -45,21 +62,22 @@
         <div class="mat-title-medium">{{ 'supportChat.noConversationsYet' | translate }}</div>
       </div>
     }
- }
+  }
 </div>
 
 <form [formGroup]="formGroup" class="chat-input" (ngSubmit)="sendMessage()">
   <mat-form-field appearance="outline">
-  <textarea
-    matInput
-    #messageInput
-    rows="1"
-    formControlName="body"
-    [placeholder]="'supportChat.typeMessage' | translate"
-    (input)="onInput($event)"
-    (keydown.enter)="$event.preventDefault(); sendMessage()"
-    [disabled]="conversation()?.participant?.status === 2">
-  </textarea>
+    <textarea
+      matInput
+      #messageInput
+      rows="1"
+      formControlName="body"
+      [placeholder]="'supportChat.typeMessage' | translate"
+      (input)="onInput($event)"
+      (keydown.enter)="$event.preventDefault(); sendMessage()"
+      [disabled]="conversation()?.participant?.status === 2"
+    >
+    </textarea>
   </mat-form-field>
 
   <button
@@ -67,14 +85,12 @@
     class="send-msg-button"
     matSuffix
     type="submit"
-    [disabled]="isSubmitting() || conversation()?.participant?.status === 2">
-
+    [disabled]="
+      isSubmitting() || conversation()?.participant?.status === UserConversationStatus.Blocked
+    "
+  >
     <mat-icon *ngIf="!isSubmitting()">arrow_upward</mat-icon>
-    <mat-progress-spinner
-      *ngIf="isSubmitting()"
-      diameter="24"
-      mode="indeterminate">
+    <mat-progress-spinner *ngIf="isSubmitting()" diameter="24" mode="indeterminate">
     </mat-progress-spinner>
-
   </button>
 </form>
