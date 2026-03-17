@@ -90,6 +90,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   personNameAndPhoto = signal<PersonNamePhotoResponse>(null);
   receiptId = signal<string>(null);
   isSubmitting = signal<boolean>(false);
+  private drafts = new Map<string, string>();
 
   @ViewChild('chatBody') chatBody!: ElementRef;
   @ViewChild('messageInput') messageInput!: ElementRef<HTMLTextAreaElement>;
@@ -106,6 +107,12 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     this.#route.paramMap.subscribe((params) => {
       const conversationParam = this.#route.snapshot.queryParams?.conversation;
 
+      // Save draft for previous chat before switching
+      const currentDraftKey = this.conversationId() || this.receiptId();
+      if (currentDraftKey) {
+        this.drafts.set(currentDraftKey, this.formGroup.get('body')?.value || '');
+      }
+
       if (conversationParam) {
         this.conversation.set(conversationParam ? JSON.parse(conversationParam) : null);
       } else {
@@ -117,7 +124,16 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       this.#unreadService.emitEvent(params.get('id'));
 
       this.pageNumber = 1;
-      this.conversationId.set(params.get('id') === 'null' ? null : params.get('id'));
+      const newId = params.get('id') === 'null' ? null : params.get('id');
+      this.conversationId.set(newId);
+
+      // Restore draft for new chat
+      const newDraftKey = newId || this.receiptId();
+      if (newDraftKey) {
+        this.formGroup.get('body')?.setValue(this.drafts.get(newDraftKey) || '');
+      } else {
+        this.formGroup.get('body')?.setValue('');
+      }
 
       this.getMessages(params.get('id'));
 
@@ -299,6 +315,10 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
             });
           }
           this.formGroup.reset();
+          const draftKey = this.conversationId() || this.receiptId();
+          if (draftKey) {
+            this.drafts.delete(draftKey);
+          }
           this.isSubmitting.set(false);
           setTimeout(() => this.keepScrollAtBottom());
         }),

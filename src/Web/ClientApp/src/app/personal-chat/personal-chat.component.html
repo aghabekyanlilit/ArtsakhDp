@@ -193,6 +193,9 @@
           [hasNextPage]="hasNextPageMessages()"
           [isSubmitting]="isSubmitting()"
           [isLeft]="isActiveChatLeft()"
+          [draftKey]="
+            activeConversationId() || activeRecipientId() || (isNewSupportChat() ? 'new-support' : null)
+          "
           (sendMessageEvent)="handleSendMessage($event)"
           (loadMoreEvent)="handleLoadMoreMessages($event)"
           #chatWindow

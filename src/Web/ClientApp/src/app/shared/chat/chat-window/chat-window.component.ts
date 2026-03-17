@@ -61,6 +61,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
   @Input() loading: boolean = false;
   @Input() hasNextPage: boolean = false;
   @Input() isSubmitting: boolean = false;
+  @Input() draftKey: string | null = null;
 
   // Option to show/hide emoji picker
   @Input() showEmojiPicker: boolean = true;
@@ -74,6 +75,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
   #language = inject(LanguageSupportService);
 
   newMessage = signal<string>('');
+  private drafts = new Map<string, string>();
 
   // Managing scrolling history
   private startingScrollHeight = 0;
@@ -236,6 +238,23 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
   ];
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['draftKey']) {
+      const prevKey = changes['draftKey'].previousValue;
+      const currentKey = changes['draftKey'].currentValue;
+
+      // Save previous draft
+      if (prevKey) {
+        this.drafts.set(prevKey, this.newMessage());
+      }
+
+      // Restore current draft
+      if (currentKey) {
+        this.newMessage.set(this.drafts.get(currentKey) || '');
+      } else {
+        this.newMessage.set('');
+      }
+    }
+
     if (
       (changes['loading'] && !changes['loading'].currentValue) ||
       changes['chatTitle'] ||
@@ -327,6 +346,9 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
 
     this.sendMessageEvent.emit(text);
     this.newMessage.set('');
+    if (this.draftKey) {
+      this.drafts.delete(this.draftKey);
+    }
 
     // Auto scroll happens via ngAfterViewChecked, but can also be forced here if needed
     // setTimeout(() => this.scrollToBottom(), 50);
