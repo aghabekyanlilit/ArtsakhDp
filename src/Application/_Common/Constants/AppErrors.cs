@@ -182,6 +182,16 @@ public static class AppErrors
             "Direct chat with employees is not allowed."
         );
 
+        public static readonly ResultError ConversationIdOrRecipientIdRequired = new(
+            "ConversationIdOrRecipientIdRequired",
+            "Either ConversationId or RecipientId must be provided."
+        );
+
+        public static readonly ResultError SupportChatAlreadyExists = new(
+            "SUPPORT_CHAT_ALREADY_EXISTS",
+            "Support chat already exists for this customer."
+        );
+
         //public static readonly ResultError RecipientIsDisabledOrMerged = new(
         //    "RECIPIENT_DISABLED_OR_MERGED",
         //    "Your message could not be delivered to this recipient."

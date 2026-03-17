@@ -135,10 +135,10 @@ public partial class ConversationQueryService
             var fullName =
                 user.Person?.PersonTranslations?
                       .Where(t => t.Language == langCode)
-                      .Select(t => $"{t.FirstName} {t.LastName}")
+                      .Select(t => $"{t.FirstName} {t.LastName} {t.MiddleName}")
                       .FirstOrDefault()
                   ?? user.Person?.PersonTranslations?
-                      .Select(t => $"{t.FirstName} {t.LastName}")
+                      .Select(t => $"{t.FirstName} {t.LastName} {t.MiddleName}")
                       .FirstOrDefault()
                   ?? user.UserName
                   ?? "Unknown";
