@@ -24,7 +24,7 @@ import { catchError, filter, finalize, map, switchMap, tap } from 'rxjs/operator
 import { debounceTime, EMPTY, shareReplay, Subject, takeUntil } from 'rxjs';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LoaderComponent } from '../../shared/loader/loader.component';
 import { HubService } from '../../core/services/hub.service';
 import { DatePipePipe } from '../../core/pipes/date-pipe.pipe';
@@ -60,6 +60,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   #hub = inject(HubService);
   #unreadService = inject(UnreadMessagesService);
   #destroyRef = inject(DestroyRef);
+  #translateService = inject(TranslateService);
 
   pageNumber = 1;
   pageSize = 10;
@@ -90,7 +91,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
 
     const child = this.#activatedRoute.firstChild;
     const rawId = child?.snapshot.paramMap.get('id') ?? null;
-    const id = (rawId === 'null' || rawId === AppConstants.GuidEmpty) ? null : rawId;
+    const id = rawId === 'null' || rawId === AppConstants.GuidEmpty ? null : rawId;
     this.activeConversationId.set(id);
 
     this.#router.events
@@ -101,7 +102,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         const child = this.#activatedRoute.firstChild;
         const rawId = child?.snapshot.paramMap.get('id') ?? null;
-        const id = (rawId === 'null' || rawId === AppConstants.GuidEmpty) ? null : rawId;
+        const id = rawId === 'null' || rawId === AppConstants.GuidEmpty ? null : rawId;
         this.activeConversationId.set(id);
       });
 
@@ -111,18 +112,19 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
         this.conversations.update((currentList) => {
           const index = currentList.findIndex((c: any) => c.id === updatedConv.id);
           const isActive = updatedConv.id === this.activeConversationId();
-          const totalUnread = index !== -1 
-            ? currentList[index].unreadMessagesCount + (updatedConv.unreadMessagesCount || 0)
-            : updatedConv.unreadMessagesCount;
+          const totalUnread =
+            index !== -1
+              ? currentList[index].unreadMessagesCount + (updatedConv.unreadMessagesCount || 0)
+              : updatedConv.unreadMessagesCount;
 
-          let finalConv = { 
-            ...updatedConv, 
-            unreadMessagesCount: isActive ? 0 : totalUnread 
+          let finalConv = {
+            ...updatedConv,
+            unreadMessagesCount: isActive ? 0 : totalUnread,
           } as ConversationResponse;
 
           if (isActive && updatedConv.unreadMessagesCount > 0) {
-            this.#unreadService.unreadCount.update(
-              (v: number) => Math.max(0, v - updatedConv.unreadMessagesCount),
+            this.#unreadService.unreadCount.update((v: number) =>
+              Math.max(0, v - updatedConv.unreadMessagesCount),
             );
           }
 
@@ -165,6 +167,46 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
       .subscribe((results) => {
         this.searchResults.set(results);
       });
+
+    this.#translateService.onLangChange.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe(() => {
+      this.pageNumber = 1;
+
+      if (this.isSearchMode() && this.searchCtrl.value) {
+        // Trigger search again to update results language
+        this.searchCtrl.setValue(this.searchCtrl.value);
+      }
+
+      this.#conversationsService
+        .conversations_GetPaginated(
+          this.#language.currentLanguageEnum,
+          this.pageNumber,
+          this.pageSize,
+        )
+        .pipe(
+          takeUntil(this._onDestroy),
+          tap((data) => {
+            this.hasNextPage.set(data.hasNextPage);
+            this.conversations.set(data.items || []);
+
+            // If there's an active conversation, re-navigate to update the query params with translated data
+            const activeId = this.activeConversationId();
+            if (activeId) {
+              const activeConv = this.conversations().find(
+                (c: { id: string }) => c.id === activeId,
+              );
+              if (activeConv) {
+                this.openConversation(activeConv);
+              }
+            }
+          }),
+          finalize(() => this.loading.set(false)),
+          catchError((_) => {
+            this.error.set(true);
+            return EMPTY;
+          }),
+        )
+        .subscribe();
+    });
   }
 
   ngOnDestroy() {

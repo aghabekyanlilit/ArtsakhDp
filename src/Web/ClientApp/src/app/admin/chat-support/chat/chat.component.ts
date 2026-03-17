@@ -15,10 +15,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { MessageComponent } from '../../../shared/chat/message/message.component';
 import { catchError, finalize, tap } from 'rxjs/operators';
-import { EMPTY, Subject, Subscription, takeUntil } from 'rxjs';
+import { combineLatest, EMPTY, Subject, Subscription, takeUntil } from 'rxjs';
 import {
   ChatMessageResponse,
   ConversationMessagesClient,
+  ConversationsClient,
   ConversationResponse,
   MarkAsReadCommand,
   PersonNamePhotoResponse,
@@ -74,6 +75,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   #peopleService = inject(PeopleService);
   #fb = inject(FormBuilder);
   #unreadService = inject(UnreadMessagesService);
+  #conversationsService = inject(ConversationsClient);
 
   private _onDestroy = new Subject<void>();
 
@@ -105,43 +107,48 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     this.buildForm();
     this.conversationId.set(null);
 
-    this.#route.paramMap.subscribe((params) => {
-      const conversationParam = this.#route.snapshot.queryParams?.conversation;
+    combineLatest([this.#route.paramMap, this.#route.queryParams])
+      .pipe(takeUntil(this._onDestroy))
+      .subscribe(([params, queryParams]) => {
+        const conversationParam = queryParams?.conversation;
 
-      // Save draft for previous chat before switching
-      const currentDraftKey = this.conversationId() || this.receiptId();
-      if (currentDraftKey) {
-        this.drafts.set(currentDraftKey, this.formGroup.get('body')?.value || '');
-      }
+        // Save draft for previous chat before switching
+        const currentDraftKey = this.conversationId() || this.receiptId();
+        if (currentDraftKey) {
+          this.drafts.set(currentDraftKey, this.formGroup.get('body')?.value || '');
+        }
 
-      if (conversationParam) {
-        this.conversation.set(conversationParam ? JSON.parse(conversationParam) : null);
-      } else {
-        this.getPersonData();
-        this.receiptId.set(this.#route.snapshot.queryParams.userId);
-      }
+        if (conversationParam) {
+          this.conversation.set(conversationParam ? JSON.parse(conversationParam) : null);
+        } else {
+          this.getPersonData();
+          this.receiptId.set(queryParams.userId);
+        }
 
-      this.messages.set([]);
-      this.#unreadService.emitEvent(params.get('id'));
+        const newId = params.get('id') === 'null' ? null : params.get('id');
+        const oldId = this.conversationId();
 
-      this.pageNumber = 1;
-      const newId = params.get('id') === 'null' ? null : params.get('id');
-      this.conversationId.set(newId);
+        if (newId !== oldId) {
+          this.messages.set([]);
+          this.#unreadService.emitEvent(newId);
+          this.pageNumber = 1;
+          this.conversationId.set(newId);
 
-      // Restore draft for new chat
-      const newDraftKey = newId || this.receiptId();
-      if (newDraftKey) {
-        this.formGroup.get('body')?.setValue(this.drafts.get(newDraftKey) || '');
-      } else {
-        this.formGroup.get('body')?.setValue('');
-      }
+          // Restore draft for new chat
+          const newDraftKey = newId || this.receiptId();
+          if (newDraftKey) {
+            this.formGroup.get('body')?.setValue(this.drafts.get(newDraftKey) || '');
+          } else {
+            this.formGroup.get('body')?.setValue('');
+          }
 
-      this.getMessages(params.get('id'));
+          this.getMessages(newId);
 
-      if (this.conversationId() !== 'null' && this.conversationId() !== AppConstants.GuidEmpty) {
-        this.markAsRead();
-      }
-    });
+          if (this.conversationId() && this.conversationId() !== AppConstants.GuidEmpty) {
+            this.markAsRead();
+          }
+        }
+      });
 
     this.#unreadService.receiveMessage$.pipe(takeUntil(this._onDestroy)).subscribe((msg: any) => {
       console.log('received', msg);
@@ -167,6 +174,16 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         setTimeout(() => {
           this.keepScrollAtBottom();
         });
+      }
+    });
+
+    this.#translate.onLangChange.pipe(takeUntil(this._onDestroy)).subscribe(() => {
+      const id = this.conversationId();
+      if (id && id !== AppConstants.GuidEmpty) {
+        // Re-fetch messages to ensure system messages are translated
+        this.getMessages(id);
+      } else {
+        this.getPersonData();
       }
     });
   }
