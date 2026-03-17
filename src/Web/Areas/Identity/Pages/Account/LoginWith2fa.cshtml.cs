@@ -1,9 +1,12 @@
-﻿using ArtsakhApp.Application._Settings;
+﻿using System.ComponentModel.DataAnnotations;
+using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.EmailTemplates;
 using ArtsakhApp.Application.TimeProvider;
 using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Web.Resources;
 using ArtsakhApp.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -45,6 +48,7 @@ public class LoginWith2fa : PageModel
         _verificationCodeSetting = settings.VerificationCodeSetting;
     }
 
+    [Required(ErrorMessageResourceType = typeof(SharedResource), ErrorMessageResourceName = ValidationMessage.Required)]
     [BindProperty] public string TwoFactorCode { get; set; }
 
     [BindProperty] public int LockSmsTillSeconds { get; set; }
