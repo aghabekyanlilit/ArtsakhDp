@@ -164,12 +164,13 @@
   <!-- Main Chat Container -->
   <div class="main-chat">
     <!-- Empty State -->
-    @if (!activeConversationId() && !activeRecipientId() && !isNewSupportChat()) {
+    @if (!error() && !activeConversationId() && !activeRecipientId() && !isNewSupportChat()) {
       <div class="empty-state flex-column-center">
         <mat-icon>chat_bubble_outline</mat-icon>
         <h2>{{ 'supportChat.selectChat' | translate }}</h2>
       </div>
     }
+
 
     <!-- Active Chat View -->
     @if (activeConversationId() || activeRecipientId() || isNewSupportChat()) {

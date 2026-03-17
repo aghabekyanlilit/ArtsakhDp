@@ -427,6 +427,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       .subscribe((params) => {
         const queryConvId = params['conversationId'];
         if (queryConvId && queryConvId !== this.activeConversationId()) {
+          this.error.set(false);
           if (this.supportConversationId() && queryConvId === this.supportConversationId()) {
             this.selectSupportChat();
           } else {
@@ -619,6 +620,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
   // selection logic
   selectSupportChat() {
+    this.error.set(false);
     const suppId = this.supportConversationId();
 
     if (suppId) {
@@ -658,6 +660,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   }
 
   selectConversation(conv: ConversationResponse) {
+    this.error.set(false);
     this.isNewSupportChat.set(false);
 
     // Support chat click fallback
@@ -764,8 +767,12 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           });
         }),
         finalize(() => this.loadingMessages.set(false)),
-        catchError((_) => {
+        catchError((err) => {
           this.error.set(true);
+          console.error('Chat error:', err);
+          if (err.status === 401 || err.status === 403 || err.status === 404) {
+            this.#router.navigate(['/chat-error']);
+          }
           return EMPTY;
         }),
       )
@@ -800,8 +807,12 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           });
         }),
         finalize(() => this.loadingMessages.set(false)),
-        catchError((_) => {
+        catchError((err) => {
           this.error.set(true);
+          console.error('Chat error:', err);
+          if (err.status === 401 || err.status === 403 || err.status === 404) {
+            this.#router.navigate(['/chat-error']);
+          }
           return EMPTY;
         }),
       )
@@ -918,6 +929,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   }
 
   backToList() {
+    this.error.set(false);
     this.#router.navigate([], {
       relativeTo: this.#activatedRoute,
       queryParams: { conversationId: null },

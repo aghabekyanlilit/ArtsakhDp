@@ -747,6 +747,8 @@
     "typeMessage": "Type a message...",
     "noConversationsFound": "No dialog found with the requested data.",
     "noUsersFound": "No user found with the requested data.",
+    "conversationNotFound": "Conversation not found or deleted.",
+    "conversationNotFoundDesc": "The conversation you are looking for does not exist or you do not have permission to view it.",
     "userMessagingUnavailable": "You can’t send messages to this user",
     "confirmBlockUser": "Are you sure you want to block this user?",
     "confirmUnblockUser": "Are you sure you want to unblock this user?",

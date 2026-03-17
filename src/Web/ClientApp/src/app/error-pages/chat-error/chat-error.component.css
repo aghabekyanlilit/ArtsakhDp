@@ -1,0 +1,8 @@
+.chat-error-container {
+  height: -webkit-fill-available;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}

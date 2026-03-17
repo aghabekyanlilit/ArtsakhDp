@@ -1,0 +1,15 @@
+<div class="flex-column-center gap-30 p-20 chat-error-container">
+  <mat-icon color="warn" style="font-size: 100px; height: 100px; width: 100px;">error_outline</mat-icon>
+  <div class="flex-column">
+    <div class="mat-headline-medium">
+      {{ 'supportChat.conversationNotFound' | translate }}
+    </div>
+    <div class="mat-body-1">
+      {{ 'supportChat.conversationNotFoundDesc' | translate }}
+    </div>
+  </div>
+  <button mat-stroked-button color="primary" routerLink="/chats">
+    <mat-icon>arrow_back</mat-icon>
+    {{ 'common.back' | translate }}
+  </button>
+</div>

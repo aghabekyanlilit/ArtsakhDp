@@ -1,18 +1,24 @@
 import { Inject, Injectable } from '@angular/core';
-import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse, HttpResponse } from '@angular/common/http';
+import {
+  HttpInterceptor,
+  HttpRequest,
+  HttpHandler,
+  HttpEvent,
+  HttpErrorResponse,
+  HttpResponse,
+} from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { environment } from '../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthorizeInterceptor implements HttpInterceptor {
   loginUrl: string;
 
-  constructor(
-    private securityService: OidcSecurityService) {
+  constructor(private securityService: OidcSecurityService) {
     this.loginUrl = `${environment.auth_url}/Identity/Account/Login`;
   }
 
@@ -24,10 +30,18 @@ export class AuthorizeInterceptor implements HttpInterceptor {
         return next.handle(authRequest).pipe(
           catchError((error: HttpErrorResponse) => {
             if (error.status === 401 || error.status === 403) {
-              this.securityService.logoffAndRevokeTokens().subscribe(() => {
-                const returnUrl = encodeURIComponent(window.location.href);
-                console.warn('Unauthorized, redirecting to login...');
-                window.location.href = `${this.loginUrl}?ReturnUrl=${returnUrl}`;
+              this.securityService.isAuthenticated$.subscribe((authenticated) => {
+                if (!authenticated.isAuthenticated) {
+                  this.securityService.logoffAndRevokeTokens().subscribe(() => {
+                    const returnUrl = encodeURIComponent(window.location.href);
+                    console.warn('Unauthorized, redirecting to login...');
+                    window.location.href = `${this.loginUrl}?ReturnUrl=${returnUrl}`;
+                  });
+                } else {
+                  console.warn(
+                    'Permission denied (401/403) for authenticated user, skipping redirect.',
+                  );
+                }
               });
             }
             return throwError(() => error);
@@ -40,15 +54,15 @@ export class AuthorizeInterceptor implements HttpInterceptor {
               window.location.href = `${this.loginUrl}?ReturnUrl=${returnUrl}`;
             }
             return event;
-          })
+          }),
         );
-      })
+      }),
     );
   }
 
   private addTokenToHeader(request: HttpRequest<any>, token: string): HttpRequest<any> {
     return request.clone({
-      headers: request.headers.set('Authorization', 'Bearer ' + token)
+      headers: request.headers.set('Authorization', 'Bearer ' + token),
     });
   }
 }

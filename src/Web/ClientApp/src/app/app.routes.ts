@@ -83,6 +83,7 @@ export const routes: Routes = [
   },
   ...familyRoutes,
   ...lostPropertiesRoutes,
+  { path: 'chat-error', loadComponent: () => import('./error-pages/chat-error/chat-error.component').then(m => m.ChatErrorComponent) },
   { path: 'not-found', component: NotFoundComponent },
   { path: '**', component: NotFoundComponent }
 ]
