@@ -15,7 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { MessageComponent } from '../../../shared/chat/message/message.component';
 import { catchError, finalize, tap } from 'rxjs/operators';
-import { EMPTY, Subject, takeUntil } from 'rxjs';
+import { EMPTY, Subject, Subscription, takeUntil } from 'rxjs';
 import {
   ChatMessageResponse,
   ConversationMessagesClient,
@@ -91,6 +91,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   receiptId = signal<string>(null);
   isSubmitting = signal<boolean>(false);
   private drafts = new Map<string, string>();
+  private messagesSub?: Subscription;
 
   @ViewChild('chatBody') chatBody!: ElementRef;
   @ViewChild('messageInput') messageInput!: ElementRef<HTMLTextAreaElement>;
@@ -171,6 +172,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.messagesSub?.unsubscribe();
     this.conversationId.set(null);
   }
 
@@ -223,7 +225,10 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   getMessages(conversationId: string) {
     const convId =
       conversationId && conversationId !== AppConstants.GuidEmpty ? conversationId : null;
-    this.#conversationMessagesService
+
+    this.messagesSub?.unsubscribe();
+    this.isLoading.set(true);
+    this.messagesSub = this.#conversationMessagesService
       .conversationMessages_GetMessages(
         convId,
         this.#language.currentLanguageEnum,

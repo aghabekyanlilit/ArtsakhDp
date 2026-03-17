@@ -33,7 +33,7 @@ import {
   ConversationType,
 } from '../web-api-client';
 import { catchError, filter, finalize, map, switchMap, tap } from 'rxjs/operators';
-import { debounceTime, EMPTY, shareReplay, Subject, takeUntil } from 'rxjs';
+import { debounceTime, EMPTY, shareReplay, Subject, Subscription, takeUntil } from 'rxjs';
 import { LanguageSupportService } from '../core/services/language-support.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LoaderComponent } from '../shared/loader/loader.component';
@@ -125,6 +125,8 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   searchResults = signal<ConversationResponse[]>([]);
   isSearchMode = signal(false);
   searchInProgress = signal(false);
+
+  private messagesSub?: Subscription;
 
   @HostListener('document:keydown.escape', ['$event'])
   onKeydownHandler(event: KeyboardEvent) {
@@ -484,6 +486,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this._onDestroy.next();
     this._onDestroy.complete();
+    this.messagesSub?.unsubscribe();
     this.activeConversationId.set(null);
   }
 
@@ -738,7 +741,9 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   }
 
   loadSupportMessages(previousScrollHeight?: number) {
-    this.#conversationMessagesClient
+    this.messagesSub?.unsubscribe();
+    this.loadingMessages.set(true);
+    this.messagesSub = this.#conversationMessagesClient
       .conversationMessages_GetAllSupportMessages(
         this.#language.currentLanguageEnum,
         this.pageNumberMessages,
@@ -770,7 +775,9 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   loadMessages(previousScrollHeight?: number) {
     if (!this.activeConversationId()) return;
 
-    this.#conversationMessagesClient
+    this.messagesSub?.unsubscribe();
+    this.loadingMessages.set(true);
+    this.messagesSub = this.#conversationMessagesClient
       .conversationMessages_GetMessages(
         this.activeConversationId()!,
         this.#language.currentLanguageEnum,
