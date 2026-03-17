@@ -114,6 +114,19 @@ public partial class ConversationCommandService(
             if (type == ConversationType.Support)
             {
                 conversation = await GetExistingSupportChat(senderId, recipientId, isEmployee, cancellationToken);
+
+                if (string.IsNullOrEmpty(recipientId))
+                {
+                    if (isEmployee)
+                    {
+                        return Result<ChatMessageResponse>.Failure(AppErrors.ChatErrors.ConversationIdOrRecipientIdRequired);
+                    }
+
+                    if (conversation != null)
+                    {
+                        return Result<ChatMessageResponse>.Failure(AppErrors.ChatErrors.SupportChatAlreadyExists);
+                    }
+                }
             }
             else
             {
