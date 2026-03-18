@@ -181,6 +181,11 @@ public static class AppErrors
             "DIRECT_CHAT_WITH_EMPLOYEE_NOT_ALLOWED",
             "Direct chat with employees is not allowed."
         );
+        
+        public static readonly ResultError EmployeeCannotBeAddedToGroup = new(
+            "EMPLOYEE_CANNOT_BE_ADDED_TO_GROUP",
+            "Employees cannot be added to group chats."
+        );
 
         public static readonly ResultError ConversationIdOrRecipientIdRequired = new(
             "ConversationIdOrRecipientIdRequired",

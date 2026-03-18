@@ -1,3 +1,4 @@
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -5,8 +6,8 @@ using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.Conversations;
 
@@ -16,6 +17,32 @@ public partial class ConversationQueryService
         GetGroupParticipantsQuery query,
         CancellationToken cancellationToken)
     {
+        var currentUserId = currentUserService.Id;
+        var isEmployee = currentUserService.IsEmployee();
+
+        var conversation = await context.Conversations
+            .AsNoTracking()
+            .Select(c => new { c.Id, c.Type })
+            .FirstOrDefaultAsync(c => c.Id == query.ConversationId, cancellationToken);
+
+        if (conversation == null) throw new NotFoundException(nameof(Conversation), query.ConversationId);
+
+        var participant = await context.ConversationParticipants
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.ConversationId == query.ConversationId && p.UserId == currentUserId, cancellationToken);
+
+        if (conversation.Type != ConversationType.Support)
+        {
+            if (participant == null || participant.LeftAt.HasValue)
+            {
+                throw new UnauthorizedAccessException();
+            }
+        }
+        else if (!isEmployee && (participant == null || participant.LeftAt.HasValue))
+        {
+            throw new UnauthorizedAccessException();
+        }
+
         var langCode = LanguageHelper.ToCode(query.Language);
 
         var baseQuery = context.ConversationParticipants

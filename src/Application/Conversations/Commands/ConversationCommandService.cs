@@ -300,9 +300,10 @@ public partial class ConversationCommandService(
             {
                 u.Id,
                 IsDisabled = u.DisableDate != null,
-                IsMerged = u.Person.MergedToPersonId != null
+                IsMerged = u.Person.MergedToPersonId != null,
+                IsEmployee = u.EmployeeProfile != null
             })
-            .Where(x => x.IsDisabled || x.IsMerged)
+            .Where(x => x.IsDisabled || x.IsMerged || x.IsEmployee)
             .ToListAsync(ct);
 
         if (invalidUsers.Any())
@@ -312,6 +313,9 @@ public partial class ConversationCommandService(
             
             if (invalidUsers.Any(x => x.IsMerged))
                 throw new InvalidOperationException(AppErrors.ChatErrors.MergedUserCannotBeAdded.Message);
+
+            if (invalidUsers.Any(x => x.IsEmployee))
+                throw new InvalidOperationException(AppErrors.ChatErrors.EmployeeCannotBeAddedToGroup.Message);
         }
 
         foreach (var userId in allParticipantIds)
@@ -376,9 +380,10 @@ public partial class ConversationCommandService(
             {
                 u.Id,
                 IsDisabled = u.DisableDate != null,
-                IsMerged = u.Person.MergedToPersonId != null
+                IsMerged = u.Person.MergedToPersonId != null,
+                IsEmployee = u.EmployeeProfile != null
             })
-            .Where(x => x.IsDisabled || x.IsMerged)
+            .Where(x => x.IsDisabled || x.IsMerged || x.IsEmployee)
             .ToListAsync(ct);
 
         if (invalidUsers.Any())
@@ -388,6 +393,9 @@ public partial class ConversationCommandService(
             
             if (invalidUsers.Any(x => x.IsMerged))
                 throw new InvalidOperationException(AppErrors.ChatErrors.MergedUserCannotBeAdded.Message);
+
+            if (invalidUsers.Any(x => x.IsEmployee))
+                throw new InvalidOperationException(AppErrors.ChatErrors.EmployeeCannotBeAddedToGroup.Message);
         }
 
         foreach (var userId in newUserIds)
