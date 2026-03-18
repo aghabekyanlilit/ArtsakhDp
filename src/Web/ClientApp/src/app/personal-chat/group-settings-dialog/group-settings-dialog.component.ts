@@ -452,7 +452,7 @@ export class GroupSettingsDialogComponent implements OnInit {
               takeUntilDestroyed(this.#destroyRef),
               tap(() => {
                 this.loading.set(false);
-                this.dialogRef.close(true);
+                this.dialogRef.close('left');
               }),
               catchError(() => {
                 this.loading.set(false);

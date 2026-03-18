@@ -989,7 +989,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       .afterClosed()
       .subscribe((result) => {
         if (result === 'deleted' || result === 'left') {
-          this.activeConversationId.set(null);
+          this.backToList();
           this.activeChatTitle.set('');
           this.activeChatAvatarUrl.set(null);
           this.isActiveChatAdmin.set(false);
