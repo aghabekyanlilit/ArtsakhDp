@@ -33,12 +33,12 @@ public partial class ConversationQueryService
 
         if (conversation.Type != ConversationType.Support)
         {
-            if (participant == null || participant.LeftAt.HasValue)
+            if (participant == null)
             {
                 throw new UnauthorizedAccessException();
             }
         }
-        else if (!isEmployee && (participant == null || participant.LeftAt.HasValue))
+        else if (!isEmployee && (participant == null))
         {
             throw new UnauthorizedAccessException();
         }

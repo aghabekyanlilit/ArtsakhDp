@@ -404,6 +404,8 @@ public partial class ConversationCommandService(
             if (alreadyExisted != null)
             {
                 alreadyExisted.LeftAt = null;
+                alreadyExisted.JoinedAt = DateTimeOffset.UtcNow;
+                alreadyExisted.LastReadAt = null;
             }
             else
             {
