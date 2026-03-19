@@ -202,9 +202,13 @@
         const countryCodeInput = document.querySelector("input[name='RegistrationModel.CountryCode']");
         const errorSpan        = document.querySelector('[data-valmsg-for="RegistrationModel.PhoneNumber"]');
         const form             = document.getElementById('form');
+        const submitButton     = document.getElementById('submit');
 
         const invalidPhoneMessage = '@Html.Raw(Localizer.Get("InvalidPhoneNumber"))';
         const requiredMessage = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Localizer.Get("Required")));
+        const passwordWeakMsg = '@Html.Raw(Localizer.Get("PasswordWeakStrength"))';
+        const passwordMediumMsg = '@Html.Raw(Localizer.Get("PasswordMediumStrength"))';
+        const passwordStrongMsg = '@Html.Raw(Localizer.Get("PasswordStrongStrength"))';
 
         const clearError = () => {
             if (errorSpan) {
@@ -287,6 +291,10 @@
 
             phoneInput.value       = localNumber;
             countryCodeInput.value = dialCode;
+
+            setTimeout(() => {
+                submitButton.disabled = true;
+            }, 0);
         });
 
         const ssn       = document.getElementById('ssn');
@@ -344,13 +352,13 @@
 
             if (score <= 2 || !long) {
                 bar1.style.backgroundColor = "#FF5252";
-                msg.innerText = "Низкая надёжность пароля";
+                msg.innerText = passwordWeakMsg;
             } else if (score <= 4) {
                 bar1.style.backgroundColor = bar2.style.backgroundColor = "#FFA000";
-                msg.innerText = "Средняя надёжность пароля";
+                msg.innerText = passwordMediumMsg;
             } else {
                 bar1.style.backgroundColor = bar2.style.backgroundColor = bar3.style.backgroundColor = "#4CAF50";
-                msg.innerText = "Высокая надёжность пароля";
+                msg.innerText = passwordStrongMsg;
             }
         };
     });

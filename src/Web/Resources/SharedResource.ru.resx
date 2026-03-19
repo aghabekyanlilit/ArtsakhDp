@@ -241,7 +241,13 @@
     <value>Текущий пароль</value>
   </data>
   <data name="PasswordWeakStrength" xml:space="preserve">
-    <value>Надёжность пароля низкая</value>
+    <value>Низкая надёжность пароля</value>
+  </data>
+  <data name="PasswordMediumStrength" xml:space="preserve">
+    <value>Средняя надёжность пароля</value>
+  </data>
+  <data name="PasswordStrongStrength" xml:space="preserve">
+    <value>Высокая надёжность пароля</value>
   </data>
   <data name="Required" xml:space="preserve">
     <value>Обязательное поле</value>
