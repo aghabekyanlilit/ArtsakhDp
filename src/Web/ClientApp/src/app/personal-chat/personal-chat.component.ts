@@ -257,6 +257,8 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
             const parsed = JSON.parse(bodyStr);
             if (parsed.key === 'SYS_MSG_USER_REMOVED' && parsed.params?.targetId === this.currentUserId) {
               this.isActiveChatLeft.set(true);
+            } else if (parsed.key === 'SYS_MSG_USER_ADDED' && parsed.params?.targetId === this.currentUserId) {
+              this.isActiveChatLeft.set(false);
             }
           } catch (e) {}
 
@@ -450,6 +452,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
               this.activeChatAvatarUrl.set(null);
               this.isActiveChatAdmin.set(false);
               this.isActiveChatLeft.set(false);
+              this.isActiveChatGroup.set(false);
               this.activeChatParticipantCount.set(0);
               this.messages.set([]);
               this.pageNumberMessages = 1;
@@ -596,6 +599,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
               this.activeChatAvatarUrl.set(avatarUrl);
               this.isActiveChatAdmin.set(currentActiveConv.isGroupAdmin || false);
               this.isActiveChatLeft.set(currentActiveConv.isLeft || false);
+              this.isActiveChatGroup.set(currentActiveConv.type === 3);
 
               if (currentActiveConv.participant) {
                 this.activeRecipientId.set(currentActiveConv.participant.userId || null);
@@ -604,7 +608,9 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
               }
 
               if (currentActiveConv.type === 3 && this.activeChatParticipantCount() === 0) {
-                this.fetchGroupParticipantCount(currentActiveConv.id!);
+                if (!currentActiveConv.isLeft) {
+                  this.fetchGroupParticipantCount(currentActiveConv.id!);
+                }
               }
             }
           }
@@ -754,6 +760,8 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           const currentUserId = this.currentUserId;
           if (currentUserId && !res.items.some((p) => p.userId === currentUserId)) {
             this.isActiveChatLeft.set(true);
+          } else if (currentUserId && res.items.some((p) => p.userId === currentUserId)) {
+            this.isActiveChatLeft.set(false);
           }
         }
       });
