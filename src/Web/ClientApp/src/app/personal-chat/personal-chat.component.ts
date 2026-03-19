@@ -235,6 +235,33 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         });
       }
 
+      // ALWAYS parse system messages for ADD / REMOVE / LEFT to update main conversation list
+      if (msg.message?.isSystemMessage && typeof msg.message.body === 'string') {
+        const bodyStr = msg.message.body;
+        try {
+          const parsed = JSON.parse(bodyStr);
+          if (parsed.key === 'SYS_MSG_USER_REMOVED' && parsed.params?.targetId === this.currentUserId) {
+            this.conversations.update((list) =>
+              list.map((c) =>
+                c.id === msg.conversationId ? (Object.assign({}, c, { isLeft: true }) as ConversationResponse) : c,
+              ),
+            );
+            if (this.activeConversationId() === msg.conversationId) {
+              this.isActiveChatLeft.set(true);
+            }
+          } else if (parsed.key === 'SYS_MSG_USER_ADDED' && parsed.params?.targetId === this.currentUserId) {
+            this.conversations.update((list) =>
+              list.map((c) =>
+                c.id === msg.conversationId ? (Object.assign({}, c, { isLeft: false }) as ConversationResponse) : c,
+              ),
+            );
+            if (this.activeConversationId() === msg.conversationId) {
+              this.isActiveChatLeft.set(false);
+            }
+          }
+        } catch (e) {}
+      }
+
       // If the message belongs to the active conversation
       const activeId = this.activeConversationId();
       if (activeId && String(msg.conversationId).toLowerCase() === activeId.toLowerCase()) {
@@ -253,21 +280,14 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         if (msg.message.isSystemMessage && typeof msg.message.body === 'string') {
           const bodyStr = msg.message.body;
 
-          try {
-            const parsed = JSON.parse(bodyStr);
-            if (parsed.key === 'SYS_MSG_USER_REMOVED' && parsed.params?.targetId === this.currentUserId) {
-              this.isActiveChatLeft.set(true);
-            } else if (parsed.key === 'SYS_MSG_USER_ADDED' && parsed.params?.targetId === this.currentUserId) {
-              this.isActiveChatLeft.set(false);
-            }
-          } catch (e) {}
-
           if (
             bodyStr.includes('SYS_MSG_USER_ADDED') ||
             bodyStr.includes('SYS_MSG_USER_REMOVED') ||
             bodyStr.includes('SYS_MSG_USER_LEFT')
           ) {
-            this.fetchGroupParticipantCount(msg.conversationId);
+            if (!this.isActiveChatLeft()) {
+              this.fetchGroupParticipantCount(msg.conversationId);
+            }
           }
         }
       }
