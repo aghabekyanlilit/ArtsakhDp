@@ -29,7 +29,7 @@ public partial class ConversationQueryService
 
         var participant = await context.ConversationParticipants
             .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.ConversationId == query.ConversationId && p.UserId == currentUserId, cancellationToken);
+            .FirstOrDefaultAsync(p => p.ConversationId == query.ConversationId && p.UserId == currentUserId && p.LeftAt == null, cancellationToken);
 
         if (conversation.Type != ConversationType.Support)
         {

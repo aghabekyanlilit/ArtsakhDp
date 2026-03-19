@@ -5,6 +5,7 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Conversations;
@@ -30,7 +31,7 @@ public partial class ConversationQueryService
 
         if (conversation == null)
         {
-          throw new NotFoundException(nameof(Domain.Entities.Chatting.Conversation), request.ConversationId);
+          throw new NotFoundException(nameof(Conversation), request.ConversationId);
         }
 
         var participant = await context.ConversationParticipants

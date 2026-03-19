@@ -686,7 +686,15 @@ public partial class ConversationCommandService(
         if (conversation.Type == ConversationType.Group)
         {
             if (conversation.CreatedBy != senderId)
+            {
+                if (senderParticipant.LeftAt != null)
+                {
+                    context.ConversationParticipants.Remove(senderParticipant);
+                    await context.SaveChangesAsync(ct);
+                    return;
+                }
                 throw new UnauthorizedAccessException("Only the group admin can delete the group.");
+            }
         }
         else if (conversation.Type != ConversationType.Direct)
         {
