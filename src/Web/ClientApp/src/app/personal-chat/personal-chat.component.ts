@@ -31,6 +31,7 @@ import {
   UnblockUserCommand,
   UsersClient,
   ConversationType,
+  DeleteConversationCommand,
 } from '../web-api-client';
 import { catchError, filter, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { debounceTime, EMPTY, shareReplay, Subject, Subscription, takeUntil } from 'rxjs';
@@ -113,6 +114,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   activeChatParticipantCount = signal<number>(0);
   isActiveChatAdmin = signal<boolean>(false);
   isActiveChatLeft = signal<boolean>(false);
+  isActiveChatGroup = signal<boolean>(false);
   supportConversationFull = signal<ConversationResponse | null>(null);
   isNewSupportChat = signal<boolean>(false);
 
@@ -250,6 +252,14 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         // Update participant count if a member was added, removed, or left
         if (msg.message.isSystemMessage && typeof msg.message.body === 'string') {
           const bodyStr = msg.message.body;
+
+          try {
+            const parsed = JSON.parse(bodyStr);
+            if (parsed.key === 'SYS_MSG_USER_REMOVED' && parsed.params?.targetId === this.currentUserId) {
+              this.isActiveChatLeft.set(true);
+            }
+          } catch (e) {}
+
           if (
             bodyStr.includes('SYS_MSG_USER_ADDED') ||
             bodyStr.includes('SYS_MSG_USER_REMOVED') ||
@@ -642,6 +652,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     this.activeChatAvatarUrl.set('assets/images/applogo.svg');
     this.isActiveChatAdmin.set(false);
     this.isActiveChatLeft.set(false);
+    this.isActiveChatGroup.set(false);
     this.activeChatParticipantCount.set(0);
 
     if (suppId) {
@@ -694,6 +705,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     this.activeChatAvatarUrl.set(avatarUrl);
     this.isActiveChatAdmin.set(conv.isGroupAdmin || false);
     this.isActiveChatLeft.set(conv.isLeft || false);
+    this.isActiveChatGroup.set(conv.type === 3);
 
     // If it's a person/user chat, participant should have an ID
     if (conv.participant) {
@@ -719,7 +731,9 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       if (conv.type === 3) {
         // ConversationType.Group = 3
         console.log('this is group');
-        this.fetchGroupParticipantCount(convId);
+        if (!conv.isLeft) {
+          this.fetchGroupParticipantCount(convId);
+        }
       }
 
       this.loadingMessages.set(true);
@@ -734,7 +748,15 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     this.#conversationParticipantsClient
       .conversationParticipants_GetGroupParticipants(conversationId, undefined, 1, 999)
       .pipe(takeUntilDestroyed(this.#destroyRef))
-      .subscribe((res) => this.activeChatParticipantCount.set(res.items.length));
+      .subscribe((res) => {
+        if (conversationId === this.activeConversationId()) {
+          this.activeChatParticipantCount.set(res.items.length);
+          const currentUserId = this.currentUserId;
+          if (currentUserId && !res.items.some((p) => p.userId === currentUserId)) {
+            this.isActiveChatLeft.set(true);
+          }
+        }
+      });
   }
 
   clearSearch() {
@@ -1071,6 +1093,44 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
           )
           .subscribe();
       }
+    });
+  }
+
+  deleteActiveGroup() {
+    const activeId = this.activeConversationId();
+    if (!activeId) return;
+
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant('supportChat.confirmDeleteGroup');
+
+    dialogRef.afterClosed().subscribe((res) => {
+      if (!res) return;
+
+      const cmd = new DeleteConversationCommand();
+      cmd.conversationId = activeId;
+
+      this.isSubmitting.set(true);
+      this.#conversationsClient
+        .conversations_DeleteConversation(cmd)
+        .pipe(
+          takeUntilDestroyed(this.#destroyRef),
+          tap(() => {
+            this.isSubmitting.set(false);
+            this.backToList();
+            this.activeChatTitle.set('');
+            this.activeChatAvatarUrl.set(null);
+            this.isActiveChatAdmin.set(false);
+            this.messages.set([]);
+            this.pageNumberConversations = 1;
+            this.conversations.set([]);
+            this.getConversations();
+          }),
+          catchError(() => {
+            this.isSubmitting.set(false);
+            return EMPTY;
+          }),
+        )
+        .subscribe();
     });
   }
 }

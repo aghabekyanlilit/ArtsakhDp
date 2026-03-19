@@ -406,28 +406,33 @@ export class GroupSettingsDialogComponent implements OnInit {
     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
     dialogRef.componentInstance.message = this.#translate.instant('supportChat.confirmDeleteGroup');
 
-    dialogRef.afterClosed().subscribe((res) => {
-      if (!res) return;
+    dialogRef
+      .afterClosed()
+      .pipe(
+        tap((res) => {
+          if (!res) return;
 
-      const cmd = new DeleteConversationCommand();
-      cmd.conversationId = this.conversationId;
+          const cmd = new DeleteConversationCommand();
+          cmd.conversationId = this.conversationId;
 
-      this.loading.set(true);
-      this.#conversationsClient
-        .conversations_DeleteConversation(cmd)
-        .pipe(
-          takeUntilDestroyed(this.#destroyRef),
-          tap(() => {
-            this.loading.set(false);
-            this.dialogRef.close('deleted');
-          }),
-          catchError(() => {
-            this.loading.set(false);
-            return EMPTY;
-          }),
-        )
-        .subscribe();
-    });
+          this.loading.set(true);
+          this.#conversationsClient
+            .conversations_DeleteConversation(cmd)
+            .pipe(
+              takeUntilDestroyed(this.#destroyRef),
+              tap(() => {
+                this.loading.set(false);
+                this.dialogRef.close('deleted');
+              }),
+              catchError(() => {
+                this.loading.set(false);
+                return EMPTY;
+              }),
+            )
+            .subscribe();
+        }),
+      )
+      .subscribe();
   }
 
   leaveGroup() {
