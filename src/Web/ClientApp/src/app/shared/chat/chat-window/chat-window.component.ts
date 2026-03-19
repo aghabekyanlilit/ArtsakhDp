@@ -68,6 +68,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
 
   @Output() sendMessageEvent = new EventEmitter<string>();
   @Output() loadMoreEvent = new EventEmitter<number>();
+  @Output() deleteGroupEvent = new EventEmitter<void>();
 
   @ViewChild('chatBody') private chatBody!: ElementRef;
   @ViewChild('messageInput') private messageInput!: ElementRef<HTMLTextAreaElement>;

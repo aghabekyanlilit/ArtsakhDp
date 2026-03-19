@@ -183,12 +183,12 @@
           [chatTitle]="activeChatTitle()"
           [chatTitleI18nKey]="activeChatTitleI18nKey"
           [chatSubtitle]="
-            activeChatParticipantCount() > 0
+            activeChatParticipantCount() > 0 && !isActiveChatLeft()
               ? activeChatParticipantCount() + ' ' + ('supportChat.members' | translate)
               : ''
           "
           [chatAvatarUrl]="activeChatAvatarUrl()"
-          [isGroupChat]="activeChatParticipantCount() > 0"
+          [isGroupChat]="isActiveChatGroup()"
           [showEmojiPicker]="true"
           [loading]="loadingMessages()"
           [hasNextPage]="hasNextPageMessages()"
@@ -199,6 +199,7 @@
           "
           (sendMessageEvent)="handleSendMessage($event)"
           (loadMoreEvent)="handleLoadMoreMessages($event)"
+          (deleteGroupEvent)="deleteActiveGroup()"
           #chatWindow
         >
           <ng-container header-actions>
@@ -208,19 +209,21 @@
           </ng-container>
 
           <ng-container header-icon>
-            @if (activeChatParticipantCount() > 0) {
-              <button
-                mat-icon-button
-                color="primary"
-                [title]="
-                  isActiveChatAdmin()
-                    ? ('supportChat.settings' | translate)
-                    : ('supportChat.info' | translate)
-                "
-                (click)="openGroupSettings()"
-              >
-                <mat-icon>{{ isActiveChatAdmin() ? 'settings' : 'info' }}</mat-icon>
-              </button>
+            @if (isActiveChatGroup()) {
+              @if (!isActiveChatLeft()) {
+                <button
+                  mat-icon-button
+                  color="primary"
+                  [title]="
+                    isActiveChatAdmin()
+                      ? ('supportChat.settings' | translate)
+                      : ('supportChat.info' | translate)
+                  "
+                  (click)="openGroupSettings()"
+                >
+                  <mat-icon>{{ isActiveChatAdmin() ? 'settings' : 'info' }}</mat-icon>
+                </button>
+              }
             } @else if (!isNewSupportChat() && activeConversationId() !== supportConversationId()) {
               <button
                 mat-icon-button
