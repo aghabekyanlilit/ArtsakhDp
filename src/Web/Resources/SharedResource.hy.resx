@@ -244,6 +244,12 @@
   <data name="PasswordWeakStrength" xml:space="preserve">
     <value>Գաղտնաբառի հուսալիությունը թույլ է</value>
   </data>
+  <data name="PasswordMediumStrength" xml:space="preserve">
+    <value>Գաղտնաբառի հուսալիությունը միջին է</value>
+  </data>
+  <data name="PasswordStrongStrength" xml:space="preserve">
+    <value>Գաղտնաբառի հուսալիությունը բարձր է</value>
+  </data>
   <data name="Required" xml:space="preserve">
     <value>Դաշտը պարտադիր է</value>
   </data>

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -243,7 +243,13 @@
     <value>Current password</value>
   </data>
   <data name="PasswordWeakStrength" xml:space="preserve">
-    <value>Password strength is weak</value>
+    <value>Low password strength</value>
+  </data>
+  <data name="PasswordMediumStrength" xml:space="preserve">
+    <value>Medium password strength</value>
+  </data>
+  <data name="PasswordStrongStrength" xml:space="preserve">
+    <value>High password strength</value>
   </data>
   <data name="Required" xml:space="preserve">
     <value>Required</value>
