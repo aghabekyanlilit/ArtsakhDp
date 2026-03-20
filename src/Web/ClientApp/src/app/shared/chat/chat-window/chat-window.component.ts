@@ -328,12 +328,18 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
 
   addEmoji(emoji: string) {
     this.newMessage.update((current) => current + emoji);
+    setTimeout(() => this.adjustInputHeight());
+  }
+
+  adjustInputHeight() {
+    if (this.messageInput?.nativeElement) {
+      this.messageInput.nativeElement.style.height = 'auto';
+      this.messageInput.nativeElement.style.height = this.messageInput.nativeElement.scrollHeight + 'px';
+    }
   }
 
   autoResize(event: Event) {
-    const textarea = event.target as HTMLTextAreaElement;
-    textarea.style.height = 'auto';
-    textarea.style.height = textarea.scrollHeight + 'px';
+    this.adjustInputHeight();
   }
 
   onInput(event: Event) {
@@ -347,6 +353,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
 
     this.sendMessageEvent.emit(text);
     this.newMessage.set('');
+    setTimeout(() => this.adjustInputHeight());
     if (this.draftKey) {
       this.drafts.delete(this.draftKey);
     }

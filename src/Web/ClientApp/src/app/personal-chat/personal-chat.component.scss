@@ -109,12 +109,7 @@
       }
 
       &.support-chat-item {
-        background-color: rgba(
-          25,
-          118,
-          210,
-          0.03
-        ); // Slight blue tint for support chat
+        background-color: rgba(25, 118, 210, 0.03); // Slight blue tint for support chat
         border-bottom: 2px solid #eaeaea; // Slightly thicker border
 
         &:hover {
@@ -175,6 +170,7 @@
         width: 20px;
         height: 20px;
         border-radius: 50%;
+        align-content: center;
       }
     }
   }

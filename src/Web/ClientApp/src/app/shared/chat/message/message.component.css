@@ -14,6 +14,7 @@
       padding: 10px;
       /* material-theme/sys/light/surface-container-low */
       background: #F2F3FC;
+      word-wrap: break-word;
       border-radius: 10px 10px 10px 0px;
     }
 
@@ -61,6 +62,7 @@
         /* material-theme/sys/light/primary-fixed */
         background: #D7E2FF;
         border-radius: 10px 10px 0px 10px;
+        word-wrap: break-word;
       }
 
       .meta {

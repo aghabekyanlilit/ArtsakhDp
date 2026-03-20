@@ -257,8 +257,31 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   }
 
   onSearchSelect(conversation: ConversationResponse): void {
+    const userId = conversation.participant?.userId;
+    const existingConv = this.conversations().find((c: any) => c.participant?.userId === userId);
+
+    // If search result is missing data but we have an existing conversation for this user, preserve the existing data
+    if (existingConv) {
+      if (!conversation.id || conversation.id === AppConstants.GuidEmpty) {
+        conversation.id = existingConv.id;
+      }
+      if (!conversation.lastMessage && existingConv.lastMessage) {
+        conversation.lastMessage = existingConv.lastMessage;
+      }
+      if (conversation.unreadMessagesCount === 0 && existingConv.unreadMessagesCount > 0) {
+        conversation.unreadMessagesCount = existingConv.unreadMessagesCount;
+      }
+    }
+
     this.searchCtrl.setValue('', { emitEvent: false });
     this.isSearchMode.set(false);
+
+    // Update conversations list: add/move the selected search result to the top
+    this.conversations.update((list) => {
+      const remainingList = list.filter((c: any) => c.participant?.userId !== userId);
+      return [conversation, ...remainingList];
+    });
+
     this.openConversation(conversation);
   }
 

@@ -34,7 +34,7 @@ import {
   DeleteConversationCommand,
 } from '../web-api-client';
 import { catchError, filter, finalize, map, switchMap, tap } from 'rxjs/operators';
-import { debounceTime, EMPTY, shareReplay, Subject, Subscription, takeUntil } from 'rxjs';
+import { debounceTime, EMPTY, merge, shareReplay, Subject, Subscription, takeUntil } from 'rxjs';
 import { LanguageSupportService } from '../core/services/language-support.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LoaderComponent } from '../shared/loader/loader.component';
@@ -163,9 +163,12 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     this.getConversations();
 
     // Setup Search
-    this.searchCtrl.valueChanges
+    const searchTrigger$ = merge(
+      this.searchCtrl.valueChanges.pipe(debounceTime(300)),
+      this.#translate.onLangChange.pipe(map(() => this.searchCtrl.value)),
+    );
+    searchTrigger$
       .pipe(
-        debounceTime(300),
         map((v) => v?.trim() ?? ''),
         tap((v) => {
           if (!v) {
@@ -968,7 +971,8 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         }),
         catchError((x) => {
           this.isSubmitting.set(false);
-          if (!x.errors)
+          // status 0 means network/offline error handled by global interceptor
+          if (x.status !== 0 && !x.errors)
             this.#snackbar.error(
               x.message || this.#translate.instant('messages.sendingMessageFailed'),
             );
@@ -1075,7 +1079,9 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       : 'supportChat.confirmUnblockUser';
 
     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(translationKey);
+    dialogRef.componentInstance.message = this.#translate.instant(translationKey, {
+      name: this.activeChatTitle(),
+    });
 
     dialogRef.afterClosed().subscribe((res) => {
       if (!res) return;
@@ -1095,8 +1101,11 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
                 activeConv.participant.isBlockedByMe = false;
               }
             }),
-            catchError(() => {
+            catchError((err) => {
               this.isSubmitting.set(false);
+              if (err.status !== 0) {
+                // Handle non-network errors if needed
+              }
               return EMPTY;
             }),
           )
@@ -1114,8 +1123,11 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
                 activeConv.participant.isBlockedByMe = true;
               }
             }),
-            catchError(() => {
+            catchError((err) => {
               this.isSubmitting.set(false);
+              if (err.status !== 0) {
+                // Handle non-network errors if needed
+              }
               return EMPTY;
             }),
           )
@@ -1153,8 +1165,11 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
             this.conversations.set([]);
             this.getConversations();
           }),
-          catchError(() => {
+          catchError((err) => {
             this.isSubmitting.set(false);
+            if (err.status !== 0) {
+              // Handle non-network errors if needed
+            }
             return EMPTY;
           }),
         )

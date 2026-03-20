@@ -12,6 +12,8 @@ import { tap } from 'rxjs/operators';
 import { UserService } from './admin/user/user.service';
 import { LanguageSupportService } from './core/services/language-support.service';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { SnackbarService } from './core/services/snackbar.service';
+import { TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -24,6 +26,8 @@ export class AppComponent implements OnInit {
   private readonly users = inject(UserService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly languageService = inject(LanguageSupportService);
+  private readonly snackbar = inject(SnackbarService);
+  private readonly translate = inject(TranslateService);
 
   constructor(private oidcSecurityService: OidcSecurityService) {
     window.addEventListener('storage', (event) => {
@@ -67,5 +71,9 @@ export class AppComponent implements OnInit {
         }),
       )
       .subscribe();
+
+    window.addEventListener('offline', () => {
+      this.snackbar.error(this.translate.instant('serverErrors.offline'));
+    });
   }
 }
