@@ -14,23 +14,23 @@ public class CreateCoOwnerCommandValidator : AbstractValidator<CreateCoOwnerComm
             .NotNull().WithMessage(ValidationMessage.NotEmpty)
             .SetValidator(new PersonBasicCommandValidator());
 
-        When(x => x.Basic.IsLocalCitizen, () =>
-        {
-            RuleFor(x => x.Basic.SocialCard)
-                .Cascade(CascadeMode.Stop)
-                .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
-                .Matches(ValidationPattern.SocialCard)
-                .WithMessage(ValidationMessage.InvalidSocialCard)
-                .MustAsync((person, socialCard, cancellationToken) => BeUniqueSocialCard(socialCard, cancellationToken))
-                .WithMessage(ValidationMessage.SocialCardExists);
-        });
+        //When(x => x.Basic.IsLocalCitizen, () =>
+        //{
+        //    RuleFor(x => x.Basic.SocialCard)
+        //        .Cascade(CascadeMode.Stop)
+        //        .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
+        //        .Matches(ValidationPattern.SocialCard)
+        //        .WithMessage(ValidationMessage.InvalidSocialCard)
+        //        .MustAsync((person, socialCard, cancellationToken) => BeUniqueSocialCard(socialCard, cancellationToken))
+        //        .WithMessage(ValidationMessage.SocialCardExists);
+        //});
 
-        When(x => !x.Basic.IsLocalCitizen, () =>
-        {
-            RuleFor(x => x.Basic.SocialCard)
-                .Must(sc => string.IsNullOrWhiteSpace(sc))
-                .WithMessage(ValidationMessage.SocialCardMustBeEmptyForNonLocal);
-        });
+        //When(x => !x.Basic.IsLocalCitizen, () =>
+        //{
+        //    RuleFor(x => x.Basic.SocialCard)
+        //        .Must(sc => string.IsNullOrWhiteSpace(sc))
+        //        .WithMessage(ValidationMessage.SocialCardMustBeEmptyForNonLocal);
+        //});
     }
 
     private async Task<bool> BeUniqueSocialCard(string socialCard, CancellationToken cancellationToken)

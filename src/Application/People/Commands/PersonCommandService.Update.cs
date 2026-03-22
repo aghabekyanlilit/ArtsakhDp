@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Commands;
@@ -12,50 +12,50 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.People.Commands;
 public partial class PersonCommandService
 {
-    public Task UpdateBasicInfo(
-        Person person,
-        PersonBasicCommand request,
-        CancellationToken cancellationToken)
-    {
-        var lang = LanguageHelper.ToCode(request.Name.Language);
-        person.PersonTranslations ??= new List<PersonTranslation>();
+    //public Task UpdateBasicInfo(
+    //    Person person,
+    //    PersonBasicCommand request,
+    //    CancellationToken cancellationToken)
+    //{
+    //    var lang = LanguageHelper.ToCode(request.Name.Language);
+    //    person.PersonTranslations ??= new List<PersonTranslation>();
 
-        var translation = person.PersonTranslations
-            .FirstOrDefault(t => string.Equals(t.Language, lang, StringComparison.OrdinalIgnoreCase));
+    //    var translation = person.PersonTranslations
+    //        .FirstOrDefault(t => string.Equals(t.Language, lang, StringComparison.OrdinalIgnoreCase));
 
-        if (translation == null)
-        {
-            person.PersonTranslations.Add(new PersonTranslation
-            {
-                Language = lang,
-                PersonId = person.Id,
-                FirstName = request.Name.FirstName,
-                MiddleName = request.Name.MiddleName,
-                LastName = request.Name.LastName
-            });
-        }
-        else
-        {
-            translation.FirstName = request.Name.FirstName;
-            translation.MiddleName = request.Name.MiddleName;
-            translation.LastName = request.Name.LastName;
-        }
+    //    if (translation == null)
+    //    {
+    //        person.PersonTranslations.Add(new PersonTranslation
+    //        {
+    //            Language = lang,
+    //            PersonId = person.Id,
+    //            FirstName = request.Name.FirstName,
+    //            MiddleName = request.Name.MiddleName,
+    //            LastName = request.Name.LastName
+    //        });
+    //    }
+    //    else
+    //    {
+    //        translation.FirstName = request.Name.FirstName;
+    //        translation.MiddleName = request.Name.MiddleName;
+    //        translation.LastName = request.Name.LastName;
+    //    }
 
-        if (DateTime.TryParse(request.Birthdate, out var birthdate))
-        {
-            person.Birthdate = birthdate;
-        }
+    //    if (DateTime.TryParse(request.Birthdate, out var birthdate))
+    //    {
+    //        person.Birthdate = birthdate;
+    //    }
 
-        context.People.Update(person);
-        return Task.CompletedTask;
-        //await actionHistoryService.CreateAsync(
-        //    entityId: person.Id,
-        //    entityType: EntityType.Person,
-        //    eventType: HistoryEventType.Update,
-        //    comment: "PERSON_UPDATED",
-        //    targetDisplayName: person.SocialCard,
-        //    cancellationToken: cancellationToken);
-    }
+    //    context.People.Update(person);
+    //    return Task.CompletedTask;
+    //    //await actionHistoryService.CreateAsync(
+    //    //    entityId: person.Id,
+    //    //    entityType: EntityType.Person,
+    //    //    eventType: HistoryEventType.Update,
+    //    //    comment: "PERSON_UPDATED",
+    //    //    targetDisplayName: person.SocialCard,
+    //    //    cancellationToken: cancellationToken);
+    //}
 
     public async Task<string> UpdatePersonAsync(
         UpdatePersonCommand request,
@@ -150,8 +150,8 @@ public partial class PersonCommandService
 
                 await EnsureValidSocialCardAsync(
                     person,
-                    personRequest.Basic.IsLocalCitizen,
-                    personRequest.Basic.SocialCard, cancellationToken);
+                    personRequest.Identity.IsLocalCitizen,
+                    personRequest.Identity.SocialCard, cancellationToken);
 
                 if (translation == null)
                 {
@@ -278,7 +278,7 @@ public partial class PersonCommandService
                   cancellationToken: cancellationToken);
             }
 
-            return person.SocialCard;
+            return person.SocialCard!;
         }
         catch (Exception ex)
         {
@@ -357,16 +357,16 @@ public partial class PersonCommandService
         string socialCard,
         CancellationToken cancellationToken)
     {
-        //if (!string.Equals(person.SocialCard, socialCard, StringComparison.Ordinal))
-        //{
-        //    bool hasRelationships = await context.PersonRelationships
-        //        .AnyAsync(r => r.ToPersonId == person.Id, cancellationToken);
+        if (!string.Equals(person.SocialCard, socialCard, StringComparison.Ordinal))
+        {
+            bool hasRelationships = await context.PersonRelationships
+                .AnyAsync(r => r.ToPersonId == person.Id, cancellationToken);
 
-        //    if (hasRelationships)
-        //        throw new RestApiResponseException("SOCIAL_CARD_LINKED_RELATIONSHIPS");
-        //}
+            if (hasRelationships)
+                throw new RestApiResponseException("SOCIAL_CARD_LINKED_RELATIONSHIPS");
+        }
 
-        bool wasLocalCitizen = person.IsLocalCitizen;
+        bool wasLocalCitizen = person.IsLocalCitizen == true;
         person.IsLocalCitizen = isLocalCitizen;
 
         if (isLocalCitizen)

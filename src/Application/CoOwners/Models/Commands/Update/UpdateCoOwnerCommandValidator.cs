@@ -14,24 +14,24 @@ public class UpdateCoOwnerCommandValidator : AbstractValidator<UpdateCoOwnerComm
                 .NotNull().WithMessage(ValidationMessage.NotEmpty)
                 .SetValidator(new PersonBasicCommandValidator());
 
-        When(x => x.Basic.IsLocalCitizen, () =>
-        {
-            RuleFor(x => x.Basic.SocialCard)
-                .Cascade(CascadeMode.Stop)
-                .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
-                .Matches(ValidationPattern.SocialCard)
-                .WithMessage(ValidationMessage.InvalidSocialCard)
-                .MustAsync((command, socialCard, cancellationToken) =>
-                    BeUniqueSocialCard(command.Id, socialCard, cancellationToken))
-                .WithMessage(ValidationMessage.SocialCardExists);
-        });
+        //When(x => x.Basic.IsLocalCitizen, () =>
+        //{
+        //    RuleFor(x => x.Basic.SocialCard)
+        //        .Cascade(CascadeMode.Stop)
+        //        .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
+        //        .Matches(ValidationPattern.SocialCard)
+        //        .WithMessage(ValidationMessage.InvalidSocialCard)
+        //        .MustAsync((command, socialCard, cancellationToken) =>
+        //            BeUniqueSocialCard(command.Id, socialCard, cancellationToken))
+        //        .WithMessage(ValidationMessage.SocialCardExists);
+        //});
 
-        When(x => !x.Basic.IsLocalCitizen, () =>
-        {
-            RuleFor(x => x.Basic.SocialCard)
-                .Must(sc => string.IsNullOrWhiteSpace(sc))
-                .WithMessage(ValidationMessage.SocialCardMustBeEmptyForNonLocal);
-        });
+        //When(x => !x.Basic.IsLocalCitizen, () =>
+        //{
+        //    RuleFor(x => x.Basic.SocialCard)
+        //        .Must(sc => string.IsNullOrWhiteSpace(sc))
+        //        .WithMessage(ValidationMessage.SocialCardMustBeEmptyForNonLocal);
+        //});
     }
 
     private async Task<bool> BeUniqueSocialCard(Guid personId, string socialCard, CancellationToken cancellationToken)

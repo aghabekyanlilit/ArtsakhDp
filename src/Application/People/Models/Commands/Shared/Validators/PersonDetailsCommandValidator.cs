@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Commands.Update;
@@ -19,9 +19,9 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
                 .NotNull().WithMessage(ValidationMessage.NotEmpty)
                 .SetValidator(new PersonBasicCommandValidator());
 
-        When(x => x.Basic.IsLocalCitizen, () =>
+        When(x => x.Identity.IsLocalCitizen, () =>
         {
-            RuleFor(x => x.Basic.SocialCard)
+            RuleFor(x => x.Identity.SocialCard)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
                 .Matches(ValidationPattern.SocialCard)
@@ -30,9 +30,9 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
                 .WithMessage(ValidationMessage.SocialCardExists);
         });
 
-        When(x => !x.Basic.IsLocalCitizen, () =>
+        When(x => !x.Identity.IsLocalCitizen, () =>
         {
-            RuleFor(x => x.Basic.SocialCard)
+            RuleFor(x => x.Identity.SocialCard)
                 .Must(sc => string.IsNullOrWhiteSpace(sc))
                 .WithMessage(ValidationMessage.SocialCardMustBeEmptyForNonLocal);
         });

@@ -27,7 +27,7 @@ public partial class PersonQueryService
             peopleQueryable = peopleQueryable.Where(p => p.User != null && p.User.Email!.Contains(query.Email.Trim()));
 
         if (!string.IsNullOrWhiteSpace(query.SocialCard))
-            peopleQueryable = peopleQueryable.Where(p => p.SocialCard.Contains(query.SocialCard.Trim()));
+            peopleQueryable = peopleQueryable.Where(p => p.SocialCard != null && p.SocialCard.Contains(query.SocialCard.Trim()));
 
         if (query.IdentityDocumentType.HasValue)
             peopleQueryable = peopleQueryable.Where(p => p.IdentityDocumentType == query.IdentityDocumentType);
@@ -51,7 +51,7 @@ public partial class PersonQueryService
             peopleQueryable = peopleQueryable.Where(p => p.RegistrationAddress.CommunityId == query.CommunityId);
 
         if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
-            peopleQueryable = peopleQueryable.Where(p => p.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber.Trim()));
+            peopleQueryable = peopleQueryable.Where(p => p.RegistrationAddress.StreetAndNumber != null && p.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber.Trim()));
 
         if (!string.IsNullOrWhiteSpace(query.FirstName))
         {

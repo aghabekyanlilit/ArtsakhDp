@@ -3,9 +3,9 @@
 namespace ArtsakhApp.Domain.Entities;
 public class Person : BaseAuditableEntity, IVerifiableEntity
 {
-    public bool IsLocalCitizen { get; set; }
-    public string SocialCard { get; set; }
-    public bool IsPreverified { get; set; }
+    public bool? IsLocalCitizen { get; set; }
+    public string? SocialCard { get; set; }
+    public bool? IsPreverified { get; set; }
     public DateTime Birthdate { get; set; }
     public IdentityDocumentType IdentityDocumentType { get; set; }
     public string? IdentityDocumentNumber { get; set; }

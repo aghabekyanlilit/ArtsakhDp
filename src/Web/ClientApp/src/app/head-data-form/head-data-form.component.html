@@ -104,22 +104,6 @@
           </mat-error>
         </mat-form-field>
       </div>
-      <div class="flex-column gap-16">
-        <mat-checkbox formControlName="isLocalCitizen">
-          {{ "person.isLocalCitizen" | translate }}
-        </mat-checkbox>
-        <mat-form-field
-          appearance="outline"
-          *ngIf="formGroup.get('isLocalCitizen')?.value"
-          [@fadeInOut]
-        >
-          <mat-label>{{ "person.socialCard" | translate }}</mat-label>
-          <input matInput placeholder="" formControlName="socialCard" />
-          <mat-error *ngIf="formGroup.get('socialCard').hasError('required')">
-            {{ "validationMessages.required" | translate }}
-          </mat-error>
-        </mat-form-field>
-      </div>
     </div>
     <div class="flex-column gap-10">
       <div>{{ "person.chooseDocumentType" | translate }}</div>
@@ -247,6 +231,22 @@
           (deleteFile)="deleteFile($event)"
         ></app-file-view>
       }
+    </section>
+    <section class="flex-column gap-16">
+      <mat-checkbox formControlName="isLocalCitizen">
+        {{ "person.isLocalCitizen" | translate }}
+      </mat-checkbox>
+      <mat-form-field
+        appearance="outline"
+        *ngIf="formGroup.get('isLocalCitizen')?.value"
+        [@fadeInOut]
+      >
+        <mat-label>{{ "person.socialCard" | translate }}</mat-label>
+        <input matInput placeholder="" formControlName="socialCard" />
+        <mat-error *ngIf="formGroup.get('socialCard')?.hasError('required')">
+          {{ "validationMessages.required" | translate }}
+        </mat-error>
+      </mat-form-field>
     </section>
     <section class="flex-column gap-16">
       <div>{{ "person.residentialAddress" | translate }}</div>

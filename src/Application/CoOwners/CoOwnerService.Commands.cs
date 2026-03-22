@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.AssetCoOwnerships.Models.Responses;
 using ArtsakhApp.Application.CoOwners.Models.Commands.Create;
@@ -12,26 +12,27 @@ public partial class CoOwnerService
     public async Task<CoOwnerResponse> CreateCoOwnerAsync(CreateCoOwnerCommand request, CancellationToken cancellationToken)
     {
         var basic = request.Basic;
+        var identity = request.Identity;
         var lang = LanguageHelper.ToCode(basic.Name.Language);
         var birthdate = DateTime.TryParse(basic.Birthdate, out var dt) ? dt : (DateTime?)null;
 
-        if (string.IsNullOrWhiteSpace(basic.SocialCard) && !basic.IsLocalCitizen)
+        if (string.IsNullOrWhiteSpace(identity.SocialCard) && !identity.IsLocalCitizen)
         {
-            basic.SocialCard = await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
+            identity.SocialCard = await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
         }
 
         var isPreverified = false;
-        if (basic.IsLocalCitizen && !string.IsNullOrWhiteSpace(basic.SocialCard))
+        if (identity.IsLocalCitizen && !string.IsNullOrWhiteSpace(identity.SocialCard))
         {
             isPreverified = await context.PreverifiedSocialCards
                 .AsNoTracking()
-                .AnyAsync(p => p.SocialCard == basic.SocialCard, cancellationToken);
+                .AnyAsync(p => p.SocialCard == identity.SocialCard, cancellationToken);
         }
 
         var person = new Person
         {
-            IsLocalCitizen = basic.IsLocalCitizen,
-            SocialCard = basic.SocialCard,
+            IsLocalCitizen = identity.IsLocalCitizen,
+            SocialCard = identity.SocialCard,
             Birthdate = birthdate ?? default,
             IsPreverified = isPreverified,
             PersonTranslations = new List<PersonTranslation>
@@ -69,6 +70,7 @@ public partial class CoOwnerService
     public async Task UpdateCoOwnerAsync(UpdateCoOwnerCommand request, CancellationToken cancellationToken)
     {
         var basic = request.Basic;
+        var identity = request.Identity;
         var lang = LanguageHelper.ToCode(basic.Name.Language);
         var birthdate = DateTime.TryParse(basic.Birthdate, out var dt) ? dt : (DateTime?)null;
 
@@ -92,21 +94,21 @@ public partial class CoOwnerService
             throw new InvalidOperationException("Cannot update a person that has already been approved.");
         }
 
-        if (string.IsNullOrWhiteSpace(basic.SocialCard) && !basic.IsLocalCitizen)
+        if (string.IsNullOrWhiteSpace(identity.SocialCard) && !identity.IsLocalCitizen)
         {
-            basic.SocialCard = await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
+            identity.SocialCard = await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
         }
 
         var isPreverified = false;
-        if (basic.IsLocalCitizen && !string.IsNullOrWhiteSpace(basic.SocialCard))
+        if (identity.IsLocalCitizen && !string.IsNullOrWhiteSpace(identity.SocialCard))
         {
             isPreverified = await context.PreverifiedSocialCards
                 .AsNoTracking()
-                .AnyAsync(p => p.SocialCard == basic.SocialCard, cancellationToken);
+                .AnyAsync(p => p.SocialCard == identity.SocialCard, cancellationToken);
         }
 
-        person.IsLocalCitizen = basic.IsLocalCitizen;
-        person.SocialCard = basic.SocialCard;
+        person.IsLocalCitizen = identity.IsLocalCitizen;
+        person.SocialCard = identity.SocialCard;
         person.Birthdate = birthdate ?? default;
         person.IsPreverified = isPreverified;
 

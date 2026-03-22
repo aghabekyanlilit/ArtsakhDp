@@ -1,9 +1,10 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
 
 namespace ArtsakhApp.Application.People.Queries;
 public partial class PersonQueryService
@@ -106,5 +107,29 @@ public partial class PersonQueryService
             .Where(m => !string.IsNullOrEmpty(m));
 
         return string.Join(" ", parts);
+    }
+
+    public async Task<CheckSocialCardResponse> GetPersonIdBySocialCardAsync(string socialCard, CancellationToken cancellationToken)
+    {
+        var personInfo = await context.People
+            .AsNoTracking()
+            .Where(p => p.SocialCard == socialCard && p.MergedToPersonId == null)
+            .Select(p => new
+            {
+                p.Id,
+                HasUser = context.Users.Any(u => u.PersonId == p.Id)
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (personInfo == null)
+        {
+            return new CheckSocialCardResponse { PersonId = null, HasUser = false };
+        }
+
+        return new CheckSocialCardResponse
+        {
+            PersonId = personInfo.HasUser ? null : personInfo.Id,
+            HasUser = personInfo.HasUser
+        };
     }
 }

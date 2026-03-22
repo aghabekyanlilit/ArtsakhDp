@@ -92,7 +92,7 @@ public partial class BuildingService
                 {
                     Id = a.PersonId,
                     FullName = TranslationHelper.GetFullName(a.PersonTranslations, langCode),
-                    SocialCard = a.SocialCard,
+                    SocialCard = a.SocialCard!,
                     OwnershipPercentage = a.OwnershipPercentage
                 }).ToList()
             );

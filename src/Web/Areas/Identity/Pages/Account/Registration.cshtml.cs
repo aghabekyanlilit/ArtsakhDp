@@ -51,18 +51,7 @@ public class RegistrationModel
     //    ErrorMessageResourceType = typeof(SharedResource),
     //    ErrorMessageResourceName = ValidationMessage.Required)]
     public bool HasAcceptedTerms { set; get; }
-
-    public bool IsLocalCitizen { get; set; }
-
-    [Required(ErrorMessageResourceType = typeof(SharedResource),
-        ErrorMessageResourceName = ValidationMessage.Required)]
-    [RegularExpression(@"^\d{10}$",
-        ErrorMessageResourceType = typeof(SharedResource),
-        ErrorMessageResourceName = ValidationMessage.InvalidSocialCardFormat)]
-    public string SocialCard { set; get; }
-
     [Required] public string CountryCode { get; set; }
-
 
 
     private string? _phoneNumber;
@@ -151,12 +140,12 @@ public class Registration : PageModel
             ModelState.AddModelError("RegistrationModel.HasAcceptedTerms", _sharedLocalizer.Get(ValidationMessage.Required));
         }
 
-        if (!RegistrationModel.IsLocalCitizen)
-        {
-            RegistrationModel.SocialCard = string.Empty;
+        //if (!RegistrationModel.IsLocalCitizen)
+        //{
+        //    RegistrationModel.SocialCard = string.Empty;
 
-            ModelState.Remove("RegistrationModel.SocialCard");
-        }
+        //    ModelState.Remove("RegistrationModel.SocialCard");
+        //}
 
         if (!AgeHelper.IsAtLeastAge(RegistrationModel.Birthdate))
         {
@@ -196,50 +185,50 @@ public class Registration : PageModel
             return Page();
         }
 
-        var verifiedPerson = await _context.People
-            .AsNoTracking()
-            .Include(p => p.PersonTranslations)
-            .FirstOrDefaultAsync(p =>
-                p.SocialCard == RegistrationModel.SocialCard &&
-                p.VerificationStatus == VerificationStatus.Approved,
-                cancellationToken);
+        //var verifiedPerson = await _context.People
+        //    .AsNoTracking()
+        //    .Include(p => p.PersonTranslations)
+        //    .FirstOrDefaultAsync(p =>
+        //        p.SocialCard == RegistrationModel.SocialCard &&
+        //        p.VerificationStatus == VerificationStatus.Approved,
+        //        cancellationToken);
 
-        if (verifiedPerson != null)
-        {
-            var personTranslation = verifiedPerson.PersonTranslations
-                .FirstOrDefault(t => t.Language == RegistrationModel.Language);
+        //if (verifiedPerson != null)
+        //{
+        //    var personTranslation = verifiedPerson.PersonTranslations
+        //        .FirstOrDefault(t => t.Language == RegistrationModel.Language);
 
-            ViewData["IsDataVerified"] = true;
+        //    ViewData["IsDataVerified"] = true;
 
-            if (personTranslation == null)
-            {
-                ViewData["IsFullReadonly"] = false;
-            }
-            else
-            {
-                bool isModified = !string.Equals(personTranslation.FirstName, RegistrationModel.FirstName?.Trim(), StringComparison.OrdinalIgnoreCase)
-                    || !string.Equals(personTranslation.LastName, RegistrationModel.LastName?.Trim(), StringComparison.OrdinalIgnoreCase)
-                    || !string.Equals(personTranslation.MiddleName, RegistrationModel.MiddleName?.Trim(), StringComparison.OrdinalIgnoreCase)
-                    || verifiedPerson.Birthdate.ToString("yyyy-MM-dd") != RegistrationModel.Birthdate;
+        //    if (personTranslation == null)
+        //    {
+        //        ViewData["IsFullReadonly"] = false;
+        //    }
+        //    else
+        //    {
+        //        bool isModified = !string.Equals(personTranslation.FirstName, RegistrationModel.FirstName?.Trim(), StringComparison.OrdinalIgnoreCase)
+        //            || !string.Equals(personTranslation.LastName, RegistrationModel.LastName?.Trim(), StringComparison.OrdinalIgnoreCase)
+        //            || !string.Equals(personTranslation.MiddleName, RegistrationModel.MiddleName?.Trim(), StringComparison.OrdinalIgnoreCase)
+        //            || verifiedPerson.Birthdate.ToString("yyyy-MM-dd") != RegistrationModel.Birthdate;
 
-                if (isModified)
-                {
-                    RegistrationModel.FirstName = personTranslation.FirstName;
-                    RegistrationModel.LastName = personTranslation.LastName;
-                    RegistrationModel.MiddleName = personTranslation.MiddleName;
-                    RegistrationModel.Birthdate = verifiedPerson.Birthdate.ToString("yyyy-MM-dd");
+        //        if (isModified)
+        //        {
+        //            RegistrationModel.FirstName = personTranslation.FirstName;
+        //            RegistrationModel.LastName = personTranslation.LastName;
+        //            RegistrationModel.MiddleName = personTranslation.MiddleName;
+        //            RegistrationModel.Birthdate = verifiedPerson.Birthdate.ToString("yyyy-MM-dd");
 
-                    ViewData["IsFullReadonly"] = true;
+        //            ViewData["IsFullReadonly"] = true;
 
-                    ModelState.Clear();
-                    ModelState.AddModelError(string.Empty, _sharedLocalizer.Get("VerifiedPersonFound"));
+        //            ModelState.Clear();
+        //            ModelState.AddModelError(string.Empty, _sharedLocalizer.Get("VerifiedPersonFound"));
 
-                    return Page();
-                }
+        //            return Page();
+        //        }
 
-                ViewData["IsFullReadonly"] = true;
-            }
-        }
+        //        ViewData["IsFullReadonly"] = true;
+        //    }
+        //}
 
         var registrationRequest = new RegistrationCommand
         {
@@ -250,8 +239,6 @@ public class Registration : PageModel
                 LastName = RegistrationModel.LastName!,
                 MiddleName = RegistrationModel.MiddleName!
             },
-            IsLocalCitizen = RegistrationModel.IsLocalCitizen,
-            SocialCard = RegistrationModel.SocialCard,
             Birthdate = RegistrationModel.Birthdate,
             Email = RegistrationModel.Email,
             Password = RegistrationModel.Password,

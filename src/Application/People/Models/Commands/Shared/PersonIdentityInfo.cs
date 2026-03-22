@@ -3,6 +3,8 @@
 namespace ArtsakhApp.Application.People.Models.Commands.Shared;
 public class PersonIdentityInfo
 {
+    public bool IsLocalCitizen { get; set; }
+    public string SocialCard { get; set; }
     public IdentityDocumentType IdentityDocumentType { get; set; }
     public string IdentityDocumentNumber { get; set; }
     public string DocumentIssueDate { get; set; }

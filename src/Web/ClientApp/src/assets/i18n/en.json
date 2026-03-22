@@ -675,7 +675,11 @@
     "peopleMergeFailed": "Failed to merge people",
     "actionSucceeded": "Action Succeeded",
     "actionFailed": "Action Failed",
-    "fileTooLarge": "The file is too large. Maximum allowed size is 5 MB."
+    "fileTooLarge": "The file is too large. Maximum allowed size is 5 MB.",
+    "personAlreadyExistsMergePrompt": "A person with this Social Service Number already exists in the system. Do you want to merge your data with that record? This will include all your family relationships.",
+    "mergeSucceeded": "Data merge completed successfully.",
+    "mergeFailed": "Failed to merge data.",
+    "checkSocialCardFailed": "Failed to verify Social Service Number."
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",

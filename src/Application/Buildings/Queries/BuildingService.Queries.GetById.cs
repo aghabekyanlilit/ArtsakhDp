@@ -71,7 +71,6 @@ public partial class BuildingService
         {
             Id = a.PersonId,
             FullName = TranslationHelper.GetFullName(a.Person.PersonTranslations, langCode, true),
-            SocialCard = a.Person.SocialCard,
             OwnershipPercentage = a.OwnershipPercentage,
             Birthdate = a.Person.Birthdate,
             IsRegistered = a.Person.User != null

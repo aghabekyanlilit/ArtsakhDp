@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.PersonRelationships.Models.Queries;
+using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Domain.Entities;
 
 namespace ArtsakhApp.Application.PersonRelationships;
@@ -23,7 +23,7 @@ public partial class PersonRelationshipService
 
         if (!string.IsNullOrWhiteSpace(query.SocialCard))
             peopleQueryable = peopleQueryable
-                .Where(p => p.SocialCard.Contains(query.SocialCard));
+                .Where(p => p.SocialCard != null && p.SocialCard.Contains(query.SocialCard));
 
         if (query.IdentityDocumentType.HasValue)
             peopleQueryable = peopleQueryable
@@ -55,7 +55,7 @@ public partial class PersonRelationshipService
 
         if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
             peopleQueryable = peopleQueryable
-                .Where(p => p.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+                .Where(p => p.RegistrationAddress.StreetAndNumber != null && p.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
 
         if (!string.IsNullOrWhiteSpace(query.FirstName))
         {

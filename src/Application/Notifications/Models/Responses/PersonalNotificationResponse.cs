@@ -8,7 +8,7 @@ public class PersonalNotificationResponse
     public string Title { get; init; } = null!;
     public string? Body { get; init; }
     public string FullName { get; set; }
-    public string SocialCard { get; init; }
+    public string? SocialCard { get; init; }
     public bool IsRead { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
     public string CreatedByFullName { get; init; }

@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Attributes;
+using ArtsakhApp.Application._Common.Attributes;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -10,6 +10,7 @@ using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
 using ArtsakhApp.Application.People.Models.Commands.Update;
 using ArtsakhApp.Application.People.Models.Commands.UpsertTranslations;
+using ArtsakhApp.Application.PersonMerge;
 using ArtsakhApp.Domain._Common;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
@@ -21,10 +22,18 @@ namespace ArtsakhApp.Web.Controllers;
 [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class PeopleCommandsController(
     IPersonCommandService personCommandService,
+    IPersonMergeService personMergeService,
     IFileMetadataService fileMetadataService,
     IApplicationDbContext context,
     ICurrentUserService currentUserService) : ApiControllerBase
 {
+    [HttpPost("self-merge")]
+    public async Task<ActionResult<Guid>> SelfMerge([FromBody] string socialCard, CancellationToken cancellationToken)
+    {
+        var mergedPersonId = await personMergeService.SelfMergeAsync(socialCard, cancellationToken);
+        return Ok(mergedPersonId);
+    }
+
     [HttpPost("complete-profile")]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CompleteProfile(
@@ -84,10 +93,10 @@ public class PeopleCommandsController(
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [SkipValidation]
     public async Task<IActionResult> UpdateFamilyMemberDetails(
-       Guid id,
-       [FromForm] UpsertFamilyMemberCommand request,
-       List<IFormFile> files,
-       CancellationToken cancellationToken)
+        Guid id,
+        [FromForm] UpsertFamilyMemberCommand request,
+        List<IFormFile> files,
+        CancellationToken cancellationToken)
     {
         return await ValidateAndUpdatePersonAsync(
             id,
@@ -157,7 +166,7 @@ public class PeopleCommandsController(
         Func<TCommand, PersonDetailsCommand> mapToPersonDetails,
         CancellationToken cancellationToken)
     {
-      //  await EnsureAtLeastOneFileAsync(personId, files, cancellationToken);
+        //  await EnsureAtLeastOneFileAsync(personId, files, cancellationToken);
 
         var validationResult = await validator.ValidateAsync(request, cancellationToken);
         if (!validationResult.IsValid)
@@ -170,9 +179,9 @@ public class PeopleCommandsController(
     [HttpPost("{personId:guid}/translations")]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpsertPersonTranslations(
-     Guid personId,
-     [FromBody] List<PersonTranslationDto> translations,
-     CancellationToken cancellationToken)
+        Guid personId,
+        [FromBody] List<PersonTranslationDto> translations,
+        CancellationToken cancellationToken)
     {
         var command = new UpsertPersonTranslationsCommand
         {
