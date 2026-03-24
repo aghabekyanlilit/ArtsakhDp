@@ -6,10 +6,51 @@
     (ngSubmit)="onSubmit()"
     *ngIf="formGroup"
   >
-    <mat-stepper [linear]="true" #stepper class="bg-transparent stepper-container">
-      <mat-step>
-        <ng-template matStepLabel>{{ 'person.socialCard' | translate }}</ng-template>
-        <section class="flex-column gap-16 py-3">
+    <ng-container *ngIf="!hasVerificationProgress; else editModeLayout">
+      <mat-stepper [linear]="true" #stepper class="bg-transparent stepper-container">
+        <mat-step>
+          <ng-template matStepLabel>{{ 'person.socialCard' | translate }}</ng-template>
+          <ng-container *ngTemplateOutlet="socialCardSection"></ng-container>
+          <div class="flex-row-center mt-3">
+            <button mat-flat-button class="bg-gradient" type="button" (click)="onStep1Continue()">
+              {{ 'continue' | translate }}
+            </button>
+          </div>
+        </mat-step>
+
+        <mat-step>
+          <ng-template matStepLabel>{{ 'person.personalData' | translate }}</ng-template>
+          
+          <ng-container *ngTemplateOutlet="personalDataSection"></ng-container>
+
+          <div class="flex-row-center gap-10 mt-3">
+            <button mat-button type="button" matStepperPrevious>
+              <mat-icon>arrow_back</mat-icon>
+              {{ 'notifications.back' | translate }}
+            </button>
+            <button mat-flat-button class="bg-gradient" type="submit" [disabled]="submitted()">
+              {{ 'save' | translate }}
+            </button>
+          </div>
+        </mat-step>
+      </mat-stepper>
+    </ng-container>
+
+    <ng-template #editModeLayout>
+      <div class="flex-column gap-20">
+        <ng-container *ngTemplateOutlet="socialCardSection"></ng-container>
+        <ng-container *ngTemplateOutlet="personalDataSection"></ng-container>
+        
+        <div class="flex-row-center gap-10 mt-3">
+          <button mat-flat-button class="bg-gradient" type="submit" [disabled]="submitted()">
+            {{ 'save' | translate }}
+          </button>
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template #socialCardSection>
+      <section class="flex-column gap-16 py-3">
           <mat-checkbox formControlName="isLocalCitizen">
             {{ 'person.isLocalCitizen' | translate }}
           </mat-checkbox>
@@ -23,18 +64,12 @@
               {{ 'validationMessages.userWithSocialCardExists' | translate }}
             </mat-error>
           </mat-form-field>
-        </section>
-        <div class="flex-row-center mt-3">
-          <button mat-flat-button class="bg-gradient" type="button" (click)="onStep1Continue()">
-            {{ 'continue' | translate }}
-          </button>
-        </div>
-      </mat-step>
+      </section>
+    </ng-template>
 
-      <mat-step>
-        <ng-template matStepLabel>{{ 'person.personalData' | translate }}</ng-template>
-        <div class="flex-column gap-20">
-          <div *ngIf="!hasVerificationProgress" class="flex-row-wrap gap-20">
+    <ng-template #personalDataSection>
+      <div class="flex-column gap-20">
+        <div *ngIf="!hasVerificationProgress" class="flex-row-wrap gap-20">
             <mat-form-field appearance="outline">
               <mat-label>{{ 'person.fatherTribeName' | translate }}</mat-label>
               <input matInput placeholder="" formControlName="fatherTribeName" />
@@ -330,18 +365,8 @@
               {{ 'person.hasPropertyInArtsakh' | translate }}
             </mat-checkbox>
           </section>
-          <div class="flex-row-center gap-10">
-            <button mat-button type="button" matStepperPrevious>
-              <mat-icon>arrow_back</mat-icon>
-              {{ 'notifications.back' | translate }}
-            </button>
-            <button mat-flat-button class="bg-gradient" type="submit" [disabled]="submitted()">
-              {{ 'save' | translate }}
-            </button>
-          </div>
-        </div>
-      </mat-step>
-    </mat-stepper>
+      </div>
+    </ng-template>
   </form>
 </div>
 

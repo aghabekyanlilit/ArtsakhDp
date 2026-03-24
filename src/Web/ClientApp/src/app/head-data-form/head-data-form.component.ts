@@ -19,7 +19,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { NgForOf, NgIf } from '@angular/common';
+import { NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, EMPTY, finalize, map, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
@@ -71,6 +71,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.
     FileViewComponent,
     LoaderComponent,
     NgForOf,
+    NgTemplateOutlet,
     MatStepperModule,
   ],
   templateUrl: './head-data-form.component.html',
@@ -272,7 +273,9 @@ export class HeadDataFormComponent implements OnInit {
     const socialCardCtrl = this.formGroup.get('socialCard');
 
     if (isLocalCitizen) {
-      this.stepper.next();
+      if (this.stepper) {
+        this.stepper.next();
+      }
       return;
     }
 
@@ -315,7 +318,9 @@ export class HeadDataFormComponent implements OnInit {
                   this.isLoading.set(true);
                   return this.#peopleCommands.peopleCommands_SelfMerge(socialCard).pipe(
                     switchMap(() => {
-                      this.stepper.next();
+                      if (this.stepper) {
+                        this.stepper.next();
+                      }
                       //return this.#peopleQueries.peopleQueries_GetById(null, null, Language.Hy);
                       return this.#people.getPersonDetails(this.personId());
                     }),
@@ -347,7 +352,9 @@ export class HeadDataFormComponent implements OnInit {
               }),
             );
           } else {
-            this.stepper.next();
+            if (this.stepper) {
+              this.stepper.next();
+            }
             return EMPTY;
           }
         }),
@@ -394,7 +401,7 @@ export class HeadDataFormComponent implements OnInit {
     if (!this.hasVerificationProgress) {
       request$ = this.#peopleCommands.peopleCommands_CompleteProfile(
         this.personId(),
-        this.formGroup.get('isLocalCitizen')?.value ?? false,
+        !(this.formGroup.get('isLocalCitizen')?.value ?? false),
         (!this.formGroup.get('isLocalCitizen')?.value
           ? this.formGroup.get('socialCard')?.value
           : null) || null,
@@ -445,11 +452,11 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('firstName')?.value,
         this.formGroup.get('lastName')?.value,
         this.formGroup.get('middleName')?.value,
-        this.formGroup.get('isLocalCitizen')?.value ?? false,
+        this.formatDate(this.formGroup.get('birthdate')?.value),
+        !(this.formGroup.get('isLocalCitizen')?.value ?? false),
         (!this.formGroup.get('isLocalCitizen')?.value
           ? this.formGroup.get('socialCard')?.value
           : null) || null,
-        this.formatDate(this.formGroup.get('birthdate')?.value),
         this.formGroup.get('identityDocumentType')?.value,
         this.formGroup.get('identityDocumentNumber')?.value,
         this.formatDate(this.formGroup.get('documentIssueDate')?.value),
@@ -536,6 +543,7 @@ export class HeadDataFormComponent implements OnInit {
     this.formGroup?.get('isLocalCitizen').valueChanges.subscribe((value) => {
       if (value) {
         this.formGroup.get('socialCard')?.disable();
+        this.formGroup.get('socialCard')?.setValue('');
         this.formGroup.get('socialCard')?.clearValidators();
       } else {
         this.formGroup.get('socialCard')?.enable();
@@ -633,6 +641,9 @@ export class HeadDataFormComponent implements OnInit {
 
   patchFormValues(data: PersonDetailResponse) {
     this.formGroup.patchValue(data);
+    if (data.isLocalCitizen !== undefined && data.isLocalCitizen !== null) {
+      this.formGroup.get('isLocalCitizen').patchValue(!data.isLocalCitizen);
+    }
     this.formGroup.get('hasPropertyInArtsakh').patchValue(data.hasPropertyInArtsakh ?? false);
     this.formGroup
       .get('needsFinancialAssistance')
