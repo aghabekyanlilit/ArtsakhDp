@@ -516,11 +516,17 @@ export class HeadDataFormComponent implements OnInit {
         this.#router.navigate(['/person-details']);
       }),
       catchError((res) => {
-        this.#snackbar.error(
-          res.message || this.#translate.instant('messages.dataRegistrationFailed'),
-        );
-        if (res.errors) {
-          this.#serverErrorHandler.handleServerError(res.errors, this.formGroup);
+        if (res.errors && Object.keys(res.errors).length > 0) {
+          const mappedErrors: Record<string, string[]> = {};
+          Object.keys(res.errors).forEach((key) => {
+            const newKey = key.replace('identity.', '').replace('Identity.', '');
+            mappedErrors[newKey] = res.errors[key];
+          });
+          this.#serverErrorHandler.handleServerError(mappedErrors, this.formGroup);
+        } else {
+          this.#snackbar.error(
+            res.message || this.#translate.instant('messages.dataRegistrationFailed'),
+          );
         }
         this.submitted.set(false);
         return EMPTY;

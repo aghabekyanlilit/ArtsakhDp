@@ -63,6 +63,9 @@
             <mat-error *ngIf="formGroup.get('socialCard')?.hasError('userExists')">
               {{ 'validationMessages.userWithSocialCardExists' | translate }}
             </mat-error>
+            <mat-error *ngIf="formGroup.get('socialCard')?.hasError('serverError')">
+              {{ 'validationMessages.' + formGroup.get('socialCard')?.getError('serverError')[0] | translate }}
+            </mat-error>
           </mat-form-field>
       </section>
     </ng-template>
