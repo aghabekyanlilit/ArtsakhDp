@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Entities.Chatting;
 using Microsoft.AspNetCore.Identity;
 
@@ -44,6 +44,10 @@ public interface IApplicationDbContext
     DbSet<ConversationParticipant> ConversationParticipants { get; }
     DbSet<ChatMessage> ChatMessages { get; }
     DbSet<UserBlock> UserBlocks { get; }
+    DbSet<NewsItem> NewsItems { get; }
+    DbSet<NewsTranslation> NewsTranslations { get; }
+    DbSet<NewsAdditionalImage> NewsAdditionalImages { get; }
+    DbSet<NewsPdf> NewsPdfs { get; }
     DbSet<T> Set<T>() where T : class;
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();

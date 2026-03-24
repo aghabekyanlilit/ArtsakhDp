@@ -1055,6 +1055,149 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.ToTable("MovablePropertyFiles");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsAdditionalImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("FileMetadataId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("NewsItemId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileMetadataId");
+
+                    b.HasIndex("NewsItemId");
+
+                    b.ToTable("NewsAdditionalImages");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("MainImageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("PublishDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MainImageId");
+
+                    b.ToTable("NewsItems");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsPdf", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("FileMetadataId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("NewsItemId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileMetadataId");
+
+                    b.HasIndex("NewsItemId");
+
+                    b.ToTable("NewsPdfs");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsTranslation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("NewsItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NewsItemId");
+
+                    b.ToTable("NewsTranslations");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Person", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2382,6 +2525,65 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Navigation("MovableProperty");
                 });
 
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsAdditionalImage", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.FileMetadata", "FileMetadata")
+                        .WithMany()
+                        .HasForeignKey("FileMetadataId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.NewsItem", "NewsItem")
+                        .WithMany("AdditionalImages")
+                        .HasForeignKey("NewsItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FileMetadata");
+
+                    b.Navigation("NewsItem");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsItem", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.FileMetadata", "MainImage")
+                        .WithMany()
+                        .HasForeignKey("MainImageId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("MainImage");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsPdf", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.FileMetadata", "FileMetadata")
+                        .WithMany()
+                        .HasForeignKey("FileMetadataId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.NewsItem", "NewsItem")
+                        .WithMany("Pdfs")
+                        .HasForeignKey("NewsItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FileMetadata");
+
+                    b.Navigation("NewsItem");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsTranslation", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.NewsItem", "NewsItem")
+                        .WithMany("Translations")
+                        .HasForeignKey("NewsItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("NewsItem");
+                });
+
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Person", b =>
                 {
                     b.HasOne("ArtsakhApp.Domain.Entities.Address", "Birthplace")
@@ -2663,6 +2865,15 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.MovableProperty", b =>
                 {
                     b.Navigation("MovablePropertyFiles");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsItem", b =>
+                {
+                    b.Navigation("AdditionalImages");
+
+                    b.Navigation("Pdfs");
+
+                    b.Navigation("Translations");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Person", b =>

@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.Reflection;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain._Common;
@@ -65,6 +65,10 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<UserBlock> UserBlocks => Set<UserBlock>();
+    public DbSet<NewsItem> NewsItems => Set<NewsItem>();
+    public DbSet<NewsTranslation> NewsTranslations => Set<NewsTranslation>();
+    public DbSet<NewsAdditionalImage> NewsAdditionalImages => Set<NewsAdditionalImage>();
+    public DbSet<NewsPdf> NewsPdfs => Set<NewsPdf>();
 
     public override Task<int> SaveChangesAsync(
          CancellationToken cancellationToken = default)
