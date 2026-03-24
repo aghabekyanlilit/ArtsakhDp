@@ -148,11 +148,6 @@ public partial class PersonCommandService
                 var lang = LanguageHelper.ToCode(personRequest.Basic.Name.Language);
                 var translation = person.PersonTranslations.FirstOrDefault(t => t.Language == lang);
 
-                await EnsureValidSocialCardAsync(
-                    person,
-                    personRequest.Identity.IsLocalCitizen,
-                    personRequest.Identity.SocialCard, cancellationToken);
-
                 if (translation == null)
                 {
                     translation = new PersonTranslation
@@ -174,6 +169,11 @@ public partial class PersonCommandService
 
                 person.Birthdate = Convert.ToDateTime(personRequest.Basic.Birthdate);
             }
+
+            await EnsureValidSocialCardAsync(
+                   person,
+                   personRequest.Identity.IsLocalCitizen,
+                   personRequest.Identity.SocialCard, cancellationToken);
 
             person.IdentityDocumentType = personRequest.Identity.IdentityDocumentType;
             person.IdentityDocumentNumber = personRequest.Identity.IdentityDocumentNumber;
@@ -357,15 +357,6 @@ public partial class PersonCommandService
         string socialCard,
         CancellationToken cancellationToken)
     {
-        if (!string.Equals(person.SocialCard, socialCard, StringComparison.Ordinal))
-        {
-            bool hasRelationships = await context.PersonRelationships
-                .AnyAsync(r => r.ToPersonId == person.Id, cancellationToken);
-
-            if (hasRelationships)
-                throw new RestApiResponseException("SOCIAL_CARD_LINKED_RELATIONSHIPS");
-        }
-
         bool wasLocalCitizen = person.IsLocalCitizen == true;
         person.IsLocalCitizen = isLocalCitizen;
 

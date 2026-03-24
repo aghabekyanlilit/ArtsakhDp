@@ -68,4 +68,5 @@ public static class ValidationMessage
     public const string MaxLength100 = "MaxLength100";
     public const string InvalidFileFormat = "InvalidFileFormat";
     public const string ExceededFileSize = "ExceededFileSize";
+    public const string SocialCardLinkedRelationships = "SocialCardLinkedRelationships";
 }
