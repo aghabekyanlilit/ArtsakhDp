@@ -10,6 +10,7 @@ using ArtsakhApp.Application.News.Models.Queries;
 using ArtsakhApp.Application.News.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using Azure.Core;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Azure;
 
@@ -22,9 +23,11 @@ public partial class NewsService(
 {
     public async Task<Guid> CreateAsync(CreateNewsCommand command, CancellationToken cancellationToken)
     {
+        var publishDate = DateTime.TryParse(command.PublishDate, out var dt) ? dt : DateTime.UtcNow;
+
         var news = new NewsItem
         {
-            PublishDate = command.PublishDate,
+            PublishDate =publishDate,
             State = command.State,
             Status = command.Status
         };
@@ -71,6 +74,8 @@ public partial class NewsService(
 
     public async Task UpdateAsync(UpdateNewsCommand command, CancellationToken cancellationToken)
     {
+        var publishDate = DateTime.TryParse(command.PublishDate, out var dt) ? dt : DateTime.UtcNow;
+
         var news = await context.NewsItems
             .Include(n => n.Translations)
             .Include(n => n.AdditionalImages)
@@ -78,7 +83,7 @@ public partial class NewsService(
             .FirstOrDefaultAsync(n => n.Id == command.Id, cancellationToken)
             ?? throw new NotFoundException(nameof(NewsItem), command.Id);
 
-        news.PublishDate = command.PublishDate;
+        news.PublishDate = publishDate;
         news.State = command.State;
         news.Status = command.Status;
 
