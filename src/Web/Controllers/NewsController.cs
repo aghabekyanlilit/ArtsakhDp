@@ -9,6 +9,7 @@ using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using OpenIddict.Validation.AspNetCore;
 
 namespace ArtsakhApp.Web.Controllers;
@@ -24,6 +25,21 @@ public class NewsController(INewsService newsService) : ApiControllerBase
         [FromForm] CreateNewsCommand request,
         CancellationToken cancellationToken)
     {
+        // 1. Get the string from the form
+        string? translationsJson = Request.Form["translations"];
+
+        // 2. Only deserialize if the string is not null or empty
+        if (!string.IsNullOrWhiteSpace(translationsJson))
+        {
+            request.Translations = JsonConvert.DeserializeObject<List<NewsTranslationCommand>>(translationsJson) 
+                                   ?? new List<NewsTranslationCommand>();
+        }
+        else 
+        {
+            // 3. Provide an empty list to avoid null pointer issues downstream
+            request.Translations = new List<NewsTranslationCommand>();
+        }
+
         var id = await newsService.CreateAsync(request, cancellationToken);
 
         return Ok(id);
@@ -35,6 +51,22 @@ public class NewsController(INewsService newsService) : ApiControllerBase
         [FromForm] UpdateNewsCommand request,
         CancellationToken cancellationToken)
     {
+        // 1. Extract the JSON string from the Form collection
+        string? translationsJson = Request.Form["translations"];
+
+        // 2. Safely deserialize and handle potential nulls
+        if (!string.IsNullOrWhiteSpace(translationsJson))
+        {
+            request.Translations = JsonConvert.DeserializeObject<List<NewsTranslationCommand>>(translationsJson) 
+                                   ?? new List<NewsTranslationCommand>();
+        }
+        else
+        {
+            // Ensure the list isn't null if the field was missing from the form
+            request.Translations ??= new List<NewsTranslationCommand>();
+        }
+
+        // 3. Proceed with the service call
         await newsService.UpdateAsync(request, cancellationToken);
 
         return NoContent();

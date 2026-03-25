@@ -11,6 +11,7 @@ using ArtsakhApp.Application.News.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Azure;
 
 namespace ArtsakhApp.Application.News;
 
@@ -95,8 +96,13 @@ public partial class NewsService(
 
         if (command.AdditionalImages != null)
         {
-            foreach (var img in news.AdditionalImages)
+            var existingPdfs = news.AdditionalImages.ToList();
+            context.NewsAdditionalImages.RemoveRange(news.AdditionalImages);
+
+            foreach (var img in existingPdfs)
+            {
                 await fileMetadataService.DeleteFileMetadataAsync(img.FileMetadataId, cancellationToken);
+            }
 
             var metaCmd = fileMetadataService.PrepareFileMetadataEntriesRequests(command.AdditionalImages);
             var additionalImageIds = await fileMetadataService.CreateFileMetadataEntriesAsync(metaCmd, cancellationToken);
@@ -105,7 +111,10 @@ public partial class NewsService(
 
         if (command.PDFs != null)
         {
-            foreach (var pdf in news.Pdfs)
+            var existingPdfs = news.Pdfs.ToList();
+            context.NewsPdfs.RemoveRange(news.Pdfs);
+
+            foreach (var pdf in existingPdfs)
                 await fileMetadataService.DeleteFileMetadataAsync(pdf.FileMetadataId, cancellationToken);
 
             var metaCmd = fileMetadataService.PrepareFileMetadataEntriesRequests(command.PDFs);
@@ -233,6 +242,10 @@ public partial class NewsService(
             .Select(n => new NewsResponse
             {
                 Id = n.Id,
+                Title = n.Translations
+                    .Where(t => t.Language == request.Language)
+                    .Select(t => t.Title)
+                    .FirstOrDefault(), 
                 PublishDate = n.PublishDate,
                 State = n.State,
                 Status = n.Status

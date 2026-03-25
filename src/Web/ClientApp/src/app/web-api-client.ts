@@ -5920,7 +5920,7 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
 
 export interface INewsClient {
     news_Create(translations: NewsTranslationCommand[] | null | undefined, publishDate: Date | undefined, state: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined): Observable<string>;
-    news_Update(id: string | undefined, publishDate: Date | undefined, state: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined, translations: NewsTranslationCommand[] | null | undefined): Observable<void>;
+    news_Update(id: string | undefined, translations: NewsTranslationCommand[] | null | undefined, publishDate: Date | undefined, state: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined): Observable<void>;
     news_GetPaginated(language: Language | undefined, state: NewsState | null | undefined, status: NewsStatus | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNewsResponse>;
     news_GetById(id: string): Observable<NewsDetailResponse>;
     news_Delete(id: string): Observable<FileResponse>;
@@ -6016,7 +6016,7 @@ export class NewsClient implements INewsClient {
         return _observableOf(null as any);
     }
 
-    news_Update(id: string | undefined, publishDate: Date | undefined, state: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined, translations: NewsTranslationCommand[] | null | undefined): Observable<void> {
+    news_Update(id: string | undefined, translations: NewsTranslationCommand[] | null | undefined, publishDate: Date | undefined, state: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/News";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -6025,6 +6025,8 @@ export class NewsClient implements INewsClient {
             throw new Error("The parameter 'id' cannot be null.");
         else
             content_.append("Id", id.toString());
+        if (translations !== null && translations !== undefined)
+            translations.forEach(item_ => content_.append("Translations", item_.toString()));
         if (publishDate === null || publishDate === undefined)
             throw new Error("The parameter 'publishDate' cannot be null.");
         else
@@ -6039,8 +6041,6 @@ export class NewsClient implements INewsClient {
             additionalImages.forEach(item_ => content_.append("AdditionalImages", item_.data, item_.fileName ? item_.fileName : "AdditionalImages") );
         if (pDFs !== null && pDFs !== undefined)
             pDFs.forEach(item_ => content_.append("PDFs", item_.data, item_.fileName ? item_.fileName : "PDFs") );
-        if (translations !== null && translations !== undefined)
-            translations.forEach(item_ => content_.append("Translations", item_.toString()));
 
         let options_ : any = {
             body: content_,

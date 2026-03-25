@@ -36,6 +36,15 @@ $typography: mat.define-typography();
   --pomegranate: #b92025;
   --pomegranate-bright: #e50011;
   --success: #00a751;
+  --mat-paginator-container-background-color: white !important;
+}
+
+.mat-drawer-container {
+  --mat-sidenav-content-background-color: white !important;
+}
+
+.mat-mdc-table {
+  --mat-table-background-color: white !important;
 }
 
 html,

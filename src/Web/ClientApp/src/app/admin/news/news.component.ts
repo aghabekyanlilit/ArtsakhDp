@@ -1,12 +1,213 @@
-import { Component } from '@angular/core';
-import { MatButton } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { DatePipe, NgClass } from '@angular/common';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
+import { MatFormField, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatOption } from '@angular/material/core';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatSelect } from '@angular/material/select';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  NewsState,
+  NewsStatus,
+  PaginatedListOfNewsResponse,
+  NewsResponse,
+} from '../../web-api-client';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, filter, map, tap } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, finalize, of } from 'rxjs';
+import { NewsService } from './news.service';
+import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
+import { AppConstants } from '../../core/constants/app.constants';
+import { LanguageSupportService } from '../../core/services/language-support.service';
+import { FilterUtils } from '../../core/utils/filter-utils';
+import { CopyContentComponent } from '../../shared/copy-content/copy-content.component';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { SnackbarService } from '../../core/services/snackbar.service';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-news',
   standalone: true,
-  imports: [MatButton, RouterLink],
+  imports: [
+    DatePipe,
+    MatButton,
+    MatDrawer,
+    MatDrawerContainer,
+    MatFormField,
+    MatIcon,
+    MatIconButton,
+    MatLabel,
+    MatPaginator,
+    MatTableModule,
+    MatDialogModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatSelect,
+    MatOption,
+    EmptyViewComponent,
+    MatFormFieldModule,
+    MatInputModule,
+    CopyContentComponent,
+    NgClass,
+    RouterLink,
+    MatTooltip,
+  ],
   templateUrl: './news.component.html',
   styleUrl: './news.component.css',
+  providers: [DatePipe],
 })
-export class NewsComponent {}
+export class NewsComponent implements OnInit {
+  private destroyRef = inject(DestroyRef);
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+  private newsService = inject(NewsService);
+  private langSupport = inject(LanguageSupportService);
+  #translate = inject(TranslateService);
+  private dialog = inject(MatDialog);
+  #snackBar = inject(SnackbarService);
+
+  displayedColumns = ['title', 'publishDate', 'state', 'status', 'actions'];
+  dataSource = signal<NewsResponse[]>([]);
+
+  filterForm: FormGroup;
+  filterDrawerOpened = signal<boolean>(false);
+  activeFiltersCount = signal<number>(0);
+  isLoading = signal<boolean>(false);
+
+  length = 0;
+  pageSize = AppConstants.DefaultPageSize;
+  pageIndex = 0;
+
+  stateOptions = [
+    { value: NewsState.Draft, label: 'news.states.Draft' },
+    { value: NewsState.Confirmed, label: 'news.states.Confirmed' },
+    { value: NewsState.Published, label: 'news.states.Published' },
+  ];
+
+  statusOptions = [
+    { value: NewsStatus.Unregistered, label: 'news.statuses.Unregistered' },
+    { value: NewsStatus.Registered, label: 'news.statuses.Registered' },
+    { value: NewsStatus.Approved, label: 'news.statuses.Approved' },
+  ];
+
+  ngOnInit() {
+    this.buildFilterForm();
+    this.subscribeToFilter();
+
+    this.activatedRoute.data
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        map((data: any) => data.paginatedList as PaginatedListOfNewsResponse),
+        tap((data) => {
+          this.isLoading.set(true);
+          this.dataSource.set(data.items || []);
+
+          const queryParams = this.activatedRoute.snapshot.queryParams;
+          this.patchQueryParams(queryParams);
+
+          this.pageIndex = data.pageNumber - 1;
+          this.length = data.totalCount;
+          this.isLoading.set(false);
+        }),
+        finalize(() => this.isLoading.set(false)),
+      )
+      .subscribe();
+  }
+
+  buildFilterForm() {
+    this.filterForm = new FormGroup({
+      state: new FormControl(),
+      status: new FormControl(),
+    });
+  }
+
+  onPageChange(event: PageEvent) {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        pageNumber: this.pageIndex + 1,
+        pageSize: this.pageSize,
+      },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  subscribeToFilter() {
+    this.filterForm.valueChanges
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        debounceTime(500),
+        distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
+        tap((value) => {
+          this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: {
+              ...value,
+              pageNumber: 1,
+            },
+            queryParamsHandling: 'merge',
+          });
+        }),
+      )
+      .subscribe();
+  }
+
+  clearFilters() {
+    this.filterForm.reset();
+  }
+
+  patchQueryParams(queryParams: any) {
+    this.filterForm.patchValue(
+      {
+        state: queryParams.state ? Number(queryParams.state) : null,
+        status: queryParams.status ? Number(queryParams.status) : null,
+      },
+      { emitEvent: false },
+    );
+
+    this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
+    this.pageSize = Number(queryParams.pageSize) || AppConstants.DefaultPageSize;
+  }
+
+  onDelete(news: NewsResponse) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {});
+    dialogRef.componentInstance.message = this.#translate.instant('news.deleteConfirmWithTitle', {
+      title: news.title,
+    });
+
+    dialogRef
+      .afterClosed()
+      .pipe(
+        filter(Boolean),
+        tap((_) => {
+          this.newsService.delete(news.id).subscribe(() => {
+            this.router.navigate([], {
+              relativeTo: this.activatedRoute,
+              queryParams: { pageNumber: 1 },
+              queryParamsHandling: 'merge',
+            });
+          });
+          this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
+        }),
+        catchError(() => {
+          this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+          return of(null);
+        }),
+      )
+      .subscribe();
+  }
+
+  protected readonly NewsState = NewsState;
+  protected readonly NewsStatus = NewsStatus;
+  protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
+}

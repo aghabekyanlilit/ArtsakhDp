@@ -5305,6 +5305,13 @@
                     "type": "string",
                     "format": "guid"
                   },
+                  "Translations": {
+                    "type": "array",
+                    "nullable": true,
+                    "items": {
+                      "$ref": "#/components/schemas/NewsTranslationCommand"
+                    }
+                  },
                   "PublishDate": {
                     "type": "string",
                     "format": "date-time"
@@ -5336,13 +5343,6 @@
                     "items": {
                       "type": "string",
                       "format": "binary"
-                    }
-                  },
-                  "Translations": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "$ref": "#/components/schemas/NewsTranslationCommand"
                     }
                   }
                 }

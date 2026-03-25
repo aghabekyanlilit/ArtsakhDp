@@ -77,7 +77,9 @@
     "provinces": "Provinces",
     "communities": "Communities",
     "technical": "Technical notifications",
-    "personal": "Personal Notifications"
+    "personal": "Personal Notifications",
+    "news": "News",
+    "create-news": "Create news"
   },
   "account": {
     "settings": "Settings and privacy",
@@ -403,7 +405,8 @@
     "filters": "Filters",
     "clearAll": "Clear all",
     "search": "Search",
-    "role": "Role"
+    "role": "Role",
+    "all": "All"
   },
   "paginator": {
     "itemsPerPage": "Items per page",
@@ -838,5 +841,49 @@
     "Personal": "(Personal)",
     "Group": "(Group)",
     "Technical": "(Technical)"
+  },
+  "news": {
+    "createTitle": "Create News",
+    "editTitle": "Edit News",
+    "title": "Title",
+    "description": "Description",
+    "descriptionPlaceholder": "Type news description here...",
+    "publishDate": "Publish Date",
+    "dateFormatHint": "MM/DD/YYYY",
+    "publishDateRequired": "Publish date is required",
+    "languages": {
+      "hy": "Armenian (Hy)",
+      "ru": "Russian (Ru)",
+      "en": "English (En)"
+    },
+    "stateLabel": "State",
+    "statusLabel": "Status",
+    "attachments": "Attachments",
+    "selectMainImage": "Select Main Image * (Max 5MB)",
+    "mainImageRequired": "Main Image is required",
+    "deleteConfirm": "Are you sure you want to delete this news?",
+    "deleteConfirmWithTitle": "Are you sure you want to delete '{{title}}'?",
+    "selectAdditionalImages": "Select Additional Images (Max 10)",
+    "selectPdfs": "Select PDFs (Max 10)",
+    "saveButton": "Save News",
+    "updateButton": "Update News",
+    "states": {
+      "Draft": "Draft",
+      "Confirmed": "Confirmed",
+      "Published": "Published"
+    },
+    "statuses": {
+      "Unregistered": "Unregistered",
+      "Registered": "Registered",
+      "Approved": "Approved"
+    },
+    "errors": {
+      "invalidFileType": "Invalid file type. Only PNG, JPG, JPEG allowed.",
+      "fileSizeExceeded": "File size exceeds 5MB.",
+      "maxImagesExceeded": "Maximum 10 images total allowed.",
+      "someFilesInvalidType": "Some files have invalid type.",
+      "someFilesSizeExceeded": "Some files exceed 5MB.",
+      "someFilesNotPdf": "Some files are not PDF."
+    }
   }
 }
