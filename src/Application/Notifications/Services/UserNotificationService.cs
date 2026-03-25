@@ -58,10 +58,11 @@ public class UserNotificationService(
        CancellationToken cancellationToken)
     {
         var langCode = LanguageHelper.ToCode(request.Language);
+        var userId = request.UserId?.Trim();
 
         var query = context.UserNotifications
             .AsNoTracking()
-            .Where(un => (string.IsNullOrEmpty(request.UserId) || un.UserId == request.UserId)
+            .Where(un => (string.IsNullOrEmpty(request.UserId) || un.UserId == userId)
                              && un.Notification.Category == NotificationCategory.Personal
                              && un.Notification.NotificationUserFilter == null);
 

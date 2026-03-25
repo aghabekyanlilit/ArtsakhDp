@@ -13,25 +13,31 @@ public partial class PersonRelationshipService
            .Include(p => p.PersonTranslations)
            .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(query.PhoneNumber))
-            peopleQueryable = peopleQueryable
-                .Where(p => p.User != null && p.User.UserName!.Contains(query.PhoneNumber));
+        var phone = query.PhoneNumber?.Trim();
+        var email = query.Email?.Trim().ToLower();
+        var ssn = query.SocialCard?.Trim().ToLower();
+        var documentNumber = query.IdentityDocumentNumber?.Trim().ToLower();
+        var streetAndNumber = query.StreetAndNumber?.Trim().ToLower();
 
-        if (!string.IsNullOrWhiteSpace(query.Email))
+        if (!string.IsNullOrWhiteSpace(phone))
             peopleQueryable = peopleQueryable
-                .Where(p => p.User != null && p.User.Email!.Contains(query.Email));
+                .Where(p => p.User != null && p.User.UserName!.Trim().Contains(phone));
 
-        if (!string.IsNullOrWhiteSpace(query.SocialCard))
+        if (!string.IsNullOrWhiteSpace(email))
             peopleQueryable = peopleQueryable
-                .Where(p => p.SocialCard != null && p.SocialCard.Contains(query.SocialCard));
+                .Where(p => p.User != null && p.User.Email!.ToLower().Contains(email));
+
+        if (!string.IsNullOrWhiteSpace(ssn))
+            peopleQueryable = peopleQueryable
+                .Where(p => p.SocialCard != null && p.SocialCard.ToLower().Contains(ssn));
 
         if (query.IdentityDocumentType.HasValue)
             peopleQueryable = peopleQueryable
                 .Where(p => p.IdentityDocumentType == query.IdentityDocumentType);
 
-        if (!string.IsNullOrWhiteSpace(query.IdentityDocumentNumber))
+        if (!string.IsNullOrWhiteSpace(documentNumber))
             peopleQueryable = peopleQueryable
-                .Where(p => p.IdentityDocumentNumber!.Contains(query.IdentityDocumentNumber));
+                .Where(p => p.IdentityDocumentNumber!.ToLower().Contains(documentNumber));
 
         if (DateTime.TryParse(query.BirthdateStart, out var startDate))
             peopleQueryable = peopleQueryable
@@ -53,9 +59,9 @@ public partial class PersonRelationshipService
             peopleQueryable = peopleQueryable
                 .Where(p => p.RegistrationAddress.CommunityId == query.CommunityId);
 
-        if (!string.IsNullOrWhiteSpace(query.StreetAndNumber))
+        if (!string.IsNullOrWhiteSpace(streetAndNumber))
             peopleQueryable = peopleQueryable
-                .Where(p => p.RegistrationAddress.StreetAndNumber != null && p.RegistrationAddress.StreetAndNumber.Contains(query.StreetAndNumber));
+                .Where(p => p.RegistrationAddress.StreetAndNumber != null && p.RegistrationAddress.StreetAndNumber.ToLower().Contains(streetAndNumber));
 
         if (!string.IsNullOrWhiteSpace(query.FirstName))
         {

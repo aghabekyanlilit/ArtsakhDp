@@ -301,7 +301,7 @@ public partial class ConversationCommandService(
                 u.Id,
                 IsDisabled = u.DisableDate != null,
                 IsMerged = u.Person.MergedToPersonId != null,
-                IsEmployee = u.EmployeeProfile != null
+                IsEmployee = u.EmployeeProfile != null || context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin))
             })
             .Where(x => x.IsDisabled || x.IsMerged || x.IsEmployee)
             .ToListAsync(ct);
@@ -381,7 +381,7 @@ public partial class ConversationCommandService(
                 u.Id,
                 IsDisabled = u.DisableDate != null,
                 IsMerged = u.Person.MergedToPersonId != null,
-                IsEmployee = u.EmployeeProfile != null
+                IsEmployee = u.EmployeeProfile != null || context.AspNetUserRoles.Any(ur => ur.UserId == u.Id && context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin))
             })
             .Where(x => x.IsDisabled || x.IsMerged || x.IsEmployee)
             .ToListAsync(ct);
