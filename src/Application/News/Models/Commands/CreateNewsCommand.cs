@@ -6,7 +6,7 @@ namespace ArtsakhApp.Application.News.Models.Commands;
 public class CreateNewsCommand
 {
     public List<NewsTranslationCommand> Translations { get; set; }
-    public DateTime PublishDate { get; set; }
+    public string PublishDate { get; set; }
     public NewsState State { get; set; }
     public NewsStatus Status { get; set; }
     public IFormFile? MainImage { get; set; }
