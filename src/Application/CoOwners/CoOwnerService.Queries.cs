@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Mappings;
@@ -51,8 +51,8 @@ public partial class CoOwnerService
         var langCode = LanguageHelper.ToCode(request.Language);
         var translation = TranslationHelper.GetLocalizedTranslation(person.PersonTranslations, langCode);
 
-        var fullName = translation?.FirstName + " " +
-                        NameHelper.GetLastNameInitial(translation?.LastName!);
+        var fullName = (translation?.FirstName + " " +
+                        (translation?.LastName != null ? NameHelper.GetLastNameInitial(translation.LastName) : "")).Trim();
 
         return Result<CoOwnerResponse?>.Success(
            new CoOwnerResponse
@@ -75,7 +75,7 @@ public partial class CoOwnerService
            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.SocialCard))
-            coOwnersQueryable = coOwnersQueryable.Where(p => p.SocialCard.Contains(query.SocialCard));
+            coOwnersQueryable = coOwnersQueryable.Where(p => p.SocialCard != null && p.SocialCard.Contains(query.SocialCard));
 
         if (DateTime.TryParse(query.BirthdateStart, out var startDate))
             coOwnersQueryable = coOwnersQueryable.Where(p => p.Birthdate >= startDate.Date);

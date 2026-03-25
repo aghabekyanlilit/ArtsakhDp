@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -61,8 +61,8 @@ public partial class PersonMergeService
         {
             var sc = query.SocialCard.Trim().ToLower();
             queryable = queryable.Where(h =>
-                h.MergedPerson.SocialCard.ToLower().Contains(sc) ||
-                h.RetainedPerson.SocialCard.ToLower().Contains(sc)
+                (h.MergedPerson.SocialCard != null && h.MergedPerson.SocialCard.ToLower().Contains(sc)) ||
+                (h.RetainedPerson.SocialCard != null && h.RetainedPerson.SocialCard.ToLower().Contains(sc))
             );
         }
 

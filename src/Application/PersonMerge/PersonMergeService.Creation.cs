@@ -8,6 +8,29 @@ namespace ArtsakhApp.Application.PersonMerge;
 
 public partial class PersonMergeService
 {
+    public async Task<Guid> SelfMergeAsync(string socialCard, CancellationToken cancellationToken)
+    {
+        var existingPerson = await context.People
+            .AsNoTracking()
+            .Include(p => p.User)
+            .FirstOrDefaultAsync(p => p.SocialCard == socialCard && p.MergedToPersonId == null, cancellationToken)
+            ?? throw new NotFoundException(nameof(Person), socialCard);
+
+        if (existingPerson.User != null)
+            throw new InvalidOperationException("EXISTING_PERSON_ALREADY_HAS_USER");
+
+        var currentPersonId = currentUserService.PersonId 
+            ?? throw new InvalidOperationException("CURRENT_USER_HAS_NO_PERSON");
+
+        var mergeCommand = new MergePeopleCommand
+        {
+            FirstPersonId = currentPersonId,
+            SecondPersonId = existingPerson.Id
+        };
+
+        return await MergePeopleAsync(mergeCommand, cancellationToken);
+    }
+
     public async Task<Guid> MergePeopleAsync(MergePeopleCommand request, CancellationToken cancellationToken)
     {
         try
@@ -175,13 +198,13 @@ public partial class PersonMergeService
 
     private async Task HandleLocalCitizenSocialCards(Person retained, Person merged, CancellationToken cancellationToken)
     {
-        if (retained.IsLocalCitizen && merged.IsLocalCitizen)
+        if (retained.IsLocalCitizen == true && merged.IsLocalCitizen == true)
         {
             merged.SocialCard = GenerateMergeSocialCard();
             merged.IsLocalCitizen = false;
             merged.IsPreverified = false;
         }
-        else if (!retained.IsLocalCitizen && merged.IsLocalCitizen)
+        else if (retained.IsLocalCitizen != true && merged.IsLocalCitizen == true)
         {
             var tempSocialCard = GenerateMergeSocialCard();
 
@@ -386,10 +409,10 @@ public partial class PersonMergeService
 
         if (a.VerificationStatus == b.VerificationStatus)
         {
-            if (a.IsLocalCitizen && !b.IsLocalCitizen)
+            if (a.IsLocalCitizen == true && b.IsLocalCitizen != true)
                 return true;
 
-            if (b.IsLocalCitizen && !a.IsLocalCitizen)
+            if (b.IsLocalCitizen == true && a.IsLocalCitizen != true)
                 return false;
             else return true;
         }
@@ -478,8 +501,8 @@ public partial class PersonMergeService
     public async Task CreateAsync(
         Guid mergedPersonId,
         Guid retainedPersonId,
-        string mergedPersonOldCard,
-        string retainedPersonOldCard,
+        string? mergedPersonOldCard,
+        string? retainedPersonOldCard,
         CancellationToken cancellationToken)
     {
         var history = new PersonMergeHistory

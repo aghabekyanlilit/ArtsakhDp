@@ -113,6 +113,7 @@
     "dataForm": "Data form",
     "language": "Filling language",
     "relationshipType": "Degree of kinship",
+    "isLocalCitizen": "Is not a citizen of the Republic of Armenia or the Republic of Artsakh",
     "socialCard": "Social service number (SSN)",
     "ssn": "SSN",
     "firstName": "First name",
@@ -675,7 +676,11 @@
     "peopleMergeFailed": "Failed to merge people",
     "actionSucceeded": "Action Succeeded",
     "actionFailed": "Action Failed",
-    "fileTooLarge": "The file is too large. Maximum allowed size is 5 MB."
+    "fileTooLarge": "The file is too large. Maximum allowed size is 5 MB.",
+    "personAlreadyExistsMergePrompt": "A person with this Social Service Number already exists in the system. Do you want to merge your data with that record? This will include all your family relationships.",
+    "mergeSucceeded": "Data merge completed successfully.",
+    "mergeFailed": "Failed to merge data.",
+    "checkSocialCardFailed": "Failed to verify Social Service Number."
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",
@@ -703,7 +708,9 @@
     "CoOwnersShouldBeEmptyIfFullOwnership": "Co-owners should be empty if full ownership",
     "customerEditAccess": "Editing is not allowed while the status is In Progress, Under Review, or Rejected",
     "atLeastOneRequired": "At least one option must be selected",
-    "dateTimeRangeInvalid": "End date must be after start date"
+    "dateTimeRangeInvalid": "End date must be after start date",
+    "userWithSocialCardExists": "A user with this social card already exists.",
+    "SocialCardLinkedRelationships": "This person has linked relationships"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Entered data are incorrect",

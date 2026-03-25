@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,19 +8,24 @@ public class PersonConfiguration : IEntityTypeConfiguration<Person>
     public void Configure(EntityTypeBuilder<Person> builder)
     {
         builder.Property(x => x.SocialCard)
-            .HasMaxLength(10)
-            .IsFixedLength(true)
-            .IsRequired(true);
+            .HasMaxLength(20)
+            .IsFixedLength(false)
+            .IsRequired(false);
 
         builder.HasIndex(c => c.SocialCard)
-            .IsUnique();
+            .IsUnique()
+            .HasFilter("\"SocialCard\" IS NOT NULL");
 
-        builder.ToTable(t => t.HasCheckConstraint("CK_People_SocialCard_Length",
-                "LENGTH(\"SocialCard\") = 10"));
+        // Removed strict length constraint to allow for merged person social card formats
 
         builder.HasOne(x => x.OwnerPerson)
             .WithMany()
             .HasForeignKey(x => x.OwnerPersonId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.MergedToPerson)
+            .WithMany()
+            .HasForeignKey(x => x.MergedToPersonId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

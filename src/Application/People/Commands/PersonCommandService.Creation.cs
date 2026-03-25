@@ -10,44 +10,40 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.People.Commands;
 public partial class PersonCommandService
 {
-    public async Task<(Guid personId, string socialCard, bool created, bool updated)> StartPersonProfileAsync(
+    public async Task<(Guid personId, bool created, bool updated)> StartPersonProfileAsync(
        PersonBasicCommand request,
        CancellationToken cancellationToken)
     {
         var lang = LanguageHelper.ToCode(request.Name.Language);
         var birthdate = DateTime.TryParse(request.Birthdate, out var dt) ? dt : (DateTime?)null;
-        var socialCard = request.SocialCard;
 
-        if (string.IsNullOrWhiteSpace(socialCard) && !request.IsLocalCitizen)
-        {
-            socialCard = await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
-        }
+        //if (string.IsNullOrWhiteSpace(socialCard) && !request.IsLocalCitizen)
+        //{
+        //    socialCard = await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
+        //}
 
-        var existingPerson = !string.IsNullOrWhiteSpace(socialCard)
-            ? await context.People
-                .Include(p => p.PersonTranslations)
-                .FirstOrDefaultAsync(p => p.SocialCard == socialCard, cancellationToken)
-            : null;
+        //var existingPerson = !string.IsNullOrWhiteSpace(socialCard)
+        //    ? await context.People
+        //        .Include(p => p.PersonTranslations)
+        //        .FirstOrDefaultAsync(p => p.SocialCard == socialCard, cancellationToken)
+        //    : null;
 
-        if (existingPerson is not null)
-        {
-            await UpdateBasicInfo(existingPerson, request, cancellationToken);
-            return (existingPerson.Id, socialCard, false, true);
-        }
+        //if (existingPerson is not null)
+        //{
+        //    await UpdateBasicInfo(existingPerson, request, cancellationToken);
+        //    return (existingPerson.Id, socialCard, false, true);
+        //}
 
-        bool isPreverified = request.IsLocalCitizen
-            && !string.IsNullOrWhiteSpace(socialCard)
-            && await context.PreverifiedSocialCards
-                .AsNoTracking()
-                .AnyAsync(p => p.SocialCard == socialCard, cancellationToken);
+        //bool isPreverified = request.IsLocalCitizen
+        //    && !string.IsNullOrWhiteSpace(socialCard)
+        //    && await context.PreverifiedSocialCards
+        //        .AsNoTracking()
+        //        .AnyAsync(p => p.SocialCard == socialCard, cancellationToken);
 
         var person = new Person
         {
             Id = Guid.NewGuid(),
-            IsLocalCitizen = request.IsLocalCitizen,
-            SocialCard = socialCard,
             Birthdate = birthdate ?? default,
-            IsPreverified = isPreverified,
             PersonTranslations = new List<PersonTranslation>
             {
                 new PersonTranslation
@@ -62,7 +58,7 @@ public partial class PersonCommandService
 
         await context.People.AddAsync(person, cancellationToken);
 
-        return (person.Id, socialCard, true, false);
+        return (person.Id, true, false);
     }
 
     public async Task<(Guid PersonId, string DisplayName)> CreateFamilyMemberAsync(
@@ -84,12 +80,12 @@ public partial class PersonCommandService
             await context.BeginTransactionAsync();
             var lang = LanguageHelper.ToCode(request.Basic.Name.Language);
 
-            string socialCard = request.Basic.IsLocalCitizen
-                ? request.Basic.SocialCard
+            string socialCard = request.Identity.IsLocalCitizen
+                ? request.Identity.SocialCard
                 : await codeGenerator.GenerateUniqueSocialCardAsync(cancellationToken);
 
             bool isPreverified = false;
-            if (request.Basic.IsLocalCitizen)
+            if (request.Identity.IsLocalCitizen)
             {
                 isPreverified = await context.PreverifiedSocialCards
                     .AsNoTracking()
@@ -98,7 +94,7 @@ public partial class PersonCommandService
 
             var person = new Person
             {
-                IsLocalCitizen = request.Basic.IsLocalCitizen,
+                IsLocalCitizen = request.Identity.IsLocalCitizen,
                 SocialCard = socialCard,
                 IsPreverified = isPreverified,
                 Birthdate = Convert.ToDateTime(request.Basic.Birthdate),

@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -24,7 +24,7 @@ public partial class PersonQueryService
 
         if (!string.IsNullOrWhiteSpace(query.SocialCard))
             peopleQueryable = peopleQueryable
-                .Where(p => p.SocialCard.Contains(query.SocialCard));
+                .Where(p => p.SocialCard != null && p.SocialCard.Contains(query.SocialCard));
 
         if (DateTime.TryParse(query.BirthdateStart, out var startDate))
             peopleQueryable = peopleQueryable

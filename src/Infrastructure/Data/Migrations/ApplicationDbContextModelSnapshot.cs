@@ -1118,10 +1118,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<int>("IdentityDocumentType")
                         .HasColumnType("integer");
 
-                    b.Property<bool>("IsLocalCitizen")
+                    b.Property<bool?>("IsLocalCitizen")
                         .HasColumnType("boolean");
 
-                    b.Property<bool>("IsPreverified")
+                    b.Property<bool?>("IsPreverified")
                         .HasColumnType("boolean");
 
                     b.Property<bool?>("IsWillingToProvideFinancialAssistance")
@@ -1164,10 +1164,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("SocialCard")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character(10)")
-                        .IsFixedLength();
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .IsFixedLength(false);
 
                     b.Property<string>("StudyInstitution")
                         .HasColumnType("text");
@@ -1188,12 +1187,10 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.HasIndex("ResidentialAddressId");
 
                     b.HasIndex("SocialCard")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"SocialCard\" IS NOT NULL");
 
-                    b.ToTable("People", t =>
-                        {
-                            t.HasCheckConstraint("CK_People_SocialCard_Length", "LENGTH(\"SocialCard\") = 10");
-                        });
+                    b.ToTable("People");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.PersonFile", b =>
@@ -1249,14 +1246,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("MergedPersonOldSocialCard")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Guid>("RetainedPersonId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("RetainedPersonOldSocialCard")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -2390,7 +2385,8 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasOne("ArtsakhApp.Domain.Entities.Person", "MergedToPerson")
                         .WithMany()
-                        .HasForeignKey("MergedToPersonId");
+                        .HasForeignKey("MergedToPersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ArtsakhApp.Domain.Entities.Person", "OwnerPerson")
                         .WithMany()

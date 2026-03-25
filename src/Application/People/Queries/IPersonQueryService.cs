@@ -1,7 +1,8 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses.Base;
+using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 
@@ -14,6 +15,9 @@ public interface IPersonQueryService
       CancellationToken cancellationToken);
     Task<Result<PersonSearchMinimalResponse?>> GetByIdentityAsync(
         GetPersonByIdentityQuery request, 
+        CancellationToken cancellationToken);
+    Task<CheckSocialCardResponse> GetPersonIdBySocialCardAsync(
+        string socialCard, 
         CancellationToken cancellationToken);
 
     //details

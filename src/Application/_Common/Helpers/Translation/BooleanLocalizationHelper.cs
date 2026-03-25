@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application._Common.Helpers.Translation;
 
@@ -14,5 +14,10 @@ public static class BooleanLocalizationHelper
 
             _ => value ? "Yes" : "No"
         };
+    }
+
+    public static string ToLocalizedText(bool? value, Language language)
+    {
+        return ToLocalizedText(value ?? false, language);
     }
 }

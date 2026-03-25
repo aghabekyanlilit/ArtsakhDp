@@ -75,29 +75,6 @@
                     @Html.Raw(ViewData.ModelState["RegistrationModel.Birthdate"]?.Errors.FirstOrDefault()?.ErrorMessage)
                 </span>
             </div>
-            <div class="checkbox-wrapper-46 f-1-100 @(ViewData.ModelState["RegistrationModel.IsLocalCitizen"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input class="inp-cbx" asp-for="RegistrationModel.IsLocalCitizen" type="checkbox"
-                       id="IsLocalCitizen" />
-                <label class="cbx" for="IsLocalCitizen" asp-for="RegistrationModel.IsLocalCitizen">
-                    <span>
-                        <svg width="12px" height="10px" viewbox="0 0 12 10">
-                            <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
-                        </svg>
-                    </span>
-                    <span>@Localizer.Get("CitizenshipDeclaration")</span>
-                </label>
-                <span asp-validation-for="RegistrationModel.IsLocalCitizen" class="error-message">
-                    @Html.Raw(ViewData.ModelState["RegistrationModel.IsLocalCitizen"]?.Errors.FirstOrDefault()?.ErrorMessage)
-                </span>
-            </div>
-            <div id="ssn" style="display: none"
-                 class="form-field f-1-100 @(ViewData.ModelState["RegistrationModel.SocialCard"]?.Errors.Count > 0 ? "invalid-field" : "")">
-                <input asp-for="RegistrationModel.SocialCard" type="text" placeholder="" />
-                <label asp-for="RegistrationModel.SocialCard">@Localizer.Get("SSN") *</label>
-                <span asp-validation-for="RegistrationModel.SocialCard" class="error-message">
-                    @Html.Raw(ViewData.ModelState["RegistrationModel.SocialCard"]?.Errors.FirstOrDefault()?.ErrorMessage)
-                </span>
-            </div>
             <div class="form-field phone-field @(ViewData.ModelState["RegistrationModel.PhoneNumber"]?.Errors.Count > 0 ? "invalid-field" : "")">
                 <input id="phone" type="tel" asp-for="RegistrationModel.PhoneNumber" required />
                 <input type="hidden" asp-for="RegistrationModel.CountryCode" />

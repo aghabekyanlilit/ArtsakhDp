@@ -23,6 +23,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { LostPropertiesService } from '../lost-properties.service';
 import { CoOwnerComponent } from '../co-owner/co-owner.component';
 import {
+    CoOwnerIdentityInfo,
   CoOwnerResponse,
   CreateCoOwnerCommand,
   Language,
@@ -184,13 +185,15 @@ export class CoOwnerDialogComponent implements OnInit {
           lastName: formValue.lastName as string | undefined,
           middleName: formValue.middleName as string | undefined,
         } as PersonNameInfo,
+        birthdate: this.createCoOwnerForm.get('birthdate')?.value,
+        // ownershipPercentage: this.createCoOwnerForm.get('ownershipPercentage')?.value
+      } as PersonBasicCommand,
+      identity: {
         isLocalCitizen: !this.form.get('notCitizen').value,
         socialCard: this.form.get('notCitizen').value
           ? null
           : this.createCoOwnerForm.get('socialCard').value,
-        birthdate: this.createCoOwnerForm.get('birthdate')?.value,
-        //ownershipPercentage: this.createCoOwnerForm.get('ownershipPercentage')?.value
-      } as PersonBasicCommand,
+      } as CoOwnerIdentityInfo
     } as CreateCoOwnerCommand;
 
     this.lostPropertiesService

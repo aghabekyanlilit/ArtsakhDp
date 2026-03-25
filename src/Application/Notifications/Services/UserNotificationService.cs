@@ -77,7 +77,7 @@ public class UserNotificationService(
         if (!string.IsNullOrWhiteSpace(request.SocialCard))
         {
             var socialCard = request.SocialCard.Trim().ToLower();
-            query = query.Where(un => un.User.Person.SocialCard.ToLower().Contains(socialCard));
+            query = query.Where(un => un.User.Person.SocialCard != null && un.User.Person.SocialCard.ToLower().Contains(socialCard));
         }
 
         if (!string.IsNullOrWhiteSpace(request.FirstName))

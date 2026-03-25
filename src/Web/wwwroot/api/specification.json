@@ -6031,6 +6031,44 @@
         ]
       }
     },
+    "/api/PeopleCommands/self-merge": {
+      "post": {
+        "tags": [
+          "PeopleCommands"
+        ],
+        "operationId": "PeopleCommands_SelfMerge",
+        "requestBody": {
+          "x-name": "socialCard",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/PeopleCommands/complete-profile": {
       "post": {
         "tags": [
@@ -6055,6 +6093,13 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "Identity.IsLocalCitizen": {
+                    "type": "boolean"
+                  },
+                  "Identity.SocialCard": {
+                    "type": "string",
+                    "nullable": true
+                  },
                   "Identity.IdentityDocumentType": {
                     "type": "string",
                     "nullable": true
@@ -6287,14 +6332,14 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "Basic.IsLocalCitizen": {
-                    "type": "boolean"
-                  },
-                  "Basic.SocialCard": {
+                  "Basic.Birthdate": {
                     "type": "string",
                     "nullable": true
                   },
-                  "Basic.Birthdate": {
+                  "Identity.IsLocalCitizen": {
+                    "type": "boolean"
+                  },
+                  "Identity.SocialCard": {
                     "type": "string",
                     "nullable": true
                   },
@@ -6529,14 +6574,14 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "Basic.IsLocalCitizen": {
-                    "type": "boolean"
-                  },
-                  "Basic.SocialCard": {
+                  "Basic.Birthdate": {
                     "type": "string",
                     "nullable": true
                   },
-                  "Basic.Birthdate": {
+                  "Identity.IsLocalCitizen": {
+                    "type": "boolean"
+                  },
+                  "Identity.SocialCard": {
                     "type": "string",
                     "nullable": true
                   },
@@ -7901,6 +7946,42 @@
         ]
       }
     },
+    "/api/PeopleQueries/check-social-card/{socialCard}": {
+      "get": {
+        "tags": [
+          "PeopleQueries"
+        ],
+        "operationId": "PeopleQueries_CheckSocialCard",
+        "parameters": [
+          {
+            "name": "socialCard",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckSocialCardResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/PersonFiles": {
       "delete": {
         "tags": [
@@ -8206,14 +8287,14 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "Person.Basic.IsLocalCitizen": {
-                    "type": "boolean"
-                  },
-                  "Person.Basic.SocialCard": {
+                  "Person.Basic.Birthdate": {
                     "type": "string",
                     "nullable": true
                   },
-                  "Person.Basic.Birthdate": {
+                  "Person.Identity.IsLocalCitizen": {
+                    "type": "boolean"
+                  },
+                  "Person.Identity.SocialCard": {
                     "type": "string",
                     "nullable": true
                   },
@@ -8439,14 +8520,14 @@
                     "type": "string",
                     "nullable": true
                   },
-                  "PersonRequest.Basic.IsLocalCitizen": {
-                    "type": "boolean"
-                  },
-                  "PersonRequest.Basic.SocialCard": {
+                  "PersonRequest.Basic.Birthdate": {
                     "type": "string",
                     "nullable": true
                   },
-                  "PersonRequest.Basic.Birthdate": {
+                  "PersonRequest.Identity.IsLocalCitizen": {
+                    "type": "boolean"
+                  },
+                  "PersonRequest.Identity.SocialCard": {
                     "type": "string",
                     "nullable": true
                   },
@@ -10694,7 +10775,8 @@
             "type": "string"
           },
           "socialCard": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "ownershipPercentage": {
             "type": "number",
@@ -11557,7 +11639,8 @@
             "type": "string"
           },
           "socialCard": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "ownershipPercentage": {
             "type": "number",
@@ -11576,6 +11659,9 @@
         "properties": {
           "basic": {
             "$ref": "#/components/schemas/PersonBasicCommand"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/CoOwnerIdentityInfo"
           }
         }
       },
@@ -11585,12 +11671,6 @@
         "properties": {
           "name": {
             "$ref": "#/components/schemas/PersonNameInfo"
-          },
-          "isLocalCitizen": {
-            "type": "boolean"
-          },
-          "socialCard": {
-            "type": "string"
           },
           "birthdate": {
             "type": "string"
@@ -11615,6 +11695,18 @@
           }
         }
       },
+      "CoOwnerIdentityInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "isLocalCitizen": {
+            "type": "boolean"
+          },
+          "socialCard": {
+            "type": "string"
+          }
+        }
+      },
       "UpdateCoOwnerCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -11625,6 +11717,9 @@
           },
           "basic": {
             "$ref": "#/components/schemas/PersonBasicCommand"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/CoOwnerIdentityInfo"
           }
         }
       },
@@ -13661,7 +13756,8 @@
             "type": "string"
           },
           "socialCard": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "isRead": {
             "type": "boolean"
@@ -13772,7 +13868,8 @@
             "nullable": true
           },
           "isPreverified": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           },
           "identityDocumentType": {
             "nullable": true,
@@ -13865,7 +13962,8 @@
             "type": "string"
           },
           "isLocalCitizen": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           },
           "socialCard": {
             "type": "string",
@@ -14072,7 +14170,8 @@
             "format": "date-time"
           },
           "socialCard": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -14214,6 +14313,20 @@
           }
         }
       },
+      "CheckSocialCardResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "hasUser": {
+            "type": "boolean"
+          }
+        }
+      },
       "DeletePersonFileCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -14289,19 +14402,23 @@
             "type": "string"
           },
           "mergedPersonSocialCard": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "mergedPersonOldSocialCard": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "retainedPersonFullName": {
             "type": "string"
           },
           "retainedPersonSocialCard": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "retainedPersonOldSocialCard": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "mergedAt": {
             "type": "string",

@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Commands.Update;
@@ -19,20 +19,42 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
                 .NotNull().WithMessage(ValidationMessage.NotEmpty)
                 .SetValidator(new PersonBasicCommandValidator());
 
-        When(x => x.Basic.IsLocalCitizen, () =>
+        When(x => x.Identity.IsLocalCitizen, () =>
         {
-            RuleFor(x => x.Basic.SocialCard)
+            RuleFor(x => x.Identity.SocialCard)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty().WithMessage(ValidationMessage.SocialCardRequiredForLocal)
                 .Matches(ValidationPattern.SocialCard)
                 .WithMessage(ValidationMessage.InvalidSocialCard)
                 .MustAsync((person, socialCard, cancellationToken) => BeUniqueSocialCard(socialCard, _excludePersonId, cancellationToken))
                 .WithMessage(ValidationMessage.SocialCardExists);
+
+            RuleFor(x => x.Identity.SocialCard)
+                .MustAsync(async (command, socialCard, cancellationToken) =>
+                {
+                    var person = await _context.People
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(p => p.Id == _excludePersonId, cancellationToken);
+
+                    if (person == null)
+                        return true;
+
+                    if (!string.Equals(person.SocialCard, socialCard, StringComparison.Ordinal))
+                    {
+                        bool hasRelationships = await _context.PersonRelationships
+                            .AnyAsync(r => r.ToPersonId == person.Id, cancellationToken);
+
+                        return !hasRelationships;
+                    }
+
+                    return true;
+                })
+                .WithMessage(ValidationMessage.SocialCardLinkedRelationships);
         });
 
-        When(x => !x.Basic.IsLocalCitizen, () =>
+        When(x => !x.Identity.IsLocalCitizen, () =>
         {
-            RuleFor(x => x.Basic.SocialCard)
+            RuleFor(x => x.Identity.SocialCard)
                 .Must(sc => string.IsNullOrWhiteSpace(sc))
                 .WithMessage(ValidationMessage.SocialCardMustBeEmptyForNonLocal);
         });

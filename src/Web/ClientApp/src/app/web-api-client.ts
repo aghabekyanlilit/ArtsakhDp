@@ -6883,9 +6883,10 @@ export class NotificationsClient implements INotificationsClient {
 }
 
 export interface IPeopleCommandsClient {
-    peopleCommands_CompleteProfile(id: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void>;
-    peopleCommands_UpdatePerson(id: string | null | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void>;
-    peopleCommands_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
+    peopleCommands_SelfMerge(socialCard: string): Observable<string>;
+    peopleCommands_CompleteProfile(id: string | null | undefined, identity_IsLocalCitizen: boolean | undefined, identity_SocialCard: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void>;
+    peopleCommands_UpdatePerson(id: string | null | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IsLocalCitizen: boolean | undefined, identity_SocialCard: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void>;
+    peopleCommands_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IsLocalCitizen: boolean | undefined, identity_SocialCard: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     peopleCommands_UpdateLanguageNames(request: UpdatePersonNameCommand): Observable<void>;
     peopleCommands_ChangeVerificationStatus(request: ChangeVerificationStatusCommand): Observable<FileResponse>;
     peopleCommands_UpsertPersonTranslations(personId: string, translations: PersonTranslationDto[]): Observable<void>;
@@ -6904,13 +6905,72 @@ export class PeopleCommandsClient implements IPeopleCommandsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    peopleCommands_CompleteProfile(id: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void> {
+    peopleCommands_SelfMerge(socialCard: string): Observable<string> {
+        let url_ = this.baseUrl + "/api/PeopleCommands/self-merge";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(socialCard);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleCommands_SelfMerge(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleCommands_SelfMerge(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processPeopleCommands_SelfMerge(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    peopleCommands_CompleteProfile(id: string | null | undefined, identity_IsLocalCitizen: boolean | undefined, identity_SocialCard: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/PeopleCommands/complete-profile?";
         if (id !== undefined && id !== null)
             url_ += "id=" + encodeURIComponent("" + id) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = new FormData();
+        if (identity_IsLocalCitizen === null || identity_IsLocalCitizen === undefined)
+            throw new Error("The parameter 'identity_IsLocalCitizen' cannot be null.");
+        else
+            content_.append("Identity.IsLocalCitizen", identity_IsLocalCitizen.toString());
+        if (identity_SocialCard !== null && identity_SocialCard !== undefined)
+            content_.append("Identity.SocialCard", identity_SocialCard.toString());
         if (identity_IdentityDocumentType !== null && identity_IdentityDocumentType !== undefined)
             content_.append("Identity.IdentityDocumentType", identity_IdentityDocumentType.toString());
         if (identity_IdentityDocumentNumber !== null && identity_IdentityDocumentNumber !== undefined)
@@ -7044,7 +7104,7 @@ export class PeopleCommandsClient implements IPeopleCommandsClient {
         return _observableOf(null as any);
     }
 
-    peopleCommands_UpdatePerson(id: string | null | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void> {
+    peopleCommands_UpdatePerson(id: string | null | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IsLocalCitizen: boolean | undefined, identity_SocialCard: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/PeopleCommands?";
         if (id !== undefined && id !== null)
             url_ += "id=" + encodeURIComponent("" + id) + "&";
@@ -7059,14 +7119,14 @@ export class PeopleCommandsClient implements IPeopleCommandsClient {
             content_.append("Basic.Name.LastName", basic_Name_LastName.toString());
         if (basic_Name_MiddleName !== null && basic_Name_MiddleName !== undefined)
             content_.append("Basic.Name.MiddleName", basic_Name_MiddleName.toString());
-        if (basic_IsLocalCitizen === null || basic_IsLocalCitizen === undefined)
-            throw new Error("The parameter 'basic_IsLocalCitizen' cannot be null.");
-        else
-            content_.append("Basic.IsLocalCitizen", basic_IsLocalCitizen.toString());
-        if (basic_SocialCard !== null && basic_SocialCard !== undefined)
-            content_.append("Basic.SocialCard", basic_SocialCard.toString());
         if (basic_Birthdate !== null && basic_Birthdate !== undefined)
             content_.append("Basic.Birthdate", basic_Birthdate.toString());
+        if (identity_IsLocalCitizen === null || identity_IsLocalCitizen === undefined)
+            throw new Error("The parameter 'identity_IsLocalCitizen' cannot be null.");
+        else
+            content_.append("Identity.IsLocalCitizen", identity_IsLocalCitizen.toString());
+        if (identity_SocialCard !== null && identity_SocialCard !== undefined)
+            content_.append("Identity.SocialCard", identity_SocialCard.toString());
         if (identity_IdentityDocumentType !== null && identity_IdentityDocumentType !== undefined)
             content_.append("Identity.IdentityDocumentType", identity_IdentityDocumentType.toString());
         if (identity_IdentityDocumentNumber !== null && identity_IdentityDocumentNumber !== undefined)
@@ -7200,7 +7260,7 @@ export class PeopleCommandsClient implements IPeopleCommandsClient {
         return _observableOf(null as any);
     }
 
-    peopleCommands_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_IsLocalCitizen: boolean | undefined, basic_SocialCard: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
+    peopleCommands_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IsLocalCitizen: boolean | undefined, identity_SocialCard: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/PeopleCommands/family-member-details?";
         if (id === null)
             throw new Error("The parameter 'id' cannot be null.");
@@ -7217,14 +7277,14 @@ export class PeopleCommandsClient implements IPeopleCommandsClient {
             content_.append("Basic.Name.LastName", basic_Name_LastName.toString());
         if (basic_Name_MiddleName !== null && basic_Name_MiddleName !== undefined)
             content_.append("Basic.Name.MiddleName", basic_Name_MiddleName.toString());
-        if (basic_IsLocalCitizen === null || basic_IsLocalCitizen === undefined)
-            throw new Error("The parameter 'basic_IsLocalCitizen' cannot be null.");
-        else
-            content_.append("Basic.IsLocalCitizen", basic_IsLocalCitizen.toString());
-        if (basic_SocialCard !== null && basic_SocialCard !== undefined)
-            content_.append("Basic.SocialCard", basic_SocialCard.toString());
         if (basic_Birthdate !== null && basic_Birthdate !== undefined)
             content_.append("Basic.Birthdate", basic_Birthdate.toString());
+        if (identity_IsLocalCitizen === null || identity_IsLocalCitizen === undefined)
+            throw new Error("The parameter 'identity_IsLocalCitizen' cannot be null.");
+        else
+            content_.append("Identity.IsLocalCitizen", identity_IsLocalCitizen.toString());
+        if (identity_SocialCard !== null && identity_SocialCard !== undefined)
+            content_.append("Identity.SocialCard", identity_SocialCard.toString());
         if (identity_IdentityDocumentType !== null && identity_IdentityDocumentType !== undefined)
             content_.append("Identity.IdentityDocumentType", identity_IdentityDocumentType.toString());
         if (identity_IdentityDocumentNumber !== null && identity_IdentityDocumentNumber !== undefined)
@@ -7509,6 +7569,7 @@ export interface IPeopleQueriesClient {
     peopleQueries_GetPersonTranslations(personId: string): Observable<PersonTranslationsResponse>;
     peopleQueries_GetBySocialCard(language: Language | undefined, socialCard: string | undefined): Observable<PersonSearchMinimalResponse>;
     peopleQueries_GetPersonNameAndPhoto(personId: string | undefined, language: Language | undefined): Observable<PersonNamePhotoResponse>;
+    peopleQueries_CheckSocialCard(socialCard: string): Observable<CheckSocialCardResponse>;
 }
 
 @Injectable({
@@ -8210,6 +8271,57 @@ export class PeopleQueriesClient implements IPeopleQueriesClient {
         }
         return _observableOf(null as any);
     }
+
+    peopleQueries_CheckSocialCard(socialCard: string): Observable<CheckSocialCardResponse> {
+        let url_ = this.baseUrl + "/api/PeopleQueries/check-social-card/{socialCard}";
+        if (socialCard === undefined || socialCard === null)
+            throw new Error("The parameter 'socialCard' must be defined.");
+        url_ = url_.replace("{socialCard}", encodeURIComponent("" + socialCard));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleQueries_CheckSocialCard(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleQueries_CheckSocialCard(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CheckSocialCardResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CheckSocialCardResponse>;
+        }));
+    }
+
+    protected processPeopleQueries_CheckSocialCard(response: HttpResponseBase): Observable<CheckSocialCardResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = CheckSocialCardResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export interface IPersonFilesClient {
@@ -8445,8 +8557,8 @@ export class PersonMergeClient implements IPersonMergeClient {
 
 export interface IPersonRelationshipsClient {
     personRelationships_AttachFamilyMember(request: AttachFamilyMemberRequest): Observable<Result>;
-    personRelationships_AddFamilyMember(ownerPersonId: string | null | undefined, person_Basic_Name_Language: string | null | undefined, person_Basic_Name_FirstName: string | null | undefined, person_Basic_Name_LastName: string | null | undefined, person_Basic_Name_MiddleName: string | null | undefined, person_Basic_IsLocalCitizen: boolean | undefined, person_Basic_SocialCard: string | null | undefined, person_Basic_Birthdate: string | null | undefined, person_Identity_IdentityDocumentType: string | null | undefined, person_Identity_IdentityDocumentNumber: string | null | undefined, person_Identity_DocumentIssueDate: string | null | undefined, person_Identity_DocumentExpiryDate: string | null | undefined, person_Identity_DocumentIssuer: string | null | undefined, person_Identity_Gender: string | null | undefined, person_Address_AddressMatches: boolean | undefined, person_Address_RegistrationAddress_Id: string | null | undefined, person_Address_RegistrationAddress_RepublicId: string | null | undefined, person_Address_RegistrationAddress_ProvinceId: string | null | undefined, person_Address_RegistrationAddress_CommunityId: string | null | undefined, person_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, person_Address_ResidentialAddress_Id: string | null | undefined, person_Address_ResidentialAddress_RepublicId: string | null | undefined, person_Address_ResidentialAddress_ProvinceId: string | null | undefined, person_Address_ResidentialAddress_CommunityId: string | null | undefined, person_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, person_Address_Birthplace_Id: string | null | undefined, person_Address_Birthplace_RepublicId: string | null | undefined, person_Address_Birthplace_ProvinceId: string | null | undefined, person_Address_Birthplace_CommunityId: string | null | undefined, person_Address_Birthplace_StreetAndNumber: string | null | undefined, person_Common_Education: string | null | undefined, person_Common_Degree: string | null | undefined, person_Common_Profession: string | null | undefined, person_Common_Occupation: string | null | undefined, person_Common_StudyInstitution: string | null | undefined, person_Common_HealthCondition: string | null | undefined, person_Common_DependentsCount: number | null | undefined, person_Common_FatherTribeName: string | null | undefined, person_Common_MotherTribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
-    personRelationships_UpdateFamilyMemberRelationship(fromPersonId: string | null | undefined, toPersonId: string | undefined, personRequest_Basic_Name_Language: string | null | undefined, personRequest_Basic_Name_FirstName: string | null | undefined, personRequest_Basic_Name_LastName: string | null | undefined, personRequest_Basic_Name_MiddleName: string | null | undefined, personRequest_Basic_IsLocalCitizen: boolean | undefined, personRequest_Basic_SocialCard: string | null | undefined, personRequest_Basic_Birthdate: string | null | undefined, personRequest_Identity_IdentityDocumentType: string | null | undefined, personRequest_Identity_IdentityDocumentNumber: string | null | undefined, personRequest_Identity_DocumentIssueDate: string | null | undefined, personRequest_Identity_DocumentExpiryDate: string | null | undefined, personRequest_Identity_DocumentIssuer: string | null | undefined, personRequest_Identity_Gender: string | null | undefined, personRequest_Address_AddressMatches: boolean | undefined, personRequest_Address_RegistrationAddress_Id: string | null | undefined, personRequest_Address_RegistrationAddress_RepublicId: string | null | undefined, personRequest_Address_RegistrationAddress_ProvinceId: string | null | undefined, personRequest_Address_RegistrationAddress_CommunityId: string | null | undefined, personRequest_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, personRequest_Address_ResidentialAddress_Id: string | null | undefined, personRequest_Address_ResidentialAddress_RepublicId: string | null | undefined, personRequest_Address_ResidentialAddress_ProvinceId: string | null | undefined, personRequest_Address_ResidentialAddress_CommunityId: string | null | undefined, personRequest_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, personRequest_Address_Birthplace_Id: string | null | undefined, personRequest_Address_Birthplace_RepublicId: string | null | undefined, personRequest_Address_Birthplace_ProvinceId: string | null | undefined, personRequest_Address_Birthplace_CommunityId: string | null | undefined, personRequest_Address_Birthplace_StreetAndNumber: string | null | undefined, personRequest_Common_Education: string | null | undefined, personRequest_Common_Degree: string | null | undefined, personRequest_Common_Profession: string | null | undefined, personRequest_Common_Occupation: string | null | undefined, personRequest_Common_StudyInstitution: string | null | undefined, personRequest_Common_HealthCondition: string | null | undefined, personRequest_Common_DependentsCount: number | null | undefined, personRequest_Common_FatherTribeName: string | null | undefined, personRequest_Common_MotherTribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
+    personRelationships_AddFamilyMember(ownerPersonId: string | null | undefined, person_Basic_Name_Language: string | null | undefined, person_Basic_Name_FirstName: string | null | undefined, person_Basic_Name_LastName: string | null | undefined, person_Basic_Name_MiddleName: string | null | undefined, person_Basic_Birthdate: string | null | undefined, person_Identity_IsLocalCitizen: boolean | undefined, person_Identity_SocialCard: string | null | undefined, person_Identity_IdentityDocumentType: string | null | undefined, person_Identity_IdentityDocumentNumber: string | null | undefined, person_Identity_DocumentIssueDate: string | null | undefined, person_Identity_DocumentExpiryDate: string | null | undefined, person_Identity_DocumentIssuer: string | null | undefined, person_Identity_Gender: string | null | undefined, person_Address_AddressMatches: boolean | undefined, person_Address_RegistrationAddress_Id: string | null | undefined, person_Address_RegistrationAddress_RepublicId: string | null | undefined, person_Address_RegistrationAddress_ProvinceId: string | null | undefined, person_Address_RegistrationAddress_CommunityId: string | null | undefined, person_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, person_Address_ResidentialAddress_Id: string | null | undefined, person_Address_ResidentialAddress_RepublicId: string | null | undefined, person_Address_ResidentialAddress_ProvinceId: string | null | undefined, person_Address_ResidentialAddress_CommunityId: string | null | undefined, person_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, person_Address_Birthplace_Id: string | null | undefined, person_Address_Birthplace_RepublicId: string | null | undefined, person_Address_Birthplace_ProvinceId: string | null | undefined, person_Address_Birthplace_CommunityId: string | null | undefined, person_Address_Birthplace_StreetAndNumber: string | null | undefined, person_Common_Education: string | null | undefined, person_Common_Degree: string | null | undefined, person_Common_Profession: string | null | undefined, person_Common_Occupation: string | null | undefined, person_Common_StudyInstitution: string | null | undefined, person_Common_HealthCondition: string | null | undefined, person_Common_DependentsCount: number | null | undefined, person_Common_FatherTribeName: string | null | undefined, person_Common_MotherTribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
+    personRelationships_UpdateFamilyMemberRelationship(fromPersonId: string | null | undefined, toPersonId: string | undefined, personRequest_Basic_Name_Language: string | null | undefined, personRequest_Basic_Name_FirstName: string | null | undefined, personRequest_Basic_Name_LastName: string | null | undefined, personRequest_Basic_Name_MiddleName: string | null | undefined, personRequest_Basic_Birthdate: string | null | undefined, personRequest_Identity_IsLocalCitizen: boolean | undefined, personRequest_Identity_SocialCard: string | null | undefined, personRequest_Identity_IdentityDocumentType: string | null | undefined, personRequest_Identity_IdentityDocumentNumber: string | null | undefined, personRequest_Identity_DocumentIssueDate: string | null | undefined, personRequest_Identity_DocumentExpiryDate: string | null | undefined, personRequest_Identity_DocumentIssuer: string | null | undefined, personRequest_Identity_Gender: string | null | undefined, personRequest_Address_AddressMatches: boolean | undefined, personRequest_Address_RegistrationAddress_Id: string | null | undefined, personRequest_Address_RegistrationAddress_RepublicId: string | null | undefined, personRequest_Address_RegistrationAddress_ProvinceId: string | null | undefined, personRequest_Address_RegistrationAddress_CommunityId: string | null | undefined, personRequest_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, personRequest_Address_ResidentialAddress_Id: string | null | undefined, personRequest_Address_ResidentialAddress_RepublicId: string | null | undefined, personRequest_Address_ResidentialAddress_ProvinceId: string | null | undefined, personRequest_Address_ResidentialAddress_CommunityId: string | null | undefined, personRequest_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, personRequest_Address_Birthplace_Id: string | null | undefined, personRequest_Address_Birthplace_RepublicId: string | null | undefined, personRequest_Address_Birthplace_ProvinceId: string | null | undefined, personRequest_Address_Birthplace_CommunityId: string | null | undefined, personRequest_Address_Birthplace_StreetAndNumber: string | null | undefined, personRequest_Common_Education: string | null | undefined, personRequest_Common_Degree: string | null | undefined, personRequest_Common_Profession: string | null | undefined, personRequest_Common_Occupation: string | null | undefined, personRequest_Common_StudyInstitution: string | null | undefined, personRequest_Common_HealthCondition: string | null | undefined, personRequest_Common_DependentsCount: number | null | undefined, personRequest_Common_FatherTribeName: string | null | undefined, personRequest_Common_MotherTribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result>;
     personRelationships_GetFamilyMemberDetailById(fromPersonId: string | null | undefined, toPersonId: string | undefined): Observable<FamilyMemberDetailResponse>;
     personRelationships_UpdateRelationshipType(request: UpdateRelationshipTypeCommand): Observable<FileResponse>;
     personRelationships_GetFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | null | undefined, minFamilyMembersCount: number | null | undefined, maxFamilyMembersCount: number | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse>;
@@ -8528,7 +8640,7 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
         return _observableOf(null as any);
     }
 
-    personRelationships_AddFamilyMember(ownerPersonId: string | null | undefined, person_Basic_Name_Language: string | null | undefined, person_Basic_Name_FirstName: string | null | undefined, person_Basic_Name_LastName: string | null | undefined, person_Basic_Name_MiddleName: string | null | undefined, person_Basic_IsLocalCitizen: boolean | undefined, person_Basic_SocialCard: string | null | undefined, person_Basic_Birthdate: string | null | undefined, person_Identity_IdentityDocumentType: string | null | undefined, person_Identity_IdentityDocumentNumber: string | null | undefined, person_Identity_DocumentIssueDate: string | null | undefined, person_Identity_DocumentExpiryDate: string | null | undefined, person_Identity_DocumentIssuer: string | null | undefined, person_Identity_Gender: string | null | undefined, person_Address_AddressMatches: boolean | undefined, person_Address_RegistrationAddress_Id: string | null | undefined, person_Address_RegistrationAddress_RepublicId: string | null | undefined, person_Address_RegistrationAddress_ProvinceId: string | null | undefined, person_Address_RegistrationAddress_CommunityId: string | null | undefined, person_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, person_Address_ResidentialAddress_Id: string | null | undefined, person_Address_ResidentialAddress_RepublicId: string | null | undefined, person_Address_ResidentialAddress_ProvinceId: string | null | undefined, person_Address_ResidentialAddress_CommunityId: string | null | undefined, person_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, person_Address_Birthplace_Id: string | null | undefined, person_Address_Birthplace_RepublicId: string | null | undefined, person_Address_Birthplace_ProvinceId: string | null | undefined, person_Address_Birthplace_CommunityId: string | null | undefined, person_Address_Birthplace_StreetAndNumber: string | null | undefined, person_Common_Education: string | null | undefined, person_Common_Degree: string | null | undefined, person_Common_Profession: string | null | undefined, person_Common_Occupation: string | null | undefined, person_Common_StudyInstitution: string | null | undefined, person_Common_HealthCondition: string | null | undefined, person_Common_DependentsCount: number | null | undefined, person_Common_FatherTribeName: string | null | undefined, person_Common_MotherTribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result> {
+    personRelationships_AddFamilyMember(ownerPersonId: string | null | undefined, person_Basic_Name_Language: string | null | undefined, person_Basic_Name_FirstName: string | null | undefined, person_Basic_Name_LastName: string | null | undefined, person_Basic_Name_MiddleName: string | null | undefined, person_Basic_Birthdate: string | null | undefined, person_Identity_IsLocalCitizen: boolean | undefined, person_Identity_SocialCard: string | null | undefined, person_Identity_IdentityDocumentType: string | null | undefined, person_Identity_IdentityDocumentNumber: string | null | undefined, person_Identity_DocumentIssueDate: string | null | undefined, person_Identity_DocumentExpiryDate: string | null | undefined, person_Identity_DocumentIssuer: string | null | undefined, person_Identity_Gender: string | null | undefined, person_Address_AddressMatches: boolean | undefined, person_Address_RegistrationAddress_Id: string | null | undefined, person_Address_RegistrationAddress_RepublicId: string | null | undefined, person_Address_RegistrationAddress_ProvinceId: string | null | undefined, person_Address_RegistrationAddress_CommunityId: string | null | undefined, person_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, person_Address_ResidentialAddress_Id: string | null | undefined, person_Address_ResidentialAddress_RepublicId: string | null | undefined, person_Address_ResidentialAddress_ProvinceId: string | null | undefined, person_Address_ResidentialAddress_CommunityId: string | null | undefined, person_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, person_Address_Birthplace_Id: string | null | undefined, person_Address_Birthplace_RepublicId: string | null | undefined, person_Address_Birthplace_ProvinceId: string | null | undefined, person_Address_Birthplace_CommunityId: string | null | undefined, person_Address_Birthplace_StreetAndNumber: string | null | undefined, person_Common_Education: string | null | undefined, person_Common_Degree: string | null | undefined, person_Common_Profession: string | null | undefined, person_Common_Occupation: string | null | undefined, person_Common_StudyInstitution: string | null | undefined, person_Common_HealthCondition: string | null | undefined, person_Common_DependentsCount: number | null | undefined, person_Common_FatherTribeName: string | null | undefined, person_Common_MotherTribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result> {
         let url_ = this.baseUrl + "/api/PersonRelationships/family-member";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -8543,14 +8655,14 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             content_.append("Person.Basic.Name.LastName", person_Basic_Name_LastName.toString());
         if (person_Basic_Name_MiddleName !== null && person_Basic_Name_MiddleName !== undefined)
             content_.append("Person.Basic.Name.MiddleName", person_Basic_Name_MiddleName.toString());
-        if (person_Basic_IsLocalCitizen === null || person_Basic_IsLocalCitizen === undefined)
-            throw new Error("The parameter 'person_Basic_IsLocalCitizen' cannot be null.");
-        else
-            content_.append("Person.Basic.IsLocalCitizen", person_Basic_IsLocalCitizen.toString());
-        if (person_Basic_SocialCard !== null && person_Basic_SocialCard !== undefined)
-            content_.append("Person.Basic.SocialCard", person_Basic_SocialCard.toString());
         if (person_Basic_Birthdate !== null && person_Basic_Birthdate !== undefined)
             content_.append("Person.Basic.Birthdate", person_Basic_Birthdate.toString());
+        if (person_Identity_IsLocalCitizen === null || person_Identity_IsLocalCitizen === undefined)
+            throw new Error("The parameter 'person_Identity_IsLocalCitizen' cannot be null.");
+        else
+            content_.append("Person.Identity.IsLocalCitizen", person_Identity_IsLocalCitizen.toString());
+        if (person_Identity_SocialCard !== null && person_Identity_SocialCard !== undefined)
+            content_.append("Person.Identity.SocialCard", person_Identity_SocialCard.toString());
         if (person_Identity_IdentityDocumentType !== null && person_Identity_IdentityDocumentType !== undefined)
             content_.append("Person.Identity.IdentityDocumentType", person_Identity_IdentityDocumentType.toString());
         if (person_Identity_IdentityDocumentNumber !== null && person_Identity_IdentityDocumentNumber !== undefined)
@@ -8672,7 +8784,7 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
         return _observableOf(null as any);
     }
 
-    personRelationships_UpdateFamilyMemberRelationship(fromPersonId: string | null | undefined, toPersonId: string | undefined, personRequest_Basic_Name_Language: string | null | undefined, personRequest_Basic_Name_FirstName: string | null | undefined, personRequest_Basic_Name_LastName: string | null | undefined, personRequest_Basic_Name_MiddleName: string | null | undefined, personRequest_Basic_IsLocalCitizen: boolean | undefined, personRequest_Basic_SocialCard: string | null | undefined, personRequest_Basic_Birthdate: string | null | undefined, personRequest_Identity_IdentityDocumentType: string | null | undefined, personRequest_Identity_IdentityDocumentNumber: string | null | undefined, personRequest_Identity_DocumentIssueDate: string | null | undefined, personRequest_Identity_DocumentExpiryDate: string | null | undefined, personRequest_Identity_DocumentIssuer: string | null | undefined, personRequest_Identity_Gender: string | null | undefined, personRequest_Address_AddressMatches: boolean | undefined, personRequest_Address_RegistrationAddress_Id: string | null | undefined, personRequest_Address_RegistrationAddress_RepublicId: string | null | undefined, personRequest_Address_RegistrationAddress_ProvinceId: string | null | undefined, personRequest_Address_RegistrationAddress_CommunityId: string | null | undefined, personRequest_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, personRequest_Address_ResidentialAddress_Id: string | null | undefined, personRequest_Address_ResidentialAddress_RepublicId: string | null | undefined, personRequest_Address_ResidentialAddress_ProvinceId: string | null | undefined, personRequest_Address_ResidentialAddress_CommunityId: string | null | undefined, personRequest_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, personRequest_Address_Birthplace_Id: string | null | undefined, personRequest_Address_Birthplace_RepublicId: string | null | undefined, personRequest_Address_Birthplace_ProvinceId: string | null | undefined, personRequest_Address_Birthplace_CommunityId: string | null | undefined, personRequest_Address_Birthplace_StreetAndNumber: string | null | undefined, personRequest_Common_Education: string | null | undefined, personRequest_Common_Degree: string | null | undefined, personRequest_Common_Profession: string | null | undefined, personRequest_Common_Occupation: string | null | undefined, personRequest_Common_StudyInstitution: string | null | undefined, personRequest_Common_HealthCondition: string | null | undefined, personRequest_Common_DependentsCount: number | null | undefined, personRequest_Common_FatherTribeName: string | null | undefined, personRequest_Common_MotherTribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result> {
+    personRelationships_UpdateFamilyMemberRelationship(fromPersonId: string | null | undefined, toPersonId: string | undefined, personRequest_Basic_Name_Language: string | null | undefined, personRequest_Basic_Name_FirstName: string | null | undefined, personRequest_Basic_Name_LastName: string | null | undefined, personRequest_Basic_Name_MiddleName: string | null | undefined, personRequest_Basic_Birthdate: string | null | undefined, personRequest_Identity_IsLocalCitizen: boolean | undefined, personRequest_Identity_SocialCard: string | null | undefined, personRequest_Identity_IdentityDocumentType: string | null | undefined, personRequest_Identity_IdentityDocumentNumber: string | null | undefined, personRequest_Identity_DocumentIssueDate: string | null | undefined, personRequest_Identity_DocumentExpiryDate: string | null | undefined, personRequest_Identity_DocumentIssuer: string | null | undefined, personRequest_Identity_Gender: string | null | undefined, personRequest_Address_AddressMatches: boolean | undefined, personRequest_Address_RegistrationAddress_Id: string | null | undefined, personRequest_Address_RegistrationAddress_RepublicId: string | null | undefined, personRequest_Address_RegistrationAddress_ProvinceId: string | null | undefined, personRequest_Address_RegistrationAddress_CommunityId: string | null | undefined, personRequest_Address_RegistrationAddress_StreetAndNumber: string | null | undefined, personRequest_Address_ResidentialAddress_Id: string | null | undefined, personRequest_Address_ResidentialAddress_RepublicId: string | null | undefined, personRequest_Address_ResidentialAddress_ProvinceId: string | null | undefined, personRequest_Address_ResidentialAddress_CommunityId: string | null | undefined, personRequest_Address_ResidentialAddress_StreetAndNumber: string | null | undefined, personRequest_Address_Birthplace_Id: string | null | undefined, personRequest_Address_Birthplace_RepublicId: string | null | undefined, personRequest_Address_Birthplace_ProvinceId: string | null | undefined, personRequest_Address_Birthplace_CommunityId: string | null | undefined, personRequest_Address_Birthplace_StreetAndNumber: string | null | undefined, personRequest_Common_Education: string | null | undefined, personRequest_Common_Degree: string | null | undefined, personRequest_Common_Profession: string | null | undefined, personRequest_Common_Occupation: string | null | undefined, personRequest_Common_StudyInstitution: string | null | undefined, personRequest_Common_HealthCondition: string | null | undefined, personRequest_Common_DependentsCount: number | null | undefined, personRequest_Common_FatherTribeName: string | null | undefined, personRequest_Common_MotherTribeName: string | null | undefined, relationshipType: string | null | undefined, files: FileParameter[] | null | undefined): Observable<Result> {
         let url_ = this.baseUrl + "/api/PersonRelationships/family-member";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -8691,14 +8803,14 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
             content_.append("PersonRequest.Basic.Name.LastName", personRequest_Basic_Name_LastName.toString());
         if (personRequest_Basic_Name_MiddleName !== null && personRequest_Basic_Name_MiddleName !== undefined)
             content_.append("PersonRequest.Basic.Name.MiddleName", personRequest_Basic_Name_MiddleName.toString());
-        if (personRequest_Basic_IsLocalCitizen === null || personRequest_Basic_IsLocalCitizen === undefined)
-            throw new Error("The parameter 'personRequest_Basic_IsLocalCitizen' cannot be null.");
-        else
-            content_.append("PersonRequest.Basic.IsLocalCitizen", personRequest_Basic_IsLocalCitizen.toString());
-        if (personRequest_Basic_SocialCard !== null && personRequest_Basic_SocialCard !== undefined)
-            content_.append("PersonRequest.Basic.SocialCard", personRequest_Basic_SocialCard.toString());
         if (personRequest_Basic_Birthdate !== null && personRequest_Basic_Birthdate !== undefined)
             content_.append("PersonRequest.Basic.Birthdate", personRequest_Basic_Birthdate.toString());
+        if (personRequest_Identity_IsLocalCitizen === null || personRequest_Identity_IsLocalCitizen === undefined)
+            throw new Error("The parameter 'personRequest_Identity_IsLocalCitizen' cannot be null.");
+        else
+            content_.append("PersonRequest.Identity.IsLocalCitizen", personRequest_Identity_IsLocalCitizen.toString());
+        if (personRequest_Identity_SocialCard !== null && personRequest_Identity_SocialCard !== undefined)
+            content_.append("PersonRequest.Identity.SocialCard", personRequest_Identity_SocialCard.toString());
         if (personRequest_Identity_IdentityDocumentType !== null && personRequest_Identity_IdentityDocumentType !== undefined)
             content_.append("PersonRequest.Identity.IdentityDocumentType", personRequest_Identity_IdentityDocumentType.toString());
         if (personRequest_Identity_IdentityDocumentNumber !== null && personRequest_Identity_IdentityDocumentNumber !== undefined)
@@ -11477,7 +11589,7 @@ export interface IBuildingDetailResponse extends IBuildingBaseResponse {
 export class OwnerResponse implements IOwnerResponse {
     id?: string;
     fullName?: string;
-    socialCard?: string;
+    socialCard?: string | undefined;
     ownershipPercentage?: number | undefined;
 
     constructor(data?: IOwnerResponse) {
@@ -11518,7 +11630,7 @@ export class OwnerResponse implements IOwnerResponse {
 export interface IOwnerResponse {
     id?: string;
     fullName?: string;
-    socialCard?: string;
+    socialCard?: string | undefined;
     ownershipPercentage?: number | undefined;
 }
 
@@ -13168,7 +13280,7 @@ export interface IUnblockUserCommand {
 export class CoOwnerResponse implements ICoOwnerResponse {
     id?: string;
     fullName?: string;
-    socialCard?: string;
+    socialCard?: string | undefined;
     ownershipPercentage?: number | undefined;
     birthdate?: Date;
 
@@ -13212,13 +13324,14 @@ export class CoOwnerResponse implements ICoOwnerResponse {
 export interface ICoOwnerResponse {
     id?: string;
     fullName?: string;
-    socialCard?: string;
+    socialCard?: string | undefined;
     ownershipPercentage?: number | undefined;
     birthdate?: Date;
 }
 
 export class CreateCoOwnerCommand implements ICreateCoOwnerCommand {
     basic?: PersonBasicCommand;
+    identity?: CoOwnerIdentityInfo;
 
     constructor(data?: ICreateCoOwnerCommand) {
         if (data) {
@@ -13232,6 +13345,7 @@ export class CreateCoOwnerCommand implements ICreateCoOwnerCommand {
     init(_data?: any) {
         if (_data) {
             this.basic = _data["basic"] ? PersonBasicCommand.fromJS(_data["basic"]) : <any>undefined;
+            this.identity = _data["identity"] ? CoOwnerIdentityInfo.fromJS(_data["identity"]) : <any>undefined;
         }
     }
 
@@ -13245,18 +13359,18 @@ export class CreateCoOwnerCommand implements ICreateCoOwnerCommand {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["basic"] = this.basic ? this.basic.toJSON() : <any>undefined;
+        data["identity"] = this.identity ? this.identity.toJSON() : <any>undefined;
         return data;
     }
 }
 
 export interface ICreateCoOwnerCommand {
     basic?: PersonBasicCommand;
+    identity?: CoOwnerIdentityInfo;
 }
 
 export class PersonBasicCommand implements IPersonBasicCommand {
     name?: PersonNameInfo;
-    isLocalCitizen?: boolean;
-    socialCard?: string;
     birthdate?: string;
 
     constructor(data?: IPersonBasicCommand) {
@@ -13271,8 +13385,6 @@ export class PersonBasicCommand implements IPersonBasicCommand {
     init(_data?: any) {
         if (_data) {
             this.name = _data["name"] ? PersonNameInfo.fromJS(_data["name"]) : <any>undefined;
-            this.isLocalCitizen = _data["isLocalCitizen"];
-            this.socialCard = _data["socialCard"];
             this.birthdate = _data["birthdate"];
         }
     }
@@ -13287,8 +13399,6 @@ export class PersonBasicCommand implements IPersonBasicCommand {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["name"] = this.name ? this.name.toJSON() : <any>undefined;
-        data["isLocalCitizen"] = this.isLocalCitizen;
-        data["socialCard"] = this.socialCard;
         data["birthdate"] = this.birthdate;
         return data;
     }
@@ -13296,8 +13406,6 @@ export class PersonBasicCommand implements IPersonBasicCommand {
 
 export interface IPersonBasicCommand {
     name?: PersonNameInfo;
-    isLocalCitizen?: boolean;
-    socialCard?: string;
     birthdate?: string;
 }
 
@@ -13349,9 +13457,50 @@ export interface IPersonNameInfo {
     middleName?: string;
 }
 
+export class CoOwnerIdentityInfo implements ICoOwnerIdentityInfo {
+    isLocalCitizen?: boolean;
+    socialCard?: string;
+
+    constructor(data?: ICoOwnerIdentityInfo) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.isLocalCitizen = _data["isLocalCitizen"];
+            this.socialCard = _data["socialCard"];
+        }
+    }
+
+    static fromJS(data: any): CoOwnerIdentityInfo {
+        data = typeof data === 'object' ? data : {};
+        let result = new CoOwnerIdentityInfo();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["isLocalCitizen"] = this.isLocalCitizen;
+        data["socialCard"] = this.socialCard;
+        return data;
+    }
+}
+
+export interface ICoOwnerIdentityInfo {
+    isLocalCitizen?: boolean;
+    socialCard?: string;
+}
+
 export class UpdateCoOwnerCommand implements IUpdateCoOwnerCommand {
     id?: string;
     basic?: PersonBasicCommand;
+    identity?: CoOwnerIdentityInfo;
 
     constructor(data?: IUpdateCoOwnerCommand) {
         if (data) {
@@ -13366,6 +13515,7 @@ export class UpdateCoOwnerCommand implements IUpdateCoOwnerCommand {
         if (_data) {
             this.id = _data["id"];
             this.basic = _data["basic"] ? PersonBasicCommand.fromJS(_data["basic"]) : <any>undefined;
+            this.identity = _data["identity"] ? CoOwnerIdentityInfo.fromJS(_data["identity"]) : <any>undefined;
         }
     }
 
@@ -13380,6 +13530,7 @@ export class UpdateCoOwnerCommand implements IUpdateCoOwnerCommand {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
         data["basic"] = this.basic ? this.basic.toJSON() : <any>undefined;
+        data["identity"] = this.identity ? this.identity.toJSON() : <any>undefined;
         return data;
     }
 }
@@ -13387,6 +13538,7 @@ export class UpdateCoOwnerCommand implements IUpdateCoOwnerCommand {
 export interface IUpdateCoOwnerCommand {
     id?: string;
     basic?: PersonBasicCommand;
+    identity?: CoOwnerIdentityInfo;
 }
 
 export class ResultOfCoOwnerResponse extends Result implements IResultOfCoOwnerResponse {
@@ -16979,7 +17131,7 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
     title?: string;
     body?: string | undefined;
     fullName?: string;
-    socialCard?: string;
+    socialCard?: string | undefined;
     isRead?: boolean;
     createdAt?: Date;
     createdByFullName?: string;
@@ -17052,7 +17204,7 @@ export interface IPersonalNotificationResponse {
     title?: string;
     body?: string | undefined;
     fullName?: string;
-    socialCard?: string;
+    socialCard?: string | undefined;
     isRead?: boolean;
     createdAt?: Date;
     createdByFullName?: string;
@@ -17219,7 +17371,7 @@ export class PersonResponse implements IPersonResponse {
     personId?: string;
     fullName?: string;
     socialCard?: string | undefined;
-    isPreverified?: boolean;
+    isPreverified?: boolean | undefined;
     identityDocumentType?: IdentityDocumentType | undefined;
     identityDocumentNumber?: string | undefined;
     birthdate?: Date | undefined;
@@ -17302,7 +17454,7 @@ export interface IPersonResponse {
     personId?: string;
     fullName?: string;
     socialCard?: string | undefined;
-    isPreverified?: boolean;
+    isPreverified?: boolean | undefined;
     identityDocumentType?: IdentityDocumentType | undefined;
     identityDocumentNumber?: string | undefined;
     birthdate?: Date | undefined;
@@ -17328,7 +17480,7 @@ export class PersonDetailBaseResponse implements IPersonDetailBaseResponse {
     firstName?: string;
     lastName?: string;
     middleName?: string;
-    isLocalCitizen?: boolean;
+    isLocalCitizen?: boolean | undefined;
     socialCard?: string | undefined;
     birthdate?: Date;
     identityDocumentType?: IdentityDocumentType;
@@ -17487,7 +17639,7 @@ export interface IPersonDetailBaseResponse {
     firstName?: string;
     lastName?: string;
     middleName?: string;
-    isLocalCitizen?: boolean;
+    isLocalCitizen?: boolean | undefined;
     socialCard?: string | undefined;
     birthdate?: Date;
     identityDocumentType?: IdentityDocumentType;
@@ -17608,7 +17760,7 @@ export class PersonSearchMinimalResponse implements IPersonSearchMinimalResponse
     id?: string;
     fullName?: string;
     birthdate?: Date;
-    socialCard?: string;
+    socialCard?: string | undefined;
 
     constructor(data?: IPersonSearchMinimalResponse) {
         if (data) {
@@ -17649,7 +17801,7 @@ export interface IPersonSearchMinimalResponse {
     id?: string;
     fullName?: string;
     birthdate?: Date;
-    socialCard?: string;
+    socialCard?: string | undefined;
 }
 
 export class PersonDetailResponse extends PersonDetailBaseResponse implements IPersonDetailResponse {
@@ -17903,6 +18055,46 @@ export interface IPersonNamePhotoResponse {
     profilePhoto?: FileMetadataResponse | undefined;
 }
 
+export class CheckSocialCardResponse implements ICheckSocialCardResponse {
+    personId?: string | undefined;
+    hasUser?: boolean;
+
+    constructor(data?: ICheckSocialCardResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.personId = _data["personId"];
+            this.hasUser = _data["hasUser"];
+        }
+    }
+
+    static fromJS(data: any): CheckSocialCardResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CheckSocialCardResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["personId"] = this.personId;
+        data["hasUser"] = this.hasUser;
+        return data;
+    }
+}
+
+export interface ICheckSocialCardResponse {
+    personId?: string | undefined;
+    hasUser?: boolean;
+}
+
 export class DeletePersonFileCommand implements IDeletePersonFileCommand {
     personId?: string | undefined;
     fileMetadataId?: string;
@@ -18051,11 +18243,11 @@ export class PersonMergeHistoryResponse implements IPersonMergeHistoryResponse {
     id?: string;
     mergedPersonId?: string;
     mergedPersonFullName?: string;
-    mergedPersonSocialCard?: string;
-    mergedPersonOldSocialCard?: string;
+    mergedPersonSocialCard?: string | undefined;
+    mergedPersonOldSocialCard?: string | undefined;
     retainedPersonFullName?: string;
-    retainedPersonSocialCard?: string;
-    retainedPersonOldSocialCard?: string;
+    retainedPersonSocialCard?: string | undefined;
+    retainedPersonOldSocialCard?: string | undefined;
     mergedAt?: Date;
     mergedByUser?: string;
     mergedByUserEmail?: string;
@@ -18113,11 +18305,11 @@ export interface IPersonMergeHistoryResponse {
     id?: string;
     mergedPersonId?: string;
     mergedPersonFullName?: string;
-    mergedPersonSocialCard?: string;
-    mergedPersonOldSocialCard?: string;
+    mergedPersonSocialCard?: string | undefined;
+    mergedPersonOldSocialCard?: string | undefined;
     retainedPersonFullName?: string;
-    retainedPersonSocialCard?: string;
-    retainedPersonOldSocialCard?: string;
+    retainedPersonSocialCard?: string | undefined;
+    retainedPersonOldSocialCard?: string | undefined;
     mergedAt?: Date;
     mergedByUser?: string;
     mergedByUserEmail?: string;

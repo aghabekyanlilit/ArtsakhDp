@@ -23,7 +23,7 @@ public class RegistrationService(
     {
         await context.BeginTransactionAsync();
 
-        var (personId, socialCard, personCreated, personUpdated) =
+        var (personId, personCreated, personUpdated) =
                await personCommandService.StartPersonProfileAsync(request, cancellationToken);
 
         var existingUser = await context.Users
@@ -59,7 +59,7 @@ public class RegistrationService(
                 EntityType.Person,
                 HistoryEventType.Created,
                 "PERSON_CREATED",
-                socialCard,
+                "",
                 cancellationToken);
         }
 
@@ -77,7 +77,7 @@ public class RegistrationService(
                 EntityType.Person,
                 HistoryEventType.Updated,
                 "PERSON_UPDATED",
-                socialCard,
+                "",
                 cancellationToken);
         }
 

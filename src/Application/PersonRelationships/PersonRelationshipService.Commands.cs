@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
@@ -75,7 +75,7 @@ public partial class PersonRelationshipService
         }
 
         await ValidateOwnerPersonForFamilyMemberAsync(
-            request.Person.Basic.SocialCard,
+            request.Person.Identity.SocialCard,
             ownerPersonId: ownerPersonId,
             cancellationToken: cancellationToken);
 
@@ -111,7 +111,7 @@ public partial class PersonRelationshipService
     {
         if (currentUserService.IsInRole(Roles.Customer))
         {
-            await ValidateOwnerPersonForFamilyMemberAsync(request.PersonRequest.Basic.SocialCard, cancellationToken: cancellationToken);
+            await ValidateOwnerPersonForFamilyMemberAsync(request.PersonRequest.Identity.SocialCard, cancellationToken: cancellationToken);
         }
 
         var fromPersonId = request.FromPersonId ?? CurrentPersonId;
