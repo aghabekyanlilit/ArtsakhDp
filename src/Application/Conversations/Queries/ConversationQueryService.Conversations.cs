@@ -211,8 +211,9 @@ public partial class ConversationQueryService
                         ? 0
                         : c.Conversation.Messages.Count(m =>
                             m.SenderId != currentUserId &&
-                            (c.UserParticipant?.LastReadAt != null ? m.CreatedAt > c.UserParticipant.LastReadAt : m.CreatedAt >= c.UserParticipant!.JoinedAt) &&
-                            (c.UserParticipant?.LeftAt == null || m.CreatedAt <= c.UserParticipant.LeftAt)),
+                            (c.UserParticipant == null || 
+                              ((c.UserParticipant.LastReadAt != null ? m.CreatedAt > c.UserParticipant.LastReadAt : m.CreatedAt >= c.UserParticipant.JoinedAt) &&
+                               (c.UserParticipant.LeftAt == null || m.CreatedAt <= c.UserParticipant.LeftAt)))),
                     IsGroupAdmin = c.IsCurrentUserAdmin,
                     IsLeft = c.UserParticipant?.LeftAt != null
                 };
