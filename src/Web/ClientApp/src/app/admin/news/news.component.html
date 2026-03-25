@@ -48,7 +48,7 @@
           (click)="drawer.toggle()"
           [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }"
         >
-          <mat-icon>filter_list</mat-icon>
+          <mat-icon> filter_list</mat-icon>
           {{ 'table.filters' | translate }}
           @if (activeFiltersCount() > 0) {
             ({{ activeFiltersCount() }})
