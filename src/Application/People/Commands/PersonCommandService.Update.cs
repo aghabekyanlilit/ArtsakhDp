@@ -357,7 +357,7 @@ public partial class PersonCommandService
         string socialCard,
         CancellationToken cancellationToken)
     {
-        bool wasLocalCitizen = person.IsLocalCitizen == true;
+        bool wasLocalCitizen = person.IsLocalCitizen != false;
         person.IsLocalCitizen = isLocalCitizen;
 
         if (isLocalCitizen)
