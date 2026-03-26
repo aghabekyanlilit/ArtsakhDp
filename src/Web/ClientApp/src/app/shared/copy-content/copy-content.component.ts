@@ -4,11 +4,12 @@ import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { TranslateService } from '@ngx-translate/core';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-copy-content',
   standalone: true,
-  imports: [MatIcon, MatIconButton],
+  imports: [MatIcon, MatIconButton, MatTooltip],
   templateUrl: './copy-content.component.html',
   styleUrl: './copy-content.component.css',
 })

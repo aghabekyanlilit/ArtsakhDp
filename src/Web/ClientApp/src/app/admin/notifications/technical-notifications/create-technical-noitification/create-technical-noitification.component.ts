@@ -148,7 +148,7 @@ export class CreateTechnicalNoitificationComponent {
     command.endDate = endDateValue ? this.#mergeDateAndTime(endDateValue, endTimeValue) : undefined;
 
     const dialogRef = this.#dialog.open(ConfirmDialogComponent);
-    dialogRef.componentInstance.message = this.#translate.instant(Messages.CONFIRM_TECHNICAL_NOTIFICATION);
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.CONFIRM_SUBMIT);
 
     dialogRef
       .afterClosed()
@@ -199,16 +199,22 @@ export class CreateTechnicalNoitificationComponent {
     const endDate = control.get('endDate')?.value;
     const endTime = control.get('endTime')?.value;
 
+    const errors: ValidationErrors = {};
+
     if (startDate && endDate) {
       const start = this.#mergeDateAndTime(startDate, startTime);
       const end = this.#mergeDateAndTime(endDate, endTime);
 
       if (end <= start) {
-        return { dateTimeRangeInvalid: true };
+        errors.dateTimeRangeInvalid = true;
+      }
+
+      if (end < new Date()) {
+        errors.endDateInPast = true;
       }
     }
 
-    return null;
+    return Object.keys(errors).length > 0 ? errors : null;
   }
 
   targetUserTypes = [

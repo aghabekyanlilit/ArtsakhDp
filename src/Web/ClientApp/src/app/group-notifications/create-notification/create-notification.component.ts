@@ -9,6 +9,7 @@ import {
   ViewChild,
   ChangeDetectorRef,
 } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import {
   MatStep,
   MatStepLabel,
@@ -30,9 +31,11 @@ import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { Editor, NgxEditorModule } from 'ngx-editor';
 import { GetReceiversQuery, GroupNotificationsService } from '../group-notifications.service';
-import { finalize } from 'rxjs';
+import { filter, finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, tap } from 'rxjs/operators';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { Messages } from '../../core/constants/messages';
 import {
   CreateNotificationByFilterCommand,
   Gender,
@@ -112,6 +115,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   private whiteSpace = inject(WhiteSpaceValidatorService);
   private location = inject(Location);
   private cdr = inject(ChangeDetectorRef);
+  private dialog = inject(MatDialog);
   public secondForm: FormGroup;
   protected firstForm: FormGroup;
   dataSource = new MatTableDataSource<PersonForNotificationResponse>([]);
@@ -345,35 +349,50 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       return;
     }
 
-    let command = new CreateNotificationByFilterCommand();
-    command.sendingTypes = [];
-    command.query = new GetPeopleForNotificationQuery();
-    command.title = this.secondForm.get('title').value;
-    command.body = this.secondForm.get('body').value;
-    if (!!this.secondForm.get('sendingTypes.email').value)
-      command.sendingTypes.push(NotificationSendingType.Email);
-    if (!!this.secondForm.get('sendingTypes.sms').value)
-      command.sendingTypes.push(NotificationSendingType.Sms);
-    command.query = new GetPeopleForNotificationQuery(this.receiversQueryParams());
-    command.query.language = this.languageService.currentLanguageEnum;
-    this.groupNotificationsService
-      .createNotification(command)
+    const dialogRef = this.dialog.open(ConfirmDialogComponent);
+    dialogRef.componentInstance.message = this.translate.instant(Messages.CONFIRM_SUBMIT);
+
+    dialogRef
+      .afterClosed()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        tap(() => this.router.navigate(['admin/group-notifications'])),
-        finalize(() => {
-          this.isLoading = false;
+        filter(Boolean),
+        tap(() => (this.isLoading = true)),
+        tap(() => {
+          let command = new CreateNotificationByFilterCommand();
+          command.sendingTypes = [];
+          command.query = new GetPeopleForNotificationQuery();
+          command.title = this.secondForm.get('title').value;
+          command.body = this.secondForm.get('body').value;
+          if (!!this.secondForm.get('sendingTypes.email').value)
+            command.sendingTypes.push(NotificationSendingType.Email);
+          if (!!this.secondForm.get('sendingTypes.sms').value)
+            command.sendingTypes.push(NotificationSendingType.Sms);
+          command.query = new GetPeopleForNotificationQuery(this.receiversQueryParams());
+          command.query.language = this.languageService.currentLanguageEnum;
+
+          this.groupNotificationsService
+            .createNotification(command)
+            .pipe(
+              takeUntilDestroyed(this.destroyRef),
+              tap(() => this.router.navigate(['admin/group-notifications'])),
+              finalize(() => {
+                this.isLoading = false;
+              }),
+            )
+            .subscribe();
+
+          this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: {
+              pageNumber: 1,
+              pageSize: this.pageSize,
+            },
+            queryParamsHandling: 'merge',
+          });
         }),
       )
       .subscribe();
-    this.router.navigate([], {
-      relativeTo: this.activatedRoute,
-      queryParams: {
-        pageNumber: 1,
-        pageSize: this.pageSize,
-      },
-      queryParamsHandling: 'merge',
-    });
   }
 
   findReceivers() {

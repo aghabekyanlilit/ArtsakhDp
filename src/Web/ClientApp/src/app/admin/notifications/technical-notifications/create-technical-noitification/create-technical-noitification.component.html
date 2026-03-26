@@ -132,6 +132,12 @@
       </div>
       }
 
+      @if (formGroup.hasError('endDateInPast')) {
+      <div class="error error-font mb-10">
+        {{ 'validationMessages.endDateInPast' | translate }}
+      </div>
+      }
+
       <div formGroupName="translations" class="w-100">
         <mat-tab-group>
           @for (lang of languages; track lang.key) {
