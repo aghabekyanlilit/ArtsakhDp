@@ -18,6 +18,7 @@ import { LanguageSupportService } from '../../core/services/language-support.ser
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
+import { Subject, takeUntil } from 'rxjs';
 
 export class AddressName {
   republic: string;
@@ -44,7 +45,6 @@ export class AddressName {
   styleUrl: './address-form.component.css',
 })
 export class AddressFormComponent implements OnInit {
-  @Input() formGroup!: FormGroup;
   @Input() republicFilter: RepublicFilter = RepublicFilter.All;
   @Input() showStreetAndNumberField?: boolean = true;
   @Input() columnStyle?: boolean;
@@ -60,6 +60,32 @@ export class AddressFormComponent implements OnInit {
   #languageService = inject(LanguageSupportService);
   #translateService = inject(TranslateService);
   private currentLanguage: Language;
+  private _formGroup!: FormGroup;
+  #formGroupDestroy$ = new Subject<void>();
+  #requestDestroy$ = new Subject<void>();
+
+  @Input() set formGroup(value: FormGroup) {
+    this.#formGroupDestroy$.next();
+    this._formGroup = value;
+
+    if (value) {
+      this.#requestDestroy$.next();
+      this.setupFormSubscriptions();
+
+      if (!value.get('republicId')?.value) {
+        this.provinces = [];
+        this.communities = [];
+        this.addressName = new AddressName();
+      } else if (!value.get('provinceId')?.value) {
+        this.communities = [];
+        this.addressName.community = '';
+      }
+    }
+  }
+
+  get formGroup(): FormGroup {
+    return this._formGroup;
+  }
 
   ngOnInit(): void {
     this.currentLanguage = this.#languageService.currentLanguageEnum;
@@ -68,6 +94,7 @@ export class AddressFormComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         tap((_) => {
+          this.#requestDestroy$.next();
           this.currentLanguage = this.#languageService.currentLanguageEnum;
 
           this.loadRepublics();
@@ -96,10 +123,13 @@ export class AddressFormComponent implements OnInit {
 
     this.loadRepublics();
     this.loadFormAddress();
+  }
 
+  setupFormSubscriptions() {
     this.formGroup
       .get('republicId')!
       .valueChanges.pipe(
+        takeUntil(this.#formGroupDestroy$),
         takeUntilDestroyed(this.destroyRef),
         tap((republicId) => {
           this.formGroup.get('provinceId')!.reset();
@@ -121,6 +151,7 @@ export class AddressFormComponent implements OnInit {
     this.formGroup
       .get('provinceId')!
       .valueChanges.pipe(
+        takeUntil(this.#formGroupDestroy$),
         takeUntilDestroyed(this.destroyRef),
         tap((provinceId) => {
           this.formGroup.get('communityId')!.reset();
@@ -140,6 +171,7 @@ export class AddressFormComponent implements OnInit {
     this.formGroup
       .get('communityId')!
       .valueChanges.pipe(
+        takeUntil(this.#formGroupDestroy$),
         takeUntilDestroyed(this.destroyRef),
         tap((communityId) => {
           if (communityId) {
@@ -158,9 +190,12 @@ export class AddressFormComponent implements OnInit {
   }
 
   loadRepublics() {
+    this.#requestDestroy$.next();
     this.#address
       .getRepublics(this.currentLanguage, this.republicFilter, 1, 10000000)
       .pipe(
+        takeUntil(this.#requestDestroy$),
+        takeUntilDestroyed(this.destroyRef),
         tap((republics) => {
           this.republics = republics.items;
           const currentRepublicId = this.formGroup.get('republicId')?.value;
@@ -186,6 +221,8 @@ export class AddressFormComponent implements OnInit {
     this.#address
       .getProvincesByRepublic(republicId, this.currentLanguage)
       .pipe(
+        takeUntil(this.#requestDestroy$),
+        takeUntilDestroyed(this.destroyRef),
         tap((provinces) => {
           this.provinces = provinces;
 
@@ -205,6 +242,8 @@ export class AddressFormComponent implements OnInit {
     this.#address
       .getCommunitiesByProvince(provinceId, this.currentLanguage, 1, 100000)
       .pipe(
+        takeUntil(this.#requestDestroy$),
+        takeUntilDestroyed(this.destroyRef),
         tap((communities) => {
           this.communities = communities;
 

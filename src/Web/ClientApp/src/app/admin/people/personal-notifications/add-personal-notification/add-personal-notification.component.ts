@@ -99,10 +99,7 @@ export class AddPersonalNotificationComponent {
     }
 
     const dialogRef = this.#dialog.open(ConfirmDialogComponent);
-    dialogRef.componentInstance.message = this.#translate.instant(
-      Messages.CONFIRM_PERSONAL_NOTIFICATION,
-      { name: this.data.fullName }
-    );
+    dialogRef.componentInstance.message = this.#translate.instant(Messages.CONFIRM_SUBMIT);
 
     dialogRef
       .afterClosed()

@@ -33,13 +33,6 @@ import { catchError, distinctUntilChanged, map, switchMap, tap } from 'rxjs/oper
 import { AddressFormComponent } from '../../shared/address-form/address-form.component';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import {
-  DateAdapter,
-  MAT_DATE_LOCALE,
-  MatNativeDateModule,
-  provideNativeDateAdapter,
-} from '@angular/material/core';
-import {
-  MatDatepickerModule,
   MatDatepickerToggle,
   MatDateRangeInput,
   MatDateRangePicker,
@@ -111,15 +104,10 @@ export interface StatusTab {
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css',
-  providers: [
-    DatePipe,
-  ],
+  providers: [DatePipe],
 })
 export class PeopleComponent implements OnInit {
-  constructor(
-    private _languageService: LanguageSupportService,
-  ) {
-  }
+  constructor(private _languageService: LanguageSupportService) {}
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
   showFiller = false;
@@ -478,7 +466,8 @@ export class PeopleComponent implements OnInit {
         concatMap((_) => {
           this.#router.navigated = false;
           return this.#router.navigate([], {
-            queryParams: this.#activatedRoute.snapshot.queryParams,
+            queryParams: { pageNumber: 1 },
+            queryParamsHandling: 'merge',
           });
         }),
         finalize(() => this.isLoading.set(false)),
@@ -593,12 +582,30 @@ export class PeopleComponent implements OnInit {
   }
 
   openAddNotifDialog(userId: string, fullName: string) {
-    this.#dialog.open(AddPersonalNotificationComponent, {
-      disableClose: true,
-      data: { userId, fullName: fullName },
-      minWidth: '500px',
-      height: 'auto',
-    });
+    this.#dialog
+      .open(AddPersonalNotificationComponent, {
+        disableClose: true,
+        data: { userId, fullName: fullName },
+        minWidth: '500px',
+        height: 'auto',
+      })
+      .afterClosed()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        filter(Boolean),
+        tap(() => {
+          this.isLoading.set(true);
+          this.#router.navigated = false;
+          this.#router
+            .navigate([], {
+              queryParams: this.#activatedRoute.snapshot.queryParams,
+            })
+            .then(() => {
+              this.isLoading.set(false);
+            });
+        }),
+      )
+      .subscribe();
   }
 
   resetVerificationAttempts(userId: string) {

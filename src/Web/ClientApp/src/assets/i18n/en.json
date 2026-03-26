@@ -510,7 +510,8 @@
     "all": "All people",
     "birthStart": "Birth date from",
     "confirmTechnical": "Are you sure you want to create this technical notification?",
-    "confirmPersonal": "Are you sure you want to send this personal notification to {{name}}?"
+    "confirmPersonal": "Are you sure you want to send this personal notification to {{name}}?",
+    "confirmSubmit": "Are you sure you want to submit?"
   },
   "audit": {
     "id": "ID",
@@ -709,6 +710,7 @@
     "customerEditAccess": "Editing is not allowed while the status is In Progress, Under Review, or Rejected",
     "atLeastOneRequired": "At least one option must be selected",
     "dateTimeRangeInvalid": "End date must be after start date",
+    "endDateInPast": "End date must be later than the current date",
     "userWithSocialCardExists": "A user with this social card already exists.",
     "SocialCardLinkedRelationships": "This person has linked relationships"
   },

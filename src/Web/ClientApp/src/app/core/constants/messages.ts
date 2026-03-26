@@ -6,4 +6,5 @@ export const Messages = {
   REST_VERIFICATION_ATTEMPTS: 'people.resetVerificationAttempts',
   CONFIRM_TECHNICAL_NOTIFICATION: 'notifications.confirmTechnical',
   CONFIRM_PERSONAL_NOTIFICATION: 'notifications.confirmPersonal',
+  CONFIRM_SUBMIT: 'notifications.confirmSubmit',
 };

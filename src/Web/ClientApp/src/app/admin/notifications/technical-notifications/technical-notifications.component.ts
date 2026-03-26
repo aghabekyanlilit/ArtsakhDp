@@ -318,22 +318,16 @@ export class TechnicalNotificationsComponent implements OnInit {
         filter(Boolean),
         tap((_) => {
           this.isLoading = true;
-          this.#router.navigate([], {
-            relativeTo: this.#activatedRoute,
-            queryParams: {
-              ...this.#activatedRoute.snapshot.queryParams,
-            },
-            queryParamsHandling: 'merge',
-          });
-          /*          this.#router.navigate([], {
-            relativeTo: this.#activatedRoute,
-            queryParams: {
-              pageNumber: 1,
-            },
-            queryParamsHandling: 'merge',
-            onSameUrlNavigation: 'reload',
-          });*/
-          this.isLoading = false;
+          this.#router.navigated = false;
+          this.#router
+            .navigate([], {
+              relativeTo: this.#activatedRoute,
+              queryParams: this.#activatedRoute.snapshot.queryParams,
+              queryParamsHandling: 'merge',
+            })
+            .then(() => {
+              this.isLoading = false;
+            });
         }),
       )
       .subscribe();
