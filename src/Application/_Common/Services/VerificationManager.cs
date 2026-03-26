@@ -1,4 +1,5 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Interfaces;
@@ -6,12 +7,16 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Application.EmailSender;
+using ArtsakhApp.Application.Notifications.Interfaces;
+using ArtsakhApp.Application.Notifications.Models.Commands;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.VerificationStatusHistories;
 using ArtsakhApp.Domain._Common.Interfaces;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.Extensions.Logging;
 
 namespace ArtsakhApp.Application._Common.Services;
 public class VerificationManager : IVerificationManager
@@ -21,19 +26,25 @@ public class VerificationManager : IVerificationManager
     private readonly IPermissionCheckerService _permissionChecker;
     private readonly IVerificationStatusHistoryService _historyService;
     private readonly IActionHistoryService _actionHistoryService;
+    private readonly INotificationCreator _notificationCreator;
+    private readonly ILogger<EmailSenderService> _logger;
 
     public VerificationManager(
         IApplicationDbContext context,
         ICurrentUserService currentUser,
         IPermissionCheckerService permissionChecker,
         IVerificationStatusHistoryService historyService,
-        IActionHistoryService actionHistoryService)
+        IActionHistoryService actionHistoryService,
+        INotificationCreator notificationCreator,
+        ILogger<EmailSenderService> logger)
     {
         _context = context;
         _currentUser = currentUser;
         _permissionChecker = permissionChecker;
         _historyService = historyService;
         _actionHistoryService = actionHistoryService;
+        _notificationCreator = notificationCreator;
+        _logger = logger;
     }
 
     public async Task<Result> ChangeStatusAsync<TEntity>(
@@ -82,7 +93,139 @@ public class VerificationManager : IVerificationManager
             cancellationToken: cancellationToken
         );
 
+        if (entity is Person person && (newStatus == VerificationStatus.Approved || newStatus == VerificationStatus.Rejected))
+        {
+            await NotifyPersonStatusChangeAsync(person, newStatus, request.Comment, cancellationToken);
+        }
+
         return Result.Success();
+    }
+
+    private async Task NotifyPersonStatusChangeAsync(
+        Person person,
+        VerificationStatus newStatus,
+        string? comment,
+        CancellationToken cancellationToken)
+    {
+        var targetPerson = await _context.People
+            .Include(p => p.User)
+            .Include(p => p.OwnerPerson)
+                .ThenInclude(op => op!.User)
+            .Include(p => p.RelationshipsTo)
+                .ThenInclude(r => r.FromPerson)
+                .ThenInclude(fp => fp.User)
+            .Include(p => p.PersonTranslations)
+            .FirstOrDefaultAsync(p => p.Id == person.Id, cancellationToken);
+
+        if (targetPerson == null) return;
+
+        var recipients = new Dictionary<string, (User User, bool IsSelf, Language? RelationshipLanguage)>();
+
+        // 1. The person themselves
+        if (targetPerson.User != null)
+        {
+            recipients[targetPerson.User.Id] = (targetPerson.User, true, null);
+        }
+
+        // 2. The primary OwnerPerson
+        if (targetPerson.OwnerPerson?.User != null)
+        {
+            recipients[targetPerson.OwnerPerson.User.Id] =
+                (targetPerson.OwnerPerson.User, false, null);
+        }
+
+        // 3. All people in RelationshipsTo (owners/heads)
+        if (targetPerson.RelationshipsTo != null)
+        {
+            foreach (var rel in targetPerson.RelationshipsTo)
+            {
+                if (rel.FromPerson?.User != null)
+                {
+                    recipients[rel.FromPerson.User.Id] =
+                        (rel.FromPerson.User, false, rel.Language);
+                }
+            }
+        }
+
+        if (recipients.Count == 0) return;
+
+        foreach (var recipient in recipients.Values)
+        {
+            await SendNotificationToUserAsync(
+                targetPerson,
+                recipient.User,
+                recipient.IsSelf,
+                recipient.RelationshipLanguage,
+                newStatus,
+                comment,
+                cancellationToken);
+        }
+    }
+
+    private async Task SendNotificationToUserAsync(
+        Person targetPerson,
+        User recipientUser,
+        bool isSelf,
+        Language? relationshipLanguage,
+        VerificationStatus newStatus,
+        string? comment,
+        CancellationToken cancellationToken)
+    {
+        var language = !isSelf && relationshipLanguage.HasValue
+            ? relationshipLanguage.Value
+            : recipientUser.PreferredLanguage;
+
+        var langCode = LanguageHelper.ToCode(language);
+
+        var translation = targetPerson.PersonTranslations
+            .FirstOrDefault(t => t.Language == langCode) ?? targetPerson.PersonTranslations.FirstOrDefault();
+        
+        string? fullName = translation != null 
+            ? $"{translation.FirstName} {translation.LastName}" 
+            : targetPerson.SocialCard;
+
+        string title, body;
+
+        var isApproved = newStatus == VerificationStatus.Approved;
+
+        var titleMap = isSelf
+            ? (isApproved ? NotificationMessage.VerificationApprovedTitle : NotificationMessage.VerificationRejectedTitle)
+            : (isApproved ? NotificationMessage.FamilyApprovedTitle : NotificationMessage.FamilyRejectedTitle);
+
+        var bodyMap = isSelf
+            ? (isApproved ? NotificationMessage.VerificationApprovedBody : NotificationMessage.VerificationRejectedBody)
+            : (isApproved ? NotificationMessage.FamilyApprovedBody : NotificationMessage.FamilyRejectedBody);
+
+        title = NotificationMessageHelper.Get(titleMap, language);
+
+        var template = NotificationMessageHelper.Get(bodyMap, language);
+
+        body = isSelf
+            ? (isApproved ? template : string.Format(template, comment ?? string.Empty))
+            : (isApproved ? string.Format(template, fullName)
+                          : string.Format(template, fullName, comment ?? string.Empty));
+
+        var command = new CreateNotificationForUserCommand(
+            recipientUser.Id.ToString(),
+            title,
+            body,
+            new HashSet<NotificationSendingType> 
+            { 
+                NotificationSendingType.InApp, 
+                NotificationSendingType.Email 
+            });
+
+        try
+        {
+            await _notificationCreator.CreateForUserAsync(command, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex,
+                "Failed to send notification to user {UserId} for Person {PersonId}",
+                recipientUser.Id,
+                targetPerson.Id);
+        }
     }
 
     private async Task EnsurePermissionCheckAsync(
