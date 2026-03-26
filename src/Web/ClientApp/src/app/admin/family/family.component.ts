@@ -91,6 +91,7 @@ export class FamilyComponent implements OnInit {
   activeFiltersCount = signal<number>(0);
   protected readonly identityDocumentType = IdentityDocumentType;
   identityDocumentTypes = Object.keys(IdentityDocumentType).filter((key) => !isNaN(Number(key)));
+
   displayedColumns = [
     'fullName',
     'socialCard',
@@ -184,30 +185,37 @@ export class FamilyComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         debounceTime(800),
-        distinctUntilChanged(),
-        tap((value) => {
+        map((val) => this.getCleanParams(val)),
+        distinctUntilChanged((p, c) => JSON.stringify(p) === JSON.stringify(c)),
+        tap((queryParams) => {
+          const current = this.getCleanParams(this.activatedRoute.snapshot.queryParams);
+          if (JSON.stringify(queryParams) === JSON.stringify(current)) return;
+
           this.isLoading.set(true);
-          const { address, ...rest } = value;
-
-          const queryParams = {
-            ...rest,
-            ...address, // flatten address fields
-          };
-
-          this.router.navigate([], {
-            relativeTo: this.activatedRoute,
-            queryParams: queryParams,
-          });
+          this.router
+            .navigate([], { relativeTo: this.activatedRoute, queryParams })
+            .then((nav) => !nav && this.isLoading.set(false));
         }),
-        finalize(() => this.isLoading.set(false)),
       )
       .subscribe();
+  }
+
+  private getCleanParams(value: any): any {
+    const { address, pageNumber, pageSize, ...rest } = value;
+    const params = { ...rest, ...address };
+    const cleaned = {};
+    Object.keys(params).forEach((key) => {
+      const val = params[key];
+      if (val !== null && val !== undefined && val !== '') {
+        cleaned[key] = val instanceof Date ? val.toISOString() : String(val);
+      }
+    });
+    return cleaned;
   }
 
   clearFilters() {
     this.filterForm.reset();
   }
-
   onPageChange(event: PageEvent) {
     this.isLoading.set(true);
     this.pageIndex = event.pageIndex;
@@ -239,7 +247,11 @@ export class FamilyComponent implements OnInit {
       !!query.email ||
       !!query.verificationStatus ||
       !!query.minFamilyMembersCount ||
-      !!query.maxFamilyMembersCount
+      !!query.maxFamilyMembersCount ||
+      !!query.republicId ||
+      !!query.provinceId ||
+      !!query.communityId ||
+      !!query.streetAndNumber
     );
   }
 
@@ -307,6 +319,10 @@ export class FamilyComponent implements OnInit {
         finalize(() => this.isLoading.set(false)),
       )
       .subscribe();
+  }
+
+  clearValue(controlName: string) {
+    this.filterForm.get(controlName)?.reset();
   }
 
   protected readonly organizationType = OrganizationType;

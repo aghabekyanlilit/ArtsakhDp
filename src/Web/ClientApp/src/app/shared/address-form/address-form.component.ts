@@ -250,7 +250,7 @@ export class AddressFormComponent implements OnInit {
           const currentCommunityId = this.formGroup.get('communityId')?.value;
           if (currentCommunityId) {
             this.addressName.community = this.communities.find(
-              
+
               (p: CommunityResponse) => p.id == currentCommunityId,
             )?.name;
             this.addressChanges.emit(this.addressName);
