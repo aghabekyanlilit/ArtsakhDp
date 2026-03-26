@@ -74,8 +74,6 @@ public partial class NewsService(
 
     public async Task UpdateAsync(UpdateNewsCommand command, CancellationToken cancellationToken)
     {
-        var publishDate = DateTime.TryParse(command.PublishDate, out var dt) ? dt : DateTime.UtcNow;
-
         var news = await context.NewsItems
             .Include(n => n.Translations)
             .Include(n => n.AdditionalImages)
@@ -83,7 +81,7 @@ public partial class NewsService(
             .FirstOrDefaultAsync(n => n.Id == command.Id, cancellationToken)
             ?? throw new NotFoundException(nameof(NewsItem), command.Id);
 
-        news.PublishDate = publishDate;
+        news.PublishDate = command.PublishDate;
         news.State = command.State;
         news.Status = command.Status;
 
