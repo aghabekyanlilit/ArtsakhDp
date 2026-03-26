@@ -326,6 +326,7 @@ public partial class NewsService(
     {
         var query = context.NewsItems
             .Include(n => n.Versions)
+                .ThenInclude(v => v.Translations)
             .AsQueryable();
 
         if (request.State.HasValue)
