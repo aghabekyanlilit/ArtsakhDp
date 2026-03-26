@@ -69,6 +69,7 @@ public class ApplicationDbContext : IdentityDbContext<User>, IApplicationDbConte
     public DbSet<NewsTranslation> NewsTranslations => Set<NewsTranslation>();
     public DbSet<NewsAdditionalImage> NewsAdditionalImages => Set<NewsAdditionalImage>();
     public DbSet<NewsPdf> NewsPdfs => Set<NewsPdf>();
+    public DbSet<NewsVersion> NewsVersions => Set<NewsVersion>();
 
     public override Task<int> SaveChangesAsync(
          CancellationToken cancellationToken = default)

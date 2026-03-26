@@ -7,7 +7,6 @@ public class UpdateNewsCommand
 {
     public Guid Id { get; set; }
     public DateTime PublishDate { get; set; }
-    public NewsState State { get; set; }
     public NewsStatus Status { get; set; }
 
     public IFormFile? MainImage { get; set; }

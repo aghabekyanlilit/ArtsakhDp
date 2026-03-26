@@ -5225,10 +5225,6 @@
                   },
                   "PublishDate": {
                     "type": "string",
-                    "format": "date-time"
-                  },
-                  "State": {
-                    "type": "string",
                     "nullable": true
                   },
                   "Status": {
@@ -5305,20 +5301,9 @@
                     "type": "string",
                     "format": "guid"
                   },
-                  "Translations": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "$ref": "#/components/schemas/NewsTranslationCommand"
-                    }
-                  },
                   "PublishDate": {
                     "type": "string",
                     "format": "date-time"
-                  },
-                  "State": {
-                    "type": "string",
-                    "nullable": true
                   },
                   "Status": {
                     "type": "string",
@@ -5343,6 +5328,13 @@
                     "items": {
                       "type": "string",
                       "format": "binary"
+                    }
+                  },
+                  "Translations": {
+                    "type": "array",
+                    "nullable": true,
+                    "items": {
+                      "$ref": "#/components/schemas/NewsTranslationCommand"
                     }
                   }
                 }
@@ -5497,6 +5489,52 @@
               "format": "guid"
             },
             "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/News/{id}/state": {
+      "patch": {
+        "tags": [
+          "News"
+        ],
+        "operationId": "News_ChangeState",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/NewsState"
+            },
+            "x-position": 2
           }
         ],
         "responses": {

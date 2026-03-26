@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Buildings.Models.Responses;
 using ArtsakhApp.Application.News;
 using ArtsakhApp.Application.News.Models.Commands;
@@ -98,6 +98,14 @@ public class NewsController(INewsService newsService) : ApiControllerBase
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await newsService.DeleteAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPatch("{id:guid}/state")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
+    public async Task<IActionResult> ChangeState(Guid id, [FromQuery] NewsState state, CancellationToken cancellationToken)
+    {
+        await newsService.ChangeStateAsync(id, state, cancellationToken);
         return NoContent();
     }
 

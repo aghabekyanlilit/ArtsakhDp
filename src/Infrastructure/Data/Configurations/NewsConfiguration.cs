@@ -4,28 +4,49 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Infrastructure.Data.Configurations;
 
-public class NewsConfiguration : IEntityTypeConfiguration<NewsItem>
+public class NewsItemConfiguration : IEntityTypeConfiguration<NewsItem>
 {
     public void Configure(EntityTypeBuilder<NewsItem> builder)
     {
+        builder.HasMany(x => x.Versions)
+            .WithOne(x => x.NewsItem)
+            .HasForeignKey(x => x.NewsItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(x => x.CurrentPublishedVersion)
+            .WithMany()
+            .HasForeignKey(x => x.CurrentPublishedVersionId)
+            .OnDelete(DeleteBehavior.SetNull);
+    }
+}
+
+public class NewsConfiguration : IEntityTypeConfiguration<NewsVersion>
+{
+    public void Configure(EntityTypeBuilder<NewsVersion> builder)
+    {
+        builder.HasOne(x => x.NewsItem)
+            .WithMany(x => x.Versions)
+            .HasForeignKey(x => x.NewsItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasOne(x => x.MainImage)
             .WithMany()
             .HasForeignKey(x => x.MainImageId)
             .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasMany(x => x.Translations)
-            .WithOne(x => x.NewsItem)
-            .HasForeignKey(x => x.NewsItemId)
+            .WithOne(x => x.NewsVersion)
+            .HasForeignKey(x => x.NewsVersionId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasMany(x => x.AdditionalImages)
-            .WithOne(x => x.NewsItem)
-            .HasForeignKey(x => x.NewsItemId)
+            .WithOne(x => x.NewsVersion)
+            .HasForeignKey(x => x.NewsVersionId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasMany(x => x.Pdfs)
-            .WithOne(x => x.NewsItem)
-            .HasForeignKey(x => x.NewsItemId)
+            .WithOne(x => x.NewsVersion)
+            .HasForeignKey(x => x.NewsVersionId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }
@@ -40,7 +61,6 @@ public class NewsTranslationConfiguration : IEntityTypeConfiguration<NewsTransla
 
         builder.Property(x => x.Description)
             .IsRequired();
-        // Could be long html string
     }
 }
 

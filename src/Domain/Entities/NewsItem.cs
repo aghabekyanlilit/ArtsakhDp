@@ -1,17 +1,11 @@
-using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.Domain._Common;
 
 namespace ArtsakhApp.Domain.Entities;
 
 public class NewsItem : BaseAuditableEntity
 {
-    public DateTimeOffset PublishDate { get; set; }
-    public NewsState State { get; set; }
-    public NewsStatus Status { get; set; }
+    public Guid? CurrentPublishedVersionId { get; set; }
+    public NewsVersion? CurrentPublishedVersion { get; set; }
 
-    public Guid? MainImageId { get; set; }
-    public FileMetadata MainImage { get; set; }
-
-    public ICollection<NewsTranslation> Translations { get; set; } = new List<NewsTranslation>();
-    public ICollection<NewsAdditionalImage> AdditionalImages { get; set; } = new List<NewsAdditionalImage>();
-    public ICollection<NewsPdf> Pdfs { get; set; } = new List<NewsPdf>();
+    public ICollection<NewsVersion> Versions { get; set; } = new List<NewsVersion>();
 }

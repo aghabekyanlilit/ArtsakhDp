@@ -45,6 +45,7 @@ public interface IApplicationDbContext
     DbSet<ChatMessage> ChatMessages { get; }
     DbSet<UserBlock> UserBlocks { get; }
     DbSet<NewsItem> NewsItems { get; }
+    DbSet<NewsVersion> NewsVersions { get; }
     DbSet<NewsTranslation> NewsTranslations { get; }
     DbSet<NewsAdditionalImage> NewsAdditionalImages { get; }
     DbSet<NewsPdf> NewsPdfs { get; }

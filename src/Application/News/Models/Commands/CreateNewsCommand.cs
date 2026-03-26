@@ -7,7 +7,6 @@ public class CreateNewsCommand
 {
     public List<NewsTranslationCommand> Translations { get; set; }
     public string PublishDate { get; set; }
-    public NewsState State { get; set; }
     public NewsStatus Status { get; set; }
     public IFormFile? MainImage { get; set; }
     public List<IFormFile>? AdditionalImages { get; set; } = new List<IFormFile>();

@@ -1076,14 +1076,14 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("NewsItemId")
+                    b.Property<Guid>("NewsVersionId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
                     b.HasIndex("FileMetadataId");
 
-                    b.HasIndex("NewsItemId");
+                    b.HasIndex("NewsVersionId");
 
                     b.ToTable("NewsAdditionalImages");
                 });
@@ -1100,27 +1100,18 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("CurrentPublishedVersionId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("MainImageId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("PublishDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("State")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("MainImageId");
+                    b.HasIndex("CurrentPublishedVersionId");
 
                     b.ToTable("NewsItems");
                 });
@@ -1146,14 +1137,14 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("NewsItemId")
+                    b.Property<Guid>("NewsVersionId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
                     b.HasIndex("FileMetadataId");
 
-                    b.HasIndex("NewsItemId");
+                    b.HasIndex("NewsVersionId");
 
                     b.ToTable("NewsPdfs");
                 });
@@ -1183,7 +1174,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("NewsItemId")
+                    b.Property<Guid>("NewsVersionId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Title")
@@ -1193,9 +1184,51 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("NewsItemId");
+                    b.HasIndex("NewsVersionId");
 
                     b.ToTable("NewsTranslations");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("MainImageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("NewsItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("PublishDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MainImageId");
+
+                    b.HasIndex("NewsItemId");
+
+                    b.ToTable("NewsVersions");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.Person", b =>
@@ -2533,25 +2566,25 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ArtsakhApp.Domain.Entities.NewsItem", "NewsItem")
+                    b.HasOne("ArtsakhApp.Domain.Entities.NewsVersion", "NewsVersion")
                         .WithMany("AdditionalImages")
-                        .HasForeignKey("NewsItemId")
+                        .HasForeignKey("NewsVersionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("FileMetadata");
 
-                    b.Navigation("NewsItem");
+                    b.Navigation("NewsVersion");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsItem", b =>
                 {
-                    b.HasOne("ArtsakhApp.Domain.Entities.FileMetadata", "MainImage")
+                    b.HasOne("ArtsakhApp.Domain.Entities.NewsVersion", "CurrentPublishedVersion")
                         .WithMany()
-                        .HasForeignKey("MainImageId")
+                        .HasForeignKey("CurrentPublishedVersionId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.Navigation("MainImage");
+                    b.Navigation("CurrentPublishedVersion");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsPdf", b =>
@@ -2562,24 +2595,42 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ArtsakhApp.Domain.Entities.NewsItem", "NewsItem")
+                    b.HasOne("ArtsakhApp.Domain.Entities.NewsVersion", "NewsVersion")
                         .WithMany("Pdfs")
-                        .HasForeignKey("NewsItemId")
+                        .HasForeignKey("NewsVersionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("FileMetadata");
 
-                    b.Navigation("NewsItem");
+                    b.Navigation("NewsVersion");
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsTranslation", b =>
                 {
-                    b.HasOne("ArtsakhApp.Domain.Entities.NewsItem", "NewsItem")
+                    b.HasOne("ArtsakhApp.Domain.Entities.NewsVersion", "NewsVersion")
                         .WithMany("Translations")
+                        .HasForeignKey("NewsVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("NewsVersion");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsVersion", b =>
+                {
+                    b.HasOne("ArtsakhApp.Domain.Entities.FileMetadata", "MainImage")
+                        .WithMany()
+                        .HasForeignKey("MainImageId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ArtsakhApp.Domain.Entities.NewsItem", "NewsItem")
+                        .WithMany("Versions")
                         .HasForeignKey("NewsItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("MainImage");
 
                     b.Navigation("NewsItem");
                 });
@@ -2868,6 +2919,11 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                 });
 
             modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsItem", b =>
+                {
+                    b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("ArtsakhApp.Domain.Entities.NewsVersion", b =>
                 {
                     b.Navigation("AdditionalImages");
 

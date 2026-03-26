@@ -5919,11 +5919,12 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
 }
 
 export interface INewsClient {
-    news_Create(translations: NewsTranslationCommand[] | null | undefined, publishDate: string | null | undefined, state: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined): Observable<string>;
-    news_Update(id: string | undefined, publishDate: Date | undefined, state: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined, translations: NewsTranslationCommand[] | null | undefined): Observable<void>;
+    news_Create(translations: NewsTranslationCommand[] | null | undefined, publishDate: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined): Observable<string>;
+    news_Update(id: string | undefined, publishDate: Date | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined, translations: NewsTranslationCommand[] | null | undefined): Observable<void>;
     news_GetPaginated(language: Language | undefined, state: NewsState | null | undefined, status: NewsStatus | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNewsResponse>;
     news_GetById(id: string): Observable<NewsDetailResponse>;
     news_Delete(id: string): Observable<FileResponse>;
+    news_ChangeState(id: string, state: NewsState | undefined): Observable<FileResponse>;
     news_GetPaginatedByLanguage(language: Language | undefined, state: NewsState | null | undefined, status: NewsStatus | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNewsListByLanguageResponse>;
     news_GetByIdAndLanguage(id: string, language: Language | undefined): Observable<NewsPublicDetailResponse>;
 }
@@ -5941,7 +5942,7 @@ export class NewsClient implements INewsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    news_Create(translations: NewsTranslationCommand[] | null | undefined, publishDate: string | null | undefined, state: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined): Observable<string> {
+    news_Create(translations: NewsTranslationCommand[] | null | undefined, publishDate: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined): Observable<string> {
         let url_ = this.baseUrl + "/api/News";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -5950,8 +5951,6 @@ export class NewsClient implements INewsClient {
             translations.forEach(item_ => content_.append("Translations", item_.toString()));
         if (publishDate !== null && publishDate !== undefined)
             content_.append("PublishDate", publishDate.toString());
-        if (state !== null && state !== undefined)
-            content_.append("State", state.toString());
         if (status !== null && status !== undefined)
             content_.append("Status", status.toString());
         if (mainImage !== null && mainImage !== undefined)
@@ -6014,7 +6013,7 @@ export class NewsClient implements INewsClient {
         return _observableOf(null as any);
     }
 
-    news_Update(id: string | undefined, publishDate: Date | undefined, state: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined, translations: NewsTranslationCommand[] | null | undefined): Observable<void> {
+    news_Update(id: string | undefined, publishDate: Date | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined, translations: NewsTranslationCommand[] | null | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/News";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -6027,8 +6026,6 @@ export class NewsClient implements INewsClient {
             throw new Error("The parameter 'publishDate' cannot be null.");
         else
             content_.append("PublishDate", publishDate.toJSON());
-        if (state !== null && state !== undefined)
-            content_.append("State", state.toString());
         if (status !== null && status !== undefined)
             content_.append("Status", status.toString());
         if (mainImage !== null && mainImage !== undefined)
@@ -6229,6 +6226,65 @@ export class NewsClient implements INewsClient {
     }
 
     protected processNews_Delete(response: HttpResponseBase): Observable<FileResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    news_ChangeState(id: string, state: NewsState | undefined): Observable<FileResponse> {
+        let url_ = this.baseUrl + "/api/News/{id}/state?";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (state === null)
+            throw new Error("The parameter 'state' cannot be null.");
+        else if (state !== undefined)
+            url_ += "state=" + encodeURIComponent("" + state) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/octet-stream"
+            })
+        };
+
+        return this.http.request("patch", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processNews_ChangeState(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processNews_ChangeState(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileResponse>;
+        }));
+    }
+
+    protected processNews_ChangeState(response: HttpResponseBase): Observable<FileResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :

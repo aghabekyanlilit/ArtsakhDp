@@ -21,4 +21,6 @@ public interface INewsService
         Guid id,
         Language language,
         CancellationToken cancellationToken);
+
+    Task ChangeStateAsync(Guid id, NewsState state, CancellationToken cancellationToken);
 }
