@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -8,28 +8,23 @@ import {
   Validators,
 } from '@angular/forms';
 import { Editor, NgxEditorModule, Toolbar } from 'ngx-editor';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {
-  MatError,
-  MatFormField,
-  MatHint,
-  MatLabel,
-} from '@angular/material/form-field';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NewsService } from '../news.service';
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatInput } from '@angular/material/input';
-import {
-  MatDatepicker,
-  MatDatepickerInput,
-  MatDatepickerToggle,
-} from '@angular/material/datepicker';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
-import {
-  MatAnchor,
-  MatButton,
-  MatMiniFabButton,
-} from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import { Language } from '../../../web-api-client';
+import { MatButton, MatIconButton, MatMiniFabButton } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { Language, NewsState, NewsStatus } from '../../../web-api-client';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageSupportService } from '../../../core/services/language-support.service';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { finalize, of } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
+import { SnackbarService } from '../../../core/services/snackbar.service';
 
 @Component({
   selector: 'app-create-news',
@@ -40,43 +35,63 @@ import { Language } from '../../../web-api-client';
     ReactiveFormsModule,
     MatOption,
     MatInput,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatDatepicker,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatIconModule,
     NgxEditorModule,
     MatError,
     MatTabGroup,
-    RouterLink,
-    MatAnchor,
     MatTab,
     MatButton,
-    MatIcon,
     MatMiniFabButton,
     MatLabel,
-    MatHint,
+    MatIconButton,
+    TranslateModule,
+    MatProgressSpinnerModule,
+    MatSuffix,
   ],
   templateUrl: './create-news.component.html',
   styleUrl: './create-news.component.scss',
 })
 export class CreateNewsComponent implements OnInit, OnDestroy {
+  #snackBar = inject(SnackbarService);
+  #translate = inject(TranslateService);
+
   newsForm!: FormGroup;
-  stateOptions = Object.values(NewsState);
-  statusOptions = Object.values(NewsStatus);
+  stateOptions = [
+    { value: NewsState.Draft, label: 'news.states.Draft' },
+    { value: NewsState.Confirmed, label: 'news.states.Confirmed' },
+    { value: NewsState.Published, label: 'news.states.Published' },
+  ];
+  statusOptions = [
+    { value: NewsStatus.Unregistered, label: 'news.statuses.Unregistered' },
+    { value: NewsStatus.Registered, label: 'news.statuses.Registered' },
+    { value: NewsStatus.Approved, label: 'news.statuses.Approved' },
+  ];
+
+  // URLs for existing items to preview
+  existingMainImagePreview = signal<string | null>(null);
+  existingAdditionalImagesPreview = signal<{ id: string; url: string }[]>([]);
+  existingPdfsPreview = signal<{ id: string; url: string; name: string }[]>([]);
+
+  mainImagePreview = signal<string | null>(null);
+  additionalImagesPreview = signal<{ file: File; url: string }[]>([]);
 
   languages = [
-    { id: Language.Hy, name: 'Armenian (Hy)' },
-    { id: Language.Ru, name: 'Russian (Ru)' },
-    { id: Language.En, name: 'English (En)' },
+    { id: Language.Hy, name: 'news.languages.hy' },
+    { id: Language.Ru, name: 'news.languages.ru' },
+    { id: Language.En, name: 'news.languages.en' },
   ];
 
   isEditMode = signal(false);
   editId = signal<string | null>(null);
+  isLoading = signal(false);
 
   mainImageError = signal('');
   additionalImagesError = signal('');
   pdfsError = signal('');
 
-  editors: Record<number, Editor> = {};
+  editors: { [key: number]: Editor } = {};
   toolbar: Toolbar = [
     ['bold', 'italic'],
     ['underline', 'strike'],
@@ -92,36 +107,20 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private router: Router,
     private route: ActivatedRoute,
-  ) { }
+    private newsService: NewsService,
+    private langSupport: LanguageSupportService,
+  ) {}
+
+  get translations(): any {
+    return this.newsForm.get('translations');
+  }
 
   ngOnInit(): void {
-    this.editors = {
-      [Language.Hy]: new Editor(),
-      [Language.Ru]: new Editor(),
-      [Language.En]: new Editor(),
-    };
+    this.languages.forEach((lang) => {
+      this.editors[lang.id] = new Editor();
+    });
 
-    this.newsForm = this.fb.group(
-      {
-        title: this.fb.group({
-          [Language.Hy]: [''],
-          [Language.Ru]: [''],
-          [Language.En]: [''],
-        }),
-        description: this.fb.group({
-          [Language.Hy]: [''],
-          [Language.Ru]: [''],
-          [Language.En]: [''],
-        }),
-        publishDate: [new Date(), Validators.required],
-        state: [NewsState.Draft, Validators.required],
-        status: [NewsStatus.Unregistered, Validators.required],
-        mainImage: [null, Validators.required],
-        additionalImages: [[]],
-        pdfs: [[]],
-      },
-      { validators: this.translationsValidator.bind(this) },
-    );
+    this.#initForm();
 
     this.route.paramMap.subscribe((params) => {
       const id = params.get('id');
@@ -133,11 +132,7 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy(): void {
-    Object.values(this.editors).forEach((editor) => editor.destroy());
-  }
-
-  private isHtmlEmpty(html: string): boolean {
+  #isHtmlEmpty(html: string): boolean {
     if (!html) return true;
     const text = html
       .replace(/<[^>]*>?/gm, '')
@@ -160,7 +155,7 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
 
       const tVal = tCtrl?.value?.trim() || '';
       const dVal = dCtrl?.value || '';
-      const dEmpty = this.isHtmlEmpty(dVal);
+      const dEmpty = this.#isHtmlEmpty(dVal);
       const tEmpty = !tVal;
 
       if (!tEmpty && !dEmpty) {
@@ -169,8 +164,15 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
         errors['missingDescription_' + lang] = true;
       } else if (tEmpty && !dEmpty) {
         errors['missingTitle_' + lang] = true;
+      } else if (tEmpty && dEmpty) {
+        // Option: if they didn't touch anything in this lang, it might be fine
+        // UNLESS it's the only language. The original code only cared if ONE was complete.
       }
     });
+
+    // If description is now required for ALL languages (because of Validators.required),
+    // then the group validator just needs to ensure at least one is "hasComplete".
+    // Actually, if we use Validators.required on individual controls, they will all independently fail.
 
     if (!hasComplete) {
       errors.translationRequired = true;
@@ -180,47 +182,55 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
   }
 
   loadAndPatchData(id: string): void {
-    const saved = localStorage.getItem('newsList');
-    if (saved) {
-      const list: News[] = JSON.parse(saved);
-      const item = list.find((n) => n.id === id);
-      if (item) {
-        let titlePatch = {
-          [Language.Hy]: '',
-          [Language.Ru]: '',
-          [Language.En]: '',
-        };
-        let descPatch = {
-          [Language.Hy]: '',
-          [Language.Ru]: '',
-          [Language.En]: '',
-        };
-
-        if (Array.isArray(item.translations)) {
-          item.translations.forEach((t) => {
-            titlePatch[t.language as unknown as keyof typeof titlePatch] =
-              t.title;
-            descPatch[t.language as unknown as keyof typeof descPatch] =
-              t.description;
+    this.isLoading.set(true);
+    this.newsService
+      .getById(id)
+      .pipe(
+        tap((item) => {
+          // 1. Patch basic fields
+          this.newsForm.patchValue({
+            publishDate: item.publishDate ? new Date(item.publishDate) : new Date(),
+            status: item.status,
+            mainImage: item.mainImage,
+            additionalImages: [],
+            pdfs: [],
           });
-        }
 
-        this.newsForm.patchValue({
-          title: titlePatch,
-          description: descPatch,
-          publishDate: item.publishDate
-            ? new Date(item.publishDate)
-            : new Date(),
-          state: item.state,
-          status: item.status,
-          mainImage: item.mainImage,
-          additionalImages: item.additionalImages || [],
-          pdfs: item.pdfs || [],
-        });
-      }
-    }
+          // 2. Patch Translations (Stable approach)
+          if (item.translations) {
+            const translationsArray = this.newsForm.get('translations') as any;
+            item.translations.forEach((t) => {
+              const group = translationsArray.controls.find(
+                (c: any) => c.get('language')?.value === t.language,
+              );
+              if (group) {
+                group.patchValue({
+                  title: t.title,
+                  description: t.description,
+                });
+              }
+            });
+          }
+
+          // 3. Set Preview Signals
+          if (item.mainImage) {
+            this.existingMainImagePreview.set(item.mainImage.copyPath);
+          }
+          this.existingAdditionalImagesPreview.set(
+            item.additionalImages?.map((img) => ({ id: img.id, url: img.copyPath })) || [],
+          );
+          this.existingPdfsPreview.set(
+            item.pdfs?.map((pdf) => ({ id: pdf.id, url: pdf.copyPath, name: pdf.filename })) || [],
+          );
+        }),
+        finalize(() => this.isLoading.set(false)),
+        catchError(() => {
+          this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+          return of(null);
+        }),
+      )
+      .subscribe();
   }
-
   onMainImageChange(event: Event): void {
     this.mainImageError.set('');
     const file = (event.target as HTMLInputElement).files?.[0];
@@ -230,26 +240,35 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     }
 
     if (!['image/png', 'image/jpeg', 'image/jpg'].includes(file.type)) {
-      this.mainImageError.set(
-        'Invalid file type. Only PNG, JPG, JPEG allowed.',
-      );
+      this.mainImageError.set(this.langSupport.getTranslation('news.errors.invalidFileType'));
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      this.mainImageError.set('File size exceeds 5MB.');
+      this.mainImageError.set(this.langSupport.getTranslation('news.errors.fileSizeExceeded'));
       return;
     }
 
-    this.convertToBase64(file).then((base64) => {
-      this.newsForm.patchValue({ mainImage: base64 });
-      this.newsForm.get('mainImage')?.updateValueAndValidity();
-    });
+    this.newsForm.patchValue({ mainImage: file });
+    this.newsForm.get('mainImage')?.updateValueAndValidity();
+
+    if (this.mainImagePreview()) {
+      URL.revokeObjectURL(this.mainImagePreview()!);
+    }
+    this.mainImagePreview.set(URL.createObjectURL(file));
+
+    // Reset existing image preview if user selects a new one
+    this.existingMainImagePreview.set(null);
 
     (event.target as HTMLInputElement).value = '';
   }
 
   removeMainImage(): void {
+    if (this.mainImagePreview()) {
+      URL.revokeObjectURL(this.mainImagePreview()!);
+      this.mainImagePreview.set(null);
+    }
+    this.existingMainImagePreview.set(null);
     this.newsForm.patchValue({ mainImage: null });
     this.newsForm.get('mainImage')?.updateValueAndValidity();
   }
@@ -262,34 +281,53 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
 
     const currentImages = this.newsForm.value.additionalImages || [];
     if (currentImages.length + files.length > 10) {
-      this.additionalImagesError.set('Maximum 10 images total allowed.');
+      this.additionalImagesError.set(
+        this.langSupport.getTranslation('news.errors.maxImagesExceeded'),
+      );
       return;
     }
 
-    const validBase64s: string[] = [];
+    const validFiles: { file: File; url: string }[] = [];
     for (const file of files) {
       if (!['image/png', 'image/jpeg', 'image/jpg'].includes(file.type)) {
-        this.additionalImagesError.set('Some files have invalid type.');
+        this.additionalImagesError.set(
+          this.langSupport.getTranslation('news.errors.someFilesInvalidType'),
+        );
         continue;
       }
       if (file.size > 5 * 1024 * 1024) {
-        this.additionalImagesError.set('Some files exceed 5MB.');
+        this.additionalImagesError.set(
+          this.langSupport.getTranslation('news.errors.someFilesSizeExceeded'),
+        );
         continue;
       }
-      validBase64s.push(await this.convertToBase64(file));
+      validFiles.push({ file, url: URL.createObjectURL(file) });
     }
 
+    const newPreviewList = [...this.additionalImagesPreview(), ...validFiles];
+    this.additionalImagesPreview.set(newPreviewList);
+
     this.newsForm.patchValue({
-      additionalImages: [...currentImages, ...validBase64s],
+      additionalImages: newPreviewList.map((p) => p.file),
     });
     fileInput.value = '';
   }
 
   removeAdditionalImage(index: number): void {
-    const images = [...(this.newsForm.value.additionalImages || [])];
+    const images = [...this.additionalImagesPreview()];
+    if (index > -1 && index < images.length) {
+      URL.revokeObjectURL(images[index].url);
+      images.splice(index, 1);
+      this.additionalImagesPreview.set(images);
+      this.newsForm.patchValue({ additionalImages: images.map((p) => p.file) });
+    }
+  }
+
+  removeExistingAdditionalImage(index: number): void {
+    const images = [...this.existingAdditionalImagesPreview()];
     if (index > -1 && index < images.length) {
       images.splice(index, 1);
-      this.newsForm.patchValue({ additionalImages: images });
+      this.existingAdditionalImagesPreview.set(images);
     }
   }
 
@@ -299,32 +337,27 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     const files = Array.from(fileInput.files || []);
     if (!files.length) return;
 
-    const currentPdfs = this.newsForm.value.pdfs || [];
-    if (currentPdfs.length + files.length > 10) {
-      this.pdfsError.set('Maximum 10 PDFs total allowed.');
-      return;
-    }
-
-    const validPdfs: { name: string; data: string }[] = [];
+    const validFiles: File[] = [];
     for (const file of files) {
       if (file.type !== 'application/pdf') {
-        this.pdfsError.set('Some files are not PDF.');
+        this.pdfsError.set(this.langSupport.getTranslation('news.errors.someFilesNotPdf'));
         continue;
       }
-      if (file.size > 10 * 1024 * 1024) {
-        this.pdfsError.set('Some files exceed 10MB.');
-        continue;
-      }
-      const data = await this.convertToBase64(file);
-      validPdfs.push({ name: file.name, data });
+      validFiles.push(file);
     }
 
+    // Get current NEW files already in the form (ignore existing ones from DB)
+    const currentNewPdfs = (this.newsForm.get('pdfs')?.value || []).filter(
+      (f: any) => f instanceof File,
+    );
+
+    // Update form with ONLY the new files
     this.newsForm.patchValue({
-      pdfs: [...currentPdfs, ...validPdfs],
+      pdfs: [...currentNewPdfs, ...validFiles],
     });
+
     fileInput.value = '';
   }
-
   removePdf(index: number): void {
     const pdfs = [...(this.newsForm.value.pdfs || [])];
     if (index > -1 && index < pdfs.length) {
@@ -333,134 +366,144 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     }
   }
 
-  private convertToBase64(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = (error) => reject(error);
-    });
+  removeExistingPdf(index: number): void {
+    const pdfs = [...this.existingPdfsPreview()];
+    if (index > -1 && index < pdfs.length) {
+      pdfs.splice(index, 1);
+      this.existingPdfsPreview.set(pdfs);
+    }
   }
 
-  onSubmit(): void {
-    console.log(this.newsForm);
+  // Add this helper to your CreateNewsComponent class
+  private async urlToBlob(
+    url: string,
+    fileName: string,
+  ): Promise<{ data: Blob; fileName: string }> {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    return { data: blob, fileName: fileName };
+  }
 
+  async onSubmit(): Promise<void> {
     if (this.newsForm.invalid) {
       this.newsForm.markAllAsTouched();
-
-      // Log invalid controls
-      const invalidControls: { [key: string]: string[] } = {};
-      Object.keys(this.newsForm.controls).forEach(key => {
-        const control = this.newsForm.get(key);
-        if (control?.invalid) {
-          if (control instanceof FormGroup) {
-            Object.keys(control.controls).forEach(subKey => {
-              const subControl = control.get(subKey);
-              if (subControl?.invalid) {
-                invalidControls[`${key}.${subKey}`] = Object.keys(subControl.errors || {});
-              }
-            });
-          } else {
-            invalidControls[key] = Object.keys(control.errors || {});
-          }
-        }
-      });
-      if (this.newsForm.errors) {
-        invalidControls['Form'] = Object.keys(this.newsForm.errors);
-      }
-      console.log('Invalid Controls:', invalidControls);
       return;
     }
-
+    this.isLoading.set(true);
     const formValue = this.newsForm.value;
 
-    // Formatting publish date
-    let publishDate = formValue.publishDate;
-    if (publishDate instanceof Date) {
-      publishDate = publishDate.toISOString();
+    // --- COLLECT ALL ADDITIONAL IMAGES (Existing + New) ---
+    const allAdditionalImages: { data: Blob; fileName: string }[] = [];
+
+    // 1. Convert Existing to Blobs
+    for (const img of this.existingAdditionalImagesPreview()) {
+      const blobData = await this.urlToBlob(img.url, `existing_${img.id}.jpg`);
+      allAdditionalImages.push(blobData);
+    }
+    // 2. Add New Files
+    this.additionalImagesPreview().forEach((p) => {
+      allAdditionalImages.push({ data: p.file, fileName: p.file.name });
+    });
+
+    // --- COLLECT ALL PDFs (Existing + New) ---
+    const allPdfs: { data: Blob; fileName: string }[] = [];
+
+    // 1. Convert Existing to Blobs
+    for (const pdf of this.existingPdfsPreview()) {
+      const blobData = await this.urlToBlob(pdf.url, pdf.name);
+      allPdfs.push(blobData);
+    }
+    // 2. Add New Files
+    const newPdfs = (formValue.pdfs as any[])?.filter((f) => f instanceof File) || [];
+    newPdfs.forEach((file: File) => {
+      allPdfs.push({ data: file, fileName: file.name });
+    });
+
+    // --- MAIN IMAGE ---
+    let mainImgPayload = undefined;
+    if (formValue.mainImage instanceof File) {
+      mainImgPayload = { data: formValue.mainImage, fileName: formValue.mainImage.name };
+    } else if (this.existingMainImagePreview()) {
+      mainImgPayload = await this.urlToBlob(this.existingMainImagePreview()!, 'main_image.jpg');
     }
 
-    // Creating command payload structure
-    const translationsPayload = [
-      {
-        language: Language.Hy,
-        title: formValue.title[Language.Hy],
-        description: formValue.description[Language.Hy],
-      },
-      {
-        language: Language.Ru,
-        title: formValue.title[Language.Ru],
-        description: formValue.description[Language.Ru],
-      },
-      {
-        language: Language.En,
-        title: formValue.title[Language.En],
-        description: formValue.description[Language.En],
-      },
-    ].filter(
-      (t) =>
-        t.title && (t.description ? !this.isHtmlEmpty(t.description) : false),
-    );
-
-    const commandPayload: News = {
-      id:
-        this.isEditMode() && this.editId()
-          ? this.editId()!
-          : Date.now().toString(),
-      translations: translationsPayload,
-      publishDate: publishDate,
-      state: formValue.state,
+    const commandPayload: any = {
+      translations: formValue.translations,
+      publishDate:
+        formValue.publishDate instanceof Date
+          ? formValue.publishDate
+          : new Date(formValue.publishDate),
       status: formValue.status,
-      mainImage: formValue.mainImage,
-      additionalImages: formValue.additionalImages,
-      pdfs: formValue.pdfs,
+      mainImage: mainImgPayload,
+      additionalImages: allAdditionalImages,
+      pdfs: allPdfs,
     };
-
-    console.log('Command Formatted Data:', commandPayload);
-
-    const saved = localStorage.getItem('newsList');
-    let list: News[] = saved ? JSON.parse(saved) : [];
 
     const editIdValue = this.editId();
     if (this.isEditMode() && editIdValue) {
-      const index = list.findIndex((n) => n.id === editIdValue);
-      if (index > -1) {
-        list[index] = commandPayload;
-      }
+      this.newsService
+        .update({ ...commandPayload, id: editIdValue })
+        .pipe(
+          tap(() => {
+            this.router.navigate(['/admin/news']);
+            this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
+          }),
+          catchError(() => {
+            this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+            return of(null);
+          }),
+          finalize(() => {
+            this.isLoading.set(false);
+          }),
+        )
+        .subscribe();
     } else {
-      list.push(commandPayload);
+      this.newsService
+        .create(commandPayload)
+        .pipe(
+          tap(() => {
+            this.router.navigate(['/admin/news']);
+            this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
+          }),
+          catchError(() => {
+            this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+            return of(null);
+          }),
+          finalize(() => {
+            this.isLoading.set(false);
+          }),
+        )
+        .subscribe();
     }
-
-    localStorage.setItem('newsList', JSON.stringify(list));
-    this.router.navigate(['/news']);
   }
-}
 
-export enum NewsState {
-  Draft = 'Draft',
-  Confirmed = 'Confirmed',
-  Published = 'Published',
-}
+  #createTranslationsGroup(lang: Language): FormGroup {
+    return this.fb.group({
+      title: ['', Validators.required],
+      description: ['', Validators.required],
+      language: [lang],
+    });
+  }
 
-export enum NewsStatus {
-  Unregistered = 'Unregistered',
-  Registered = 'Registered',
-  Approved = 'Approved',
-}
+  #initForm() {
+    this.newsForm = this.fb.group(
+      {
+        publishDate: [new Date(), Validators.required],
+        status: [NewsStatus.Unregistered, Validators.required],
+        mainImage: [null, Validators.required],
+        additionalImages: [[]],
+        pdfs: [[]],
+        translations: this.fb.array(
+          Object.values(Language)
+            .filter((value) => typeof value === 'number')
+            .map((lang) => this.#createTranslationsGroup(lang as Language)),
+        ),
+      },
+      { validators: this.translationsValidator.bind(this) },
+    );
+  }
 
-export interface LocalizedContent {
-  language: Language;
-  title: string;
-  description: string;
-}
-
-export interface News {
-  id: string; // for local storage tracking
-  translations: LocalizedContent[];
-  publishDate: Date | string;
-  state: NewsState;
-  status: NewsStatus;
-  mainImage: string | null; // base64
-  additionalImages: string[]; // base64
-  pdfs: { name: string; data: string }[]; // base64
+  ngOnDestroy(): void {
+    Object.values(this.editors).forEach((editor) => editor.destroy());
+  }
 }

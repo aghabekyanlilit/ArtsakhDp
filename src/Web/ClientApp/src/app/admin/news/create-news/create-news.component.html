@@ -1,275 +1,265 @@
 <div class="news-container">
-  <div class="header">
-    <h2>{{ isEditMode() ? "Edit" : "Create" }} News</h2>
-    <a routerLink="/news" mat-button>Back to List</a>
-  </div>
+  @if (isLoading()) {
+    <div class="loading-overlay">
+      <mat-spinner diameter="50"></mat-spinner>
+    </div>
+  } @else {
+    <div class="header">
+      <h4>
+        {{ isEditMode() ? ('news.editTitle' | translate) : ('news.createTitle' | translate) }}
+      </h4>
+    </div>
 
-  <form
-    [formGroup]="newsForm"
-    (ngSubmit)="onSubmit()"
-    class="mat-elevation-z4 news-form"
-  >
-    <div class="form-content">
-      <mat-tab-group>
-        @for (lang of languages; track lang.id) {
-          <mat-tab [label]="lang.name">
-            <div class="tab-content">
-              <div formGroupName="title">
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-label>Title</mat-label>
+    <form [formGroup]="newsForm" (ngSubmit)="onSubmit()" class="news-form">
+      <div class="form-content">
+        <mat-tab-group formArrayName="translations">
+          @for (lang of languages; let i = $index; track lang.id) {
+            <mat-tab [label]="(lang.name | translate) + '*'">
+              <div [formGroupName]="i" class="padding-top">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>{{ 'news.title' | translate }}</mat-label>
                   <input
                     matInput
-                    [formControlName]="lang.id.toString()"
-                    placeholder="Enter news title"
+                    formControlName="title"
+                    [placeholder]="'news.title' | translate"
                   />
-                  <!-- Handled by cross-field validation, but keeping per-field for clarity if touched and empty when other is full -->
                   @if (
-                    newsForm.hasError("missingTitle_" + lang.id) &&
-                    (newsForm.get("title." + lang.id)?.touched ||
-                      newsForm.get("description." + lang.id)?.touched)
+                    translations.at(i).get('title')?.hasError('required') &&
+                    translations.at(i).get('title')?.touched
                   ) {
-                    <mat-error
-                      >Title is required when description is provided</mat-error
-                    >
+                    <mat-error>{{ 'validationMessages.required' | translate }}</mat-error>
                   }
                 </mat-form-field>
-              </div>
 
-              <div formGroupName="description" class="description-group">
-                <label>Description</label>
-                <div
-                  class="NgxEditor__Wrapper"
-                  [class.invalid-editor]="
-                    newsForm.hasError('missingDescription_' + lang.id) &&
-                    (newsForm.get('description.' + lang.id)?.touched ||
-                      newsForm.get('title.' + lang.id)?.touched)
-                  "
-                >
+                <div class="description-group">
                   <ngx-editor-menu
                     [editor]="editors[lang.id]"
                     [toolbar]="toolbar"
                   ></ngx-editor-menu>
+
                   <ngx-editor
                     [editor]="editors[lang.id]"
-                    [formControlName]="lang.id.toString()"
-                    [placeholder]="'Type news description here...'"
+                    formControlName="description"
+                    [placeholder]="'news.descriptionPlaceholder' | translate"
                   ></ngx-editor>
+                  @if (
+                    translations.at(i).get('description')?.hasError('required') &&
+                    translations.at(i).get('description')?.touched
+                  ) {
+                    <mat-error class="error-text">{{
+                      'validationMessages.required' | translate
+                    }}</mat-error>
+                  }
                 </div>
-                @if (
-                  newsForm.hasError("missingDescription_" + lang.id) &&
-                  (newsForm.get("description." + lang.id)?.touched ||
-                    newsForm.get("title." + lang.id)?.touched)
-                ) {
-                  <mat-error class="error-text"
-                    >Description is required when title is provided</mat-error
+              </div>
+            </mat-tab>
+          }
+        </mat-tab-group>
+
+        <div class="flex-row-start gap-16">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'news.publishDate' | translate }}</mat-label>
+
+            <input matInput [matDatepicker]="startPicker" formControlName="publishDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+            @if (newsForm.get('publishDate')?.invalid && newsForm.get('publishDate')?.touched) {
+              <mat-error>{{ 'news.publishDateRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'news.statusLabel' | translate }}</mat-label>
+            <mat-select formControlName="status">
+              @for (status of statusOptions; track status.value) {
+                <mat-option [value]="status.value">{{ status.label | translate }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- File Uploads Section -->
+        <div class="padding-top">
+          <h5>{{ 'news.attachments' | translate }}</h5>
+
+          <div class="flex-column-start gap-30">
+            <!-- Main Image -->
+            <div class="flex-column-start gap-16">
+              <div class="actions">
+                <button
+                  type="button"
+                  mat-stroked-button
+                  color="primary"
+                  (click)="mainImageInput.click()"
+                >
+                  <mat-icon>image</mat-icon> {{ 'news.selectMainImage' | translate }}
+                </button>
+                <input
+                  type="file"
+                  #mainImageInput
+                  accept=".png, .jpg, .jpeg"
+                  (change)="onMainImageChange($event)"
+                  style="display: none"
+                />
+              </div>
+              @if (mainImageError()) {
+                <mat-error class="error-text margin-bottom-10">{{ mainImageError() }}</mat-error>
+              }
+              @if (
+                newsForm.get('mainImage')?.hasError('required') &&
+                newsForm.get('mainImage')?.touched
+              ) {
+                <mat-error class="error-text margin-bottom-10">{{
+                  'news.mainImageRequired' | translate
+                }}</mat-error>
+              }
+
+              @if (mainImagePreview() || existingMainImagePreview()) {
+                <div class="image-preview-wrapper">
+                  <img [src]="mainImagePreview() || existingMainImagePreview()" alt="Main" />
+                  <button
+                    type="button"
+                    mat-mini-fab
+                    color="warn"
+                    (click)="removeMainImage()"
+                    class="remove-btn"
                   >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <!-- Additional Images -->
+            <div class="flex-column-start gap-16">
+              <div class="actions">
+                <button
+                  type="button"
+                  mat-stroked-button
+                  color="primary"
+                  (click)="additionalImagesInput.click()"
+                >
+                  <mat-icon>collections</mat-icon> {{ 'news.selectAdditionalImages' | translate }}
+                </button>
+                <input
+                  type="file"
+                  #additionalImagesInput
+                  accept=".png, .jpg, .jpeg"
+                  multiple
+                  (change)="onAdditionalImagesChange($event)"
+                  style="display: none"
+                />
+              </div>
+              @if (additionalImagesError()) {
+                <mat-error class="error-text margin-bottom-10">{{
+                  additionalImagesError()
+                }}</mat-error>
+              }
+              <div class="flex-row-start gap-16">
+                <!-- Existing images -->
+                @for (img of existingAdditionalImagesPreview(); track img.id; let i = $index) {
+                  <div class="image-preview-wrapper additional">
+                    <img [src]="img.url" />
+                    <button
+                      type="button"
+                      mat-mini-fab
+                      color="warn"
+                      (click)="removeExistingAdditionalImage(i)"
+                      class="remove-btn"
+                    >
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </div>
+                }
+                <!-- New images -->
+                @for (img of additionalImagesPreview(); track $index) {
+                  <div class="image-preview-wrapper additional">
+                    <img [src]="img.url" />
+                    <button
+                      type="button"
+                      mat-mini-fab
+                      color="warn"
+                      (click)="removeAdditionalImage($index)"
+                      class="remove-btn"
+                    >
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </div>
                 }
               </div>
             </div>
-          </mat-tab>
-        }
-      </mat-tab-group>
 
-      @if (newsForm.hasError("translationRequired") && newsForm.touched) {
-        <mat-error class="error-text"
-          >At least one language must have both title and
-          description.</mat-error
-        >
-      }
-
-      <div class="meta-info-row">
-        <mat-form-field appearance="outline">
-          <mat-label>Publish Date</mat-label>
-          <input
-            matInput
-            [matDatepicker]="picker"
-            formControlName="publishDate"
-          />
-          <mat-hint>MM/DD/YYYY</mat-hint>
-          <mat-datepicker-toggle
-            matIconSuffix
-            [for]="picker"
-          ></mat-datepicker-toggle>
-          <mat-datepicker #picker></mat-datepicker>
-          @if (
-            newsForm.get("publishDate")?.invalid &&
-            newsForm.get("publishDate")?.touched
-          ) {
-            <mat-error>Publish date is required</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>State</mat-label>
-          <mat-select formControlName="state">
-            @for (state of stateOptions; track state) {
-              <mat-option [value]="state">{{ state }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Status</mat-label>
-          <mat-select formControlName="status">
-            @for (status of statusOptions; track status) {
-              <mat-option [value]="status">{{ status }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-
-      <!-- File Uploads Section -->
-      <div class="attachments-section">
-        <h3>Attachments</h3>
-
-        <!-- Main Image -->
-        <div class="attachment-group">
-          <div class="actions">
-            <button
-              type="button"
-              mat-stroked-button
-              color="primary"
-              (click)="mainImageInput.click()"
-            >
-              <mat-icon>image</mat-icon> Select Main Image * (Max 5MB)
-            </button>
-            <input
-              type="file"
-              #mainImageInput
-              accept=".png, .jpg, .jpeg"
-              (change)="onMainImageChange($event)"
-              style="display: none"
-            />
-          </div>
-          @if (mainImageError()) {
-            <mat-error class="error-text margin-bottom-10">{{
-              mainImageError()
-            }}</mat-error>
-          }
-          @if (
-            newsForm.get("mainImage")?.hasError("required") &&
-            newsForm.get("mainImage")?.touched
-          ) {
-            <mat-error class="error-text margin-bottom-10"
-              >Main Image is required</mat-error
-            >
-          }
-
-          @if (newsForm.get("mainImage")?.value) {
-            <div class="image-preview-wrapper">
-              <img [src]="newsForm.get('mainImage')?.value" alt="Main" />
-              <button
-                type="button"
-                mat-mini-fab
-                color="warn"
-                (click)="removeMainImage()"
-                class="remove-btn"
-              >
-                <mat-icon>delete</mat-icon>
-              </button>
+            <!-- PDFs -->
+            <div class="flex-column-start gap-16 w-100">
+              <div class="actions">
+                <button
+                  type="button"
+                  mat-stroked-button
+                  color="primary"
+                  (click)="pdfsInput.click()"
+                >
+                  <mat-icon>picture_as_pdf</mat-icon> {{ 'news.selectPdfs' | translate }}
+                </button>
+                <input
+                  type="file"
+                  #pdfsInput
+                  accept=".pdf"
+                  multiple
+                  (change)="onPdfsChange($event)"
+                  style="display: none"
+                />
+              </div>
+              @if (pdfsError()) {
+                <mat-error class="error-text margin-bottom-10">{{ pdfsError() }}</mat-error>
+              }
+              <div class="flex-column-start gap-10 w-100">
+                <!-- Existing PDFs -->
+                @for (pdf of existingPdfsPreview(); track pdf.id; let i = $index) {
+                  <div class="flex-row-spaced pdf-item w-100">
+                    <span class="pdf-name">
+                      <mat-icon color="warn">picture_as_pdf</mat-icon>
+                      {{ pdf.name }}
+                    </span>
+                    <button
+                      type="button"
+                      mat-icon-button
+                      color="warn"
+                      (click)="removeExistingPdf(i)"
+                    >
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                }
+                <!-- New PDFs -->
+                @for (pdf of newsForm.get('pdfs')?.value || []; track $index) {
+                  <div class="flex-row-spaced pdf-item w-100">
+                    <span class="pdf-name">
+                      <mat-icon color="warn">picture_as_pdf</mat-icon>
+                      {{ pdf.name }}
+                    </span>
+                    <button type="button" mat-icon-button color="warn" (click)="removePdf($index)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                }
+              </div>
             </div>
-          }
-        </div>
-
-        <!-- Additional Images -->
-        <div class="attachment-group">
-          <div class="actions">
-            <button
-              type="button"
-              mat-stroked-button
-              color="primary"
-              (click)="additionalImagesInput.click()"
-            >
-              <mat-icon>collections</mat-icon> Select Additional Images (Max 10)
-            </button>
-            <input
-              type="file"
-              #additionalImagesInput
-              accept=".png, .jpg, .jpeg"
-              multiple
-              (change)="onAdditionalImagesChange($event)"
-              style="display: none"
-            />
-          </div>
-          @if (additionalImagesError()) {
-            <mat-error class="error-text margin-bottom-10">{{
-              additionalImagesError()
-            }}</mat-error>
-          }
-          <div class="additional-images-list">
-            @for (
-              img of newsForm.get("additionalImages")?.value || [];
-              track $index
-            ) {
-              <div class="image-preview-wrapper additional">
-                <img [src]="img" />
-                <button
-                  type="button"
-                  mat-mini-fab
-                  color="warn"
-                  (click)="removeAdditionalImage($index)"
-                  class="remove-btn"
-                >
-                  <mat-icon>close</mat-icon>
-                </button>
-              </div>
-            }
           </div>
         </div>
 
-        <!-- PDFs -->
-        <div class="attachment-group">
-          <div class="actions">
-            <button
-              type="button"
-              mat-stroked-button
-              color="primary"
-              (click)="pdfsInput.click()"
-            >
-              <mat-icon>picture_as_pdf</mat-icon> Select PDFs (Max 10)
-            </button>
-            <input
-              type="file"
-              #pdfsInput
-              accept=".pdf"
-              multiple
-              (change)="onPdfsChange($event)"
-              style="display: none"
-            />
-          </div>
-          @if (pdfsError()) {
-            <mat-error class="error-text margin-bottom-10">{{
-              pdfsError()
-            }}</mat-error>
-          }
-          <div class="pdfs-list">
-            @for (pdf of newsForm.get("pdfs")?.value || []; track $index) {
-              <div class="pdf-item">
-                <span class="pdf-name">
-                  <mat-icon color="warn">picture_as_pdf</mat-icon>
-                  {{ pdf.name }}
-                </span>
-                <button
-                  type="button"
-                  mat-icon-button
-                  color="warn"
-                  (click)="removePdf($index)"
-                >
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </div>
-            }
-          </div>
+        <div class="flex-row-center padding-top">
+          <button
+            type="submit"
+            mat-flat-button
+            class="bg-gradient"
+            [disabled]="isLoading()"
+            style="min-width: 300px"
+          >
+            <mat-icon>save</mat-icon>
+            {{ (isEditMode() ? 'news.updateButton' : 'news.saveButton') | translate }}
+          </button>
         </div>
       </div>
-
-      <div class="form-actions">
-        <!--[disabled]="newsForm.invalid"-->
-        <button type="submit" mat-flat-button color="primary" size="large">
-          <mat-icon>save</mat-icon>
-          {{ isEditMode() ? "Update" : "Save" }} News
-        </button>
-      </div>
-    </div>
-  </form>
+    </form>
+  }
 </div>

@@ -12,6 +12,7 @@ import { notificationsRoutes } from '../group-notifications/group-notifications.
 import { ChatSupportComponent } from './chat-support/chat-support.component';
 import { ChatComponent } from './chat-support/chat/chat.component';
 import { EmptyChatComponent } from './chat-support/empty-chat/empty-chat.component';
+import { newsRoutes } from './news/news.routes';
 
 export const adminRoutes: Routes = [
   {
@@ -148,6 +149,7 @@ export const adminRoutes: Routes = [
         loadChildren: () =>
           import('./notifications/notifications.routes').then((file) => file.NOTIFICATIONS_ROUTES),
       },
+      ...newsRoutes,
       ...notificationsRoutes,
     ],
   },

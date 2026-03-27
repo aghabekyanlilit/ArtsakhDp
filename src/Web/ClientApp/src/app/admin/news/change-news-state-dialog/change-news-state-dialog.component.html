@@ -1,0 +1,19 @@
+<p mat-dialog-title>{{ 'news.changeStateTitle' | translate }}</p>
+<mat-dialog-content class="dialog-content">
+  <form [formGroup]="form">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'news.stateLabel' | translate }}</mat-label>
+      <mat-select formControlName="state">
+        @for (opt of stateOptions; track opt.value) {
+          <mat-option [value]="opt.value">{{ opt.label | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>{{ 'common.cancel' | translate }}</button>
+  <button (click)="onSave()" type="submit" mat-flat-button class="bg-gradient">
+    {{ 'common.save' | translate }}
+  </button>
+</mat-dialog-actions>

@@ -7,6 +7,7 @@ using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.Audits;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.News;
 using ArtsakhApp.Application.PermissionChecker;
 using ArtsakhApp.Application.ProfilePhotos;
 using ArtsakhApp.Application.Statistics;
@@ -44,5 +45,6 @@ public static class DependencyInjection
         builder.Services.AddPersonServices();
         builder.Services.AddLostPropertyServices();
         builder.Services.AddNotificationAndVerificationServices();
+        builder.Services.AddScoped<INewsService, NewsService>();
     }
 }

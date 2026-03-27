@@ -87,9 +87,9 @@ export class LanguageSupportService {
     return this.translateService.instant(`${key}.${value}`);
   }
 
-  /** Translate a single message key */
-  getTranslation(message: string) {
-    return this.translateService.instant(message);
+  /** Translate a single message key with optional parameters */
+  getTranslation(message: string, params?: any) {
+    return this.translateService.instant(message, params);
   }
 
   /** Convert language string to enum */

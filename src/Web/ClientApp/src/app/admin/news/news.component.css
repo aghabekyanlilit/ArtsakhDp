@@ -1,0 +1,61 @@
+.mat-drawer-content {
+  overflow: hidden !important;
+}
+
+.ah-container {
+  width: 100%;
+  padding: 15px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.filters mat-form-field {
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+::ng-deep form.filters .mat-mdc-form-field {
+  width: 100% !important;
+}
+
+.table-container {
+  width: 100%;
+  overflow: auto;
+}
+
+.ellipsis {
+  display: block;
+  max-width: 650px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sending-types1 {
+  border-radius: 5px;
+  padding: 0 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  width: fit-content;
+  border: 1px solid transparent;
+}
+
+.status-Published {
+  background-color: rgba(232, 245, 233, 1);
+  border-color: rgba(165, 214, 167, 1);
+  color: rgba(27, 94, 32, 1);
+}
+
+.status-Confirmed {
+  border: 1px solid rgba(199, 217, 255, 1);
+  background-color: rgba(242, 243, 252, 1);
+  color: rgba(0, 69, 143, 1);
+}

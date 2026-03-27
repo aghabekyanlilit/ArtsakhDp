@@ -77,7 +77,9 @@
     "provinces": "Регионы",
     "communities": "Общины",
     "technical": "Технические уведомления",
-    "personal": "Персональные уведомления"
+    "personal": "Персональные уведомления",
+    "news": "Новости",
+    "create-news": "Создать новость"
   },
   "account": {
     "settings": "Настройки и конфиденциальность",
@@ -405,7 +407,8 @@
     "filters": "Фильтры",
     "clearAll": "Очистить все",
     "search": "Поиск",
-    "role": "Роль"
+    "role": "Роль",
+    "all": "Все"
   },
   "paginator": {
     "itemsPerPage": "Элементов на странице",
@@ -858,5 +861,50 @@
     "Personal": "(Личное)",
     "Group": "(Групповое)",
     "Technical": "(Техническое)"
+  },
+  "news": {
+    "createTitle": "Создать новость",
+    "editTitle": "Редактировать новость",
+    "title": "Заголовок",
+    "description": "Описание",
+    "descriptionPlaceholder": "Введите описание новости здесь...",
+    "publishDate": "Дата публикации",
+    "dateFormatHint": "ММ/ДД/ГГГГ",
+    "publishDateRequired": "Дата публикации обязательна",
+    "languages": {
+      "hy": "Армянский (Hy)",
+      "ru": "Русский (Ru)",
+      "en": "Английский (En)"
+    },
+    "stateLabel": "Состояние",
+    "changeStateTitle": "Изменить статус новости",
+    "statusLabel": "Статус",
+    "attachments": "Вложения",
+    "selectMainImage": "Выбрать главное изображение * (макс. 5МБ)",
+    "mainImageRequired": "Главное изображение обязательно",
+    "deleteConfirm": "Вы уверены, что хотите удалить эту новость?",
+    "deleteConfirmWithTitle": "Вы уверены, что хотите удалить новость «{{title}}»?",
+    "selectAdditionalImages": "Выбрать дополнительные изображения (макс. 10)",
+    "selectPdfs": "Выбрать PDF-файлы (макс. 10)",
+    "saveButton": "Сохранить новость",
+    "updateButton": "Обновить новость",
+    "states": {
+      "Draft": "Черновик",
+      "Confirmed": "Подтверждено",
+      "Published": "Опубликовано"
+    },
+    "statuses": {
+      "Unregistered": "Незарегистрировано",
+      "Registered": "Зарегистрировано",
+      "Approved": "Одобрено"
+    },
+    "errors": {
+      "invalidFileType": "Неверный тип файла. Допускаются только PNG, JPG, JPEG.",
+      "fileSizeExceeded": "Размер файла превышает 5МБ.",
+      "maxImagesExceeded": "Максимально разрешено 10 изображений.",
+      "someFilesInvalidType": "Некоторые файлы имеют неверный тип.",
+      "someFilesSizeExceeded": "Некоторые файлы превышают 5МБ.",
+      "someFilesNotPdf": "Некоторые файлы не являются PDF."
+    }
   }
 }

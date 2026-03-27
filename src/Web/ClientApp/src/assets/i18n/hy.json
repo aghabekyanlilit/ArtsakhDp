@@ -77,7 +77,9 @@
     "provinces": "Մարզեր",
     "communities": "Համայնքներ",
     "technical": "Տեխնիկական ծանուցումներ",
-    "personal": "Անհատական ծանուցումներ"
+    "personal": "Անհատական ծանուցումներ",
+    "news": "Նորություններ",
+    "create-news": "Ստեղծել նորություն"
   },
   "account": {
     "settings": "Կարգավորումներ և գաղտնիություն",
@@ -404,7 +406,8 @@
     "filters": "Ֆիլտրեր",
     "clearAll": "Մաքրել բոլորը",
     "search": "Որոնում",
-    "role": "Դեր"
+    "role": "Դեր",
+    "all": "Բոլորը"
   },
   "paginator": {
     "itemsPerPage": "Էլեմենտների քանակը էջում",
@@ -849,5 +852,50 @@
     "Personal": "(Անհատական)",
     "Group": "(Խմբային)",
     "Technical": "(Տեխնիկական)"
+  },
+  "news": {
+    "createTitle": "Ստեղծել նորություն",
+    "editTitle": "Խմբագրել նորությունը",
+    "title": "Վերնագիր",
+    "description": "Նկարագրություն",
+    "descriptionPlaceholder": "Մուտքագրեք նորության նկարագրությունը այստեղ...",
+    "publishDate": "Հրապարակման ամսաթիվ",
+    "dateFormatHint": "ԱՄ/ՕՕ/ՏՏՏՏ",
+    "publishDateRequired": "Հրապարակման ամսաթիվը պարտադիր է",
+    "languages": {
+      "hy": "Հայերեն (Hy)",
+      "ru": "Ռուսերեն (Ru)",
+      "en": "Անգլերեն (En)"
+    },
+    "stateLabel": "Վիճակ",
+    "changeStateTitle": "Փոխել նորության կարգավիճակը",
+    "statusLabel": "Կարգավիճակ",
+    "attachments": "Կցել ֆայլեր",
+    "selectMainImage": "Ընտրել գլխավոր նկարը * (առավելագույնը 5ՄԲ)",
+    "mainImageRequired": "Գլխավոր նկարը պարտադիր է",
+    "deleteConfirm": "Համոզվա՞ծ եք, որ ցանկանում եք ջնջել այս նորությունը:",
+    "deleteConfirmWithTitle": "Վստա՞հ եք, որ ցանկանում եք ջնջել «{{title}}» նորությունը:",
+    "selectAdditionalImages": "Ընտրել լրացուցիվ նկարներ (առավելագույնը 10)",
+    "selectPdfs": "Ընտրել PDF ֆայլեր (առավելագույնը 10)",
+    "saveButton": "Պահպանել նորությունը",
+    "updateButton": "Թարմացնել նորությունը",
+    "states": {
+      "Draft": "Սևագիր",
+      "Confirmed": "Հաստատված",
+      "Published": "Հրապարակված"
+    },
+    "statuses": {
+      "Unregistered": "Չգրանցված",
+      "Registered": "Գրանցված",
+      "Approved": "Հաստատված"
+    },
+    "errors": {
+      "invalidFileType": "Ֆայլի անվավեր տեսակ: Թույլատրվում են միայն PNG, JPG, JPEG:",
+      "fileSizeExceeded": "Ֆայլի չափը գերազանցում է 5ՄԲ-ն:",
+      "maxImagesExceeded": "Թույլատրվում է ընդհանուր առմամբ առավելագույնը 10 նկար:",
+      "someFilesInvalidType": "Որոշ ֆայլեր ունեն անվավեր տեսակ:",
+      "someFilesSizeExceeded": "Որոշ ֆայլեր գերազանցում են 5ՄԲ-ն:",
+      "someFilesNotPdf": "Որոշ ֆայլեր PDF չեն:"
+    }
   }
 }
