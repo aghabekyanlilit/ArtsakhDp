@@ -113,7 +113,7 @@ public partial class PersonQueryService
     {
         var personInfo = await context.People
             .AsNoTracking()
-            .Where(p => p.SocialCard == socialCard && p.MergedToPersonId == null)
+            .Where(p => p.SocialCard == socialCard && p.IsLocalCitizen == true && p.MergedToPersonId == null)
             .Select(p => new
             {
                 p.Id,

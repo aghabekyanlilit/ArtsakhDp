@@ -19,6 +19,9 @@ public partial class PersonMergeService
         if (existingPerson.User != null)
             throw new InvalidOperationException("EXISTING_PERSON_ALREADY_HAS_USER");
 
+        if (existingPerson.IsLocalCitizen != true)
+            throw new InvalidOperationException("CANNOT_MERGE_NON_CITIZENS");
+
         var currentPersonId = currentUserService.PersonId 
             ?? throw new InvalidOperationException("CURRENT_USER_HAS_NO_PERSON");
 
