@@ -116,6 +116,7 @@
     "language": "Filling language",
     "relationshipType": "Degree of kinship",
     "isLocalCitizen": "Is not a citizen of the Republic of Armenia or the Republic of Artsakh",
+    "isLocalCitizenUpdate": "Is a citizen of the Republic of Armenia or the Republic of Artsakh",
     "socialCard": "Social service number (SSN)",
     "ssn": "SSN",
     "firstName": "First name",

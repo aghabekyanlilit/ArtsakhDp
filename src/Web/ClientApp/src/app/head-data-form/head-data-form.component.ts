@@ -178,7 +178,7 @@ export class HeadDataFormComponent implements OnInit {
         gender: ['', Validators.required],
         addressMatches: [false],
         isLocalCitizen: [false],
-        socialCard: ['', [Validators.pattern(ValidationPatterns.SSN)]],
+        socialCard: ['', [Validators.required, Validators.pattern(ValidationPatterns.SSN)]],
         residentialAddress: this.#fb.group({
           id: [''],
           republicId: ['', Validators.required],
@@ -318,15 +318,6 @@ export class HeadDataFormComponent implements OnInit {
                 if (result) {
                   this.isLoading.set(true);
                   return this.#peopleCommands.peopleCommands_SelfMerge(socialCard).pipe(
-                    catchError((error) => {
-                      this.isLoading.set(false);
-
-                      this.#snackbar.error(
-                        this.#translate.instant('messages.mergeFailed') || 'Merge Failed',
-                      );
-
-                      return EMPTY;
-                    }),
                     switchMap(() => {
                       if (this.stepper) {
                         this.stepper.next();
@@ -463,8 +454,8 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('lastName')?.value,
         this.formGroup.get('middleName')?.value,
         this.formatDate(this.formGroup.get('birthdate')?.value),
-        !(this.formGroup.get('isLocalCitizen')?.value ?? false),
-        (!this.formGroup.get('isLocalCitizen')?.value
+        this.formGroup.get('isLocalCitizen')?.value ?? false,
+        (this.formGroup.get('isLocalCitizen')?.value
           ? this.formGroup.get('socialCard')?.value
           : null) || null,
         this.formGroup.get('identityDocumentType')?.value,
@@ -557,15 +548,14 @@ export class HeadDataFormComponent implements OnInit {
     }
 
     this.formGroup?.get('isLocalCitizen').valueChanges.subscribe((value) => {
-      if (value) {
+      const showSocialCard = this.hasVerificationProgress ? value : !value;
+      if (showSocialCard) {
+        this.formGroup.get('socialCard')?.enable();
+        this.formGroup.get('socialCard')?.setValidators([Validators.required, Validators.pattern(ValidationPatterns.SSN)]);
+      } else {
         this.formGroup.get('socialCard')?.disable();
         this.formGroup.get('socialCard')?.setValue('');
         this.formGroup.get('socialCard')?.clearValidators();
-      } else {
-        this.formGroup.get('socialCard')?.enable();
-        this.formGroup
-          .get('socialCard')
-          ?.setValidators([Validators.required, Validators.pattern(ValidationPatterns.SSN)]);
       }
       this.formGroup.get('socialCard')?.updateValueAndValidity();
     });
@@ -660,7 +650,8 @@ export class HeadDataFormComponent implements OnInit {
   patchFormValues(data: PersonDetailResponse) {
     this.formGroup.patchValue(data);
     if (data.isLocalCitizen !== undefined && data.isLocalCitizen !== null) {
-      this.formGroup.get('isLocalCitizen').patchValue(!data.isLocalCitizen);
+      const controlValue = this.hasVerificationProgress ? data.isLocalCitizen : !data.isLocalCitizen;
+      this.formGroup.get('isLocalCitizen').patchValue(controlValue);
     }
     this.formGroup.get('hasPropertyInArtsakh').patchValue(data.hasPropertyInArtsakh ?? false);
     this.formGroup
