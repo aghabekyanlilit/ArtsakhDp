@@ -50,6 +50,7 @@ import { BreadcrumbService } from '../shared/breadcrumb/breadcrumb.service';
 import { WhiteSpaceValidatorService } from '../core/services/white-space-validator.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
+import { ValidationPatterns } from '../core/constants/validation-patterns';
 
 @Component({
   selector: 'app-head-data-form',
@@ -177,7 +178,7 @@ export class HeadDataFormComponent implements OnInit {
         gender: ['', Validators.required],
         addressMatches: [false],
         isLocalCitizen: [false],
-        socialCard: [''],
+        socialCard: ['', [Validators.pattern(ValidationPatterns.SSN)]],
         residentialAddress: this.#fb.group({
           id: [''],
           republicId: ['', Validators.required],
@@ -553,7 +554,7 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('socialCard')?.clearValidators();
       } else {
         this.formGroup.get('socialCard')?.enable();
-        this.formGroup.get('socialCard')?.setValidators([Validators.required]);
+        this.formGroup.get('socialCard')?.setValidators([Validators.required, Validators.pattern(ValidationPatterns.SSN)]);
       }
       this.formGroup.get('socialCard')?.updateValueAndValidity();
     });

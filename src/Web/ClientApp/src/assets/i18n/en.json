@@ -711,6 +711,7 @@
     "atLeastOneRequired": "At least one option must be selected",
     "dateTimeRangeInvalid": "End date must be after start date",
     "endDateInPast": "End date must be later than the current date",
+    "ssnPattern": "SSN must be only 10 digits.",
     "userWithSocialCardExists": "A user with this social card already exists.",
     "SocialCardLinkedRelationships": "This person has linked relationships"
   },
