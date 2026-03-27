@@ -7395,7 +7395,7 @@ export class NotificationsClient implements INotificationsClient {
 }
 
 export interface IPeopleCommandsClient {
-    peopleCommands_SelfMerge(socialCard: string): Observable<string>;
+    peopleCommands_SelfMerge(socialCard: string): Observable<void>;
     peopleCommands_CompleteProfile(id: string | null | undefined, identity_IsLocalCitizen: boolean | undefined, identity_SocialCard: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     peopleCommands_UpdatePerson(id: string | null | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IsLocalCitizen: boolean | undefined, identity_SocialCard: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, specific_IsWillingToReturnToHomeland: boolean | undefined, specific_ReturnToHomelandComment: string | null | undefined, specific_NeedsFinancialAssistance: boolean | undefined, specific_FinancialAssistanceNeedComment: string | null | undefined, specific_IsWillingToProvideFinancialAssistance: boolean | undefined, specific_FinancialAssistanceOfferComment: string | null | undefined, specific_HasPropertyInArtsakh: boolean | undefined, files: FileParameter[] | null | undefined): Observable<void>;
     peopleCommands_UpdateFamilyMemberDetails(id: string | undefined, basic_Name_Language: string | null | undefined, basic_Name_FirstName: string | null | undefined, basic_Name_LastName: string | null | undefined, basic_Name_MiddleName: string | null | undefined, basic_Birthdate: string | null | undefined, identity_IsLocalCitizen: boolean | undefined, identity_SocialCard: string | null | undefined, identity_IdentityDocumentType: string | null | undefined, identity_IdentityDocumentNumber: string | null | undefined, identity_DocumentIssueDate: string | null | undefined, identity_DocumentExpiryDate: string | null | undefined, identity_DocumentIssuer: string | null | undefined, identity_Gender: string | null | undefined, address_AddressMatches: boolean | undefined, address_RegistrationAddress_Id: string | null | undefined, address_RegistrationAddress_RepublicId: string | null | undefined, address_RegistrationAddress_ProvinceId: string | null | undefined, address_RegistrationAddress_CommunityId: string | null | undefined, address_RegistrationAddress_StreetAndNumber: string | null | undefined, address_ResidentialAddress_Id: string | null | undefined, address_ResidentialAddress_RepublicId: string | null | undefined, address_ResidentialAddress_ProvinceId: string | null | undefined, address_ResidentialAddress_CommunityId: string | null | undefined, address_ResidentialAddress_StreetAndNumber: string | null | undefined, address_Birthplace_Id: string | null | undefined, address_Birthplace_RepublicId: string | null | undefined, address_Birthplace_ProvinceId: string | null | undefined, address_Birthplace_CommunityId: string | null | undefined, address_Birthplace_StreetAndNumber: string | null | undefined, common_Education: string | null | undefined, common_Degree: string | null | undefined, common_Profession: string | null | undefined, common_Occupation: string | null | undefined, common_StudyInstitution: string | null | undefined, common_HealthCondition: string | null | undefined, common_DependentsCount: number | null | undefined, common_FatherTribeName: string | null | undefined, common_MotherTribeName: string | null | undefined, files: FileParameter[] | null | undefined): Observable<void>;
@@ -7417,7 +7417,7 @@ export class PeopleCommandsClient implements IPeopleCommandsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    peopleCommands_SelfMerge(socialCard: string): Observable<string> {
+    peopleCommands_SelfMerge(socialCard: string): Observable<void> {
         let url_ = this.baseUrl + "/api/PeopleCommands/self-merge";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -7429,7 +7429,6 @@ export class PeopleCommandsClient implements IPeopleCommandsClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/json"
             })
         };
 
@@ -7440,27 +7439,26 @@ export class PeopleCommandsClient implements IPeopleCommandsClient {
                 try {
                     return this.processPeopleCommands_SelfMerge(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<string>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<string>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processPeopleCommands_SelfMerge(response: HttpResponseBase): Observable<string> {
+    protected processPeopleCommands_SelfMerge(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
+        if (status === 400) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-                result200 = resultData200 !== undefined ? resultData200 : <any>null;
-    
-            return _observableOf(result200);
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {

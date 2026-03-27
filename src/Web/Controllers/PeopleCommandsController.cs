@@ -1,4 +1,4 @@
-using ArtsakhApp.Application._Common.Attributes;
+﻿using ArtsakhApp.Application._Common.Attributes;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
@@ -28,6 +28,7 @@ public class PeopleCommandsController(
     ICurrentUserService currentUserService) : ApiControllerBase
 {
     [HttpPost("self-merge")]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> SelfMerge([FromBody] string socialCard, CancellationToken cancellationToken)
     {
         var mergedPersonId = await personMergeService.SelfMergeAsync(socialCard, cancellationToken);

@@ -318,6 +318,15 @@ export class HeadDataFormComponent implements OnInit {
                 if (result) {
                   this.isLoading.set(true);
                   return this.#peopleCommands.peopleCommands_SelfMerge(socialCard).pipe(
+                    catchError((error) => {
+                      this.isLoading.set(false);
+
+                      this.#snackbar.error(
+                        this.#translate.instant('messages.mergeFailed') || 'Merge Failed',
+                      );
+
+                      return EMPTY;
+                    }),
                     switchMap(() => {
                       if (this.stepper) {
                         this.stepper.next();
@@ -554,7 +563,9 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('socialCard')?.clearValidators();
       } else {
         this.formGroup.get('socialCard')?.enable();
-        this.formGroup.get('socialCard')?.setValidators([Validators.required, Validators.pattern(ValidationPatterns.SSN)]);
+        this.formGroup
+          .get('socialCard')
+          ?.setValidators([Validators.required, Validators.pattern(ValidationPatterns.SSN)]);
       }
       this.formGroup.get('socialCard')?.updateValueAndValidity();
     });
