@@ -27,10 +27,10 @@ import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component
 import { AppConstants } from '../../core/constants/app.constants';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { FilterUtils } from '../../core/utils/filter-utils';
-import { CopyContentComponent } from '../../shared/copy-content/copy-content.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { MatTooltip } from '@angular/material/tooltip';
+import { ChangeNewsStateDialogComponent } from './change-news-state-dialog/change-news-state-dialog.component';
 
 @Component({
   selector: 'app-news',
@@ -54,7 +54,6 @@ import { MatTooltip } from '@angular/material/tooltip';
     EmptyViewComponent,
     MatFormFieldModule,
     MatInputModule,
-    CopyContentComponent,
     NgClass,
     RouterLink,
     MatTooltip,
@@ -191,17 +190,97 @@ export class NewsComponent implements OnInit {
         filter(Boolean),
         tap((_) => {
           this.newsService.delete(news.id).subscribe(() => {
-            this.router.navigate([], {
-              relativeTo: this.activatedRoute,
-              queryParams: { pageNumber: 1 },
-              queryParamsHandling: 'merge',
-            });
+            const queryParams = this.activatedRoute.snapshot.queryParams;
+            const pageNumber = Number(queryParams['pageNumber'] || 1);
+
+            if (pageNumber === 1) {
+              // Manually refresh if already on page 1
+              this.refreshData();
+            } else {
+              this.router.navigate([], {
+                relativeTo: this.activatedRoute,
+                queryParams: { pageNumber: 1 },
+                queryParamsHandling: 'merge',
+              });
+            }
+            this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
           });
-          this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
         }),
         catchError(() => {
           this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
           return of(null);
+        }),
+      )
+      .subscribe();
+  }
+
+  onChangeState(news: NewsResponse) {
+    const dialogRef = this.dialog.open(ChangeNewsStateDialogComponent, {
+      data: { state: news.state },
+      width: '400px',
+    });
+
+    dialogRef
+      .afterClosed()
+      .pipe(
+        filter((result) => !!result),
+        tap((newState: NewsState) => {
+          this.isLoading.set(true);
+          this.newsService
+            .changeState(news.id, newState)
+            .pipe(
+              tap((_) => {
+                this.isLoading.set(false);
+                // Update local data for immediate feedback (optimistic update)
+                this.dataSource.update((items) =>
+                  items.map((item) =>
+                    item.id === news.id ? new NewsResponse({ ...item, state: newState }) : item,
+                  ),
+                );
+
+                const queryParams = this.activatedRoute.snapshot.queryParams;
+                const pageNumber = Number(queryParams['pageNumber'] || 1);
+
+                if (pageNumber !== 1) {
+                  this.router.navigate([], {
+                    relativeTo: this.activatedRoute,
+                    queryParams: { pageNumber: 1 },
+                    queryParamsHandling: 'merge',
+                  });
+                }
+
+                this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
+              }),
+              catchError((_) => {
+                this.isLoading.set(false);
+                this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+                return of(null);
+              }),
+            )
+            .subscribe();
+        }),
+      )
+      .subscribe();
+  }
+
+  refreshData() {
+    this.isLoading.set(true);
+    const queryParams = this.activatedRoute.snapshot.queryParams;
+    const query = {
+      pageNumber: Number(queryParams['pageNumber'] || 1),
+      pageSize: Number(queryParams['pageSize'] || AppConstants.DefaultPageSize),
+      state: queryParams['state'] ? Number(queryParams['state']) : undefined,
+      status: queryParams['status'] ? Number(queryParams['status']) : undefined,
+    };
+
+    this.newsService
+      .getPaginated(query)
+      .pipe(
+        finalize(() => this.isLoading.set(false)),
+        tap((data) => {
+          this.dataSource.set(data.items || []);
+          this.length = data.totalCount;
+          this.pageIndex = data.pageNumber - 1;
         }),
       )
       .subscribe();

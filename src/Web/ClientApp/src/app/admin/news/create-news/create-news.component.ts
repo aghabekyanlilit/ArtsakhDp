@@ -10,17 +10,14 @@ import {
 import { Editor, NgxEditorModule, Toolbar } from 'ngx-editor';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NewsService } from '../news.service';
-import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatInput } from '@angular/material/input';
-import {
-  MatDatepicker,
-  MatDatepickerInput,
-  MatDatepickerToggle,
-} from '@angular/material/datepicker';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
 import { MatButton, MatIconButton, MatMiniFabButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 import { Language, NewsState, NewsStatus } from '../../../web-api-client';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageSupportService } from '../../../core/services/language-support.service';
@@ -38,21 +35,20 @@ import { SnackbarService } from '../../../core/services/snackbar.service';
     ReactiveFormsModule,
     MatOption,
     MatInput,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatDatepicker,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatIconModule,
     NgxEditorModule,
     MatError,
     MatTabGroup,
     MatTab,
     MatButton,
-    MatIcon,
     MatMiniFabButton,
     MatLabel,
-    MatHint,
     MatIconButton,
     TranslateModule,
     MatProgressSpinnerModule,
+    MatSuffix,
   ],
   templateUrl: './create-news.component.html',
   styleUrl: './create-news.component.scss',
@@ -115,6 +111,10 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     private langSupport: LanguageSupportService,
   ) {}
 
+  get translations(): any {
+    return this.newsForm.get('translations');
+  }
+
   ngOnInit(): void {
     this.languages.forEach((lang) => {
       this.editors[lang.id] = new Editor();
@@ -164,8 +164,15 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
         errors['missingDescription_' + lang] = true;
       } else if (tEmpty && !dEmpty) {
         errors['missingTitle_' + lang] = true;
+      } else if (tEmpty && dEmpty) {
+        // Option: if they didn't touch anything in this lang, it might be fine
+        // UNLESS it's the only language. The original code only cared if ONE was complete.
       }
     });
+
+    // If description is now required for ALL languages (because of Validators.required),
+    // then the group validator just needs to ensure at least one is "hasComplete".
+    // Actually, if we use Validators.required on individual controls, they will all independently fail.
 
     if (!hasComplete) {
       errors.translationRequired = true;
@@ -183,7 +190,6 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
           // 1. Patch basic fields
           this.newsForm.patchValue({
             publishDate: item.publishDate ? new Date(item.publishDate) : new Date(),
-            state: item.state,
             status: item.status,
             mainImage: item.mainImage,
             additionalImages: [],
@@ -383,7 +389,7 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
       this.newsForm.markAllAsTouched();
       return;
     }
-
+    this.isLoading.set(true);
     const formValue = this.newsForm.value;
 
     // --- COLLECT ALL ADDITIONAL IMAGES (Existing + New) ---
@@ -427,7 +433,6 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
         formValue.publishDate instanceof Date
           ? formValue.publishDate
           : new Date(formValue.publishDate),
-      state: formValue.state,
       status: formValue.status,
       mainImage: mainImgPayload,
       additionalImages: allAdditionalImages,
@@ -447,6 +452,9 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
             this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
             return of(null);
           }),
+          finalize(() => {
+            this.isLoading.set(false);
+          }),
         )
         .subscribe();
     } else {
@@ -461,6 +469,9 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
             this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
             return of(null);
           }),
+          finalize(() => {
+            this.isLoading.set(false);
+          }),
         )
         .subscribe();
     }
@@ -469,7 +480,7 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
   #createTranslationsGroup(lang: Language): FormGroup {
     return this.fb.group({
       title: ['', Validators.required],
-      description: [''],
+      description: ['', Validators.required],
       language: [lang],
     });
   }
@@ -478,7 +489,6 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     this.newsForm = this.fb.group(
       {
         publishDate: [new Date(), Validators.required],
-        state: [NewsState.Draft, Validators.required],
         status: [NewsStatus.Unregistered, Validators.required],
         mainImage: [null, Validators.required],
         additionalImages: [[]],

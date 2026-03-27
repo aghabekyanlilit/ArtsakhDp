@@ -857,6 +857,7 @@
       "en": "English (En)"
     },
     "stateLabel": "State",
+    "changeStateTitle": "Change News State",
     "statusLabel": "Status",
     "attachments": "Attachments",
     "selectMainImage": "Select Main Image * (Max 5MB)",

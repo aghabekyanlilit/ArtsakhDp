@@ -14,7 +14,7 @@
       <div class="form-content">
         <mat-tab-group formArrayName="translations">
           @for (lang of languages; let i = $index; track lang.id) {
-            <mat-tab [label]="lang.name | translate">
+            <mat-tab [label]="(lang.name | translate) + '*'">
               <div [formGroupName]="i" class="padding-top">
                 <mat-form-field appearance="outline" class="w-100">
                   <mat-label>{{ 'news.title' | translate }}</mat-label>
@@ -23,6 +23,12 @@
                     formControlName="title"
                     [placeholder]="'news.title' | translate"
                   />
+                  @if (
+                    translations.at(i).get('title')?.hasError('required') &&
+                    translations.at(i).get('title')?.touched
+                  ) {
+                    <mat-error>{{ 'validationMessages.required' | translate }}</mat-error>
+                  }
                 </mat-form-field>
 
                 <div class="description-group">
@@ -36,6 +42,14 @@
                     formControlName="description"
                     [placeholder]="'news.descriptionPlaceholder' | translate"
                   ></ngx-editor>
+                  @if (
+                    translations.at(i).get('description')?.hasError('required') &&
+                    translations.at(i).get('description')?.touched
+                  ) {
+                    <mat-error class="error-text">{{
+                      'validationMessages.required' | translate
+                    }}</mat-error>
+                  }
                 </div>
               </div>
             </mat-tab>
@@ -45,22 +59,13 @@
         <div class="flex-row-start gap-16">
           <mat-form-field appearance="outline">
             <mat-label>{{ 'news.publishDate' | translate }}</mat-label>
-            <input matInput [matDatepicker]="picker" formControlName="publishDate" />
-            <mat-hint>{{ 'news.dateFormatHint' | translate }}</mat-hint>
-            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-            <mat-datepicker #picker></mat-datepicker>
+
+            <input matInput [matDatepicker]="startPicker" formControlName="publishDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
             @if (newsForm.get('publishDate')?.invalid && newsForm.get('publishDate')?.touched) {
               <mat-error>{{ 'news.publishDateRequired' | translate }}</mat-error>
             }
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'news.stateLabel' | translate }}</mat-label>
-            <mat-select formControlName="state">
-              @for (state of stateOptions; track state.value) {
-                <mat-option [value]="state.value">{{ state.label | translate }}</mat-option>
-              }
-            </mat-select>
           </mat-form-field>
 
           <mat-form-field appearance="outline">
@@ -227,7 +232,7 @@
                 }
                 <!-- New PDFs -->
                 @for (pdf of newsForm.get('pdfs')?.value || []; track $index) {
-                  <div class="pdf-item">
+                  <div class="flex-row-spaced pdf-item w-100">
                     <span class="pdf-name">
                       <mat-icon color="warn">picture_as_pdf</mat-icon>
                       {{ pdf.name }}
@@ -243,7 +248,13 @@
         </div>
 
         <div class="flex-row-center padding-top">
-          <button type="submit" mat-flat-button class="bg-gradient" style="min-width: 300px">
+          <button
+            type="submit"
+            mat-flat-button
+            class="bg-gradient"
+            [disabled]="isLoading()"
+            style="min-width: 300px"
+          >
             <mat-icon>save</mat-icon>
             {{ (isEditMode() ? 'news.updateButton' : 'news.saveButton') | translate }}
           </button>

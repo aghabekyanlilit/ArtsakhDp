@@ -858,6 +858,7 @@
       "en": "Անգլերեն (En)"
     },
     "stateLabel": "Վիճակ",
+    "changeStateTitle": "Փոխել նորության կարգավիճակը",
     "statusLabel": "Կարգավիճակ",
     "attachments": "Կցել ֆայլեր",
     "selectMainImage": "Ընտրել գլխավոր նկարը * (առավելագույնը 5ՄԲ)",

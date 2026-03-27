@@ -1,14 +1,13 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import {
-  NewsClient,
   NewsTranslationCommand,
-  Language,
   NewsDetailResponse,
   PaginatedListOfNewsResponse,
   FileParameter,
   NewsState,
   NewsStatus,
+  NewsClient,
 } from '../../web-api-client';
 import { HttpClient } from '@angular/common/http';
 import { LanguageSupportService } from '../../core/services/language-support.service';
@@ -70,6 +69,10 @@ export class NewsService {
 
   delete(id: string): Observable<any> {
     return this.newsClient.news_Delete(id);
+  }
+
+  changeState(id: string, state: NewsState): Observable<void> {
+    return this.newsClient.news_ChangeState(id, state).pipe(map(() => {}));
   }
 
   #buildFormData(command: CreateNewsCommand | UpdateNewsCommand): FormData {

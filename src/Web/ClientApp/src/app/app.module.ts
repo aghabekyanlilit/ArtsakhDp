@@ -67,6 +67,7 @@ export function initializeLanguageService(
     BrowserModule,
     RouterModule.forRoot(routes, {
       bindToComponentInputs: true,
+      onSameUrlNavigation: 'reload',
     }),
     AuthModule.forRoot({
       config: {

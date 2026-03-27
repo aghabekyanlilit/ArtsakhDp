@@ -868,6 +868,7 @@
       "en": "Английский (En)"
     },
     "stateLabel": "Состояние",
+    "changeStateTitle": "Изменить статус новости",
     "statusLabel": "Статус",
     "attachments": "Вложения",
     "selectMainImage": "Выбрать главное изображение * (макс. 5МБ)",

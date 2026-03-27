@@ -84,7 +84,9 @@
           <ng-container matColumnDef="state">
             <th mat-header-cell *matHeaderCellDef>{{ 'news.stateLabel' | translate }}</th>
             <td mat-cell *matCellDef="let element">
-              {{ 'news.states.' + NewsState[element.state] | translate }}
+              <p class="sending-types1" [ngClass]="'status-' + NewsState[element.state]">
+                {{ 'news.states.' + NewsState[element.state] | translate }}
+              </p>
             </td>
           </ng-container>
 
@@ -100,6 +102,13 @@
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>{{ 'table.actions' | translate }}</th>
             <td mat-cell *matCellDef="let element">
+              <button
+                mat-icon-button
+                (click)="onChangeState(element)"
+                [matTooltip]="'news.changeStateTitle' | translate"
+              >
+                <mat-icon>published_with_changes</mat-icon>
+              </button>
               <button mat-icon-button color="primary" [routerLink]="['create', element.id]">
                 <mat-icon>edit</mat-icon>
               </button>
