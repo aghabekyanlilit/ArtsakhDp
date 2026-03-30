@@ -123,8 +123,8 @@ public partial class PersonMergeService
 
     private void EnsureNoConflictRelations(Person retained, Person merged)
     {
-        if (merged.RelationshipsTo.Any(r => r.FromPersonId == retained.Id) ||
-            merged.RelationshipsFrom.Any(r => r.ToPersonId == retained.Id))
+        /*if (merged.RelationshipsTo.Any(r => r.FromPersonId == retained.Id) ||
+            merged.RelationshipsFrom.Any(r => r.ToPersonId == retained.Id))*/
             throw new RestApiResponseException("CANNOT_MERGE_RELATION_EXISTS");
     }
 

@@ -111,6 +111,17 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(takeUntil(this._onDestroy))
       .subscribe(([params, queryParams]) => {
         const conversationParam = queryParams?.conversation;
+        const queryUserId = queryParams?.userId;
+        const queryPersonId = queryParams?.personId;
+
+        // Reset metadata signals only if the target user has actually changed.
+        // This prevents the header name from "disappearing" or reverting 
+        // when transitioning from isNewChat=true to a real conversation.
+        if (this.receiptId() !== queryUserId) {
+          this.conversation.set(null);
+          this.personNameAndPhoto.set(null);
+          this.receiptId.set(queryUserId);
+        }
 
         // Save draft for previous chat before switching
         const currentDraftKey = this.conversationId() || this.receiptId();
@@ -119,34 +130,37 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         if (conversationParam) {
-          this.conversation.set(conversationParam ? JSON.parse(conversationParam) : null);
-        } else {
-          this.getPersonData();
-          this.receiptId.set(queryParams.userId);
+          const convData = JSON.parse(conversationParam);
+          this.conversation.set(convData);
+        } else if (queryUserId) {
+          this.getPersonData(queryUserId, queryPersonId);
         }
 
         const newId = params.get('id') === 'null' ? null : params.get('id');
         const oldId = this.conversationId();
 
-        if (newId !== oldId) {
-          this.messages.set([]);
-          this.#unreadService.emitEvent(newId);
-          this.pageNumber = 1;
-          this.conversationId.set(newId);
+        this.conversationId.set(newId);
+        this.messages.set([]);
+        this.#unreadService.emitEvent(newId);
+        this.pageNumber = 1;
 
-          // Restore draft for new chat
-          const newDraftKey = newId || this.receiptId();
-          if (newDraftKey) {
-            this.formGroup.get('body')?.setValue(this.drafts.get(newDraftKey) || '');
-          } else {
-            this.formGroup.get('body')?.setValue('');
-          }
-
+        if (newId && newId !== AppConstants.GuidEmpty) {
           this.getMessages(newId);
+          this.markAsRead();
+        } else {
+          this.isLoading.set(false);
+          this.messages.set([]);
+        }
 
-          if (this.conversationId() && this.conversationId() !== AppConstants.GuidEmpty) {
-            this.markAsRead();
-          }
+        // Always fetch person data to ensure localized name is shown in the header
+        this.getPersonData(queryUserId, queryPersonId);
+
+        // Restore draft for new chat
+        const newDraftKey = newId || this.receiptId();
+        if (newDraftKey) {
+          this.formGroup.get('body')?.setValue(this.drafts.get(newDraftKey) || '');
+        } else {
+          this.formGroup.get('body')?.setValue('');
         }
       });
 
@@ -183,7 +197,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         // Re-fetch messages to ensure system messages are translated
         this.getMessages(id);
       } else {
-        this.getPersonData();
+        const queryParams = this.#route.snapshot.queryParams;
+        this.getPersonData(queryParams?.userId, queryParams?.personId);
       }
     });
   }
@@ -340,6 +355,11 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
             });
           }
           this.formGroup.reset();
+
+          if (this.messageInput?.nativeElement) {
+            this.messageInput.nativeElement.style.height = 'auto';
+          }
+
           const draftKey = this.conversationId() || this.receiptId();
           if (draftKey) {
             this.drafts.delete(draftKey);
@@ -348,7 +368,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
           setTimeout(() => this.keepScrollAtBottom());
         }),
         catchError((x) => {
-          if (!x.errors)
+          this.isSubmitting.set(false);
+          if (x.status !== 0 && !x.errors)
             this.#snackbar.error(
               x.message || this.#translate.instant('messages.sendingMessageFailed'),
             );
@@ -369,20 +390,18 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  getPersonData() {
+  getPersonData(userId?: string, personId?: string) {
+    const id = personId || userId || this.receiptId();
+    if (!id) return;
+
     this.#peopleService
-      .getPersonNameAndPhoto(
-        this.#route.snapshot.queryParams?.personId,
-        this.#language.currentLanguageEnum,
-      )
+      .getPersonNameAndPhoto(id, this.#language.currentLanguageEnum)
       .pipe(
         takeUntil(this._onDestroy),
         tap((data) => {
           this.personNameAndPhoto.set(data);
         }),
-        catchError((x) => {
-          return EMPTY;
-        }),
+        catchError(() => EMPTY),
       )
       .subscribe();
   }

@@ -31,6 +31,7 @@ import { DatePipePipe } from '../../core/pipes/date-pipe.pipe';
 import { UnreadMessagesService } from '../../core/services/unread-messages.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppConstants } from '../../core/constants/app.constants';
+import { PeopleService } from '../people/people.service';
 
 @Component({
   selector: 'app-chat-support',
@@ -61,6 +62,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   #unreadService = inject(UnreadMessagesService);
   #destroyRef = inject(DestroyRef);
   #translateService = inject(TranslateService);
+  #peopleService = inject(PeopleService);
 
   pageNumber = 1;
   pageSize = 10;
@@ -71,7 +73,8 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   readonly searchInProgress = signal<boolean>(true);
   readonly error = signal<boolean>(false);
   hasNextPage = signal<boolean>(false);
-  activeConversationId = signal<string>(null);
+  activeConversationId = signal<string | null>(null);
+  activeUserId = signal<string | null>(null);
 
   messages = signal<PaginatedListOfChatMessageResponse | null>(null);
   conversations = signal<ConversationResponse[] | []>([]);
@@ -89,38 +92,72 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.getConversations();
 
-    const child = this.#activatedRoute.firstChild;
-    const rawId = child?.snapshot.paramMap.get('id') ?? null;
-    const id = rawId === 'null' || rawId === AppConstants.GuidEmpty ? null : rawId;
-    this.activeConversationId.set(id);
-
+    this.activeConversationId.set(this.getActiveIdFromRoute());
+    this.activeUserId.set(this.getActiveUserIdFromExternalRoute());
     this.#router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
         takeUntil(this._onDestroy),
       )
       .subscribe(() => {
-        const child = this.#activatedRoute.firstChild;
-        const rawId = child?.snapshot.paramMap.get('id') ?? null;
-        const id = rawId === 'null' || rawId === AppConstants.GuidEmpty ? null : rawId;
-        this.activeConversationId.set(id);
+        this.activeConversationId.set(this.getActiveIdFromRoute());
+        this.activeUserId.set(this.getActiveUserIdFromExternalRoute());
       });
 
     this.receiveConversationUpdate$
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe((updatedConv: ConversationResponse) => {
+        const normalizedId = this.normalizeId(updatedConv.id);
+        const isActive = normalizedId === this.activeConversationId();
+
         this.conversations.update((currentList) => {
-          const index = currentList.findIndex((c: any) => c.id === updatedConv.id);
-          const isActive = updatedConv.id === this.activeConversationId();
+          const index = currentList.findIndex((c: any) => this.normalizeId(c.id) === normalizedId);
           const totalUnread =
             index !== -1
               ? currentList[index].unreadMessagesCount + (updatedConv.unreadMessagesCount || 0)
               : updatedConv.unreadMessagesCount;
 
+          const existingConv = currentList.find(
+            (c: any) =>
+              this.normalizeId(c.id) === normalizedId ||
+              c.participant?.userId === updatedConv.participant?.userId,
+          );
+
           let finalConv = {
             ...updatedConv,
+            displayName: existingConv?.displayName || updatedConv.displayName,
             unreadMessagesCount: isActive ? 0 : totalUnread,
           } as ConversationResponse;
+
+          // If we are currently on a "new chat" page (null ID) and receive an update for a conversation, 
+          // we should proactively set it as active to ensure highlighting.
+          if (!this.activeConversationId() && updatedConv.id) {
+            const userId = this.#activatedRoute.snapshot.firstChild?.queryParams?.userId;
+            if (userId === updatedConv.participant?.userId) {
+              this.activeConversationId.set(normalizedId);
+            }
+          }
+
+          // If it's a new entry for our sidebar and matches the current active user,
+          // fetch localized metadata to avoid English-name pollution from the broadcast.
+          if (!existingConv && updatedConv.participant?.userId === this.activeUserId()) {
+            const personId = this.#activatedRoute.snapshot.firstChild?.queryParams?.personId;
+
+            if (personId) {
+              this.#peopleService
+                .getPersonNameAndPhoto(personId, this.#language.currentLanguageEnum)
+                .pipe(takeUntilDestroyed(this.#destroyRef))
+                .subscribe((data) => {
+                  this.conversations.update((list) => {
+                    return list.map((c: any) =>
+                      this.normalizeId(c.id) === normalizedId
+                        ? { ...c, displayName: data.fullName }
+                        : c,
+                    );
+                  });
+                });
+            }
+          }
 
           if (isActive && updatedConv.unreadMessagesCount > 0) {
             this.#unreadService.unreadCount.update((v: number) =>
@@ -128,8 +165,12 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
             );
           }
 
-          // Move the updated/new conversation to the top
-          const remainingList = currentList.filter((c: any) => c.id !== updatedConv.id);
+          // Filter out existing entries with the same ID or UserID to prevent duplicates
+          const remainingList = currentList.filter(
+            (c: any) =>
+              this.normalizeId(c.id) !== normalizedId &&
+              c.participant?.userId !== updatedConv.participant?.userId,
+          );
           return [finalConv, ...remainingList];
         });
       });
@@ -245,14 +286,20 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   }
 
   openConversation(conversation: ConversationResponse) {
-    const convId = conversation.id;
+    const convId = this.normalizeId(conversation.id);
     if (convId !== this.activeConversationId()) {
       this.activeConversationId.set(convId);
     }
 
-    this.#router.navigate([convId], {
+    const queryParams: any = { conversation: JSON.stringify(conversation) };
+    if (!convId) {
+      queryParams.userId = conversation.participant?.userId;
+      this.activeUserId.set(conversation.participant?.userId);
+    }
+
+    this.#router.navigate([conversation.id], {
       relativeTo: this.#activatedRoute,
-      queryParams: { conversation: JSON.stringify(conversation) },
+      queryParams,
     });
   }
 
@@ -299,6 +346,27 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
       this.pageNumber++;
       this.getConversations();
     }
+  }
+
+  private getActiveIdFromRoute(): string | null {
+    let route = this.#router.routerState.snapshot.root;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    return this.normalizeId(route.paramMap.get('id'));
+  }
+
+  private getActiveUserIdFromExternalRoute(): string | null {
+    let route = this.#router.routerState.snapshot.root;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    return route.queryParamMap.get('userId');
+  }
+
+  protected normalizeId(id: string | null | undefined): string | null {
+    if (!id || id === 'null' || id === AppConstants.GuidEmpty) return null;
+    return id.toLowerCase();
   }
 
   protected readonly UserConversationStatus = UserConversationStatus;
