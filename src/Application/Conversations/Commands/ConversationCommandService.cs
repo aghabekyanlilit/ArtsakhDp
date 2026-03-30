@@ -250,6 +250,14 @@ public partial class ConversationCommandService(
             if (!isEmployeeOrAdmin)
                 throw new UnauthorizedAccessException();
 
+            var conversationType = await context.Conversations
+                .Where(c => c.Id == command.ConversationId)
+                .Select(c => c.Type)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (conversationType != ConversationType.Support)
+                throw new UnauthorizedAccessException();
+
             participant = new ConversationParticipant
             {
                 ConversationId = command.ConversationId,
