@@ -31,10 +31,10 @@ public partial class PersonMergeService
             SecondPersonId = existingPerson.Id
         };
 
-        return await MergePeopleAsync(mergeCommand, cancellationToken);
+        return await MergePeopleAsync(mergeCommand, isSelfMerge: true, cancellationToken);
     }
 
-    public async Task<Guid> MergePeopleAsync(MergePeopleCommand request, CancellationToken cancellationToken)
+    public async Task<Guid> MergePeopleAsync(MergePeopleCommand request, bool isSelfMerge = false, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -70,7 +70,7 @@ public partial class PersonMergeService
 
             if (shouldCopyData)
             {
-                CopyPersonalData(retainedPerson, mergedPerson);
+                CopyPersonalData(retainedPerson, mergedPerson, isSelfMerge);
                 var mergedFiles = context.PersonFiles
                    .Where(f => f.PersonId == mergedPerson.Id)
                    .ToList();
@@ -123,8 +123,8 @@ public partial class PersonMergeService
 
     private void EnsureNoConflictRelations(Person retained, Person merged)
     {
-        /*if (merged.RelationshipsTo.Any(r => r.FromPersonId == retained.Id) ||
-            merged.RelationshipsFrom.Any(r => r.ToPersonId == retained.Id))*/
+        if (merged.RelationshipsTo.Any(r => r.FromPersonId == retained.Id) ||
+            merged.RelationshipsFrom.Any(r => r.ToPersonId == retained.Id))
             throw new RestApiResponseException("CANNOT_MERGE_RELATION_EXISTS");
     }
 
@@ -423,7 +423,7 @@ public partial class PersonMergeService
         return a.VerificationStatus > b.VerificationStatus;
     }
 
-    private static void CopyPersonalData(Person retained, Person merged)
+    private static void CopyPersonalData(Person retained, Person merged, bool isSelfMerge = false)
     {
         if (string.IsNullOrWhiteSpace(retained.IdentityDocumentNumber) &&
          !string.IsNullOrWhiteSpace(merged.IdentityDocumentNumber))
@@ -498,7 +498,11 @@ public partial class PersonMergeService
         if (string.IsNullOrWhiteSpace(retained.MotherTribeName) && !string.IsNullOrWhiteSpace(merged.MotherTribeName))
             retained.MotherTribeName = merged.MotherTribeName;
 
-        retained.VerificationStatus = merged.VerificationStatus;
+        retained.VerificationStatus = isSelfMerge
+            ? (merged.VerificationStatus == VerificationStatus.Approved
+                ? VerificationStatus.Pending
+                : retained.VerificationStatus)
+            : merged.VerificationStatus;
     }
 
     public async Task CreateAsync(

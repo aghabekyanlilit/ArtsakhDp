@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.PersonMerge;
 using ArtsakhApp.Application.PersonMerge.Models.Commands;
 using ArtsakhApp.Application.PersonMerge.Models.Queries;
@@ -21,7 +21,7 @@ public class PersonMergeController(IPersonMergeService personMergeService) : Api
        [FromBody] MergePeopleCommand request,
        CancellationToken cancellationToken)
     {
-        var mergedPersonId = await personMergeService.MergePeopleAsync(request, cancellationToken);
+        var mergedPersonId = await personMergeService.MergePeopleAsync(request, cancellationToken: cancellationToken);
         return Ok(mergedPersonId);
     }
 
