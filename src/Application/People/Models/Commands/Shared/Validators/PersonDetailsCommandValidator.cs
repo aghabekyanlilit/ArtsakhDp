@@ -28,29 +28,31 @@ public class PersonDetailsCommandValidator : AbstractValidator<PersonDetailsComm
                 .WithMessage(ValidationMessage.InvalidSocialCard)
                 .MustAsync((person, socialCard, cancellationToken) => BeUniqueSocialCard(socialCard, _excludePersonId, cancellationToken))
                 .WithMessage(ValidationMessage.SocialCardExists);
-
-            RuleFor(x => x.Identity.SocialCard)
-                .MustAsync(async (command, socialCard, cancellationToken) =>
-                {
-                    var person = await _context.People
-                        .AsNoTracking()
-                        .FirstOrDefaultAsync(p => p.Id == _excludePersonId, cancellationToken);
-
-                    if (person == null)
-                        return true;
-
-                    if (!string.Equals(person.SocialCard, socialCard, StringComparison.Ordinal))
-                    {
-                        bool hasRelationships = await _context.PersonRelationships
-                            .AnyAsync(r => r.ToPersonId == person.Id, cancellationToken);
-
-                        return !hasRelationships;
-                    }
-
-                    return true;
-                })
-                .WithMessage(ValidationMessage.SocialCardLinkedRelationships);
         });
+
+        RuleFor(x => x.Identity.SocialCard)
+            .MustAsync(async (command, socialCard, cancellationToken) =>
+            {
+                var person = await _context.People
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.Id == _excludePersonId, cancellationToken);
+
+                if (person == null)
+                    return true;
+
+                if (!string.Equals(person.SocialCard, socialCard, StringComparison.OrdinalIgnoreCase) ||
+                    person.IsLocalCitizen != command.Identity.IsLocalCitizen)
+                {
+                    bool hasLinkedData = await _context.PersonRelationships
+                        .AnyAsync(r => r.ToPersonId == person.Id || r.FromPersonId == person.Id, cancellationToken) ||
+                        await _context.AssetCoOwnerships.AnyAsync(a => a.PersonId == person.Id, cancellationToken);
+                    
+                    return !hasLinkedData;
+                }
+
+                return true;
+            })
+            .WithMessage(ValidationMessage.SocialCardLinkedRelationships);
 
         When(x => !x.Identity.IsLocalCitizen, () =>
         {

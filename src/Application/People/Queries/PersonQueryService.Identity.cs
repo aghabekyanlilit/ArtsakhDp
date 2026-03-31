@@ -5,6 +5,7 @@ using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
+using ArtsakhApp.Application._Common.Exceptions;
 
 namespace ArtsakhApp.Application.People.Queries;
 public partial class PersonQueryService
@@ -111,13 +112,31 @@ public partial class PersonQueryService
 
     public async Task<CheckSocialCardResponse> GetPersonIdBySocialCardAsync(string socialCard, CancellationToken cancellationToken)
     {
+        var currentPersonId = currentUserService.PersonId;
+        if (currentPersonId != null)
+        {
+            var currentPerson = await context.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == currentPersonId, cancellationToken);
+            if (currentPerson != null && !string.Equals(currentPerson.SocialCard, socialCard, StringComparison.OrdinalIgnoreCase))
+            {
+                bool hasLinkedData = await context.PersonRelationships
+                    .AnyAsync(r => r.ToPersonId == currentPersonId || r.FromPersonId == currentPersonId, cancellationToken) ||
+                             await context.AssetCoOwnerships.AnyAsync(a => a.PersonId == currentPersonId, cancellationToken);
+                
+                if (hasLinkedData)
+                {
+                    throw new RestApiResponseException(ValidationMessage.SocialCardLinkedRelationships);
+                }
+            }
+        }
+
         var personInfo = await context.People
             .AsNoTracking()
             .Where(p => p.SocialCard == socialCard && p.IsLocalCitizen == true && p.MergedToPersonId == null)
             .Select(p => new
             {
                 p.Id,
-                HasUser = context.Users.Any(u => u.PersonId == p.Id)
+                HasUser = context.Users
+                    .Any(u => u.PersonId == p.Id && u.PersonId != currentPersonId)
             })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -128,7 +147,9 @@ public partial class PersonQueryService
 
         return new CheckSocialCardResponse
         {
-            PersonId = personInfo.HasUser ? null : personInfo.Id,
+            PersonId = (personInfo.Id == currentPersonId || personInfo.HasUser)
+                ? null
+                : personInfo.Id,
             HasUser = personInfo.HasUser
         };
     }
