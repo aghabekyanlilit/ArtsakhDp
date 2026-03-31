@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { DateAdapter } from '@angular/material/core';
 import { AddressFormComponent } from '../../shared/address-form/address-form.component';
 import { NgForOf, NgIf } from '@angular/common';
 import { FileSelectorComponent } from '../../shared/file-selector/file-selector.component';
@@ -99,6 +100,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
   #personFile = inject(PersonFilesClient);
   #serverErrorHandler = inject(ServerErrorHandlerService);
   #whiteSpace = inject(WhiteSpaceValidatorService);
+  #dateAdapter = inject(DateAdapter);
 
   relationshipTypes = Object.keys(RelationshipType).filter(
     (key) => !isNaN(Number(key)),
@@ -117,6 +119,13 @@ export class FamilyMemberUpdateComponent implements OnInit {
   readonly maxDate = new Date();
 
   ngOnInit(): void {
+    this.#dateAdapter.setLocale(this.#languageService.localeMappingValue);
+    this.#translate.onLangChange
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.#dateAdapter.setLocale(this.#languageService.localeMappingValue);
+      });
+
     this.buildForm();
 
     this.formGroup
@@ -276,12 +285,22 @@ export class FamilyMemberUpdateComponent implements OnInit {
 
     //social card validation
     this.formGroup?.get('isLocalCitizen').valueChanges.subscribe((value) => {
-      if (value) {
-        this.formGroup.get('socialCard')?.setValidators([Validators.required]);
+      const showSocialCard = !value;
+      if (showSocialCard) {
+        this.formGroup.get('socialCard')?.enable();
+        this.formGroup
+          .get('socialCard')
+          ?.setValidators([
+            Validators.required,
+            Validators.maxLength(10),
+            Validators.minLength(10),
+          ]);
       } else {
+        this.formGroup.get('socialCard')?.disable();
+        this.formGroup.get('socialCard')?.setValue('');
         this.formGroup.get('socialCard')?.clearValidators();
-        this.formGroup.get('socialCard')?.updateValueAndValidity();
       }
+      this.formGroup.get('socialCard')?.updateValueAndValidity();
     });
     //registration address validation
     const addressMatchesControl = this.formGroup.get('addressMatches');
@@ -363,8 +382,8 @@ export class FamilyMemberUpdateComponent implements OnInit {
         this.formGroup.get('lastName').value,
         this.formGroup.get('middleName').value,
         this.formGroup.get('birthdate').value?.toISOString(),
-        this.formGroup.get('isLocalCitizen').value,
-        (this.formGroup.value.isLocalCitizen &&
+        !this.formGroup.get('isLocalCitizen').value,
+        (!this.formGroup.value.isLocalCitizen &&
           this.formGroup.value.socialCard) ||
           null,
         this.formGroup.get('identityDocumentType').value,
@@ -521,6 +540,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
   private patchForm(data: FamilyMemberDetailResponse): void {
     this.formGroup.patchValue({
       ...data,
+      isLocalCitizen: !data.isLocalCitizen,
       registrationAddress: !data.addressMatches
         ? data.registrationAddressResponse
         : null,
@@ -530,7 +550,9 @@ export class FamilyMemberUpdateComponent implements OnInit {
         ? data.identityDocumentType
         : IdentityDocumentType.Passport,
     });
+    this.formGroup.get('isLocalCitizen')?.updateValueAndValidity({ emitEvent: true });
   }
+
 
   protected readonly RelationshipType = RelationshipType;
   protected readonly Language = Language;

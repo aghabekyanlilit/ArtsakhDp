@@ -1,8 +1,19 @@
 <div class="main-container">
   <h1 class="mat-headline-large">{{ 'person.dataForm' | translate }}</h1>
-  <form class="flex-column gap-20" [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
+  <form
+    class="flex-column gap-20"
+    [formGroup]="formGroup"
+    (ngSubmit)="onSubmit()"
+    *ngIf="formGroup"
+  >
     <ng-container *ngIf="!hasVerificationProgress; else editModeLayout">
-      <mat-stepper [linear]="true" #stepper class="bg-transparent stepper-container">
+      <mat-stepper
+        [linear]="true"
+        #stepper
+        class="bg-transparent stepper-container"
+        [selectedIndex]="currentStep()"
+        (selectionChange)="onStepChange($event)"
+      >
         <mat-step>
           <ng-template matStepLabel>{{ 'person.socialCard' | translate }}</ng-template>
           <ng-container *ngTemplateOutlet="socialCardSection"></ng-container>
@@ -14,18 +25,20 @@
         </mat-step>
 
         <mat-step>
-          <ng-template matStepLabel>{{ 'person.personalData' | translate }}</ng-template>
+          <div class="form-container">
+            <ng-template matStepLabel>{{ 'person.personalData' | translate }}</ng-template>
 
-          <ng-container *ngTemplateOutlet="personalDataSection"></ng-container>
+            <ng-container *ngTemplateOutlet="personalDataSection"></ng-container>
 
-          <div class="flex-row-center gap-10 mt-3">
-            <button mat-button type="button" matStepperPrevious>
-              <mat-icon>arrow_back</mat-icon>
-              {{ 'notifications.back' | translate }}
-            </button>
-            <button mat-flat-button class="bg-gradient" type="submit" [disabled]="submitted()">
-              {{ 'save' | translate }}
-            </button>
+            <div class="flex-row-center gap-10 mt-3">
+              <button mat-button type="button" matStepperPrevious>
+                <mat-icon>arrow_back</mat-icon>
+                {{ 'notifications.back' | translate }}
+              </button>
+              <button mat-flat-button class="bg-gradient" type="submit" [disabled]="submitted()">
+                {{ 'save' | translate }}
+              </button>
+            </div>
           </div>
         </mat-step>
       </mat-stepper>
@@ -45,11 +58,11 @@
     </ng-template>
 
     <ng-template #socialCardSection>
-      <section class="flex-column gap-16 py-3">
-        <mat-checkbox formControlName="isLocalCitizen">
-          {{ (hasVerificationProgress ? 'person.isLocalCitizenUpdate' : 'person.isLocalCitizen') | translate }}
-        </mat-checkbox>
-        <mat-form-field appearance="outline" *ngIf="(hasVerificationProgress && formGroup.get('isLocalCitizen')?.value) || (!hasVerificationProgress && !formGroup.get('isLocalCitizen')?.value)">
+      <section
+        class="flex-column gap-16 py-3"
+        [class.flex-column-center]="!hasVerificationProgress"
+      >
+        <mat-form-field class="socialCardInput" appearance="outline">
           <mat-label>{{ 'person.socialCard' | translate }}</mat-label>
           <input matInput placeholder="" formControlName="socialCard" />
           <mat-error *ngIf="formGroup.get('socialCard')?.hasError('required')">
@@ -62,9 +75,15 @@
             {{ 'validationMessages.userWithSocialCardExists' | translate }}
           </mat-error>
           <mat-error *ngIf="formGroup.get('socialCard')?.hasError('serverError')">
-            {{ 'validationMessages.' + formGroup.get('socialCard')?.getError('serverError')[0] | translate }}
+            {{
+              'validationMessages.' + formGroup.get('socialCard')?.getError('serverError')[0]
+                | translate
+            }}
           </mat-error>
         </mat-form-field>
+        <mat-checkbox formControlName="isLocalCitizen">
+          {{ 'person.isLocalCitizen' | translate }}
+        </mat-checkbox>
       </section>
     </ng-template>
 
@@ -103,8 +122,8 @@
               </mat-error>
               <mat-error *ngIf="formGroup.get('firstName')?.hasError('pattern')">
                 {{
-                'validationMessages.languagePattern' + Language[formGroup.value.language]
-                | translate
+                  'validationMessages.languagePattern' + Language[formGroup.value.language]
+                    | translate
                 }}
               </mat-error>
               <mat-error *ngIf="formGroup.get('firstName')?.errors?.whitespace">
@@ -119,8 +138,8 @@
               </mat-error>
               <mat-error *ngIf="formGroup.get('lastName')?.hasError('pattern')">
                 {{
-                'validationMessages.languagePattern' + Language[formGroup.value.language]
-                | translate
+                  'validationMessages.languagePattern' + Language[formGroup.value.language]
+                    | translate
                 }}
               </mat-error>
               <mat-error *ngIf="formGroup.get('lastName')?.errors?.whitespace">
@@ -135,8 +154,8 @@
               </mat-error>
               <mat-error *ngIf="formGroup.get('middleName')?.hasError('pattern')">
                 {{
-                'validationMessages.languagePattern' + Language[formGroup.value.language]
-                | translate
+                  'validationMessages.languagePattern' + Language[formGroup.value.language]
+                    | translate
                 }}
               </mat-error>
               <mat-error *ngIf="formGroup.get('middleName')?.errors?.whitespace">
@@ -186,7 +205,12 @@
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>{{ 'person.documentIssueDate' | translate }}</mat-label>
-            <input matInput [matDatepicker]="picker1" [max]="maxDate" formControlName="documentIssueDate" />
+            <input
+              matInput
+              [matDatepicker]="picker1"
+              [max]="maxDate"
+              formControlName="documentIssueDate"
+            />
             <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
             <mat-datepicker #picker1></mat-datepicker>
             <mat-error *ngIf="formGroup.get('documentIssueDate').hasError('required')">
@@ -197,25 +221,25 @@
             </mat-error>
           </mat-form-field>
           @if (formGroup.get('identityDocumentType')?.value == IdentityDocumentType.Passport) {
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.documentExpiryDate' | translate }}</mat-label>
-            <input matInput [matDatepicker]="picker2" formControlName="documentExpiryDate" />
-            <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
-            <mat-datepicker #picker2></mat-datepicker>
-            <mat-error *ngIf="formGroup.get('documentExpiryDate').hasError('required')">
-              {{ 'validationMessages.required' | translate }}
-            </mat-error>
-            <mat-error *ngIf="formGroup.get('documentExpiryDate')?.hasError('toBeforeFrom')">
-              {{ 'validationMessages.expiryDateBeforeIssue' | translate }}
-            </mat-error>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'person.documentIssuer' | translate }}</mat-label>
-            <input matInput placeholder="" formControlName="documentIssuer" />
-            <mat-error *ngIf="formGroup.get('documentIssuer').hasError('required')">
-              {{ 'validationMessages.required' | translate }}
-            </mat-error>
-          </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'person.documentExpiryDate' | translate }}</mat-label>
+              <input matInput [matDatepicker]="picker2" formControlName="documentExpiryDate" />
+              <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
+              <mat-datepicker #picker2></mat-datepicker>
+              <mat-error *ngIf="formGroup.get('documentExpiryDate').hasError('required')">
+                {{ 'validationMessages.required' | translate }}
+              </mat-error>
+              <mat-error *ngIf="formGroup.get('documentExpiryDate')?.hasError('toBeforeFrom')">
+                {{ 'validationMessages.expiryDateBeforeIssue' | translate }}
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'person.documentIssuer' | translate }}</mat-label>
+              <input matInput placeholder="" formControlName="documentIssuer" />
+              <mat-error *ngIf="formGroup.get('documentIssuer').hasError('required')">
+                {{ 'validationMessages.required' | translate }}
+              </mat-error>
+            </mat-form-field>
           }
           <mat-form-field appearance="outline">
             <mat-label>{{ 'person.gender' | translate }}</mat-label>
@@ -237,13 +261,20 @@
     </section>-->
         <section class="flex-column gap-16">
           @for (file of personFiles; track file.id) {
-          <app-file-view [file]="file" [hasDelete]="true" (deleteFile)="deleteFile($event)"></app-file-view>
+            <app-file-view
+              [file]="file"
+              [hasDelete]="true"
+              (deleteFile)="deleteFile($event)"
+            ></app-file-view>
           }
         </section>
 
         <section class="flex-column gap-16">
           <div>{{ 'person.residentialAddress' | translate }}</div>
-          <app-address-form [formGroup]="residentialAddress" [republicFilter]="RepublicFilter.ExcludeArtsakh">
+          <app-address-form
+            [formGroup]="residentialAddress"
+            [republicFilter]="RepublicFilter.ExcludeArtsakh"
+          >
           </app-address-form>
         </section>
         <section class="flex-column gap-16">
@@ -252,7 +283,7 @@
             {{ 'person.addressMatches' | translate }}
           </mat-checkbox>
           @if (!formGroup.get('addressMatches')?.value) {
-          <app-address-form [formGroup]="registrationAddress"></app-address-form>
+            <app-address-form [formGroup]="registrationAddress"></app-address-form>
           }
         </section>
         <section class="flex-column gap-16">
@@ -296,8 +327,12 @@
           <mat-checkbox class="example-margin" formControlName="isWillingToReturnToHomeland">
             {{ 'person.isWillingToReturnToHomeland' | translate }}
           </mat-checkbox>
-          <mat-form-field appearance="outline" class="w-100" [@fadeInOut]
-            *ngIf="formGroup.get('isWillingToReturnToHomeland')?.value">
+          <mat-form-field
+            appearance="outline"
+            class="w-100"
+            [@fadeInOut]
+            *ngIf="formGroup.get('isWillingToReturnToHomeland')?.value"
+          >
             <mat-label>{{ 'person.returnToHomelandComment' | translate }}</mat-label>
             <textarea matInput placeholder="" formControlName="returnToHomelandComment"></textarea>
           </mat-form-field>
@@ -306,20 +341,39 @@
           <mat-checkbox class="example-margin" formControlName="needsFinancialAssistance">
             {{ 'person.needsFinancialAssistance' | translate }}
           </mat-checkbox>
-          <mat-form-field appearance="outline" class="w-100" [@fadeInOut]
-            *ngIf="formGroup.get('needsFinancialAssistance')?.value">
+          <mat-form-field
+            appearance="outline"
+            class="w-100"
+            [@fadeInOut]
+            *ngIf="formGroup.get('needsFinancialAssistance')?.value"
+          >
             <mat-label>{{ 'person.financialAssistanceNeedComment' | translate }}</mat-label>
-            <textarea matInput placeholder="" formControlName="financialAssistanceNeedComment"></textarea>
+            <textarea
+              matInput
+              placeholder=""
+              formControlName="financialAssistanceNeedComment"
+            ></textarea>
           </mat-form-field>
         </section>
         <section class="flex-column gap-10">
-          <mat-checkbox class="example-margin" formControlName="isWillingToProvideFinancialAssistance">
+          <mat-checkbox
+            class="example-margin"
+            formControlName="isWillingToProvideFinancialAssistance"
+          >
             {{ 'person.isWillingToProvideFinancialAssistance' | translate }}
           </mat-checkbox>
-          <mat-form-field appearance="outline" class="w-100" [@fadeInOut]
-            *ngIf="formGroup.get('isWillingToProvideFinancialAssistance')?.value">
+          <mat-form-field
+            appearance="outline"
+            class="w-100"
+            [@fadeInOut]
+            *ngIf="formGroup.get('isWillingToProvideFinancialAssistance')?.value"
+          >
             <mat-label>{{ 'person.financialAssistanceOfferComment' | translate }}</mat-label>
-            <textarea matInput placeholder="" formControlName="financialAssistanceOfferComment"></textarea>
+            <textarea
+              matInput
+              placeholder=""
+              formControlName="financialAssistanceOfferComment"
+            ></textarea>
           </mat-form-field>
         </section>
         <section>

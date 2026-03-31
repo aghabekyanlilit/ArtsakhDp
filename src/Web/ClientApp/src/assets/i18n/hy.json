@@ -717,7 +717,7 @@
     "endDateInPast": "Ավարտի ամսաթիվը չի կարող լինել ընթացիկ ամսաթվից շուտ",
     "ssnPattern": "ՀԾՀ-ն պետք է պարունակի միայն 10 թվանշան:",
     "userWithSocialCardExists": "Այս սոցքարտով օգտատեր արդեն գոյություն ունի։",
-    "SocialCardLinkedRelationships": "Այս անձը ունի ընտանեկան կապեր"
+    "SocialCardLinkedRelationships": "Այս անձը կցված է այլ տվյալների"
   },
   "serverErrors": {
     "DATA_MISMATCH": "Մուտքագրված տվյալները սխալ են",

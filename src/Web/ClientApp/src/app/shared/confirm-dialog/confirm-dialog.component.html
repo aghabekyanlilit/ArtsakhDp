@@ -1,5 +1,7 @@
-<p mat-dialog-title class="mat-headline-medium">{{ message }}</p>
+<p mat-dialog-title>{{ message }}</p>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>{{ 'cancel' | translate }}</button>
-  <button mat-flat-button class="bg-gradient" [mat-dialog-close]="true">{{ 'confirm' | translate }}</button>
+  <button mat-flat-button class="bg-gradient btn-confirm" [mat-dialog-close]="true">
+    {{ 'confirm' | translate }}
+  </button>
 </mat-dialog-actions>
