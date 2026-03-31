@@ -12,7 +12,10 @@
     </mat-card-title>
     <div class="flex-column gap-10">
       @if (isAdmin) {
-        <app-verification-status [status]="land.verificationStatus" [propertyName]="'lostProperties'">
+        <app-verification-status
+          [status]="land.verificationStatus"
+          [propertyName]="'lostProperties'"
+        >
         </app-verification-status>
       }
       <div class="flex-row gap-10" *ngIf="isAdmin">
@@ -21,46 +24,55 @@
       </div>
       <div class="flex-row gap-10">
         <mat-icon color="primary">tag</mat-icon>
-        <div class="mat-body-large label-grey">{{ 'lostProperties.certificateNumber' | translate }}:</div>
-        <div class="mat-body-large">{{ !!land.certificateNumber ? land.certificateNumber : '-' }}</div>
+        <div class="mat-body-large label-grey">
+          {{ 'lostProperties.certificateNumber' | translate }}:
+        </div>
+        <div class="mat-body-large">
+          {{ !!land.certificateNumber ? land.certificateNumber : '-' }}
+        </div>
       </div>
       <div class="flex-row gap-10">
         <mat-icon color="primary">crop_square</mat-icon>
         <div class="mat-body-large label-grey">{{ 'lostProperties.area' | translate }}:</div>
-        <div class="mat-body-large">{{ land.area }} {{ 'lostProperties.squareMeter' | translate }}</div>
+        <div class="mat-body-large">
+          {{ land.area }} {{ 'lostProperties.squareMeter' | translate }}
+        </div>
       </div>
       <div class="flex-row gap-10">
         <mat-icon color="primary" class="material-icons-outlined">room</mat-icon>
-        <div class="mat-body-large label-grey">{{ 'lostProperties.registrationAddress' | translate }}:</div>
+        <div class="mat-body-large label-grey">
+          {{ 'lostProperties.registrationAddress' | translate }}:
+        </div>
         <div class="mat-body-large">
           {{ land.address.republicName }}, {{ land.address.provinceName }},
           {{ land.address.communityName }}, {{ land.address.streetAndNumber }}
         </div>
       </div>
       <app-certificate-availability
-        [propertyStatus]="land.hasCertificateFiles" label="hasCertificateFiles"></app-certificate-availability>
+        [propertyStatus]="land.hasCertificateFiles"
+        label="hasCertificateFiles"
+      ></app-certificate-availability>
       <ng-container *ngIf="land?.owner">
         <div class="flex-row-start gap-10 property-data-numbers">
           <mat-icon color="primary" class="material-icons-outlined">person</mat-icon>
           <div class="mat-body-large label-grey">{{ 'lostProperties.owner' | translate }}</div>
-          {{ 'lostProperties.owner' | translate }}
         </div>
         <app-co-owner [coOwner]="land.owner" [isEditable]="false"></app-co-owner>
-       </ng-container>
-        <div class="flex-row-wrap gap-20">
-          <div class="flex-column gap-10 flex-auto">
-            <div class="flex-row gap-10">
-              <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
-              <div class="mat-body-large label-grey">
-                {{ 'lostProperties.coOwners' | translate }}
-                ({{ land.coOwners.length }})
-              </div>
+      </ng-container>
+      <div class="flex-row-wrap gap-20">
+        <div class="flex-column gap-10 flex-auto">
+          <div class="flex-row gap-10">
+            <mat-icon color="primary" class="material-icons-outlined">group</mat-icon>
+            <div class="mat-body-large label-grey">
+              {{ 'lostProperties.coOwners' | translate }}
+              ({{ land.coOwners.length }})
             </div>
-            @for (coOwner of land.coOwners; track coOwner.id) {
-            <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
-            }
           </div>
+          @for (coOwner of land.coOwners; track coOwner.id) {
+            <app-co-owner [coOwner]="coOwner" [isEditable]="false"></app-co-owner>
+          }
         </div>
+      </div>
     </div>
   </mat-card-content>
 </mat-card>

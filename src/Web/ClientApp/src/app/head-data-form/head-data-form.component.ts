@@ -163,41 +163,41 @@ export class HeadDataFormComponent implements OnInit {
     this.buildForm();
     this.subscribeToDocumentTypeChanges();
     this.#route.queryParams
+      .pipe(takeUntil(this._onDestroy))
+      .subscribe((params) => {
+        const step = params['step'];
+        if (step !== undefined && step !== null) {
+          this.currentStep.set(+step);
+        }
+        const id = params['id'] ?? null;
+        this.personId.set(id);
+      });
+
+    this.#route.data
       .pipe(
-        takeUntil(this._onDestroy),
-        tap((params) => {
-          const id = params['id'] ?? null;
-          this.personId.set(id);
-          const step = params['step'];
-          if (step !== undefined && step !== null) {
-            this.currentStep.set(+step);
-          }
-        }),
-        switchMap(() =>
-          this.#route.data.pipe(
-            take(1),
-            map((x) => x.data),
-          ),
-        ),
+        take(1),
+        map((x) => x.data),
       )
       .subscribe((data: PersonDetailResponse) => {
-        this.personFiles = data.personFiles;
-        this.hasVerificationProgress = data.verificationStatus != VerificationStatus.None;
+        if (data) {
+          this.personFiles = data.personFiles;
+          this.hasVerificationProgress = data.verificationStatus != VerificationStatus.None;
 
-        if (this.hasVerificationProgress) {
-          this.addAdditionalControls();
+          if (this.hasVerificationProgress) {
+            this.addAdditionalControls();
+          }
+
+          this.setupConditionalValidators();
+          this.formGroup.get('isLocalCitizen')?.updateValueAndValidity({ emitEvent: true });
+          this.formGroup.get('documentIssueDate')?.valueChanges.subscribe(() => {
+            this.formGroup.updateValueAndValidity();
+          });
+          this.formGroup.get('documentExpiryDate')?.valueChanges.subscribe(() => {
+            this.formGroup.updateValueAndValidity();
+          });
+
+          this.patchFormValues(data);
         }
-
-        this.setupConditionalValidators();
-        this.formGroup.get('isLocalCitizen')?.updateValueAndValidity({ emitEvent: true });
-        this.formGroup.get('documentIssueDate')?.valueChanges.subscribe(() => {
-          this.formGroup.updateValueAndValidity();
-        });
-        this.formGroup.get('documentExpiryDate')?.valueChanges.subscribe(() => {
-          this.formGroup.updateValueAndValidity();
-        });
-
-        this.patchFormValues(data);
       });
   }
 

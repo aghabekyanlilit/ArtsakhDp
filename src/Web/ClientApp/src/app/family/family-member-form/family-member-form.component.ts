@@ -310,7 +310,7 @@ export class FamilyMemberFormComponent implements OnInit {
         this.formGroup.get('documentExpiryDate').value?.toISOString(),
         this.formGroup.get('documentIssuer').value,
         this.formGroup.get('gender').value,
-        this.formGroup.get('addressMatches').value,
+        !!this.formGroup.get('addressMatches').value,
         null,
         this.formGroup.get('registrationAddress')?.get('republicId')?.value ||
           null,
@@ -563,7 +563,13 @@ export class FamilyMemberFormComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         tap((value) => {
           this.searchResultUser.set(null);
-          this.formGroup.reset({ emitEvent: false });
+          this.formGroup.reset(
+            {
+              addressMatches: false,
+              identityDocumentType: IdentityDocumentType.Passport,
+            },
+            { emitEvent: false },
+          );
           if (value) {
             this.searchMemberForm.get('socialCard').reset();
             this.searchMemberForm.get('socialCard').disable();

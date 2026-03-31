@@ -128,31 +128,6 @@ export class FamilyMemberUpdateComponent implements OnInit {
 
     this.buildForm();
 
-    this.formGroup
-      .get('identityDocumentType')
-      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => {
-        if (value === IdentityDocumentType.Passport) {
-          this.formGroup
-            .get('documentExpiryDate')
-            ?.setValidators(Validators.required);
-          this.formGroup
-            .get('documentIssuer')
-            ?.setValidators(Validators.required);
-        } else {
-          this.formGroup.get('documentExpiryDate')?.clearValidators();
-          this.formGroup.get('documentIssuer')?.clearValidators();
-
-          this.formGroup.get('documentExpiryDate')?.reset();
-          this.formGroup.get('documentIssuer')?.reset();
-        }
-        this.formGroup.get('identityDocumentNumber')?.reset();
-        this.formGroup.get('documentIssueDate').reset();
-        // this.selector.resetFiles();
-        this.formGroup?.get('documentExpiryDate').updateValueAndValidity();
-        this.formGroup?.get('documentIssuer').updateValueAndValidity();
-      });
-
 
     this.#route.data
       .pipe(
@@ -230,6 +205,8 @@ export class FamilyMemberUpdateComponent implements OnInit {
         identityDocumentType: ['', Validators.required],
         identityDocumentNumber: ['', Validators.required],
         documentIssueDate: ['', Validators.required],
+        documentExpiryDate: ['', Validators.required],
+        documentIssuer: ['', Validators.required],
         gender: ['', Validators.required],
         addressMatches: [''],
         registrationAddress: this.#fb.group({
@@ -392,7 +369,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
         this.formGroup.get('documentExpiryDate')?.value?.toISOString(),
         this.formGroup.get('documentIssuer')?.value,
         this.formGroup.get('gender').value,
-        this.formGroup.get('addressMatches').value,
+        !!this.formGroup.get('addressMatches').value,
         this.formGroup.get('registrationAddress')?.get('id')?.value || null,
         this.formGroup.get('registrationAddress')?.get('republicId')?.value ||
           null,
@@ -518,39 +495,49 @@ export class FamilyMemberUpdateComponent implements OnInit {
       .get('identityDocumentType')
       .valueChanges.pipe(
         takeUntilDestroyed(this.destroyRef),
-        tap((res) => {
-          if (res == IdentityDocumentType.BirthCertificate) {
-            this.formGroup.removeControl('documentIssuer');
-            this.formGroup.removeControl('documentExpiryDate');
+        tap((value) => {
+          if (value === IdentityDocumentType.Passport) {
+            this.formGroup
+              .get('documentExpiryDate')
+              ?.setValidators(Validators.required);
+            this.formGroup
+              .get('documentIssuer')
+              ?.setValidators(Validators.required);
           } else {
-            this.formGroup.addControl(
-              'documentIssuer',
-              new FormControl('', Validators.required),
-            );
-            this.formGroup.addControl(
-              'documentExpiryDate',
-              new FormControl('', Validators.required),
-            );
+            this.formGroup.get('documentExpiryDate')?.clearValidators();
+            this.formGroup.get('documentIssuer')?.clearValidators();
+ 
+            this.formGroup.get('documentExpiryDate')?.reset();
+            this.formGroup.get('documentIssuer')?.reset();
           }
+          this.formGroup.get('identityDocumentNumber')?.reset();
+          this.formGroup.get('documentIssueDate').reset();
+          this.formGroup.get('documentExpiryDate')?.updateValueAndValidity();
+          this.formGroup.get('documentIssuer')?.updateValueAndValidity();
         }),
       )
       .subscribe();
   }
 
   private patchForm(data: FamilyMemberDetailResponse): void {
-    this.formGroup.patchValue({
+    const patchData: any = {
       ...data,
       isLocalCitizen: !data.isLocalCitizen,
-      registrationAddress: !data.addressMatches
-        ? data.registrationAddressResponse
-        : null,
       residentialAddress: data.residentialAddressResponse,
       birthplace: data.birthplaceResponse,
       identityDocumentType: !!data.identityDocumentType
         ? data.identityDocumentType
         : IdentityDocumentType.Passport,
-    });
-    this.formGroup.get('isLocalCitizen')?.updateValueAndValidity({ emitEvent: true });
+    };
+ 
+    if (!data.addressMatches) {
+      patchData.registrationAddress = data.registrationAddressResponse;
+    }
+ 
+    this.formGroup.patchValue(patchData);
+    this.formGroup
+      .get('isLocalCitizen')
+      ?.updateValueAndValidity({ emitEvent: true });
   }
 
 
