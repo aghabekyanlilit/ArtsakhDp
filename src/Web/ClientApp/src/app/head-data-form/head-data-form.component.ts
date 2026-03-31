@@ -205,7 +205,7 @@ export class HeadDataFormComponent implements OnInit {
     this.formGroup = this.#fb.group(
       {
         identityDocumentType: [IdentityDocumentType.Passport, Validators.required],
-        identityDocumentNumber: ['', Validators.required],
+        identityDocumentNumber: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]],
         documentIssueDate: ['', Validators.required],
         gender: ['', Validators.required],
         addressMatches: [false],
@@ -715,7 +715,7 @@ export class HeadDataFormComponent implements OnInit {
             this.formGroup.removeControl('documentIssuer');
             this.formGroup.removeControl('documentExpiryDate');
           } else {
-            this.formGroup.addControl('documentIssuer', new FormControl('', Validators.required));
+            this.formGroup.addControl('documentIssuer', new FormControl('', [Validators.required, this.#whiteSpace.noWhitespaceValidator]));
             this.formGroup.addControl(
               'documentExpiryDate',
               new FormControl('', Validators.required),

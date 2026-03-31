@@ -804,7 +804,7 @@
     "title": "Notifications",
     "noUnreadNotifications": "No unread notifications",
     "noNotifications": "No notifications yet",
-    "markAllAsRead": "Mark alazuritel as read",
+    "markAllAsRead": "Mark all as read",
     "sendNotificationParam": "Send notification to {{ sendNotification }}",
     "sendNotification": "Send notification",
     "sendTechnicalNotification": "Send technical notification",

@@ -203,10 +203,10 @@ export class FamilyMemberUpdateComponent implements OnInit {
         isLocalCitizen: [''],
         socialCard: [],
         identityDocumentType: ['', Validators.required],
-        identityDocumentNumber: ['', Validators.required],
+        identityDocumentNumber: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]],
         documentIssueDate: ['', Validators.required],
         documentExpiryDate: ['', Validators.required],
-        documentIssuer: ['', Validators.required],
+        documentIssuer: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]],
         gender: ['', Validators.required],
         addressMatches: [''],
         registrationAddress: this.#fb.group({
@@ -502,7 +502,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
               ?.setValidators(Validators.required);
             this.formGroup
               .get('documentIssuer')
-              ?.setValidators(Validators.required);
+              ?.setValidators([Validators.required, this.#whiteSpace.noWhitespaceValidator]);
           } else {
             this.formGroup.get('documentExpiryDate')?.clearValidators();
             this.formGroup.get('documentIssuer')?.clearValidators();

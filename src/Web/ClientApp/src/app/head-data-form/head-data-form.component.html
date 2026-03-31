@@ -202,6 +202,9 @@
             <mat-error *ngIf="formGroup.get('identityDocumentNumber').hasError('required')">
               {{ 'validationMessages.required' | translate }}
             </mat-error>
+            <mat-error *ngIf="formGroup.get('identityDocumentNumber')?.errors?.whitespace">
+              {{ 'validationMessages.whitespace' | translate }}
+            </mat-error>
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>{{ 'person.documentIssueDate' | translate }}</mat-label>
@@ -238,6 +241,9 @@
               <input matInput placeholder="" formControlName="documentIssuer" />
               <mat-error *ngIf="formGroup.get('documentIssuer').hasError('required')">
                 {{ 'validationMessages.required' | translate }}
+              </mat-error>
+              <mat-error *ngIf="formGroup.get('documentIssuer')?.errors?.whitespace">
+                {{ 'validationMessages.whitespace' | translate }}
               </mat-error>
             </mat-form-field>
           }

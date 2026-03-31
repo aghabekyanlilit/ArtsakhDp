@@ -144,3 +144,8 @@
   flex-direction: column;
   gap: 4px;
 }
+
+::ng-deep .mat-badge-content {
+  bottom: 34px !important;
+  margin-left: -15px !important;
+}

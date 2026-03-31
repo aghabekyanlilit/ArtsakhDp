@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {takeUntilDestroyed, toObservable, toSignal} from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
@@ -9,14 +9,13 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PeopleService } from '../../admin/people/people.service';
 import { Gender, RelationshipType, VerificationStatus } from '../../web-api-client';
 import { MatButton } from '@angular/material/button';
-import { map, tap } from 'rxjs/operators';
+import {combineLatest, map, startWith, switchMap, tap} from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { LoaderComponent } from '../loader/loader.component';
 import { UserStateService } from '../../core/services/user-state.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { BreadcrumbService } from '../breadcrumb/breadcrumb.service';
-import { concatMap } from 'rxjs';
 import { VerificationStatusComponent } from '../verification-status/verification-status.component';
 
 @Component({
@@ -50,16 +49,6 @@ export class PersonDetailsComponent implements OnInit {
   user = inject(UserStateService).user;
 
   ngOnInit() {
-    this.#translate.onLangChange
-      .pipe(
-        takeUntilDestroyed(this.#destroyRef),
-        concatMap((_) => {
-          this.#router.navigated = false;
-          return this.#router.navigate([], { queryParams: this.#route.snapshot.queryParams });
-        }),
-      )
-      .subscribe();
-
     if (this.#route.snapshot.queryParamMap.get('fromPersonId'))
       this.#people
         .getPersonDetails(this.#route.snapshot.queryParamMap.get('fromPersonId'))
@@ -73,22 +62,29 @@ export class PersonDetailsComponent implements OnInit {
         .subscribe();
   }
 
-  personId = computed(
-    () =>
-      this.#route.snapshot.queryParamMap.get('id') ?? this.#route.snapshot.paramMap.get('personId'),
-  );
+  personId = signal<string | null>(null);
 
-  private person$ = computed(() =>
-    this.#people.getPersonDetails(this.personId()).pipe(
-      tap((res) => {
-        if (!this.#route.snapshot.queryParamMap.get('fromPersonId')) {
-          const fullName = `${res.firstName} ${res.lastName}`;
-          this.#breadcrumb.setPersonName(fullName);
-        }
-      }),
+  person = toSignal(
+    combineLatest([
+      this.#route.queryParamMap.pipe(map((params) => params.get('id'))),
+      this.#route.paramMap.pipe(map((params) => params.get('personId'))),
+      this.#translate.onLangChange.pipe(startWith(null)),
+    ]).pipe(
+      map(([id, personId]) => id ?? personId),
+      tap((id) => this.personId.set(id)),
+      switchMap((id) =>
+        this.#people.getPersonDetails(id).pipe(
+          tap((res) => {
+            if (!this.#route.snapshot.queryParamMap.get('fromPersonId')) {
+              const fullName = `${res.firstName} ${res.lastName}`;
+              this.#breadcrumb.setPersonName(fullName);
+            }
+          }),
+        ),
+      ),
     ),
+    { initialValue: null },
   );
-  person = toSignal(this.person$(), { initialValue: null });
   readonly imageUrl = signal<SafeUrl | null>(null);
 
   get hasCustomerEditPermission() {
