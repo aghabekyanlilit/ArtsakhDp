@@ -265,6 +265,7 @@
     "addLandPlot": "Add Land Plot",
     "addMovableProperty": "Add Movable Property",
     "addLegalEntity": "Add Legal Entity",
+    "notApprovedTooltip": "You cannot add or edit properties because your verification status is not approved.",
     "attachments": "Attachments",
     "owner": "Owner",
     "coOwners": "Co-owners",

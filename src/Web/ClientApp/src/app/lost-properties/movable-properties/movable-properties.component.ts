@@ -1,7 +1,9 @@
 import { Component, DestroyRef, inject, Input, signal } from '@angular/core';
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
-import {MatButtonModule} from "@angular/material/button";import {MovablePropertyResponse, MovablePropertyType,
+import {MatButtonModule} from "@angular/material/button";
+import {MatTooltipModule} from "@angular/material/tooltip";
+import {MovablePropertyResponse, MovablePropertyType,
     VerificationStatus
 } from "../../web-api-client";
 import {ActivatedRoute, Router} from "@angular/router";
@@ -22,6 +24,7 @@ import {LegalEntityCardComponent} from "../../shared/lost-property-cards/legal-e
     TranslatePipe,
     MatIcon,
     MatButtonModule,
+    MatTooltipModule,
     EmptyViewComponent,
     MovablePropertyCardComponent,
     LegalEntityCardComponent
@@ -54,6 +57,10 @@ export class MovablePropertiesComponent {
 
   get isApprovedCustomer() {
     return this.user()?.roles.includes('Customer') && this.user()?.verificationStatus == VerificationStatus.Approved;
+  }
+
+  get isCustomer() {
+    return this.user()?.roles.includes('Customer');
   }
 
   get isAdmin(){

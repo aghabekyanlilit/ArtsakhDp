@@ -87,7 +87,7 @@ export class BuildingUpsertComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         tap(() => {
-          this.getBuilding();
+          if (this.id) this.getBuilding();
         }),
       )
       .subscribe();

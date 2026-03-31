@@ -6,9 +6,12 @@
           {{ 'buildingType.' + BuildingType[building.buildingType] | translate }}
         </div>
         @if (!hideAddButton) {
-          <button mat-mini-fab *ngIf="edit" (click)="navigateToEdit(building.id)">
-            <mat-icon class="material-icons-outlined">edit</mat-icon>
-          </button>
+          <span [matTooltip]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''">
+            <button mat-mini-fab *ngIf="edit" (click)="navigateToEdit(building.id)"
+                    [disabled]="!isApprovedCustomer && !isAdmin">
+              <mat-icon class="material-icons-outlined">edit</mat-icon>
+            </button>
+          </span>
         }
       </div>
     </mat-card-title>

@@ -1,6 +1,7 @@
 import { Component, Input, inject } from '@angular/core';
 import { CoOwnerComponent } from '../../../lost-properties/co-owner/co-owner.component';
 import { MatMiniFabButton } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatCard, MatCardContent, MatCardTitle } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -29,6 +30,7 @@ import { CertificateAvailabilityComponent } from '../../certificate-availability
     MatCardTitle,
     MatIcon,
     MatMiniFabButton,
+    MatTooltipModule,
     TranslatePipe,
     NgIf,
     DatePipe,
@@ -48,6 +50,7 @@ export class LegalEntityCardComponent {
   @Input() isAdmin: boolean = false;
   @Input() edit: boolean = false;
   @Input() ownerPersonId: string = null;
+  @Input() isApprovedCustomer: boolean = false;
 
   protected readonly OrganizationType = OrganizationType;
 

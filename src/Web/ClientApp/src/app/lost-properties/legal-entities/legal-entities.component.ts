@@ -1,7 +1,9 @@
 import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
-import {MatButtonModule} from "@angular/material/button";import {LegalPersonResponse, MovablePropertyType,
+import {MatButtonModule} from "@angular/material/button";
+import {MatTooltipModule} from "@angular/material/tooltip";
+import {LegalPersonResponse, MovablePropertyType,
     VerificationStatus
 } from "../../web-api-client";
 import {OrganizationType} from "../../core/enums/OrganizationType";
@@ -24,6 +26,7 @@ import {concatMap} from "rxjs";
     TranslatePipe,
     MatIcon,
     MatButtonModule,
+    MatTooltipModule,
     MatTabsModule,
     EmptyViewComponent,
     LegalEntityCardComponent,
@@ -77,6 +80,10 @@ export class LegalEntitiesComponent implements OnInit{
 
   get isApprovedCustomer() {
     return this.user()?.roles.includes('Customer') && this.user()?.verificationStatus == VerificationStatus.Approved;
+  }
+
+  get isCustomer() {
+    return this.user()?.roles.includes('Customer');
   }
 
   get isAdmin(){

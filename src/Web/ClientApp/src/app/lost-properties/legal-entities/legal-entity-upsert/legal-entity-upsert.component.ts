@@ -101,7 +101,7 @@ export class LegalEntityUpsertComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         tap(() => {
-          this.getLegalEntity();
+          if (this.id) this.getLegalEntity();
         }),
       )
       .subscribe();

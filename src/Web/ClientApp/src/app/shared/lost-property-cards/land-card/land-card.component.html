@@ -5,9 +5,12 @@
         <div class="mat-headline-medium">
           {{ 'landType.' + LandType[land.landType] | translate }}
         </div>
-        <button mat-mini-fab *ngIf="edit" (click)="navigateToEdit(land.id)">
-          <mat-icon class="material-icons-outlined">edit</mat-icon>
-        </button>
+        <span [matTooltip]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''">
+          <button mat-mini-fab *ngIf="edit" (click)="navigateToEdit(land.id)"
+                  [disabled]="!isApprovedCustomer && !isAdmin">
+            <mat-icon class="material-icons-outlined">edit</mat-icon>
+          </button>
+        </span>
       </div>
     </mat-card-title>
     <div class="flex-column gap-10">

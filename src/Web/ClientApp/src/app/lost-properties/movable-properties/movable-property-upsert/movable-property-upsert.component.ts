@@ -94,7 +94,7 @@ export class MovablePropertyUpsertComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         tap(() => {
-          this.getMovableProperty();
+          if (this.id) this.getMovableProperty();
         }),
       )
       .subscribe();
