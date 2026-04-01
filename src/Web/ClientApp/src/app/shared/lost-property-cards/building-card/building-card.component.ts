@@ -2,6 +2,7 @@ import { Component, inject, Input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { BuildingResponse, BuildingType, VerificationStatus } from '../../../web-api-client';
 import { MatMiniFabButton } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { CoOwnerComponent } from '../../../lost-properties/co-owner/co-owner.component';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,6 +17,7 @@ import { CertificateAvailabilityComponent } from '../../certificate-availability
   imports: [
     MatCardModule,
     MatMiniFabButton,
+    MatTooltipModule,
     MatIcon,
     CoOwnerComponent,
     TranslatePipe,
@@ -32,6 +34,7 @@ export class BuildingCardComponent {
   @Input() edit: boolean = false;
   @Input() ownerPersonId: string = null;
   @Input() hideAddButton: boolean = false;
+  @Input() isApprovedCustomer: boolean = false;
 
   protected readonly BuildingType = BuildingType;
 

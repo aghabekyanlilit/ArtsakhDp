@@ -1,24 +1,31 @@
 <div class="main-container">
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'lostProperties.legalEntities' | translate }}</div>
-    @if (legalEntities().length > 0 && (isApprovedCustomer || isAdmin)) {
-      <button mat-stroked-button (click)="addLegalEntity()">
-        {{ 'lostProperties.addLegalEntity' | translate }}
-        <mat-icon class="material-icons-outlined">add</mat-icon>
-      </button>
+    @if (legalEntities().length > 0 && (isAdmin || isCustomer)) {
+      <span [matTooltip]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''">
+        <button mat-stroked-button (click)="addLegalEntity()"
+                [disabled]="!isApprovedCustomer && !isAdmin">
+          {{ 'lostProperties.addLegalEntity' | translate }}
+          <mat-icon class="material-icons-outlined">add</mat-icon>
+        </button>
+      </span>
     }
   </div>
   <div class="flex-column gap-30">
     @if (legalEntities().length > 0) {
       @for (legalEntity of legalEntities(); track legalEntity.id) {
         <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
-                               [edit]="isApprovedCustomer && (legalEntity.verificationStatus == VerificationStatus.Pending
-                                || legalEntity.verificationStatus == VerificationStatus.Approved)">
+                               [edit]="(isAdmin || isCustomer) && (legalEntity.verificationStatus == VerificationStatus.Pending
+                                || legalEntity.verificationStatus == VerificationStatus.Approved)"
+                               [isApprovedCustomer]="isApprovedCustomer"
+                               [isAdmin]="isAdmin">
         </app-legal-entity-card>
       }
     } @else {
     <app-empty-view
-      [withButton]="isApprovedCustomer || isAdmin"
+      [withButton]="isAdmin || isCustomer"
+      [isDisabled]="!isApprovedCustomer && !isAdmin"
+      [tooltipText]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''"
       [imageUrl]="'assets/images/legal-entities.svg'"
       [text]="'lostProperties.noLegalEntitiesYet'"
       [buttonText]="'lostProperties.addLegalEntity'"
@@ -31,8 +38,10 @@
       <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
       @for (legalEntity of coOwnedLegalEntities(); track legalEntity.id) {
         <app-legal-entity-card [legalEntity]="legalEntity" class="w-100"
-                               [edit]="isApprovedCustomer && (legalEntity.verificationStatus == VerificationStatus.Pending
-                                || legalEntity.verificationStatus == VerificationStatus.Approved)">
+                               [edit]="(isAdmin || isCustomer) && (legalEntity.verificationStatus == VerificationStatus.Pending
+                                || legalEntity.verificationStatus == VerificationStatus.Approved)"
+                               [isApprovedCustomer]="isApprovedCustomer"
+                               [isAdmin]="isAdmin">
         </app-legal-entity-card>
       }
     }

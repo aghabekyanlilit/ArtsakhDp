@@ -3,24 +3,31 @@
     @if (!legalPersonId) {
       <div class="mat-headline-large m-0">{{ 'lostProperties.landPlots' | translate }}</div>
     }
-    @if (landPlots().length > 0 && (isApprovedCustomer || isAdmin)) {
-    <button mat-stroked-button (click)="addLandPlot()">
-      {{ 'lostProperties.addLandPlot' | translate }}
-      <mat-icon class="material-icons-outlined">add</mat-icon>
-    </button>
+    @if (landPlots().length > 0 && (isAdmin || isCustomer)) {
+    <span [matTooltip]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''">
+      <button mat-stroked-button (click)="addLandPlot()"
+              [disabled]="!isApprovedCustomer && !isAdmin">
+        {{ 'lostProperties.addLandPlot' | translate }}
+        <mat-icon class="material-icons-outlined">add</mat-icon>
+      </button>
+    </span>
     }
   </div>
   <div class="flex-column gap-30">
     @if (landPlots().length > 0) {
       @for (land of landPlots(); track land.id) {
         <app-land-card [land]="land" class="w-100"
-                       [edit]="isApprovedCustomer && (land.verificationStatus == VerificationStatus.Pending
-                          || land.verificationStatus == VerificationStatus.Approved)">
+                       [edit]="(isAdmin || isCustomer) && (land.verificationStatus == VerificationStatus.Pending
+                          || land.verificationStatus == VerificationStatus.Approved)"
+                       [isApprovedCustomer]="isApprovedCustomer"
+                       [isAdmin]="isAdmin">
         </app-land-card>
       }
     } @else {
       <app-empty-view
-        [withButton]="isApprovedCustomer || isAdmin"
+        [withButton]="isAdmin || isCustomer"
+        [isDisabled]="!isApprovedCustomer && !isAdmin"
+        [tooltipText]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''"
         [imageUrl]="'assets/images/lands.svg'"
         [text]="'lostProperties.noLandPlotsYet'"
         [buttonText]="'lostProperties.addLandPlot'"
@@ -33,8 +40,10 @@
       <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
       @for (land of coOwnedLandPlots(); track land.id) {
         <app-land-card [land]="land" class="w-100"
-                       [edit]="isApprovedCustomer && (land.verificationStatus == VerificationStatus.Pending
-                          || land.verificationStatus == VerificationStatus.Approved)">
+                       [edit]="(isAdmin || isCustomer) && (land.verificationStatus == VerificationStatus.Pending
+                          || land.verificationStatus == VerificationStatus.Approved)"
+                       [isApprovedCustomer]="isApprovedCustomer"
+                       [isAdmin]="isAdmin">
         </app-land-card>
       }
     }

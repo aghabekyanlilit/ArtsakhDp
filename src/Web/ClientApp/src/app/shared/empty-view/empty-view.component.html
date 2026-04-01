@@ -3,10 +3,12 @@
   <div class="flex-column-center gap-20">
     <div class="mat-body-large">{{ text | translate }}</div>
     @if (withButton) {
-      <button mat-stroked-button (click)="buttonClick.emit()">
-        {{ buttonText | translate }}
-        <mat-icon class="material-icons-outlined">{{ buttonIcon }}</mat-icon>
-      </button>
+      <span [matTooltip]="tooltipText">
+        <button mat-stroked-button (click)="buttonClick.emit()" [disabled]="isDisabled">
+          {{ buttonText | translate }}
+          <mat-icon class="material-icons-outlined">{{ buttonIcon }}</mat-icon>
+        </button>
+      </span>
     }
   </div>
 </div>

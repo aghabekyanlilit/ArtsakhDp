@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { DateAdapter } from '@angular/material/core';
 import { AddressFormComponent } from '../../shared/address-form/address-form.component';
 import { NgForOf, NgIf } from '@angular/common';
 import { FileSelectorComponent } from '../../shared/file-selector/file-selector.component';
@@ -99,6 +100,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
   #personFile = inject(PersonFilesClient);
   #serverErrorHandler = inject(ServerErrorHandlerService);
   #whiteSpace = inject(WhiteSpaceValidatorService);
+  #dateAdapter = inject(DateAdapter);
 
   relationshipTypes = Object.keys(RelationshipType).filter(
     (key) => !isNaN(Number(key)),
@@ -117,32 +119,14 @@ export class FamilyMemberUpdateComponent implements OnInit {
   readonly maxDate = new Date();
 
   ngOnInit(): void {
-    this.buildForm();
-
-    this.formGroup
-      .get('identityDocumentType')
-      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => {
-        if (value === IdentityDocumentType.Passport) {
-          this.formGroup
-            .get('documentExpiryDate')
-            ?.setValidators(Validators.required);
-          this.formGroup
-            .get('documentIssuer')
-            ?.setValidators(Validators.required);
-        } else {
-          this.formGroup.get('documentExpiryDate')?.clearValidators();
-          this.formGroup.get('documentIssuer')?.clearValidators();
-
-          this.formGroup.get('documentExpiryDate')?.reset();
-          this.formGroup.get('documentIssuer')?.reset();
-        }
-        this.formGroup.get('identityDocumentNumber')?.reset();
-        this.formGroup.get('documentIssueDate').reset();
-        // this.selector.resetFiles();
-        this.formGroup?.get('documentExpiryDate').updateValueAndValidity();
-        this.formGroup?.get('documentIssuer').updateValueAndValidity();
+    this.#dateAdapter.setLocale(this.#languageService.localeMappingValue);
+    this.#translate.onLangChange
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.#dateAdapter.setLocale(this.#languageService.localeMappingValue);
       });
+
+    this.buildForm();
 
 
     this.#route.data
@@ -219,8 +203,10 @@ export class FamilyMemberUpdateComponent implements OnInit {
         isLocalCitizen: [''],
         socialCard: [],
         identityDocumentType: ['', Validators.required],
-        identityDocumentNumber: ['', Validators.required],
+        identityDocumentNumber: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]],
         documentIssueDate: ['', Validators.required],
+        documentExpiryDate: ['', Validators.required],
+        documentIssuer: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]],
         gender: ['', Validators.required],
         addressMatches: [''],
         registrationAddress: this.#fb.group({
@@ -276,12 +262,22 @@ export class FamilyMemberUpdateComponent implements OnInit {
 
     //social card validation
     this.formGroup?.get('isLocalCitizen').valueChanges.subscribe((value) => {
-      if (value) {
-        this.formGroup.get('socialCard')?.setValidators([Validators.required]);
+      const showSocialCard = !value;
+      if (showSocialCard) {
+        this.formGroup.get('socialCard')?.enable();
+        this.formGroup
+          .get('socialCard')
+          ?.setValidators([
+            Validators.required,
+            Validators.maxLength(10),
+            Validators.minLength(10),
+          ]);
       } else {
+        this.formGroup.get('socialCard')?.disable();
+        this.formGroup.get('socialCard')?.setValue('');
         this.formGroup.get('socialCard')?.clearValidators();
-        this.formGroup.get('socialCard')?.updateValueAndValidity();
       }
+      this.formGroup.get('socialCard')?.updateValueAndValidity();
     });
     //registration address validation
     const addressMatchesControl = this.formGroup.get('addressMatches');
@@ -363,8 +359,8 @@ export class FamilyMemberUpdateComponent implements OnInit {
         this.formGroup.get('lastName').value,
         this.formGroup.get('middleName').value,
         this.formGroup.get('birthdate').value?.toISOString(),
-        this.formGroup.get('isLocalCitizen').value,
-        (this.formGroup.value.isLocalCitizen &&
+        !this.formGroup.get('isLocalCitizen').value,
+        (!this.formGroup.value.isLocalCitizen &&
           this.formGroup.value.socialCard) ||
           null,
         this.formGroup.get('identityDocumentType').value,
@@ -373,7 +369,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
         this.formGroup.get('documentExpiryDate')?.value?.toISOString(),
         this.formGroup.get('documentIssuer')?.value,
         this.formGroup.get('gender').value,
-        this.formGroup.get('addressMatches').value,
+        !!this.formGroup.get('addressMatches').value,
         this.formGroup.get('registrationAddress')?.get('id')?.value || null,
         this.formGroup.get('registrationAddress')?.get('republicId')?.value ||
           null,
@@ -499,38 +495,51 @@ export class FamilyMemberUpdateComponent implements OnInit {
       .get('identityDocumentType')
       .valueChanges.pipe(
         takeUntilDestroyed(this.destroyRef),
-        tap((res) => {
-          if (res == IdentityDocumentType.BirthCertificate) {
-            this.formGroup.removeControl('documentIssuer');
-            this.formGroup.removeControl('documentExpiryDate');
+        tap((value) => {
+          if (value === IdentityDocumentType.Passport) {
+            this.formGroup
+              .get('documentExpiryDate')
+              ?.setValidators(Validators.required);
+            this.formGroup
+              .get('documentIssuer')
+              ?.setValidators([Validators.required, this.#whiteSpace.noWhitespaceValidator]);
           } else {
-            this.formGroup.addControl(
-              'documentIssuer',
-              new FormControl('', Validators.required),
-            );
-            this.formGroup.addControl(
-              'documentExpiryDate',
-              new FormControl('', Validators.required),
-            );
+            this.formGroup.get('documentExpiryDate')?.clearValidators();
+            this.formGroup.get('documentIssuer')?.clearValidators();
+ 
+            this.formGroup.get('documentExpiryDate')?.reset();
+            this.formGroup.get('documentIssuer')?.reset();
           }
+          this.formGroup.get('identityDocumentNumber')?.reset();
+          this.formGroup.get('documentIssueDate').reset();
+          this.formGroup.get('documentExpiryDate')?.updateValueAndValidity();
+          this.formGroup.get('documentIssuer')?.updateValueAndValidity();
         }),
       )
       .subscribe();
   }
 
   private patchForm(data: FamilyMemberDetailResponse): void {
-    this.formGroup.patchValue({
+    const patchData: any = {
       ...data,
-      registrationAddress: !data.addressMatches
-        ? data.registrationAddressResponse
-        : null,
+      isLocalCitizen: !data.isLocalCitizen,
       residentialAddress: data.residentialAddressResponse,
       birthplace: data.birthplaceResponse,
       identityDocumentType: !!data.identityDocumentType
         ? data.identityDocumentType
         : IdentityDocumentType.Passport,
-    });
+    };
+ 
+    if (!data.addressMatches) {
+      patchData.registrationAddress = data.registrationAddressResponse;
+    }
+ 
+    this.formGroup.patchValue(patchData);
+    this.formGroup
+      .get('isLocalCitizen')
+      ?.updateValueAndValidity({ emitEvent: true });
   }
+
 
   protected readonly RelationshipType = RelationshipType;
   protected readonly Language = Language;

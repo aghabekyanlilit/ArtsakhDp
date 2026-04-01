@@ -159,6 +159,30 @@
 </div>
 
 <script>
+    function togglePasswordVisibility() {
+        const pwd = document.getElementById('password');
+        const btn = document.querySelector('.toggle-password');
+        if (pwd.type === 'password') {
+            pwd.type = 'text';
+            btn.textContent = 'visibility';
+        } else {
+            pwd.type = 'password';
+            btn.textContent = 'visibility_off';
+        }
+    }
+
+    function togglePasswordVisibility2() {
+        const pwd = document.getElementById('confirmPassword');
+        const btn = document.querySelector('.toggle-password2');
+        if (pwd.type === 'password') {
+            pwd.type = 'text';
+            btn.textContent = 'visibility';
+        } else {
+            pwd.type = 'password';
+            btn.textContent = 'visibility_off';
+        }
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         const phoneInputEl = document.querySelector("#phone");
         const iti = window.intlTelInput(phoneInputEl, {
@@ -273,42 +297,6 @@
                 submitButton.disabled = true;
             }, 0);
         });
-
-        const ssn       = document.getElementById('ssn');
-        const checkbox  = document.getElementById('IsLocalCitizen');
-
-        const updateSSNVisibility = () => {
-            ssn.style.display = checkbox.checked ? "block" : "none";
-            if (!checkbox.checked) {
-                document.querySelector("input[name='RegistrationModel.SocialCard']").value = "";
-            }
-        };
-        updateSSNVisibility();
-        checkbox.addEventListener('change', updateSSNVisibility);
-
-        window.togglePasswordVisibility = function () {
-            const pwd = document.getElementById('password');
-            const btn = document.querySelector('.toggle-password');
-            if (pwd.type === 'password') {
-                pwd.type = 'text';
-                btn.textContent = 'visibility';
-            } else {
-                pwd.type = 'password';
-                btn.textContent = 'visibility_off';
-            }
-        };
-
-        window.togglePasswordVisibility2 = function () {
-            const pwd = document.getElementById('confirmPassword');
-            const btn = document.querySelector('.toggle-password2');
-            if (pwd.type === 'password') {
-                pwd.type = 'text';
-                btn.textContent = 'visibility';
-            } else {
-                pwd.type = 'password';
-                btn.textContent = 'visibility_off';
-            }
-        };
 
         window.checkStrength = function (password, minLength) {
             const lower = /[a-z]/.test(password);

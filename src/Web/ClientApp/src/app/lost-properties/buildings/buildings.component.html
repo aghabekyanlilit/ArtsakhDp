@@ -3,11 +3,17 @@
     @if (!legalPersonId) {
       <div class="mat-headline-large m-0">{{ 'lostProperties.buildings' | translate }}</div>
     }
-    @if (buildings().length > 0 && (isApprovedCustomer || isAdmin) && hideAddButton) {
-      <button mat-stroked-button (click)="addBuilding()">
-        {{ 'lostProperties.addBuilding' | translate }}
-        <mat-icon class="material-icons-outlined">add</mat-icon>
-      </button>
+    @if (buildings().length > 0 && (isAdmin || isCustomer) && !hideAddButton) {
+      <span [matTooltip]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''">
+        <button
+          mat-stroked-button
+          (click)="addBuilding()"
+          [disabled]="!isApprovedCustomer && !isAdmin"
+        >
+          {{ 'lostProperties.addBuilding' | translate }}
+          <mat-icon class="material-icons-outlined">add</mat-icon>
+        </button>
+      </span>
     }
   </div>
   <div class="flex-column gap-30">
@@ -17,16 +23,20 @@
           class="w-100"
           [building]="building"
           [edit]="
-            isApprovedCustomer &&
+            (isAdmin || isCustomer) &&
             (building.verificationStatus == VerificationStatus.Pending ||
               building.verificationStatus == VerificationStatus.Approved)
           "
+          [isApprovedCustomer]="isApprovedCustomer"
+          [isAdmin]="isAdmin"
         >
         </app-building-card>
       }
     } @else {
       <app-empty-view
-        [withButton]="isApprovedCustomer || isAdmin"
+        [withButton]="isAdmin || isCustomer"
+        [isDisabled]="!isApprovedCustomer && !isAdmin"
+        [tooltipText]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''"
         [imageUrl]="'assets/images/buildings.svg'"
         [text]="'lostProperties.noBuildingsYet'"
         [buttonText]="'lostProperties.addBuilding'"

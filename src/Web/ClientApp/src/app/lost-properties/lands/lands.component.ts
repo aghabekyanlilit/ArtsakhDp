@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, Input, signal } from '@angular/core';
 import {MatButton, MatMiniFabButton} from "@angular/material/button";
+import {MatTooltipModule} from "@angular/material/tooltip";
 import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";import {BuildingType, LandResponse, LandType, VerificationStatus} from "../../web-api-client";
 import {ActivatedRoute, Router} from "@angular/router";
@@ -16,6 +17,7 @@ import {BuildingCardComponent} from "../../shared/lost-property-cards/building-c
   standalone: true,
   imports: [
     MatButton,
+    MatTooltipModule,
     MatIcon,
     TranslatePipe,
     EmptyViewComponent,
@@ -51,6 +53,10 @@ export class LandsComponent implements OnInit{
 
   get isApprovedCustomer() {
     return this.user()?.roles.includes('Customer') && this.user()?.verificationStatus == VerificationStatus.Approved;
+  }
+
+  get isCustomer() {
+    return this.user()?.roles.includes('Customer');
   }
 
   get isAdmin(){

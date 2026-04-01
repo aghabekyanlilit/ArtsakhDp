@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, OnInit, signal, Input } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MatButton } from '@angular/material/button';
+import { MatMiniFabButton, MatButton } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { BuildingResponse, BuildingType, VerificationStatus } from '../../web-api-client';
@@ -18,6 +19,7 @@ import { UserStateService } from '../../core/services/user-state.service';
   imports: [
     TranslatePipe,
     MatButton,
+    MatTooltipModule,
     MatIcon,
     MatCardModule,
     EmptyViewComponent,
@@ -57,6 +59,10 @@ export class BuildingsComponent implements OnInit {
       this.user()?.roles.includes('Customer') &&
       this.user()?.verificationStatus == VerificationStatus.Approved
     );
+  }
+  
+  get isCustomer() {
+    return this.user()?.roles.includes('Customer');
   }
 
   get isAdmin() {

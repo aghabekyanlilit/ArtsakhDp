@@ -65,7 +65,7 @@ export const routes: Routes = [
         path: 'head-data-form',
         component: HeadDataFormComponent,
         resolve: { data: profileResolver },
-        data: { breadcrumb: 'breadcrumb.edit' }
+        data: { breadcrumb: 'HEAD_DATA_FORM_DYNAMIC' }
       },
     ]
   },

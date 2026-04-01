@@ -2,6 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 import {BehaviorSubject, combineLatest} from "rxjs";
+import { VerificationStatus } from '../../web-api-client';
 
 export interface Breadcrumb {
   label: string;
@@ -55,6 +56,22 @@ export class BreadcrumbService {
         if (person) {
           label = `${person.firstName} ${person.lastName}`;
         }
+      }
+
+      if (label === 'HEAD_DATA_FORM_DYNAMIC') {
+        const person = route.snapshot.data['data'];
+        if (person && person.verificationStatus !== VerificationStatus.None) {
+          label = 'breadcrumb.edit';
+        } else {
+          label = null;
+        }
+      }
+
+      if (!label) {
+        if (route.firstChild) {
+          return this.buildBreadcrumbs(route.firstChild, url, breadcrumbs);
+        }
+        return breadcrumbs;
       }
 
       const path = routeConfig.path ? routeConfig.path : '';

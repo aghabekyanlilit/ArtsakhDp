@@ -6,6 +6,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { MatIcon } from '@angular/material/icon';
 import { CoOwnerComponent } from '../../../lost-properties/co-owner/co-owner.component';
 import { MatMiniFabButton } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { NgIf } from '@angular/common';
 import { VerificationStatusComponent } from '../../verification-status/verification-status.component';
 import { CertificateAvailabilityComponent } from '../../certificate-availability/certificate-availability.component';
@@ -19,6 +20,7 @@ import { CertificateAvailabilityComponent } from '../../certificate-availability
     MatIcon,
     CoOwnerComponent,
     MatMiniFabButton,
+    MatTooltipModule,
     NgIf,
     VerificationStatusComponent,
     CertificateAvailabilityComponent,
@@ -31,6 +33,7 @@ export class LandCardComponent {
   @Input() isAdmin: boolean = false;
   @Input() edit: boolean = false;
   @Input() ownerPersonId: string = null;
+  @Input() isApprovedCustomer: boolean = false;
 
   protected readonly LandType = LandType;
 

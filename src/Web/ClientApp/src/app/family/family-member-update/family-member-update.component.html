@@ -123,11 +123,7 @@
         <mat-checkbox formControlName="isLocalCitizen">
           {{ "person.isLocalCitizen" | translate }}
         </mat-checkbox>
-        <mat-form-field
-          appearance="outline"
-          *ngIf="formGroup.get('isLocalCitizen')?.value"
-          [@fadeInOut]
-        >
+        <mat-form-field appearance="outline" [@fadeInOut]>
           <mat-label>{{ "person.socialCard" | translate }}</mat-label>
           <input matInput placeholder="" formControlName="socialCard" />
           <mat-error *ngIf="formGroup.get('socialCard').hasError('required')">
@@ -165,6 +161,11 @@
             *ngIf="formGroup.get('identityDocumentNumber').hasError('required')"
           >
             {{ "validationMessages.required" | translate }}
+          </mat-error>
+          <mat-error
+            *ngIf="formGroup.get('identityDocumentNumber')?.errors?.whitespace"
+          >
+            {{ "validationMessages.whitespace" | translate }}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
@@ -227,6 +228,11 @@
               *ngIf="formGroup.get('documentIssuer').hasError('required')"
             >
               {{ "validationMessages.required" | translate }}
+            </mat-error>
+            <mat-error
+              *ngIf="formGroup.get('documentIssuer')?.errors?.whitespace"
+            >
+              {{ "validationMessages.whitespace" | translate }}
             </mat-error>
           </mat-form-field>
         }

@@ -4,6 +4,7 @@ import { CoOwnerComponent } from "../../../lost-properties/co-owner/co-owner.com
 import { MatIcon } from "@angular/material/icon";
 import { MatCardModule } from "@angular/material/card";
 import { MatMiniFabButton } from "@angular/material/button";
+import { MatTooltipModule } from "@angular/material/tooltip";
 import { TranslatePipe } from "@ngx-translate/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { DatePipe, NgIf } from "@angular/common";
@@ -18,6 +19,7 @@ import { CertificateAvailabilityComponent } from "../../certificate-availability
     MatIcon,
     MatCardModule,
     MatMiniFabButton,
+    MatTooltipModule,
     TranslatePipe,
     NgIf,
     DatePipe,
@@ -33,6 +35,7 @@ export class MovablePropertyCardComponent {
   @Input() isAdmin: boolean = false;
   @Input() edit: boolean = false;
   @Input() ownerPersonId: string = null;
+  @Input() isApprovedCustomer: boolean = false;
 
   protected readonly MovablePropertyType = MovablePropertyType;
 

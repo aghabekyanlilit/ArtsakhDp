@@ -98,7 +98,7 @@ export class LandUpsertComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         tap(() => {
-          this.getLand();
+          if (this.id) this.getLand();
         }),
       )
       .subscribe();
