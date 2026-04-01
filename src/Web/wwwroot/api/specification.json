@@ -6504,6 +6504,18 @@
           "PeopleCommands"
         ],
         "operationId": "PeopleCommands_SelfMerge",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
         "requestBody": {
           "x-name": "socialCard",
           "content": {
@@ -8427,6 +8439,16 @@
               "type": "string"
             },
             "x-position": 1
+          },
+          {
+            "name": "personId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 2
           }
         ],
         "responses": {
