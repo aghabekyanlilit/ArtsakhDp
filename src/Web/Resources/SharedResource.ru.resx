@@ -264,6 +264,9 @@
   <data name="InvalidPasswordConfirm" xml:space="preserve">
     <value>Новый пароль и подтверждение не совпадают.</value>
   </data>
+  <data name="CannotBeWhitespace" xml:space="preserve">
+    <value>Поле не может содержать только пробелы</value>
+  </data>
   <data name="InvalidSocialCardFormat" xml:space="preserve">
     <value>Номерной знак общественных услуг должен содержать только 10 цифр</value>
   </data>

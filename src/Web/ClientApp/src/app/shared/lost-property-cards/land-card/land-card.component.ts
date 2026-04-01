@@ -43,7 +43,7 @@ export class LandCardComponent {
   navigateToEdit(id: string) {
     const personId = this.ownerPersonId;
     this.isAdmin
-      ? this.#router.navigate([`/admin/lost-properties/lands/${id}/edit`], {
+      ? this.#router.navigate([`/admin/lost-properties/landPlots/${id}/edit`], {
           relativeTo: this.#activatedRoute,
           queryParams: { personId },
           queryParamsHandling: 'merge',

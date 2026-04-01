@@ -91,6 +91,17 @@
               }}</a>
             </li>
 
+            <li
+              class="nav-item"
+              [class.link-active]="isAddressesActive"
+              [matMenuTriggerFor]="addressMenu"
+            >
+              <a class="nav-link text-dark">
+                {{ 'navbar.addresses' | translate }}
+                <mat-icon>expand_more</mat-icon>
+              </a>
+            </li>
+
             <li class="nav-item" [routerLinkActive]="['link-active']">
               <a
                 class="nav-link text-dark"
@@ -248,5 +259,17 @@
   </button>
   <button mat-menu-item [routerLink]="['admin/audit']">
     {{ 'navbar.actionAudit' | translate }}
+  </button>
+</mat-menu>
+
+<mat-menu #addressMenu="matMenu">
+  <button mat-menu-item [routerLink]="['admin/addresses/republics']">
+    {{ 'navbar.republics' | translate }}
+  </button>
+  <button mat-menu-item [routerLink]="['admin/addresses/provinces']">
+    {{ 'navbar.provinces' | translate }}
+  </button>
+  <button mat-menu-item [routerLink]="['admin/addresses/communities']">
+    {{ 'navbar.communities' | translate }}
   </button>
 </mat-menu>

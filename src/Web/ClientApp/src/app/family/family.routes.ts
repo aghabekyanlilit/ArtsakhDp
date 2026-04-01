@@ -31,7 +31,7 @@ export const familyRoutes: Routes = [
         path: 'head-data-form',
         component: HeadDataFormComponent,
         resolve: {data: profileResolver},
-        data: { breadcrumb: 'breadcrumb.edit' }
+        data: { breadcrumb: 'breadcrumb.dataForm' }
       },
       {
         path: 'member-details',

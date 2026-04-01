@@ -112,6 +112,10 @@ export class NavMenuComponent implements OnInit {
     return this.#router.url.startsWith('/admin/action-history') || this.#router.url.startsWith('/admin/audit');
   }
 
+  get isAddressesActive() {
+    return this.#router.url.startsWith('/admin/addresses');
+  }
+
   get hasNotificationsPermission() {
     return (
       this.user()?.roles.includes('SuperAdmin') ||

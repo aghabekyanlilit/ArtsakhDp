@@ -410,4 +410,7 @@
   <data name="InvalidPasswordConfirm" xml:space="preserve">
     <value>The new password and confirmation do not match.</value>
   </data>
+  <data name="CannotBeWhitespace" xml:space="preserve">
+    <value>Field cannot contain only spaces</value>
+  </data>
 </root>
