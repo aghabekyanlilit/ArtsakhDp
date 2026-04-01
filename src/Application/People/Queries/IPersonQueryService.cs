@@ -18,6 +18,7 @@ public interface IPersonQueryService
         CancellationToken cancellationToken);
     Task<CheckSocialCardResponse> GetPersonIdBySocialCardAsync(
         string socialCard, 
+        Guid? personId,
         CancellationToken cancellationToken);
 
     //details

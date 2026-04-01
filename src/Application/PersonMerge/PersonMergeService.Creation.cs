@@ -8,7 +8,7 @@ namespace ArtsakhApp.Application.PersonMerge;
 
 public partial class PersonMergeService
 {
-    public async Task<Guid> SelfMergeAsync(string socialCard, CancellationToken cancellationToken)
+    public async Task<Guid> SelfMergeAsync(string socialCard, Guid? personId, CancellationToken cancellationToken)
     {
         var existingPerson = await context.People
             .AsNoTracking()
@@ -22,12 +22,16 @@ public partial class PersonMergeService
         if (existingPerson.IsLocalCitizen != true)
             throw new InvalidOperationException("CANNOT_MERGE_NON_CITIZENS");
 
-        var currentPersonId = currentUserService.PersonId 
-            ?? throw new InvalidOperationException("CURRENT_USER_HAS_NO_PERSON");
+        var currentPersonId = (currentUserService.IsEmployee() && personId != null)
+            ? personId
+            : currentUserService.PersonId;
+
+        if (currentPersonId == null)
+            throw new InvalidOperationException("CURRENT_USER_HAS_NO_PERSON");
 
         var mergeCommand = new MergePeopleCommand
         {
-            FirstPersonId = currentPersonId,
+            FirstPersonId = currentPersonId.Value,
             SecondPersonId = existingPerson.Id
         };
 
@@ -90,6 +94,15 @@ public partial class PersonMergeService
 
             mergedPerson.MergedToPersonId = retainedPerson.Id;
 
+            var previouslyMergedPeople = await context.People
+                .Where(p => p.MergedToPersonId == mergedPerson.Id)
+                .ToListAsync(cancellationToken);
+
+            foreach (var prev in previouslyMergedPeople)
+            {
+                prev.MergedToPersonId = retainedPerson.Id;
+            }
+
             await MoveOwnedPropertiesAsync(retainedPerson, mergedPerson, cancellationToken);
 
             await CreateAsync(mergedPerson.Id, retainedPerson.Id, mergedPersonOldCard, retainedPersonOldCard, cancellationToken);
@@ -116,8 +129,7 @@ public partial class PersonMergeService
 
     private async Task EnsureNotMerged(Person a, Person b)
     {
-        if (a.MergedToPersonId.HasValue || b.MergedToPersonId.HasValue ||
-            await context.People.AnyAsync(p => p.MergedToPersonId == a.Id || p.MergedToPersonId == b.Id))
+        if (a.MergedToPersonId.HasValue || b.MergedToPersonId.HasValue)
             throw new RestApiResponseException("MERGE_CONFLICT_DETECTED");
     }
 

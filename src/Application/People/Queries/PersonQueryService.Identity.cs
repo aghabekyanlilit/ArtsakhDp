@@ -110,19 +110,22 @@ public partial class PersonQueryService
         return string.Join(" ", parts);
     }
 
-    public async Task<CheckSocialCardResponse> GetPersonIdBySocialCardAsync(string socialCard, CancellationToken cancellationToken)
+    public async Task<CheckSocialCardResponse> GetPersonIdBySocialCardAsync(string socialCard, Guid? personId, CancellationToken cancellationToken)
     {
-        var currentPersonId = currentUserService.PersonId;
-        if (currentPersonId != null)
+        var targetPersonId = (currentUserService.IsEmployee() && personId != null)
+            ? personId
+            : currentUserService.PersonId;
+
+        if (targetPersonId != null)
         {
-            var currentPerson = await context.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == currentPersonId, cancellationToken);
+            var currentPerson = await context.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == targetPersonId, cancellationToken);
             if (currentPerson != null && !string.Equals(currentPerson.SocialCard, socialCard, StringComparison.OrdinalIgnoreCase))
             {
                 bool hasLinkedData = await context.PersonRelationships
-                    .AnyAsync(r => r.ToPersonId == currentPersonId || r.FromPersonId == currentPersonId, cancellationToken) ||
-                             await context.AssetCoOwnerships.AnyAsync(a => a.PersonId == currentPersonId, cancellationToken);
-                
-                if (hasLinkedData)
+                    .AnyAsync(r => r.ToPersonId == targetPersonId || r.FromPersonId == targetPersonId, cancellationToken) ||
+                             await context.AssetCoOwnerships.AnyAsync(a => a.PersonId == targetPersonId, cancellationToken);
+
+                if (hasLinkedData && !currentUserService.IsEmployee())
                 {
                     throw new RestApiResponseException(ValidationMessage.SocialCardLinkedRelationships);
                 }
@@ -136,7 +139,7 @@ public partial class PersonQueryService
             {
                 p.Id,
                 HasUser = context.Users
-                    .Any(u => u.PersonId == p.Id && u.PersonId != currentPersonId)
+                    .Any(u => u.PersonId == p.Id && u.PersonId != targetPersonId)
             })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -147,7 +150,7 @@ public partial class PersonQueryService
 
         return new CheckSocialCardResponse
         {
-            PersonId = (personInfo.Id == currentPersonId || personInfo.HasUser)
+            PersonId = (personInfo.Id == targetPersonId || personInfo.HasUser)
                 ? null
                 : personInfo.Id,
             HasUser = personInfo.HasUser

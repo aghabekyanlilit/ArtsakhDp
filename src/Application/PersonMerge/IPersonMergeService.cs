@@ -7,7 +7,7 @@ namespace ArtsakhApp.Application.PersonMerge;
 public interface IPersonMergeService
 {
     Task<Guid> MergePeopleAsync(MergePeopleCommand request, bool isSelfMerge = false, CancellationToken cancellationToken = default);
-    Task<Guid> SelfMergeAsync(string socialCard, CancellationToken cancellationToken);
+    Task<Guid> SelfMergeAsync(string socialCard, Guid? personId, CancellationToken cancellationToken);
     Task<PaginatedList<PersonMergeHistoryResponse>> GetPaginatedAsync(
         GetPersonMergeHistoriesQuery query, 
         CancellationToken cancellationToken);

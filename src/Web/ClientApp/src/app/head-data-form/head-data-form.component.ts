@@ -289,7 +289,7 @@ export class HeadDataFormComponent implements OnInit {
 
     this.isLoading.set(true);
     this.#peopleQueries
-      .peopleQueries_CheckSocialCard(socialCard)
+      .peopleQueries_CheckSocialCard(socialCard, this.personId())
       .pipe(
         takeUntil(this._onDestroy),
         switchMap((response) => {
@@ -317,7 +317,7 @@ export class HeadDataFormComponent implements OnInit {
               switchMap((result) => {
                 if (result) {
                   this.isLoading.set(true);
-                  return this.#peopleCommands.peopleCommands_SelfMerge(socialCard).pipe(
+                  return this.#peopleCommands.peopleCommands_SelfMerge(this.personId(), socialCard).pipe(
                     switchMap(() => {
                       if (this.stepper) {
                         this.stepper.next();

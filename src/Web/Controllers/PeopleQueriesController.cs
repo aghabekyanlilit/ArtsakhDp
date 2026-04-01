@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.People.Models.Commands.Shared;
 using ArtsakhApp.Application.People.Models.Queries;
 using ArtsakhApp.Application.People.Models.Responses;
@@ -113,9 +113,9 @@ public class PeopleQueriesController(
     }
 
     [HttpGet("check-social-card/{socialCard}")]
-    public async Task<ActionResult<CheckSocialCardResponse>> CheckSocialCard(string socialCard, CancellationToken cancellationToken)
+    public async Task<ActionResult<CheckSocialCardResponse>> CheckSocialCard(string socialCard, [FromQuery] Guid? personId, CancellationToken cancellationToken)
     {
-        var response = await personQueryService.GetPersonIdBySocialCardAsync(socialCard, cancellationToken);
+        var response = await personQueryService.GetPersonIdBySocialCardAsync(socialCard, personId, cancellationToken);
         return Ok(response);
     }
 }
