@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.DbContexts;
 
 namespace ArtsakhApp.Application.MovableProperties.Models.Commands;
@@ -40,7 +40,20 @@ public class CreateMovablePropertyCommandValidator : AbstractValidator<CreateMov
 
         RuleFor(x => x.CoOwnerIds)
             .Must(ids => ids == null || ids.Count == 0 || ids.Distinct().Count() == ids.Count)
-            .WithMessage(ValidationMessage.ShouldBeUnique);
+            .WithMessage(ValidationMessage.ShouldBeUnique)
+            .MustAsync(NotContainMergedPersons)
+            .WithMessage(ValidationMessage.MergedPersonNotAllowed);
+    }
+
+    private async Task<bool> NotContainMergedPersons(List<Guid>? coOwnerIds, CancellationToken cancellationToken)
+    {
+        if (coOwnerIds == null || coOwnerIds.Count == 0)
+        {
+            return true;
+        }
+
+        return !await _context.People
+            .AnyAsync(p => coOwnerIds.Contains(p.Id) && p.MergedToPersonId != null, cancellationToken);
     }
 
     private bool BeValidDate(string? date)
