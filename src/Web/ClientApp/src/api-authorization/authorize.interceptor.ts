@@ -8,7 +8,7 @@ import {
   HttpResponse,
 } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap, take, tap } from 'rxjs/operators';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { environment } from '../environments/environment';
 
@@ -30,20 +30,22 @@ export class AuthorizeInterceptor implements HttpInterceptor {
         return next.handle(authRequest).pipe(
           catchError((error: HttpErrorResponse) => {
             if (error.status === 401 || error.status === 403) {
-              this.securityService.isAuthenticated$.subscribe((authenticated) => {
-                if (!authenticated.isAuthenticated) {
-                  this.securityService.logoffAndRevokeTokens().subscribe(() => {
-                    const returnUrl = encodeURIComponent(window.location.href);
-                    console.warn('Unauthorized, redirecting to login...');
-                    window.location.href = `${this.loginUrl}?ReturnUrl=${returnUrl}`;
-                  });
-                } else {
-                  console.warn(
-                    'Permission denied (401/403) for authenticated user, skipping redirect.',
-                  );
-                }
-              });
+              return this.securityService.isAuthenticated$.pipe(
+                take(1),
+                switchMap((authenticated) => {
+                  if (!authenticated.isAuthenticated || error.status === 401) {
+                    return this.securityService.logoffAndRevokeTokens().pipe(
+                      tap(() => {
+                        const returnUrl = encodeURIComponent(window.location.href);
+                        window.location.href = `${this.loginUrl}?ReturnUrl=${returnUrl}`;
+                      })
+                    );
+                  }
+                  return throwError(() => error);
+                })
+              );
             }
+
             return throwError(() => error);
           }),
           map((event: HttpEvent<any>) => {
