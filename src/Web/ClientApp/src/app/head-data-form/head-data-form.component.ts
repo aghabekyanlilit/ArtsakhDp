@@ -547,10 +547,23 @@ export class HeadDataFormComponent implements OnInit {
         if (res.errors && Object.keys(res.errors).length > 0) {
           const mappedErrors: Record<string, string[]> = {};
           Object.keys(res.errors).forEach((key) => {
-            const newKey = key.replace('identity.', '').replace('Identity.', '');
-            mappedErrors[newKey] = res.errors[key];
+            let errors = res.errors[key];
+            if (Array.isArray(errors) && errors.includes('SocialCardLinkedRelationships')) {
+              this.#snackbar.error(
+                this.#translate.instant('validationMessages.SocialCardLinkedRelationships'),
+              );
+              errors = errors.filter((e) => e !== 'SocialCardLinkedRelationships');
+            }
+
+            if (errors.length > 0) {
+              const newKey = key.replace('identity.', '').replace('Identity.', '');
+              mappedErrors[newKey] = errors;
+            }
           });
-          this.#serverErrorHandler.handleServerError(mappedErrors, this.formGroup);
+
+          if (Object.keys(mappedErrors).length > 0) {
+            this.#serverErrorHandler.handleServerError(mappedErrors, this.formGroup);
+          }
         } else if (res.status !== 0) {
           this.#snackbar.error(
             res.message || this.#translate.instant('messages.dataRegistrationFailed'),

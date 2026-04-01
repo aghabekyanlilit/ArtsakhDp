@@ -45,7 +45,11 @@
     "groupNotifications": "Խմբային ծանուցումներ",
     "technicalNotifications": "Տեխնիկական ծանուցումներ",
     "personalNotifications": "Անհատական ծանուցումներ",
-    "monitoring": "Մոնիթորինգ"
+    "monitoring": "Մոնիթորինգ",
+    "addresses": "Հասցեներ",
+    "republics": "Պետություններ",
+    "provinces": "Մարզեր",
+    "communities": "Համայնքներ"
   },
   "breadcrumb": {
     "family": "Ընտանիք",
@@ -691,7 +695,7 @@
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր, բացատներ և գծիկներ",
     "languagePatternRu": "Ընդունելի են միայն ռուսական տառեր, բացատներ և գծիկներ",
-    "languagePatternEn": "Ընդունելի են միայն անգլիական տառեր, բացատներ և գծիկներ",
+    "languagePatternEn": "Ընդունելի են միայն անգլերեն տառեր, բացատներ և գծիկներ",
     "required": "Այս դաշտը պարտադիր է",
     "emailFormat": "Էլ․ փոստի սխալ ձևաչափ",
     "filesAreRequired": "Պետք է ընտրել ֆայլեր",

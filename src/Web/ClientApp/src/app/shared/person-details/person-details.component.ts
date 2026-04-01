@@ -7,7 +7,7 @@ import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PeopleService } from '../../admin/people/people.service';
-import { Gender, RelationshipType, VerificationStatus } from '../../web-api-client';
+import { Gender, RelationshipType, VerificationStatus, IdentityDocumentType } from '../../web-api-client';
 import { MatButton } from '@angular/material/button';
 import {combineLatest, map, startWith, switchMap, tap} from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -124,4 +124,5 @@ export class PersonDetailsComponent implements OnInit {
   }
   protected readonly Gender = Gender;
   protected readonly RelationshipType = RelationshipType;
+  protected readonly IdentityDocumentType = IdentityDocumentType;
 }

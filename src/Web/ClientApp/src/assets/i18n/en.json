@@ -45,7 +45,11 @@
     "groupNotifications": "Group Notifications",
     "technicalNotifications": "Technical Notifications",
     "personalNotifications": "Personal Notifications",
-    "monitoring": "Monitoring"
+    "monitoring": "Monitoring",
+    "addresses": "Addresses",
+    "republics": "Republics",
+    "provinces": "Provinces",
+    "communities": "Communities"
   },
   "breadcrumb": {
     "family": "Family",

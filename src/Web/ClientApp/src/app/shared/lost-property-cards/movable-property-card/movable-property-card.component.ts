@@ -45,7 +45,7 @@ export class MovablePropertyCardComponent {
   navigateToEdit(id: string) {
     const personId = this.movableProperty.owner?.id || this.ownerPersonId;
     this.isAdmin ?
-      this.#router.navigate([`/admin/lost-properties/movable-properties/${id}/edit`], { relativeTo: this.#activatedRoute, queryParams: { personId }, queryParamsHandling: 'merge' }) :
+      this.#router.navigate([`/admin/lost-properties/movableProperty/${id}/edit`], { relativeTo: this.#activatedRoute, queryParams: { personId }, queryParamsHandling: 'merge' }) :
       this.#router.navigate([`/lost-properties/movable-properties/${id}/edit`], { relativeTo: this.#activatedRoute, queryParams: { personId }, queryParamsHandling: 'merge' });
   }
 }

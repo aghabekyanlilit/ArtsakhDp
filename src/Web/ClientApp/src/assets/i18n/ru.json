@@ -45,7 +45,11 @@
     "groupNotifications": "Групповые уведомления",
     "technicalNotifications": "Технические уведомления",
     "personalNotifications": "Личные уведомления",
-    "monitoring": "Мониторинг"
+    "monitoring": "Мониторинг",
+    "addresses": "Адреса",
+    "republics": "Государства",
+    "provinces": "Регионы",
+    "communities": "Общины"
   },
   "breadcrumb": {
     "family": "Семья",

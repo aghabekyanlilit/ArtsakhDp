@@ -34,6 +34,8 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
         {
             [Required(ErrorMessageResourceType = typeof(SharedResource),
                 ErrorMessageResourceName = ValidationMessage.Required)]
+            [RegularExpression(@"^(?!\s*$).+", ErrorMessageResourceType = typeof(SharedResource),
+                ErrorMessageResourceName = ValidationMessage.CannotBeWhitespace)]
             public string SmsCode { get; set; }
 
             [Required(ErrorMessageResourceType = typeof(SharedResource),
