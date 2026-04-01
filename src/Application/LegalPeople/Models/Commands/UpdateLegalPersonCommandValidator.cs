@@ -1,5 +1,6 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.Addresses.Models.Commands;
+using ArtsakhApp.Application.AssetCoOwnerships.Models.Commands;
 using ArtsakhApp.Application.DbContexts;
 
 namespace ArtsakhApp.Application.LegalPeople.Models.Commands;
@@ -71,7 +72,23 @@ public class UpdateLegalPersonCommandValidator : AbstractValidator<UpdateLegalPe
              .Must((command, coOwners) =>
                  coOwners == null ||
                  command.OwnershipPercentage < 100 || !coOwners.Any())
-             .WithMessage(ValidationMessage.CoOwnersShouldBeEmptyIfFullOwnership);
+             .WithMessage(ValidationMessage.CoOwnersShouldBeEmptyIfFullOwnership)
+             
+             .MustAsync(NotContainMergedPersons)
+             .WithMessage(ValidationMessage.MergedPersonNotAllowed);
+    }
+
+    private async Task<bool> NotContainMergedPersons(List<CoOwnerWithPercentage>? coOwners, CancellationToken cancellationToken)
+    {
+        if (coOwners == null || coOwners.Count == 0)
+        {
+            return true;
+        }
+
+        var coOwnerIds = coOwners.Select(c => c.CoOwnerId).ToList();
+
+        return !await _context.People
+            .AnyAsync(p => coOwnerIds.Contains(p.Id) && p.MergedToPersonId != null, cancellationToken);
     }
 
     private bool BeValidDate(string? date)
