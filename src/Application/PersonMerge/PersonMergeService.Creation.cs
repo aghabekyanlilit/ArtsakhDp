@@ -61,7 +61,7 @@ public partial class PersonMergeService
             var personB = people.First(p => p.Id == request.SecondPersonId);
 
             EnsureNotDeactivated(personA, personB);
-            await EnsureNotMerged(personA, personB);
+            EnsureNotMerged(personA, personB);
 
             var (retainedPerson, mergedPerson, shouldCopyData) = ChooseRetainedPerson(personA, personB);
 
@@ -127,7 +127,7 @@ public partial class PersonMergeService
             throw new RestApiResponseException("CANNOT_MERGE_DEACTIVATED_ACCOUNTS");
     }
 
-    private async Task EnsureNotMerged(Person a, Person b)
+    private void EnsureNotMerged(Person a, Person b)
     {
         if (a.MergedToPersonId.HasValue || b.MergedToPersonId.HasValue)
             throw new RestApiResponseException("MERGE_CONFLICT_DETECTED");
