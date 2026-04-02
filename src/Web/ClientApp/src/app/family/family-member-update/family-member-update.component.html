@@ -60,6 +60,9 @@
           <mat-error *ngIf="formGroup.get('firstName')?.errors?.whitespace">
             {{ "validationMessages.whitespace" | translate }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('firstName').hasError('serverError')">
+            {{ "serverErrors." + formGroup.get('firstName').getError('serverError')?.[0] | translate }}
+          </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ "person.lastName" | translate }}</mat-label>
@@ -76,6 +79,9 @@
           <mat-error *ngIf="formGroup.get('lastName')?.errors?.whitespace">
             {{ "validationMessages.whitespace" | translate }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('lastName').hasError('serverError')">
+            {{ "serverErrors." + formGroup.get('lastName').getError('serverError')?.[0] | translate }}
+          </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ "person.middleName" | translate }}</mat-label>
@@ -91,6 +97,9 @@
           </mat-error>
           <mat-error *ngIf="formGroup.get('middleName')?.errors?.whitespace">
             {{ "validationMessages.whitespace" | translate }}
+          </mat-error>
+          <mat-error *ngIf="formGroup.get('middleName').hasError('serverError')">
+            {{ "serverErrors." + formGroup.get('middleName').getError('serverError')?.[0] | translate }}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
@@ -117,6 +126,9 @@
           <mat-error *ngIf="formGroup.get('birthdate').hasError('required')">
             {{ "validationMessages.required" | translate }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('birthdate').hasError('serverError')">
+            {{ "serverErrors." + formGroup.get('birthdate').getError('serverError')?.[0] | translate }}
+          </mat-error>
         </mat-form-field>
       </div>
       <div class="flex-column gap-16">
@@ -128,6 +140,9 @@
           <input matInput placeholder="" formControlName="socialCard" />
           <mat-error *ngIf="formGroup.get('socialCard').hasError('required')">
             {{ "validationMessages.required" | translate }}
+          </mat-error>
+          <mat-error *ngIf="formGroup.get('socialCard').hasError('serverError')">
+            {{ "serverErrors." + formGroup.get('socialCard').getError('serverError')?.[0] | translate }}
           </mat-error>
         </mat-form-field>
       </div>
@@ -167,6 +182,9 @@
           >
             {{ "validationMessages.whitespace" | translate }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('identityDocumentNumber').hasError('serverError')">
+            {{ "serverErrors." + formGroup.get('identityDocumentNumber').getError('serverError')?.[0] | translate }}
+          </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ "person.documentIssueDate" | translate }}</mat-label>
@@ -190,6 +208,9 @@
             *ngIf="formGroup.get('documentIssueDate')?.hasError('fromAfterTo')"
           >
             {{ "validationMessages.issueDateAfterExpiry" | translate }}
+          </mat-error>
+          <mat-error *ngIf="formGroup.get('documentIssueDate').hasError('serverError')">
+            {{ "serverErrors." + formGroup.get('documentIssueDate').getError('serverError')?.[0] | translate }}
           </mat-error>
         </mat-form-field>
         @if (
@@ -220,6 +241,9 @@
             >
               {{ "validationMessages.expiryDateBeforeIssue" | translate }}
             </mat-error>
+            <mat-error *ngIf="formGroup.get('documentExpiryDate').hasError('serverError')">
+              {{ "serverErrors." + formGroup.get('documentExpiryDate').getError('serverError')?.[0] | translate }}
+            </mat-error>
           </mat-form-field>
           <mat-form-field appearance="outline" [@fadeInOut]>
             <mat-label>{{ "person.documentIssuer" | translate }}</mat-label>
@@ -233,6 +257,9 @@
               *ngIf="formGroup.get('documentIssuer')?.errors?.whitespace"
             >
               {{ "validationMessages.whitespace" | translate }}
+            </mat-error>
+            <mat-error *ngIf="formGroup.get('documentIssuer').hasError('serverError')">
+              {{ "serverErrors." + formGroup.get('documentIssuer').getError('serverError')?.[0] | translate }}
             </mat-error>
           </mat-form-field>
         }

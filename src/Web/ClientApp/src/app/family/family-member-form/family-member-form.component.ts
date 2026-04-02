@@ -61,6 +61,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LoaderComponent } from '../../shared/loader/loader.component';
 import { BreadcrumbService } from '../../shared/breadcrumb/breadcrumb.service';
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
+import { ServerErrorHandlerService } from '../../core/services/server-error-handler.service';
+
 
 @Component({
   selector: 'app-family-member-form',
@@ -122,6 +124,8 @@ export class FamilyMemberFormComponent implements OnInit {
   #location = inject(Location);
   #whiteSpace = inject(WhiteSpaceValidatorService);
   #dateAdapter = inject(DateAdapter);
+  #serverErrorHandler = inject(ServerErrorHandlerService);
+
 
   private destroyRef = inject(DestroyRef);
   relationshipTypes = Object.keys(RelationshipType).filter(
@@ -352,12 +356,13 @@ export class FamilyMemberFormComponent implements OnInit {
           return this.#location.back();
         }),
         catchError((res) => {
+          this.isLoading.set(false);
+          this.#serverErrorHandler.handleServerError(res.errors, this.formGroup);
           if (!res.errors)
             this.#snackbar.error(
               res.message ||
                 this.#translate.instant('messages.familyMemberCreateFailed'),
             );
-          this.isLoading.set(false);
           return EMPTY;
         }),
       )

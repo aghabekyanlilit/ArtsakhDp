@@ -19,6 +19,13 @@ export class ServerErrorHandlerService {
           if (control) {
             control.markAsTouched({ onlySelf: true });
             control.setErrors({ serverError: validationErrors[prop] })
+          } else {
+             // Try to get the control from the top level (e.g. basic.Birthdate -> birthdate)
+             let topLevelControl = form.get(controlName[1].charAt(0).toLowerCase() + controlName[1].slice(1));
+             if (topLevelControl) {
+               topLevelControl.markAsTouched({ onlySelf: true });
+               topLevelControl.setErrors({ serverError: validationErrors[prop] });
+             }
           }
         }
       }
