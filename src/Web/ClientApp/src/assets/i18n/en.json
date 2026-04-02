@@ -83,7 +83,8 @@
     "technical": "Technical notifications",
     "personal": "Personal Notifications",
     "news": "News",
-    "create-news": "Create news"
+    "create-news": "Create news",
+    "edit-news": "Edit news"
   },
   "account": {
     "settings": "Settings and privacy",
@@ -867,11 +868,6 @@
     "publishDate": "Publish Date",
     "dateFormatHint": "MM/DD/YYYY",
     "publishDateRequired": "Publish date is required",
-    "languages": {
-      "hy": "Armenian (Hy)",
-      "ru": "Russian (Ru)",
-      "en": "English (En)"
-    },
     "stateLabel": "State",
     "changeStateTitle": "Change News State",
     "statusLabel": "Status",
@@ -900,7 +896,8 @@
       "maxImagesExceeded": "Maximum 10 images total allowed.",
       "someFilesInvalidType": "Some files have invalid type.",
       "someFilesSizeExceeded": "Some files exceed 5MB.",
-      "someFilesNotPdf": "Some files are not PDF."
+      "someFilesNotPdf": "Some files are not PDF.",
+      "maxPdfsExceeded": "Maximum 10 PDF total allowed."
     }
   }
 }

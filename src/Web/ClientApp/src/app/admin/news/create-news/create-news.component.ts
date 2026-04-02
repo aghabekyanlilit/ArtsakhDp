@@ -14,7 +14,6 @@ import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/m
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatInput } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
 import { MatButton, MatIconButton, MatMiniFabButton } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -25,6 +24,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { finalize, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { SnackbarService } from '../../../core/services/snackbar.service';
+import { WhiteSpaceValidatorService } from '../../../core/services/white-space-validator.service';
 
 @Component({
   selector: 'app-create-news',
@@ -36,7 +36,6 @@ import { SnackbarService } from '../../../core/services/snackbar.service';
     MatOption,
     MatInput,
     MatDatepickerModule,
-    MatNativeDateModule,
     MatIconModule,
     NgxEditorModule,
     MatError,
@@ -56,6 +55,7 @@ import { SnackbarService } from '../../../core/services/snackbar.service';
 export class CreateNewsComponent implements OnInit, OnDestroy {
   #snackBar = inject(SnackbarService);
   #translate = inject(TranslateService);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
 
   newsForm!: FormGroup;
   stateOptions = [
@@ -78,9 +78,9 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
   additionalImagesPreview = signal<{ file: File; url: string }[]>([]);
 
   languages = [
-    { id: Language.Hy, name: 'news.languages.hy' },
-    { id: Language.Ru, name: 'news.languages.ru' },
-    { id: Language.En, name: 'news.languages.en' },
+    { id: Language.Hy, name: 'languages.Hy' },
+    { id: Language.Ru, name: 'languages.Ru' },
+    { id: Language.En, name: 'languages.En' },
   ];
 
   isEditMode = signal(false);
@@ -279,11 +279,14 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     const files = Array.from(fileInput.files || []);
     if (!files.length) return;
 
-    const currentImages = this.newsForm.value.additionalImages || [];
-    if (currentImages.length + files.length > 10) {
-      this.additionalImagesError.set(
-        this.langSupport.getTranslation('news.errors.maxImagesExceeded'),
-      );
+    const totalImagesProposed =
+      this.existingAdditionalImagesPreview().length +
+      this.additionalImagesPreview().length +
+      files.length;
+
+    if (totalImagesProposed > 10) {
+      this.additionalImagesError.set(this.langSupport.getTranslation('news.errors.maxImagesExceeded'));
+      fileInput.value = '';
       return;
     }
 
@@ -351,6 +354,15 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
       (f: any) => f instanceof File,
     );
 
+    const totalPdfsProposed =
+      this.existingPdfsPreview().length + currentNewPdfs.length + validFiles.length;
+
+    if (totalPdfsProposed > 10) {
+      this.pdfsError.set(this.langSupport.getTranslation('news.errors.maxPdfsExceeded'));
+      fileInput.value = '';
+      return;
+    }
+
     // Update form with ONLY the new files
     this.newsForm.patchValue({
       pdfs: [...currentNewPdfs, ...validFiles],
@@ -395,6 +407,15 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     // --- COLLECT ALL ADDITIONAL IMAGES (Existing + New) ---
     const allAdditionalImages: { data: Blob; fileName: string }[] = [];
 
+    const totalAdditionalImages =
+      this.existingAdditionalImagesPreview().length + this.additionalImagesPreview().length;
+
+    if (totalAdditionalImages > 10) {
+      this.#snackBar.error(this.langSupport.getTranslation('news.errors.maxImagesExceeded'));
+      this.isLoading.set(false);
+      return;
+    }
+
     // 1. Convert Existing to Blobs
     for (const img of this.existingAdditionalImagesPreview()) {
       const blobData = await this.urlToBlob(img.url, `existing_${img.id}.jpg`);
@@ -408,13 +429,21 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     // --- COLLECT ALL PDFs (Existing + New) ---
     const allPdfs: { data: Blob; fileName: string }[] = [];
 
+    const newPdfs = (formValue.pdfs as any[])?.filter((f) => f instanceof File) || [];
+    const totalPdfs = this.existingPdfsPreview().length + newPdfs.length;
+
+    if (totalPdfs > 10) {
+      this.#snackBar.error(this.langSupport.getTranslation('news.errors.maxPdfsExceeded'));
+      this.isLoading.set(false);
+      return;
+    }
+
     // 1. Convert Existing to Blobs
     for (const pdf of this.existingPdfsPreview()) {
       const blobData = await this.urlToBlob(pdf.url, pdf.name);
       allPdfs.push(blobData);
     }
     // 2. Add New Files
-    const newPdfs = (formValue.pdfs as any[])?.filter((f) => f instanceof File) || [];
     newPdfs.forEach((file: File) => {
       allPdfs.push({ data: file, fileName: file.name });
     });
@@ -479,8 +508,8 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
 
   #createTranslationsGroup(lang: Language): FormGroup {
     return this.fb.group({
-      title: ['', Validators.required],
-      description: ['', Validators.required],
+      title: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]],
+      description: ['', [Validators.required, this.#whiteSpace.requiredValidatorForEditor, this.#whiteSpace.noWhitespaceValidatorForEditor]],
       language: [lang],
     });
   }

@@ -62,7 +62,6 @@ import { LanguageSupportService } from '../core/services/language-support.servic
 import { BreadcrumbService } from '../shared/breadcrumb/breadcrumb.service';
 import { WhiteSpaceValidatorService } from '../core/services/white-space-validator.service';
 import { MatDialog } from '@angular/material/dialog';
-import { DateAdapter } from '@angular/material/core';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { ValidationPatterns } from '../core/constants/validation-patterns';
 
@@ -122,7 +121,6 @@ export class HeadDataFormComponent implements OnInit {
   #breadcrumb = inject(BreadcrumbService);
   #whiteSpace = inject(WhiteSpaceValidatorService);
   #dialog = inject(MatDialog);
-  #dateAdapter = inject(DateAdapter);
 
   hasVerificationProgress = false;
 
@@ -142,13 +140,6 @@ export class HeadDataFormComponent implements OnInit {
   languages = Object.keys(Language).filter((key) => !isNaN(Number(key)));
 
   ngOnInit(): void {
-    this.#dateAdapter.setLocale(this.#languageService.localeMappingValue);
-    this.#translate.onLangChange
-      .pipe(takeUntil(this._onDestroy))
-      .subscribe(() => {
-        this.#dateAdapter.setLocale(this.#languageService.localeMappingValue);
-      });
-
     this.#people
       .getPersonDetails(this.#route.snapshot.queryParamMap.get('id'))
       .pipe(

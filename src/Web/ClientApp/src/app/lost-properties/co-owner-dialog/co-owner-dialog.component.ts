@@ -31,7 +31,7 @@ import {
   PersonNameInfo,
 } from '../../web-api-client';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter } from '@angular/material/core';
+
 import { MatIcon } from '@angular/material/icon';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, tap } from 'rxjs/operators';
@@ -79,7 +79,6 @@ export class CoOwnerDialogData {
   ],
   templateUrl: './co-owner-dialog.component.html',
   styleUrl: './co-owner-dialog.component.css',
-  providers: [provideNativeDateAdapter()],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CoOwnerDialogComponent implements OnInit {

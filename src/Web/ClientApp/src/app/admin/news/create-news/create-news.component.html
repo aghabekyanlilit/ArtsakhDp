@@ -23,11 +23,10 @@
                     formControlName="title"
                     [placeholder]="'news.title' | translate"
                   />
-                  @if (
-                    translations.at(i).get('title')?.hasError('required') &&
-                    translations.at(i).get('title')?.touched
-                  ) {
+                  @if (translations.at(i).get('title')?.hasError('required') && translations.at(i).get('title')?.touched) {
                     <mat-error>{{ 'validationMessages.required' | translate }}</mat-error>
+                  } @else if (translations.at(i).get('title')?.hasError('whitespace') && translations.at(i).get('title')?.touched) {
+                    <mat-error>{{ 'validationMessages.whitespace' | translate }}</mat-error>
                   }
                 </mat-form-field>
 
@@ -42,13 +41,10 @@
                     formControlName="description"
                     [placeholder]="'news.descriptionPlaceholder' | translate"
                   ></ngx-editor>
-                  @if (
-                    translations.at(i).get('description')?.hasError('required') &&
-                    translations.at(i).get('description')?.touched
-                  ) {
-                    <mat-error class="error-text">{{
-                      'validationMessages.required' | translate
-                    }}</mat-error>
+                  @if (translations.at(i).get('description')?.hasError('required') && translations.at(i).get('description')?.touched) {
+                    <mat-error class="error-text">{{ 'validationMessages.required' | translate }}</mat-error>
+                  } @else if (translations.at(i).get('description')?.hasError('whitespace') && translations.at(i).get('description')?.touched) {
+                    <mat-error class="error-text">{{ 'validationMessages.whitespace' | translate }}</mat-error>
                   }
                 </div>
               </div>
@@ -155,38 +151,42 @@
                   additionalImagesError()
                 }}</mat-error>
               }
-              <div class="flex-row-start gap-16">
-                <!-- Existing images -->
-                @for (img of existingAdditionalImagesPreview(); track img.id; let i = $index) {
-                  <div class="image-preview-wrapper additional">
-                    <img [src]="img.url" />
-                    <button
-                      type="button"
-                      mat-mini-fab
-                      color="warn"
-                      (click)="removeExistingAdditionalImage(i)"
-                      class="remove-btn"
-                    >
-                      <mat-icon>close</mat-icon>
-                    </button>
-                  </div>
-                }
-                <!-- New images -->
-                @for (img of additionalImagesPreview(); track $index) {
-                  <div class="image-preview-wrapper additional">
-                    <img [src]="img.url" />
-                    <button
-                      type="button"
-                      mat-mini-fab
-                      color="warn"
-                      (click)="removeAdditionalImage($index)"
-                      class="remove-btn"
-                    >
-                      <mat-icon>close</mat-icon>
-                    </button>
-                  </div>
-                }
-              </div>
+              @if (
+                additionalImagesPreview().length > 0 || existingAdditionalImagesPreview().length > 0
+              ) {
+                <div class="flex-row-start gap-16">
+                  <!-- Existing images -->
+                  @for (img of existingAdditionalImagesPreview(); track img.id; let i = $index) {
+                    <div class="image-preview-wrapper additional">
+                      <img [src]="img.url" />
+                      <button
+                        type="button"
+                        mat-mini-fab
+                        color="warn"
+                        (click)="removeExistingAdditionalImage(i)"
+                        class="remove-btn"
+                      >
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </div>
+                  }
+                  <!-- New images -->
+                  @for (img of additionalImagesPreview(); track $index) {
+                    <div class="image-preview-wrapper additional">
+                      <img [src]="img.url" />
+                      <button
+                        type="button"
+                        mat-mini-fab
+                        color="warn"
+                        (click)="removeAdditionalImage($index)"
+                        class="remove-btn"
+                      >
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
             </div>
 
             <!-- PDFs -->

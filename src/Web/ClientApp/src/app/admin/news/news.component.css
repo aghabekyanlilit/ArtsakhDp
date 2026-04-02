@@ -33,19 +33,22 @@
   text-overflow: ellipsis;
 }
 
-.sending-types1 {
+.news-status {
   border-radius: 5px;
   padding: 0 10px;
-  display: flex;
-  justify-content: center;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
   font-size: 14px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: normal;
   white-space: nowrap;
   width: fit-content;
   border: 1px solid transparent;
+  margin: 0;
+}
+.news-status mat-icon {
+  transform: scale(0.8);
 }
 
 .status-Published {
@@ -58,4 +61,10 @@
   border: 1px solid rgba(199, 217, 255, 1);
   background-color: rgba(242, 243, 252, 1);
   color: rgba(0, 69, 143, 1);
+}
+
+.status-Draft {
+  border: 1px solid #b7b7b7;
+  background-color: #f1f1f1;
+  color: #272727;
 }

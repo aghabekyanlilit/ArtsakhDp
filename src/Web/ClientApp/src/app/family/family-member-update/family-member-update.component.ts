@@ -1,5 +1,4 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { DateAdapter } from '@angular/material/core';
 import { AddressFormComponent } from '../../shared/address-form/address-form.component';
 import { NgForOf, NgIf } from '@angular/common';
 import { FileSelectorComponent } from '../../shared/file-selector/file-selector.component';
@@ -100,7 +99,6 @@ export class FamilyMemberUpdateComponent implements OnInit {
   #personFile = inject(PersonFilesClient);
   #serverErrorHandler = inject(ServerErrorHandlerService);
   #whiteSpace = inject(WhiteSpaceValidatorService);
-  #dateAdapter = inject(DateAdapter);
 
   relationshipTypes = Object.keys(RelationshipType).filter(
     (key) => !isNaN(Number(key)),
@@ -119,13 +117,6 @@ export class FamilyMemberUpdateComponent implements OnInit {
   readonly maxDate = new Date();
 
   ngOnInit(): void {
-    this.#dateAdapter.setLocale(this.#languageService.localeMappingValue);
-    this.#translate.onLangChange
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.#dateAdapter.setLocale(this.#languageService.localeMappingValue);
-      });
-
     this.buildForm();
 
 
