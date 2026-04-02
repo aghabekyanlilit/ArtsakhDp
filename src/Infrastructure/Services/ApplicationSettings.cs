@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Settings;
+using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -23,7 +23,9 @@ public class ApplicationSettings : IApplicationSettings
         {
             VerificationCodeHashKey = configuration["SmsSender:VerificationCodeHashKey"],
             SenderUrl = configuration["SmsSender:url"],
+            StatusUrl = configuration["SmsSender:statusUrl"],
             Login = configuration["SmsSender:login"],
+            Originator = configuration["SmsSender:originator"],
             Password = configuration["SmsSender:password"],
             TestMode = Convert.ToBoolean(configuration["SmsSender:TestMode"])
         };

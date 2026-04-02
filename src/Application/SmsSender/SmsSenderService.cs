@@ -1,6 +1,7 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using ArtsakhApp.Application._Settings;
+using ArtsakhApp.Application.SmsSender.Models;
 using Newtonsoft.Json;
 using Serilog;
 
@@ -18,14 +19,17 @@ public class SmsSenderService : ISmsSenderService
         _httpClient = httpClient;
     }
 
-    public async Task<bool> SendMessage(string phoneNumber, string message)
+    public async Task<SmsSendResult> SendMessage(string phoneNumber, string message)
     {
         if (_settings.SmsSenderSetting.TestMode)
         {
-            return true;
+            return new SmsSendResult { Success = true, MessageId = 123456 };
         }
 
         string senderUrl = _settings.SmsSenderSetting.SenderUrl ?? throw new InvalidOperationException("SenderUrl cannot be null.");
+        string login = _settings.SmsSenderSetting.Login ?? throw new InvalidOperationException("Login cannot be null.");
+        string password = _settings.SmsSenderSetting.Password ?? throw new InvalidOperationException("Password cannot be null.");
+        string originator = _settings.SmsSenderSetting.Originator ?? throw new InvalidOperationException("Originator cannot be null.");
 
         if (!phoneNumber.StartsWith("374"))
         {
@@ -34,39 +38,77 @@ public class SmsSenderService : ISmsSenderService
 
         try
         {
-            var requestBody = new
-            {
-                login = _settings.SmsSenderSetting.Login,
-                password = _settings.SmsSenderSetting.Password,
-                phone = phoneNumber,
-                message
-            };
+            var requestUrl = $"{senderUrl}?destAddr={Uri.EscapeDataString(phoneNumber)}&sourceAddr={Uri.EscapeDataString(originator)}&message={Uri.EscapeDataString(message)}";
+            
+            using var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
+            var authenticationString = $"{login}:{password}";
+            var base64EncodedAuthenticationString = Convert.ToBase64String(Encoding.ASCII.GetBytes(authenticationString));
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", base64EncodedAuthenticationString);
 
-            var jsonRequest = JsonConvert.SerializeObject(requestBody);
-            var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
-
-            HttpResponseMessage response = await _httpClient.PostAsync(senderUrl, content);
+            HttpResponseMessage response = await _httpClient.SendAsync(request);
             string responseContent = await response.Content.ReadAsStringAsync();
 
             if (!response.IsSuccessStatusCode)
             {
                 Log.Logger.Error($"SMS sending failed. URL: {senderUrl}, StatusCode: {response.StatusCode}, Response: {responseContent}");
-                return false;
+                return new SmsSendResult { Success = false, ErrorMessage = $"HTTP Error: {response.StatusCode}" };
             }
 
             var responseObj = JsonConvert.DeserializeObject<SmsApiResponse>(responseContent);
-            if (responseObj?.Status != "success")
+            if (responseObj == null || !responseObj.MessageId.HasValue)
             {
-                Log.Logger.Error($"SMS API returned an error. URL: {senderUrl}, Message: {responseObj?.Message}");
-                return false;
+                Log.Logger.Error($"SMS API returned an error. URL: {senderUrl}, ErrorCode: {responseObj?.ErrorCode}, ErrorMessage: {responseObj?.ErrorMessage}");
+                return new SmsSendResult 
+                { 
+                    Success = false, 
+                    ErrorMessage = responseObj?.ErrorMessage ?? "Unknown response format" 
+                };
             }
 
-            return true;
+            return new SmsSendResult { Success = true, MessageId = responseObj.MessageId };
         }
         catch (Exception ex)
         {
             Log.Logger.Error(ex, $"Error sending SMS. URL: {senderUrl}");
-            return false;
+            return new SmsSendResult { Success = false, ErrorMessage = ex.Message };
+        }
+    }
+
+    public async Task<SmsStatusResponse> GetMessageStatus(long messageId)
+    {
+        if (_settings.SmsSenderSetting.TestMode)
+        {
+            return new SmsStatusResponse { MessageId = messageId.ToString(), MessageStatus = "DELIVERED" };
+        }
+
+        string statusUrl = _settings.SmsSenderSetting.StatusUrl ?? throw new InvalidOperationException("StatusUrl cannot be null.");
+        string login = _settings.SmsSenderSetting.Login ?? throw new InvalidOperationException("Login cannot be null.");
+        string password = _settings.SmsSenderSetting.Password ?? throw new InvalidOperationException("Password cannot be null.");
+
+        try
+        {
+            var requestUrl = $"{statusUrl}?messageId={messageId}";
+            
+            using var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
+            var authenticationString = $"{login}:{password}";
+            var base64EncodedAuthenticationString = Convert.ToBase64String(Encoding.ASCII.GetBytes(authenticationString));
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", base64EncodedAuthenticationString);
+
+            HttpResponseMessage response = await _httpClient.SendAsync(request);
+            string responseContent = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                Log.Logger.Error($"SMS status check failed. URL: {statusUrl}, StatusCode: {response.StatusCode}, Response: {responseContent}");
+                return new SmsStatusResponse { ErrorMessage = $"HTTP Error: {response.StatusCode}" };
+            }
+
+            return JsonConvert.DeserializeObject<SmsStatusResponse>(responseContent) ?? new SmsStatusResponse { ErrorMessage = "Empty response" };
+        }
+        catch (Exception ex)
+        {
+            Log.Logger.Error(ex, $"Error checking SMS status. URL: {statusUrl}");
+            return new SmsStatusResponse { ErrorMessage = ex.Message };
         }
     }
 
@@ -110,9 +152,10 @@ public class SmsSenderService : ISmsSenderService
         return BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
     }
 
-    public class SmsApiResponse
+    private class SmsApiResponse
     {
-        public string Status { get; set; }
-        public string Message { get; set; }
+        public long? MessageId { get; set; }
+        public int? ErrorCode { get; set; }
+        public string ErrorMessage { get; set; }
     }
 }
