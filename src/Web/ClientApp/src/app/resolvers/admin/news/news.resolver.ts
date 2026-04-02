@@ -7,8 +7,8 @@ import { AppConstants } from '../../../core/constants/app.constants';
 export const newsResolver: ResolveFn<PaginatedListOfNewsResponse> = (route, state) => {
   const query = new GetNewsQuery();
   
-  query.state = route.queryParams['state'] ? Number(route.queryParams['state']) : undefined;
-  query.status = route.queryParams['status'] ? Number(route.queryParams['status']) : undefined;
+  query.state = route.queryParams['newsState'] ? Number(route.queryParams['newsState']) : undefined;
+  query.status = route.queryParams['newsStatus'] ? Number(route.queryParams['newsStatus']) : undefined;
   
   query.pageNumber = !!route.queryParams['pageNumber'] 
     ? Number(route.queryParams['pageNumber']) 

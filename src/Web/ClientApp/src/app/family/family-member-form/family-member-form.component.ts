@@ -6,7 +6,6 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import { DateAdapter } from '@angular/material/core';
 import { AddressFormComponent } from '../../shared/address-form/address-form.component';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
@@ -123,7 +122,6 @@ export class FamilyMemberFormComponent implements OnInit {
   #languageValidator = inject(LanguageValidatorService);
   #location = inject(Location);
   #whiteSpace = inject(WhiteSpaceValidatorService);
-  #dateAdapter = inject(DateAdapter);
   #serverErrorHandler = inject(ServerErrorHandlerService);
 
 
@@ -153,13 +151,6 @@ export class FamilyMemberFormComponent implements OnInit {
   protected readonly RepublicFilter = RepublicFilter;
 
   ngOnInit(): void {
-    this.#dateAdapter.setLocale(this.#languageService.localeMappingValue);
-    this.#translate.onLangChange
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.#dateAdapter.setLocale(this.#languageService.localeMappingValue);
-      });
-
     this.#people
       .getPersonDetails(
         this.#activatedRoute.snapshot.queryParamMap.get('fromPersonId'),

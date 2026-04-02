@@ -7,6 +7,8 @@ import localeRu from '@angular/common/locales/ru';
 import { DatePipe } from '@angular/common';
 import { Language } from '../../web-api-client';
 import { DateAdapter } from '@angular/material/core';
+import 'moment/locale/hy-am';
+import 'moment/locale/ru';
 
 export interface DisplayLanguage {
   key: string;
@@ -26,9 +28,9 @@ export class LanguageSupportService {
 
   // Mapping to Angular-compatible locale strings
   private localeMapping: Record<string, string> = {
-    hy: 'hy-AM',
-    en: 'en-US',
-    ru: 'ru-RU',
+    hy: 'hy-am',
+    en: 'en',
+    ru: 'ru',
   };
 
   constructor(

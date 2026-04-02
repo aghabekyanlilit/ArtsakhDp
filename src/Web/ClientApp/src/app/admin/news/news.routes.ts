@@ -11,7 +11,6 @@ export const newsRoutes: Routes = [
         loadComponent: () => import('./news.component').then((r) => r.NewsComponent),
         resolve: { paginatedList: newsResolver },
         runGuardsAndResolvers: 'always',
-        data: { breadcrumb: 'breadcrumb.news' },
       },
       {
         path: 'create',
@@ -23,7 +22,7 @@ export const newsRoutes: Routes = [
         path: 'create/:id',
         loadComponent: () =>
           import('./create-news/create-news.component').then((r) => r.CreateNewsComponent),
-        data: { breadcrumb: 'breadcrumb.create-news' },
+        data: { breadcrumb: 'breadcrumb.edit-news' },
       },
     ],
   },

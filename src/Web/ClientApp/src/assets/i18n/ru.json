@@ -83,7 +83,8 @@
     "technical": "Технические уведомления",
     "personal": "Персональные уведомления",
     "news": "Новости",
-    "create-news": "Создать новость"
+    "create-news": "Создать новость",
+    "edit-news": "Редактировать новость"
   },
   "account": {
     "settings": "Настройки и конфиденциальность",
@@ -877,11 +878,6 @@
     "publishDate": "Дата публикации",
     "dateFormatHint": "ММ/ДД/ГГГГ",
     "publishDateRequired": "Дата публикации обязательна",
-    "languages": {
-      "hy": "Армянский (Hy)",
-      "ru": "Русский (Ru)",
-      "en": "Английский (En)"
-    },
     "stateLabel": "Состояние",
     "changeStateTitle": "Изменить статус новости",
     "statusLabel": "Статус",
@@ -910,7 +906,8 @@
       "maxImagesExceeded": "Максимально разрешено 10 изображений.",
       "someFilesInvalidType": "Некоторые файлы имеют неверный тип.",
       "someFilesSizeExceeded": "Некоторые файлы превышают 5МБ.",
-      "someFilesNotPdf": "Некоторые файлы не являются PDF."
+      "someFilesNotPdf": "Некоторые файлы не являются PDF.",
+      "maxPdfsExceeded": "Максимально разрешено 10 PDF файлов."
     }
   }
 }

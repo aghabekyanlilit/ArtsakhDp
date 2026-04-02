@@ -83,7 +83,8 @@
     "technical": "Տեխնիկական ծանուցումներ",
     "personal": "Անհատական ծանուցումներ",
     "news": "Նորություններ",
-    "create-news": "Ստեղծել նորություն"
+    "create-news": "Ստեղծել նորություն",
+    "edit-news": "Փոփոխել նորությունը"
   },
   "account": {
     "settings": "Կարգավորումներ և գաղտնիություն",
@@ -868,11 +869,6 @@
     "publishDate": "Հրապարակման ամսաթիվ",
     "dateFormatHint": "ԱՄ/ՕՕ/ՏՏՏՏ",
     "publishDateRequired": "Հրապարակման ամսաթիվը պարտադիր է",
-    "languages": {
-      "hy": "Հայերեն (Hy)",
-      "ru": "Ռուսերեն (Ru)",
-      "en": "Անգլերեն (En)"
-    },
     "stateLabel": "Վիճակ",
     "changeStateTitle": "Փոխել նորության կարգավիճակը",
     "statusLabel": "Կարգավիճակ",
@@ -898,10 +894,11 @@
     "errors": {
       "invalidFileType": "Ֆայլի անվավեր տեսակ: Թույլատրվում են միայն PNG, JPG, JPEG:",
       "fileSizeExceeded": "Ֆայլի չափը գերազանցում է 5ՄԲ-ն:",
-      "maxImagesExceeded": "Թույլատրվում է ընդհանուր առմամբ առավելագույնը 10 նկար:",
+      "maxImagesExceeded": "Թույլատրվում է առավելագույնը 10 նկար:",
       "someFilesInvalidType": "Որոշ ֆայլեր ունեն անվավեր տեսակ:",
       "someFilesSizeExceeded": "Որոշ ֆայլեր գերազանցում են 5ՄԲ-ն:",
-      "someFilesNotPdf": "Որոշ ֆայլեր PDF չեն:"
+      "someFilesNotPdf": "Որոշ ֆայլեր PDF չեն:",
+      "maxPdfsExceeded": "Թույլատրվում է առավելագույնը 10 PDF ֆայլ:"
     }
   }
 }

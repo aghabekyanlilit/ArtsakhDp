@@ -1,5 +1,5 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { provideNativeDateAdapter } from '@angular/material/core';
+
 import {
   NavigationCancel,
   NavigationEnd,
@@ -17,7 +17,6 @@ import { TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  providers: [provideNativeDateAdapter()],
 })
 export class AppComponent implements OnInit {
   title = 'app';

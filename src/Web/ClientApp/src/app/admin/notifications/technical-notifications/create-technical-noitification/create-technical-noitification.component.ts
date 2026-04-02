@@ -36,12 +36,7 @@ import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { DatePipe } from '@angular/common';
-import {
-  DateAdapter,
-  MAT_DATE_LOCALE,
-  MatNativeDateModule,
-  provideNativeDateAdapter,
-} from '@angular/material/core';
+
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -68,7 +63,6 @@ type LangKey = 'hy' | 'ru' | 'en';
     MatOption,
     MatTabsModule,
     MatDatepickerModule,
-    MatNativeDateModule,
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,

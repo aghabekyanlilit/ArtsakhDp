@@ -12,12 +12,7 @@ import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
 import { MatFormField, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput, MatInputModule } from '@angular/material/input';
-import {
-  MAT_DATE_LOCALE,
-  MatOption,
-  provideNativeDateAdapter,
-  DateAdapter,
-} from '@angular/material/core';
+import { MatOption } from '@angular/material/core';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSelect } from '@angular/material/select';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';

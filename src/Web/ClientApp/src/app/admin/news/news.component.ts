@@ -95,6 +95,11 @@ export class NewsComponent implements OnInit {
     { value: NewsStatus.Registered, label: 'news.statuses.Registered' },
     { value: NewsStatus.Approved, label: 'news.statuses.Approved' },
   ];
+  readonly stateIcons: Record<NewsState, string> = {
+    [NewsState.Draft]: 'edit_document',
+    [NewsState.Confirmed]: 'check_circle',
+    [NewsState.Published]: 'cloud_done',
+  };
 
   ngOnInit() {
     this.buildFilterForm();
@@ -148,10 +153,13 @@ export class NewsComponent implements OnInit {
         debounceTime(500),
         distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
         tap((value) => {
+          const { state, status, ...rest } = value;
           this.router.navigate([], {
             relativeTo: this.activatedRoute,
             queryParams: {
-              ...value,
+              ...rest,
+              newsState: state,
+              newsStatus: status,
               pageNumber: 1,
             },
             queryParamsHandling: 'merge',
@@ -168,8 +176,8 @@ export class NewsComponent implements OnInit {
   patchQueryParams(queryParams: any) {
     this.filterForm.patchValue(
       {
-        state: queryParams.state ? Number(queryParams.state) : null,
-        status: queryParams.status ? Number(queryParams.status) : null,
+        state: queryParams.newsState ? Number(queryParams.newsState) : null,
+        status: queryParams.newsStatus ? Number(queryParams.newsStatus) : null,
       },
       { emitEvent: false },
     );
@@ -269,8 +277,8 @@ export class NewsComponent implements OnInit {
     const query = {
       pageNumber: Number(queryParams['pageNumber'] || 1),
       pageSize: Number(queryParams['pageSize'] || AppConstants.DefaultPageSize),
-      state: queryParams['state'] ? Number(queryParams['state']) : undefined,
-      status: queryParams['status'] ? Number(queryParams['status']) : undefined,
+      state: queryParams['newsState'] ? Number(queryParams['newsState']) : undefined,
+      status: queryParams['newsStatus'] ? Number(queryParams['newsStatus']) : undefined,
     };
 
     this.newsService
