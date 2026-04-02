@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Settings;
@@ -172,13 +172,20 @@ public class VerificationCodeService : IVerificationCodeService
         _ => throw new RestApiResponseException(ErrorMessage.InvalidContactType)
     };
 
-    private Task<bool> SendCodeAsync(ContactType contactType, string contact, string code, Language language) =>
-        contactType switch
+    private async Task<bool> SendCodeAsync(ContactType contactType, string contact, string code, Language language)
+    {
+        switch (contactType)
         {
-            ContactType.Phone => _smsSender.SendMessage(contact, code),
-            ContactType.Email => SendVerificationEmail(contact, code, language),
-            _ => Task.FromResult(false)
-        };
+            case ContactType.Phone:
+                var message = SmsMessageTemplate.Get(language, code);
+                var result = await _smsSender.SendMessage(contact, message);
+                return result.Success;
+            case ContactType.Email:
+                return await SendVerificationEmail(contact, code, language);
+            default:
+                return false;
+        }
+    }
 
     private Task<bool> SendVerificationEmail(string email, string code, Language language)
     {

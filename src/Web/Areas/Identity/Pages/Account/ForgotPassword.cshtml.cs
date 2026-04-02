@@ -90,11 +90,11 @@ public class ForgotPassword(SignInManager<User> signInManager,
 
         var smsCode = await _userManager.GenerateChangePhoneNumberTokenAsync(user, user.PhoneNumber!);
 
-        var smsMessage = $"{smsCode}";
+        var smsMessage = SmsMessageTemplate.Get(user.PreferredLanguage, smsCode);
 
         var result = await _smsSender.SendMessage(user.PhoneNumber!, smsMessage);
 
-        if (!result)
+        if (!result.Success)
         {
             ModelState.AddModelError("Input.Username", _sharedLocalizer.Get(Application._Common.Constants.ErrorMessage.CannotSendCode));
             return Page();

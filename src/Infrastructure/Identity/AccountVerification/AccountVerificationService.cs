@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Settings;
@@ -115,7 +115,13 @@ public class AccountVerificationService : IAccountVerificationService
 
         var token = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultPhoneProvider);
 
-        await _smsSenderService.SendMessage(user.PhoneNumber, $"Your verification code is: {token}");
+        var smsMessage = SmsMessageTemplate.Get(user.PreferredLanguage, token);
+        var result = await _smsSenderService.SendMessage(user.PhoneNumber, smsMessage);
+
+        if (!result.Success)
+        {
+            throw new RestApiResponseException(ErrorMessage.CannotSendCode);
+        }
 
         user.TwoFactorAttemptsCount++;
         await _userManager.UpdateAsync(user);
