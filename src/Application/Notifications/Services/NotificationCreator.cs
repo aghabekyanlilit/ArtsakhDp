@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.CurrentUsers;
@@ -9,16 +9,18 @@ using ArtsakhApp.Application.Notifications.Models.Commands;
 using ArtsakhApp.Application.Notifications.Models.Dtos;
 using ArtsakhApp.Application.Notifications.Models.Responses;
 using ArtsakhApp.Application.People.Queries;
+using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.Notifications.Services;
 
 public class NotificationCreator(
     IApplicationDbContext context,
     IEmailSenderService emailSenderService,
+    ISmsSenderService smsSenderService,
     IPersonQueryService personQueryService,
-    //ILogger<NotificationService> logger,
     IActionHistoryService actionHistoryService,
     INotificationHub notificationHub,
     ICurrentUserService currentUserService)
@@ -90,7 +92,7 @@ public class NotificationCreator(
 
         notification.UserNotifications = await context.Users
             .Where(u => request.UserIds.Contains(u.Id))
-            .Select(u => new UserNotification(u.Id, u.Email, u.UserName, notification.Id))
+            .Select(u => new UserNotification(u.Id, u.Email, u.PhoneNumber, notification.Id))
             .ToListAsync(cancellationToken);
 
         if (notification.UserNotifications.Count == 0)
@@ -148,6 +150,7 @@ public class NotificationCreator(
                 Category: notification.Category
             );
 
+            // 1. InApp
             if (notification.SendingTypes.Contains(NotificationSendingType.InApp.ToString()))
             {
                 var userIds = batch.Select(u => u.UserId).ToList();
@@ -157,6 +160,7 @@ public class NotificationCreator(
                     userNotification.State = SendingState.Sent;
             }
 
+            // 2. Email
             var emailBatch = batch
                 .Where(u => notification.SendingTypes.Contains(NotificationSendingType.Email.ToString()))
                 .Select(u => u.UserEmail!)
@@ -176,6 +180,33 @@ public class NotificationCreator(
                 {
                     if (notification.SendingTypes.Contains(NotificationSendingType.Email.ToString()))
                         userNotification.State = success ? SendingState.Sent : SendingState.Failed;
+                }
+            }
+
+            // 3. SMS (Sms enumeration maps to "Sms" string)
+            if (notification.SendingTypes.Contains(NotificationSendingType.Sms.ToString()))
+            {
+                var userIdsInBatch = batch.Select(u => u.UserId).ToList();
+                var usersInBatch = await context.Users
+                    .AsNoTracking()
+                    .Where(u => userIdsInBatch.Contains(u.Id))
+                    .ToDictionaryAsync(u => u.Id, u => u.PreferredLanguage, cancellationToken);
+
+                foreach (var userNotification in batch)
+                {
+                    if (string.IsNullOrWhiteSpace(userNotification.UserPhoneNumber))
+                        continue;
+
+                    var lang = usersInBatch.TryGetValue(userNotification.UserId, out var l) ? l : Language.Hy;
+                    var translation = notification.Translations.FirstOrDefault(t => t.Language == lang);
+                    
+                    var title = translation?.Title ?? notification.Title;
+                    var body = translation?.Body ?? notification.Body;
+
+                    var smsMessage = SmsMessageTemplate.GetNotificationMessage(title, body);
+                    var smsResult = await smsSenderService.SendMessage(userNotification.UserPhoneNumber, smsMessage);
+
+                    userNotification.State = smsResult.Success ? SendingState.Sent : SendingState.Failed;
                 }
             }
 

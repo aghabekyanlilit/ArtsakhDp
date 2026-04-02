@@ -30,10 +30,16 @@ public class SmsSenderService : ISmsSenderService
         string login = _settings.SmsSenderSetting.Login ?? throw new InvalidOperationException("Login cannot be null.");
         string password = _settings.SmsSenderSetting.Password ?? throw new InvalidOperationException("Password cannot be null.");
         string originator = _settings.SmsSenderSetting.Originator ?? throw new InvalidOperationException("Originator cannot be null.");
+        phoneNumber = phoneNumber.Trim();
+
+        if (phoneNumber.StartsWith("+"))
+        {
+            phoneNumber = phoneNumber[1..];
+        }
 
         if (!phoneNumber.StartsWith("374"))
         {
-            phoneNumber = "374" + phoneNumber.TrimStart('0');
+            phoneNumber = "374" + phoneNumber;
         }
 
         try
