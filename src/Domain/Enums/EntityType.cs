@@ -1,4 +1,4 @@
-﻿namespace ArtsakhApp.Domain.Enums;
+namespace ArtsakhApp.Domain.Enums;
 public enum EntityType
 {
     None,
@@ -13,5 +13,6 @@ public enum EntityType
     CoOwner,          
     User,
     Notification,
-    Conversation
+    Conversation,
+    News
 }

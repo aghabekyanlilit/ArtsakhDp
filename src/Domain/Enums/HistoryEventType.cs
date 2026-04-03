@@ -1,4 +1,4 @@
-﻿namespace ArtsakhApp.Domain.Enums;
+namespace ArtsakhApp.Domain.Enums;
 
 public enum HistoryEventType
 {
@@ -22,5 +22,7 @@ public enum HistoryEventType
     Rejected,
 
     Deactivated,
-    Reactivated
+    Reactivated,
+    Published,
+    Confirmed
 }

@@ -1,3 +1,4 @@
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
@@ -15,7 +16,8 @@ namespace ArtsakhApp.Application.News;
 public partial class NewsService(
     IApplicationDbContext context,
     IFileMetadataService fileMetadataService,
-    IFileMetadataUrlHelper fileMetadataUrlHelper) : INewsService
+    IFileMetadataUrlHelper fileMetadataUrlHelper,
+    IActionHistoryService actionHistoryService) : INewsService
 {
     public async Task<Guid> CreateAsync(CreateNewsCommand command, CancellationToken cancellationToken)
     {
@@ -74,6 +76,14 @@ public partial class NewsService(
 
         await context.SaveChangesAsync(cancellationToken);
 
+        await actionHistoryService.CreateAsync(
+            newsItem.Id,
+            EntityType.News,
+            HistoryEventType.Created,
+            null,
+            null,
+            cancellationToken);
+
         return newsItem.Id;
     }
 
@@ -115,6 +125,14 @@ public partial class NewsService(
         await ApplyUpdateToVersionAsync(targetVersion, command, cancellationToken);
 
         await context.SaveChangesAsync(cancellationToken);
+
+        await actionHistoryService.CreateAsync(
+            newsItem.Id,
+            EntityType.News,
+            HistoryEventType.Updated,
+            null,
+            null,
+            cancellationToken);
     }
 
     private NewsVersion CreateNewVersionFromAsync(NewsVersion source, CancellationToken cancellationToken)
@@ -256,6 +274,14 @@ public partial class NewsService(
         }
 
         await context.SaveChangesAsync(cancellationToken);
+
+        await actionHistoryService.CreateAsync(
+            id,
+            EntityType.News,
+            HistoryEventType.Deleted,
+            null,
+            null,
+            cancellationToken);
     }
 
 
@@ -534,5 +560,20 @@ public partial class NewsService(
         }
 
         await context.SaveChangesAsync(cancellationToken);
+
+        var eventType = state switch
+        {
+            NewsState.Confirmed => HistoryEventType.Confirmed,
+            NewsState.Published => HistoryEventType.Published,
+            _ => HistoryEventType.Updated
+        };
+
+        await actionHistoryService.CreateAsync(
+            id,
+            EntityType.News,
+            eventType,
+            $"State changed to {state}",
+            null,
+            cancellationToken);
     }
 }

@@ -592,7 +592,8 @@
       "CoOwner": "Совладелец",
       "User": "Пользователь",
       "Notification": "Уведомление",
-      "Conversation": "Чат поддержки"
+      "Conversation": "Чат поддержки",
+      "News": "Новость"
     },
     "eventType": {
       "None": "-",
@@ -611,7 +612,9 @@
       "Approved": "Одобрено",
       "Rejected": "Отклонено",
       "Deactivated": "Деактивировано",
-      "Reactivated": "Активировано"
+      "Reactivated": "Активировано",
+      "Published": "Опубликовано",
+      "Confirmed": "Подтверждено"
     }
   },
   "messages": {

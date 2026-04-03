@@ -583,7 +583,8 @@
       "CoOwner": "Co owner",
       "User": "User",
       "Notification": "Notification",
-      "Conversation": "Support Chat"
+      "Conversation": "Support Chat",
+      "News": "News"
     },
     "eventType": {
       "None": "-",
@@ -602,7 +603,9 @@
       "Approved": "Approved",
       "Rejected": "Rejected",
       "Deactivated": "Deactivated",
-      "Reactivated": "Reactivated"
+      "Reactivated": "Reactivated",
+      "Published": "Published",
+      "Confirmed": "Confirmed"
     }
   },
   "messages": {

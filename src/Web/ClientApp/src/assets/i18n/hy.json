@@ -583,7 +583,8 @@
       "CoOwner": "Համասեփականատեր",
       "User": "Օգտատեր",
       "Notification": "Ծանուցում",
-      "Conversation": "Աջակցության չատ"
+      "Conversation": "Աջակցության չատ",
+      "News": "Նորություն"
     },
     "eventType": {
       "None": "-",
@@ -602,7 +603,9 @@
       "Approved": "Հաստատված",
       "Rejected": "Մերժված",
       "Deactivated": "Ապաակտիվացված",
-      "Reactivated": "Միացված"
+      "Reactivated": "Միացված",
+      "Published": "Հրապարակված",
+      "Confirmed": "Հաստատված"
     }
   },
   "messages": {
