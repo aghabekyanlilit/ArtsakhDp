@@ -4,7 +4,6 @@ import {
   NewsTranslationCommand,
   NewsDetailResponse,
   PaginatedListOfNewsResponse,
-  FileParameter,
   NewsState,
   NewsStatus,
   NewsClient,
@@ -22,11 +21,10 @@ export class GetNewsQuery {
 export interface CreateNewsCommand {
   translations: NewsTranslationCommand[];
   publishDate: Date;
-  state: string;
-  status: string;
-  mainImage?: FileParameter;
-  additionalImages?: FileParameter[];
-  pdfs?: FileParameter[];
+  status: NewsStatus;
+  mainImageId?: string;
+  additionalImageIds?: string[];
+  pdfIds?: string[];
 }
 
 export interface UpdateNewsCommand extends CreateNewsCommand {
@@ -44,13 +42,11 @@ export class NewsService {
   ) {}
 
   create(command: CreateNewsCommand): Observable<string> {
-    const formData = this.#buildFormData(command);
-    return this.http.post<string>('api/news', formData);
+    return this.http.post<string>('api/news', command);
   }
 
   update(command: UpdateNewsCommand): Observable<void> {
-    const formData = this.#buildFormData(command);
-    return this.http.put<void>('api/news', formData);
+    return this.http.put<void>('api/news', command);
   }
 
   getById(id: string): Observable<NewsDetailResponse> {
@@ -73,39 +69,5 @@ export class NewsService {
 
   changeState(id: string, state: NewsState): Observable<void> {
     return this.newsClient.news_ChangeState(id, state).pipe(map(() => {}));
-  }
-
-  #buildFormData(command: CreateNewsCommand | UpdateNewsCommand): FormData {
-    const formData = new FormData();
-
-    if ('id' in command && command.id) {
-      formData.append('id', command.id);
-    }
-
-    formData.append('translations', JSON.stringify(command.translations));
-    formData.append('publishDate', command.publishDate.toISOString());
-    formData.append('state', command.state);
-    formData.append('status', command.status);
-
-    // Send Main Image
-    if (command.mainImage?.data instanceof Blob) {
-      formData.append('mainImage', command.mainImage.data, command.mainImage.fileName);
-    }
-
-    // Send ALL Additional Images (Backend will delete old ones and add these)
-    command.additionalImages?.forEach((file) => {
-      if (file.data instanceof Blob) {
-        formData.append('additionalImages', file.data, file.fileName);
-      }
-    });
-
-    // Send ALL PDFs
-    command.pdfs?.forEach((file) => {
-      if (file.data instanceof Blob) {
-        formData.append('pdfs', file.data, file.fileName);
-      }
-    });
-
-    return formData;
   }
 }

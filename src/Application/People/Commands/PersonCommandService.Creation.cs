@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Commands;
 using ArtsakhApp.Application.People.Models.Commands.Create;
@@ -180,6 +180,8 @@ public partial class PersonCommandService
                 {
                     await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
                 }
+
+                await context.SaveChangesAsync(cancellationToken);
             }
 
             throw new RestApiResponseException($"Error while creating person: {ex.Message}");

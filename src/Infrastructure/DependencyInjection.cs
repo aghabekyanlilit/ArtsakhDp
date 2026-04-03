@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application._Common.Services;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application.DbContexts;
@@ -80,5 +80,6 @@ public static class DependencyInjection
         builder.Services.AddScoped<IUserTokenService, UserTokenService>();
 
         builder.Services.AddHostedService<IdentityWorker>();
+        builder.Services.AddHostedService<FileCleanupBackgroundService>();
     }
 }

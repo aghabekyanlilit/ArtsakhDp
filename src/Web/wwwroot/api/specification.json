@@ -2598,6 +2598,114 @@
         }
       }
     },
+    "/api/FileMetadataEntries/upload": {
+      "post": {
+        "tags": [
+          "FileMetadataEntries"
+        ],
+        "operationId": "FileMetadataEntries_Upload",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "ContentType": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ContentDisposition": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Headers": {
+                    "type": "array",
+                    "nullable": true,
+                    "items": {}
+                  },
+                  "Length": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "Name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "FileName": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/FileMetadataEntries/upload-multiple": {
+      "post": {
+        "tags": [
+          "FileMetadataEntries"
+        ],
+        "operationId": "FileMetadataEntries_UploadMultiple",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "files": {
+                    "type": "array",
+                    "nullable": true,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "guid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/Auth/change-password": {
       "post": {
         "tags": [
@@ -5211,51 +5319,16 @@
         ],
         "operationId": "News_Create",
         "requestBody": {
+          "x-name": "request",
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "Translations": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "$ref": "#/components/schemas/NewsTranslationCommand"
-                    }
-                  },
-                  "PublishDate": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "Status": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "MainImage": {
-                    "type": "string",
-                    "format": "binary",
-                    "nullable": true
-                  },
-                  "AdditionalImages": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  },
-                  "PDFs": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/CreateNewsCommand"
               }
             }
-          }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -5292,55 +5365,16 @@
         ],
         "operationId": "News_Update",
         "requestBody": {
+          "x-name": "request",
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "Id": {
-                    "type": "string",
-                    "format": "guid"
-                  },
-                  "PublishDate": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "Status": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "MainImage": {
-                    "type": "string",
-                    "format": "binary",
-                    "nullable": true
-                  },
-                  "AdditionalImages": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  },
-                  "PDFs": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  },
-                  "Translations": {
-                    "type": "array",
-                    "nullable": true,
-                    "items": {
-                      "$ref": "#/components/schemas/NewsTranslationCommand"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/UpdateNewsCommand"
               }
             }
-          }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "400": {
@@ -13520,6 +13554,45 @@
           }
         ]
       },
+      "CreateNewsCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewsTranslationCommand"
+            }
+          },
+          "publishDate": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NewsStatus"
+          },
+          "mainImageId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "additionalImageIds": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "format": "guid"
+            }
+          },
+          "pdfIds": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "format": "guid"
+            }
+          }
+        }
+      },
       "NewsTranslationCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -13532,6 +13605,65 @@
           },
           "description": {
             "type": "string"
+          }
+        }
+      },
+      "NewsStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Unregistered",
+          "Registered",
+          "Approved"
+        ],
+        "enum": [
+          1,
+          2,
+          3
+        ]
+      },
+      "UpdateNewsCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "publishDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NewsStatus"
+          },
+          "mainImageId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "additionalImageIds": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "format": "guid"
+            }
+          },
+          "pdfIds": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "format": "guid"
+            }
+          },
+          "translations": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/NewsTranslationCommand"
+            }
           }
         }
       },
@@ -13588,20 +13720,6 @@
           "Draft",
           "Confirmed",
           "Published"
-        ],
-        "enum": [
-          1,
-          2,
-          3
-        ]
-      },
-      "NewsStatus": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Unregistered",
-          "Registered",
-          "Approved"
         ],
         "enum": [
           1,

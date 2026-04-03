@@ -9,8 +9,8 @@ public class UpdateNewsCommand
     public DateTime PublishDate { get; set; }
     public NewsStatus Status { get; set; }
 
-    public IFormFile? MainImage { get; set; }
-    public List<IFormFile>? AdditionalImages { get; set; }
-    public List<IFormFile>? PDFs { get; set; }
+    public Guid? MainImageId { get; set; }
+    public List<Guid>? AdditionalImageIds { get; set; }
+    public List<Guid>? PdfIds { get; set; }
     public List<NewsTranslationCommand>? Translations { get; set; }
 }

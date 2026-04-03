@@ -8,9 +8,9 @@ public class CreateNewsCommand
     public List<NewsTranslationCommand> Translations { get; set; }
     public string PublishDate { get; set; }
     public NewsStatus Status { get; set; }
-    public IFormFile? MainImage { get; set; }
-    public List<IFormFile>? AdditionalImages { get; set; } = new List<IFormFile>();
-    public List<IFormFile>? PDFs { get; set; } = new List<IFormFile>();
+    public Guid? MainImageId { get; set; }
+    public List<Guid>? AdditionalImageIds { get; set; } = new List<Guid>();
+    public List<Guid>? PdfIds { get; set; } = new List<Guid>();
 }
 
 public class NewsTranslationCommand

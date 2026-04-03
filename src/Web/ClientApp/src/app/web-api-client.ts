@@ -3030,6 +3030,8 @@ export class CoOwnersClient implements ICoOwnersClient {
 export interface IFileMetadataEntriesClient {
     fileMetadataEntries_DownloadFileMetadata(id: string): Observable<FileResponse>;
     fileMetadataEntries_DownloadFileMetadataByPath(path: string): Observable<FileResponse>;
+    fileMetadataEntries_Upload(contentType: string | null | undefined, contentDisposition: string | null | undefined, headers: any[] | null | undefined, length: number | undefined, name: string | null | undefined, fileName: string | null | undefined): Observable<string>;
+    fileMetadataEntries_UploadMultiple(files: FileParameter[] | null | undefined): Observable<string[]>;
 }
 
 @Injectable({
@@ -3147,6 +3149,132 @@ export class FileMetadataEntriesClient implements IFileMetadataEntriesClient {
                 fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
             }
             return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    fileMetadataEntries_Upload(contentType: string | null | undefined, contentDisposition: string | null | undefined, headers: any[] | null | undefined, length: number | undefined, name: string | null | undefined, fileName: string | null | undefined): Observable<string> {
+        let url_ = this.baseUrl + "/api/FileMetadataEntries/upload";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (contentType !== null && contentType !== undefined)
+            content_.append("ContentType", contentType.toString());
+        if (contentDisposition !== null && contentDisposition !== undefined)
+            content_.append("ContentDisposition", contentDisposition.toString());
+        if (headers !== null && headers !== undefined)
+            headers.forEach(item_ => content_.append("Headers", item_.toString()));
+        if (length === null || length === undefined)
+            throw new Error("The parameter 'length' cannot be null.");
+        else
+            content_.append("Length", length.toString());
+        if (name !== null && name !== undefined)
+            content_.append("Name", name.toString());
+        if (fileName !== null && fileName !== undefined)
+            content_.append("FileName", fileName.toString());
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processFileMetadataEntries_Upload(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processFileMetadataEntries_Upload(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processFileMetadataEntries_Upload(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    fileMetadataEntries_UploadMultiple(files: FileParameter[] | null | undefined): Observable<string[]> {
+        let url_ = this.baseUrl + "/api/FileMetadataEntries/upload-multiple";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (files !== null && files !== undefined)
+            files.forEach(item_ => content_.append("files", item_.data, item_.fileName ? item_.fileName : "files") );
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processFileMetadataEntries_UploadMultiple(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processFileMetadataEntries_UploadMultiple(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string[]>;
+        }));
+    }
+
+    protected processFileMetadataEntries_UploadMultiple(response: HttpResponseBase): Observable<string[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(item);
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -5919,8 +6047,8 @@ export class MovablePropertiesClient implements IMovablePropertiesClient {
 }
 
 export interface INewsClient {
-    news_Create(translations: NewsTranslationCommand[] | null | undefined, publishDate: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined): Observable<string>;
-    news_Update(id: string | undefined, publishDate: Date | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined, translations: NewsTranslationCommand[] | null | undefined): Observable<void>;
+    news_Create(request: CreateNewsCommand): Observable<string>;
+    news_Update(request: UpdateNewsCommand): Observable<void>;
     news_GetPaginated(language: Language | undefined, state: NewsState | null | undefined, status: NewsStatus | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfNewsResponse>;
     news_GetById(id: string): Observable<NewsDetailResponse>;
     news_Delete(id: string): Observable<FileResponse>;
@@ -5942,29 +6070,18 @@ export class NewsClient implements INewsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    news_Create(translations: NewsTranslationCommand[] | null | undefined, publishDate: string | null | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined): Observable<string> {
+    news_Create(request: CreateNewsCommand): Observable<string> {
         let url_ = this.baseUrl + "/api/News";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = new FormData();
-        if (translations !== null && translations !== undefined)
-            translations.forEach(item_ => content_.append("Translations", item_.toString()));
-        if (publishDate !== null && publishDate !== undefined)
-            content_.append("PublishDate", publishDate.toString());
-        if (status !== null && status !== undefined)
-            content_.append("Status", status.toString());
-        if (mainImage !== null && mainImage !== undefined)
-            content_.append("MainImage", mainImage.data, mainImage.fileName ? mainImage.fileName : "MainImage");
-        if (additionalImages !== null && additionalImages !== undefined)
-            additionalImages.forEach(item_ => content_.append("AdditionalImages", item_.data, item_.fileName ? item_.fileName : "AdditionalImages") );
-        if (pDFs !== null && pDFs !== undefined)
-            pDFs.forEach(item_ => content_.append("PDFs", item_.data, item_.fileName ? item_.fileName : "PDFs") );
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
                 "Accept": "application/json"
             })
         };
@@ -6013,35 +6130,18 @@ export class NewsClient implements INewsClient {
         return _observableOf(null as any);
     }
 
-    news_Update(id: string | undefined, publishDate: Date | undefined, status: string | null | undefined, mainImage: FileParameter | null | undefined, additionalImages: FileParameter[] | null | undefined, pDFs: FileParameter[] | null | undefined, translations: NewsTranslationCommand[] | null | undefined): Observable<void> {
+    news_Update(request: UpdateNewsCommand): Observable<void> {
         let url_ = this.baseUrl + "/api/News";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = new FormData();
-        if (id === null || id === undefined)
-            throw new Error("The parameter 'id' cannot be null.");
-        else
-            content_.append("Id", id.toString());
-        if (publishDate === null || publishDate === undefined)
-            throw new Error("The parameter 'publishDate' cannot be null.");
-        else
-            content_.append("PublishDate", publishDate.toJSON());
-        if (status !== null && status !== undefined)
-            content_.append("Status", status.toString());
-        if (mainImage !== null && mainImage !== undefined)
-            content_.append("MainImage", mainImage.data, mainImage.fileName ? mainImage.fileName : "MainImage");
-        if (additionalImages !== null && additionalImages !== undefined)
-            additionalImages.forEach(item_ => content_.append("AdditionalImages", item_.data, item_.fileName ? item_.fileName : "AdditionalImages") );
-        if (pDFs !== null && pDFs !== undefined)
-            pDFs.forEach(item_ => content_.append("PDFs", item_.data, item_.fileName ? item_.fileName : "PDFs") );
-        if (translations !== null && translations !== undefined)
-            translations.forEach(item_ => content_.append("Translations", item_.toString()));
+        const content_ = JSON.stringify(request);
 
         let options_ : any = {
             body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
             })
         };
 
@@ -16441,6 +16541,86 @@ export interface IMovablePropertyResponse extends IMovablePropertyBaseResponse {
     isAttached?: boolean;
 }
 
+export class CreateNewsCommand implements ICreateNewsCommand {
+    translations?: NewsTranslationCommand[];
+    publishDate?: string;
+    status?: NewsStatus;
+    mainImageId?: string | undefined;
+    additionalImageIds?: string[] | undefined;
+    pdfIds?: string[] | undefined;
+
+    constructor(data?: ICreateNewsCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["translations"])) {
+                this.translations = [] as any;
+                for (let item of _data["translations"])
+                    this.translations!.push(NewsTranslationCommand.fromJS(item));
+            }
+            this.publishDate = _data["publishDate"];
+            this.status = _data["status"];
+            this.mainImageId = _data["mainImageId"];
+            if (Array.isArray(_data["additionalImageIds"])) {
+                this.additionalImageIds = [] as any;
+                for (let item of _data["additionalImageIds"])
+                    this.additionalImageIds!.push(item);
+            }
+            if (Array.isArray(_data["pdfIds"])) {
+                this.pdfIds = [] as any;
+                for (let item of _data["pdfIds"])
+                    this.pdfIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): CreateNewsCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateNewsCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.translations)) {
+            data["translations"] = [];
+            for (let item of this.translations)
+                data["translations"].push(item.toJSON());
+        }
+        data["publishDate"] = this.publishDate;
+        data["status"] = this.status;
+        data["mainImageId"] = this.mainImageId;
+        if (Array.isArray(this.additionalImageIds)) {
+            data["additionalImageIds"] = [];
+            for (let item of this.additionalImageIds)
+                data["additionalImageIds"].push(item);
+        }
+        if (Array.isArray(this.pdfIds)) {
+            data["pdfIds"] = [];
+            for (let item of this.pdfIds)
+                data["pdfIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface ICreateNewsCommand {
+    translations?: NewsTranslationCommand[];
+    publishDate?: string;
+    status?: NewsStatus;
+    mainImageId?: string | undefined;
+    additionalImageIds?: string[] | undefined;
+    pdfIds?: string[] | undefined;
+}
+
 export class NewsTranslationCommand implements INewsTranslationCommand {
     language?: Language;
     title?: string;
@@ -16483,6 +16663,96 @@ export interface INewsTranslationCommand {
     language?: Language;
     title?: string;
     description?: string;
+}
+
+export enum NewsStatus {
+    Unregistered = 1,
+    Registered = 2,
+    Approved = 3,
+}
+
+export class UpdateNewsCommand implements IUpdateNewsCommand {
+    id?: string;
+    publishDate?: Date;
+    status?: NewsStatus;
+    mainImageId?: string | undefined;
+    additionalImageIds?: string[] | undefined;
+    pdfIds?: string[] | undefined;
+    translations?: NewsTranslationCommand[] | undefined;
+
+    constructor(data?: IUpdateNewsCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.publishDate = _data["publishDate"] ? new Date(_data["publishDate"].toString()) : <any>undefined;
+            this.status = _data["status"];
+            this.mainImageId = _data["mainImageId"];
+            if (Array.isArray(_data["additionalImageIds"])) {
+                this.additionalImageIds = [] as any;
+                for (let item of _data["additionalImageIds"])
+                    this.additionalImageIds!.push(item);
+            }
+            if (Array.isArray(_data["pdfIds"])) {
+                this.pdfIds = [] as any;
+                for (let item of _data["pdfIds"])
+                    this.pdfIds!.push(item);
+            }
+            if (Array.isArray(_data["translations"])) {
+                this.translations = [] as any;
+                for (let item of _data["translations"])
+                    this.translations!.push(NewsTranslationCommand.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): UpdateNewsCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateNewsCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["publishDate"] = this.publishDate ? this.publishDate.toISOString() : <any>undefined;
+        data["status"] = this.status;
+        data["mainImageId"] = this.mainImageId;
+        if (Array.isArray(this.additionalImageIds)) {
+            data["additionalImageIds"] = [];
+            for (let item of this.additionalImageIds)
+                data["additionalImageIds"].push(item);
+        }
+        if (Array.isArray(this.pdfIds)) {
+            data["pdfIds"] = [];
+            for (let item of this.pdfIds)
+                data["pdfIds"].push(item);
+        }
+        if (Array.isArray(this.translations)) {
+            data["translations"] = [];
+            for (let item of this.translations)
+                data["translations"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IUpdateNewsCommand {
+    id?: string;
+    publishDate?: Date;
+    status?: NewsStatus;
+    mainImageId?: string | undefined;
+    additionalImageIds?: string[] | undefined;
+    pdfIds?: string[] | undefined;
+    translations?: NewsTranslationCommand[] | undefined;
 }
 
 export class NewsDetailResponse implements INewsDetailResponse {
@@ -16577,12 +16847,6 @@ export enum NewsState {
     Draft = 1,
     Confirmed = 2,
     Published = 3,
-}
-
-export enum NewsStatus {
-    Unregistered = 1,
-    Registered = 2,
-    Approved = 3,
 }
 
 export class NewsTranslationResponse implements INewsTranslationResponse {

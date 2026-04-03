@@ -288,6 +288,8 @@ public partial class PersonCommandService
                 {
                     await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
                 }
+
+                await context.SaveChangesAsync(cancellationToken);
             }
 
             throw new RestApiResponseException($"Error while updating person: {ex.Message}");

@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application.FileMetadataEntries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,5 +38,31 @@ public class FileMetadataEntriesController(IFileMetadataService fileMetadataServ
 
         var content = await fileStorageService.Download(file.Path);
         return File(content, file.ContentType, file.Filename);
+    }
+
+    [HttpPost("upload")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
+    public async Task<ActionResult<Guid>> Upload([FromForm] IFormFile file, CancellationToken cancellationToken)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest("Invalid file");
+
+        var request = fileMetadataService.PrepareFileMetadataEntriesRequests(new List<IFormFile> { file }).First();
+        var id = await fileMetadataService.CreateFileMetadataEntryAsync(request, cancellationToken);
+
+        return Ok(id);
+    }
+
+    [HttpPost("upload-multiple")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
+    public async Task<ActionResult<List<Guid>>> UploadMultiple([FromForm] List<IFormFile> files, CancellationToken cancellationToken)
+    {
+        if (files == null || !files.Any())
+            return BadRequest("No files provided");
+
+        var request = fileMetadataService.PrepareFileMetadataEntriesRequests(files);
+        var ids = await fileMetadataService.CreateFileMetadataEntriesAsync(request, cancellationToken);
+
+        return Ok(ids);
     }
 }

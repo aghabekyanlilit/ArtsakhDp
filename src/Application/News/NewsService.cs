@@ -1,6 +1,5 @@
 using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
-using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
@@ -10,8 +9,6 @@ using ArtsakhApp.Application.News.Models.Queries;
 using ArtsakhApp.Application.News.Models.Responses;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
-using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 
 namespace ArtsakhApp.Application.News;
 
@@ -35,27 +32,31 @@ public partial class NewsService(
             Status = command.Status
         };
 
-        if (command.MainImage != null)
+        if (command.MainImageId.HasValue)
         {
-            var metaCmd = fileMetadataService.PrepareFileMetadataEntriesRequests(new List<IFormFile> { command.MainImage }).First();
-            var mainImageId = await fileMetadataService.CreateFileMetadataEntryAsync(metaCmd, cancellationToken);
-            version.MainImageId = mainImageId;
+            version.MainImageId = command.MainImageId.Value;
         }
 
-        if (command.AdditionalImages != null && command.AdditionalImages.Any())
+        if (command.AdditionalImageIds != null && command.AdditionalImageIds.Any())
         {
-            var metaCmd = fileMetadataService.PrepareFileMetadataEntriesRequests(command.AdditionalImages);
-            var additionalImageIds = await fileMetadataService.CreateFileMetadataEntriesAsync(metaCmd, cancellationToken);
-            version.AdditionalImages = additionalImageIds
+            version.AdditionalImages = command.AdditionalImageIds
                 .Select(id => new NewsAdditionalImage { FileMetadataId = id })
                 .ToList();
         }
 
-        if (command.PDFs != null && command.PDFs.Any())
+        if (command.PdfIds != null && command.PdfIds.Any())
         {
-            var metaCmd = fileMetadataService.PrepareFileMetadataEntriesRequests(command.PDFs);
-            var pdfIds = await fileMetadataService.CreateFileMetadataEntriesAsync(metaCmd, cancellationToken);
-            version.Pdfs = pdfIds.Select(id => new NewsPdf { FileMetadataId = id }).ToList();
+            version.Pdfs = command.PdfIds.Select(id => new NewsPdf { FileMetadataId = id }).ToList();
+        }
+
+        var fileIdsToConfirm = new List<Guid>();
+        if (command.MainImageId.HasValue) fileIdsToConfirm.Add(command.MainImageId.Value);
+        if (command.AdditionalImageIds != null) fileIdsToConfirm.AddRange(command.AdditionalImageIds);
+        if (command.PdfIds != null) fileIdsToConfirm.AddRange(command.PdfIds);
+
+        if (fileIdsToConfirm.Any())
+        {
+            await fileMetadataService.ConfirmFileMetadataEntriesAsync(fileIdsToConfirm, cancellationToken);
         }
 
         if (command.Translations != null && command.Translations.Any())
@@ -149,52 +150,58 @@ public partial class NewsService(
         version.PublishDate = command.PublishDate;
         version.Status = command.Status;
 
-        if (command.MainImage != null)
+        if (command.MainImageId.HasValue && command.MainImageId != version.MainImageId)
         {
-            var metaCmd = fileMetadataService
-                .PrepareFileMetadataEntriesRequests(new List<IFormFile> { command.MainImage })
-                .First();
-
-            var mainImageId = await fileMetadataService
-                .CreateFileMetadataEntryAsync(metaCmd, cancellationToken);
-
-            version.MainImageId = mainImageId;
+            if (version.MainImageId.HasValue && version.MainImageId != Guid.Empty)
+            {
+                await fileMetadataService.DeleteFileMetadataAsync(version.MainImageId.Value, cancellationToken);
+            }
+            version.MainImageId = command.MainImageId.Value;
+            await fileMetadataService.ConfirmFileMetadataEntryAsync(version.MainImageId.Value, cancellationToken);
         }
 
-        if (command.AdditionalImages != null)
+        if (command.AdditionalImageIds != null)
         {
-            context.NewsAdditionalImages.RemoveRange(version.AdditionalImages);
+            var currentAdditionalIds = version.AdditionalImages.Select(x => x.FileMetadataId).ToList();
+            var newAdditionalIds = command.AdditionalImageIds;
 
-            var metaCmd = fileMetadataService
-                .PrepareFileMetadataEntriesRequests(command.AdditionalImages);
+            var toRemoveAdditional = currentAdditionalIds.Except(newAdditionalIds).ToList();
+            var toAddAdditional = newAdditionalIds.Except(currentAdditionalIds).ToList();
 
-            var ids = await fileMetadataService
-                .CreateFileMetadataEntriesAsync(metaCmd, cancellationToken);
+            foreach (var id in toRemoveAdditional)
+            {
+                var link = version.AdditionalImages.First(x => x.FileMetadataId == id);
+                context.NewsAdditionalImages.Remove(link);
+                await fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken);
+            }
 
-            version.AdditionalImages = ids
-                .Select(id => new NewsAdditionalImage
-                {
-                    FileMetadataId = id
-                })
-                .ToList();
+            foreach (var id in toAddAdditional)
+            {
+                version.AdditionalImages.Add(new NewsAdditionalImage { FileMetadataId = id });
+                await fileMetadataService.ConfirmFileMetadataEntryAsync(id, cancellationToken);
+            }
         }
 
-        if (command.PDFs != null)
+        if (command.PdfIds != null)
         {
-            context.NewsPdfs.RemoveRange(version.Pdfs);
+            var currentPdfIds = version.Pdfs.Select(x => x.FileMetadataId).ToList();
+            var newPdfIds = command.PdfIds;
 
-            var metaCmd = fileMetadataService
-                .PrepareFileMetadataEntriesRequests(command.PDFs);
+            var toRemovePdfs = currentPdfIds.Except(newPdfIds).ToList();
+            var toAddPdfs = newPdfIds.Except(currentPdfIds).ToList();
 
-            var ids = await fileMetadataService
-                .CreateFileMetadataEntriesAsync(metaCmd, cancellationToken);
+            foreach (var id in toRemovePdfs)
+            {
+                var link = version.Pdfs.First(x => x.FileMetadataId == id);
+                context.NewsPdfs.Remove(link);
+                await fileMetadataService.DeleteFileMetadataAsync(id, cancellationToken);
+            }
 
-            version.Pdfs = ids
-                .Select(id => new NewsPdf
-                {
-                    FileMetadataId = id
-                })
-                .ToList();
+            foreach (var id in toAddPdfs)
+            {
+                version.Pdfs.Add(new NewsPdf { FileMetadataId = id });
+                await fileMetadataService.ConfirmFileMetadataEntryAsync(id, cancellationToken);
+            }
         }
 
         if (command.Translations != null)
@@ -222,26 +229,38 @@ public partial class NewsService(
             .FirstOrDefaultAsync(n => n.Id == id, cancellationToken)
             ?? throw new NotFoundException(nameof(NewsItem), id);
 
-        // Delete all files and metadata for all versions (simplified)
+        if (newsItem.CurrentPublishedVersionId.HasValue)
+        {
+            newsItem.CurrentPublishedVersionId = null;
+            await context.SaveChangesAsync(cancellationToken);
+        }
+
+        var fileIds = new HashSet<Guid>();
         foreach (var version in newsItem.Versions)
         {
             if (version.MainImageId.HasValue)
-                await fileMetadataService.DeleteFileMetadataAsync(version.MainImageId.Value, cancellationToken);
+                fileIds.Add(version.MainImageId.Value);
 
             foreach (var img in version.AdditionalImages)
-                await fileMetadataService.DeleteFileMetadataAsync(img.FileMetadataId, cancellationToken);
+                fileIds.Add(img.FileMetadataId);
 
             foreach (var pdf in version.Pdfs)
-                await fileMetadataService.DeleteFileMetadataAsync(pdf.FileMetadataId, cancellationToken);
+                fileIds.Add(pdf.FileMetadataId);
         }
 
         context.NewsItems.Remove(newsItem);
+
+        foreach (var fileId in fileIds)
+        {
+            await fileMetadataService.DeleteFileMetadataAsync(fileId, cancellationToken);
+        }
+
         await context.SaveChangesAsync(cancellationToken);
     }
 
+
     public async Task<NewsDetailResponse?> GetByIdAsync(Guid newsId, CancellationToken cancellationToken)
     {
-        // Load the news item with all versions and related entities
         var newsItem = await context.NewsItems
             .Include(n => n.Versions)
                 .ThenInclude(v => v.Translations)

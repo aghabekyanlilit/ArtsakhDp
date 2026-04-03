@@ -22,53 +22,20 @@ public class NewsController(INewsService newsService) : ApiControllerBase
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> Create(
-        [FromForm] CreateNewsCommand request,
+        [FromBody] CreateNewsCommand request,
         CancellationToken cancellationToken)
     {
-        // 1. Get the string from the form
-        string? translationsJson = Request.Form["translations"];
-
-        // 2. Only deserialize if the string is not null or empty
-        if (!string.IsNullOrWhiteSpace(translationsJson))
-        {
-            request.Translations = JsonConvert.DeserializeObject<List<NewsTranslationCommand>>(translationsJson) 
-                                   ?? new List<NewsTranslationCommand>();
-        }
-        else 
-        {
-            // 3. Provide an empty list to avoid null pointer issues downstream
-            request.Translations = new List<NewsTranslationCommand>();
-        }
-
         var id = await newsService.CreateAsync(request, cancellationToken);
-
         return Ok(id);
     }
 
     [HttpPut]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update(
-        [FromForm] UpdateNewsCommand request,
+        [FromBody] UpdateNewsCommand request,
         CancellationToken cancellationToken)
     {
-        // 1. Extract the JSON string from the Form collection
-        string? translationsJson = Request.Form["translations"];
-
-        // 2. Safely deserialize and handle potential nulls
-        if (!string.IsNullOrWhiteSpace(translationsJson))
-        {
-            request.Translations = JsonConvert.DeserializeObject<List<NewsTranslationCommand>>(translationsJson) 
-                                   ?? new List<NewsTranslationCommand>();
-        }
-        else
-        {
-            // Ensure the list isn't null if the field was missing from the form
-            request.Translations ??= new List<NewsTranslationCommand>();
-        }
-
-        // 3. Proceed with the service call
         await newsService.UpdateAsync(request, cancellationToken);
-
         return NoContent();
     }
 
