@@ -30,6 +30,9 @@ public interface IPersonQueryService
     Task<PersonDetailBaseResponse> GetPersonFormDataByIdAsync(
        GetPersonDetailBaseByIdQuery query,
        CancellationToken cancellationToken);
+    Task<PersonStep2DataResponse> GetPersonStep2DataByIdAsync(
+       GetPersonDetailBaseByIdQuery query,
+       CancellationToken cancellationToken);
     Task<PersonTranslationsResponse> GetPersonTranslationsAsync(
         Guid personId,
         CancellationToken cancellationToken);
