@@ -34,6 +34,15 @@ public class PeopleQueriesController(
         return Ok(result);
     }
 
+    [HttpGet("form-data/step2")]
+    public async Task<ActionResult<PersonStep2DataResponse>> GetPersonStep2DataById(
+        [FromQuery] GetPersonDetailBaseByIdQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await personQueryService.GetPersonStep2DataByIdAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
     [HttpGet("for-notifications")]
     [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<ActionResult<PaginatedList<PersonForNotificationResponse>>> GetPeopleForNotification(

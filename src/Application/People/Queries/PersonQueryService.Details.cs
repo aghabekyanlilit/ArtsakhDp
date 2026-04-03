@@ -287,6 +287,110 @@ public partial class PersonQueryService
         return response;
     }
 
+    public async Task<PersonStep2DataResponse> GetPersonStep2DataByIdAsync(
+        GetPersonDetailBaseByIdQuery query,
+        CancellationToken cancellationToken)
+    {
+        var id = query.PersonId ?? currentUserService.PersonId
+            ?? throw new ArgumentNullException(nameof(query.PersonId), "PersonId cannot be null.");
+
+        if (!currentUserService.IsEmployee() && query.PersonId != null && id != currentUserService.PersonId)
+            throw new UnauthorizedAccessException("Access denied.");
+
+        if (currentUserService.IsEmployee())
+        {
+            await permissionCheckerService.EnsureHasPermissionAsync(
+                InformationType.Person,
+                ActionType.Edit,
+                cancellationToken);
+        }
+
+        var personData = await context.People
+            .AsNoTracking()
+            .Where(p => p.Id == id)
+            .Select(p => new
+            {
+                Person = p,
+                PersonFileIds = p.PersonFiles
+                    .Select(f => f.FileMetadataId).ToList(),
+                p.RegistrationAddressId,
+                p.RegistrationAddress,
+                p.ResidentialAddressId,
+                p.ResidentialAddress,
+                p.BirthplaceId,
+                p.Birthplace
+            })
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new NotFoundException(nameof(Person), id);
+
+        var fileMetas = await context.FileMetadataEntries
+            .AsNoTracking()
+            .Where(f => personData.PersonFileIds.Contains(f.Id))
+            .Select(f => new FileMetadataResponse
+            {
+                Id = f.Id,
+                Filename = f.Filename,
+                Path = f.Path,
+                FileSize = f.FileSize,
+                Extenstion = f.Extenstion
+            })
+            .ToListAsync(cancellationToken);
+
+        var response = MapStep2Response(
+            personData.Person,
+            fileMetas);
+
+        response.RegistrationAddressResponse = MapAddress(personData.RegistrationAddress, personData.Person.RegistrationAddressId);
+        response.ResidentialAddressResponse = MapAddress(personData.ResidentialAddress, personData.Person.ResidentialAddressId);
+        response.BirthplaceResponse = MapAddress(personData.Birthplace, personData.Person.BirthplaceId);
+
+        return response;
+    }
+
+    private PersonStep2DataResponse MapStep2Response(
+        Person person,
+        List<FileMetadataResponse> files)
+    {
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+
+        return new PersonStep2DataResponse
+        {
+            IdentityDocumentType = person.IdentityDocumentType,
+            IdentityDocumentNumber = person.IdentityDocumentNumber,
+            DocumentIssueDate = person.DocumentIssueDate,
+            DocumentExpiryDate = person.DocumentExpiryDate,
+            DocumentIssuer = person.DocumentIssuer,
+            Gender = person.Gender,
+            AddressMatches = person.AddressMatches,
+            Education = person.Education,
+            Degree = person.Degree,
+            Profession = person.Profession,
+            Occupation = person.Occupation,
+            StudyInstitution = person.StudyInstitution,
+            HealthCondition = person.HealthCondition,
+            DependentsCount = person.DependentsCount,
+            IsWillingToReturnToHomeland = person.IsWillingToReturnToHomeland,
+            ReturnToHomelandComment = person.ReturnToHomelandComment,
+            NeedsFinancialAssistance = person.NeedsFinancialAssistance,
+            FinancialAssistanceNeedComment = person.FinancialAssistanceNeedComment,
+            IsWillingToProvideFinancialAssistance = person.IsWillingToProvideFinancialAssistance,
+            FinancialAssistanceOfferComment = person.FinancialAssistanceOfferComment,
+            HasPropertyInArtsakh = person.HasPropertyInArtsakh,
+            VerificationStatus = person.VerificationStatus,
+            FatherTribeName = person.FatherTribeName,
+            MotherTribeName = person.MotherTribeName,
+            PersonFiles = files.Select(f => new FileMetadataResponse
+            {
+                Id = f.Id,
+                Filename = f.Filename,
+                Path = f.Path,
+                FileSize = f.FileSize,
+                Extenstion = f.Extenstion,
+                CopyPath = $"{copyPath}/{f.Path}"
+            }).ToList()
+        };
+    }
+
     private PersonDetailResponse MapBaseResponse(
         Person person,
         ICollection<PersonTranslation> translations,
