@@ -38,6 +38,7 @@ import {
   PeopleQueriesClient,
   PersonDetailResponse,
   PersonFilesClient,
+  PersonStep2DataResponse,
   RepublicFilter,
   VerificationStatus,
 } from '../web-api-client';
@@ -322,20 +323,15 @@ export class HeadDataFormComponent implements OnInit {
                     .pipe(
                       switchMap(() => {
                         this.updateStepInUrl(1);
-                        //return this.#peopleQueries.peopleQueries_GetById(null, null, Language.Hy);
-                        return this.#people.getPersonDetails(this.personId());
+                        return this.#peopleQueries.peopleQueries_GetPersonStep2DataById(
+                          this.personId(),
+                          Language.Hy,
+                        );
                       }),
-                      tap((res: PersonDetailResponse) => {
-                        this.patchFormValues(res);
+                      tap((res: PersonStep2DataResponse) => {
+                        this.patchFormValues(res as any);
                         this.personFiles = res.personFiles;
 
-                        if (res.verificationStatus != VerificationStatus.None) {
-                          if (!this.hasVerificationProgress) {
-                            this.hasVerificationProgress = true;
-                            this.addAdditionalControls();
-                            this.subscribeToLanguageChanges();
-                          }
-                        }
                         this.#snackbar.success(
                           this.#translate.instant('messages.mergeSucceeded') || 'Merge Succeeded',
                         );
