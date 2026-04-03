@@ -99,7 +99,7 @@
             <input matInput placeholder="" formControlName="motherTribeName" />
           </mat-form-field>
         </div>
-        <div *ngIf="hasVerificationProgress">
+        <div *ngIf="hasVerificationProgress || currentStep() === 1">
           <div class="flex-row-wrap gap-20">
             <mat-form-field appearance="outline">
               <mat-label>{{ 'employees.language' | translate }}</mat-label>

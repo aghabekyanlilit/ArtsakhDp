@@ -157,9 +157,11 @@ export class HeadDataFormComponent implements OnInit {
       .subscribe((data: PersonDetailResponse) => {
         if (data) {
           this.personFiles = data.personFiles;
-          this.hasVerificationProgress = data.verificationStatus != VerificationStatus.None;
+          this.hasVerificationProgress =
+            data.verificationStatus != VerificationStatus.None &&
+            !this.#route.snapshot.queryParamMap.has('step');
 
-          if (this.hasVerificationProgress) {
+          if (data.verificationStatus != VerificationStatus.None) {
             this.addAdditionalControls();
           }
 
@@ -322,13 +324,24 @@ export class HeadDataFormComponent implements OnInit {
                     .peopleCommands_SelfMerge(this.personId(), socialCard)
                     .pipe(
                       switchMap(() => {
-                        this.updateStepInUrl(1);
+                        const newId = existingPersonId;
+                        this.personId.set(newId);
+                        this.#router.navigate([], {
+                          relativeTo: this.#route,
+                          queryParams: { step: 1, id: newId },
+                          queryParamsHandling: 'merge',
+                        });
                         return this.#peopleQueries.peopleQueries_GetPersonStep2DataById(
-                          this.personId(),
+                          newId,
                           Language.Hy,
                         );
                       }),
                       tap((res: PersonStep2DataResponse) => {
+                        this.hasVerificationProgress = false;
+                        if (res.verificationStatus != VerificationStatus.None) {
+                          this.addAdditionalControls();
+                          this.subscribeToLanguageChanges();
+                        }
                         this.patchFormValues(res as any);
                         this.personFiles = res.personFiles;
 
