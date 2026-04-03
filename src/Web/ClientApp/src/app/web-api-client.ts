@@ -11536,6 +11536,7 @@ export enum EntityType {
     User = 10,
     Notification = 11,
     Conversation = 12,
+    News = 13,
 }
 
 export enum HistoryEventType {
@@ -11556,6 +11557,8 @@ export enum HistoryEventType {
     Rejected = 14,
     Deactivated = 15,
     Reactivated = 16,
+    Published = 17,
+    Confirmed = 18,
 }
 
 export enum NotificationDeliveryScope {
