@@ -908,6 +908,12 @@
       "someFilesSizeExceeded": "Некоторые файлы превышают 5МБ.",
       "someFilesNotPdf": "Некоторые файлы не являются PDF.",
       "maxPdfsExceeded": "Максимально разрешено 10 PDF файлов."
-    }
+    },
+    "upload": "Загрузить",
+    "selectedFiles": "Выбранные файлы",
+    "selectedFile": "Выбранный файл",
+    "uploadedFiles": "Загруженные файлы",
+    "uploadedFile": "Загруженный файл",
+    "uploading": "Загрузка..."
   }
 }

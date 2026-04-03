@@ -1,74 +1,248 @@
 .news-container {
-  padding: 20px;
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 24px;
+  h4 {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin: 0;
+    color: rgba(0, 0, 0, 0.85);
+  }
+}
+
+.news-form {
+  .form-content {
+    background: #fff;
+    border-radius: 12px;
+  }
+}
+
+.padding-top {
+  padding-top: 16px;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.flex-row-start {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+.flex-row-center {
+  display: flex;
+  justify-content: center;
+  padding-top: 32px;
 }
 
 .description-group {
-  margin-bottom: 20px;
+  margin-top: 16px;
+  margin-bottom: 24px;
 
-  label {
-    display: block;
-    margin-bottom: 5px;
-    color: rgba(0, 0, 0, 0.6);
+  ngx-editor {
+    min-height: 200px;
+    font-size: 0.9rem;
   }
 }
 
 .error-text {
-  font-size: 12px;
-  margin-top: 5px;
-  display: block;
+  font-size: 0.75rem;
+  margin-top: 4px;
   color: #f44336;
 }
 
-.margin-bottom-10 {
-  margin-bottom: 10px;
+.attachments-section {
+  margin-top: 32px;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 24px;
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+
+    h5 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+      color: rgba(0, 0, 0, 0.7);
+    }
+
+    .uploading-text {
+      font-size: 0.8rem;
+      color: #2196f3;
+    }
+  }
+}
+
+.attachments-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.file-group {
+  padding: 20px;
+  background-color: #fafafa;
+  border-radius: 10px;
+  border: 1px solid #ececec;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #e0e0e0;
+    background-color: #f8f8f8;
+  }
+
+  .file-group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+
+    h6 {
+      margin: 0;
+      font-size: 0.85rem;
+      color: rgba(0, 0, 0, 0.6);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    button {
+      font-size: 0.8rem;
+      height: 36px;
+      line-height: 36px;
+    }
+  }
+}
+
+.selected-files-container {
+  border: 1px dashed #2196f3;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: #f0f7ff;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+
+  .label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #1976d2;
+    text-transform: uppercase;
+  }
+}
+
+.uploaded-files-container {
+  border: 1px solid #e0e0e0;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+
+  .label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.5);
+    text-transform: uppercase;
+  }
 }
 
 .image-preview-wrapper {
-  display: inline-block;
+  display: block;
+  width: fit-content;
+  align-self: flex-start;
   position: relative;
-  margin-top: 10px;
-  border: 1px solid #ccc;
-  padding: 5px;
-  border-radius: 4px;
+  border: 1px solid #f0f0f0;
+  padding: 6px;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 
   img {
     max-height: 120px;
-    border-radius: 4px;
+    border-radius: 6px;
     display: block;
   }
 
   .remove-btn {
     position: absolute;
-    top: -15px;
-    right: -15px;
-    transform: scale(0.7);
-  }
-
-  &.additional {
-    img {
-      max-height: 80px;
-    }
-    .remove-btn {
-      transform: scale(0.6);
-    }
+    top: -10px;
+    right: -10px;
+    background: #fff !important;
+    color: #f44336 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+    z-index: 10;
   }
 }
 
+.images-flex-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 8px;
+}
+
 .pdf-item {
-  background: #f5f5f5;
-  padding: 8px 12px;
-  border-radius: 4px;
-  border: 1px solid #ddd;
+  background: #fff;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  align-self: stretch;
+  transition: background 0.2s;
+
+  &:hover {
+    background: #fdfdfd;
+  }
 
   .pdf-name {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: rgba(0, 0, 0, 0.7);
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
   }
 }
 
-.padding-top {
-  padding-top: 20px;
+.upload-btn-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+
+  button {
+    font-size: 0.75rem;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+  }
 }
 
 .loading-overlay {
