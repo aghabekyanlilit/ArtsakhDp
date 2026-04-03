@@ -7685,6 +7685,56 @@
         ]
       }
     },
+    "/api/PeopleQueries/form-data/step2": {
+      "get": {
+        "tags": [
+          "PeopleQueries"
+        ],
+        "operationId": "PeopleQueries_GetPersonStep2DataById",
+        "parameters": [
+          {
+            "name": "PersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Language",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                }
+              ]
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonStep2DataResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/PeopleQueries/for-notifications": {
       "get": {
         "tags": [
@@ -15015,6 +15065,143 @@
           },
           "middleName": {
             "type": "string"
+          }
+        }
+      },
+      "PersonStep2DataResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "identityDocumentType": {
+            "$ref": "#/components/schemas/IdentityDocumentType"
+          },
+          "identityDocumentNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "documentIssueDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "documentExpiryDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "documentIssuer": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "addressMatches": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "registrationAddressResponse": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              }
+            ]
+          },
+          "residentialAddressResponse": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              }
+            ]
+          },
+          "birthplaceResponse": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              }
+            ]
+          },
+          "education": {
+            "type": "string",
+            "nullable": true
+          },
+          "degree": {
+            "type": "string",
+            "nullable": true
+          },
+          "profession": {
+            "type": "string",
+            "nullable": true
+          },
+          "occupation": {
+            "type": "string",
+            "nullable": true
+          },
+          "studyInstitution": {
+            "type": "string",
+            "nullable": true
+          },
+          "healthCondition": {
+            "type": "string",
+            "nullable": true
+          },
+          "dependentsCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "isWillingToReturnToHomeland": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "returnToHomelandComment": {
+            "type": "string",
+            "nullable": true
+          },
+          "needsFinancialAssistance": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "financialAssistanceNeedComment": {
+            "type": "string",
+            "nullable": true
+          },
+          "isWillingToProvideFinancialAssistance": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "financialAssistanceOfferComment": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasPropertyInArtsakh": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "fatherTribeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "motherTribeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "personFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileMetadataResponse"
+            }
           }
         }
       },

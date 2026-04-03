@@ -8173,6 +8173,7 @@ export class PeopleCommandsClient implements IPeopleCommandsClient {
 export interface IPeopleQueriesClient {
     peopleQueries_GetPeopleByFilter(status: VerificationStatus | null | undefined, clientLanguage: Language | null | undefined, language: Language | null | undefined, showBaseOnly: boolean | null | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, isDisabled: boolean | undefined, isUser: boolean | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonResponse>;
     peopleQueries_GetPersonFormDataById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailBaseResponse>;
+    peopleQueries_GetPersonStep2DataById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonStep2DataResponse>;
     peopleQueries_GetPeopleForNotification(language: Language | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, gender: Gender | null | undefined, status: VerificationStatus | null | undefined, registrationAddressRepublicId: string | null | undefined, registrationAddressProvinceId: string | null | undefined, registrationAddressCommunityId: string | null | undefined, residentialAddressRepublicId: string | null | undefined, residentialAddressProvinceId: string | null | undefined, residentialAddressCommunityId: string | null | undefined, birthplaceRepublicId: string | null | undefined, birthplaceProvinceId: string | null | undefined, birthplaceCommunityId: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfPersonForNotificationResponse>;
     peopleQueries_GetByIdentity(language: Language | undefined, socialCard: string | undefined, birthdate: string | undefined): Observable<ResultOfPersonSearchMinimalResponse>;
     peopleQueries_GetById(fromPersonId: string | null | undefined, personId: string | null | undefined, language: Language | null | undefined): Observable<PersonDetailResponse>;
@@ -8337,6 +8338,58 @@ export class PeopleQueriesClient implements IPeopleQueriesClient {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PersonDetailBaseResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    peopleQueries_GetPersonStep2DataById(personId: string | null | undefined, language: Language | null | undefined): Observable<PersonStep2DataResponse> {
+        let url_ = this.baseUrl + "/api/PeopleQueries/form-data/step2?";
+        if (personId !== undefined && personId !== null)
+            url_ += "PersonId=" + encodeURIComponent("" + personId) + "&";
+        if (language !== undefined && language !== null)
+            url_ += "Language=" + encodeURIComponent("" + language) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPeopleQueries_GetPersonStep2DataById(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPeopleQueries_GetPersonStep2DataById(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PersonStep2DataResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PersonStep2DataResponse>;
+        }));
+    }
+
+    protected processPeopleQueries_GetPersonStep2DataById(response: HttpResponseBase): Observable<PersonStep2DataResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PersonStep2DataResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -19014,6 +19067,158 @@ export interface IPersonTranslationResponse {
     firstName?: string;
     lastName?: string;
     middleName?: string;
+}
+
+export class PersonStep2DataResponse implements IPersonStep2DataResponse {
+    identityDocumentType?: IdentityDocumentType;
+    identityDocumentNumber?: string | undefined;
+    documentIssueDate?: Date | undefined;
+    documentExpiryDate?: Date | undefined;
+    documentIssuer?: string | undefined;
+    gender?: Gender | undefined;
+    addressMatches?: boolean | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
+    residentialAddressResponse?: AddressResponse | undefined;
+    birthplaceResponse?: AddressResponse | undefined;
+    education?: string | undefined;
+    degree?: string | undefined;
+    profession?: string | undefined;
+    occupation?: string | undefined;
+    studyInstitution?: string | undefined;
+    healthCondition?: string | undefined;
+    dependentsCount?: number | undefined;
+    isWillingToReturnToHomeland?: boolean | undefined;
+    returnToHomelandComment?: string | undefined;
+    needsFinancialAssistance?: boolean | undefined;
+    financialAssistanceNeedComment?: string | undefined;
+    isWillingToProvideFinancialAssistance?: boolean | undefined;
+    financialAssistanceOfferComment?: string | undefined;
+    hasPropertyInArtsakh?: boolean | undefined;
+    fatherTribeName?: string | undefined;
+    motherTribeName?: string | undefined;
+    verificationStatus?: VerificationStatus;
+    personFiles?: FileMetadataResponse[];
+
+    constructor(data?: IPersonStep2DataResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.identityDocumentType = _data["identityDocumentType"];
+            this.identityDocumentNumber = _data["identityDocumentNumber"];
+            this.documentIssueDate = _data["documentIssueDate"] ? new Date(_data["documentIssueDate"].toString()) : <any>undefined;
+            this.documentExpiryDate = _data["documentExpiryDate"] ? new Date(_data["documentExpiryDate"].toString()) : <any>undefined;
+            this.documentIssuer = _data["documentIssuer"];
+            this.gender = _data["gender"];
+            this.addressMatches = _data["addressMatches"];
+            this.registrationAddressResponse = _data["registrationAddressResponse"] ? AddressResponse.fromJS(_data["registrationAddressResponse"]) : <any>undefined;
+            this.residentialAddressResponse = _data["residentialAddressResponse"] ? AddressResponse.fromJS(_data["residentialAddressResponse"]) : <any>undefined;
+            this.birthplaceResponse = _data["birthplaceResponse"] ? AddressResponse.fromJS(_data["birthplaceResponse"]) : <any>undefined;
+            this.education = _data["education"];
+            this.degree = _data["degree"];
+            this.profession = _data["profession"];
+            this.occupation = _data["occupation"];
+            this.studyInstitution = _data["studyInstitution"];
+            this.healthCondition = _data["healthCondition"];
+            this.dependentsCount = _data["dependentsCount"];
+            this.isWillingToReturnToHomeland = _data["isWillingToReturnToHomeland"];
+            this.returnToHomelandComment = _data["returnToHomelandComment"];
+            this.needsFinancialAssistance = _data["needsFinancialAssistance"];
+            this.financialAssistanceNeedComment = _data["financialAssistanceNeedComment"];
+            this.isWillingToProvideFinancialAssistance = _data["isWillingToProvideFinancialAssistance"];
+            this.financialAssistanceOfferComment = _data["financialAssistanceOfferComment"];
+            this.hasPropertyInArtsakh = _data["hasPropertyInArtsakh"];
+            this.fatherTribeName = _data["fatherTribeName"];
+            this.motherTribeName = _data["motherTribeName"];
+            this.verificationStatus = _data["verificationStatus"];
+            if (Array.isArray(_data["personFiles"])) {
+                this.personFiles = [] as any;
+                for (let item of _data["personFiles"])
+                    this.personFiles!.push(FileMetadataResponse.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): PersonStep2DataResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonStep2DataResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["identityDocumentType"] = this.identityDocumentType;
+        data["identityDocumentNumber"] = this.identityDocumentNumber;
+        data["documentIssueDate"] = this.documentIssueDate ? this.documentIssueDate.toISOString() : <any>undefined;
+        data["documentExpiryDate"] = this.documentExpiryDate ? this.documentExpiryDate.toISOString() : <any>undefined;
+        data["documentIssuer"] = this.documentIssuer;
+        data["gender"] = this.gender;
+        data["addressMatches"] = this.addressMatches;
+        data["registrationAddressResponse"] = this.registrationAddressResponse ? this.registrationAddressResponse.toJSON() : <any>undefined;
+        data["residentialAddressResponse"] = this.residentialAddressResponse ? this.residentialAddressResponse.toJSON() : <any>undefined;
+        data["birthplaceResponse"] = this.birthplaceResponse ? this.birthplaceResponse.toJSON() : <any>undefined;
+        data["education"] = this.education;
+        data["degree"] = this.degree;
+        data["profession"] = this.profession;
+        data["occupation"] = this.occupation;
+        data["studyInstitution"] = this.studyInstitution;
+        data["healthCondition"] = this.healthCondition;
+        data["dependentsCount"] = this.dependentsCount;
+        data["isWillingToReturnToHomeland"] = this.isWillingToReturnToHomeland;
+        data["returnToHomelandComment"] = this.returnToHomelandComment;
+        data["needsFinancialAssistance"] = this.needsFinancialAssistance;
+        data["financialAssistanceNeedComment"] = this.financialAssistanceNeedComment;
+        data["isWillingToProvideFinancialAssistance"] = this.isWillingToProvideFinancialAssistance;
+        data["financialAssistanceOfferComment"] = this.financialAssistanceOfferComment;
+        data["hasPropertyInArtsakh"] = this.hasPropertyInArtsakh;
+        data["fatherTribeName"] = this.fatherTribeName;
+        data["motherTribeName"] = this.motherTribeName;
+        data["verificationStatus"] = this.verificationStatus;
+        if (Array.isArray(this.personFiles)) {
+            data["personFiles"] = [];
+            for (let item of this.personFiles)
+                data["personFiles"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IPersonStep2DataResponse {
+    identityDocumentType?: IdentityDocumentType;
+    identityDocumentNumber?: string | undefined;
+    documentIssueDate?: Date | undefined;
+    documentExpiryDate?: Date | undefined;
+    documentIssuer?: string | undefined;
+    gender?: Gender | undefined;
+    addressMatches?: boolean | undefined;
+    registrationAddressResponse?: AddressResponse | undefined;
+    residentialAddressResponse?: AddressResponse | undefined;
+    birthplaceResponse?: AddressResponse | undefined;
+    education?: string | undefined;
+    degree?: string | undefined;
+    profession?: string | undefined;
+    occupation?: string | undefined;
+    studyInstitution?: string | undefined;
+    healthCondition?: string | undefined;
+    dependentsCount?: number | undefined;
+    isWillingToReturnToHomeland?: boolean | undefined;
+    returnToHomelandComment?: string | undefined;
+    needsFinancialAssistance?: boolean | undefined;
+    financialAssistanceNeedComment?: string | undefined;
+    isWillingToProvideFinancialAssistance?: boolean | undefined;
+    financialAssistanceOfferComment?: string | undefined;
+    hasPropertyInArtsakh?: boolean | undefined;
+    fatherTribeName?: string | undefined;
+    motherTribeName?: string | undefined;
+    verificationStatus?: VerificationStatus;
+    personFiles?: FileMetadataResponse[];
 }
 
 export class ResultOfPersonSearchMinimalResponse extends Result implements IResultOfPersonSearchMinimalResponse {

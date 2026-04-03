@@ -23,18 +23,7 @@ import {
 import { NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import {
-  catchError,
-  debounceTime,
-  EMPTY,
-  finalize,
-  map,
-  Subject,
-  switchMap,
-  take,
-  takeUntil,
-  tap,
-} from 'rxjs';
+import { catchError, EMPTY, finalize, map, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
 import { SnackbarService } from '../core/services/snackbar.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
@@ -58,7 +47,6 @@ import { LanguageValidatorService } from '../core/services/language-validator.se
 import { UserStateService } from '../core/services/user-state.service';
 import { ServerErrorHandlerService } from '../core/services/server-error-handler.service';
 import { PeopleService } from '../admin/people/people.service';
-import { LanguageSupportService } from '../core/services/language-support.service';
 import { BreadcrumbService } from '../shared/breadcrumb/breadcrumb.service';
 import { WhiteSpaceValidatorService } from '../core/services/white-space-validator.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -114,7 +102,6 @@ export class HeadDataFormComponent implements OnInit {
   #router = inject(Router);
   #route = inject(ActivatedRoute);
   #languageValidator = inject(LanguageValidatorService);
-  #languageService = inject(LanguageSupportService);
   #userStateService = inject(UserStateService);
   #serverErrorHandler = inject(ServerErrorHandlerService);
   #people = inject(PeopleService);
@@ -136,7 +123,6 @@ export class HeadDataFormComponent implements OnInit {
   submitted = signal(false);
   currentStep = signal(0);
 
-
   languages = Object.keys(Language).filter((key) => !isNaN(Number(key)));
 
   ngOnInit(): void {
@@ -153,16 +139,14 @@ export class HeadDataFormComponent implements OnInit {
 
     this.buildForm();
     this.subscribeToDocumentTypeChanges();
-    this.#route.queryParams
-      .pipe(takeUntil(this._onDestroy))
-      .subscribe((params) => {
-        const step = params['step'];
-        if (step !== undefined && step !== null) {
-          this.currentStep.set(+step);
-        }
-        const id = params['id'] ?? null;
-        this.personId.set(id);
-      });
+    this.#route.queryParams.pipe(takeUntil(this._onDestroy)).subscribe((params) => {
+      const step = params['step'];
+      if (step !== undefined && step !== null) {
+        this.currentStep.set(+step);
+      }
+      const id = params['id'] ?? null;
+      this.personId.set(id);
+    });
 
     this.#route.data
       .pipe(
@@ -325,9 +309,7 @@ export class HeadDataFormComponent implements OnInit {
           if (existingPersonId && existingPersonId !== this.personId()) {
             const dialogRef = this.#dialog.open(ConfirmDialogComponent, {
               data: {
-                message:
-                  this.#translate.instant('messages.personAlreadyExistsMergePrompt') ||
-                  'Do you want to merge data?',
+                message: this.#translate.instant('messages.personAlreadyExistsMergePrompt'),
               },
             });
 
@@ -335,37 +317,39 @@ export class HeadDataFormComponent implements OnInit {
               switchMap((result) => {
                 if (result) {
                   this.isLoading.set(true);
-                  return this.#peopleCommands.peopleCommands_SelfMerge(this.personId(), socialCard).pipe(
-                    switchMap(() => {
-                      this.updateStepInUrl(1);
-                      //return this.#peopleQueries.peopleQueries_GetById(null, null, Language.Hy);
-                      return this.#people.getPersonDetails(this.personId());
-                    }),
-                    tap((res: PersonDetailResponse) => {
-                      this.patchFormValues(res);
-                      this.personFiles = res.personFiles;
+                  return this.#peopleCommands
+                    .peopleCommands_SelfMerge(this.personId(), socialCard)
+                    .pipe(
+                      switchMap(() => {
+                        this.updateStepInUrl(1);
+                        //return this.#peopleQueries.peopleQueries_GetById(null, null, Language.Hy);
+                        return this.#people.getPersonDetails(this.personId());
+                      }),
+                      tap((res: PersonDetailResponse) => {
+                        this.patchFormValues(res);
+                        this.personFiles = res.personFiles;
 
-                      if (res.verificationStatus != VerificationStatus.None) {
-                        if (!this.hasVerificationProgress) {
-                          this.hasVerificationProgress = true;
-                          this.addAdditionalControls();
-                          this.subscribeToLanguageChanges();
+                        if (res.verificationStatus != VerificationStatus.None) {
+                          if (!this.hasVerificationProgress) {
+                            this.hasVerificationProgress = true;
+                            this.addAdditionalControls();
+                            this.subscribeToLanguageChanges();
+                          }
                         }
-                      }
-                      this.#snackbar.success(
-                        this.#translate.instant('messages.mergeSucceeded') || 'Merge Succeeded',
-                      );
-                    }),
-                    catchError((err) => {
-                      if (err.status !== 0) {
-                        this.#snackbar.error(
-                          err.message || this.#translate.instant('messages.mergeFailed'),
+                        this.#snackbar.success(
+                          this.#translate.instant('messages.mergeSucceeded') || 'Merge Succeeded',
                         );
-                      }
-                      return EMPTY;
-                    }),
-                    finalize(() => this.isLoading.set(false)),
-                  );
+                      }),
+                      catchError((err) => {
+                        if (err.status !== 0) {
+                          this.#snackbar.error(
+                            err.message || this.#translate.instant('messages.mergeFailed'),
+                          );
+                        }
+                        return EMPTY;
+                      }),
+                      finalize(() => this.isLoading.set(false)),
+                    );
                 }
                 return EMPTY;
               }),
@@ -390,7 +374,7 @@ export class HeadDataFormComponent implements OnInit {
 
   formatDate(val: any): string | undefined {
     if (!val) return undefined;
-    if (val instanceof Date && !isNaN(val.getTime())) return val.toISOString();
+    if (typeof val.toISOString === 'function') return val.toISOString();
     if (typeof val === 'string') {
       const d = new Date(val);
       return isNaN(d.getTime()) ? undefined : d.toISOString();
@@ -719,7 +703,10 @@ export class HeadDataFormComponent implements OnInit {
             this.formGroup.removeControl('documentIssuer');
             this.formGroup.removeControl('documentExpiryDate');
           } else {
-            this.formGroup.addControl('documentIssuer', new FormControl('', [Validators.required, this.#whiteSpace.noWhitespaceValidator]));
+            this.formGroup.addControl(
+              'documentIssuer',
+              new FormControl('', [Validators.required, this.#whiteSpace.noWhitespaceValidator]),
+            );
             this.formGroup.addControl(
               'documentExpiryDate',
               new FormControl('', Validators.required),
@@ -741,8 +728,6 @@ export class HeadDataFormComponent implements OnInit {
       queryParamsHandling: 'merge',
     });
   }
-
-
 
   protected readonly IdentityDocumentType = IdentityDocumentType;
   protected readonly Gender = Gender;
