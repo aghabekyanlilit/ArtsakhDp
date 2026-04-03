@@ -145,7 +145,7 @@
   gap: 4px;
 }
 
-::ng-deep .mat-badge-content {
-  bottom: 34px !important;
+:host ::ng-deep .mat-badge-content {
+  bottom: 34.5px !important;
   margin-left: -15px !important;
 }

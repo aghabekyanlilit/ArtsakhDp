@@ -2,17 +2,23 @@
   <div
     class="tech-drawer"
     [class.is-open]="isOpen()"
-    [matBadge]="notifications().length"
-    [matBadgeHidden]="notifications().length === 0"
-    matBadgeColor="warn"
   >
-    <button mat-button class="drawer-header" (click)="toggleOpen()">
+    <button
+      mat-button
+      class="drawer-header"
+      (click)="toggleOpen()"
+      [matBadge]="notifications().length"
+      [matBadgeHidden]="notifications().length === 0"
+      matBadgeColor="warn"
+    >
       <div class="header-content">
         <mat-icon>construction</mat-icon>
-        <span class="title-text">{{ "nots.techMaintenance" | translate }}</span>
-        <mat-icon class="arrow-icon">{{
-          isOpen() ? "keyboard_arrow_down" : "keyboard_arrow_up"
-        }}</mat-icon>
+        <span class="title-text">
+          {{ "nots.techMaintenance" | translate }}
+        </span>
+        <mat-icon class="arrow-icon">
+          {{ isOpen() ? "keyboard_arrow_down" : "keyboard_arrow_up" }}
+        </mat-icon>
       </div>
     </button>
 
