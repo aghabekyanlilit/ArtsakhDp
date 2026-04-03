@@ -902,6 +902,12 @@
       "someFilesSizeExceeded": "Որոշ ֆայլեր գերազանցում են 5ՄԲ-ն:",
       "someFilesNotPdf": "Որոշ ֆայլեր PDF չեն:",
       "maxPdfsExceeded": "Թույլատրվում է առավելագույնը 10 PDF ֆայլ:"
-    }
+    },
+    "upload": "Վերբեռնել",
+    "selectedFiles": "Ընտրված ֆայլեր",
+    "selectedFile": "Ընտրված ֆայլ",
+    "uploadedFiles": "Վերբեռնված ֆայլեր",
+    "uploadedFile": "Վերբեռնված ֆայլ",
+    "uploading": "Վերբեռնվում է..."
   }
 }

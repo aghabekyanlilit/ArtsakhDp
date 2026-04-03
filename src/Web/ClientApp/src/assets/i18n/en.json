@@ -901,6 +901,12 @@
       "someFilesSizeExceeded": "Some files exceed 5MB.",
       "someFilesNotPdf": "Some files are not PDF.",
       "maxPdfsExceeded": "Maximum 10 PDF total allowed."
-    }
+    },
+    "upload": "Upload",
+    "selectedFiles": "Selected Files",
+    "selectedFile": "Selected File",
+    "uploadedFiles": "Uploaded Files",
+    "uploadedFile": "Uploaded File",
+    "uploading": "Uploading..."
   }
 }

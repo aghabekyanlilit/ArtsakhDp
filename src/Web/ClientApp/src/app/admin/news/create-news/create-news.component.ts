@@ -10,7 +10,7 @@ import {
 import { Editor, NgxEditorModule, Toolbar } from 'ngx-editor';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NewsService } from '../news.service';
-import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatInput } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -76,9 +76,14 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
   existingAdditionalImagesPreview = signal<{ id: string; url: string }[]>([]);
   existingPdfsPreview = signal<{ id: string; url: string; name: string }[]>([]);
 
-  mainImagePreview = signal<string | null>(null);
+  mainImagePreview = signal<string | null>(null); // URL of uploaded main image (or local if just selected? no, let's keep separate)
   additionalImagesPreview = signal<{ id: string; url: string }[]>([]);
   pdfPreviews = signal<{ id: string; name: string }[]>([]);
+
+  // Selected but not uploaded files
+  selectedMainFile = signal<File | null>(null);
+  selectedAdditionalFiles = signal<{ file: File; url: string }[]>([]);
+  selectedPdfFiles = signal<{ file: File; name: string }[]>([]);
 
   languages = [
     { id: Language.Hy, name: 'languages.Hy' },
@@ -90,10 +95,6 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
   editId = signal<string | null>(null);
   isLoading = signal(false);
   isUploading = signal(false);
-
-  mainImageError = signal('');
-  additionalImagesError = signal('');
-  pdfsError = signal('');
 
   editors: { [key: number]: Editor } = {};
   toolbar: Toolbar = [
@@ -188,8 +189,8 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
             publishDate: item.publishDate ? new Date(item.publishDate) : new Date(),
             status: item.status,
             mainImageId: item.mainImage?.id,
-            additionalImageIds: item.additionalImages?.map(x => x.id) || [],
-            pdfIds: item.pdfs?.map(x => x.id) || [],
+            additionalImageIds: item.additionalImages?.map((x) => x.id) || [],
+            pdfIds: item.pdfs?.map((x) => x.id) || [],
           });
 
           if (item.translations) {
@@ -227,131 +228,213 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
   }
 
   onMainImageChange(event: Event): void {
-    this.mainImageError.set('');
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
 
     if (!['image/png', 'image/jpeg', 'image/jpg'].includes(file.type)) {
-      this.mainImageError.set(this.langSupport.getTranslation('news.errors.invalidFileType'));
+      this.#snackBar.error(this.#translate.instant('news.errors.invalidFileType'));
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      this.mainImageError.set(this.langSupport.getTranslation('news.errors.fileSizeExceeded'));
+      this.#snackBar.error(this.#translate.instant('news.errors.fileSizeExceeded'));
       return;
     }
 
+    this.selectedMainFile.set(file);
+    this.mainImagePreview.set(URL.createObjectURL(file));
+
+    (event.target as HTMLInputElement).value = '';
+  }
+
+  uploadMainImage(): void {
+    const file = this.selectedMainFile();
+    if (!file) return;
+
     this.isUploading.set(true);
-    this.#fileMetadataService.upload(file)
+    this.#fileMetadataService
+      .upload(file)
       .pipe(
         tap((id) => {
           this.newsForm.patchValue({ mainImageId: id });
-          this.mainImagePreview.set(URL.createObjectURL(file));
+          this.selectedMainFile.set(null);
           this.existingMainImagePreview.set(null);
+          this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
         }),
         catchError(() => {
-          this.mainImageError.set(this.#translate.instant('messages.actionFailed'));
+          this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
           return of(null);
         }),
-        finalize(() => this.isUploading.set(false))
-      ).subscribe();
-
-    (event.target as HTMLInputElement).value = '';
+        finalize(() => this.isUploading.set(false)),
+      )
+      .subscribe();
   }
 
   removeMainImage(): void {
     this.mainImagePreview.set(null);
     this.existingMainImagePreview.set(null);
+    this.selectedMainFile.set(null);
     this.newsForm.patchValue({ mainImageId: null });
   }
 
   async onAdditionalImagesChange(event: Event): Promise<void> {
-    this.additionalImagesError.set('');
     const fileInput = event.target as HTMLInputElement;
     const files = Array.from(fileInput.files || []);
     if (!files.length) return;
 
-    const totalImagesProposed =
+    const totalImagesCount =
       this.existingAdditionalImagesPreview().length +
       this.additionalImagesPreview().length +
+      this.selectedAdditionalFiles().length +
       files.length;
 
-    if (totalImagesProposed > 10) {
-      this.additionalImagesError.set(this.langSupport.getTranslation('news.errors.maxImagesExceeded'));
+    if (totalImagesCount > 10) {
+      this.#snackBar.error(this.#translate.instant('news.errors.maxImagesExceeded'));
       fileInput.value = '';
       return;
     }
 
-    this.isUploading.set(true);
     for (const file of files) {
       if (!['image/png', 'image/jpeg', 'image/jpg'].includes(file.type)) {
-        this.additionalImagesError.set(this.langSupport.getTranslation('news.errors.someFilesInvalidType'));
+        this.#snackBar.error(this.#translate.instant('news.errors.someFilesInvalidType'));
         continue;
       }
       if (file.size > 5 * 1024 * 1024) {
-        this.additionalImagesError.set(this.langSupport.getTranslation('news.errors.someFilesSizeExceeded'));
+        this.#snackBar.error(this.#translate.instant('news.errors.someFilesSizeExceeded'));
         continue;
       }
 
-      this.#fileMetadataService.upload(file).subscribe({
-        next: (id) => {
-          const currentIds = this.newsForm.value.additionalImageIds || [];
-          this.newsForm.patchValue({ additionalImageIds: [...currentIds, id] });
-          this.additionalImagesPreview.set([...this.additionalImagesPreview(), { id, url: URL.createObjectURL(file) }]);
-        },
-        error: () => this.#snackBar.error(this.#translate.instant('messages.actionFailed'))
-      });
+      this.selectedAdditionalFiles.update((prev) => [
+        ...prev,
+        { file, url: URL.createObjectURL(file) },
+      ]);
     }
-    this.isUploading.set(false);
     fileInput.value = '';
   }
 
+  uploadAdditionalImages(): void {
+    const selected = this.selectedAdditionalFiles();
+    if (selected.length === 0) return;
+
+    this.isUploading.set(true);
+    const files = selected.map((s) => s.file);
+
+    this.#fileMetadataService
+      .uploadMultiple(files)
+      .pipe(
+        tap((ids) => {
+          const currentIds = this.newsForm.value.additionalImageIds || [];
+          this.newsForm.patchValue({ additionalImageIds: [...currentIds, ...ids] });
+
+          const newPreviews = selected.map((item, index) => ({
+            id: ids[index],
+            url: item.url,
+          }));
+
+          this.additionalImagesPreview.update((prev) => [...prev, ...newPreviews]);
+          this.selectedAdditionalFiles.set([]);
+          this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
+        }),
+        catchError(() => {
+          this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+          return of(null);
+        }),
+        finalize(() => this.isUploading.set(false)),
+      )
+      .subscribe();
+  }
+
   removeAdditionalImage(id: string): void {
-    const currentIds = (this.newsForm.value.additionalImageIds as string[]).filter(x => x !== id);
+    const currentIds = (this.newsForm.value.additionalImageIds as string[]).filter((x) => x !== id);
     this.newsForm.patchValue({ additionalImageIds: currentIds });
-    this.additionalImagesPreview.set(this.additionalImagesPreview().filter(x => x.id !== id));
-    this.existingAdditionalImagesPreview.set(this.existingAdditionalImagesPreview().filter(x => x.id !== id));
+    this.additionalImagesPreview.update((prev) => prev.filter((x) => x.id !== id));
+    this.existingAdditionalImagesPreview.update((prev) => prev.filter((x) => x.id !== id));
+  }
+
+  removeSelectedAdditionalImage(index: number): void {
+    this.selectedAdditionalFiles.update((selected) => {
+      const newSelected = [...selected];
+      newSelected.splice(index, 1);
+      return newSelected;
+    });
   }
 
   async onPdfsChange(event: Event): Promise<void> {
-    this.pdfsError.set('');
     const fileInput = event.target as HTMLInputElement;
     const files = Array.from(fileInput.files || []);
     if (!files.length) return;
 
-    const totalPdfsProposed =
-      this.existingPdfsPreview().length + (this.newsForm.value.pdfIds?.length || 0) + files.length;
+    const totalPdfsCount =
+      this.existingPdfsPreview().length +
+      (this.newsForm.value.pdfIds?.length || 0) +
+      this.selectedPdfFiles().length +
+      files.length;
 
-    if (totalPdfsProposed > 10) {
-      this.pdfsError.set(this.langSupport.getTranslation('news.errors.maxPdfsExceeded'));
+    if (totalPdfsCount > 10) {
+      this.#snackBar.error(this.#translate.instant('news.errors.maxPdfsExceeded'));
       fileInput.value = '';
       return;
     }
 
-    this.isUploading.set(true);
     for (const file of files) {
       if (file.type !== 'application/pdf') {
-        this.pdfsError.set(this.langSupport.getTranslation('news.errors.someFilesNotPdf'));
+        this.#snackBar.error(this.#translate.instant('news.errors.someFilesNotPdf'));
         continue;
       }
-      this.#fileMetadataService.upload(file).subscribe({
-        next: (id) => {
-          const currentIds = this.newsForm.value.pdfIds || [];
-          this.newsForm.patchValue({ pdfIds: [...currentIds, id] });
-          this.pdfPreviews.set([...this.pdfPreviews(), { id, name: file.name }]);
-        },
-        error: () => this.#snackBar.error(this.#translate.instant('messages.actionFailed'))
-      });
+      if (file.size > 5 * 1024 * 1024) {
+        this.#snackBar.error(this.#translate.instant('news.errors.someFilesSizeExceeded'));
+        continue;
+      }
+      this.selectedPdfFiles.update((prev) => [...prev, { file, name: file.name }]);
     }
-    this.isUploading.set(false);
     fileInput.value = '';
   }
 
+  uploadPdfs(): void {
+    const selected = this.selectedPdfFiles();
+    if (selected.length === 0) return;
+
+    this.isUploading.set(true);
+    const files = selected.map((s) => s.file);
+
+    this.#fileMetadataService
+      .uploadMultiple(files)
+      .pipe(
+        tap((ids) => {
+          const currentIds = this.newsForm.value.pdfIds || [];
+          this.newsForm.patchValue({ pdfIds: [...currentIds, ...ids] });
+
+          const newPreviews = selected.map((item, index) => ({
+            id: ids[index],
+            name: item.name,
+          }));
+
+          this.pdfPreviews.update((prev) => [...prev, ...newPreviews]);
+          this.selectedPdfFiles.set([]);
+          this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
+        }),
+        catchError(() => {
+          this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+          return of(null);
+        }),
+        finalize(() => this.isUploading.set(false)),
+      )
+      .subscribe();
+  }
+
   removePdf(id: string): void {
-    const currentIds = (this.newsForm.value.pdfIds as string[]).filter(x => x !== id);
+    const currentIds = (this.newsForm.value.pdfIds as string[]).filter((x) => x !== id);
     this.newsForm.patchValue({ pdfIds: currentIds });
-    this.pdfPreviews.set(this.pdfPreviews().filter(x => x.id !== id));
-    this.existingPdfsPreview.set(this.existingPdfsPreview().filter(x => x.id !== id));
+    this.pdfPreviews.update((prev) => prev.filter((x) => x.id !== id));
+    this.existingPdfsPreview.update((prev) => prev.filter((x) => x.id !== id));
+  }
+
+  removeSelectedPdf(index: number): void {
+    this.selectedPdfFiles.update((selected) => {
+      const newSelected = [...selected];
+      newSelected.splice(index, 1);
+      return newSelected;
+    });
   }
 
   async onSubmit(): Promise<void> {
@@ -364,7 +447,10 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
 
     const commandPayload: any = {
       translations: formValue.translations,
-      publishDate: formValue.publishDate instanceof Date ? formValue.publishDate : new Date(formValue.publishDate),
+      publishDate:
+        formValue.publishDate instanceof Date
+          ? formValue.publishDate
+          : new Date(formValue.publishDate),
       status: formValue.status,
       mainImageId: formValue.mainImageId,
       additionalImageIds: formValue.additionalImageIds,
@@ -372,44 +458,57 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     };
 
     const editIdValue = this.editId();
-    const request$: Observable<any> = this.isEditMode() && editIdValue 
-      ? this.newsService.update({ ...commandPayload, id: editIdValue })
-      : this.newsService.create(commandPayload);
+    const request$: Observable<any> =
+      this.isEditMode() && editIdValue
+        ? this.newsService.update({ ...commandPayload, id: editIdValue })
+        : this.newsService.create(commandPayload);
 
-    request$.pipe(
-      tap(() => {
-        this.router.navigate(['/admin/news']);
-        this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
-      }),
-      catchError(() => {
-        this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
-        return of(null);
-      }),
-      finalize(() => this.isLoading.set(false))
-    ).subscribe();
+    request$
+      .pipe(
+        tap(() => {
+          this.router.navigate(['/admin/news']);
+          this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
+        }),
+        catchError(() => {
+          this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+          return of(null);
+        }),
+        finalize(() => this.isLoading.set(false)),
+      )
+      .subscribe();
   }
 
   #createTranslationsGroup(lang: Language): FormGroup {
     return this.fb.group({
       title: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]],
-      description: ['', [Validators.required, this.#whiteSpace.requiredValidatorForEditor, this.#whiteSpace.noWhitespaceValidatorForEditor]],
+      description: [
+        '',
+        [
+          Validators.required,
+          this.#whiteSpace.requiredValidatorForEditor,
+          this.#whiteSpace.noWhitespaceValidatorForEditor,
+        ],
+      ],
       language: [lang],
     });
   }
 
   #initForm() {
-    this.newsForm = this.fb.group({
-      publishDate: [new Date(), Validators.required],
-      status: [NewsStatus.Unregistered, Validators.required],
-      mainImageId: [null, Validators.required],
-      additionalImageIds: [[]],
-      pdfIds: [[]],
-      translations: this.fb.array(
-        Object.values(Language)
-          .filter((value) => typeof value === 'number')
-          .map((lang) => this.#createTranslationsGroup(lang as Language)),
-      ),
-    }, { validators: this.translationsValidator.bind(this) });
+    this.newsForm = this.fb.group(
+      {
+        publishDate: [new Date(), Validators.required],
+        status: [NewsStatus.Unregistered],
+        mainImageId: [null, Validators.required],
+        additionalImageIds: [[]],
+        pdfIds: [[]],
+        translations: this.fb.array(
+          Object.values(Language)
+            .filter((value) => typeof value === 'number')
+            .map((lang) => this.#createTranslationsGroup(lang as Language)),
+        ),
+      },
+      { validators: this.translationsValidator.bind(this) },
+    );
   }
 
   ngOnDestroy(): void {
