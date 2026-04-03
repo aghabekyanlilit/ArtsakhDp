@@ -1,22 +1,3 @@
-<div class="p-20 flex-row gap-20">
-  <button
-    type="button"
-    mat-stroked-button
-    (click)="drawer.toggle()"
-    [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }"
-  >
-    <mat-icon>filter_list</mat-icon>
-    {{ 'table.filters' | translate }}
-    @if (activeFiltersCount() > 0) {
-      ({{ activeFiltersCount() }})
-    }
-  </button>
-  <button mat-stroked-button (click)="openCreateDianlog()">
-    <mat-icon class="material-icons-outlined">add</mat-icon>
-    {{ 'nots.sendTechnicalNotification' | translate }}
-  </button>
-</div>
-
 <mat-drawer-container autosize>
   <mat-drawer #drawer class="filter-sidenav" mode="side" [opened]="filterDrawerOpened()">
     <div class="flex-column gap-20 p-5-10">
@@ -46,7 +27,26 @@
       </form>
     </div>
   </mat-drawer>
-  <div class="flex-column gap-16 p-20">
+  <div class="p-20 flex-row gap-20">
+    <button
+      type="button"
+      mat-stroked-button
+      (click)="drawer.toggle()"
+      [ngClass]="{ 'filter-active': activeFiltersCount() > 0 }"
+    >
+      <mat-icon>filter_list</mat-icon>
+      {{ 'table.filters' | translate }}
+      @if (activeFiltersCount() > 0) {
+        ({{ activeFiltersCount() }})
+      }
+    </button>
+    <button mat-stroked-button (click)="openCreateDianlog()">
+      <mat-icon class="material-icons-outlined">add</mat-icon>
+      {{ 'nots.sendTechnicalNotification' | translate }}
+    </button>
+  </div>
+
+  <div class="flex-column gap-16 table-padding">
     <mat-tab-group
       animationDuration="700ms"
       [selectedIndex]="languageTabIndex"
