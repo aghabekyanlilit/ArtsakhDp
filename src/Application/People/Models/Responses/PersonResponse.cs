@@ -21,5 +21,6 @@ public class PersonResponse
     public bool? LockoutEnabled { get; set; }
     public bool? MessageLockoutEnabled { get; set; }
     public bool IsUser { get; set; }
+    public AccountStatus? AccountStatus { get; set; }
     public Guid? ConversationId { get; set; }
 }
