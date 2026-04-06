@@ -1,4 +1,6 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exceptions;
+
+
 using ArtsakhApp.Application.PersonRelationships.Models.Responses;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses.Base;
 using ArtsakhApp.Domain.Entities;
@@ -7,11 +9,16 @@ using ArtsakhApp.Domain.Enums;
 namespace ArtsakhApp.Application.PersonRelationships;
 public partial class PersonRelationshipService
 {
-    public async Task<FamilyPageResponse> GetFamilyPageAsync(Guid? id, CancellationToken cancellationToken)
+    public async Task<FamilyPageResponse> GetFamilyPageAsync(Guid? id, Language? language, CancellationToken cancellationToken)
     {
         var personId = id ?? CurrentPersonId;
         var isOwnFamilyPage = id == null;
+        var isEmployee = currentUserService.IsEmployee();
+        var currentPageLanguage = language?.ToString().ToLower();
+
         bool hasEditPermission = false;
+
+
         if (!isOwnFamilyPage)
         {
             hasEditPermission = await permissionCheckerService.HasPermissionAsync(
@@ -77,18 +84,21 @@ public partial class PersonRelationshipService
             {
                 Id = x.Person.Id,
                 FirstName = x.Person.PersonTranslations
-                    .Where(t => t.Language == x.Language)
+                    .Where(t => (isEmployee && t.Language == currentPageLanguage) || (!isEmployee && t.Language == x.Language))
                     .Select(t => t.FirstName)
                     .FirstOrDefault()
+                    ?? x.Person.PersonTranslations.Where(t => t.Language == x.Language).Select(t => t.FirstName).FirstOrDefault()
                     ?? x.Person.PersonTranslations.Select(t => t.FirstName).FirstOrDefault()
                     ?? string.Empty,
 
                 LastName = x.Person.PersonTranslations
-                    .Where(t => t.Language == x.Language)
+                    .Where(t => (isEmployee && t.Language == currentPageLanguage) || (!isEmployee && t.Language == x.Language))
                     .Select(t => t.LastName)
                     .FirstOrDefault()
+                    ?? x.Person.PersonTranslations.Where(t => t.Language == x.Language).Select(t => t.LastName).FirstOrDefault()
                     ?? x.Person.PersonTranslations.Select(t => t.LastName).FirstOrDefault()
                     ?? string.Empty,
+
                 Birthdate = x.Person.Birthdate,
                 VerificationStatus = x.Person.VerificationStatus,
                 PersonRelationshipId = x.Id,
@@ -100,7 +110,9 @@ public partial class PersonRelationshipService
             .ToListAsync(cancellationToken);
 
         var translation = head.Translations
-            .FirstOrDefault(t => t.Language.ToString().ToLower() == head.PreferredLanguage);
+            .FirstOrDefault(t => t.Language.ToString().ToLower() == (isEmployee && head.Translations.Any(t => t.Language.ToString().ToLower() == currentPageLanguage) ? currentPageLanguage : head.PreferredLanguage)) 
+            ?? head.Translations.FirstOrDefault();
+
 
         return new FamilyPageResponse
         {

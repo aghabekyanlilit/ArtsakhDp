@@ -29,6 +29,8 @@ import {VerificationStatusComponent} from "../shared/verification-status/verific
 import {ConfirmDialogComponent} from "../shared/confirm-dialog/confirm-dialog.component";
 import {Messages} from "../core/constants/messages";
 import {BreadcrumbService} from "../shared/breadcrumb/breadcrumb.service";
+import {LanguageSupportService} from "../core/services/language-support.service";
+
 
 @Component({
   selector: 'app-family',
@@ -48,6 +50,8 @@ export class FamilyComponent implements OnInit{
   #dialog = inject(MatDialog);
   #translate = inject(TranslateService);
   #breadcrumb = inject(BreadcrumbService);
+  #languageSupport = inject(LanguageSupportService);
+
   isLoading = signal(true);
   readonly refreshFamilyMembers$ = new Subject<void>();
   id = input<string>();
@@ -56,7 +60,10 @@ export class FamilyComponent implements OnInit{
   participantsInOtherFamilies = signal<FamilyParticipationResponse[]>([]);
 
   ngOnInit(){
-    this.#personRelationships.personRelationships_GetFamilyPage(this.id() ?? null).pipe(
+    const lang = !this.isCustomer ? this.#languageSupport.currentLanguageEnum : undefined;
+
+    this.#personRelationships.personRelationships_GetFamilyPage(this.id() ?? null, lang).pipe(
+
       takeUntilDestroyed(this.#destroy),
       tap(res => {
         this.family.set(res)

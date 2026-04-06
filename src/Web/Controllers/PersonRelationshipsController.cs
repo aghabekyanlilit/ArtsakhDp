@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.FileMetadataEntries;
 using ArtsakhApp.Application.PersonRelationships;
 using ArtsakhApp.Application.PersonRelationships.Models.Commands;
@@ -6,6 +6,7 @@ using ArtsakhApp.Application.PersonRelationships.Models.Queries;
 using ArtsakhApp.Application.PersonRelationships.Models.Responses;
 using ArtsakhApp.Domain._Common;
 using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
@@ -106,11 +107,12 @@ public class PersonRelationshipsController(
     }
 
     [HttpGet]
-    public async Task<ActionResult<FamilyPageResponse>> GetFamilyPage([FromQuery] Guid? id, CancellationToken cancellationToken)
+    public async Task<ActionResult<FamilyPageResponse>> GetFamilyPage([FromQuery] Guid? id, [FromQuery] Language? language, CancellationToken cancellationToken)
     {
-        var familyPage = await personRelationshipService.GetFamilyPageAsync(id, cancellationToken);
+        var familyPage = await personRelationshipService.GetFamilyPageAsync(id, language, cancellationToken);
         return Ok(familyPage);
     }
+
 
     [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Coordinator},{Roles.Admin},{Roles.SuperAdmin}")]
     [HttpDelete("{personRelationshipId:guid}")]

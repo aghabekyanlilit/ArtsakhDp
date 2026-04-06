@@ -9229,7 +9229,7 @@ export interface IPersonRelationshipsClient {
     personRelationships_GetFamilyMemberDetailById(fromPersonId: string | null | undefined, toPersonId: string | undefined): Observable<FamilyMemberDetailResponse>;
     personRelationships_UpdateRelationshipType(request: UpdateRelationshipTypeCommand): Observable<FileResponse>;
     personRelationships_GetFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | null | undefined, minFamilyMembersCount: number | null | undefined, maxFamilyMembersCount: number | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfFamilyHeadResponse>;
-    personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FamilyPageResponse>;
+    personRelationships_GetFamilyPage(id: string | null | undefined, language: Language | null | undefined): Observable<FamilyPageResponse>;
     personRelationships_DeletePersonRelationship(personRelationshipId: string): Observable<FileResponse>;
     personRelationships_ExportFamilyHeads(language: Language | undefined, firstName: string | null | undefined, lastName: string | null | undefined, middleName: string | null | undefined, phoneNumber: string | null | undefined, email: string | null | undefined, socialCard: string | null | undefined, identityDocumentType: IdentityDocumentType | null | undefined, identityDocumentNumber: string | null | undefined, birthdateStart: string | null | undefined, birthdateEnd: string | null | undefined, republicId: string | null | undefined, provinceId: string | null | undefined, communityId: string | null | undefined, streetAndNumber: string | null | undefined, verificationStatus: VerificationStatus | null | undefined, minFamilyMembersCount: number | null | undefined, maxFamilyMembersCount: number | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<FileResponse>;
     personRelationships_GetPersonFamilyParticipations(id: string | null | undefined): Observable<FamilyParticipationResponse[]>;
@@ -9803,10 +9803,12 @@ export class PersonRelationshipsClient implements IPersonRelationshipsClient {
         return _observableOf(null as any);
     }
 
-    personRelationships_GetFamilyPage(id: string | null | undefined): Observable<FamilyPageResponse> {
+    personRelationships_GetFamilyPage(id: string | null | undefined, language: Language | null | undefined): Observable<FamilyPageResponse> {
         let url_ = this.baseUrl + "/api/PersonRelationships?";
         if (id !== undefined && id !== null)
             url_ += "id=" + encodeURIComponent("" + id) + "&";
+        if (language !== undefined && language !== null)
+            url_ += "language=" + encodeURIComponent("" + language) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
