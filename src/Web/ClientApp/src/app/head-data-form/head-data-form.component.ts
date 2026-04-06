@@ -547,7 +547,11 @@ export class HeadDataFormComponent implements OnInit {
           this.#userStateService.updateLanguage(language);
         }
         this.submitted.set(false);
-        this.#router.navigate(['/person-details']);
+        if (this.#router.url.includes('/admin')) {
+          this.#router.navigate(['../'], { relativeTo: this.#route });
+        } else {
+          this.#router.navigate(['/person-details']);
+        }
       }),
       catchError((res) => {
         if (res.errors && Object.keys(res.errors).length > 0) {
