@@ -84,8 +84,7 @@ export class PeopleService {
   }
 
   getPersonFormData(personId?: string | null) {
-    const language = personId ? this.#language.currentLanguageEnum : null;
-    return this.#peopleQueries.peopleQueries_GetPersonFormDataById(personId, language);
+    return this.#peopleQueries.peopleQueries_GetPersonFormDataById(personId, null);
   }
 
   getPersonTranslations(personId: string) {

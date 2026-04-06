@@ -127,8 +127,9 @@ export class HeadDataFormComponent implements OnInit {
   languages = Object.keys(Language).filter((key) => !isNaN(Number(key)));
 
   ngOnInit(): void {
+    const personId = this.getResolvedId();
     this.#people
-      .getPersonDetails(this.#route.snapshot.queryParamMap.get('id'))
+      .getPersonDetails(personId)
       .pipe(
         takeUntil(this._onDestroy),
         tap((res) => {
@@ -145,8 +146,7 @@ export class HeadDataFormComponent implements OnInit {
       if (step !== undefined && step !== null) {
         this.currentStep.set(+step);
       }
-      const id = params['id'] ?? null;
-      this.personId.set(id);
+      this.personId.set(this.getResolvedId());
     });
 
     this.#route.data
@@ -234,6 +234,19 @@ export class HeadDataFormComponent implements OnInit {
 
   get birthplace(): FormGroup {
     return this.formGroup.get('birthplace') as FormGroup;
+  }
+
+  private getResolvedId(): string | null {
+    const snapshot = this.#route.snapshot;
+    const id =
+      snapshot.paramMap.get('personId') ??
+      snapshot.paramMap.get('id') ??
+      snapshot.parent?.paramMap.get('personId') ??
+      snapshot.parent?.paramMap.get('id') ??
+      snapshot.parent?.parent?.paramMap.get('personId') ??
+      snapshot.parent?.parent?.paramMap.get('id') ??
+      snapshot.queryParamMap.get('id');
+    return id || null;
   }
 
   buildRegistrationAddressForm() {
@@ -324,7 +337,7 @@ export class HeadDataFormComponent implements OnInit {
                     .peopleCommands_SelfMerge(this.personId(), socialCard)
                     .pipe(
                       switchMap(() => {
-                        const urlId = this.#route.snapshot.queryParamMap.get('id');
+                        const urlId = this.getResolvedId();
                         return this.#peopleQueries.peopleQueries_GetPersonStep2DataById(
                           urlId || null,
                           undefined,
