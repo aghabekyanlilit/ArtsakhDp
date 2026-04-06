@@ -27,34 +27,35 @@ public partial class PersonQueryService
             throw new NotFoundException(nameof(Person));
 
         RelationshipType? relationshipType = null;
+        Language? relationshipLanguage = null;
+        var isSelf = personId == currentUserService.PersonId;
 
         if (currentUserService.IsCustomer())
         {
-            var isSelf = personId == currentUserService.PersonId;
-
             if (!isSelf)
             {
                 var relationship = await context.PersonRelationships
-                .AsNoTracking()
-                .Where(p => p.FromPersonId == fromPersonId && p.ToPersonId == personId)
-                .Select(p => new { p.RelationshipType })
-                .FirstOrDefaultAsync(cancellationToken)
-                ?? throw new NotFoundException(nameof(PersonRelationship));
+                    .AsNoTracking()
+                    .Where(p => p.FromPersonId == fromPersonId && p.ToPersonId == personId)
+                    .Select(p => new { p.RelationshipType, p.Language })
+                    .FirstOrDefaultAsync(cancellationToken)
+                    ?? throw new NotFoundException(nameof(PersonRelationship));
 
                 relationshipType = relationship.RelationshipType;
+                relationshipLanguage = relationship.Language;
             }
         }
-
         else if (fromPersonId != null)
         {
             var relationship = await context.PersonRelationships
                .AsNoTracking()
                .Where(p => p.FromPersonId == fromPersonId && p.ToPersonId == personId)
-               .Select(p => new { p.RelationshipType })
+               .Select(p => new { p.RelationshipType, p.Language })
                .FirstOrDefaultAsync(cancellationToken)
                ?? throw new NotFoundException(nameof(PersonRelationship));
 
             relationshipType = relationship.RelationshipType;
+            relationshipLanguage = relationship.Language;
         }
 
         var personData = await context.People
@@ -69,6 +70,7 @@ public partial class PersonQueryService
                 p.RegistrationAddressId,
                 p.ResidentialAddressId,
                 BirthplaceAddressId = p.BirthplaceId,
+                p.User!.PreferredLanguage,
                 FallbackLanguage = p.RelationshipsTo
                     .Where(r => r.FromPersonId == personId)
                     .Select(r => r.Language)
@@ -163,7 +165,7 @@ public partial class PersonQueryService
         var residentialAddress = await LoadAddress(personData.ResidentialAddressId);
         var birthplaceAddress = await LoadAddress(personData.BirthplaceAddressId);
 
-        var resolvedLanguage = lang ?? personData.FallbackLanguage;
+        var resolvedLanguage = isSelf ? personData.PreferredLanguage : (currentUserService.IsCustomer() ? relationshipLanguage : lang) ?? personData.FallbackLanguage;
         var langCode = LanguageHelper.ToCode(resolvedLanguage);
 
         var response = MapBaseResponse(
