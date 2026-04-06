@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
 using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Settings;
@@ -154,7 +154,7 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
             if (await _userManager.IsLockedOutAsync(user))
             {
                 _logger.LogWarning("User account locked out.");
-                ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.AccountLockout));
+                ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
                 return Page();
             }
 
@@ -235,7 +235,7 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
             {
                 _logger.LogWarning("User account locked out.");
                 ModelState.AddModelError("Input.Password",
-                    _sharedLocalizer.Get(ValidationMessage.AccountLockout));
+                    _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
                 return Page();
             }
 

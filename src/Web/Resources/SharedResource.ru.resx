@@ -258,8 +258,11 @@
   <data name="UniqueUsername" xml:space="preserve">
     <value>Введённое имя пользователя уже используется</value>
   </data>
+  <data name="InvalidUsername" xml:space="preserve">
+    <value>Неверное имя пользователя</value>
+  </data>
   <data name="InvalidCredentials" xml:space="preserve">
-    <value>Неверный номер телефона и/или пароль</value>
+    <value>Неверный логин или пароль</value>
   </data>
   <data name="InvalidPasswordConfirm" xml:space="preserve">
     <value>Новый пароль и подтверждение не совпадают.</value>

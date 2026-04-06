@@ -23,6 +23,7 @@ public static class ValidationMessage
     public const string ProductCategoryNameExists = "ProductCategoryNameExists";
     public const string UniqueUsername = "UniqueUsername";
     public const string AccountLockout = "AccountLockout";
+    public const string InvalidUsername = "InvalidUsername";
     public const string NotNull = "NOT_NULL";
     public const string NotEmpty = "NOT_EMPTY";
     public const string InvalidEmailFormat = "InvalidEmailFormat";
