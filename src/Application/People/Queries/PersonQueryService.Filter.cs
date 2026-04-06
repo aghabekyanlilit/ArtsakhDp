@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Helpers;
+using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Addresses.Models.Responses;
@@ -131,6 +131,11 @@ public partial class PersonQueryService
                 DisableReason = p.DisableReason,
                 LockoutEnabled = p.LockoutEnabled,
                 MessageLockoutEnabled = p.MessageLockoutEnabled,
+                AccountStatus = !p.IsUser ? null :
+                    p.IsDisabled ? AccountStatus.Blocked :
+                    p.LockoutEnabled ? AccountStatus.Locked :
+                    p.MessageLockoutEnabled == true ? AccountStatus.MessageLockout :
+                    AccountStatus.Active,
                 ConversationId = p.ConversationId
             };
         }).ToList();

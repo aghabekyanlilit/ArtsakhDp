@@ -18732,6 +18732,7 @@ export class PersonResponse implements IPersonResponse {
     lockoutEnabled?: boolean | undefined;
     messageLockoutEnabled?: boolean | undefined;
     isUser?: boolean;
+    accountStatus?: AccountStatus | undefined;
     conversationId?: string | undefined;
 
     constructor(data?: IPersonResponse) {
@@ -18762,6 +18763,7 @@ export class PersonResponse implements IPersonResponse {
             this.lockoutEnabled = _data["lockoutEnabled"];
             this.messageLockoutEnabled = _data["messageLockoutEnabled"];
             this.isUser = _data["isUser"];
+            this.accountStatus = _data["accountStatus"];
             this.conversationId = _data["conversationId"];
         }
     }
@@ -18792,6 +18794,7 @@ export class PersonResponse implements IPersonResponse {
         data["lockoutEnabled"] = this.lockoutEnabled;
         data["messageLockoutEnabled"] = this.messageLockoutEnabled;
         data["isUser"] = this.isUser;
+        data["accountStatus"] = this.accountStatus;
         data["conversationId"] = this.conversationId;
         return data;
     }
@@ -18815,12 +18818,20 @@ export interface IPersonResponse {
     lockoutEnabled?: boolean | undefined;
     messageLockoutEnabled?: boolean | undefined;
     isUser?: boolean;
+    accountStatus?: AccountStatus | undefined;
     conversationId?: string | undefined;
 }
 
 export enum IdentityDocumentType {
     Passport = 1,
     BirthCertificate = 2,
+}
+
+export enum AccountStatus {
+    Active = 0,
+    Locked = 1,
+    MessageLockout = 2,
+    Blocked = 3,
 }
 
 export class PersonDetailBaseResponse implements IPersonDetailBaseResponse {

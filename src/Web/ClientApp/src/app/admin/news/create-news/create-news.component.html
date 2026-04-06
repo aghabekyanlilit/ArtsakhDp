@@ -76,8 +76,17 @@
             <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
             <mat-datepicker #startPicker></mat-datepicker>
             @if (newsForm.get('publishDate')?.invalid && newsForm.get('publishDate')?.touched) {
-              <mat-error>{{ 'news.publishDateRequired' | translate }}</mat-error>
+            <mat-error>{{ 'news.publishDateRequired' | translate }}</mat-error>
             }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'news.statusLabel' | translate }}</mat-label>
+            <mat-select formControlName="status">
+              @for (status of statusOptions; track status.value) {
+              <mat-option [value]="status.value">{{ status.label | translate }}</mat-option>
+              }
+            </mat-select>
           </mat-form-field>
         </div>
 
