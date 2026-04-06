@@ -252,8 +252,11 @@
   <data name="UniqueUsername" xml:space="preserve">
     <value />
   </data>
+  <data name="InvalidUsername" xml:space="preserve">
+    <value>Incorrect username</value>
+  </data>
   <data name="InvalidCredentials" xml:space="preserve">
-    <value />
+    <value>Incorrect login or password</value>
   </data>
   <data name="InvalidPasswordConfirm" xml:space="preserve">
     <value />

@@ -73,14 +73,14 @@ public class ForgotPassword(SignInManager<User> signInManager,
         var user = await _userManager.FindByNameAsync(Input.Username);
         if (user == null)
         {
-            ModelState.AddModelError("Input.Username", _sharedLocalizer.Get(Application._Common.Constants.ErrorMessage.PhoneNumberDoesntExist));
+            ModelState.AddModelError("Input.Username", _sharedLocalizer.Get(ValidationMessage.InvalidUsername));
             return Page();
         }
 
         if (user.DisableDate != null || await _userManager.IsLockedOutAsync(user))
         {
             ModelState.AddModelError("Input.Username",
-                _sharedLocalizer.Get(ValidationMessage.AccountLockout));
+                _sharedLocalizer.Get(ValidationMessage.InvalidUsername));
             return Page();
         }
         //var result = await mediator.Send(new RequestPasswordResetCommand(Input.Username), cancellationToken);

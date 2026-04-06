@@ -259,8 +259,11 @@
   <data name="UniqueUsername" xml:space="preserve">
     <value>Ձեր մուտքագրած օգտանունն արդեն օգտագործվում է։</value>
   </data>
+  <data name="InvalidUsername" xml:space="preserve">
+    <value>Անվավեր օգտանուն</value>
+  </data>
   <data name="InvalidCredentials" xml:space="preserve">
-    <value>Սխալ հեռախոսահամար և/կամ գաղտնաբառ</value>
+    <value>Սխալ մուտքանուն կամ գաղտնաբառ</value>
   </data>
   <data name="InvalidPasswordConfirm" xml:space="preserve">
     <value>Նոր գաղտնաբառը և հաստատումը չեն համընկնում:</value>
