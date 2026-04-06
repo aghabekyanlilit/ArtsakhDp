@@ -70,7 +70,9 @@ public partial class PersonQueryService
                 p.RegistrationAddressId,
                 p.ResidentialAddressId,
                 BirthplaceAddressId = p.BirthplaceId,
-                p.User!.PreferredLanguage,
+                PreferredLanguage = p.User != null
+                    ? (Language?)p.User.PreferredLanguage
+                    : null,
                 FallbackLanguage = p.RelationshipsTo
                     .Where(r => r.FromPersonId == personId)
                     .Select(r => r.Language)
@@ -165,14 +167,18 @@ public partial class PersonQueryService
         var residentialAddress = await LoadAddress(personData.ResidentialAddressId);
         var birthplaceAddress = await LoadAddress(personData.BirthplaceAddressId);
 
-        var resolvedLanguage = isSelf ? personData.PreferredLanguage : (currentUserService.IsCustomer() ? relationshipLanguage : lang) ?? personData.FallbackLanguage;
-        var langCode = LanguageHelper.ToCode(resolvedLanguage);
+        var resolvedLanguage = isSelf
+            ? personData.PreferredLanguage
+            : (currentUserService.IsCustomer() ? relationshipLanguage : lang)
+              ?? personData.FallbackLanguage;
+
+        var langCode = LanguageHelper.ToCode(resolvedLanguage!.Value);
 
         var response = MapBaseResponse(
             personData.Person,
             personData.PersonTranslations,
             fileMetas,
-            resolvedLanguage);
+            resolvedLanguage!.Value);
 
         response.SocialCard = personData.Person.SocialCard;
 
