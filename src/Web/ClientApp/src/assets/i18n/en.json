@@ -84,7 +84,9 @@
     "personal": "Personal Notifications",
     "news": "News",
     "create-news": "Create news",
-    "edit-news": "Edit news"
+    "edit-news": "Edit news",
+    "add-family-member": "Add Family Member",
+    "family-member-update": "Family Member Update"
   },
   "account": {
     "settings": "Settings and privacy",

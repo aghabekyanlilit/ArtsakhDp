@@ -3,6 +3,7 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 import {BehaviorSubject, combineLatest} from "rxjs";
 import { VerificationStatus } from '../../web-api-client';
+import {TranslateService} from "@ngx-translate/core";
 
 export interface Breadcrumb {
   label: string;
@@ -15,6 +16,7 @@ export interface Breadcrumb {
 export class BreadcrumbService {
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
+  private translateService = inject(TranslateService);
   personNameSubject = new BehaviorSubject<string | null>(null);
   personName$ = this.personNameSubject.asObservable();
 
@@ -64,6 +66,14 @@ export class BreadcrumbService {
           label = 'breadcrumb.edit';
         } else {
           label = null;
+        }
+      }
+
+      if (label === 'FAMILY_MEMBER_UPDATE_DYNAMIC') {
+        const person = route.snapshot.data['data'];
+        if (person) {
+          const translatedBase = this.translateService.instant('breadcrumb.family-member-update');
+          label = `${translatedBase} > ${person.firstName} ${person.lastName}`;
         }
       }
 

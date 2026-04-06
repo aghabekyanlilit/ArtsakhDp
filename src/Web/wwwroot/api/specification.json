@@ -14869,6 +14869,14 @@
           "isUser": {
             "type": "boolean"
           },
+          "accountStatus": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AccountStatus"
+              }
+            ]
+          },
           "conversationId": {
             "type": "string",
             "format": "guid",
@@ -14886,6 +14894,22 @@
         "enum": [
           1,
           2
+        ]
+      },
+      "AccountStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Active",
+          "Locked",
+          "MessageLockout",
+          "Blocked"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3
         ]
       },
       "PersonDetailBaseResponse": {

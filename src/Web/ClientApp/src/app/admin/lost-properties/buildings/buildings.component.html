@@ -214,6 +214,7 @@
 <mat-menu #menu="matMenu">
   <ng-template matMenuContent let-element="element">
     <button
+      *ngIf="userStateService.hasEditPermission(InformationType.Building)"
       mat-menu-item
       class="flat-icon-button"
       [routerLink]="[element.id, 'edit']"

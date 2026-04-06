@@ -12,29 +12,26 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatSelect } from '@angular/material/select';
-import { NgForOf, NgIf } from '@angular/common';
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NgForOf, NgIf, Location } from '@angular/common';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
   CoOwnerResponse,
   CoOwnerWithPercentage,
-  CreateBuildingCommand,
   CreateLegalPersonCommand,
   OrganizationType,
   RepublicFilter,
-  UpdateBuildingCommand,
   UpdateLegalPersonCommand,
   UpsertAddressCommand,
 } from '../../../web-api-client';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { catchError, tap } from 'rxjs/operators';
 import { filter, finalize, Observable, throwError } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LostPropertiesService } from '../../lost-properties.service';
 import { CoOwnerDialogComponent } from '../../co-owner-dialog/co-owner-dialog.component';
 import { CoOwnerComponent } from '../../co-owner/co-owner.component';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { LoaderComponent } from '../../../shared/loader/loader.component';
 import { ServerErrorHandlerService } from '../../../core/services/server-error-handler.service';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -63,7 +60,6 @@ import { BreadcrumbService } from '../../../shared/breadcrumb/breadcrumb.service
     TranslatePipe,
     MatHint,
     CoOwnerComponent,
-    MatProgressSpinner,
     MatError,
     LoaderComponent,
     MatTooltip,
@@ -88,6 +84,7 @@ export class LegalEntityUpsertComponent implements OnInit {
   formGroup: FormGroup;
   id: string;
   ownerPersonId?: string;
+  private location = inject(Location);
 
   ngOnInit(): void {
     this.buildForm();
@@ -190,9 +187,7 @@ export class LegalEntityUpsertComponent implements OnInit {
     request$
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        tap((res) => {
-          this.router.navigate([this.id ? '../../' : '../'], { relativeTo: this.route });
-        }),
+        tap(() => this.location.back()),
         finalize(() => this.isLoading.set(false)),
         catchError((res) => {
           this.serverErrorHandler.handleServerError(res, this.formGroup);
