@@ -1,7 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { AddressFormComponent } from '../../shared/address-form/address-form.component';
 import { NgForOf, NgIf } from '@angular/common';
-import { FileSelectorComponent } from '../../shared/file-selector/file-selector.component';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -12,7 +11,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import {
   FormBuilder,
-  FormControl,
   FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
@@ -36,11 +34,10 @@ import {
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { LanguageValidatorService } from '../../core/services/language-validator.service';
 import { LoaderComponent } from '../../shared/loader/loader.component';
-import { EMPTY, finalize, Subject, take, takeUntil } from 'rxjs';
+import { EMPTY, finalize, take } from 'rxjs';
 import { PeopleService } from '../../admin/people/people.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { animate, style, transition, trigger } from '@angular/animations';
-import { FileViewComponent } from '../../shared/file-view/file-view.component';
 import { catchError, map, tap } from 'rxjs/operators';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { ServerErrorHandlerService } from '../../core/services/server-error-handler.service';
@@ -52,7 +49,6 @@ import { WhiteSpaceValidatorService } from '../../core/services/white-space-vali
   standalone: true,
   imports: [
     AddressFormComponent,
-    FileSelectorComponent,
     MatButton,
     MatCheckbox,
     MatDatepickerModule,
@@ -65,7 +61,6 @@ import { WhiteSpaceValidatorService } from '../../core/services/white-space-vali
     ReactiveFormsModule,
     TranslatePipe,
     LoaderComponent,
-    FileViewComponent,
     NgIf,
     NgForOf,
   ],
@@ -100,9 +95,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
   #serverErrorHandler = inject(ServerErrorHandlerService);
   #whiteSpace = inject(WhiteSpaceValidatorService);
 
-  relationshipTypes = Object.keys(RelationshipType).filter(
-    (key) => !isNaN(Number(key)),
-  );
+  relationshipTypes = Object.keys(RelationshipType).filter((key) => !isNaN(Number(key)));
 
   languages = Object.keys(Language).filter((key) => !isNaN(Number(key)));
   currentLanguage = this.#languageService.currentLanguageEnum;
@@ -119,7 +112,6 @@ export class FamilyMemberUpdateComponent implements OnInit {
   ngOnInit(): void {
     this.buildForm();
 
-
     this.#route.data
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -128,9 +120,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
         tap((data: FamilyMemberDetailResponse) => {
           this.setupConditionalValidators();
           this.personFiles = data.personFiles;
-          this.selectedLanguage = this.#languageService.convertEnumToString(
-            data.language,
-          );
+          this.selectedLanguage = this.#languageService.convertEnumToString(data.language);
           this.patchForm(data);
         }),
         finalize(() => this.isLoading.set(false)),
@@ -272,26 +262,22 @@ export class FamilyMemberUpdateComponent implements OnInit {
     });
     //registration address validation
     const addressMatchesControl = this.formGroup.get('addressMatches');
-    const registrationAddressGroup = this.formGroup.get(
-      'registrationAddress',
-    ) as FormGroup;
+    const registrationAddressGroup = this.formGroup.get('registrationAddress') as FormGroup;
 
     const toggleValidators = (addressMatches: boolean) => {
-      Object.entries(registrationAddressGroup.controls).forEach(
-        ([key, control]) => {
-          if (!this.originalValidatorsMap.has(key)) {
-            this.originalValidatorsMap.set(key, control.validator ?? null);
-          }
-          if (addressMatches) {
-            control.reset();
-            control.clearValidators();
-          } else {
-            const originalValidator = this.originalValidatorsMap.get(key);
-            control.setValidators(originalValidator);
-          }
-          control.updateValueAndValidity();
-        },
-      );
+      Object.entries(registrationAddressGroup.controls).forEach(([key, control]) => {
+        if (!this.originalValidatorsMap.has(key)) {
+          this.originalValidatorsMap.set(key, control.validator ?? null);
+        }
+        if (addressMatches) {
+          control.reset();
+          control.clearValidators();
+        } else {
+          const originalValidator = this.originalValidatorsMap.get(key);
+          control.setValidators(originalValidator);
+        }
+        control.updateValueAndValidity();
+      });
     };
     // Initial state
     toggleValidators(addressMatchesControl?.value);
@@ -303,8 +289,25 @@ export class FamilyMemberUpdateComponent implements OnInit {
   dateRangeValidator(group: any): ValidationErrors | null {
     const fromCtrl = group.get('documentIssueDate');
     const toCtrl = group.get('documentExpiryDate');
-    const from = fromCtrl?.value;
-    const to = toCtrl?.value;
+
+    if (!fromCtrl || !toCtrl) {
+      return null;
+    }
+
+    const from = fromCtrl.value;
+    const to = toCtrl.value;
+
+    const isDefaultDate = (val: any) => {
+      if (!val) return true;
+      const d = new Date(val);
+      return !isNaN(d.getTime()) && d.getFullYear() <= 1;
+    };
+
+    if (isDefaultDate(from) || isDefaultDate(to)) {
+      if (fromCtrl.hasError('fromAfterTo')) fromCtrl.setErrors(null);
+      if (toCtrl.hasError('toBeforeFrom')) toCtrl.setErrors(null);
+      return null;
+    }
 
     if (from && to && from > to) {
       fromCtrl?.setErrors({ fromAfterTo: true });
@@ -325,15 +328,25 @@ export class FamilyMemberUpdateComponent implements OnInit {
 
   handleFiles(files: FileParameter[]) {
     this.files = files;
-    this.filesAreRequiredError =
-      this.files.length === 0 && this.personFiles.length === 0;
+    this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
+  }
+
+  formatDate(val: any): string | undefined {
+    if (!val) return undefined;
+    if (typeof val.toISOString === 'function') {
+      const iso = val.toISOString();
+      if (!iso || iso.startsWith('0001-') || iso.startsWith('0000-') || iso.startsWith('-')) return undefined;
+      return iso;
+    }
+    if (typeof val === 'string') {
+      const d = new Date(val);
+      return isNaN(d.getTime()) || d.getFullYear() <= 1 ? undefined : d.toISOString();
+    }
+    return undefined;
   }
 
   onSubmit() {
-    if (
-      this.formGroup
-        .invalid /* || (this.files.length === 0 && this.personFiles.length === 0)*/
-    ) {
+    if (this.formGroup.invalid /* || (this.files.length === 0 && this.personFiles.length === 0)*/) {
       this.formGroup.markAllAsTouched();
       //this.filesAreRequiredError = this.files.length === 0 && this.personFiles.length === 0;
       return;
@@ -349,27 +362,21 @@ export class FamilyMemberUpdateComponent implements OnInit {
         this.formGroup.get('firstName').value,
         this.formGroup.get('lastName').value,
         this.formGroup.get('middleName').value,
-        this.formGroup.get('birthdate').value?.toISOString(),
+        this.formatDate(this.formGroup.get('birthdate').value),
         !this.formGroup.get('isLocalCitizen').value,
-        (!this.formGroup.value.isLocalCitizen &&
-          this.formGroup.value.socialCard) ||
-          null,
+        (!this.formGroup.value.isLocalCitizen && this.formGroup.value.socialCard) || null,
         this.formGroup.get('identityDocumentType').value,
         this.formGroup.get('identityDocumentNumber').value,
-        this.formGroup.get('documentIssueDate').value?.toISOString(),
-        this.formGroup.get('documentExpiryDate')?.value?.toISOString(),
+        this.formatDate(this.formGroup.get('documentIssueDate').value),
+        this.formatDate(this.formGroup.get('documentExpiryDate')?.value),
         this.formGroup.get('documentIssuer')?.value,
         this.formGroup.get('gender').value,
         !!this.formGroup.get('addressMatches').value,
         this.formGroup.get('registrationAddress')?.get('id')?.value || null,
-        this.formGroup.get('registrationAddress')?.get('republicId')?.value ||
-          null,
-        this.formGroup.get('registrationAddress')?.get('provinceId')?.value ||
-          null,
-        this.formGroup.get('registrationAddress')?.get('communityId')?.value ||
-          null,
-        this.formGroup.get('registrationAddress')?.get('streetAndNumber')
-          ?.value || null,
+        this.formGroup.get('registrationAddress')?.get('republicId')?.value || null,
+        this.formGroup.get('registrationAddress')?.get('provinceId')?.value || null,
+        this.formGroup.get('registrationAddress')?.get('communityId')?.value || null,
+        this.formGroup.get('registrationAddress')?.get('streetAndNumber')?.value || null,
         this.formGroup.get('residentialAddress').get('id').value,
         this.formGroup.get('residentialAddress').get('republicId').value,
         this.formGroup.get('residentialAddress').get('provinceId').value,
@@ -396,9 +403,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         tap((_) => {
           this.isLoading.set(false);
-          this.#snackbar.success(
-            this.#translate.instant('messages.updateSucceeded'),
-          );
+          this.#snackbar.success(this.#translate.instant('messages.updateSucceeded'));
           this.#router.navigate([
             this.fromPersonId ? `admin/family/${this.fromPersonId}` : 'family',
           ]);
@@ -406,9 +411,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
         catchError((res) => {
           this.isLoading.set(false);
           this.#serverErrorHandler.handleServerError(res, this.formGroup);
-          this.#snackbar.error(
-            res.message || this.#translate.instant('messages.updateFailed'),
-          );
+          this.#snackbar.error(res.message || this.#translate.instant('messages.updateFailed'));
           return EMPTY;
         }),
       )
@@ -428,16 +431,13 @@ export class FamilyMemberUpdateComponent implements OnInit {
         tap((_) => {
           this.personFiles = this.personFiles.filter((pf) => pf.id != id);
           this.isLoading.set(false);
-          this.#snackbar.success(
-            this.#translate.instant('messages.fileDeleted'),
-          );
+          this.#snackbar.success(this.#translate.instant('messages.fileDeleted'));
         }),
         catchError((res) => {
           this.isLoading.set(false);
           if (!res.errors)
             this.#snackbar.error(
-              res.message ||
-                this.#translate.instant('messages.fileDeleteFailed'),
+              res.message || this.#translate.instant('messages.fileDeleteFailed'),
             );
           return EMPTY;
         }),
@@ -488,16 +488,14 @@ export class FamilyMemberUpdateComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         tap((value) => {
           if (value === IdentityDocumentType.Passport) {
-            this.formGroup
-              .get('documentExpiryDate')
-              ?.setValidators(Validators.required);
+            this.formGroup.get('documentExpiryDate')?.setValidators(Validators.required);
             this.formGroup
               .get('documentIssuer')
               ?.setValidators([Validators.required, this.#whiteSpace.noWhitespaceValidator]);
           } else {
             this.formGroup.get('documentExpiryDate')?.clearValidators();
             this.formGroup.get('documentIssuer')?.clearValidators();
- 
+
             this.formGroup.get('documentExpiryDate')?.reset();
             this.formGroup.get('documentIssuer')?.reset();
           }
@@ -520,17 +518,14 @@ export class FamilyMemberUpdateComponent implements OnInit {
         ? data.identityDocumentType
         : IdentityDocumentType.Passport,
     };
- 
+
     if (!data.addressMatches) {
       patchData.registrationAddress = data.registrationAddressResponse;
     }
- 
-    this.formGroup.patchValue(patchData);
-    this.formGroup
-      .get('isLocalCitizen')
-      ?.updateValueAndValidity({ emitEvent: true });
-  }
 
+    this.formGroup.patchValue(patchData);
+    this.formGroup.get('isLocalCitizen')?.updateValueAndValidity({ emitEvent: true });
+  }
 
   protected readonly RelationshipType = RelationshipType;
   protected readonly Language = Language;

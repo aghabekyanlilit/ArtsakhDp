@@ -99,7 +99,7 @@
             <input matInput placeholder="" formControlName="motherTribeName" />
           </mat-form-field>
         </div>
-        <div *ngIf="hasVerificationProgress || currentStep() === 1">
+        <div *ngIf="hasVerificationProgress">
           <div class="flex-row-wrap gap-20">
             <mat-form-field appearance="outline">
               <mat-label>{{ 'employees.language' | translate }}</mat-label>
@@ -108,7 +108,7 @@
                   {{ 'languages.' + Language[language] | translate }}
                 </mat-option>
               </mat-select>
-              <mat-error *ngIf="formGroup.get('language').hasError('required')">
+              <mat-error *ngIf="formGroup.get('language')?.hasError('required')">
                 {{ 'validationMessages.required' | translate }}
               </mat-error>
             </mat-form-field>
@@ -117,7 +117,7 @@
             <mat-form-field appearance="outline">
               <mat-label>{{ 'person.firstName' | translate }}</mat-label>
               <input matInput placeholder="" formControlName="firstName" />
-              <mat-error *ngIf="formGroup.get('firstName').hasError('required')">
+              <mat-error *ngIf="formGroup.get('firstName')?.hasError('required')">
                 {{ 'validationMessages.required' | translate }}
               </mat-error>
               <mat-error *ngIf="formGroup.get('firstName')?.hasError('pattern')">
@@ -133,7 +133,7 @@
             <mat-form-field appearance="outline">
               <mat-label>{{ 'person.lastName' | translate }}</mat-label>
               <input matInput placeholder="" formControlName="lastName" />
-              <mat-error *ngIf="formGroup.get('lastName').hasError('required')">
+              <mat-error *ngIf="formGroup.get('lastName')?.hasError('required')">
                 {{ 'validationMessages.required' | translate }}
               </mat-error>
               <mat-error *ngIf="formGroup.get('lastName')?.hasError('pattern')">
@@ -149,7 +149,7 @@
             <mat-form-field appearance="outline">
               <mat-label>{{ 'person.middleName' | translate }}</mat-label>
               <input matInput placeholder="" formControlName="middleName" />
-              <mat-error *ngIf="formGroup.get('middleName').hasError('required')">
+              <mat-error *ngIf="formGroup.get('middleName')?.hasError('required')">
                 {{ 'validationMessages.required' | translate }}
               </mat-error>
               <mat-error *ngIf="formGroup.get('middleName')?.hasError('pattern')">
@@ -163,23 +163,25 @@
               </mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>{{ 'person.fatherTribeName' | translate }}</mat-label>
-              <input matInput placeholder="" formControlName="fatherTribeName" />
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'person.motherTribeName' | translate }}</mat-label>
-              <input matInput placeholder="" formControlName="motherTribeName" />
-            </mat-form-field>
-            <mat-form-field appearance="outline">
               <mat-label>{{ 'person.birthdate' | translate }}</mat-label>
               <input matInput [matDatepicker]="birthdate" formControlName="birthdate" />
               <mat-datepicker-toggle matIconSuffix [for]="birthdate"></mat-datepicker-toggle>
               <mat-datepicker #birthdate></mat-datepicker>
-              <mat-error *ngIf="formGroup.get('birthdate').hasError('required')">
+              <mat-error *ngIf="formGroup.get('birthdate')?.hasError('required')">
                 {{ 'validationMessages.required' | translate }}
               </mat-error>
             </mat-form-field>
           </div>
+        </div>
+        <div class="flex-row-wrap gap-20">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'person.fatherTribeName' | translate }}</mat-label>
+            <input matInput placeholder="" formControlName="fatherTribeName" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'person.motherTribeName' | translate }}</mat-label>
+            <input matInput placeholder="" formControlName="motherTribeName" />
+          </mat-form-field>
         </div>
         <div class="flex-column gap-10">
           <div>{{ 'person.chooseDocumentType' | translate }}</div>

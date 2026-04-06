@@ -324,19 +324,22 @@ export class HeadDataFormComponent implements OnInit {
                     .peopleCommands_SelfMerge(this.personId(), socialCard)
                     .pipe(
                       switchMap(() => {
+                        const urlId = this.#route.snapshot.queryParamMap.get('id');
+                        return this.#peopleQueries.peopleQueries_GetPersonStep2DataById(
+                          urlId || null,
+                          undefined,
+                        );
+                      }),
+                      tap((res: PersonStep2DataResponse) => {
                         const newId = existingPersonId;
                         this.personId.set(newId);
+
                         this.#router.navigate([], {
                           relativeTo: this.#route,
                           queryParams: { step: 1, id: newId },
                           queryParamsHandling: 'merge',
                         });
-                        return this.#peopleQueries.peopleQueries_GetPersonStep2DataById(
-                          newId,
-                          Language.Hy,
-                        );
-                      }),
-                      tap((res: PersonStep2DataResponse) => {
+
                         this.hasVerificationProgress = false;
                         if (res.verificationStatus != VerificationStatus.None) {
                           this.addAdditionalControls();
@@ -345,9 +348,7 @@ export class HeadDataFormComponent implements OnInit {
                         this.patchFormValues(res as any);
                         this.personFiles = res.personFiles;
 
-                        this.#snackbar.success(
-                          this.#translate.instant('messages.mergeSucceeded') || 'Merge Succeeded',
-                        );
+                        this.#snackbar.success(this.#translate.instant('messages.mergeSucceeded'));
                       }),
                       catchError((err) => {
                         if (err.status !== 0) {
@@ -383,16 +384,24 @@ export class HeadDataFormComponent implements OnInit {
 
   formatDate(val: any): string | undefined {
     if (!val) return undefined;
-    if (typeof val.toISOString === 'function') return val.toISOString();
+    if (typeof val.toISOString === 'function') {
+      const iso = val.toISOString();
+      if (!iso || iso.startsWith('0001-') || iso.startsWith('0000-') || iso.startsWith('-'))
+        return undefined;
+      return iso;
+    }
     if (typeof val === 'string') {
       const d = new Date(val);
-      return isNaN(d.getTime()) ? undefined : d.toISOString();
+      return isNaN(d.getTime()) || d.getFullYear() <= 1 ? undefined : d.toISOString();
     }
     return undefined;
   }
 
   proceedWithSave() {
     let request$: any;
+
+    const isCustomer = this.#userStateService.user()?.roles?.includes('Customer');
+    const idToSend = isCustomer ? null : this.personId();
 
     const isWillingToReturnToHomeland =
       this.formGroup.get('isWillingToReturnToHomeland')?.value ?? false;
@@ -412,7 +421,7 @@ export class HeadDataFormComponent implements OnInit {
 
     if (!this.hasVerificationProgress) {
       request$ = this.#peopleCommands.peopleCommands_CompleteProfile(
-        this.personId(),
+        idToSend,
         !(this.formGroup.get('isLocalCitizen')?.value ?? false),
         (!this.formGroup.get('isLocalCitizen')?.value
           ? this.formGroup.get('socialCard')?.value
@@ -424,17 +433,17 @@ export class HeadDataFormComponent implements OnInit {
         this.formGroup.get('documentIssuer')?.value,
         this.formGroup.get('gender')?.value,
         this.formGroup.get('addressMatches')?.value ?? false,
-        null,
+        this.formGroup.get('registrationAddress')?.get('id')?.value || null,
         this.formGroup.get('registrationAddress')?.get('republicId')?.value || null,
         this.formGroup.get('registrationAddress')?.get('provinceId')?.value || null,
         this.formGroup.get('registrationAddress')?.get('communityId')?.value || null,
         this.formGroup.get('registrationAddress')?.get('streetAndNumber')?.value || null,
-        null,
+        this.formGroup.get('residentialAddress')?.get('id')?.value,
         this.formGroup.get('residentialAddress')?.get('republicId')?.value,
         this.formGroup.get('residentialAddress')?.get('provinceId')?.value,
         this.formGroup.get('residentialAddress')?.get('communityId')?.value,
         this.formGroup.get('residentialAddress')?.get('streetAndNumber')?.value,
-        null,
+        this.formGroup.get('birthplace')?.get('id')?.value,
         this.formGroup.get('birthplace')?.get('republicId')?.value,
         this.formGroup.get('birthplace')?.get('provinceId')?.value,
         this.formGroup.get('birthplace')?.get('communityId')?.value,
@@ -459,7 +468,7 @@ export class HeadDataFormComponent implements OnInit {
       );
     } else {
       request$ = this.#peopleCommands.peopleCommands_UpdatePerson(
-        this.personId(),
+        idToSend,
         this.formGroup.get('language')?.value,
         this.formGroup.get('firstName')?.value,
         this.formGroup.get('lastName')?.value,
@@ -630,11 +639,12 @@ export class HeadDataFormComponent implements OnInit {
   }
 
   addAdditionalControls() {
-    this.formGroup.addControl('language', this.#fb.control('', Validators.required));
-    this.formGroup.addControl('firstName', this.#fb.control('', Validators.required));
-    this.formGroup.addControl('lastName', this.#fb.control('', Validators.required));
-    this.formGroup.addControl('middleName', this.#fb.control('', Validators.required));
-    this.formGroup.addControl('birthdate', this.#fb.control('', Validators.required));
+    const required = this.hasVerificationProgress ? [Validators.required] : [];
+    this.formGroup.addControl('language', this.#fb.control('', required));
+    this.formGroup.addControl('firstName', this.#fb.control('', required));
+    this.formGroup.addControl('lastName', this.#fb.control('', required));
+    this.formGroup.addControl('middleName', this.#fb.control('', required));
+    this.formGroup.addControl('birthdate', this.#fb.control('', required));
   }
 
   subscribeToLanguageChanges() {
@@ -643,31 +653,28 @@ export class HeadDataFormComponent implements OnInit {
       .valueChanges.pipe(
         takeUntil(this._onDestroy),
         tap((res) => {
-          this.formGroup.get('firstName').reset();
-          this.formGroup.get('lastName').reset();
-          this.formGroup.get('middleName').reset();
+          if (this.formGroup.get('language').dirty) {
+            this.formGroup.get('firstName').reset();
+            this.formGroup.get('lastName').reset();
+            this.formGroup.get('middleName').reset();
+          }
 
-          this.formGroup
-            .get('firstName')
-            .setValidators([
-              Validators.required,
-              this.#whiteSpace.noWhitespaceValidator,
-              this.#languageValidator.getPattern(res),
-            ]);
-          this.formGroup
-            .get('lastName')
-            .setValidators([
-              Validators.required,
-              this.#whiteSpace.noWhitespaceValidator,
-              this.#languageValidator.getPattern(res),
-            ]);
-          this.formGroup
-            .get('middleName')
-            .setValidators([
-              Validators.required,
-              this.#whiteSpace.noWhitespaceValidator,
-              this.#languageValidator.getPattern(res),
-            ]);
+          const validators = [
+            this.#whiteSpace.noWhitespaceValidator,
+            this.#languageValidator.getPattern(res),
+          ];
+
+          if (this.hasVerificationProgress) {
+            validators.push(Validators.required);
+          }
+
+          this.formGroup.get('firstName').setValidators(validators);
+          this.formGroup.get('lastName').setValidators(validators);
+          this.formGroup.get('middleName').setValidators(validators);
+
+          this.formGroup.get('firstName').updateValueAndValidity({ emitEvent: false });
+          this.formGroup.get('lastName').updateValueAndValidity({ emitEvent: false });
+          this.formGroup.get('middleName').updateValueAndValidity({ emitEvent: false });
         }),
       )
       .subscribe();

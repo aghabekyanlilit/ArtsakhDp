@@ -280,6 +280,20 @@ export class FamilyMemberFormComponent implements OnInit {
     );
   }
 
+  formatDate(val: any): string | undefined {
+    if (!val) return undefined;
+    if (typeof val.toISOString === 'function') {
+      const iso = val.toISOString();
+      if (!iso || iso.startsWith('0001-') || iso.startsWith('0000-') || iso.startsWith('-')) return undefined;
+      return iso;
+    }
+    if (typeof val === 'string') {
+      const d = new Date(val);
+      return isNaN(d.getTime()) || d.getFullYear() <= 1 ? undefined : d.toISOString();
+    }
+    return undefined;
+  }
+
   onSubmit() {
     if (this.formGroup.invalid /* || this.files.length === 0*/) {
       this.formGroup.markAllAsTouched();
@@ -296,13 +310,13 @@ export class FamilyMemberFormComponent implements OnInit {
         this.formGroup.get('firstName').value,
         this.formGroup.get('lastName').value,
         this.formGroup.get('middleName').value,
-        this.formGroup.get('birthdate').value?.toISOString(),
+        this.formatDate(this.formGroup.get('birthdate').value),
         isLocalCitizen,
         isLocalCitizen ? this.formGroup.get('socialCard').value : null,
         this.formGroup.get('identityDocumentType').value,
         this.formGroup.get('identityDocumentNumber').value,
-        this.formGroup.get('documentIssueDate').value?.toISOString(),
-        this.formGroup.get('documentExpiryDate').value?.toISOString(),
+        this.formatDate(this.formGroup.get('documentIssueDate').value),
+        this.formatDate(this.formGroup.get('documentExpiryDate').value),
         this.formGroup.get('documentIssuer').value,
         this.formGroup.get('gender').value,
         !!this.formGroup.get('addressMatches').value,
@@ -408,8 +422,25 @@ export class FamilyMemberFormComponent implements OnInit {
   dateRangeValidator(group: any): ValidationErrors | null {
     const fromCtrl = group.get('documentIssueDate');
     const toCtrl = group.get('documentExpiryDate');
-    const from = fromCtrl?.value;
-    const to = toCtrl?.value;
+
+    if (!fromCtrl || !toCtrl) {
+      return null;
+    }
+
+    const from = fromCtrl.value;
+    const to = toCtrl.value;
+
+    const isDefaultDate = (val: any) => {
+      if (!val) return true;
+      const d = new Date(val);
+      return !isNaN(d.getTime()) && d.getFullYear() <= 1;
+    };
+
+    if (isDefaultDate(from) || isDefaultDate(to)) {
+      if (fromCtrl.hasError('fromAfterTo')) fromCtrl.setErrors(null);
+      if (toCtrl.hasError('toBeforeFrom')) toCtrl.setErrors(null);
+      return null;
+    }
 
     if (from && to && from > to) {
       fromCtrl?.setErrors({ fromAfterTo: true });
