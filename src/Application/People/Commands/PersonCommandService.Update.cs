@@ -86,8 +86,8 @@ public partial class PersonCommandService
                 {
                     canEdit = true;
 
-                    if (person.VerificationStatus != VerificationStatus.None &&
-                        user.PreferredLanguage != request.PersonDetailsRequest.Basic.Name.Language)
+                    if (person.VerificationStatus != VerificationStatus.None && request.PersonDetailsRequest.Basic != null
+                        && user.PreferredLanguage != request.PersonDetailsRequest.Basic.Name.Language)
                     {
                         user.PreferredLanguage = request.PersonDetailsRequest.Basic.Name.Language;
                     }
