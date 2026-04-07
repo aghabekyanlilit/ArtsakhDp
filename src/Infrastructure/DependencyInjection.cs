@@ -78,6 +78,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IEmployeeService, EmployeeService>();
         builder.Services.AddScoped<IUserTokenService, UserTokenService>();
+        builder.Services.AddSingleton<ILocalizerService, LocalizerService>();
 
         builder.Services.AddHostedService<IdentityWorker>();
         builder.Services.AddHostedService<FileCleanupBackgroundService>();

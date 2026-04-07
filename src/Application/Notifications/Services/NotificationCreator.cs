@@ -23,7 +23,8 @@ public class NotificationCreator(
     IPersonQueryService personQueryService,
     IActionHistoryService actionHistoryService,
     INotificationHub notificationHub,
-    ICurrentUserService currentUserService)
+    ICurrentUserService currentUserService,
+    ILocalizerService localizerService)
     : INotificationCreator
 {
     private const int BatchSize = 300;
@@ -162,52 +163,50 @@ public class NotificationCreator(
                     userNotification.State = SendingState.Sent;
             }
 
-            // 2. Email
-            var emailBatch = batch
-                .Where(u => notification.SendingTypes.Contains(NotificationSendingType.Email.ToString()))
-                .Select(u => u.UserEmail!)
-                .ToList();
+            // 2 & 3. Email and SMS (Localized per user)
+            var userIdsInBatch = batch.Select(u => u.UserId).ToList();
+            var usersInBatch = await context.Users
+                .AsNoTracking()
+                .Where(u => userIdsInBatch.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.PreferredLanguage, cancellationToken);
 
-            if (emailBatch.Any())
+            foreach (var userNotification in batch)
             {
-                var success = await emailSenderService.SendEmailsAsync(
-                    emailBatch,
-                    notification.Title,
-                    notification.Title,
-                    notification.Body ?? string.Empty,
-                    cancellationToken
-                );
+                var preferredLang = usersInBatch.TryGetValue(userNotification.UserId, out var lang) ? lang : Language.Hy;
+                
+                // Determine Title and Body (Localized ONLY if it's an i18n key starting with 'nots.')
+                var translation = notification.Translations.FirstOrDefault(t => t.Language == preferredLang);
+                
+                var title = translation?.Title ?? 
+                            (notification.Title.StartsWith("nots.") 
+                                ? localizerService.Get(preferredLang, notification.Title, notification.Params) 
+                                : notification.Title);
+                
+                var body = translation?.Body ?? 
+                           ((notification.Body?.StartsWith("nots.") == true) 
+                               ? localizerService.Get(preferredLang, notification.Body ?? string.Empty, notification.Params) 
+                                : notification.Body ?? string.Empty);
 
-                foreach (var userNotification in batch)
+                // 2. Email
+                if (notification.SendingTypes.Contains(NotificationSendingType.Email.ToString()) && !string.IsNullOrWhiteSpace(userNotification.UserEmail))
                 {
-                    if (notification.SendingTypes.Contains(NotificationSendingType.Email.ToString()))
-                        userNotification.State = success ? SendingState.Sent : SendingState.Failed;
+                    var success = await emailSenderService.SendEmailsAsync(
+                        new List<string> { userNotification.UserEmail },
+                        title,
+                        title,
+                        body,
+                        cancellationToken
+                    );
+                    userNotification.State = success ? SendingState.Sent : SendingState.Failed;
                 }
-            }
 
-            // 3. SMS (Sms enumeration maps to "Sms" string)
-            if (notification.SendingTypes.Contains(NotificationSendingType.Sms.ToString()))
-            {
-                var userIdsInBatch = batch.Select(u => u.UserId).ToList();
-                var usersInBatch = await context.Users
-                    .AsNoTracking()
-                    .Where(u => userIdsInBatch.Contains(u.Id))
-                    .ToDictionaryAsync(u => u.Id, u => u.PreferredLanguage, cancellationToken);
-
-                foreach (var userNotification in batch)
+                // 3. SMS
+                if (notification.SendingTypes.Contains(NotificationSendingType.Sms.ToString()) && !string.IsNullOrWhiteSpace(userNotification.UserPhoneNumber))
                 {
-                    if (string.IsNullOrWhiteSpace(userNotification.UserPhoneNumber))
-                        continue;
-
-                    var lang = usersInBatch.TryGetValue(userNotification.UserId, out var l) ? l : Language.Hy;
-                    var translation = notification.Translations.FirstOrDefault(t => t.Language == lang);
-                    
-                    var title = translation?.Title ?? notification.Title;
-                    var body = translation?.Body ?? notification.Body;
-
                     var smsMessage = SmsMessageTemplate.GetNotificationMessage(title, body);
                     var smsResult = await smsSenderService.SendMessage(userNotification.UserPhoneNumber, smsMessage);
-
+                    // Note: If both Email and SMS are sent, the state reflects the last one. 
+                    // In real scenarios, you might want separate states per channel.
                     userNotification.State = smsResult.Success ? SendingState.Sent : SendingState.Failed;
                 }
             }
