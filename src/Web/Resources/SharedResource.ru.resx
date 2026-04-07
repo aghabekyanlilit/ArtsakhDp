@@ -253,7 +253,7 @@
     <value>Обязательное поле</value>
   </data>
   <data name="AccountLockout" xml:space="preserve">
-    <value>Аккаунт заблокирован</value>
+    <value>Ваш аккаунт временно заблокирован. Пожалуйста, повторите попытку позже или обратитесь в службу поддержки.</value>
   </data>
   <data name="UniqueUsername" xml:space="preserve">
     <value>Введённое имя пользователя уже используется</value>

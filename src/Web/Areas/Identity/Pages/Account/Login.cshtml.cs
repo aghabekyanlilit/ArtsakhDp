@@ -151,12 +151,7 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
             //    return Page();
             //}
 
-            if (await _userManager.IsLockedOutAsync(user))
-            {
-                _logger.LogWarning("User account locked out.");
-                ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
-                return Page();
-            }
+
 
             var remoteIp = HttpContext.Connection.RemoteIpAddress?.ToString();
 
@@ -233,7 +228,15 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
 
             if (result.IsLockedOut)
             {
-                _logger.LogWarning("User account locked out.");
+                var isPasswordValid = await _userManager.CheckPasswordAsync(user, Input.Password);
+                if (isPasswordValid)
+                {
+                    _logger.LogWarning("User account locked out.");
+                    ModelState.AddModelError("Input.Password",
+                        _sharedLocalizer.Get(ValidationMessage.AccountLockout));
+                    return Page();
+                }
+
                 ModelState.AddModelError("Input.Password",
                     _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
                 return Page();
