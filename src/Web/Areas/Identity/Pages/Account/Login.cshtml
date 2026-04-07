@@ -1,4 +1,4 @@
-﻿@page
+@page
 @using ArtsakhApp.Web.Services
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model ArtsakhApp.Web.Areas.Identity.Pages.Account.LoginModel
@@ -10,6 +10,54 @@
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
+<style>
+    .toast-container {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 10000;
+    }
+    .toast {
+        display: flex;
+        align-items: center;
+        min-width: 300px;
+        background: #ffffff;
+        color: #2e7d32;
+        padding: 16px 20px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border-left: 6px solid #4caf50;
+        margin-bottom: 15px;
+        transition: all 0.5s ease;
+        animation: slideIn 0.5s ease forwards, fadeOut 0.5s ease 4.5s forwards;
+    }
+    .toast-message {
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+    .toast .material-icons {
+        margin-right: 12px;
+        color: #4caf50;
+    }
+    @@keyframes slideIn {
+        from { transform: translateX(120%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @@keyframes fadeOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(120%); opacity: 0; }
+    }
+</style>
+
+<div class="toast-container">
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="toast" id="success-toast">
+            <span class="material-icons">check_circle</span>
+            <span class="toast-message">@Model.SuccessMessage</span>
+        </div>
+    }
+</div>
 
 <div class="auth-container">
     <div class="left-side-container">

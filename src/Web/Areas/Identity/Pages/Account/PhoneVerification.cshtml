@@ -47,7 +47,7 @@
             {
                 <div class="error-message">@ViewData["ErrorMessage"]</div>
             }
-            <button type="submit" class="btn-submit">@Localizer.Get("ContinueButton")</button>
+            <button id="submit" type="submit" class="btn-submit">@Localizer.Get("ContinueButton")</button>
         </form>
         <div class="flex-column gap-10">
             <div class="flex-center">
@@ -123,6 +123,7 @@
                 code += val;
             }
             document.getElementById('OtpCode').value = code;
+            document.getElementById('submit').disabled = true;
             return true;
         }
 
