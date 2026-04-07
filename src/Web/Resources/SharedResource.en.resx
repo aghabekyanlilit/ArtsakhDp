@@ -255,7 +255,7 @@
     <value>Required</value>
   </data>
   <data name="AccountLockout" xml:space="preserve">
-    <value>Account blocked</value>
+    <value>Your account is temporarily locked. Please try again later or contact support.</value>
   </data>
   <data name="UniqueUsername" xml:space="preserve">
     <value>The username you entered is already in use.</value>

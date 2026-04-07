@@ -254,7 +254,7 @@
     <value>Դաշտը պարտադիր է</value>
   </data>
   <data name="AccountLockout" xml:space="preserve">
-    <value>Հաշիվն արգելափակված է</value>
+    <value>Ձեր հաշիվը ժամանակավորապես արգելափակված է: Խնդրում ենք փորձել կրկին ավելի ուշ կամ կապվել աջակցության ծառայության հետ:</value>
   </data>
   <data name="UniqueUsername" xml:space="preserve">
     <value>Ձեր մուտքագրած օգտանունն արդեն օգտագործվում է։</value>

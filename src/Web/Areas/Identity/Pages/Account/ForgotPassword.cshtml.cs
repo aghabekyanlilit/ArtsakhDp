@@ -80,7 +80,7 @@ public class ForgotPassword(SignInManager<User> signInManager,
         if (user.DisableDate != null || await _userManager.IsLockedOutAsync(user))
         {
             ModelState.AddModelError("Input.Username",
-                _sharedLocalizer.Get(ValidationMessage.InvalidUsername));
+                _sharedLocalizer.Get(ValidationMessage.AccountLockout));
             return Page();
         }
         //var result = await mediator.Send(new RequestPasswordResetCommand(Input.Username), cancellationToken);
