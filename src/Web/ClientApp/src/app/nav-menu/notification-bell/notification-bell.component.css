@@ -48,6 +48,7 @@
   padding: 6px 16px;
   background-color: #005cbb0d;
   border-radius: 8px;
+  min-height: 70px;
 }
 
 .notification-content {
@@ -61,6 +62,7 @@
   white-space: normal;
   word-wrap: break-word;
   overflow-wrap: anywhere;
+  color: #05274a;
 }
 
 .item-title strong {
@@ -89,9 +91,10 @@
 }
 
 .item-date {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   padding-top: 5px;
-  color: #666;
+  color: #5c5c5c;
+  font-weight: 400;
 }
 
 .see-details-link {
