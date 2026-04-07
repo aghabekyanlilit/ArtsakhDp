@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Extensions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
@@ -42,7 +42,8 @@ public class NotificationReader(
                 t.Created,
                 t.UserNotifications.Count(),
                 t.SendingTypes.ToNotificationSendingTypeEnum(),
-                null))
+                null,
+                t.Params))
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
     }
     //private IQueryable<Notification> FilterOwnershipByRoles(
@@ -251,7 +252,8 @@ public class NotificationReader(
                 notification.Created,
                 null,
                 notification.SendingTypes.ToNotificationSendingTypeEnum(),
-                null
+                null,
+                notification.Params
             );
         }
 
@@ -331,7 +333,8 @@ public class NotificationReader(
             notification.Created,
             null,
             notification.SendingTypes.ToNotificationSendingTypeEnum(),
-            userFilterResponse
+            userFilterResponse,
+            notification.Params
         );
     }
 

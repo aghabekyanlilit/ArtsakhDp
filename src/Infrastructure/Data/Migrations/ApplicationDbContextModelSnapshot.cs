@@ -392,6 +392,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<Guid?>("NotificationUserFilterId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Params")
+                        .HasColumnType("jsonb");
+
                     b.PrimitiveCollection<string[]>("SendingTypes")
                         .IsRequired()
                         .HasColumnType("text[]");

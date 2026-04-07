@@ -822,7 +822,17 @@
     "sendWhom": "Ուղարկել ում",
     "body": "Նկարագրություն",
     "techMaintenance": "Տեխնիկական ծանուցումներ",
-    "notNots": "Տեխնիկական ծանուցումներ դեռ չկան"
+    "notNots": "Տեխնիկական ծանուցումներ դեռ չկան",
+    "verificationApprovedTitle": "Հաստատումը կատարված է",
+    "verificationApprovedBody": "Ձեր հաստատումը հաջողությամբ կատարվել է:",
+    "verificationRejectedTitle": "Հաստատումը մերժված է",
+    "verificationRejectedBody": "Ձեր հաստատումը մերժվել է: Պատճառ՝ {{reason}}",
+    "verificationRejectedBodyNoReason": "Ձեր հաստատումը մերժվել է:",
+    "familyApprovedTitle": "Ընտանիքի անդամի հաստատումը կատարված է",
+    "familyApprovedBody": "{{name}}-ի հաստատումը հաջողությամբ կատարվել է:",
+    "familyRejectedTitle": "Ընտանիքի անդամի հաստատումը մերժված է",
+    "familyRejectedBody": "{{name}}-ի հաստատումը մերժվել է: Պատճառ՝ {{reason}}",
+    "familyRejectedBodyNoReason": "{{name}}-ի հաստատումը մերժվել է:"
   },
   "startDate": "Սկիզբ",
   "endDate": "Ավարտ",

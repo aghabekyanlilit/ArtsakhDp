@@ -10,5 +10,6 @@ public record NotificationResponse(
     DateTimeOffset Created,
     int? ReceiversCount,
     IEnumerable<NotificationSendingType> SendingTypes,
-    NotificationUserFilterResponse? UserFilter = null
+    NotificationUserFilterResponse? UserFilter = null,
+    Dictionary<string, object>? Params = null
 );

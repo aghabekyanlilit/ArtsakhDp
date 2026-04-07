@@ -1,11 +1,11 @@
 <div *ngIf="!!notification()" class="note-container">
   <div>
-    <div class="note-title">{{ notification().title }}</div>
+    <div class="note-title">{{ notification().title | notificationTranslate:notification().params }}</div>
     <div class="note-date">
       {{ notification().created | date: "dd/MM/yyyy HH:mm" }}
     </div>
   </div>
-  <div [innerHTML]="safeNotificationDescription"></div>
+  <div [innerHTML]="safeNotificationDescription()"></div>
   <div>
     <div class="receivers-criteria">
       <span> {{ "notifications.receiversCriteria" | translate }}: </span>

@@ -33,7 +33,7 @@ public class NotificationCreator(
     {
         var users = personQueryService.GetUsersForNotification(request.Query);
 
-        var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
+        var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes, request.Params);
 
         notification.Category = NotificationCategory.Personal;
         notification.TargetUserType = NotificationTargetUserType.Customer;
@@ -88,7 +88,7 @@ public class NotificationCreator(
     public async Task<Guid> CreateByUsersAsync(CreateNotificationByUsersCommand request,
       CancellationToken cancellationToken)
     {
-        var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes);
+        var notification = CreateNotificationEntity(request.Title, request.Body, request.SendingTypes, request.Params);
 
         notification.UserNotifications = await context.Users
             .Where(u => request.UserIds.Contains(u.Id))
@@ -116,7 +116,7 @@ public class NotificationCreator(
         return notification.Id;
     }
 
-    private Notification CreateNotificationEntity(string title, string? body, ISet<NotificationSendingType> sendingTypes)
+    private Notification CreateNotificationEntity(string title, string? body, ISet<NotificationSendingType> sendingTypes, Dictionary<string, object>? parameters)
     {
         var sendingTypesList = sendingTypes
             .Select(s => s.ToString())
@@ -130,6 +130,7 @@ public class NotificationCreator(
         {
             Title = title,
             Body = body,
+            Params = parameters,
             SendingTypes = sendingTypesList
         };
     }
@@ -147,7 +148,8 @@ public class NotificationCreator(
                 CreatedAt: notification.Created,
                 StartDate: notification.StartDate,
                 EndDate: notification.EndDate,
-                Category: notification.Category
+                Category: notification.Category,
+                Params: notification.Params
             );
 
             // 1. InApp
@@ -216,7 +218,7 @@ public class NotificationCreator(
 
     public async Task<Guid> CreateForUserAsync(CreateNotificationForUserCommand command, CancellationToken cancellationToken)
     {
-        var notification = CreateNotificationEntity(command.Title, command.Body, command.SendingTypes);
+        var notification = CreateNotificationEntity(command.Title, command.Body, command.SendingTypes, command.Params);
 
         notification.Category = NotificationCategory.Personal;
         notification.TargetUserType = NotificationTargetUserType.Customer;

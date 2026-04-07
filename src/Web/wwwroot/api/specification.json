@@ -14026,6 +14026,11 @@
           },
           "query": {
             "$ref": "#/components/schemas/GetPeopleForNotificationQuery"
+          },
+          "params": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {}
           }
         }
       },
@@ -14176,6 +14181,11 @@
             "items": {
               "type": "string"
             }
+          },
+          "params": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {}
           }
         }
       },
@@ -14232,6 +14242,11 @@
                 "$ref": "#/components/schemas/NotificationUserFilterResponse"
               }
             ]
+          },
+          "params": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {}
           }
         }
       },
@@ -14461,6 +14476,11 @@
             "items": {
               "$ref": "#/components/schemas/NotificationSendingType"
             }
+          },
+          "params": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {}
           }
         }
       },
@@ -14567,6 +14587,11 @@
             "type": "string",
             "nullable": true
           },
+          "params": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {}
+          },
           "isRead": {
             "type": "boolean"
           },
@@ -14618,6 +14643,11 @@
           "body": {
             "type": "string",
             "nullable": true
+          },
+          "params": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {}
           },
           "startDate": {
             "type": "string",
@@ -14726,6 +14756,11 @@
           "body": {
             "type": "string",
             "nullable": true
+          },
+          "params": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {}
           },
           "fullName": {
             "type": "string"

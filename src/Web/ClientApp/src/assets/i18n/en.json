@@ -821,7 +821,17 @@
     "sendWhom": "Send whom",
     "body": "Body",
     "techMaintenance": "Technical Notifications",
-    "notNots": "There are no technical notifications yet"
+    "notNots": "There are no technical notifications yet",
+    "verificationApprovedTitle": "Verification Approved",
+    "verificationApprovedBody": "Your verification has been successfully approved.",
+    "verificationRejectedTitle": "Verification Rejected",
+    "verificationRejectedBody": "Your verification has been rejected. Reason: {{reason}}",
+    "verificationRejectedBodyNoReason": "Your verification has been rejected.",
+    "familyApprovedTitle": "Family Member Verification Approved",
+    "familyApprovedBody": "Verification for {{name}} has been successfully approved.",
+    "familyRejectedTitle": "Family Member Verification Rejected",
+    "familyRejectedBody": "Verification for {{name}} has been rejected. Reason: {{reason}}",
+    "familyRejectedBodyNoReason": "Verification for {{name}} has been rejected."
   },
   "startDate": "Start date",
   "endDate": "End date",

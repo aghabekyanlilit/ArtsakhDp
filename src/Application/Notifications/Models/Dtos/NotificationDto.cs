@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.Notifications.Models.Dtos;
 
@@ -9,5 +9,6 @@ public record NotificationDto(
     DateTimeOffset CreatedAt,
     DateTimeOffset? StartDate,
     DateTimeOffset? EndDate,
-    NotificationCategory Category
+    NotificationCategory Category,
+    Dictionary<string, object>? Params = null
 );

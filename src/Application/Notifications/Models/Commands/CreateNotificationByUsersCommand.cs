@@ -7,4 +7,5 @@ public record CreateNotificationByUsersCommand(
     string Title,
     string? Body,
     ISet<NotificationSendingType> SendingTypes,
-    ISet<string> UserIds);
+    ISet<string> UserIds,
+    Dictionary<string, object>? Params = null);
