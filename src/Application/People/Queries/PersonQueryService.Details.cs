@@ -215,7 +215,7 @@ public partial class PersonQueryService
                 cancellationToken);
         }
 
-        if (query.PersonId == null && query.Language == null)
+        if (query.Language == null)
         {
             var user = await context.Users
                .AsNoTracking()
@@ -223,16 +223,10 @@ public partial class PersonQueryService
                {
                    u.PersonId,
                    u.PreferredLanguage,
-                   u.PhoneNumber,
-                   u.Email
                })
                .FirstOrDefaultAsync(u => u.PersonId == id, cancellationToken);
 
             query.Language = user?.PreferredLanguage;
-        }
-        else if (currentUserService.IsEmployee())
-        {
-            // user will be fetched again later if needed or already fetched in the block above
         }
 
         var personData = await context.People

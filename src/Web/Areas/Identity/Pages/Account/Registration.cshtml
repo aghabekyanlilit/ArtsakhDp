@@ -210,6 +210,54 @@
         const passwordWeakMsg = '@Html.Raw(Localizer.Get("PasswordWeakStrength"))';
         const passwordMediumMsg = '@Html.Raw(Localizer.Get("PasswordMediumStrength"))';
         const passwordStrongMsg = '@Html.Raw(Localizer.Get("PasswordStrongStrength"))';
+        const nameMessages = {
+            'hy': '@Html.Raw(Localizer.Get("AcceptedLanguageHy"))',
+            'en': '@Html.Raw(Localizer.Get("AcceptedLanguageEn"))',
+            'ru': '@Html.Raw(Localizer.Get("AcceptedLanguageRu"))'
+        };
+
+        const nameRegex = {
+            'hy': /^[Ա-Ֆա-ֆև\s-]+$/,
+            'en': /^[A-Za-z\s-]+$/,
+            'ru': /^[А-Яа-яЁё\s-]+$/
+        };
+
+        const firstNameInput = document.querySelector("input[name='RegistrationModel.FirstName']");
+        const lastNameInput = document.querySelector("input[name='RegistrationModel.LastName']");
+        const middleNameInput = document.querySelector("input[name='RegistrationModel.MiddleName']");
+        const languageSelect = document.querySelector("select[name='RegistrationModel.Language']");
+
+        function validateNameInput(input) {
+            const lang = languageSelect.value;
+            const regex = nameRegex[lang];
+            const message = nameMessages[lang];
+            const errorSpan = input.closest('.form-field').querySelector('.error-message');
+            
+            if (input.value.trim() && regex && !regex.test(input.value)) {
+                errorSpan.textContent = message;
+                input.closest('.form-field').classList.add("invalid-field");
+                return false;
+            } else {
+                if (Object.values(nameMessages).includes(errorSpan.textContent)) {
+                    errorSpan.textContent = "";
+                    input.closest('.form-field').classList.remove("invalid-field");
+                }
+                return true;
+            }
+        }
+
+        [firstNameInput, lastNameInput, middleNameInput].forEach(field => {
+            if (field) {
+                field.addEventListener("input", () => validateNameInput(field));
+                field.addEventListener("blur", () => validateNameInput(field));
+            }
+        });
+
+        languageSelect.addEventListener("change", () => {
+            [firstNameInput, lastNameInput, middleNameInput].forEach(field => {
+                if (field && field.value.trim()) validateNameInput(field);
+            });
+        });
 
         const clearError = () => {
             if (errorSpan) {
@@ -262,9 +310,8 @@
             let hasError = false;
 
             clearError();
-            const termsErrorSpan = document.getElementById("terms-error");
-                if (termsErrorSpan) {
-                    termsErrorSpan.textContent = "";
+            if (termsErrorSpan) {
+                termsErrorSpan.textContent = "";
             }
 
             const val = phoneInput.value.trim();
@@ -279,6 +326,12 @@
             if (!validateTerms()) {
                 hasError = true;
             }
+
+            [firstNameInput, lastNameInput, middleNameInput].forEach(field => {
+                if (field && !validateNameInput(field)) {
+                    hasError = true;
+                }
+            });
 
             if (hasError) {
                 console.log("Form has errors, preventing submission");

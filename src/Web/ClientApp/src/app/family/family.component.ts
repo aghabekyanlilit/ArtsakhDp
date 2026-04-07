@@ -14,7 +14,7 @@ import {
   ActionType
 } from "../web-api-client";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {concatMap, filter, finalize, of, Subject} from "rxjs";
+import {concatMap, filter, finalize, merge, of, Subject} from "rxjs";
 import {LoaderComponent} from "../shared/loader/loader.component";
 import {AsyncPipe, DatePipe, NgClass, NgIf} from "@angular/common";
 import {MatTooltip} from "@angular/material/tooltip";
@@ -59,29 +59,36 @@ export class FamilyComponent implements OnInit{
   family = signal<FamilyPageResponse>(null);
   participantsInOtherFamilies = signal<FamilyParticipationResponse[]>([]);
 
-  ngOnInit(){
-    const lang = !this.isCustomer ? this.#languageSupport.currentLanguageEnum : undefined;
-
-    this.#personRelationships.personRelationships_GetFamilyPage(this.id() ?? null, lang).pipe(
-
+  ngOnInit() {
+    merge(
+      of(void 0),
+      this.#translate.onLangChange,
+      this.refreshFamilyMembers$
+    ).pipe(
       takeUntilDestroyed(this.#destroy),
-      tap(res => {
-        this.family.set(res)
-        const fullName = `${res.head.firstName} ${res.head.lastName}`;
-        this.#breadcrumb.setPersonName(fullName)
-      }),
-      concatMap(() =>
-        this.#personRelationships.personRelationships_GetPersonFamilyParticipations(this.id() ?? null)),
-      tap(res => {
-        this.participantsInOtherFamilies.set(res);
-        this.isLoading.set(false);
-      }),
-      catchError(error => {
-        this.isLoading.set(false);
-        this.#snackbar.error(error.code);
-        return of(null);
+      tap(() => this.isLoading.set(true)),
+      switchMap(() => {
+        const lang = !this.isCustomer ? this.#languageSupport.currentLanguageEnum : undefined;
+
+        return this.#personRelationships.personRelationships_GetFamilyPage(this.id() ?? null, lang).pipe(
+          tap(res => {
+            this.family.set(res)
+            const fullName = `${res.head.firstName} ${res.head.lastName}`;
+            this.#breadcrumb.setPersonName(fullName)
+          }),
+          concatMap(() =>
+            this.#personRelationships.personRelationships_GetPersonFamilyParticipations(this.id() ?? null)),
+          tap(res => {
+            this.participantsInOtherFamilies.set(res);
+          }),
+          catchError(error => {
+            this.#snackbar.error(error.code);
+            return of(null);
+          }),
+          finalize(() => this.isLoading.set(false))
+        );
       })
-    ).subscribe()
+    ).subscribe();
   }
 
   get isCustomer() {

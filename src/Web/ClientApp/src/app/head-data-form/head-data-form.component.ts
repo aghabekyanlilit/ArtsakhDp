@@ -23,7 +23,18 @@ import {
 import { NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { catchError, EMPTY, finalize, map, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
+import {
+  catchError,
+  EMPTY,
+  finalize,
+  map,
+  startWith,
+  Subject,
+  switchMap,
+  take,
+  takeUntil,
+  tap,
+} from 'rxjs';
 import { SnackbarService } from '../core/services/snackbar.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
@@ -651,12 +662,19 @@ export class HeadDataFormComponent implements OnInit {
   }
 
   subscribeToLanguageChanges() {
-    this.formGroup
-      .get('language')
-      .valueChanges.pipe(
+    const languageControl = this.formGroup.get('language');
+    if (!languageControl) return;
+
+    languageControl.valueChanges
+      .pipe(
         takeUntil(this._onDestroy),
+        startWith(languageControl.value),
         tap((res) => {
-          if (this.formGroup.get('language').dirty) {
+          if (res === undefined || res === null || res === '') {
+            return;
+          }
+
+          if (languageControl.dirty) {
             this.formGroup.get('firstName').reset();
             this.formGroup.get('lastName').reset();
             this.formGroup.get('middleName').reset();

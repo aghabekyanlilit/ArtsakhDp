@@ -79,12 +79,17 @@
 
     function moveToNext(index) {
         const current = document.getElementById('otp-' + index);
+        current.value = current.value.replace(/\s/g, '');
         if (current.value.length === 1 && index < 5) {
             document.getElementById('otp-' + (index + 1)).focus();
         }
     }
 
     function moveToPrev(e, index) {
+        if (e.key === " ") {
+            e.preventDefault();
+            return;
+        }
         const current = document.getElementById('otp-' + index);
         if (e.key === "Backspace" && current.value === "" && index > 0) {
             document.getElementById('otp-' + (index - 1)).focus();
@@ -116,6 +121,7 @@
             code += val;
         }
         document.getElementById('OtpCode').value = code;
+        document.getElementById('submit').disabled = true;
         return true;
     }
 

@@ -47,7 +47,7 @@
             {
                 <div class="error-message">@ViewData["ErrorMessage"]</div>
             }
-            <button type="submit" class="btn-submit">@Localizer.Get("ContinueButton")</button>
+            <button id="submit" type="submit" class="btn-submit">@Localizer.Get("ContinueButton")</button>
         </form>
         <div class="flex-column gap-10">
             <div class="flex-center">
@@ -88,10 +88,15 @@
 
         function moveToNext(i) {
             const current = document.getElementById(`otp-${i}`);
+            current.value = current.value.replace(/\s/g, '');
             if (current.value.length === 1 && i < 5) document.getElementById(`otp-${i + 1}`).focus();
         }
 
         function moveToPrev(e, i) {
+            if (e.key === " ") {
+                e.preventDefault();
+                return;
+            }
             const current = document.getElementById(`otp-${i}`);
             if (e.key === "Backspace" && current.value === "" && i > 0) {
                 document.getElementById(`otp-${i - 1}`).focus();
@@ -118,6 +123,7 @@
                 code += val;
             }
             document.getElementById('OtpCode').value = code;
+            document.getElementById('submit').disabled = true;
             return true;
         }
 

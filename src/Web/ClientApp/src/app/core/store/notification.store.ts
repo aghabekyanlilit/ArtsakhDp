@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal, effect } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { of, startWith, switchMap, tap } from 'rxjs';
+import { of, startWith, Subscription, switchMap, tap } from 'rxjs';
 
 import {
   Language,
@@ -28,6 +28,7 @@ export class NotificationStore {
   readonly #isLoading = signal(false);
   readonly #totalCount = signal(0);
   readonly #hubReceivedCount = signal(0);
+  #loadSubscription?: Subscription;
 
   readonly #filterType = signal<NotificationFilterType>(NotificationFilterType.All);
   readonly currentFilter = this.#filterType.asReadonly();
@@ -172,21 +173,25 @@ export class NotificationStore {
   }
 
   loadPage(isInitial = false) {
-    if (this.#isLoading()) return;
-    if (!isInitial && this.#totalCount() > 0 && !this.hasMore()) return;
-
     if (isInitial) {
+      if (this.#loadSubscription) {
+        this.#loadSubscription.unsubscribe();
+      }
+      this.#isLoading.set(false);
       this.#pageNumber.set(1);
       this.#hubReceivedCount.set(0);
       this.#notifications.set([]);
       this.#totalCount.set(0);
+    } else {
+      if (this.#isLoading()) return;
+      if (this.#totalCount() > 0 && !this.hasMore()) return;
     }
 
     this.#isLoading.set(true);
 
     const skipCount = (this.#pageNumber() - 1) * this.#pageSize + this.#hubReceivedCount();
 
-    this.#notificationApi
+    this.#loadSubscription = this.#notificationApi
       .notifications_GetUserNotifications(skipCount, this.#filterType(), 1, this.#pageSize)
       .pipe(
         takeUntilDestroyed(this.#destroyRef),
@@ -201,10 +206,12 @@ export class NotificationStore {
           this.#totalCount.set(response.totalCount ?? 0);
           this.#pageNumber.update((p) => p + 1);
           this.#isLoading.set(false);
+          this.#loadSubscription = undefined;
         }),
         catchError((err) => {
           console.error('Notification Load Failed', err);
           this.#isLoading.set(false);
+          this.#loadSubscription = undefined;
           return of(null);
         }),
       )

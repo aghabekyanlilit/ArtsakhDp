@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Application.VerificationCodes.Models.Commands;
 using ArtsakhApp.Domain.Enums;
@@ -94,6 +94,7 @@ public class EmailVerification : PageModel
             {
                 TempData.Remove("ResendTime");
                 TempData.Remove("SubscriberId");
+                TempData["SuccessMessage"] = _sharedLocalizer.Get("EmailConfirmedSuccess");
                 return RedirectToPage("./Login");
             }
 

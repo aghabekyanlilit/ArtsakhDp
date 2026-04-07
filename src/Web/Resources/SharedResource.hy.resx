@@ -326,13 +326,13 @@
     <value>Հաստատել</value>
   </data>
   <data name="AcceptedLanguageEn" xml:space="preserve">
-    <value>Դաշտը կարող է պարունակել միայն անգլերեն տառեր, բացատներ և գծիկներ։</value>
+    <value>Դաշտը կարող է պարունակել միայն անգլերեն տառեր։</value>
   </data>
   <data name="AcceptedLanguageRu" xml:space="preserve">
-    <value>Դաշտը կարող է պարունակել միայն ռուսերեն տառեր, բացատներ և գծիկներ։</value>
+    <value>Դաշտը կարող է պարունակել միայն ռուսերեն տառեր։</value>
   </data>
   <data name="AcceptedLanguageHy" xml:space="preserve">
-    <value>Դաշտը կարող է պարունակել միայն հայերեն տառեր, բացատներ և գծիկներ։</value>
+    <value>Դաշտը կարող է պարունակել միայն հայերեն տառեր։</value>
   </data>
   <data name="PasswordHint" xml:space="preserve">
     <value>Գաղտնաբառը պետք է լինի առնվազն 8 նիշ երկարությամբ և պարունակի առնվազն մեկ մեծատառ, մեկ փոքրատառ, մեկ թիվ և մեկ հատուկ նշան (օրինակ՝ !, @, #, $):</value>
@@ -408,5 +408,14 @@
   </data>
   <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
     <value>Այս օգտատիրոջ գաղտնաբառի վերականգնումը հնարավոր չէ, քանի որ նա ապաակտիվացված է:</value>
+  </data>
+  <data name="EmailConfirmedSuccess" xml:space="preserve">
+    <value>Էլ. հասցեն հաջողությամբ հաստատվել է:</value>
+  </data>
+  <data name="PhoneConfirmedSuccess" xml:space="preserve">
+    <value>Հեռախոսահամարը հաջողությամբ հաստատվել է:</value>
+  </data>
+  <data name="InvalidNameForSelectedLanguage" xml:space="preserve">
+    <value>Անունը պետք է պարունակի միայն հայերեն տառեր:</value>
   </data>
 </root>

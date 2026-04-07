@@ -411,4 +411,13 @@
   <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
     <value>Невозможно сбросить пароль деактивированного сотрудника.</value>
   </data>
+  <data name="EmailConfirmedSuccess" xml:space="preserve">
+    <value>Электронная почта успешно подтверждена.</value>
+  </data>
+  <data name="PhoneConfirmedSuccess" xml:space="preserve">
+    <value>Номер телефона успешно подтвержден.</value>
+  </data>
+  <data name="InvalidNameForSelectedLanguage" xml:space="preserve">
+    <value>Имя должно содержать только русские буквы.</value>
+  </data>
 </root>

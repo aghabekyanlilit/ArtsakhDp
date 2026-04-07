@@ -40,14 +40,8 @@
             <div>
                 <img src="~/images/applogo.svg" alt="logo" height="60" />
             </div>
-            <form method="get" asp-page-handler="ChangeLanguage">
-                @foreach (var query in Context.Request.Query)
-                {
-                    if (query.Key != "culture" && query.Key != "handler")
-                    {
-                        <input type="hidden" name="@query.Key" value="@query.Value" />
-                    }
-                }
+            <form method="post" asp-controller="Home" asp-action="SetLanguage">
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
                 <select name="culture" onchange="this.form.submit()">
                     <option value="en" selected="@IsSelected("en")">English</option>
                     <option value="ru" selected="@IsSelected("ru")">Русский</option>

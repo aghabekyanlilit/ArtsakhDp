@@ -5,9 +5,17 @@
         <div class="mat-headline-medium">
           {{ 'landType.' + LandType[land.landType] | translate }}
         </div>
-        <span [matTooltip]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''">
-          <button mat-mini-fab *ngIf="edit" (click)="navigateToEdit(land.id)"
-                  [disabled]="!isApprovedCustomer && !isAdmin">
+        <span
+          [matTooltip]="
+            !isApprovedCustomer && !isAdmin ? ('lostProperties.notApprovedTooltip' | translate) : ''
+          "
+        >
+          <button
+            mat-mini-fab
+            *ngIf="edit"
+            (click)="navigateToEdit(land.id)"
+            [disabled]="!isApprovedCustomer && !isAdmin"
+          >
             <mat-icon class="material-icons-outlined">edit</mat-icon>
           </button>
         </span>
@@ -21,7 +29,7 @@
         >
         </app-verification-status>
       }
-      <div class="flex-row gap-10" *ngIf="isAdmin">
+      <div class="flex-row gap-10">
         <mat-icon color="primary" class="material-icons-outlined">label</mat-icon>
         <div class="mat-body-large">{{ land.code || '-' }}</div>
       </div>

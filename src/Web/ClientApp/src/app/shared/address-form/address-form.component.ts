@@ -224,6 +224,10 @@ export class AddressFormComponent implements OnInit {
         takeUntil(this.#requestDestroy$),
         takeUntilDestroyed(this.destroyRef),
         tap((provinces) => {
+          if (!this.formGroup.get('republicId')?.value) {
+            this.provinces = [];
+            return;
+          }
           this.provinces = provinces;
 
           const currentProvinceId = this.formGroup.get('provinceId')?.value;
@@ -245,12 +249,15 @@ export class AddressFormComponent implements OnInit {
         takeUntil(this.#requestDestroy$),
         takeUntilDestroyed(this.destroyRef),
         tap((communities) => {
+          if (!this.formGroup.get('provinceId')?.value) {
+            this.communities = [];
+            return;
+          }
           this.communities = communities;
 
           const currentCommunityId = this.formGroup.get('communityId')?.value;
           if (currentCommunityId) {
             this.addressName.community = this.communities.find(
-
               (p: CommunityResponse) => p.id == currentCommunityId,
             )?.name;
             this.addressChanges.emit(this.addressName);
@@ -261,7 +268,13 @@ export class AddressFormComponent implements OnInit {
   }
 
   clearValue(controlName: string) {
-    this.formGroup.get(controlName).setValue(undefined);
+    const control = this.formGroup.get(controlName);
+    control?.reset(null);
+  }
+
+  showClear(controlName: string): boolean {
+    const control = this.formGroup.get(controlName);
+    return !!control && control.value != null && control.dirty;
   }
 
   protected readonly RepublicFilter = RepublicFilter;

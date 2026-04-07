@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Domain.Enums;
+using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ArtsakhApp.Application._Common.Exceptions;
@@ -97,7 +97,13 @@ public class PhoneVerification : PageModel
                 TempData.Remove("ResendTime");
                 TempData.Remove("SubscriberId");
 
-                return !tempUserData.EmailConfirmed ? RedirectToPage("./EmailVerification") : (IActionResult)RedirectToPage("./Login");
+                if (tempUserData.EmailConfirmed)
+                {
+                    TempData["SuccessMessage"] = _sharedLocalizer.Get("PhoneConfirmedSuccess");
+                    return RedirectToPage("./Login");
+                }
+
+                return RedirectToPage("./EmailVerification");
             }
 
             ViewData["ErrorMessage"] = _sharedLocalizer.Get(response?.Error?.Code ?? "UnexpectedError");
