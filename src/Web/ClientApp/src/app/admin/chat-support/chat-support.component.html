@@ -44,7 +44,7 @@
                       />
                       <div class="flex-column">
                         <div class="mat-label-large name">
-                          {{ item.displayName }}
+                          {{ getConversationTitle(item) }}
                           @if (item.participant.status === UserConversationStatus.Blocked) {
                             <span class="status-indicator blocked">
                               ({{ 'supportChat.blocked' | translate }})
@@ -109,7 +109,7 @@
                         />
                         <div class="flex-column">
                           <div class="mat-label-large name">
-                            {{ item.displayName }}
+                            {{ getConversationTitle(item) }}
 
                             @if (item.participant.status === UserConversationStatus.Blocked) {
                               <span class="status-indicator blocked">

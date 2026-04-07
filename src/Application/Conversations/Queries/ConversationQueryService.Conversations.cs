@@ -2,8 +2,10 @@ using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -185,6 +187,16 @@ public partial class ConversationQueryService
                     Id = c.Conversation.Id,
                     Type = c.Conversation.Type,
                     DisplayName = displayName,
+                    DisplayNameTranslations = c.OtherParticipant?.EmployeeProfile != null
+                        ? GetEmployeeTranslations(c.OtherParticipant.EmployeeProfile)
+                        : c.OtherParticipant?.Translations
+                            .Select(t => new PersonTranslationResponse
+                            {
+                                Language = LanguageHelper.FromCode(t.Language),
+                                FirstName = t.FirstName,
+                                LastName = t.LastName,
+                                MiddleName = t.MiddleName
+                            }).ToList(),
                     GroupPhoto = groupPhoto,
                     CreatedAt = c.Conversation.CreatedAt,
                     Participant = c.Conversation.Type == ConversationType.Group ? null : new ParticipantResponse
@@ -205,7 +217,15 @@ public partial class ConversationQueryService
                         SenderName = senderName,
                         Body = displayBody,
                         CreatedAt = c.LastMessage.CreatedAt,
-                        IsSystemMessage = c.LastMessage.IsSystemMessage
+                        IsSystemMessage = c.LastMessage.IsSystemMessage,
+                        SenderTranslations = c.LastMessage.SenderPersonTranslations?
+                            .Select(t => new PersonTranslationResponse
+                            {
+                                Language = LanguageHelper.FromCode(t.Language),
+                                FirstName = t.FirstName,
+                                LastName = t.LastName,
+                                MiddleName = t.MiddleName
+                            }).ToList()
                     },
                     UnreadMessagesCount = c.LastMessage == null
                         ? 0
@@ -416,6 +436,14 @@ public partial class ConversationQueryService
                 Id = chat?.Id ?? Guid.Empty,
                 Type = ConversationType.Direct,
                 DisplayName = displayName,
+                DisplayNameTranslations = u.Translations
+                            .Select(t => new PersonTranslationResponse
+                            {
+                                Language = LanguageHelper.FromCode(t.Language),
+                                FirstName = t.FirstName,
+                                LastName = t.LastName,
+                                MiddleName = t.MiddleName
+                            }).ToList(),
                 CreatedAt = chat?.CreatedAt ?? DateTimeOffset.UtcNow,
 
                 Participant = new ParticipantResponse
@@ -455,5 +483,15 @@ public partial class ConversationQueryService
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? DateTimeOffset.MinValue)
             .ThenBy(c => c.DisplayName)
             .ToList();
+    }
+
+    private static List<PersonTranslationResponse> GetEmployeeTranslations(EmployeeProfile employee)
+    {
+        return new List<PersonTranslationResponse>
+        {
+            new PersonTranslationResponse { Language = Language.Hy, FirstName = employee.FirstName, LastName = employee.LastName },
+            new PersonTranslationResponse { Language = Language.Ru, FirstName = employee.FirstName, LastName = employee.LastName },
+            new PersonTranslationResponse { Language = Language.En, FirstName = employee.FirstName, LastName = employee.LastName }
+        };
     }
 }

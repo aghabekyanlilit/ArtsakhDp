@@ -11803,6 +11803,13 @@
             "type": "string",
             "nullable": true
           },
+          "senderTranslations": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/PersonTranslationResponse"
+            }
+          },
           "body": {
             "type": "string"
           },
@@ -11819,6 +11826,24 @@
           },
           "isSystemMessage": {
             "type": "boolean"
+          }
+        }
+      },
+      "PersonTranslationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": "string"
           }
         }
       },
@@ -12078,6 +12103,13 @@
           "displayName": {
             "type": "string",
             "nullable": true
+          },
+          "displayNameTranslations": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/PersonTranslationResponse"
+            }
           },
           "groupPhoto": {
             "nullable": true,
@@ -14869,6 +14901,14 @@
           "isUser": {
             "type": "boolean"
           },
+          "accountStatus": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AccountStatus"
+              }
+            ]
+          },
           "conversationId": {
             "type": "string",
             "format": "guid",
@@ -14886,6 +14926,22 @@
         "enum": [
           1,
           2
+        ]
+      },
+      "AccountStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Active",
+          "Locked",
+          "MessageLockout",
+          "Blocked"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3
         ]
       },
       "PersonDetailBaseResponse": {
@@ -15060,24 +15116,6 @@
             "items": {
               "$ref": "#/components/schemas/PersonTranslationResponse"
             }
-          }
-        }
-      },
-      "PersonTranslationResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "language": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "middleName": {
-            "type": "string"
           }
         }
       },

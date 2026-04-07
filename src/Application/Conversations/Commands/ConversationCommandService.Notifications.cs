@@ -1,16 +1,27 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace ArtsakhApp.Application.Conversations;
 
 public partial class ConversationCommandService
 {
+    private class PersonTranslationInternalDto
+    {
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
+        public string? MiddleName { get; set; }
+        public string? Language { get; set; }
+    }
+
     private async Task NotifyParticipants(
         Conversation conversation,
         ChatMessage message,
@@ -77,7 +88,13 @@ public partial class ConversationCommandService
                               IsAdmin = context.AspNetUserRoles.Any(ur =>
                                   ur.UserId == u.Id &&
                                   context.AspNetRoles.Any(r => r.Id == ur.RoleId && r.Name == Roles.SuperAdmin)),
-                              Translations = u.Person != null ? u.Person.PersonTranslations : null
+                              Translations = u.Person != null ? u.Person.PersonTranslations.Select(t => new PersonTranslationInternalDto
+                              {
+                                  FirstName = t.FirstName,
+                                  LastName = t.LastName,
+                                  MiddleName = t.MiddleName,
+                                  Language = t.Language
+                              }) : null
                           }).FirstOrDefaultAsync(ct);
 
         if (data == null) return null;
@@ -94,12 +111,29 @@ public partial class ConversationCommandService
             body = await HydrateSystemMessageBodyAsync(body, data.SenderId, senderName, ct);
         }
 
+        List<PersonTranslationResponse>? senderTranslations = null;
+        if (data.Translations != null)
+        {
+            senderTranslations = new List<PersonTranslationResponse>();
+            foreach (var t in data.Translations)
+            {
+                senderTranslations.Add(new PersonTranslationResponse
+                {
+                    FirstName = t.FirstName ?? "",
+                    LastName = t.LastName ?? "",
+                    MiddleName = t.MiddleName ?? "",
+                    Language = LanguageHelper.FromCode(t.Language ?? "hy")
+                });
+            }
+        }
+
         return new ChatMessageSignalRDto
         {
             Id = data.Id,
             ConversationId = data.ConversationId,
             SenderId = data.SenderId,
             SenderName = senderName,
+            SenderTranslations = senderTranslations,
             Body = body,
             CreatedAt = data.CreatedAt,
             IsEmployee = data.EmployeeProfile != null || data.IsAdmin,
@@ -111,43 +145,49 @@ public partial class ConversationCommandService
     {
         if (string.IsNullOrEmpty(body)) return body;
 
-        var deserializeOptions = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var serializeOptions = new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
+        var deserializeOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var serializeOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
         try
         {
-            var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(body, deserializeOptions);
+            var data = JsonSerializer.Deserialize<Dictionary<string, object>>(body, deserializeOptions);
             if (data == null) return body;
 
             var paramsKey = data.Keys.FirstOrDefault(k => k.Equals("params", StringComparison.OrdinalIgnoreCase));
-            if (paramsKey != null && data[paramsKey] is System.Text.Json.JsonElement paramsElem && paramsElem.ValueKind == System.Text.Json.JsonValueKind.Object)
+            if (paramsKey != null && data[paramsKey] is JsonElement paramsElem && paramsElem.ValueKind == JsonValueKind.Object)
             {
                 var newParams = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
                 foreach (var prop in paramsElem.EnumerateObject())
                 {
-                    newParams[prop.Name] = prop.Value.ValueKind == System.Text.Json.JsonValueKind.String ? prop.Value.GetString()! : prop.Value;
+                    newParams[prop.Name] = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString()! : prop.Value;
 
-                    if (prop.Name.EndsWith("Id", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == System.Text.Json.JsonValueKind.String)
+                    if (prop.Name.EndsWith("Id", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.String)
                     {
                         var id = prop.Value.GetString()!;
-                        var name = await GetUserNameAsync(id, ct);
+                        var userData = await GetUserDataAsync(id, ct);
                         
                         var nameKey = prop.Name.EndsWith("Id", StringComparison.Ordinal) 
                             ? prop.Name.Substring(0, prop.Name.Length - 2) + "Name"
                             : prop.Name.ToLower().EndsWith("id")
                                 ? prop.Name.Substring(0, prop.Name.Length - 2) + "Name"
                                 : prop.Name + "Name";
-                        newParams[nameKey] = name;
+                        
+                        newParams[nameKey] = userData.Name;
+
+                        var translationsKey = nameKey + "Translations";
+                        newParams[translationsKey] = userData.Translations!;
                     }
                 }
                 
                 if (!string.IsNullOrEmpty(senderId))
                 {
-                    if (!newParams.ContainsKey("senderName")) newParams["senderName"] = senderName;
+                    var senderData = await GetUserDataAsync(senderId, ct);
+                    if (!newParams.ContainsKey("senderName")) newParams["senderName"] = senderData.Name;
+                    if (!newParams.ContainsKey("senderNameTranslations")) newParams["senderNameTranslations"] = senderData.Translations!;
                 }
                 
                 data[paramsKey] = newParams;
-                return System.Text.Json.JsonSerializer.Serialize(data, serializeOptions);
+                return JsonSerializer.Serialize(data, serializeOptions);
             }
         }
         catch { }
@@ -169,12 +209,27 @@ public partial class ConversationCommandService
         var langCode = LanguageHelper.ToCode(recipient.PreferredLanguage);
 
         string displayName = "Unknown";
+        List<PersonTranslationResponse>? displayNameTranslations = null;
         FileMetadataResponse? profilePhoto = null;
+        FileMetadataResponse? groupPhoto = null;
         ParticipantResponse? participantDto = null;
 
         if (conversation.Type == ConversationType.Group)
         {
             displayName = conversation.Name ?? "Unnamed Group";
+            if (conversation.GroupPhoto != null)
+            {
+                var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+                groupPhoto = new FileMetadataResponse
+                {
+                    Id = conversation.GroupPhoto.Id,
+                    Filename = conversation.GroupPhoto.Filename,
+                    Path = conversation.GroupPhoto.Path,
+                    FileSize = conversation.GroupPhoto.FileSize,
+                    Extenstion = conversation.GroupPhoto.Extenstion,
+                    CopyPath = $"{copyPath}/{conversation.GroupPhoto.Path}"
+                };
+            }
         }
         else
         {
@@ -215,6 +270,17 @@ public partial class ConversationCommandService
                                      .FirstOrDefault()
                                    ?? customerParticipant.User.UserName
                                    ?? "Unknown";
+
+                            displayNameTranslations = customerParticipant.User.EmployeeProfile != null
+                                ? GetEmployeeTranslations(customerParticipant.User.EmployeeProfile)
+                                : customerParticipant.User.Person?.PersonTranslations
+                                    .Select(t => new PersonTranslationResponse
+                                    {
+                                        Language = LanguageHelper.FromCode(t.Language),
+                                        FirstName = t.FirstName,
+                                        LastName = t.LastName,
+                                        MiddleName = t.MiddleName
+                                    }).ToList();
                         }
                     }
                 }
@@ -231,6 +297,17 @@ public partial class ConversationCommandService
                              .FirstOrDefault()
                            ?? participant.User.UserName
                            ?? "Unknown";
+
+                    displayNameTranslations = participant.User.EmployeeProfile != null
+                        ? GetEmployeeTranslations(participant.User.EmployeeProfile)
+                        : participant.User.Person?.PersonTranslations
+                            .Select(t => new PersonTranslationResponse
+                            {
+                                Language = LanguageHelper.FromCode(t.Language),
+                                FirstName = t.FirstName,
+                                LastName = t.LastName,
+                                MiddleName = t.MiddleName
+                            }).ToList();
                 }
 
                 if (participant.User.ProfilePhoto != null)
@@ -272,8 +349,8 @@ public partial class ConversationCommandService
 
             if (lastMessageEntity.IsSystemMessage && !string.IsNullOrEmpty(lastMessageEntity.Body))
             {
-                var sName = await GetUserNameAsync(lastMessageEntity.SenderId, cancellationToken);
-                displayBody = await HydrateSystemMessageBodyAsync(displayBody, lastMessageEntity.SenderId, sName, cancellationToken);
+                var sData = await GetUserDataAsync(lastMessageEntity.SenderId, cancellationToken);
+                displayBody = await HydrateSystemMessageBodyAsync(displayBody, lastMessageEntity.SenderId, sData.Name, cancellationToken);
             }
 
             lastMessageDto = new ChatMessageResponse
@@ -299,12 +376,59 @@ public partial class ConversationCommandService
             Id = conversation.Id,
             Type = conversation.Type,
             DisplayName = displayName,
+            DisplayNameTranslations = displayNameTranslations,
+            GroupPhoto = groupPhoto,
             CreatedAt = conversation.CreatedAt,
             Participant = participantDto,
             LastMessage = lastMessageDto,
-            UnreadMessagesCount = unreadCount,
-            IsLeft = recipientParticipant?.LeftAt != null
+            UnreadMessagesCount = conversation.Messages.Count(m =>
+                m.SenderId != recipientUserId &&
+                m.CreatedAt > (conversation.Participants.FirstOrDefault(p => p.UserId == recipientUserId)?.LastReadAt ?? DateTimeOffset.MinValue)),
+            IsGroupAdmin = conversation.CreatedBy == recipientUserId,
+            IsLeft = conversation.Participants.FirstOrDefault(p => p.UserId == recipientUserId)?.LeftAt != null
         };
+    }
+
+    private List<PersonTranslationResponse> GetEmployeeTranslations(EmployeeProfile employee)
+    {
+        return new List<PersonTranslationResponse>
+        {
+            new PersonTranslationResponse { Language = Language.Hy, FirstName = employee.FirstName, LastName = employee.LastName },
+            new PersonTranslationResponse { Language = Language.Ru, FirstName = employee.FirstName, LastName = employee.LastName },
+            new PersonTranslationResponse { Language = Language.En, FirstName = employee.FirstName, LastName = employee.LastName }
+        };
+    }
+
+    private async Task<(string Name, List<PersonTranslationResponse>? Translations)> GetUserDataAsync(string userId, CancellationToken ct)
+    {
+        var user = await context.Users
+            .AsNoTracking()
+            .Include(u => u.EmployeeProfile)
+            .Include(u => u.Person.PersonTranslations)
+            .FirstOrDefaultAsync(u => u.Id == userId, ct);
+
+        if (user == null) return ("Unknown", null);
+
+        var translations = user.Person?.PersonTranslations?.Select(t => new PersonTranslationResponse
+        {
+            FirstName = t.FirstName,
+            LastName = t.LastName,
+            Language = LanguageHelper.FromCode(t.Language)
+        }).ToList();
+
+        if (user.EmployeeProfile != null)
+            return ($"{user.EmployeeProfile.FirstName} {user.EmployeeProfile.LastName}", translations);
+
+        if (translations != null && translations.Any())
+        {
+            var translation = translations.FirstOrDefault(t => t.Language == Language.Hy) 
+                           ?? translations.FirstOrDefault(t => t.Language == Language.En)
+                           ?? translations.First();
+            
+            return ($"{translation.FirstName} {translation.LastName}", translations);
+        }
+
+        return (user.UserName ?? "Unknown", translations);
     }
 
     private UserConversationStatus GetUserStatus(User user)

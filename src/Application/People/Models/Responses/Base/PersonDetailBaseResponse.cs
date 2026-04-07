@@ -1,5 +1,6 @@
 using ArtsakhApp.Application.Addresses.Models.Responses;
 using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application.People.Models.Responses.Base;

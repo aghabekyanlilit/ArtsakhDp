@@ -1,8 +1,10 @@
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.Conversations.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Application.Conversations.Queries;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
+using ArtsakhApp.Domain.Entities;
 using System.Text.Json;
 
 namespace ArtsakhApp.Application.Conversations;
@@ -48,7 +50,7 @@ public partial class ConversationQueryService(
 
         if (!userIds.Any()) return;
 
-        var userNames = await context.Users
+        var userNamesData = await context.Users
             .AsNoTracking()
             .Where(u => userIds.Contains(u.Id))
             .Select(u => new
@@ -57,14 +59,33 @@ public partial class ConversationQueryService(
                 u.UserName,
                 IsEmployee = u.EmployeeProfile != null,
                 EmployeeName = u.EmployeeProfile != null ? u.EmployeeProfile.FirstName + " " + u.EmployeeProfile.LastName : null,
-                PersonName = u.Person != null ? u.Person.PersonTranslations
-                    .Where(t => t.Language == langCode)
-                    .Select(t => t.FirstName + " " + t.LastName)
-                    .FirstOrDefault() ?? u.Person.PersonTranslations
-                    .Select(t => t.FirstName + " " + t.LastName)
-                    .FirstOrDefault() : null
+                Translations = u.Person != null ? u.Person.PersonTranslations.Select(t => new
+                {
+                    t.FirstName,
+                    t.LastName,
+                    t.MiddleName,
+                    t.Language
+                }).ToList() : null
             })
-            .ToDictionaryAsync(u => u.Id, u => new { Name = u.EmployeeName ?? u.PersonName ?? u.UserName ?? "Unknown", u.IsEmployee }, ct);
+            .ToListAsync(ct);
+
+        var userNames = userNamesData.ToDictionary(u => u.Id, u =>
+        {
+            var translations = u.Translations?.Select(t => new PersonTranslationResponse
+            {
+                FirstName = t.FirstName,
+                LastName = t.LastName,
+                MiddleName = t.MiddleName,
+                Language = LanguageHelper.FromCode(t.Language)
+            }).ToList();
+
+            return new
+            {
+                Name = u.EmployeeName ?? (translations != null && translations.Any() ? translations.First().FirstName + " " + translations.First().LastName : u.UserName ?? "Unknown"),
+                u.IsEmployee,
+                Translations = translations
+            };
+        });
 
         var deserializeOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         var serializeOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
@@ -98,6 +119,9 @@ public partial class ConversationQueryService(
                                         ? prop.Name.Substring(0, prop.Name.Length - 2) + "Name"
                                         : prop.Name + "Name";
                                 newParams[nameKey] = displayName;
+                                
+                                var translationsKey = nameKey + "Translations";
+                                newParams[translationsKey] = (isCustomer && user.IsEmployee && supportConversationIds.Contains(msg.ConversationId)) ? null : user.Translations;
                             }
                         }
                     }
@@ -105,8 +129,13 @@ public partial class ConversationQueryService(
                     if (!string.IsNullOrEmpty(msg.SenderId) && userNames.TryGetValue(msg.SenderId, out var sUser))
                     {
                         var sDisplayName = (isCustomer && sUser.IsEmployee && supportConversationIds.Contains(msg.ConversationId)) ? null : sUser.Name;
+                        var sTranslations = (isCustomer && sUser.IsEmployee && supportConversationIds.Contains(msg.ConversationId)) ? null : sUser.Translations;
+                        
                         if (!newParams.ContainsKey("senderName")) newParams["senderName"] = sDisplayName;
+                        if (!newParams.ContainsKey("senderNameTranslations")) newParams["senderNameTranslations"] = sTranslations;
+                        
                         msg.SenderName = sDisplayName;
+                        msg.SenderTranslations = sTranslations;
                     }
 
                     data[paramsKey] = newParams;

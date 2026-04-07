@@ -13027,6 +13027,7 @@ export class ChatMessageResponse implements IChatMessageResponse {
     id?: string;
     senderId?: string;
     senderName?: string | undefined;
+    senderTranslations?: PersonTranslationResponse[] | undefined;
     body?: string;
     createdAt?: Date;
     conversationId?: string;
@@ -13047,6 +13048,11 @@ export class ChatMessageResponse implements IChatMessageResponse {
             this.id = _data["id"];
             this.senderId = _data["senderId"];
             this.senderName = _data["senderName"];
+            if (Array.isArray(_data["senderTranslations"])) {
+                this.senderTranslations = [] as any;
+                for (let item of _data["senderTranslations"])
+                    this.senderTranslations!.push(PersonTranslationResponse.fromJS(item));
+            }
             this.body = _data["body"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
             this.conversationId = _data["conversationId"];
@@ -13067,6 +13073,11 @@ export class ChatMessageResponse implements IChatMessageResponse {
         data["id"] = this.id;
         data["senderId"] = this.senderId;
         data["senderName"] = this.senderName;
+        if (Array.isArray(this.senderTranslations)) {
+            data["senderTranslations"] = [];
+            for (let item of this.senderTranslations)
+                data["senderTranslations"].push(item.toJSON());
+        }
         data["body"] = this.body;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         data["conversationId"] = this.conversationId;
@@ -13080,11 +13091,60 @@ export interface IChatMessageResponse {
     id?: string;
     senderId?: string;
     senderName?: string | undefined;
+    senderTranslations?: PersonTranslationResponse[] | undefined;
     body?: string;
     createdAt?: Date;
     conversationId?: string;
     isEmployee?: boolean;
     isSystemMessage?: boolean;
+}
+
+export class PersonTranslationResponse implements IPersonTranslationResponse {
+    language?: Language;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
+
+    constructor(data?: IPersonTranslationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.language = _data["language"];
+            this.firstName = _data["firstName"];
+            this.lastName = _data["lastName"];
+            this.middleName = _data["middleName"];
+        }
+    }
+
+    static fromJS(data: any): PersonTranslationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PersonTranslationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["language"] = this.language;
+        data["firstName"] = this.firstName;
+        data["lastName"] = this.lastName;
+        data["middleName"] = this.middleName;
+        return data;
+    }
+}
+
+export interface IPersonTranslationResponse {
+    language?: Language;
+    firstName?: string;
+    lastName?: string;
+    middleName?: string;
 }
 
 export class Result implements IResult {
@@ -13668,6 +13728,7 @@ export class ConversationResponse implements IConversationResponse {
     id?: string;
     type?: ConversationType;
     displayName?: string | undefined;
+    displayNameTranslations?: PersonTranslationResponse[] | undefined;
     groupPhoto?: FileMetadataResponse | undefined;
     createdAt?: Date;
     participant?: ParticipantResponse | undefined;
@@ -13690,6 +13751,11 @@ export class ConversationResponse implements IConversationResponse {
             this.id = _data["id"];
             this.type = _data["type"];
             this.displayName = _data["displayName"];
+            if (Array.isArray(_data["displayNameTranslations"])) {
+                this.displayNameTranslations = [] as any;
+                for (let item of _data["displayNameTranslations"])
+                    this.displayNameTranslations!.push(PersonTranslationResponse.fromJS(item));
+            }
             this.groupPhoto = _data["groupPhoto"] ? FileMetadataResponse.fromJS(_data["groupPhoto"]) : <any>undefined;
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
             this.participant = _data["participant"] ? ParticipantResponse.fromJS(_data["participant"]) : <any>undefined;
@@ -13712,6 +13778,11 @@ export class ConversationResponse implements IConversationResponse {
         data["id"] = this.id;
         data["type"] = this.type;
         data["displayName"] = this.displayName;
+        if (Array.isArray(this.displayNameTranslations)) {
+            data["displayNameTranslations"] = [];
+            for (let item of this.displayNameTranslations)
+                data["displayNameTranslations"].push(item.toJSON());
+        }
         data["groupPhoto"] = this.groupPhoto ? this.groupPhoto.toJSON() : <any>undefined;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         data["participant"] = this.participant ? this.participant.toJSON() : <any>undefined;
@@ -13727,6 +13798,7 @@ export interface IConversationResponse {
     id?: string;
     type?: ConversationType;
     displayName?: string | undefined;
+    displayNameTranslations?: PersonTranslationResponse[] | undefined;
     groupPhoto?: FileMetadataResponse | undefined;
     createdAt?: Date;
     participant?: ParticipantResponse | undefined;
@@ -19032,54 +19104,6 @@ export interface IPersonDetailBaseResponse {
     email?: string | undefined;
     personFiles?: FileMetadataResponse[];
     personTranslations?: PersonTranslationResponse[];
-}
-
-export class PersonTranslationResponse implements IPersonTranslationResponse {
-    language?: Language;
-    firstName?: string;
-    lastName?: string;
-    middleName?: string;
-
-    constructor(data?: IPersonTranslationResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.language = _data["language"];
-            this.firstName = _data["firstName"];
-            this.lastName = _data["lastName"];
-            this.middleName = _data["middleName"];
-        }
-    }
-
-    static fromJS(data: any): PersonTranslationResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new PersonTranslationResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["language"] = this.language;
-        data["firstName"] = this.firstName;
-        data["lastName"] = this.lastName;
-        data["middleName"] = this.middleName;
-        return data;
-    }
-}
-
-export interface IPersonTranslationResponse {
-    language?: Language;
-    firstName?: string;
-    lastName?: string;
-    middleName?: string;
 }
 
 export class PersonStep2DataResponse implements IPersonStep2DataResponse {

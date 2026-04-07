@@ -71,7 +71,7 @@
 
             <div class="user-info">
               <h4 class="user-name">
-                {{ user.displayName || user.participant?.phoneNumber }}
+                {{ getConversationTitle(user) }}
               </h4>
             </div>
           </div>
@@ -141,7 +141,7 @@
 
             <div class="user-info">
               <h4 class="user-name">
-                {{ conv.displayName || conv.participant?.phoneNumber }}
+                {{ getConversationTitle(conv) }}
               </h4>
               @if (conv.lastMessage?.body) {
                 <p class="last-message">

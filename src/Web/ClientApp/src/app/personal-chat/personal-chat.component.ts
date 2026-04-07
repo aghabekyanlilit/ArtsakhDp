@@ -44,6 +44,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SnackbarService } from '../core/services/snackbar.service';
 import { ChatSystemMessagePipe } from '../shared/chat/pipes/chat-system-message.pipe';
+import { ChatTranslationService } from '../shared/chat/services/chat-translation.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { AppConstants } from '../core/constants/app.constants';
 
@@ -80,6 +81,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   #destroyRef = inject(DestroyRef);
   #user = inject(UsersClient);
   #dialog = inject(MatDialog);
+  #chatTranslationService = inject(ChatTranslationService);
 
   @ViewChild('chatWindow') chatWindow!: ChatWindowComponent;
 
@@ -358,10 +360,8 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         ) {
           const currentConv = this.conversations().find((c) => c.id === updatedConv.id);
           this.activeChatTitle.set(
-            updatedConv.displayName ||
-              currentConv?.displayName ||
-              updatedConv.participant?.phoneNumber ||
-              currentConv?.participant?.phoneNumber ||
+            this.getConversationTitle(updatedConv) ||
+              this.getConversationTitle(currentConv as any) ||
               'Unknown',
           );
 
@@ -527,6 +527,16 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     this.activeConversationId.set(null);
   }
 
+  getConversationTitle(conv: ConversationResponse | undefined | null): string {
+    if (!conv) return '';
+    if (conv.type === ConversationType.Group) return conv.displayName || 'Unnamed Group';
+
+    return this.#chatTranslationService.getTranslatedName(
+      conv.displayNameTranslations,
+      conv.displayName || conv.participant?.phoneNumber || 'Unknown',
+    );
+  }
+
   getSupportConversationId() {
     this.#conversationsClient
       .conversations_GetSupportConversationId()
@@ -608,11 +618,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
               (c) => c.id === this.activeConversationId(),
             );
             if (currentActiveConv) {
-              this.activeChatTitle.set(
-                currentActiveConv.displayName ||
-                  currentActiveConv.participant?.phoneNumber ||
-                  'Unknown',
-              );
+              this.activeChatTitle.set(this.getConversationTitle(currentActiveConv));
               const avatarUrl =
                 currentActiveConv.type === 3
                   ? currentActiveConv.groupPhoto?.copyPath
@@ -724,7 +730,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       this.searchCtrl.setValue('', { emitEvent: false });
     }
     this.activeConversationId.set(convId);
-    this.activeChatTitle.set(conv.displayName || conv.participant?.phoneNumber || 'Unknown');
+    this.activeChatTitle.set(this.getConversationTitle(conv));
     const avatarUrl =
       conv.type === 3
         ? conv.groupPhoto?.copyPath

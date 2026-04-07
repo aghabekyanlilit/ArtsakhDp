@@ -32,6 +32,7 @@ import { UnreadMessagesService } from '../../core/services/unread-messages.servi
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppConstants } from '../../core/constants/app.constants';
 import { PeopleService } from '../people/people.service';
+import { ChatTranslationService } from '../../shared/chat/services/chat-translation.service';
 
 @Component({
   selector: 'app-chat-support',
@@ -63,6 +64,7 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   #destroyRef = inject(DestroyRef);
   #translateService = inject(TranslateService);
   #peopleService = inject(PeopleService);
+  #chatTranslationService = inject(ChatTranslationService);
 
   pageNumber = 1;
   pageSize = 10;
@@ -367,6 +369,16 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   protected normalizeId(id: string | null | undefined): string | null {
     if (!id || id === 'null' || id === AppConstants.GuidEmpty) return null;
     return id.toLowerCase();
+  }
+
+  getConversationTitle(conv: ConversationResponse | undefined | null): string {
+    if (!conv) return '';
+    if (conv.type === 3) return conv.displayName || 'Unnamed Group';
+
+    return this.#chatTranslationService.getTranslatedName(
+      conv.displayNameTranslations,
+      conv.displayName || conv.participant?.phoneNumber || 'Unknown',
+    );
   }
 
   protected readonly UserConversationStatus = UserConversationStatus;

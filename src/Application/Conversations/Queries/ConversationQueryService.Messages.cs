@@ -4,7 +4,9 @@ using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
+using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 
@@ -66,34 +68,73 @@ public partial class ConversationQueryService
                           && (string.IsNullOrEmpty(search) || m.Body.ToLower().Contains(search))
                           && (leftAt == null || m.CreatedAt <= leftAt.Value)
                     orderby m.CreatedAt descending
-                    select new ChatMessageResponse
+                    select new 
                     {
-                        Id = m.Id,
-                        SenderId = m.SenderId,
-                        SenderName = (isCustomer && isSupport && u.EmployeeProfile != null)
-                            ? null
-                            : u.EmployeeProfile != null
-                                ? u.EmployeeProfile!.FirstName + " " + u.EmployeeProfile!.LastName
-                                : u.Person != null
-                                    ? u.Person.PersonTranslations
-                                        .Where(t => t.Language == langCode)
-                                        .Select(t => t.FirstName + " " + t.LastName)
-                                        .FirstOrDefault()
-                                      ?? u.Person.PersonTranslations
-                                        .Select(t => t.FirstName + " " + t.LastName)
-                                        .FirstOrDefault()
-                                    : u.UserName ?? "Unknown",
-                        Body = m.Body,
-                        CreatedAt = m.CreatedAt,
+                        m.Id,
+                        m.SenderId,
+                        SenderEmployeeFirstName = u.EmployeeProfile != null ? u.EmployeeProfile!.FirstName : null,
+                        SenderEmployeeLastName = u.EmployeeProfile != null ? u.EmployeeProfile!.LastName : null,
+                        SenderUserName = u.UserName,
+                        SenderPersonTranslations = u.Person != null ? u.Person.PersonTranslations.Select(t => new 
+                        {
+                            t.FirstName,
+                            t.LastName,
+                            t.MiddleName,
+                            t.Language
+                        }).ToList() : null,
+                        m.Body,
+                        m.CreatedAt,
                         IsEmployee = u.EmployeeProfile != null
                                      || r.Name == Roles.SuperAdmin,
-                        IsSystemMessage = m.IsSystemMessage
+                        m.IsSystemMessage
                     };
 
-        var paginatedMessages = await query.PaginatedListAsync(
+        var paginatedData = await query.PaginatedListAsync(
             request.PageNumber,
             request.PageSize,
             cancellationToken);
+
+        var projectedItems = paginatedData.Items.Select(m => {
+            string? senderName = (isCustomer && isSupport && m.SenderEmployeeFirstName != null)
+                ? null
+                : m.SenderEmployeeFirstName != null
+                    ? m.SenderEmployeeFirstName + " " + m.SenderEmployeeLastName
+                    : m.SenderPersonTranslations != null && m.SenderPersonTranslations.Any()
+                        ? m.SenderPersonTranslations
+                            .Where(t => t.Language == langCode)
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault()
+                          ?? m.SenderPersonTranslations
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault()
+                        : m.SenderUserName ?? "Unknown";
+
+            var senderTranslations = m.SenderPersonTranslations?.Select(t => new PersonTranslationResponse
+            {
+                FirstName = t.FirstName,
+                LastName = t.LastName,
+                MiddleName = t.MiddleName,
+                Language = LanguageHelper.FromCode(t.Language)
+            }).ToList();
+
+            return new ChatMessageResponse
+            {
+                Id = m.Id,
+                SenderId = m.SenderId,
+                SenderName = senderName,
+                SenderTranslations = senderTranslations,
+                Body = m.Body,
+                CreatedAt = m.CreatedAt,
+                IsEmployee = m.IsEmployee,
+                IsSystemMessage = m.IsSystemMessage
+            };
+        }).ToList();
+
+        var paginatedMessages = new PaginatedList<ChatMessageResponse>(
+            projectedItems, 
+            paginatedData.TotalCount, 
+            paginatedData.PageNumber, 
+            paginatedData.TotalPages);
 
         await HydrateSystemMessagesAsync(paginatedMessages.Items, langCode, isCustomer, cancellationToken);
 
@@ -131,28 +172,70 @@ public partial class ConversationQueryService
                 m.Conversation.Participants.Any(p => p.UserId == currentUserId)
             )
             .OrderByDescending(m => m.CreatedAt)
-            .Select(m => new ChatMessageResponse
+            .Select(m => new 
             {
-                Id = m.Id,
-                SenderId = m.SenderId,
-                SenderName = (!isEmployee && m.Sender.EmployeeProfile != null)
-                    ? null
-                    : m.Sender.EmployeeProfile != null
-                        ? m.Sender.EmployeeProfile.FirstName + " " + m.Sender.EmployeeProfile.LastName
-                        : m.Sender.Person != null
-                            ? m.Sender.Person.PersonTranslations
-                                .Select(t => t.FirstName + " " + t.LastName)
-                                .FirstOrDefault()
-                            : m.Sender.UserName ?? "Unknown",
-                Body = m.Body,
-                CreatedAt = m.CreatedAt,
-                ConversationId = m.ConversationId,
+                m.Id,
+                m.SenderId,
+                SenderEmployeeFirstName = m.Sender.EmployeeProfile != null ? m.Sender.EmployeeProfile.FirstName : null,
+                SenderEmployeeLastName = m.Sender.EmployeeProfile != null ? m.Sender.EmployeeProfile.LastName : null,
+                SenderUserName = m.Sender.UserName,
+                SenderPersonTranslations = m.Sender.Person != null ? m.Sender.Person.PersonTranslations.Select(t => new 
+                {
+                    t.FirstName,
+                    t.LastName,
+                    t.MiddleName,
+                    t.Language
+                }).ToList() : null,
+                m.Body,
+                m.CreatedAt,
+                m.ConversationId,
                 IsEmployee = isEmployee
             });
 
-        var pagedMessages = await query.PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
-
+        var paginatedData = await query.PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
         var langCode = LanguageHelper.ToCode(request.Language);
+
+        var projectedItems = paginatedData.Items.Select(m => {
+            string? senderName = (!isEmployee && m.SenderEmployeeFirstName != null)
+                ? null
+                : m.SenderEmployeeFirstName != null
+                    ? m.SenderEmployeeFirstName + " " + m.SenderEmployeeLastName
+                    : m.SenderPersonTranslations != null && m.SenderPersonTranslations.Any()
+                        ? m.SenderPersonTranslations
+                            .Where(t => t.Language == langCode)
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault()
+                          ?? m.SenderPersonTranslations
+                            .Select(t => t.FirstName + " " + t.LastName)
+                            .FirstOrDefault()
+                        : m.SenderUserName ?? "Unknown";
+
+            var senderTranslations = m.SenderPersonTranslations?.Select(t => new PersonTranslationResponse
+            {
+                FirstName = t.FirstName,
+                LastName = t.LastName,
+                MiddleName = t.MiddleName,
+                Language = LanguageHelper.FromCode(t.Language)
+            }).ToList();
+
+            return new ChatMessageResponse
+            {
+                Id = m.Id,
+                SenderId = m.SenderId,
+                SenderName = senderName,
+                SenderTranslations = senderTranslations,
+                Body = m.Body,
+                CreatedAt = m.CreatedAt,
+                ConversationId = m.ConversationId,
+                IsEmployee = m.IsEmployee
+            };
+        }).ToList();
+
+        var pagedMessages = new PaginatedList<ChatMessageResponse>(
+            projectedItems, 
+            paginatedData.TotalCount, 
+            paginatedData.PageNumber, 
+            paginatedData.TotalPages);
         var isCustomer = !isEmployee;
         await HydrateSystemMessagesAsync(pagedMessages.Items, langCode, isCustomer, cancellationToken);
         

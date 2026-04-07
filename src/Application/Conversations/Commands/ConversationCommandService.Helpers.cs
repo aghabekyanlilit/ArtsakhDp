@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Domain.Entities.Chatting;
+using ArtsakhApp.Domain.Entities.Chatting;
 
 namespace ArtsakhApp.Application.Conversations;
 
@@ -19,6 +19,7 @@ public partial class ConversationCommandService
             .Include(c => c.Participants)
                 .ThenInclude(p => p.User)
                     .ThenInclude(u => u.ProfilePhoto)
+            .Include(c => c.GroupPhoto)
             .FirstOrDefaultAsync(c => c.Id == conversationId, ct)
             ?? throw new Exception("Conversation not found");
     }

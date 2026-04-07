@@ -9,7 +9,9 @@ using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Http;
@@ -177,10 +179,38 @@ public partial class ConversationCommandService(
         var loadedConversation = await LoadConversationAsync(conversation.Id, cancellationToken);
         await NotifyParticipants(loadedConversation, message, cancellationToken);
 
+        var senderData = await context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == senderId)
+            .Select(u => new
+            {
+                u.UserName,
+                Name = u.EmployeeProfile != null ? u.EmployeeProfile.FirstName + " " + u.EmployeeProfile.LastName : null,
+                Translations = u.Person != null ? u.Person.PersonTranslations.Select(t => new
+                {
+                    t.FirstName,
+                    t.LastName,
+                    t.MiddleName,
+                    t.Language
+                }).ToList() : null
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var translations = senderData?.Translations?
+            .Select(t => new PersonTranslationResponse
+            {
+                FirstName = t.FirstName,
+                LastName = t.LastName,
+                MiddleName = t.MiddleName,
+                Language = LanguageHelper.FromCode(t.Language)
+            }).ToList();
+
         return Result<ChatMessageResponse>.Success(new ChatMessageResponse
         {
             Id = message.Id,
             SenderId = message.SenderId,
+            SenderName = senderData?.Name ?? senderData?.UserName ?? "Unknown",
+            SenderTranslations = translations,
             Body = message.Body,
             CreatedAt = message.CreatedAt,
             ConversationId = conversation.Id,
