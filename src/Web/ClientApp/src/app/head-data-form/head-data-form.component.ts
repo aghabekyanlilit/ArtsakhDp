@@ -127,18 +127,6 @@ export class HeadDataFormComponent implements OnInit {
   languages = Object.keys(Language).filter((key) => !isNaN(Number(key)));
 
   ngOnInit(): void {
-    const personId = this.getResolvedId();
-    this.#people
-      .getPersonDetails(personId)
-      .pipe(
-        takeUntil(this._onDestroy),
-        tap((res) => {
-          const fullName = `${res.firstName} ${res.lastName}`;
-          this.#breadcrumb.setPersonName(fullName);
-        }),
-      )
-      .subscribe();
-
     this.buildForm();
     this.subscribeToDocumentTypeChanges();
     this.#route.queryParams.pipe(takeUntil(this._onDestroy)).subscribe((params) => {
@@ -547,7 +535,11 @@ export class HeadDataFormComponent implements OnInit {
           this.#userStateService.updateLanguage(language);
         }
         this.submitted.set(false);
-        this.#router.navigate(['/person-details']);
+        if (this.#router.url.includes('/admin')) {
+          this.#router.navigate(['../'], { relativeTo: this.#route });
+        } else {
+          this.#router.navigate(['/person-details']);
+        }
       }),
       catchError((res) => {
         if (res.errors && Object.keys(res.errors).length > 0) {
@@ -571,9 +563,7 @@ export class HeadDataFormComponent implements OnInit {
             this.#serverErrorHandler.handleServerError(mappedErrors, this.formGroup);
           }
         } else if (res.status !== 0) {
-          this.#snackbar.error(
-            res.message || this.#translate.instant('messages.dataRegistrationFailed'),
-          );
+          this.#snackbar.error('serverErrors.' + res.message);
         }
         this.submitted.set(false);
         return EMPTY;

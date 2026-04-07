@@ -51,6 +51,7 @@ import { VerificationStatusComponent } from '../../../shared/verification-status
 import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../../core/constants/app.constants';
 import { FilterUtils } from '../../../core/utils/filter-utils';
+import { UserStateService } from '../../../core/services/user-state.service';
 
 @Component({
   selector: 'app-legal-entities',
@@ -108,6 +109,7 @@ export class LegalEntitiesComponent implements OnInit {
   private lostProperties = inject(LostPropertiesService);
   private translate = inject(TranslateService);
   private snackbar = inject(SnackbarService);
+  protected userStateService = inject(UserStateService);
   protected readonly organizationType = OrganizationType;
   filterDrawerOpened = signal<boolean>(false);
   activeFiltersCount = signal<number>(0);

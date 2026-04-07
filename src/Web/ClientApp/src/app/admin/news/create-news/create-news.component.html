@@ -29,6 +29,13 @@
                   ) {
                     <mat-error>{{ 'validationMessages.required' | translate }}</mat-error>
                   } @else if (
+                    translations.at(i).get('title')?.hasError('maxlength') &&
+                    translations.at(i).get('title')?.touched
+                  ) {
+                    <mat-error>{{
+                      'validationMessages.maxLength' | translate: { maxLength: 100 }
+                    }}</mat-error>
+                  } @else if (
                     translations.at(i).get('title')?.hasError('whitespace') &&
                     translations.at(i).get('title')?.touched
                   ) {

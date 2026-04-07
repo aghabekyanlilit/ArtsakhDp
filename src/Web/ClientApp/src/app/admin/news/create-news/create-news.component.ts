@@ -283,8 +283,7 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     if (!files.length) return;
 
     const totalImagesCount =
-      this.existingAdditionalImagesPreview().length +
-      this.additionalImagesPreview().length +
+      (this.newsForm.value.additionalImageIds?.length || 0) +
       this.selectedAdditionalFiles().length +
       files.length;
 
@@ -365,7 +364,6 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     if (!files.length) return;
 
     const totalPdfsCount =
-      this.existingPdfsPreview().length +
       (this.newsForm.value.pdfIds?.length || 0) +
       this.selectedPdfFiles().length +
       files.length;
@@ -480,7 +478,7 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
 
   #createTranslationsGroup(lang: Language): FormGroup {
     return this.fb.group({
-      title: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]],
+      title: ['', [Validators.required, Validators.maxLength(100), this.#whiteSpace.noWhitespaceValidator]],
       description: [
         '',
         [

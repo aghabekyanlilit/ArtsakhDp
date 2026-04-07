@@ -65,6 +65,7 @@ export const adminRoutes: Routes = [
           {
             path: ':id',
             data: { breadcrumb: 'PERSON_DYNAMIC' },
+            resolve: { data: profileResolver },
             children: [
               {
                 path: '',
@@ -79,6 +80,7 @@ export const adminRoutes: Routes = [
                   import('../family/family-member-form/family-member-form.component').then(
                     (x) => x.FamilyMemberFormComponent,
                   ),
+                data: { breadcrumb: 'breadcrumb.add-family-member' },
               },
               {
                 path: 'update/:toPersonId',
@@ -87,11 +89,13 @@ export const adminRoutes: Routes = [
                     (x) => x.FamilyMemberUpdateComponent,
                   ),
                 resolve: { data: familyMemberResolver },
+                data: { breadcrumb: 'FAMILY_MEMBER_UPDATE_DYNAMIC' },
               },
               {
                 path: 'head-data-form',
                 component: HeadDataFormComponent,
                 resolve: { data: profileResolver },
+                data: { breadcrumb: 'HEAD_DATA_FORM_DYNAMIC' },
               },
               {
                 path: 'member-details',

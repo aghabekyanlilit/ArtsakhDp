@@ -43,6 +43,7 @@ import { SnackbarService } from '../../core/services/snackbar.service';
 import { ServerErrorHandlerService } from '../../core/services/server-error-handler.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
+import { BreadcrumbService } from '../../shared/breadcrumb/breadcrumb.service';
 
 @Component({
   selector: 'app-family-member-update',
@@ -94,6 +95,7 @@ export class FamilyMemberUpdateComponent implements OnInit {
   #personFile = inject(PersonFilesClient);
   #serverErrorHandler = inject(ServerErrorHandlerService);
   #whiteSpace = inject(WhiteSpaceValidatorService);
+  #breadcrumb = inject(BreadcrumbService);
 
   relationshipTypes = Object.keys(RelationshipType).filter((key) => !isNaN(Number(key)));
 

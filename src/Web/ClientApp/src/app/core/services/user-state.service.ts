@@ -1,5 +1,5 @@
 import { Injectable, signal } from "@angular/core";
-import { Language, UserInfoResponse } from "../../web-api-client";
+import { ActionType, InformationType, Language, UserInfoResponse } from "../../web-api-client";
 import { LanguageSupportService } from "./language-support.service";
 
 @Injectable({ providedIn: 'root' })
@@ -29,5 +29,15 @@ export class UserStateService {
     const langString = this.languageService.convertEnumToString(language);
     this.languageService.currentLanguage = langString;
   }
-}
 
+  hasEditPermission(type: InformationType): boolean {
+    const user = this.user();
+    if (!user) return false;
+
+    return (
+      user.permissions.some(
+        (p) => p.actionTypes.includes(ActionType.Edit) && p.informationType === type,
+      ) || user.roles.includes('SuperAdmin')
+    );
+  }
+}
