@@ -17352,6 +17352,7 @@ export class CreateNotificationByFilterCommand implements ICreateNotificationByF
     body?: string | undefined;
     sendingTypes?: NotificationSendingType[];
     query?: GetPeopleForNotificationQuery;
+    params?: { [key: string]: any; } | undefined;
 
     constructor(data?: ICreateNotificationByFilterCommand) {
         if (data) {
@@ -17372,6 +17373,13 @@ export class CreateNotificationByFilterCommand implements ICreateNotificationByF
                     this.sendingTypes!.push(item);
             }
             this.query = _data["query"] ? GetPeopleForNotificationQuery.fromJS(_data["query"]) : <any>undefined;
+            if (_data["params"]) {
+                this.params = {} as any;
+                for (let key in _data["params"]) {
+                    if (_data["params"].hasOwnProperty(key))
+                        (<any>this.params)![key] = _data["params"][key];
+                }
+            }
         }
     }
 
@@ -17392,6 +17400,13 @@ export class CreateNotificationByFilterCommand implements ICreateNotificationByF
                 data["sendingTypes"].push(item);
         }
         data["query"] = this.query ? this.query.toJSON() : <any>undefined;
+        if (this.params) {
+            data["params"] = {};
+            for (let key in this.params) {
+                if (this.params.hasOwnProperty(key))
+                    (<any>data["params"])[key] = (<any>this.params)[key];
+            }
+        }
         return data;
     }
 }
@@ -17401,6 +17416,7 @@ export interface ICreateNotificationByFilterCommand {
     body?: string | undefined;
     sendingTypes?: NotificationSendingType[];
     query?: GetPeopleForNotificationQuery;
+    params?: { [key: string]: any; } | undefined;
 }
 
 export enum NotificationSendingType {
@@ -17544,6 +17560,7 @@ export class CreateNotificationByUsersCommand implements ICreateNotificationByUs
     body?: string | undefined;
     sendingTypes?: NotificationSendingType[];
     userIds?: string[];
+    params?: { [key: string]: any; } | undefined;
 
     constructor(data?: ICreateNotificationByUsersCommand) {
         if (data) {
@@ -17567,6 +17584,13 @@ export class CreateNotificationByUsersCommand implements ICreateNotificationByUs
                 this.userIds = [] as any;
                 for (let item of _data["userIds"])
                     this.userIds!.push(item);
+            }
+            if (_data["params"]) {
+                this.params = {} as any;
+                for (let key in _data["params"]) {
+                    if (_data["params"].hasOwnProperty(key))
+                        (<any>this.params)![key] = _data["params"][key];
+                }
             }
         }
     }
@@ -17592,6 +17616,13 @@ export class CreateNotificationByUsersCommand implements ICreateNotificationByUs
             for (let item of this.userIds)
                 data["userIds"].push(item);
         }
+        if (this.params) {
+            data["params"] = {};
+            for (let key in this.params) {
+                if (this.params.hasOwnProperty(key))
+                    (<any>data["params"])[key] = (<any>this.params)[key];
+            }
+        }
         return data;
     }
 }
@@ -17601,6 +17632,7 @@ export interface ICreateNotificationByUsersCommand {
     body?: string | undefined;
     sendingTypes?: NotificationSendingType[];
     userIds?: string[];
+    params?: { [key: string]: any; } | undefined;
 }
 
 export class UpdateNotificationCommand implements IUpdateNotificationCommand {
@@ -17652,6 +17684,7 @@ export class NotificationResponse implements INotificationResponse {
     receiversCount?: number | undefined;
     sendingTypes?: NotificationSendingType[];
     userFilter?: NotificationUserFilterResponse | undefined;
+    params?: { [key: string]: any; } | undefined;
 
     constructor(data?: INotificationResponse) {
         if (data) {
@@ -17676,6 +17709,13 @@ export class NotificationResponse implements INotificationResponse {
                     this.sendingTypes!.push(item);
             }
             this.userFilter = _data["userFilter"] ? NotificationUserFilterResponse.fromJS(_data["userFilter"]) : <any>undefined;
+            if (_data["params"]) {
+                this.params = {} as any;
+                for (let key in _data["params"]) {
+                    if (_data["params"].hasOwnProperty(key))
+                        (<any>this.params)![key] = _data["params"][key];
+                }
+            }
         }
     }
 
@@ -17700,6 +17740,13 @@ export class NotificationResponse implements INotificationResponse {
                 data["sendingTypes"].push(item);
         }
         data["userFilter"] = this.userFilter ? this.userFilter.toJSON() : <any>undefined;
+        if (this.params) {
+            data["params"] = {};
+            for (let key in this.params) {
+                if (this.params.hasOwnProperty(key))
+                    (<any>data["params"])[key] = (<any>this.params)[key];
+            }
+        }
         return data;
     }
 }
@@ -17713,6 +17760,7 @@ export interface INotificationResponse {
     receiversCount?: number | undefined;
     sendingTypes?: NotificationSendingType[];
     userFilter?: NotificationUserFilterResponse | undefined;
+    params?: { [key: string]: any; } | undefined;
 }
 
 export class NotificationUserFilterResponse implements INotificationUserFilterResponse {
@@ -18040,6 +18088,7 @@ export class CreateNotificationForUserCommand implements ICreateNotificationForU
     title?: string;
     body?: string;
     sendingTypes?: NotificationSendingType[];
+    params?: { [key: string]: any; } | undefined;
 
     constructor(data?: ICreateNotificationForUserCommand) {
         if (data) {
@@ -18059,6 +18108,13 @@ export class CreateNotificationForUserCommand implements ICreateNotificationForU
                 this.sendingTypes = [] as any;
                 for (let item of _data["sendingTypes"])
                     this.sendingTypes!.push(item);
+            }
+            if (_data["params"]) {
+                this.params = {} as any;
+                for (let key in _data["params"]) {
+                    if (_data["params"].hasOwnProperty(key))
+                        (<any>this.params)![key] = _data["params"][key];
+                }
             }
         }
     }
@@ -18080,6 +18136,13 @@ export class CreateNotificationForUserCommand implements ICreateNotificationForU
             for (let item of this.sendingTypes)
                 data["sendingTypes"].push(item);
         }
+        if (this.params) {
+            data["params"] = {};
+            for (let key in this.params) {
+                if (this.params.hasOwnProperty(key))
+                    (<any>data["params"])[key] = (<any>this.params)[key];
+            }
+        }
         return data;
     }
 }
@@ -18089,6 +18152,7 @@ export interface ICreateNotificationForUserCommand {
     title?: string;
     body?: string;
     sendingTypes?: NotificationSendingType[];
+    params?: { [key: string]: any; } | undefined;
 }
 
 export class CreateTechnicalNotificationCommand implements ICreateTechnicalNotificationCommand {
@@ -18266,6 +18330,7 @@ export class UserNotificationResponse implements IUserNotificationResponse {
     id?: string;
     title?: string;
     body?: string | undefined;
+    params?: { [key: string]: any; } | undefined;
     isRead?: boolean;
     createdAt?: Date;
 
@@ -18283,6 +18348,13 @@ export class UserNotificationResponse implements IUserNotificationResponse {
             this.id = _data["id"];
             this.title = _data["title"];
             this.body = _data["body"];
+            if (_data["params"]) {
+                this.params = {} as any;
+                for (let key in _data["params"]) {
+                    if (_data["params"].hasOwnProperty(key))
+                        (<any>this.params)![key] = _data["params"][key];
+                }
+            }
             this.isRead = _data["isRead"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
         }
@@ -18300,6 +18372,13 @@ export class UserNotificationResponse implements IUserNotificationResponse {
         data["id"] = this.id;
         data["title"] = this.title;
         data["body"] = this.body;
+        if (this.params) {
+            data["params"] = {};
+            for (let key in this.params) {
+                if (this.params.hasOwnProperty(key))
+                    (<any>data["params"])[key] = (<any>this.params)[key];
+            }
+        }
         data["isRead"] = this.isRead;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         return data;
@@ -18310,6 +18389,7 @@ export interface IUserNotificationResponse {
     id?: string;
     title?: string;
     body?: string | undefined;
+    params?: { [key: string]: any; } | undefined;
     isRead?: boolean;
     createdAt?: Date;
 }
@@ -18323,6 +18403,7 @@ export class BaseTechnicalNotificationResponse implements IBaseTechnicalNotifica
     id?: string;
     title?: string;
     body?: string | undefined;
+    params?: { [key: string]: any; } | undefined;
     startDate?: Date | undefined;
     endDate?: Date | undefined;
     created?: Date;
@@ -18342,6 +18423,13 @@ export class BaseTechnicalNotificationResponse implements IBaseTechnicalNotifica
             this.id = _data["id"];
             this.title = _data["title"];
             this.body = _data["body"];
+            if (_data["params"]) {
+                this.params = {} as any;
+                for (let key in _data["params"]) {
+                    if (_data["params"].hasOwnProperty(key))
+                        (<any>this.params)![key] = _data["params"][key];
+                }
+            }
             this.startDate = _data["startDate"] ? new Date(_data["startDate"].toString()) : <any>undefined;
             this.endDate = _data["endDate"] ? new Date(_data["endDate"].toString()) : <any>undefined;
             this.created = _data["created"] ? new Date(_data["created"].toString()) : <any>undefined;
@@ -18361,6 +18449,13 @@ export class BaseTechnicalNotificationResponse implements IBaseTechnicalNotifica
         data["id"] = this.id;
         data["title"] = this.title;
         data["body"] = this.body;
+        if (this.params) {
+            data["params"] = {};
+            for (let key in this.params) {
+                if (this.params.hasOwnProperty(key))
+                    (<any>data["params"])[key] = (<any>this.params)[key];
+            }
+        }
         data["startDate"] = this.startDate ? this.startDate.toISOString() : <any>undefined;
         data["endDate"] = this.endDate ? this.endDate.toISOString() : <any>undefined;
         data["created"] = this.created ? this.created.toISOString() : <any>undefined;
@@ -18373,6 +18468,7 @@ export interface IBaseTechnicalNotificationResponse {
     id?: string;
     title?: string;
     body?: string | undefined;
+    params?: { [key: string]: any; } | undefined;
     startDate?: Date | undefined;
     endDate?: Date | undefined;
     created?: Date;
@@ -18550,6 +18646,7 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
     id?: string;
     title?: string;
     body?: string | undefined;
+    params?: { [key: string]: any; } | undefined;
     fullName?: string;
     socialCard?: string | undefined;
     isRead?: boolean;
@@ -18574,6 +18671,13 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
             this.id = _data["id"];
             this.title = _data["title"];
             this.body = _data["body"];
+            if (_data["params"]) {
+                this.params = {} as any;
+                for (let key in _data["params"]) {
+                    if (_data["params"].hasOwnProperty(key))
+                        (<any>this.params)![key] = _data["params"][key];
+                }
+            }
             this.fullName = _data["fullName"];
             this.socialCard = _data["socialCard"];
             this.isRead = _data["isRead"];
@@ -18602,6 +18706,13 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
         data["id"] = this.id;
         data["title"] = this.title;
         data["body"] = this.body;
+        if (this.params) {
+            data["params"] = {};
+            for (let key in this.params) {
+                if (this.params.hasOwnProperty(key))
+                    (<any>data["params"])[key] = (<any>this.params)[key];
+            }
+        }
         data["fullName"] = this.fullName;
         data["socialCard"] = this.socialCard;
         data["isRead"] = this.isRead;
@@ -18623,6 +18734,7 @@ export interface IPersonalNotificationResponse {
     id?: string;
     title?: string;
     body?: string | undefined;
+    params?: { [key: string]: any; } | undefined;
     fullName?: string;
     socialCard?: string | undefined;
     isRead?: boolean;

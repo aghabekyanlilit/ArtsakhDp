@@ -831,7 +831,17 @@
     "sendWhom": "Кому отправить",
     "body": "Текст",
     "techMaintenance": "Технические уведомления",
-    "notNots": "Технических уведомлений пока нет"
+    "notNots": "Технических уведомлений пока нет",
+    "verificationApprovedTitle": "Верификация одобрена",
+    "verificationApprovedBody": "Ваша верификация успешно одобрена.",
+    "verificationRejectedTitle": "Верификация отклонена",
+    "verificationRejectedBody": "Ваша верификация отклонена. Причина: {{reason}}",
+    "verificationRejectedBodyNoReason": "Ваша верификация отклонена.",
+    "familyApprovedTitle": "Верификация члена семьи одобрена",
+    "familyApprovedBody": "Верификация {{name}} успешно одобрена.",
+    "familyRejectedTitle": "Верификация члена семьи отклонена",
+    "familyRejectedBody": "Верификация {{name}} отклонена. Причина: {{reason}}",
+    "familyRejectedBodyNoReason": "Верификация {{name}} отклонена."
   },
   "startDate": "Дата начала",
   "endDate": "Дата окончания",

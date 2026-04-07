@@ -6,7 +6,7 @@
 
 <div *ngIf="notification" class="note-container mat-elevation-z2">
     <div>
-        <div class="note-title">{{ notification.title }}</div>
+        <div class="note-title">{{ notification.title | notificationTranslate:notification.params }}</div>
         <div class="note-date">
             {{ notification.createdAt | date: "dd/MM/yyyy HH:mm" }}
         </div>

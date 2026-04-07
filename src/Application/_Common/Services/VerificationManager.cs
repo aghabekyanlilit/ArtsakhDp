@@ -171,49 +171,50 @@ public class VerificationManager : IVerificationManager
         string? comment,
         CancellationToken cancellationToken)
     {
-        var language = !isSelf && relationshipLanguage.HasValue
-            ? relationshipLanguage.Value
-            : recipientUser.PreferredLanguage;
-
-        var langCode = LanguageHelper.ToCode(language);
+        var langCode = LanguageHelper.ToCode(recipientUser.PreferredLanguage);
 
         var translation = targetPerson.PersonTranslations
-            .FirstOrDefault(t => t.Language == langCode) ?? targetPerson.PersonTranslations.FirstOrDefault();
-        
-        string? fullName = translation != null 
-            ? $"{translation.FirstName} {translation.LastName}" 
+            .FirstOrDefault(t => string.Equals(t.Language, langCode, StringComparison.OrdinalIgnoreCase))
+            ?? targetPerson.PersonTranslations.FirstOrDefault();
+
+        string? fullName = translation != null
+            ? $"{translation.FirstName} {translation.LastName}".Trim()
             : targetPerson.SocialCard;
 
-        string title, body;
-
         var isApproved = newStatus == VerificationStatus.Approved;
+        var hasComment = !string.IsNullOrWhiteSpace(comment);
 
-        var titleMap = isSelf
-            ? (isApproved ? NotificationMessage.VerificationApprovedTitle : NotificationMessage.VerificationRejectedTitle)
-            : (isApproved ? NotificationMessage.FamilyApprovedTitle : NotificationMessage.FamilyRejectedTitle);
+        string titleKey, bodyKey;
+        var bodyParams = new Dictionary<string, string?>();
 
-        var bodyMap = isSelf
-            ? (isApproved ? NotificationMessage.VerificationApprovedBody : NotificationMessage.VerificationRejectedBody)
-            : (isApproved ? NotificationMessage.FamilyApprovedBody : NotificationMessage.FamilyRejectedBody);
+        if (isSelf)
+        {
+            titleKey = isApproved ? "nots.verificationApprovedTitle" : "nots.verificationRejectedTitle";
+            bodyKey  = isApproved ? "nots.verificationApprovedBody"  : "nots.verificationRejectedBody";
+            if (!isApproved && hasComment)
+                bodyParams["reason"] = comment;
+        }
+        else
+        {
+            titleKey = isApproved ? "nots.familyApprovedTitle" : "nots.familyRejectedTitle";
+            bodyKey  = isApproved ? "nots.familyApprovedBody"  : "nots.familyRejectedBody";
+            bodyParams["name"] = fullName;
+            if (!isApproved && hasComment)
+                bodyParams["reason"] = comment;
+        }
 
-        title = NotificationMessageHelper.Get(titleMap, language);
-
-        var template = NotificationMessageHelper.Get(bodyMap, language);
-
-        body = isSelf
-            ? (isApproved ? template : string.Format(template, comment ?? string.Empty))
-            : (isApproved ? string.Format(template, fullName)
-                          : string.Format(template, fullName, comment ?? string.Empty));
+        var parameters = bodyParams.ToDictionary(k => k.Key, v => (object)v.Value!);
 
         var command = new CreateNotificationForUserCommand(
             recipientUser.Id.ToString(),
-            title,
-            body,
-            new HashSet<NotificationSendingType> 
-            { 
-                NotificationSendingType.InApp, 
-                NotificationSendingType.Email 
-            });
+            titleKey,
+            bodyKey,
+            new HashSet<NotificationSendingType>
+            {
+                NotificationSendingType.InApp,
+                NotificationSendingType.Email
+            },
+            parameters);
 
         try
         {

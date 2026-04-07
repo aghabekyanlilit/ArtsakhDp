@@ -1,9 +1,10 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { GroupNotificationsService } from '../group-notifications.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, map, switchMap, tap } from 'rxjs/operators';
-import { filter, finalize, throwError } from 'rxjs';
+import { catchError, map, startWith, switchMap, tap } from 'rxjs/operators';
+import { filter, finalize, of, throwError } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   NotificationResponse,
   PaginatedListOfNotificationResponse,
@@ -31,6 +32,7 @@ import {
 import { MatIcon } from '@angular/material/icon';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { BreadcrumbService } from '../../shared/breadcrumb/breadcrumb.service';
+import { NotificationTranslatePipe } from '../../nav-menu/notification-bell/notification-translate.pipe';
 
 @Component({
   selector: 'app-notification-details',
@@ -44,6 +46,7 @@ import { BreadcrumbService } from '../../shared/breadcrumb/breadcrumb.service';
     MatTableModule,
     MatIcon,
     MatPaginator,
+    NotificationTranslatePipe,
   ],
   templateUrl: './notification-details.component.html',
   styleUrl: './notification-details.component.css',
@@ -60,7 +63,20 @@ export class NotificationDetailsComponent implements OnInit {
   readonly datePipe = inject(DatePipe);
   isLoading = signal(false);
   notification = signal<NotificationResponse>(null);
-  safeNotificationDescription: SafeHtml;
+  
+  private langChange$ = this.translate.onLangChange.pipe(
+    startWith({ lang: this.translate.currentLang })
+  );
+  private lang = toSignal(this.langChange$);
+
+  safeNotificationDescription = computed(() => {
+    this.lang(); // Track language changes
+    const res = this.notification();
+    if (!res) return null;
+    const translatedBody = this.translateNotificationText(res.body, (res as any).params);
+    return this.sanitizer.bypassSecurityTrustHtml(translatedBody);
+  });
+
   progressStatusEnum = VerificationStatus;
   displayedColumns = [
     'fullname',
@@ -77,12 +93,13 @@ export class NotificationDetailsComponent implements OnInit {
   pageIndex = 0;
 
   constructor() {
-    this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.router.navigate([], {
-        relativeTo: this.route,
-        queryParamsHandling: 'preserve',
-        onSameUrlNavigation: 'reload',
-      });
+    effect(() => {
+      this.lang(); // Track language
+      const res = this.notification();
+      if (res) {
+        const transTitle = this.translateNotificationText(res.title, (res as any).params);
+        this.breadcrumb.setPersonName(transTitle);
+      }
     });
   }
 
@@ -115,10 +132,7 @@ export class NotificationDetailsComponent implements OnInit {
           ),
         ),
         tap((res) => {
-          this.breadcrumb.setPersonName(res.title);
           this.notification.set(res);
-          this.safeNotificationDescription =
-            this.sanitizer.bypassSecurityTrustHtml(res.body);
           this.isLoading.set(false);
         }),
         catchError((res) => {
@@ -235,5 +249,38 @@ export class NotificationDetailsComponent implements OnInit {
       },
       queryParamsHandling: 'merge', // merge with existing query params
     });
+  }
+
+  /** Resolves a JSON i18n key payload to a translated string. */
+  private translateNotificationText(value: string | null | undefined, additionalParams?: Record<string, any>): string {
+    if (!value) return '';
+
+    let key = value.trim();
+    let params: Record<string, any> = additionalParams || {};
+
+    if (key.startsWith('{')) {
+      try {
+        const data = JSON.parse(key);
+        key = data.Key ?? data.key ?? key;
+        params = { ...params, ...(data.Params ?? data.params ?? {}) };
+      } catch (e) {
+        // Not valid JSON – fall through
+      }
+    }
+
+    if (key) {
+      let finalKey = key;
+      const reason = params['reason'] ?? params['Reason'];
+      if (!reason || reason === 'null') {
+        const noReasonKey = key + 'NoReason';
+        const translatedNoReason = this.translate.instant(noReasonKey);
+        if (translatedNoReason !== noReasonKey) {
+          finalKey = noReasonKey;
+        }
+      }
+      return this.translate.instant(finalKey, params);
+    }
+
+    return value;
   }
 }

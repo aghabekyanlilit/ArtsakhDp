@@ -7,4 +7,5 @@ public record CreateNotificationByFilterCommand(
     string Title,
     string? Body,
     ISet<NotificationSendingType> SendingTypes,
-    GetPeopleForNotificationQuery Query);
+    GetPeopleForNotificationQuery Query,
+    Dictionary<string, object>? Params = null);

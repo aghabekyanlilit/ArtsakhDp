@@ -4,6 +4,7 @@ public class Notification : BaseAuditableEntity
 {
     public string Title { get; set; }
     public string? Body { get; set; }
+    public Dictionary<string, object>? Params { get; set; }
 
     public NotificationCategory Category { get; set; }
 

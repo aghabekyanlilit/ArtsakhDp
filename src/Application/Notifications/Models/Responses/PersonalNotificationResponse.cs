@@ -7,6 +7,7 @@ public class PersonalNotificationResponse
     public Guid Id { get; init; }
     public string Title { get; init; } = null!;
     public string? Body { get; init; }
+    public Dictionary<string, object>? Params { get; set; }
     public string FullName { get; set; }
     public string? SocialCard { get; init; }
     public bool IsRead { get; init; }

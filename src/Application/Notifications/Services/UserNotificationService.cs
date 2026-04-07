@@ -43,6 +43,7 @@ public class UserNotificationService(
                 Id = un.Notification.Id,
                 Title = un.Notification.Title,
                 Body = un.Notification.Body,
+                Params = un.Notification.Params,
                 CreatedAt = un.Notification.Created,
                 IsRead = un.IsRead
             });
@@ -114,6 +115,7 @@ public class UserNotificationService(
                 un.IsRead,
                 un.Notification.Title,
                 un.Notification.Body,
+                un.Notification.Params,
                 un.Notification.Created,
                 un.UserId,
                 un.User.PersonId,
@@ -155,6 +157,7 @@ public class UserNotificationService(
                 Id = un.Id,
                 Title = un.Title,
                 Body = un.Body,
+                Params = un.Params,
                 CreatedAt = un.Created,
                 IsRead = un.IsRead,
                 FullName = fullName,
