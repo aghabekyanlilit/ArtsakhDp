@@ -345,6 +345,9 @@
           >
             {{ "validationMessages.required" | translate }}
           </mat-error>
+          <mat-error *ngIf="formGroup.get('identityDocumentNumber')?.errors?.whitespace">
+            {{ "validationMessages.whitespace" | translate }}
+          </mat-error>
           <mat-error *ngIf="formGroup.get('identityDocumentNumber').hasError('serverError')">
             {{ "serverErrors." + formGroup.get('identityDocumentNumber').getError('serverError')?.[0] | translate }}
           </mat-error>
@@ -411,8 +414,11 @@
           <mat-form-field appearance="outline" [@fadeInOut]>
             <mat-label>{{ "person.documentIssuer" | translate }}</mat-label>
             <input matInput placeholder="" formControlName="documentIssuer" />
-            <mat-error *ngIf="formGroup.get('gender').hasError('required')">
+            <mat-error *ngIf="formGroup.get('documentIssuer').hasError('required')">
               {{ "validationMessages.required" | translate }}
+            </mat-error>
+            <mat-error *ngIf="formGroup.get('documentIssuer')?.errors?.whitespace">
+              {{ "validationMessages.whitespace" | translate }}
             </mat-error>
             <mat-error *ngIf="formGroup.get('documentIssuer').hasError('serverError')">
               {{ "serverErrors." + formGroup.get('documentIssuer').getError('serverError')?.[0] | translate }}

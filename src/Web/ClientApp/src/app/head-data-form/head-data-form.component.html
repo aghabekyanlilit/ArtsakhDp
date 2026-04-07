@@ -89,7 +89,7 @@
 
     <ng-template #personalDataSection>
       <div class="flex-column gap-20">
-        <div *ngIf="!hasVerificationProgress" class="flex-row-wrap gap-20">
+        <!--        <div *ngIf="!hasVerificationProgress" class="flex-row-wrap gap-20">
           <mat-form-field appearance="outline">
             <mat-label>{{ 'person.fatherTribeName' | translate }}</mat-label>
             <input matInput placeholder="" formControlName="fatherTribeName" />
@@ -98,7 +98,7 @@
             <mat-label>{{ 'person.motherTribeName' | translate }}</mat-label>
             <input matInput placeholder="" formControlName="motherTribeName" />
           </mat-form-field>
-        </div>
+        </div>-->
         <div *ngIf="hasVerificationProgress">
           <div class="flex-row-wrap gap-20">
             <mat-form-field appearance="outline">

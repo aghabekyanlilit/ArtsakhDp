@@ -176,7 +176,7 @@ export class FamilyMemberFormComponent implements OnInit {
             ?.setValidators(Validators.required);
           this.formGroup
             .get('documentIssuer')
-            ?.setValidators(Validators.required);
+            ?.setValidators([Validators.required, this.#whiteSpace.noWhitespaceValidator]);
         } else {
           this.formGroup.get('documentExpiryDate')?.clearValidators();
           this.formGroup.get('documentIssuer')?.clearValidators();
@@ -244,10 +244,10 @@ export class FamilyMemberFormComponent implements OnInit {
           IdentityDocumentType.Passport,
           Validators.required,
         ],
-        identityDocumentNumber: ['', Validators.required],
+        identityDocumentNumber: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]],
         documentIssueDate: ['', Validators.required],
         documentExpiryDate: ['', Validators.required],
-        documentIssuer: ['', Validators.required],
+        documentIssuer: ['', [Validators.required, this.#whiteSpace.noWhitespaceValidator]],
         gender: ['', Validators.required],
         addressMatches: [false],
         registrationAddress: this.#fb.group({
