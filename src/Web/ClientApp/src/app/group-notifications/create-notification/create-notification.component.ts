@@ -99,9 +99,7 @@ export class Addresses {
   ],
   templateUrl: './create-notification.component.html',
   styleUrl: './create-notification.component.css',
-  providers: [
-    DatePipe,
-  ],
+  providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateNotificationComponent implements OnInit, OnDestroy {
@@ -149,6 +147,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       this.router.navigate([], {
         relativeTo: this.activatedRoute,
         queryParams: {
+          ...this.getFilterQueryParams(),
           step:
             this.stepper?.selectedIndex !== undefined ? this.stepper.selectedIndex + 1 : undefined,
         },
@@ -382,23 +381,30 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
             )
             .subscribe();
 
-          this.router.navigate([], {
+          /*          this.router.navigate([], {
             relativeTo: this.activatedRoute,
             queryParams: {
               pageNumber: 1,
               pageSize: this.pageSize,
             },
             queryParamsHandling: 'merge',
-          });
+          });*/
         }),
       )
       .subscribe();
   }
 
   findReceivers() {
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: this.getFilterQueryParams(),
+    });
+  }
+
+  getFilterQueryParams(): GetReceiversQuery {
     let query: GetReceiversQuery = new GetReceiversQuery();
-    query.gender = this.firstForm.get('gender').value;
-    query.status = this.firstForm.get('status').value;
+    query.gender = this.firstForm.get('gender')?.value;
+    query.status = this.firstForm.get('status')?.value;
 
     if (!!this.birthDateRange.get('start')?.value) {
       query.birthdateStart = formatDate(
@@ -426,10 +432,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
     query.birthplaceProvinceId = this.birthAddress.get('provinceId')?.value;
     query.birthplaceCommunityId = this.birthAddress.get('communityId')?.value;
 
-    this.router.navigate([], {
-      relativeTo: this.activatedRoute,
-      queryParams: query,
-    });
+    return query;
   }
 
   onPageChange(event: PageEvent) {
