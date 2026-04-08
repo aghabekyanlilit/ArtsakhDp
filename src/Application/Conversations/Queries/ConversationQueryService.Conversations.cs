@@ -500,8 +500,6 @@ public partial class ConversationQueryService
         GetGroupConversationsQuery request,
         CancellationToken cancellationToken)
     {
-        var langCode = LanguageHelper.ToCode(request.Language ?? Language.Hy);
-        var currentUserId = currentUserService.Id;
         var search = request.Search?.Trim()?.ToLower();
 
         var query = context.Conversations
