@@ -171,6 +171,8 @@ export class GroupsComponent implements OnInit {
     const message = isBlocked ? 'supportChat.confirmUnblockGroup' : 'supportChat.confirmBlockGroup';
     const translatedMessage = this.#translate.instant(message, { name: element.name });
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: 'min-content',
+      minWidth: '450px',
       data: { message: translatedMessage },
     });
 
