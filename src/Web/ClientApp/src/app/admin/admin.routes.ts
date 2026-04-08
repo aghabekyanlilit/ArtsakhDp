@@ -65,7 +65,7 @@ export const adminRoutes: Routes = [
           {
             path: ':id',
             data: { breadcrumb: 'PERSON_DYNAMIC' },
-            resolve: { data: profileResolver },
+            //resolve: { data: profileResolver },
             children: [
               {
                 path: '',
