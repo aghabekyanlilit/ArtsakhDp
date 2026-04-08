@@ -203,7 +203,9 @@ public class VerificationManager : IVerificationManager
                 bodyParams["reason"] = comment;
         }
 
-        var parameters = bodyParams.ToDictionary(k => k.Key, v => (object)v.Value!);
+        var parameters = bodyParams.Count > 0
+            ? bodyParams.ToDictionary(k => k.Key, v => (object)v.Value!)
+            : null;
 
         var command = new CreateNotificationForUserCommand(
             recipientUser.Id.ToString(),

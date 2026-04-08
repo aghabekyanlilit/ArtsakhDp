@@ -61,11 +61,20 @@ public class UserNotificationService(
         var langCode = LanguageHelper.ToCode(request.Language);
         var userId = request.UserId?.Trim();
 
+        string[] excludedVerificationTitles =
+        {
+            "nots.verificationApprovedTitle",
+            "nots.verificationRejectedTitle",
+            "nots.familyApprovedTitle",
+            "nots.familyRejectedTitle"
+        };
+
         var query = context.UserNotifications
             .AsNoTracking()
             .Where(un => (string.IsNullOrEmpty(request.UserId) || un.UserId == userId)
                              && un.Notification.Category == NotificationCategory.Personal
-                             && un.Notification.NotificationUserFilter == null);
+                             && un.Notification.NotificationUserFilter == null
+                             && !excludedVerificationTitles.Contains(un.Notification.Title));
 
         if (request.IsRead.HasValue)
             query = query.Where(un => un.IsRead == request.IsRead.Value);

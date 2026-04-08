@@ -23,8 +23,7 @@ public class NotificationCreator(
     IPersonQueryService personQueryService,
     IActionHistoryService actionHistoryService,
     INotificationHub notificationHub,
-    ICurrentUserService currentUserService,
-    ILocalizerService localizerService)
+    ICurrentUserService currentUserService)
     : INotificationCreator
 {
     private const int BatchSize = 300;
@@ -174,18 +173,12 @@ public class NotificationCreator(
             {
                 var preferredLang = usersInBatch.TryGetValue(userNotification.UserId, out var lang) ? lang : Language.Hy;
                 
-                // Determine Title and Body (Localized ONLY if it's an i18n key starting with 'nots.')
+                // Determine Title and Body
                 var translation = notification.Translations.FirstOrDefault(t => t.Language == preferredLang);
                 
-                var title = translation?.Title ?? 
-                            (notification.Title.StartsWith("nots.") 
-                                ? localizerService.Get(preferredLang, notification.Title, notification.Params) 
-                                : notification.Title);
+                var title = translation?.Title ?? NotificationTemplates.Get(preferredLang, notification.Title, notification.Params) ?? notification.Title;
                 
-                var body = translation?.Body ?? 
-                           ((notification.Body?.StartsWith("nots.") == true) 
-                               ? localizerService.Get(preferredLang, notification.Body ?? string.Empty, notification.Params) 
-                                : notification.Body ?? string.Empty);
+                var body = translation?.Body ?? NotificationTemplates.Get(preferredLang, notification.Body ?? string.Empty, notification.Params) ?? notification.Body ?? string.Empty;
 
                 // 2. Email
                 if (notification.SendingTypes.Contains(NotificationSendingType.Email.ToString()) && !string.IsNullOrWhiteSpace(userNotification.UserEmail))
