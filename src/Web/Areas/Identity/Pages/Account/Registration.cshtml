@@ -135,7 +135,7 @@
 
             @if (ViewData["ErrorMessage"] != null)
             {
-                <div style="color: red;">
+                <div id="server-error-message" style="color: red;">
                     @Html.Raw(ViewData["ErrorMessage"]?.ToString()?.Replace("\n", "<br/>"))
                 </div>
             }
@@ -371,7 +371,6 @@
         setTimeout(initPersistence, 100);
 
         phoneInput.addEventListener("blur", () => {
-            clearError();
             const val = phoneInput.value.trim();
             if (!val) {
                 setError(requiredMessage);
@@ -475,6 +474,26 @@
                 msg.innerText = passwordStrongMsg;
             }
         };
+
+        form.addEventListener('input', (e) => {
+            if (e.target.value && e.target.value.trim().length > 0) {
+                const msgErr = document.getElementById('server-error-message');
+                if (msgErr) msgErr.style.display = 'none';
+
+                const field = e.target.closest('.form-field');
+                if (field) {
+                    field.classList.remove('invalid-field');
+                    const errorSpan = field.querySelector('.error-message');
+                    if (errorSpan && !errorSpan.id) {
+                         errorSpan.textContent = '';
+                    }
+                    const phoneErrorSpan = document.querySelector('[data-valmsg-for="RegistrationModel.PhoneNumber"]');
+                    if (e.target.id === 'phone' && phoneErrorSpan) {
+                        phoneErrorSpan.textContent = '';
+                    }
+                }
+            }
+        });
     });
 </script>
 
