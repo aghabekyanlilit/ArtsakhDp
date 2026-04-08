@@ -50,7 +50,10 @@
     "addresses": "Addresses",
     "republics": "Republics",
     "provinces": "Provinces",
-    "communities": "Communities"
+    "communities": "Communities",
+    "resources": "Resources",
+    "communications": "Communications",
+    "users": "Users"
   },
   "breadcrumb": {
     "family": "Family",

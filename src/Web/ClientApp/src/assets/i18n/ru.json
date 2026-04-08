@@ -50,7 +50,10 @@
     "addresses": "Адреса",
     "republics": "Государства",
     "provinces": "Регионы",
-    "communities": "Общины"
+    "communities": "Общины",
+    "resources": "Ресурсы",
+    "communications": "Коммуникации",
+    "users": "Пользователи"
   },
   "breadcrumb": {
     "family": "Семья",

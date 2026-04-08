@@ -50,7 +50,10 @@
     "addresses": "Հասցեներ",
     "republics": "Պետություններ",
     "provinces": "Մարզեր",
-    "communities": "Համայնքներ"
+    "communities": "Համայնքներ",
+    "resources": "Ռեսուրսներ",
+    "communications": "Հաղորդակցություն",
+    "users": "Օգտատերեր"
   },
   "breadcrumb": {
     "family": "Ընտանիք",
