@@ -23,11 +23,23 @@ jobs:
         with:
           dotnet-version: '9.x'
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # Ensures compatibility with modern Angular CLI
+
+      # FIX 1: Explicitly install the missing packages before the .NET build
+      - name: Install missing Angular dependencies
+        run: |
+          cd src/Web/ClientApp
+          npm install @angular/material-moment-adapter moment --save
+
       - name: Build with dotnet
         run: dotnet build --configuration Release
 
+      # FIX 2: Target the specific Web project rather than the entire solution
       - name: dotnet publish
-        run: dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
+        run: dotnet publish src/Web/Web.csproj -c Release -o ${{env.DOTNET_ROOT}}/myapp
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
@@ -62,4 +74,3 @@ jobs:
           app-name: 'artsakh-app'
           slot-name: 'Production'
           package: .
-          
