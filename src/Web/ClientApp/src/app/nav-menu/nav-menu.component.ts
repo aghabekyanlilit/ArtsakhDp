@@ -124,5 +124,11 @@ export class NavMenuComponent implements OnInit {
     );
   }
 
+  get homeParams() {
+    const url = new URL(window.location.href);
+    const step = url.searchParams.get('step');
+    return step ? { step } : {};
+  }
+
   protected readonly VerificationStatus = VerificationStatus;
 }

@@ -39,9 +39,13 @@ export class VerifiedGuard implements CanActivate {
           userData.roles.includes('Customer')
         );
 
-        if (needsHeadDataForm && state.url !== 'person-details/head-data-form') {
+        const currentPath = state.url.split('?')[0];
+        const targetPath = '/person-details/head-data-form';
+
+        if (needsHeadDataForm && currentPath !== targetPath && currentPath !== 'person-details/head-data-form') {
+          const step = route.queryParams['step'] || 1;
           // redirect only if NOT already on head-data-form
-          return this.router.createUrlTree(['person-details/head-data-form']);
+          return this.router.createUrlTree([targetPath], { queryParams: { step } });
         }
 
         if (!needsHeadDataForm && state.url !== '/home') {
