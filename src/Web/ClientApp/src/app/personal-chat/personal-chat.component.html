@@ -183,6 +183,7 @@
           [messages]="messages()"
           [currentUserId]="currentUserId"
           [isBlockedByMe]="isBlockedByMe()"
+          [isBlocked]="isBlocked()"
           [chatTitle]="activeChatTitle()"
           [chatTitleI18nKey]="activeChatTitleI18nKey"
           [chatSubtitle]="
@@ -215,7 +216,7 @@
 
           <ng-container header-icon>
             @if (isActiveChatGroup()) {
-              @if (!isActiveChatLeft()) {
+              @if (!isActiveChatLeft() && !isBlocked()) {
                 <button
                   mat-icon-button
                   color="primary"

@@ -4,6 +4,7 @@ import { superAdminGuard } from '../core/guard/superadmin.guard';
 import { familyResolver } from '../resolvers/admin/family/family.resolver';
 import { actionHistoryResolver } from '../resolvers/admin/action-history/action-history.resolver';
 import { coOwnersListResolver } from '../resolvers/admin/lost-properties/co-owners-list/co-owners-list.resolver';
+import { groupsResolver } from '../resolvers/admin/groups/groups.resolver';
 import { familyMemberResolver } from '../resolvers/family-member/family-member.resolver';
 import { HeadDataFormComponent } from '../head-data-form/head-data-form.component';
 import { profileResolver } from '../resolvers/profile/profile.resolver';
@@ -37,6 +38,13 @@ export const adminRoutes: Routes = [
         resolve: { paginatedList: actionHistoryResolver },
         runGuardsAndResolvers: 'always',
         data: { breadcrumb: 'breadcrumb.actionHistory' },
+      },
+      {
+        path: 'groups',
+        loadComponent: () => import('./groups/groups.component').then((c) => c.GroupsComponent),
+        resolve: { paginatedList: groupsResolver },
+        runGuardsAndResolvers: 'always',
+        data: { breadcrumb: 'supportChat.conversations' },
       },
       {
         path: 'lost-properties',

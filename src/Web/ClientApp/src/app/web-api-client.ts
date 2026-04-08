@@ -2159,7 +2159,7 @@ export interface IConversationsClient {
     conversations_UpdateGroup(conversationId: string | undefined, name: string | null | undefined, groupPhoto: FileParameter | null | undefined): Observable<void>;
     conversations_DeleteConversation(command: DeleteConversationCommand): Observable<void>;
     conversations_DeleteGroupPhoto(command: DeleteGroupPhotoCommand): Observable<void>;
-    conversations_GetGroupsForEmployee(search: string | null | undefined, language: Language | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfEmployeeGroupConversationResponse>;
+    conversations_GetGroupsForEmployee(search: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfEmployeeGroupConversationResponse>;
     conversations_BlockGroup(command: BlockGroupChatCommand): Observable<void>;
     conversations_UnblockGroup(command: UnblockGroupChatCommand): Observable<void>;
 }
@@ -2586,12 +2586,10 @@ export class ConversationsClient implements IConversationsClient {
         return _observableOf(null as any);
     }
 
-    conversations_GetGroupsForEmployee(search: string | null | undefined, language: Language | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfEmployeeGroupConversationResponse> {
+    conversations_GetGroupsForEmployee(search: string | null | undefined, pageNumber: number | undefined, pageSize: number | undefined): Observable<PaginatedListOfEmployeeGroupConversationResponse> {
         let url_ = this.baseUrl + "/api/conversations/employee/groups?";
         if (search !== undefined && search !== null)
             url_ += "Search=" + encodeURIComponent("" + search) + "&";
-        if (language !== undefined && language !== null)
-            url_ += "Language=" + encodeURIComponent("" + language) + "&";
         if (pageNumber === null)
             throw new Error("The parameter 'pageNumber' cannot be null.");
         else if (pageNumber !== undefined)

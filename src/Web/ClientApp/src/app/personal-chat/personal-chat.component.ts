@@ -212,15 +212,17 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       );
     });
 
-    this.receiveGroupUnblocked$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((id: string) => {
-      this.conversations.update((list) =>
-        list.map((c) =>
-          c.id === id
-            ? (Object.assign({}, c, { status: 1, isBlocked: false }) as ConversationResponse)
-            : c,
-        ),
-      );
-    });
+    this.receiveGroupUnblocked$
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe((id: string) => {
+        this.conversations.update((list) =>
+          list.map((c) =>
+            c.id === id
+              ? (Object.assign({}, c, { status: 1, isBlocked: false }) as ConversationResponse)
+              : c,
+          ),
+        );
+      });
 
     // Handle incoming messages
     this.receiveMessage$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((msg: any) => {
@@ -274,19 +276,29 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
         const bodyStr = msg.message.body;
         try {
           const parsed = JSON.parse(bodyStr);
-          if (parsed.key === 'SYS_MSG_USER_REMOVED' && parsed.params?.targetId === this.currentUserId) {
+          if (
+            parsed.key === 'SYS_MSG_USER_REMOVED' &&
+            parsed.params?.targetId === this.currentUserId
+          ) {
             this.conversations.update((list) =>
               list.map((c) =>
-                c.id === msg.conversationId ? (Object.assign({}, c, { isLeft: true }) as ConversationResponse) : c,
+                c.id === msg.conversationId
+                  ? (Object.assign({}, c, { isLeft: true }) as ConversationResponse)
+                  : c,
               ),
             );
             if (this.activeConversationId() === msg.conversationId) {
               this.isActiveChatLeft.set(true);
             }
-          } else if (parsed.key === 'SYS_MSG_USER_ADDED' && parsed.params?.targetId === this.currentUserId) {
+          } else if (
+            parsed.key === 'SYS_MSG_USER_ADDED' &&
+            parsed.params?.targetId === this.currentUserId
+          ) {
             this.conversations.update((list) =>
               list.map((c) =>
-                c.id === msg.conversationId ? (Object.assign({}, c, { isLeft: false }) as ConversationResponse) : c,
+                c.id === msg.conversationId
+                  ? (Object.assign({}, c, { isLeft: false }) as ConversationResponse)
+                  : c,
               ),
             );
             if (this.activeConversationId() === msg.conversationId) {
@@ -1099,6 +1111,13 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     if (!activeId) return false;
     const activeConv = this.conversations().find((c) => c.id === activeId);
     return activeConv?.participant?.isBlockedByMe || false;
+  }
+
+  isBlocked(): boolean {
+    const activeId = this.activeConversationId();
+    if (!activeId) return false;
+    const activeConv = this.conversations().find((c) => c.id === activeId);
+    return activeConv?.isBlocked || false;
   }
 
   toggleBlockUser() {

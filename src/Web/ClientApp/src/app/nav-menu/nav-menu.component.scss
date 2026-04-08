@@ -17,7 +17,7 @@ a.navbar-brand {
 }
 
 .box-shadow {
-  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.05);
 }
 
 li {
@@ -71,9 +71,14 @@ img.avatar {
 }
 
 .custom-menu {
-  background: #fff!important;
+  background: #fff !important;
 }
 
 .mat-badge-above .mat-badge-content {
   bottom: 70% !important;
+}
+
+.items-wrapper {
+  flex-wrap: wrap;
+  justify-content: center;
 }
