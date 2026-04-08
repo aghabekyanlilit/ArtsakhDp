@@ -16,6 +16,7 @@ import { UnreadMessagesService } from '../core/services/unread-messages.service'
 import { NotificationBellComponent } from './notification-bell/notification-bell.component';
 import { MatBadge } from '@angular/material/badge';
 import { UsersClient, VerificationStatus } from '../web-api-client';
+import { MatDivider } from '@angular/material/divider';
 
 @Component({
   selector: 'app-nav-menu',
@@ -34,6 +35,7 @@ import { UsersClient, VerificationStatus } from '../web-api-client';
     MatTooltip,
     NotificationBellComponent,
     MatBadge,
+    MatDivider,
   ],
 })
 export class NavMenuComponent implements OnInit {
@@ -93,27 +95,48 @@ export class NavMenuComponent implements OnInit {
     return this.user()?.roles.includes('SuperAdmin');
   }
 
-  get isPeopleActive() {
-    return this.#router.url.startsWith('/admin/people');
-  }
-
-  get isNotificationsActive() {
+  // 1. MONITORING ACTIVE STATE
+  get isAuditActive() {
     return (
-      this.#router.url.startsWith('/admin/notifications') ||
-      this.#router.url.startsWith('/admin/group-notifications')
+      this.#router.url.startsWith('/admin/action-history') ||
+      this.#router.url.startsWith('/admin/audit')
     );
   }
 
-  get isLostPropertyActive() {
-    return this.#router.url.startsWith('/admin/lost-properties');
+  // 2. PEOPLE ACTIVE STATE (Combined all human-related routes)
+  get isPeopleMenuActive() {
+    return (
+      this.#router.url.startsWith('/admin/people') ||
+      this.#router.url.startsWith('/admin/employees') ||
+      this.#router.url.startsWith('/admin/co-owners') ||
+      this.#router.url.startsWith('/admin/family') ||
+      this.#router.url.startsWith('/admin/groups')
+    );
   }
 
-  get isAuditActive() {
-    return this.#router.url.startsWith('/admin/action-history') || this.#router.url.startsWith('/admin/audit');
+  // 3. RESOURCES ACTIVE STATE (Combined Lost Property and Addresses)
+  get isResourcesMenuActive() {
+    return this.isAddressesActive;
   }
 
+  // Helpers for Resources
   get isAddressesActive() {
     return this.#router.url.startsWith('/admin/addresses');
+  }
+
+  // 4. COMMUNICATIONS ACTIVE STATE (Combined News and Notifications)
+  get isCommunicationsMenuActive() {
+    return this.isNotificationsActive || this.#router.url.startsWith('/admin/news');
+  }
+
+  // Helper for Communications
+  get isNotificationsActive() {
+    return (
+      this.#router.url.startsWith('/admin/notifications') ||
+      this.#router.url.startsWith('/admin/group-notifications') ||
+      this.#router.url.startsWith('/admin/technical') ||
+      this.#router.url.startsWith('/admin/personal')
+    );
   }
 
   get hasNotificationsPermission() {
@@ -122,6 +145,12 @@ export class NavMenuComponent implements OnInit {
       this.user()?.roles.includes('Admin') ||
       this.user()?.roles.includes('Coordinator')
     );
+  }
+
+  get homeParams() {
+    const url = new URL(window.location.href);
+    const step = url.searchParams.get('step');
+    return step ? { step } : {};
   }
 
   protected readonly VerificationStatus = VerificationStatus;

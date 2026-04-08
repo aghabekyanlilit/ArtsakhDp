@@ -86,7 +86,7 @@
 
             @if (ViewData.ModelState["Default"] != null)
             {
-                <div asp-validation-for="Input.Username" class="error-message">
+                <div id="server-default-error" asp-validation-for="Input.Username" class="error-message">
                     <span
                         class="text-danger"> @Html.Raw(ViewData.ModelState["Default"]?.Errors.FirstOrDefault()?.ErrorMessage)</span>
                 </div>
@@ -94,7 +94,7 @@
 
             @if (ViewData["ErrorMessage"] != null)
             {
-                <div style="color: red;">@ViewData["ErrorMessage"]</div>
+                <div id="server-error-message" style="color: red;">@ViewData["ErrorMessage"]</div>
             }
 
             <div class="row-between">
@@ -160,16 +160,8 @@
                 phoneWrapper.classList.add("invalid-field");
             }
             return false;
-        } else {
-            if (phoneErrorSpan) {
-                phoneErrorSpan.textContent = "";
-                phoneErrorSpan.classList.remove("field-validation-error");
-            }
-            if (phoneWrapper) {
-                phoneWrapper.classList.remove("invalid-field");
-            }
-            return true;
         }
+        return true;
     }
 
     function validatePassword() {
@@ -182,21 +174,13 @@
                 passwordWrapper.classList.add("invalid-field");
             }
             return false;
-        } else {
-            if (passwordErrorSpan) {
-                passwordErrorSpan.textContent = "";
-                passwordErrorSpan.classList.remove("field-validation-error");
-            }
-            if (passwordWrapper) {
-                passwordWrapper.classList.remove("invalid-field");
-            }
-            return true;
         }
+        return true;
     }
 
-    input.addEventListener("blur", validatePhone);
     input.addEventListener("input", function() {
         if (input.value.trim() !== "") {
+            hideServerErrors();
             if (phoneErrorSpan) {
                 phoneErrorSpan.textContent = "";
                 phoneErrorSpan.classList.remove("field-validation-error");
@@ -210,6 +194,7 @@
     passwordInput.addEventListener("blur", validatePassword);
     passwordInput.addEventListener("input", function() {
         if (passwordInput.value.trim() !== "") {
+            hideServerErrors();
             if (passwordErrorSpan) {
                 passwordErrorSpan.textContent = "";
                 passwordErrorSpan.classList.remove("field-validation-error");
@@ -219,6 +204,13 @@
             }
         }
     });
+
+    function hideServerErrors() {
+        const defaultErr = document.getElementById('server-default-error');
+        const msgErr = document.getElementById('server-error-message');
+        if (defaultErr) defaultErr.style.display = 'none';
+        if (msgErr) msgErr.style.display = 'none';
+    }
 
     const submitButton = document.getElementById('login-submit');
 

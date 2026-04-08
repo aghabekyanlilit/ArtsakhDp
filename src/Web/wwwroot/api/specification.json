@@ -1700,9 +1700,7 @@
         },
         "security": [
           {
-            "JWT": [
-              "Customer"
-            ]
+            "JWT": []
           }
         ]
       }
@@ -1742,9 +1740,7 @@
         },
         "security": [
           {
-            "JWT": [
-              "Customer"
-            ]
+            "JWT": []
           }
         ]
       }
@@ -1784,9 +1780,7 @@
         },
         "security": [
           {
-            "JWT": [
-              "Customer"
-            ]
+            "JWT": []
           }
         ]
       }
@@ -1826,9 +1820,7 @@
         },
         "security": [
           {
-            "JWT": [
-              "Customer"
-            ]
+            "JWT": []
           }
         ]
       }
@@ -2178,26 +2170,13 @@
             "x-position": 1
           },
           {
-            "name": "Language",
-            "in": "query",
-            "schema": {
-              "nullable": true,
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/Language"
-                }
-              ]
-            },
-            "x-position": 2
-          },
-          {
             "name": "PageNumber",
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 3
+            "x-position": 2
           },
           {
             "name": "PageSize",
@@ -2206,7 +2185,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "x-position": 4
+            "x-position": 3
           }
         ],
         "responses": {

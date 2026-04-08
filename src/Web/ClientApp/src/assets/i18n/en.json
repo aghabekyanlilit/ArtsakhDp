@@ -2,6 +2,7 @@
   "save": "Save",
   "send": "Send",
   "saveChanges": "Save changes",
+  "status": "Status",
   "edit": "Edit",
   "details": "Details",
   "delete": "Delete",
@@ -49,7 +50,10 @@
     "addresses": "Addresses",
     "republics": "Republics",
     "provinces": "Provinces",
-    "communities": "Communities"
+    "communities": "Communities",
+    "resources": "Resources",
+    "communications": "Communications",
+    "users": "Users"
   },
   "breadcrumb": {
     "family": "Family",
@@ -781,8 +785,8 @@
     "chatBlocked": "This chat has been blocked by an administrator. New messages cannot be sent.",
     "blockGroup": "Block Group",
     "unblockGroup": "Unblock Group",
-    "confirmBlockGroup": "Are you sure you want to block this group chat?",
-    "confirmUnblockGroup": "Are you sure you want to unblock this group chat?",
+    "confirmBlockGroup": "Are you sure you want to block the group \"{{ name }}\"?",
+    "confirmUnblockGroup": "Are you sure you want to unblock the group \"{{ name }}\"?",
     "confirmBlockUser": "Are you sure you want to block {{name}}?",
     "confirmUnblockUser": "Are you sure you want to unblock {{name}}?",
     "groupSettings": "Group Settings",
@@ -815,9 +819,15 @@
     "SYS_MSG_GROUP_BLOCKED": "Admin {{adminName}} blocked the chat",
     "SYS_MSG_GROUP_UNBLOCKED": "Admin {{adminName}} unblocked the chat",
     "RECIPIENT_BLOCKED_SENDER": "You cannot send messages to this user.",
-    "conversations": "Chats",
+    "conversations": "Groups",
+    "groupPhoto": "Group Photo",
+    "membersCount": "Members Count",
+    "created": "Created",
+    "active": "Active",
     "blocked": "Blocked",
     "merged": "Merged",
+    "groupParticipants": "Group Participants",
+    "close": "Close",
     "searchRuleInfo": "Enter first and last name, phone number with country code, or email to search for a user."
   },
   "nots": {

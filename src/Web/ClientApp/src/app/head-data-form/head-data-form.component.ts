@@ -142,8 +142,10 @@ export class HeadDataFormComponent implements OnInit {
     this.subscribeToDocumentTypeChanges();
     this.#route.queryParams.pipe(takeUntil(this._onDestroy)).subscribe((params) => {
       const step = params['step'];
-      if (step !== undefined && step !== null) {
-        this.currentStep.set(+step);
+      if (step) {
+        this.currentStep.set(+step - 1);
+      } else {
+        this.updateStepInUrl(this.currentStep());
       }
       this.personId.set(this.getResolvedId());
     });
@@ -759,9 +761,10 @@ export class HeadDataFormComponent implements OnInit {
   }
 
   private updateStepInUrl(step: number) {
+    const urlStep = step + 1;
     this.#router.navigate([], {
       relativeTo: this.#route,
-      queryParams: { step },
+      queryParams: { step: urlStep },
       queryParamsHandling: 'merge',
     });
   }

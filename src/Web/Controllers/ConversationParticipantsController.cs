@@ -13,7 +13,7 @@ using OpenIddict.Validation.AspNetCore;
 namespace ArtsakhApp.Web.Controllers;
 
 [Route("api/conversations")]
-[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.Customer}")]
+[Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)]
 public class ConversationParticipantsController(
     IConversationCommandService commandService,
     IConversationQueryService queryService) : ApiControllerBase

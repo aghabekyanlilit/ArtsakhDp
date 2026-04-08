@@ -1,0 +1,50 @@
+<p mat-dialog-title>{{ 'supportChat.groupParticipants' | translate }}</p>
+<mat-dialog-content class="participants-container">
+  @if (isLoading()) {
+    <div class="loading-spinner-container">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else {
+    <div class="participants-list">
+      @for (participant of participants(); track participant.userId) {
+        <div class="participant-item">
+          <img
+            class="avatar"
+            [src]="
+              participant.profilePhoto?.copyPath
+                ? participant.profilePhoto.copyPath
+                : 'assets/images/default-avatar-male.svg'
+            "
+            alt="Avatar"
+          />
+          <div class="participant-info">
+            <div class="participant-name">{{ participant.fullName }}</div>
+            @if (participant.isAdmin) {
+              <div class="admin-badge">Admin</div>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="no-participants">
+          {{ 'noData' | translate }}
+        </div>
+      }
+    </div>
+  }
+
+  @if (length > 5) {
+    <mat-paginator
+      [length]="length"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex"
+      [pageSizeOptions]="ItemsPerPages"
+      (page)="onPageChange($event)"
+      aria-label="Select page"
+    >
+    </mat-paginator>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="dialogRef.close()">{{ 'supportChat.close' | translate }}</button>
+</mat-dialog-actions>

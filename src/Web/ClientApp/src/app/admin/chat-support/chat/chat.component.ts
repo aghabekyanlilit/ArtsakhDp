@@ -110,57 +110,46 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     combineLatest([this.#route.paramMap, this.#route.queryParams])
       .pipe(takeUntil(this._onDestroy))
       .subscribe(([params, queryParams]) => {
-        const conversationParam = queryParams?.conversation;
+        const rawId = params.get('id');
+        const newId = this.normalizeId(rawId);
         const queryUserId = queryParams?.userId;
         const queryPersonId = queryParams?.personId;
 
-        // Reset metadata signals only if the target user has actually changed.
-        // This prevents the header name from "disappearing" or reverting 
-        // when transitioning from isNewChat=true to a real conversation.
-        if (this.receiptId() !== queryUserId) {
+        // If the target user or conversation ID has changed, aggressively reset everything
+        if (this.receiptId() !== queryUserId || this.conversationId() !== newId) {
+          this.messagesSub?.unsubscribe();
+          this.messages.set([]);
           this.conversation.set(null);
           this.personNameAndPhoto.set(null);
           this.receiptId.set(queryUserId);
+          this.conversationId.set(newId);
+          this.isLoading.set(true);
+          this.pageNumber = 1;
+          this.hasNextPage.set(false);
+          this.#unreadService.emitEvent(newId);
         }
 
-        // Save draft for previous chat before switching
-        const currentDraftKey = this.conversationId() || this.receiptId();
-        if (currentDraftKey) {
-          this.drafts.set(currentDraftKey, this.formGroup.get('body')?.value || '');
-        }
-
+        const conversationParam = queryParams?.conversation;
         if (conversationParam) {
           const convData = JSON.parse(conversationParam);
           this.conversation.set(convData);
-        } else if (queryUserId) {
-          this.getPersonData(queryUserId, queryPersonId);
         }
 
-        const newId = params.get('id') === 'null' ? null : params.get('id');
-        const oldId = this.conversationId();
+        // Save/Restore draft for current chat
+        const currentDraftKey = newId || queryUserId;
+        if (currentDraftKey) {
+          this.formGroup.get('body')?.setValue(this.drafts.get(currentDraftKey) || '');
+        } else {
+          this.formGroup.get('body')?.setValue('');
+        }
 
-        this.conversationId.set(newId);
-        this.messages.set([]);
-        this.#unreadService.emitEvent(newId);
-        this.pageNumber = 1;
-
-        if (newId && newId !== AppConstants.GuidEmpty) {
+        if (newId) {
           this.getMessages(newId);
           this.markAsRead();
         } else {
           this.isLoading.set(false);
           this.messages.set([]);
-        }
-
-        // Always fetch person data to ensure localized name is shown in the header
-        this.getPersonData(queryUserId, queryPersonId);
-
-        // Restore draft for new chat
-        const newDraftKey = newId || this.receiptId();
-        if (newDraftKey) {
-          this.formGroup.get('body')?.setValue(this.drafts.get(newDraftKey) || '');
-        } else {
-          this.formGroup.get('body')?.setValue('');
+          this.getPersonData(queryUserId, queryPersonId);
         }
       });
 
@@ -254,9 +243,15 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     textarea.style.height = textarea.scrollHeight + 'px';
   }
 
-  getMessages(conversationId: string) {
-    const convId =
-      conversationId && conversationId !== AppConstants.GuidEmpty ? conversationId : null;
+  getMessages(conversationId: string | null) {
+    const convId = this.normalizeId(conversationId);
+
+    if (!convId) {
+      this.messagesSub?.unsubscribe();
+      this.isLoading.set(false);
+      this.messages.set([]);
+      return;
+    }
 
     this.messagesSub?.unsubscribe();
     this.isLoading.set(true);
@@ -320,10 +315,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
     let cmd = new SendMessageCommand();
     cmd.body = trimmed;
-    cmd.conversationId =
-      this.conversationId() && this.conversationId() !== AppConstants.GuidEmpty
-        ? this.conversationId()
-        : null;
+    cmd.conversationId = this.normalizeId(this.conversationId());
     cmd.recipientId = this.conversation()
       ? this.conversation().participant.userId
       : this.receiptId();
@@ -346,7 +338,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
           if (
             msg &&
             msg.conversationId &&
-            (!this.conversationId() || this.conversationId() === AppConstants.GuidEmpty)
+            (!this.normalizeId(this.conversationId()))
           ) {
             this.conversationId.set(msg.conversationId);
             this.#router.navigate(['../', msg.conversationId], {
@@ -434,6 +426,16 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       month: 'short',
       year: 'numeric',
     }).format(d);
+  }
+
+  protected normalizeId(id: string | null | undefined): string | null {
+    if (
+      !id ||
+      id === 'null' ||
+      id.toLowerCase() === AppConstants.GuidEmpty.toLowerCase()
+    )
+      return null;
+    return id.toLowerCase();
   }
 
   protected readonly UserConversationStatus = UserConversationStatus;

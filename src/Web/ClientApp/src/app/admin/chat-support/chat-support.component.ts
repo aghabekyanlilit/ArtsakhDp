@@ -367,7 +367,12 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
   }
 
   protected normalizeId(id: string | null | undefined): string | null {
-    if (!id || id === 'null' || id === AppConstants.GuidEmpty) return null;
+    if (
+      !id ||
+      id === 'null' ||
+      id.toLowerCase() === AppConstants.GuidEmpty.toLowerCase()
+    )
+      return null;
     return id.toLowerCase();
   }
 
