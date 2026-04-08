@@ -4,7 +4,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { DatePipe } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { MatBadge } from '@angular/material/badge';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIconButton } from '@angular/material/button';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -26,7 +26,6 @@ import { MatTab, MatTabGroup } from '@angular/material/tabs';
     TranslatePipe,
     MatTabGroup,
     MatTab,
-    MatButton,
     NotificationTranslatePipe,
   ],
   templateUrl: './notification-bell.component.html',

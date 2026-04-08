@@ -7,6 +7,7 @@ import { filter, finalize, of, throwError } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   NotificationResponse,
+  NotificationSendingType,
   PaginatedListOfNotificationResponse,
   PaginatedListOfPersonForNotificationResponse,
   PersonForNotificationResponse,
@@ -61,6 +62,12 @@ export class NotificationDetailsComponent implements OnInit {
   private sanitizer = inject(DomSanitizer);
   private breadcrumb = inject(BreadcrumbService);
   readonly datePipe = inject(DatePipe);
+  protected readonly sendingType = NotificationSendingType;
+  protected readonly sendingTypeConfig: Record<NotificationSendingType, { icon: string; label: string }> = {
+    [NotificationSendingType.Sms]: { icon: 'perm_phone_msg', label: 'notifications.Sms' },
+    [NotificationSendingType.Email]: { icon: 'check_circle', label: 'notifications.Email' },
+    [NotificationSendingType.InApp]: { icon: 'business_messages', label: 'notifications.InApp' },
+  };
   isLoading = signal(false);
   notification = signal<NotificationResponse>(null);
   

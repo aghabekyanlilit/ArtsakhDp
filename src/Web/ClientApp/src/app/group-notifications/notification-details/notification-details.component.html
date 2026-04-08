@@ -1,161 +1,170 @@
 <div *ngIf="!!notification()" class="note-container">
   <div>
-    <div class="note-title">{{ notification().title | notificationTranslate:notification().params }}</div>
-    <div class="note-date">
-      {{ notification().created | date: "dd/MM/yyyy HH:mm" }}
+    <div class="note-title">
+      {{ notification().title | notificationTranslate: notification().params }}
+    </div>
+    <div class="flex-row-start gap-20">
+      <div class="note-date">
+        {{ notification().created | date: 'dd/MM/yyyy HH:mm' }}
+      </div>
     </div>
   </div>
   <div [innerHTML]="safeNotificationDescription()"></div>
   <div>
-    <div class="receivers-criteria">
-      <span> {{ "notifications.receiversCriteria" | translate }}: </span>
-      @if (visibleFilters().length == 0) {
-        {{ "allPeople" | translate }}
+    <div class="flex-column-start gap-16">
+      <div class="receivers-criteria">
+        <span> {{ 'notifications.receiversCriteria' | translate }}: </span>
+        @if (visibleFilters().length == 0) {
+          {{ 'allPeople' | translate }}
+        }
+      </div>
+
+      <div class="note-sending-types flex-row-start gap-10">
+        <span>{{ 'notifications.sendingTypes' | translate }}: </span>
+        @for (type of notification().sendingTypes; track type) {
+          <div class="sending-types">
+            <mat-icon class="material-symbols-outlined">{{
+              sendingTypeConfig[type].icon
+            }}</mat-icon>
+            <span>{{ sendingTypeConfig[type].label | translate }}</span>
+          </div>
+        }
+      </div>
+
+      @if (visibleFilters().length > 0) {
+        <div class="flex-row-start gap-10">
+          <ng-container *ngFor="let item of visibleFilters(); let last = last">
+            <div class="filter-value">{{ item }}</div>
+            <div *ngIf="!last" class="dot"></div>
+          </ng-container>
+        </div>
       }
+
+      <div class="receivers-criteria">{{ 'notifications.receivers' | translate }}:</div>
     </div>
 
-    @if (visibleFilters().length > 0) {
-      <div class="flex-row-start gap-10">
-        <ng-container *ngFor="let item of visibleFilters(); let last = last">
-          <div class="filter-value">{{ item }}</div>
-          <div *ngIf="!last" class="dot"></div>
+    <div class="n-people-table mat-elevation-z2">
+      <table mat-table [dataSource]="dataSource">
+        <!-- Fullname Column -->
+        <ng-container matColumnDef="fullname">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'person.fullname' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">{{ element.fullName }}</td>
         </ng-container>
-      </div>
-    }
+
+        <!-- SSN Column -->
+        <ng-container matColumnDef="ssn">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'person.ssn' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">{{ element.socialCard }}</td>
+        </ng-container>
+
+        <!-- Birthdate Column -->
+        <ng-container matColumnDef="birthdate">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'person.birthdate' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.birthdate | date: 'dd.MM.yyyy' }}
+          </td>
+        </ng-container>
+
+        <!-- Registration Address Column -->
+        <ng-container matColumnDef="registrationAddress">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'person.registrationAddress' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">
+            {{ element?.registrationAddressResponse?.republicName }}
+            {{ element?.registrationAddressResponse?.provinceName }}
+            {{ element?.registrationAddressResponse?.communityName }}
+            {{ element?.registrationAddressResponse?.streetAndNumber }}
+          </td>
+        </ng-container>
+
+        <!-- Phone Column -->
+        <ng-container matColumnDef="phone">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'employees.phoneNumber' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">{{ element.phoneNumber }}</td>
+        </ng-container>
+
+        <!-- Email Column -->
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'person.email' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">{{ element.email }}</td>
+        </ng-container>
+
+        <!-- Is Pre-Verified Column -->
+        <ng-container matColumnDef="isPreverified">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'person.status' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="progress-status">
+              @switch (element.status) {
+                @case (progressStatusEnum.Rejected) {
+                  <mat-icon class="material-symbols-outlined">cancel</mat-icon>
+                  <span>{{
+                    'people.stages.' + progressStatusEnum[progressStatusEnum.Rejected] | translate
+                  }}</span>
+                }
+                @case (progressStatusEnum.Approved) {
+                  <mat-icon class="material-symbols-outlined">check_circle</mat-icon>
+                  <span>{{
+                    'people.stages.' + progressStatusEnum[progressStatusEnum.Approved] | translate
+                  }}</span>
+                }
+                @case (progressStatusEnum.UnderReview) {
+                  <mat-icon class="material-symbols-outlined">rule</mat-icon>
+                  <span>{{
+                    'people.stages.' + progressStatusEnum[progressStatusEnum.UnderReview]
+                      | translate
+                  }}</span>
+                }
+                @case (progressStatusEnum.InProgress) {
+                  <mat-icon class="material-symbols-outlined">autorenew</mat-icon>
+                  <span>{{
+                    'people.stages.' + progressStatusEnum[progressStatusEnum.InProgress] | translate
+                  }}</span>
+                }
+                @case (progressStatusEnum.Pending) {
+                  <mat-icon class="material-symbols-outlined">inbox</mat-icon>
+                  <span>{{
+                    'people.stages.' + progressStatusEnum[progressStatusEnum.Pending] | translate
+                  }}</span>
+                }
+                @case (progressStatusEnum.None) {
+                  <mat-icon class="material-symbols-outlined">hourglass</mat-icon>
+                  <span>{{
+                    'people.stages.' + progressStatusEnum[progressStatusEnum.None] | translate
+                  }}</span>
+                }
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+      <mat-paginator
+        [length]="length"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [showFirstLastButtons]="true"
+        (page)="onPageChange($event)"
+        [pageSizeOptions]="[5, 10, 25, 100]"
+      ></mat-paginator>
+    </div>
   </div>
-  <div class="receivers-criteria">
-    {{ "notifications.receivers" | translate }}:
+
+  <div *ngIf="isLoading()" class="mat-spinner-container">
+    <mat-spinner></mat-spinner>
   </div>
-  <div class="n-people-table mat-elevation-z2">
-    <table mat-table [dataSource]="dataSource">
-      <!-- Fullname Column -->
-      <ng-container matColumnDef="fullname">
-        <th mat-header-cell *matHeaderCellDef>
-          {{ "person.fullname" | translate }}
-        </th>
-        <td mat-cell *matCellDef="let element">{{ element.fullName }}</td>
-      </ng-container>
-
-      <!-- SSN Column -->
-      <ng-container matColumnDef="ssn">
-        <th mat-header-cell *matHeaderCellDef>
-          {{ "person.ssn" | translate }}
-        </th>
-        <td mat-cell *matCellDef="let element">{{ element.socialCard }}</td>
-      </ng-container>
-
-      <!-- Birthdate Column -->
-      <ng-container matColumnDef="birthdate">
-        <th mat-header-cell *matHeaderCellDef>
-          {{ "person.birthdate" | translate }}
-        </th>
-        <td mat-cell *matCellDef="let element">
-          {{ element.birthdate | date: "dd.MM.yyyy" }}
-        </td>
-      </ng-container>
-
-      <!-- Registration Address Column -->
-      <ng-container matColumnDef="registrationAddress">
-        <th mat-header-cell *matHeaderCellDef>
-          {{ "person.registrationAddress" | translate }}
-        </th>
-        <td mat-cell *matCellDef="let element">
-          {{ element?.registrationAddressResponse?.republicName }}
-          {{ element?.registrationAddressResponse?.provinceName }}
-          {{ element?.registrationAddressResponse?.communityName }}
-          {{ element?.registrationAddressResponse?.streetAndNumber }}
-        </td>
-      </ng-container>
-
-      <!-- Phone Column -->
-      <ng-container matColumnDef="phone">
-        <th mat-header-cell *matHeaderCellDef>
-          {{ "employees.phoneNumber" | translate }}
-        </th>
-        <td mat-cell *matCellDef="let element">{{ element.phoneNumber }}</td>
-      </ng-container>
-
-      <!-- Email Column -->
-      <ng-container matColumnDef="email">
-        <th mat-header-cell *matHeaderCellDef>
-          {{ "person.email" | translate }}
-        </th>
-        <td mat-cell *matCellDef="let element">{{ element.email }}</td>
-      </ng-container>
-
-      <!-- Is Pre-Verified Column -->
-      <ng-container matColumnDef="isPreverified">
-        <th mat-header-cell *matHeaderCellDef>
-          {{ "person.status" | translate }}
-        </th>
-        <td mat-cell *matCellDef="let element">
-          <div class="progress-status">
-            @switch (element.status) {
-              @case (progressStatusEnum.Rejected) {
-                <mat-icon class="material-symbols-outlined">cancel</mat-icon>
-                <span>{{
-                  "people.stages." +
-                    progressStatusEnum[progressStatusEnum.Rejected] | translate
-                }}</span>
-              }
-              @case (progressStatusEnum.Approved) {
-                <mat-icon class="material-symbols-outlined"
-                  >check_circle</mat-icon
-                >
-                <span>{{
-                  "people.stages." +
-                    progressStatusEnum[progressStatusEnum.Approved] | translate
-                }}</span>
-              }
-              @case (progressStatusEnum.UnderReview) {
-                <mat-icon class="material-symbols-outlined">rule</mat-icon>
-                <span>{{
-                  "people.stages." +
-                    progressStatusEnum[progressStatusEnum.UnderReview]
-                    | translate
-                }}</span>
-              }
-              @case (progressStatusEnum.InProgress) {
-                <mat-icon class="material-symbols-outlined">autorenew</mat-icon>
-                <span>{{
-                  "people.stages." +
-                    progressStatusEnum[progressStatusEnum.InProgress]
-                    | translate
-                }}</span>
-              }
-              @case (progressStatusEnum.Pending) {
-                <mat-icon class="material-symbols-outlined">inbox</mat-icon>
-                <span>{{
-                  "people.stages." +
-                    progressStatusEnum[progressStatusEnum.Pending] | translate
-                }}</span>
-              }
-              @case (progressStatusEnum.None) {
-                <mat-icon class="material-symbols-outlined">hourglass</mat-icon>
-                <span>{{
-                  "people.stages." + progressStatusEnum[progressStatusEnum.None]
-                    | translate
-                }}</span>
-              }
-            }
-          </div>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-    </table>
-    <mat-paginator
-      [length]="length"
-      [pageIndex]="pageIndex"
-      [pageSize]="pageSize"
-      [showFirstLastButtons]="true"
-      (page)="onPageChange($event)"
-      [pageSizeOptions]="[5, 10, 25, 100]"
-    ></mat-paginator>
-  </div>
-</div>
-
-<div *ngIf="isLoading()" class="mat-spinner-container">
-  <mat-spinner></mat-spinner>
 </div>

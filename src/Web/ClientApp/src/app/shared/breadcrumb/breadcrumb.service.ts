@@ -1,9 +1,9 @@
-import {inject, Injectable} from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
-import {BehaviorSubject, combineLatest} from "rxjs";
+import { BehaviorSubject, combineLatest } from 'rxjs';
 import { VerificationStatus } from '../../web-api-client';
-import {TranslateService} from "@ngx-translate/core";
+import { TranslateService } from '@ngx-translate/core';
 
 export interface Breadcrumb {
   label: string;
@@ -11,7 +11,7 @@ export interface Breadcrumb {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class BreadcrumbService {
   private router = inject(Router);
@@ -26,27 +26,31 @@ export class BreadcrumbService {
 
   breadcrumbs$ = combineLatest([
     this.router.events.pipe(
-      filter(e => e instanceof NavigationEnd),
+      filter((e) => e instanceof NavigationEnd),
       map(() => {
         const crumbs = this.buildBreadcrumbs(this.activatedRoute.root);
 
         // ⬅️ Always prepend Home
         return crumbs.length > 0 ? [{ label: 'Home', url: '/' }, ...crumbs] : crumbs;
-      })
+      }),
     ),
-    this.personName$
+    this.personName$,
   ]).pipe(
     map(([crumbs, personName]) => {
-      return crumbs.map(crumb => {
+      return crumbs.map((crumb) => {
         if (crumb.label === 'PERSON_DYNAMIC' && personName) {
           return { ...crumb, label: personName };
         }
         return crumb;
       });
-    })
+    }),
   );
 
-  private buildBreadcrumbs(route: ActivatedRoute, url: string = '', breadcrumbs: Breadcrumb[] = []): Breadcrumb[] {
+  private buildBreadcrumbs(
+    route: ActivatedRoute,
+    url: string = '',
+    breadcrumbs: Breadcrumb[] = [],
+  ): Breadcrumb[] {
     const routeConfig = route.routeConfig;
 
     if (routeConfig?.data?.['breadcrumb']) {
@@ -89,11 +93,10 @@ export class BreadcrumbService {
 
       const breadcrumb = {
         label: label,
-        url: nextUrl
+        url: nextUrl,
       };
 
-      if(label != 'admin')
-        breadcrumbs.push(breadcrumb);
+      if (label != 'admin') breadcrumbs.push(breadcrumb);
 
       url = nextUrl;
     }

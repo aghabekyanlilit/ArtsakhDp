@@ -1,18 +1,18 @@
-import {NgModule} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {Routes} from "@angular/router";
-import {peopleResolver} from "../../resolvers/people/people.resolver";
-import {PeopleComponent} from "./people.component";
-import {PersonDetailsComponent} from "../../shared/person-details/person-details.component";
-import {StatusHistoryComponent} from "./status-history/status-history.component";
-import {statusHistoryResolver} from "../../resolvers/people/status-history/status-history.resolver";
-import {PersonLostPropertiesComponent} from "./person-lost-properties/person-lost-properties.component";
-import {mergeDataHistoryResolver} from "../../resolvers/admin/merge-data-history/merge-data-history.resolver";
-import {removedPeopleResolver} from "../../resolvers/admin/removed-people/removed-people.resolver";
-import {DisabledPeopleComponent} from "./disabled-people/disabled-people.component";
-import {familyMemberResolver} from "../../resolvers/family-member/family-member.resolver";
-import {HeadDataFormComponent} from "../../head-data-form/head-data-form.component";
-import {profileResolver} from "../../resolvers/profile/profile.resolver";
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Routes } from "@angular/router";
+import { peopleResolver } from "../../resolvers/people/people.resolver";
+import { PeopleComponent } from "./people.component";
+import { PersonDetailsComponent } from "../../shared/person-details/person-details.component";
+import { StatusHistoryComponent } from "./status-history/status-history.component";
+import { statusHistoryResolver } from "../../resolvers/people/status-history/status-history.resolver";
+import { PersonLostPropertiesComponent } from "./person-lost-properties/person-lost-properties.component";
+import { mergeDataHistoryResolver } from "../../resolvers/admin/merge-data-history/merge-data-history.resolver";
+import { removedPeopleResolver } from "../../resolvers/admin/removed-people/removed-people.resolver";
+import { DisabledPeopleComponent } from "./disabled-people/disabled-people.component";
+import { familyMemberResolver } from "../../resolvers/family-member/family-member.resolver";
+import { HeadDataFormComponent } from "../../head-data-form/head-data-form.component";
+import { profileResolver } from "../../resolvers/profile/profile.resolver";
 
 @NgModule({
   declarations: [],
@@ -32,7 +32,7 @@ export const PEOPLE_ROUTES: Routes = [
   },
   {
     path: 'removed',
-    data: { breadcrumb: 'breadcrumb.removedPeople'},
+    data: { breadcrumb: 'breadcrumb.removedPeople' },
     children: [
       {
         path: '',
@@ -64,7 +64,7 @@ export const PEOPLE_ROUTES: Routes = [
   },
   {
     path: 'disabled-people',
-    data: { isDisabled: true, breadcrumb: 'breadcrumb.disabledPeople'},
+    data: { isDisabled: true, breadcrumb: 'breadcrumb.disabledPeople' },
     children: [
       {
         path: '',
@@ -116,12 +116,13 @@ export const PEOPLE_ROUTES: Routes = [
             path: 'update/:toPersonId',
             loadComponent: () => import('../../family/family-member-update/family-member-update.component')
               .then(x => x.FamilyMemberUpdateComponent),
-            resolve: {data: familyMemberResolver}
+            resolve: { data: familyMemberResolver }
           },
           {
             path: 'head-data-form',
             component: HeadDataFormComponent,
-            resolve: {data: profileResolver}
+            resolve: { data: profileResolver },
+            data: { breadcrumb: 'breadcrumb.dataForm' },
           },
           {
             path: 'member-details',

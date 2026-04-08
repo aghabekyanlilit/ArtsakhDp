@@ -508,6 +508,7 @@
     "title": "Title",
     "date": "Date",
     "sendingType": "Sending type",
+    "sendingTypes": "Sending types",
     "Email": "Email",
     "Sms": "SMS",
     "InApp": "In App",
