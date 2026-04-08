@@ -277,6 +277,99 @@
             phoneInput.setCustomValidity(msg);
         };
 
+        // --- Persistence Logic ---
+        const storageKey = 'registrationFormData';
+        const fieldsToPersist = [
+            { name: 'RegistrationModel.Language', type: 'select' },
+            { name: 'RegistrationModel.FirstName', type: 'input' },
+            { name: 'RegistrationModel.LastName', type: 'input' },
+            { name: 'RegistrationModel.MiddleName', type: 'input' },
+            { name: 'RegistrationModel.Birthdate', type: 'input' },
+            { name: 'RegistrationModel.Email', type: 'input' },
+            { id: 'password', type: 'input' },
+            { id: 'confirmPassword', type: 'input' },
+            { id: 'phone', type: 'tel' },
+            { id: 'terms', type: 'checkbox' }
+        ];
+
+        function saveFormData() {
+            const data = {};
+            fieldsToPersist.forEach(field => {
+                const el = field.id ? document.getElementById(field.id) : document.querySelector(`[name="${field.name}"]`);
+                if (el) {
+                    if (field.type === 'checkbox') {
+                        data[field.id || field.name] = el.checked;
+                    } else if (field.id === 'phone') {
+                        // For phone, save the full number if possible, or just the current input
+                        data[field.id] = iti.getNumber() || el.value;
+                    } else {
+                        data[field.id || field.name] = el.value;
+                    }
+                }
+            });
+            sessionStorage.setItem(storageKey, JSON.stringify(data));
+        }
+
+        function loadFormData() {
+            const saved = sessionStorage.getItem(storageKey);
+            if (!saved) return;
+            const data = JSON.parse(saved);
+
+            // Flag to check if we are in a fresh GET state (no validation errors and empty model values)
+            const isFreshGet = !'@Model.RegistrationModel?.FirstName' && !'@Model.RegistrationModel?.Email' && '@ViewData.ModelState.IsValid' === 'True';
+
+            fieldsToPersist.forEach(field => {
+                const key = field.id || field.name;
+                const value = data[key];
+                if (value !== undefined && value !== null) {
+                    const el = field.id ? document.getElementById(field.id) : document.querySelector(`[name="${field.name}"]`);
+                    if (el) {
+                        if (field.type === 'checkbox') {
+                            el.checked = value;
+                        } else if (isFreshGet || !el.value) {
+                            if (field.id === 'phone') {
+                                if (value) {
+                                    iti.setNumber(value);
+                                }
+                            } else {
+                                el.value = value;
+                                // If it's the language selection, trigger names re-validation
+                                if (field.name === 'RegistrationModel.Language') {
+                                    el.dispatchEvent(new Event('change'));
+                                }
+                                // If it's pure password, trigger strength check
+                                if (field.id === 'password' && window.checkStrength) {
+                                    window.checkStrength(value, 8);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Re-validate names if they were loaded
+            if (firstNameInput && firstNameInput.value) validateNameInput(firstNameInput);
+            if (lastNameInput && lastNameInput.value) validateNameInput(lastNameInput);
+            if (middleNameInput && middleNameInput.value) validateNameInput(middleNameInput);
+        }
+
+        // Initialize listeners after a short delay to avoid clashing with browser restoration
+        function initPersistence() {
+            // Load data first
+            loadFormData();
+
+            // Attach listeners
+            fieldsToPersist.forEach(field => {
+                const el = field.id ? document.getElementById(field.id) : document.querySelector(`[name="${field.name}"]`);
+                if (el) {
+                    el.addEventListener(field.type === 'select' || field.type === 'checkbox' ? 'change' : 'input', saveFormData);
+                }
+            });
+        }
+
+        // Initialize after a small delay to let browser's native form recovery finish
+        setTimeout(initPersistence, 100);
+
         phoneInput.addEventListener("blur", () => {
             clearError();
             const val = phoneInput.value.trim();
@@ -338,6 +431,9 @@
                 e.preventDefault();
                 return;
             }
+
+            // Clear persistence on successful submission
+            sessionStorage.removeItem(storageKey);
 
             const fullNumber  = iti.getNumber();
             const dialCode    = '+' + iti.getSelectedCountryData().dialCode;
