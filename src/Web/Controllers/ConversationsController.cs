@@ -92,4 +92,39 @@ public class ConversationsController(
         await commandService.DeleteGroupPhotoAsync(command, cancellationToken);
         return NoContent();
     }
+
+    [HttpGet("employee/groups")]
+    [ProducesResponseType(typeof(PaginatedList<EmployeeGroupConversationResponse>), StatusCodes.Status200OK)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.SuperAdmin},{Roles.Admin},{Roles.Coordinator}")]
+    public async Task<ActionResult<PaginatedList<EmployeeGroupConversationResponse>>> GetGroupsForEmployee(
+        [FromQuery] GetGroupConversationsQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await queryService.GetGroupConversationsForEmployeeAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpPost("block-group")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.SuperAdmin},{Roles.Admin},{Roles.Coordinator}")]
+    public async Task<IActionResult> BlockGroup(
+        [FromBody] BlockGroupChatCommand command,
+        CancellationToken cancellationToken)
+    {
+        await commandService.BlockGroupChatAsync(command, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPost("unblock-group")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.SuperAdmin},{Roles.Admin},{Roles.Coordinator}")]
+    public async Task<IActionResult> UnblockGroup(
+        [FromBody] UnblockGroupChatCommand command,
+        CancellationToken cancellationToken)
+    {
+        await commandService.UnblockGroupChatAsync(command, cancellationToken);
+        return NoContent();
+    }
 }

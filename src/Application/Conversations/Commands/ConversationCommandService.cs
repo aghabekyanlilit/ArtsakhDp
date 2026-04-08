@@ -3,6 +3,7 @@ using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application._Common.Services;
+using ArtsakhApp.Application.ActionHistories;
 using ArtsakhApp.Application.Conversations.Commands;
 using ArtsakhApp.Application.Conversations.Models.Commands;
 using ArtsakhApp.Application.Conversations.Models.Responses;
@@ -26,7 +27,8 @@ public partial class ConversationCommandService(
     ICurrentUserService currentUserService,
     IHubContext<HubService> hubContext,
     IFileMetadataUrlHelper fileMetadataUrlHelper,
-    IFileMetadataService fileMetadataService) : IConversationCommandService
+    IFileMetadataService fileMetadataService,
+    IActionHistoryService actionHistoryService) : IConversationCommandService
 {
     private static readonly JsonSerializerOptions _jsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
@@ -52,6 +54,11 @@ public partial class ConversationCommandService(
                 {
                     throw new UnauthorizedAccessException("You are not an active participant of this group/chat.");
                 }
+            }
+
+            if (conversation.Status == ConversationStatus.Blocked && !isEmployee)
+            {
+                return Result<ChatMessageResponse>.Failure(new ResultError("Chat.Blocked", "This chat is blocked by administration."));
             }
 
             if (conversation.Type == ConversationType.Direct)
@@ -770,6 +777,64 @@ public partial class ConversationCommandService(
 
         await hubContext.Clients.Users(targetIds)
             .SendAsync("ReceiveConversationDeleted", conversationId, ct);
+    }
+
+    public async Task BlockGroupChatAsync(BlockGroupChatCommand command, CancellationToken ct)
+    {
+        var currentUserId = currentUserService.Id!;
+
+        var conversation = await context.Conversations
+            .Include(c => c.Participants)
+            .FirstOrDefaultAsync(c => c.Id == command.ConversationId && c.Type == ConversationType.Group, ct)
+            ?? throw new NotFoundException(nameof(Conversation), command.ConversationId);
+
+        if (conversation.Status == ConversationStatus.Blocked) return;
+
+        conversation.Status = ConversationStatus.Blocked;
+        conversation.BlockedBy = Guid.Parse(currentUserId);
+        conversation.BlockedAt = DateTimeOffset.UtcNow;
+
+        await actionHistoryService.CreateAsync(
+            conversation.Id,
+            EntityType.Conversation,
+            HistoryEventType.Blocked,
+            null,
+            conversation.Name,
+            ct);
+
+        await context.SaveChangesAsync(ct);
+
+        var participantIds = conversation.Participants.Where(p => p.LeftAt == null).Select(p => p.UserId).ToList();
+        await hubContext.Clients.Users(participantIds).SendAsync("ReceiveGroupBlocked", conversation.Id, ct);
+    }
+
+    public async Task UnblockGroupChatAsync(UnblockGroupChatCommand command, CancellationToken ct)
+    {
+        var currentUserId = currentUserService.Id!;
+
+        var conversation = await context.Conversations
+            .Include(c => c.Participants)
+            .FirstOrDefaultAsync(c => c.Id == command.ConversationId && c.Type == ConversationType.Group, ct)
+            ?? throw new NotFoundException(nameof(Conversation), command.ConversationId);
+
+        if (conversation.Status != ConversationStatus.Blocked) return;
+
+        conversation.Status = ConversationStatus.Active;
+        conversation.BlockedBy = null;
+        conversation.BlockedAt = null;
+
+        await actionHistoryService.CreateAsync(
+            conversation.Id,
+            EntityType.Conversation,
+            HistoryEventType.Unblocked,
+            null,
+            conversation.Name,
+            ct);
+
+        await context.SaveChangesAsync(ct);
+
+        var participantIds = conversation.Participants.Where(p => p.LeftAt == null).Select(p => p.UserId).ToList();
+        await hubContext.Clients.Users(participantIds).SendAsync("ReceiveGroupUnblocked", conversation.Id, ct);
     }
 
     private async Task<string> GetUserNameAsync(string userId, CancellationToken ct)

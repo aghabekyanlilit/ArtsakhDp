@@ -16,5 +16,7 @@ public interface IConversationCommandService
     Task LeaveGroupConversationAsync(LeaveGroupConversationCommand command, CancellationToken ct);
     Task BlockUserAsync(BlockUserCommand command, CancellationToken ct);
     Task UnblockUserAsync(UnblockUserCommand command, CancellationToken ct);
+    Task BlockGroupChatAsync(BlockGroupChatCommand command, CancellationToken ct);
+    Task UnblockGroupChatAsync(UnblockGroupChatCommand command, CancellationToken ct);
     Task DeleteConversationAsync(DeleteConversationCommand command, CancellationToken ct);
 }

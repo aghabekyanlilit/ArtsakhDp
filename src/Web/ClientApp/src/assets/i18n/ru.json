@@ -616,7 +616,9 @@
       "Deactivated": "Деактивировано",
       "Reactivated": "Активировано",
       "Published": "Опубликовано",
-      "Confirmed": "Подтверждено"
+      "Confirmed": "Подтверждено",
+      "Blocked": "Заблокировано",
+      "Unblocked": "Разблокировано"
     }
   },
   "messages": {
@@ -785,6 +787,11 @@
     "conversationNotFound": "Чат не найден или удален.",
     "conversationNotFoundDesc": "Чат, который вы ищете, не существует или у вас нет прав для его просмотра.",
     "userMessagingUnavailable": "Вы не можете отправить сообщение этому пользователю",
+    "chatBlocked": "Этот чат заблокирован администратором. Отправка новых сообщений невозможна.",
+    "blockGroup": "Заблокировать группу",
+    "unblockGroup": "Разблокировать группу",
+    "confirmBlockGroup": "Вы уверены, что хотите заблокировать этот групповой чат?",
+    "confirmUnblockGroup": "Вы уверены, что хотите разблокировать этот групповой чат?",
     "confirmBlockUser": "Вы уверены, что хотите заблокировать {{name}}?",
     "confirmUnblockUser": "Вы уверены, что хотите разблокировать {{name}}?",
     "groupSettings": "Настройки группы",
@@ -814,6 +821,8 @@
     "SYS_MSG_USER_REMOVED": "{{senderName}} удалил(а) {{targetName}} из группы",
     "SYS_MSG_USER_LEFT": "{{senderName}} покинул(а) группу",
     "SYS_MSG_GROUP_PHOTO_REMOVED": "{{senderName}} удалил фото группы",
+    "SYS_MSG_GROUP_BLOCKED": "Администратор {{adminName}} заблокировал чат",
+    "SYS_MSG_GROUP_UNBLOCKED": "Администратор {{adminName}} разблокировал чат",
     "RECIPIENT_BLOCKED_SENDER": "Вы не можете отправлять сообщения этому пользователю.",
     "conversations": "Чаты",
     "blocked": "Заблокирован",

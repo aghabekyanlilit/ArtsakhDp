@@ -1,4 +1,5 @@
 using ArtsakhApp.Domain._Common;
+using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Domain.Entities.Chatting;
 
@@ -15,4 +16,7 @@ public class Conversation : BaseAuditableEntity
 
     public ICollection<ConversationParticipant> Participants { get; set; }
     public ICollection<ChatMessage> Messages { get; set; }
+    public ConversationStatus Status { get; set; } = ConversationStatus.Active;
+    public Guid? BlockedBy { get; set; }
+    public DateTimeOffset? BlockedAt { get; set; }
 }

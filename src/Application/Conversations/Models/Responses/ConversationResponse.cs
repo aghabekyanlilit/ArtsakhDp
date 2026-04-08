@@ -17,4 +17,5 @@ public class ConversationResponse
     public int UnreadMessagesCount { get; set; }
     public bool IsGroupAdmin { get; set; }
     public bool IsLeft { get; set; }
+    public bool IsBlocked { get; set; }
 }
