@@ -28,11 +28,11 @@ jobs:
         with:
           node-version: '20' # Ensures compatibility with modern Angular CLI
 
-      # FIX 1: Explicitly install the missing packages before the .NET build
+# FIX: Explicitly install the missing Angular dependencies, matching the Angular 18 version
       - name: Install missing Angular dependencies
         run: |
           cd src/Web/ClientApp
-          npm install @angular/material-moment-adapter moment --save
+          npm install @angular/material-moment-adapter@^18.2.0 moment --save
 
       - name: Build with dotnet
         run: dotnet build --configuration Release
