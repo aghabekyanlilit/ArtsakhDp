@@ -13,5 +13,6 @@ public interface IConversationQueryService
     Task<int> GetUnreadCountAsync(CancellationToken ct);
     Task<Guid?> GetUserSupportConversationIdAsync(CancellationToken cancellationToken);
     Task<PaginatedList<GroupParticipantResponse>> GetGroupParticipantsAsync(GetGroupParticipantsQuery query, CancellationToken cancellationToken);
+    Task<PaginatedList<EmployeeGroupConversationResponse>> GetGroupConversationsForEmployeeAsync(GetGroupConversationsQuery query, CancellationToken cancellationToken);
     Task<PaginatedList<GroupParticipantResponse>> SearchPeopleAsync(SearchPeopleQuery query, CancellationToken cancellationToken);
 }

@@ -46,7 +46,7 @@
     }
   </div>
   }
-  @if (!isBlockedByMe && !isLeft) {
+  @if (!isBlockedByMe && !isLeft && !isBlocked) {
   <div class="chat-input flex-row-start gap-10">
     <div class="input-wrapper flex-row-start flex-auto">
       <textarea #messageInput [(ngModel)]="newMessage" rows="1" [placeholder]="'supportChat.typeMessage' | translate"
@@ -76,6 +76,13 @@
       <mat-icon *ngIf="!isSubmitting">send</mat-icon>
       <mat-progress-spinner *ngIf="isSubmitting" diameter="24" mode="indeterminate"></mat-progress-spinner>
     </button>
+  </div>
+  } @else if (isBlocked) {
+  <div class="disabled-user">
+    <mat-card>
+      <mat-icon color="warn">block</mat-icon>
+      {{ 'supportChat.chatBlocked' | translate }}
+    </mat-card>
   </div>
   } @else if (!isLeft) {
   <div class="disabled-user">

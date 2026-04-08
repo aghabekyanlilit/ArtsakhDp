@@ -8,6 +8,7 @@ using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using ArtsakhApp.Application._Common.Mappings;
 
 namespace ArtsakhApp.Application.Conversations;
 
@@ -235,7 +236,8 @@ public partial class ConversationQueryService
                               ((c.UserParticipant.LastReadAt != null ? m.CreatedAt > c.UserParticipant.LastReadAt : m.CreatedAt >= c.UserParticipant.JoinedAt) &&
                                (c.UserParticipant.LeftAt == null || m.CreatedAt <= c.UserParticipant.LeftAt)))),
                     IsGroupAdmin = c.IsCurrentUserAdmin,
-                    IsLeft = c.UserParticipant?.LeftAt != null
+                    IsLeft = c.UserParticipant?.LeftAt != null,
+                    IsBlocked = c.Conversation.Status == ConversationStatus.Blocked,
                 };
             })
             .OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt)
@@ -493,5 +495,54 @@ public partial class ConversationQueryService
             new PersonTranslationResponse { Language = Language.Ru, FirstName = employee.FirstName, LastName = employee.LastName },
             new PersonTranslationResponse { Language = Language.En, FirstName = employee.FirstName, LastName = employee.LastName }
         };
+    }
+    public async Task<PaginatedList<EmployeeGroupConversationResponse>> GetGroupConversationsForEmployeeAsync(
+        GetGroupConversationsQuery request,
+        CancellationToken cancellationToken)
+    {
+        var langCode = LanguageHelper.ToCode(request.Language ?? Language.Hy);
+        var currentUserId = currentUserService.Id;
+        var search = request.Search?.Trim()?.ToLower();
+
+        var query = context.Conversations
+             .AsNoTracking()
+             .Where(c => c.Type == ConversationType.Group);
+
+        if (!string.IsNullOrEmpty(search))
+        {
+            query = query.Where(c => c.Name!.ToLower().Contains(search));
+        }
+
+        var paginatedResult = await query
+            .OrderByDescending(c => c.CreatedAt)
+            .Select(c => new EmployeeGroupConversationResponse
+            {
+                Id = c.Id,
+                Name = c.Name,
+                CreatedAt = c.CreatedAt,
+                Status = c.Status,
+                IsBlocked = c.Status == ConversationStatus.Blocked,
+                GroupPhoto = c.GroupPhoto != null ? new FileMetadataResponse
+                {
+                    Id = c.GroupPhoto.Id,
+                    Filename = c.GroupPhoto.Filename,
+                    Path = c.GroupPhoto.Path,
+                    Extenstion = c.GroupPhoto.Extenstion,
+                    FileSize = c.GroupPhoto.FileSize
+                } : null,
+                MembersCount = c.Participants.Count()
+            })
+            .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
+
+        var copyPath = fileMetadataUrlHelper.GetFileMetadataCopyPath();
+        foreach (var item in paginatedResult.Items)
+        {
+            if (item.GroupPhoto != null)
+            {
+                item.GroupPhoto.CopyPath = $"{copyPath}/{item.GroupPhoto.Path}";
+            }
+        }
+
+        return paginatedResult;
     }
 }

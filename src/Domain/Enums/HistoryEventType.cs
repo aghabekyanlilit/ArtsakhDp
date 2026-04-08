@@ -24,5 +24,7 @@ public enum HistoryEventType
     Deactivated,
     Reactivated,
     Published,
-    Confirmed
+    Confirmed,
+    Blocked,
+    Unblocked
 }

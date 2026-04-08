@@ -160,6 +160,14 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     .listenToEvent$('ReceiveConversationDeleted')
     .pipe(shareReplay({ bufferSize: 1, refCount: true }));
 
+  private receiveGroupBlocked$ = this.#hub
+    .listenToEvent$('ReceiveGroupBlocked')
+    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+
+  private receiveGroupUnblocked$ = this.#hub
+    .listenToEvent$('ReceiveGroupUnblocked')
+    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+
   ngOnInit() {
     this.getSupportConversationId();
     this.getConversations();
@@ -192,6 +200,27 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       .subscribe((results) => {
         this.searchResults.set(results);
       });
+
+    // Handle group blocking
+    this.receiveGroupBlocked$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((id: string) => {
+      this.conversations.update((list) =>
+        list.map((c) =>
+          c.id === id
+            ? (Object.assign({}, c, { status: 2, isBlocked: true }) as ConversationResponse)
+            : c,
+        ),
+      );
+    });
+
+    this.receiveGroupUnblocked$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((id: string) => {
+      this.conversations.update((list) =>
+        list.map((c) =>
+          c.id === id
+            ? (Object.assign({}, c, { status: 1, isBlocked: false }) as ConversationResponse)
+            : c,
+        ),
+      );
+    });
 
     // Handle incoming messages
     this.receiveMessage$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((msg: any) => {

@@ -57,6 +57,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
   @Input() isGroupChat: boolean = false;
   @Input() isBlockedByMe: boolean = false;
   @Input() isLeft: boolean = false;
+  @Input() isBlocked: boolean = false;
 
   @Input() loading: boolean = false;
   @Input() hasNextPage: boolean = false;
@@ -349,7 +350,7 @@ export class ChatWindowComponent implements AfterViewChecked, OnChanges {
 
   sendMessage() {
     const text = this.newMessage().trim();
-    if (!text || this.isSubmitting || this.isBlockedByMe || this.isLeft) return;
+    if (!text || this.isSubmitting || this.isBlockedByMe || this.isLeft || this.isBlocked) return;
 
     this.sendMessageEvent.emit(text);
     this.newMessage.set('');
