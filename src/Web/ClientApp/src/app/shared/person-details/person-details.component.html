@@ -8,10 +8,22 @@
       />
     </div>
     <div class="flex-row-between">
-      <h1 class="mat-headline-large">
-        {{ person().firstName }} {{ person().lastName }}
-        {{ person().middleName }}
-      </h1>
+      <div class="flex-column-start">
+        <h1 class="mat-headline-large">
+          {{ person().firstName }} {{ person().lastName }}
+          {{ person().middleName }}
+        </h1>
+        @if (isEmployee) {
+          <div class="flex-column">
+            <!--        <div class="mat-body-large">
+              {{ 'person.status' | translate }}
+            </div>-->
+            <app-verification-status
+              [status]="person().verificationStatus"
+            ></app-verification-status>
+          </div>
+        }
+      </div>
       @if (!personId()) {
         <div
           [matTooltip]="'validationMessages.customerEditAccess' | translate"
@@ -57,16 +69,26 @@
                 <div class="mat-body-large">
                   {{ 'person.socialCard' | translate }}
                 </div>
-                <div class="mat-title-medium">{{ person().socialCard }}</div>
+                <div class="mat-title-medium">{{ person().socialCard ?? '-' }}</div>
               </div>
-              @if (isEmployee) {
+              @if (person().phone) {
                 <div class="flex-column">
                   <div class="mat-body-large">
-                    {{ 'person.status' | translate }}
+                    {{ 'person.phoneNumber' | translate }}
                   </div>
-                  <app-verification-status
-                    [status]="person().verificationStatus"
-                  ></app-verification-status>
+                  <div class="mat-title-medium">
+                    {{ person().phone }}
+                  </div>
+                </div>
+              }
+              @if (person().email) {
+                <div class="flex-column">
+                  <div class="mat-body-large">
+                    {{ 'person.email' | translate }}
+                  </div>
+                  <div class="mat-title-medium">
+                    {{ person().email }}
+                  </div>
                 </div>
               }
             </div>
@@ -95,26 +117,6 @@
                   {{ person().motherTribeName ?? '-' }}
                 </div>
               </div>
-              @if (person().phone) {
-                <div class="flex-column">
-                  <div class="mat-body-large">
-                    {{ 'person.phoneNumber' | translate }}
-                  </div>
-                  <div class="mat-title-medium">
-                    {{ person().phone }}
-                  </div>
-                </div>
-              }
-              @if (person().email) {
-                <div class="flex-column">
-                  <div class="mat-body-large">
-                    {{ 'person.email' | translate }}
-                  </div>
-                  <div class="mat-title-medium">
-                    {{ person().email }}
-                  </div>
-                </div>
-              }
             </div>
           </div>
           @if (!!person().relationshipType) {

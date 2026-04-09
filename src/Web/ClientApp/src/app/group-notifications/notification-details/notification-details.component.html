@@ -1,5 +1,21 @@
 <div *ngIf="!!notification()" class="note-container">
-  <div>
+  <div class="note-sending-types flex-row-start gap-10">
+    <span
+      >{{
+        (notification().sendingTypes.length > 1
+          ? 'notifications.sendingTypes'
+          : 'notifications.sendingType'
+        ) | translate
+      }}:
+    </span>
+    @for (type of notification().sendingTypes; track type) {
+      <div class="sending-types">
+        <mat-icon class="material-symbols-outlined">{{ sendingTypeConfig[type].icon }}</mat-icon>
+        <span>{{ sendingTypeConfig[type].label | translate }}</span>
+      </div>
+    }
+  </div>
+  <div class="padding-top-10">
     <div class="note-title">
       {{ notification().title | notificationTranslate: notification().params }}
     </div>
@@ -16,18 +32,6 @@
         <span> {{ 'notifications.receiversCriteria' | translate }}: </span>
         @if (visibleFilters().length == 0) {
           {{ 'allPeople' | translate }}
-        }
-      </div>
-
-      <div class="note-sending-types flex-row-start gap-10">
-        <span>{{ 'notifications.sendingTypes' | translate }}: </span>
-        @for (type of notification().sendingTypes; track type) {
-          <div class="sending-types">
-            <mat-icon class="material-symbols-outlined">{{
-              sendingTypeConfig[type].icon
-            }}</mat-icon>
-            <span>{{ sendingTypeConfig[type].label | translate }}</span>
-          </div>
         }
       </div>
 

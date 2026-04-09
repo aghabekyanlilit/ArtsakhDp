@@ -53,7 +53,7 @@ body {
 }
 
 body {
-  padding-bottom: 100px;
+  padding-bottom: 50px;
   margin: 0;
   font-family: Roboto, 'Roboto', sans-serif;
 }
@@ -97,7 +97,7 @@ body {
 }
 
 main {
-  //height: calc(100% - 81px);
+  height: calc(100% - 81px);
 }
 
 main.container {
@@ -587,4 +587,12 @@ table {
 
 .mat-calendar-table {
   background-color: inherit !important;
+}
+
+.padding {
+  &-top {
+    &-10 {
+      padding-top: 10px;
+    }
+  }
 }

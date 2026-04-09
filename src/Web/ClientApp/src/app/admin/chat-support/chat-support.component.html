@@ -29,7 +29,12 @@
                 @for (item of conversations(); track item.id) {
                   <div
                     class="custom-list-item"
-                    [class.selected]="(normalizeId(item.id) && normalizeId(item.id) === activeConversationId()) || (!normalizeId(item.id) && activeConversationId() === null && activeUserId() === item.participant?.userId)"
+                    [class.selected]="
+                      (normalizeId(item.id) && normalizeId(item.id) === activeConversationId()) ||
+                      (!normalizeId(item.id) &&
+                        activeConversationId() === null &&
+                        activeUserId() === item.participant?.userId)
+                    "
                     [class.disabled]="item.participant.status !== UserConversationStatus.Active"
                     (click)="openConversation(item)"
                   >
@@ -94,7 +99,12 @@
                   @for (item of searchResults(); track item.id) {
                     <div
                       class="custom-list-item"
-                      [class.selected]="(normalizeId(item.id) && normalizeId(item.id) === activeConversationId()) || (!normalizeId(item.id) && activeConversationId() === null && activeUserId() === item.participant?.userId)"
+                      [class.selected]="
+                        (normalizeId(item.id) && normalizeId(item.id) === activeConversationId()) ||
+                        (!normalizeId(item.id) &&
+                          activeConversationId() === null &&
+                          activeUserId() === item.participant?.userId)
+                      "
                       [class.disabled]="item.participant.status !== UserConversationStatus.Active"
                       (click)="onSearchSelect(item)"
                     >
