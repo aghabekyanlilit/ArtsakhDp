@@ -14,7 +14,8 @@ import {LoaderComponent} from "../shared/loader/loader.component";
 import { AvatarService } from "./avatar.service";
 import { UsersClient } from '../web-api-client';
 import { VerifyIdentityDialogComponent } from "./verify-identity-dialog/verify-identity-dialog.component";
-import { filter, switchMap } from 'rxjs';
+import { filter, switchMap, tap } from 'rxjs';
+import { OidcSecurityService } from 'angular-auth-oidc-client';
 
 @Component({
   selector: 'app-account',
@@ -37,6 +38,7 @@ export class AccountComponent implements OnInit {
   #user = inject(UsersClient);
   #languageService = inject(LanguageSupportService);
   #avatar = inject(AvatarService);
+  #oidcSecurityService = inject(OidcSecurityService);
 
   readonly imageUrl = this.#avatar.imageUrl;
 
@@ -73,6 +75,11 @@ export class AccountComponent implements OnInit {
           data: { user: user, subscriberId }
         });
         return changeDialogRef.afterClosed();
+      }),
+      tap(result => {
+        if (result) {
+          this.logout();
+        }
       })
     ).subscribe();
   }
@@ -88,6 +95,11 @@ export class AccountComponent implements OnInit {
           data: { user: user, subscriberId }
         });
         return changeDialogRef.afterClosed();
+      }),
+      tap(result => {
+        if (result) {
+          this.logout();
+        }
       })
     ).subscribe();
   }
@@ -110,6 +122,11 @@ export class AccountComponent implements OnInit {
       const v = c === 'x' ? r : (r & 0x3 | 0x8);
       return v.toString(16);
     });
+  }
+
+  logout() {
+    localStorage.setItem('logout', Date.now().toString());
+    this.#oidcSecurityService.logoff().subscribe();
   }
 
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Mappings;
@@ -72,6 +72,10 @@ public class ActionHistoryService(
                     ? notification.Category
                     : (NotificationCategory?)null,
 
+                 NotificationFilterId = notification != null
+                    ? notification.NotificationUserFilterId
+                    : null,
+
                  UserCount = notification != null
                     ? notification.UserNotifications.Count
                     : 0
@@ -144,7 +148,7 @@ public class ActionHistoryService(
             if (history.EntityType == EntityType.Notification)
             {
                 var isTechnical = history.NotificationCategory == NotificationCategory.Technical;
-                var isGroup = history.UserCount > 1;
+                var isGroup = history.NotificationFilterId != null || history.UserCount > 1;
 
                 deliveryScope = isTechnical
                     ? NotificationDeliveryScope.Technical
