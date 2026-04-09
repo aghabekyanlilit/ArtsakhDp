@@ -30,7 +30,9 @@ import {
   ChangeEmailCommand,
 } from '../../../web-api-client';
 import { SnackbarService } from '../../../core/services/snackbar.service';
+import { ServerErrorHandlerService } from '../../../core/services/server-error-handler.service';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { WhiteSpaceValidatorService } from '../../../core/services/white-space-validator.service';
 
 @Component({
   selector: 'app-verify-code',
@@ -62,9 +64,12 @@ export class VerifyEmailComponent implements OnInit {
   #oidcSecurityService = inject(OidcSecurityService);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
+  #serverErrorHandler = inject(ServerErrorHandlerService);
   private _onDestroy = new Subject<void>();
   timer: number = 0;
   timerInterval: any;
+  isLoading: boolean = false;
 
   onNoClick(): void {
     this.dialogRef.close();
@@ -73,6 +78,15 @@ export class VerifyEmailComponent implements OnInit {
   ngOnInit(): void {
     this.buildForm();
     this.startTimer();
+    this.formGroup.get('code')?.valueChanges.pipe(takeUntil(this._onDestroy)).subscribe(() => {
+      if (this.formGroup.hasError('serverError')) {
+        this.formGroup.setErrors(null);
+      }
+      if (this.formGroup.get('code')?.hasError('invalidCode')) {
+        this.formGroup.get('code')?.setErrors(null);
+        this.formGroup.get('code')?.updateValueAndValidity({ emitEvent: false });
+      }
+    });
   }
 
   startTimer() {
@@ -96,7 +110,16 @@ export class VerifyEmailComponent implements OnInit {
 
   buildForm(): any {
     this.formGroup = this.#fb.group({
-      code: ['', Validators.required],
+      code: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]*$'),
+          Validators.minLength(6),
+          Validators.maxLength(6),
+          this.#whiteSpace.noWhitespaceValidator,
+        ],
+      ],
     });
   }
   onSubmit() {
@@ -105,6 +128,7 @@ export class VerifyEmailComponent implements OnInit {
       return;
     }
 
+    this.isLoading = true;
     const command = new CheckVerificationCodeCommand();
     command.code = this.formGroup.value.code;
     command.subscriberId = this.data.requestEmailChangeVerificationCommand.subscriberId;
@@ -115,25 +139,46 @@ export class VerifyEmailComponent implements OnInit {
       .verificationCodes_CheckVerificationCode(command)
       .pipe(
         takeUntil(this._onDestroy),
-        switchMap(() => {
+        switchMap((res: any) => {
+          if (res && res.succeeded === false) {
+            this.isLoading = false;
+            this.#serverErrorHandler.handleServerError(res.error?.metadata, this.formGroup);
+            this.#snackbar.error(this.#translate.instant('serverErrors.' + res.error?.code));
+            return EMPTY;
+          }
           const cmd = new ChangeEmailCommand();
           cmd.newEmail = this.data.newEmail;
           return this.#user.users_ChangeEmail(cmd).pipe(
-            tap(() => {
-              this.dialogRef.close(true);
-              this.#snackbar.success(this.#translate.instant('messages.emailChangeSucceeded'));
-              localStorage.setItem('logout', Date.now().toString());
-              this.#oidcSecurityService.logoff().subscribe();
+            tap((changeRes: any) => {
+              this.isLoading = false;
+              if (changeRes && changeRes.succeeded === false) {
+                this.isLoading = false;
+                this.#serverErrorHandler.handleServerError(changeRes.error?.metadata, this.formGroup);
+                this.#snackbar.error(this.#translate.instant('serverErrors.' + changeRes.error?.code));
+                return;
+              } else {
+                this.dialogRef.close(true);
+                this.#snackbar.success(this.#translate.instant('messages.emailChangeSucceeded'));
+                localStorage.setItem('logout', Date.now().toString());
+                this.#oidcSecurityService.logoff().subscribe();
+              }
             }),
             catchError((error) => {
-              this.#snackbar.error(this.#translate.instant('messages.emailChangeFailed'));
+              this.isLoading = false;
+              const errorData = error.error || error;
+              this.#serverErrorHandler.handleServerError(errorData.metadata || errorData.errors, this.formGroup);
+              const errorCode = errorData.code || 'UNKNOWN_ERROR';
+              this.#snackbar.error(this.#translate.instant('serverErrors.' + errorCode));
               return EMPTY;
             }),
           );
         }),
         catchError((err) => {
-          this.formGroup.setErrors({ serverError: err.error?.message });
-          this.formGroup.get('code')?.setErrors({ invalidCode: true });
+          this.isLoading = false;
+          const errorData = err.error || err;
+          this.#serverErrorHandler.handleServerError(errorData.metadata || errorData.errors, this.formGroup);
+          const errorCode = errorData.code || 'UNKNOWN_ERROR';
+          this.#snackbar.error(this.#translate.instant('serverErrors.' + errorCode));
           return EMPTY;
         }),
       )
@@ -141,21 +186,31 @@ export class VerifyEmailComponent implements OnInit {
   }
 
   resend() {
+    this.isLoading = true;
     this.#verificationCodesClient
       .verificationCodes_RequestEmailChangeVerification(
         this.data.requestEmailChangeVerificationCommand,
       )
       .pipe(
         takeUntil(this._onDestroy),
-        tap(() => {
+        tap((res: any) => {
+          this.isLoading = false;
+          if (res && res.succeeded === false) {
+            this.#serverErrorHandler.handleServerError(res.error?.metadata, this.formGroup);
+            this.#snackbar.error(this.#translate.instant('serverErrors.' + res.error?.code));
+            return;
+          }
           this.startTimer();
           this.#snackbar.success(
             this.#translate.instant('messages.emailChangeVerificationSucceeded'),
           );
         }),
-        catchError((res) => {
-          const message = this.#translate.instant('messages.emailChangeVerificationFailed');
-          this.#snackbar.error(message);
+        catchError((err) => {
+          this.isLoading = false;
+          const errorData = err.error || err;
+          this.#serverErrorHandler.handleServerError(errorData.metadata || errorData.errors, this.formGroup);
+          const errorCode = errorData.code || 'UNKNOWN_ERROR';
+          this.#snackbar.error(this.#translate.instant('serverErrors.' + errorCode));
           return EMPTY;
         }),
       )

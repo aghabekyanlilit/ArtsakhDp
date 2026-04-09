@@ -122,11 +122,14 @@
     "verificationCode": "Code",
     "verificationInfo": "The verification code has been sent to the phone number linked to your account. Please enter it to confirm the password change.",
     "didntGetCode": "Didn't receive the code?",
-    "resend": "Click to resend.",
+    "resend": "Click to resend",
     "invalidCode": "Invalid verification code. Please check and enter it again.",
     "verifyIdentity": "Identity Verification",
     "verifyIdentityDescription": "For security reasons, we need to verify your identity before you can change your contact information. A verification code has been sent to your current registered email address.",
-    "verificationCodePlaceholder": "Enter code"
+    "verificationCodePlaceholder": "Enter code",
+    "changeEmailVerificationTitle": "Email change (Identity Verification)",
+    "changePhoneVerificationTitle": "Phone number change (Identity Verification)",
+    "validCodePrefix": "Valid code:"
   },
   "person": {
     "dataForm": "Data form",
@@ -728,6 +731,7 @@
     "maxLength": "Field cannot exceed {{maxLength}} characters.",
     "length": "Field length must be {{length}} characters",
     "whitespace": "Field cannot contain only spaces",
+    "digitsOnly": "Only digits are allowed",
     "passwordPattern": "Password must be at least 8 characters long and include at least one uppercase letter, one lowercase, one number, and one special character (e.g., !, @, #, $).",
     "EmailAlreadyExists": "This email is already registered",
     "PhoneAlreadyExists": "This phone number is already registered",
@@ -757,6 +761,10 @@
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LAND": "Merge conflict: land co-ownership",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_MOVABLE": "Merge conflict: movable property co-ownership",
     "MERGE_CONFLICT_ASSET_CO_OWNERSHIP_LEGAL": "Merge conflict: legal entity co-ownership",
+    "EMAIL_ALREADY_CURRENT": "The email address is already your current email.",
+    "PHONE_ALREADY_CURRENT": "The phone number is already your current number.",
+    "EMAIL_ALREADY_EXISTS": "This email address is already registered by another user.",
+    "PHONE_ALREADY_EXISTS": "This phone number is already registered by another user.",
     "offline": "No internet connection. Please check your network and try again."
   },
   "familyMember": {
