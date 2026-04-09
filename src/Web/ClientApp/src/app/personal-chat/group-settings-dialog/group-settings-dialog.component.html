@@ -1,56 +1,43 @@
-<div class="flex-row-start align-items-center w-100">
+<div class="flex-row-start align-items-center w-100 pe-10">
   @if (viewMode() === 'search') {
     <button mat-icon-button (click)="viewMode.set('details')">
       <mat-icon>arrow_back</mat-icon>
     </button>
   }
-  <div mat-dialog-title [class]="viewMode() === 'search' ? 'title-padding' : ''">
-    {{
-      (viewMode() === 'details'
-        ? isCreator
-          ? 'supportChat.groupSettings'
-          : 'supportChat.groupDetails'
-        : 'supportChat.addMembers'
-      ) | translate
-    }}
+  <div class="flex-row-between gap-10 w-100">
+    <div mat-dialog-title [class]="viewMode() === 'search' ? 'title-padding' : ''">
+      {{
+        (viewMode() === 'details'
+          ? isCreator
+            ? 'supportChat.groupSettings'
+            : 'supportChat.groupDetails'
+          : 'supportChat.addMembers'
+        ) | translate
+      }}
+    </div>
+
+    <div style="padding-right: 15px; padding-top: 10px">
+      @if (viewMode() === 'details') {
+        @if (isCreator) {
+          <button mat-button color="warn" (click)="deleteGroup()" [disabled]="loading()">
+            <mat-icon>delete_forever</mat-icon>
+            {{ 'supportChat.deleteGroup' | translate }}
+          </button>
+        } @else if (!data.conversation.isLeft) {
+          <button mat-button color="warn" (click)="leaveGroup()" [disabled]="loading()">
+            <mat-icon>exit_to_app</mat-icon>
+            {{ 'supportChat.leaveGroup' | translate }}
+          </button>
+        }
+      }
+    </div>
   </div>
 </div>
 
 <mat-dialog-content class="mat-typography">
-  <!-- Destructive Actions -->
-  @if (isCreator) {
-    <button
-      mat-stroked-button
-      color="warn"
-      class="w-100 mt-10 p-20"
-      (click)="deleteGroup()"
-      [disabled]="loading()"
-      style="border-width: 1px; border-style: dashed"
-    >
-      <div class="flex-row-center gap-10">
-        <mat-icon>delete_forever</mat-icon>
-        <span>{{ 'supportChat.deleteGroup' | translate }}</span>
-      </div>
-    </button>
-  } @else if (!data.conversation.isLeft) {
-    <button
-      mat-stroked-button
-      color="warn"
-      class="w-100 mt-10 p-20"
-      (click)="leaveGroup()"
-      [disabled]="loading()"
-      style="border-width: 1px; border-style: dashed"
-    >
-      <div class="flex-row-center gap-10">
-        <mat-icon>exit_to_app</mat-icon>
-        <span>{{ 'supportChat.leaveGroup' | translate }}</span>
-      </div>
-    </button>
-  }
-
   @if (viewMode() === 'details') {
     <!-- Detail and Member Edit Mode -->
-    <div class="flex-column gap-20 align-items-center" style="padding-top: 20px">
+    <div class="flex-column gap-20 align-items-center mt-10">
       <div class="position-relative">
         <div
           class="photo-upload-container"

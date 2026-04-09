@@ -6,13 +6,8 @@
   <div class="sidebar">
     <div class="sidebar-header">
       <div class="flex-row-between align-items-center w-100 mb-10">
-        <h3 class="m-0">{{ 'supportChat.conversations' | translate }}</h3>
-        <button
-          mat-icon-button
-          color="primary"
-          (click)="openCreateGroupDialog()"
-          [matTooltip]="'supportChat.createGroup' | translate"
-        >
+        <button mat-button color="primary" (click)="openCreateGroupDialog()">
+          {{ 'supportChat.createGroup' | translate }}
           <mat-icon>group_add</mat-icon>
         </button>
       </div>
