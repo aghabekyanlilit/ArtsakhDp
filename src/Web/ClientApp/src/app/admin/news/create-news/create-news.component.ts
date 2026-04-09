@@ -21,8 +21,8 @@ import { Language, NewsState, NewsStatus } from '../../../web-api-client';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageSupportService } from '../../../core/services/language-support.service';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { finalize, Observable, of } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
+import { EMPTY, finalize, from, Observable, of } from 'rxjs';
+import { catchError, map, mergeMap, tap, toArray } from 'rxjs/operators';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { WhiteSpaceValidatorService } from '../../../core/services/white-space-validator.service';
 import { FileMetadataService } from '../../../core/services/file-metadata.service';
@@ -313,34 +313,36 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
 
   uploadAdditionalImages(): void {
     const selected = this.selectedAdditionalFiles();
-    if (selected.length === 0) return;
+    if (!selected.length) return;
 
     this.isUploading.set(true);
-    const files = selected.map((s) => s.file);
 
-    this.#fileMetadataService
-      .uploadMultiple(files)
-      .pipe(
-        tap((ids) => {
-          const currentIds = this.newsForm.value.additionalImageIds || [];
-          this.newsForm.patchValue({ additionalImageIds: [...currentIds, ...ids] });
+    from(selected).pipe(
+      mergeMap(
+        (item) =>
+          this.#fileMetadataService.upload(item.file).pipe(
+            map((id) => ({ id, url: item.url })),
+            catchError(() => {
+              this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+              return EMPTY; 
+            })
+          ),
+        3 
+      ),
+      toArray(),
+      finalize(() => this.isUploading.set(false))
+    ).subscribe((results) => {
+      const currentIds = this.newsForm.value.additionalImageIds || [];
 
-          const newPreviews = selected.map((item, index) => ({
-            id: ids[index],
-            url: item.url,
-          }));
+      this.newsForm.patchValue({
+        additionalImageIds: [...currentIds, ...results.map(r => r.id)],
+      });
 
-          this.additionalImagesPreview.update((prev) => [...prev, ...newPreviews]);
-          this.selectedAdditionalFiles.set([]);
-          this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
-        }),
-        catchError(() => {
-          this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
-          return of(null);
-        }),
-        finalize(() => this.isUploading.set(false)),
-      )
-      .subscribe();
+      this.additionalImagesPreview.update((prev) => [...prev, ...results]);
+      this.selectedAdditionalFiles.set([]);
+
+      this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
+    });
   }
 
   removeAdditionalImage(id: string): void {
