@@ -1,7 +1,10 @@
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.ContactVerificationRequest;
 using ArtsakhApp.Application.ContactVerificationRequest.Models.Commands;
 using ArtsakhApp.Application.VerificationCodes;
 using ArtsakhApp.Application.VerificationCodes.Models.Commands;
+using ArtsakhApp.Application.VerificationCodes.Models.Responses;
+using ArtsakhApp.Domain._Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
@@ -14,6 +17,8 @@ public class VerificationCodesController(
     IVerificationCodeService verificationCodeService) : ApiControllerBase
 {
     [HttpPost("request-phone-change-code")]
+    [ProducesResponseType(typeof(Result<SmsResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> RequestPhoneChangeVerification(
        [FromBody] RequestPhoneChangeVerificationCommand request,
        CancellationToken cancellationToken)
@@ -23,6 +28,8 @@ public class VerificationCodesController(
     }
 
     [HttpPost("request-email-change-code")]
+    [ProducesResponseType(typeof(Result<SmsResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> RequestEmailChangeVerification(
         [FromBody] RequestEmailChangeVerificationCommand request,
         CancellationToken cancellationToken)
@@ -32,6 +39,8 @@ public class VerificationCodesController(
     }
 
     [HttpPost("request-identity-verification-code")]
+    [ProducesResponseType(typeof(Result<SmsResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> RequestIdentityVerification(
         CancellationToken cancellationToken)
     {
@@ -40,6 +49,8 @@ public class VerificationCodesController(
     }
 
     [HttpPost("verify-identity")]
+    [ProducesResponseType(typeof(Result<bool>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> VerifyIdentity(
         [FromBody] VerifyIdentityCommand request,
         CancellationToken cancellationToken)
@@ -49,6 +60,8 @@ public class VerificationCodesController(
     }
 
     [HttpPost("check-code")]
+    [ProducesResponseType(typeof(Result<bool>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CheckVerificationCode(
         [FromBody] CheckVerificationCodeCommand request,
         CancellationToken cancellationToken)
