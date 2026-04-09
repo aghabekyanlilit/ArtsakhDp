@@ -44,7 +44,7 @@ export class HubService {
 
     connect(): void {
         this.hubConnection = new signalR.HubConnectionBuilder()
-            .withUrl(environment.url, this.#options)
+            .withUrl(`${environment.url}/hub`, this.#options)
             .withKeepAliveInterval(15000)
             .withServerTimeout(60000)
             //.configureLogging(LogLevel.Error)
