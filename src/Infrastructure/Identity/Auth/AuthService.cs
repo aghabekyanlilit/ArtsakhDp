@@ -27,8 +27,8 @@ public class AuthService(
             throw new RestApiResponseException(ErrorMessage.PasswordChangeFailed);
         }
 
-        await userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
-        await userManager.UpdateSecurityStampAsync(user);
+        //await userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
+        await userManager.UpdateAsync(user);
 
         await actionHistoryService.CreateAsync(
             entityId: Guid.Parse(user.Id),
