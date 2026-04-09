@@ -63,8 +63,8 @@ public class UserService : IUserService
         user.PhoneNumber = newPhoneNumber;
         user.UserName = phoneNumber;
 
-        await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
-        await _userManager.UpdateAsync(user);
+        //await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
+        //await _userManager.UpdateAsync(user);
 
         await _actionHistoryService.CreateAsync(
              entityId: Guid.Parse(user.Id),
@@ -94,9 +94,6 @@ public class UserService : IUserService
 
         user.Email = newEmail;
 
-        await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
-        await _userManager.UpdateAsync(user);
-
         await _actionHistoryService.CreateAsync(
             entityId: Guid.Parse(user.Id),
             entityType: EntityType.User,
@@ -105,6 +102,9 @@ public class UserService : IUserService
             comment: "Customer changed email",
             cancellationToken: cancellationToken
         );
+
+        //await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
+        //await _userManager.UpdateAsync(user);
     }
 
     private void EnsureContactChangeLimit(User user, ContactType type)
