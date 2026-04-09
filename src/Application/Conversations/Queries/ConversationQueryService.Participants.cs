@@ -58,6 +58,8 @@ public partial class ConversationQueryService
             .Include(p => p.User)
                 .ThenInclude(u => u.ProfilePhoto)
             .Where(p => p.ConversationId == query.ConversationId && p.LeftAt == null)
+            .OrderByDescending(p => p.Conversation.CreatedBy == p.UserId)
+            .ThenBy(p => p.User.UserName)
             .Select(p => new { User = p.User, IsAdmin = p.Conversation.CreatedBy == p.UserId, ConversationType = p.Conversation.Type });
 
         var pagedUsers = await baseQuery.PaginatedListAsync(
@@ -110,7 +112,7 @@ public partial class ConversationQueryService
                 ProfilePhoto = profilePhoto,
                 IsAdmin = isAdmin
             };
-        }).OrderBy(m => m.FullName).ToList();
+        }).OrderByDescending(m => m.IsAdmin).ThenBy(m => m.FullName).ToList();
 
         return new PaginatedList<GroupParticipantResponse>(
             projectedItems,
