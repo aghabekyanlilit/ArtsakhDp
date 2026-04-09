@@ -1,4 +1,4 @@
-<span class="mat-headline-medium m-0" matDialogTitle>
+<span matDialogTitle>
   {{ 'account.changeEmailTitle' | translate }}
 </span>
 <form [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
@@ -14,8 +14,8 @@
       </mat-form-field>
     </div>
   </mat-dialog-content>
-  <mat-dialog-actions>
-    <button mat-button type="button" (click)="onNoClick()">{{ 'cancel' | translate }}</button>
-    <button mat-flat-button class="bg-gradient" type="submit">{{ 'continue' | translate }}</button>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="onNoClick()" [disabled]="isLoading">{{ 'cancel' | translate }}</button>
+    <button mat-flat-button class="bg-gradient" type="submit" [disabled]="isLoading">{{ 'continue' | translate }}</button>
   </mat-dialog-actions>
 </form>

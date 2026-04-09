@@ -1,4 +1,4 @@
-.resend {
-  color: var(--mdc-primary-40);
-  cursor: pointer;
+.timer-text {
+  color: #666;
+  font-weight: 500;
 }

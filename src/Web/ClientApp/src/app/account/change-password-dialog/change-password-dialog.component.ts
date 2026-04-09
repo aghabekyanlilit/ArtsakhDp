@@ -108,7 +108,7 @@ export class ChangePasswordDialogComponent implements OnInit {
       this.#auth.auth_SendOneTimeCode().pipe(
         takeUntil(this._onDestroy),
         switchMap(() => {
-          const dialogRef = this.#dialog.open(VerifyCodeComponent);
+          const dialogRef = this.#dialog.open(VerifyCodeComponent, { disableClose: true });
           return dialogRef.afterClosed().pipe(
             filter(result => !!result),
             concatMap(() =>

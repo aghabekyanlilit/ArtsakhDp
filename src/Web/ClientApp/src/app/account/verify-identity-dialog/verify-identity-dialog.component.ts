@@ -14,10 +14,10 @@ import {NgIf} from "@angular/common";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
-import {
-  VerificationCodesClient
-} from "../../web-api-client";
-import {SnackbarService} from "../../core/services/snackbar.service";
+import { VerificationCodesClient } from '../../web-api-client';
+import { SnackbarService } from '../../core/services/snackbar.service';
+import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
+import { ServerErrorHandlerService } from '../../core/services/server-error-handler.service';
 
 @Component({
   selector: 'app-verify-identity-dialog',
@@ -45,30 +45,73 @@ export class VerifyIdentityDialogComponent implements OnInit {
   #verificationCodesClient = inject(VerificationCodesClient)
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
+  #serverErrorHandler = inject(ServerErrorHandlerService);
+  readonly data = inject<any>(MAT_DIALOG_DATA);
   private _onDestroy = new Subject<void>();
   isCodeSent: boolean = false;
+  isLoading: boolean = false;
   timer: number = 0;
   timerInterval: any;
 
+  get title(): string {
+    if (this.data?.type === 'email') {
+      return 'account.changeEmailVerificationTitle';
+    } else if (this.data?.type === 'phone') {
+      return 'account.changePhoneVerificationTitle';
+    }
+    return 'account.verifyIdentity';
+  }
+
   ngOnInit(): void {
     this.buildForm();
+    this.formGroup.get('code')?.valueChanges.pipe(takeUntil(this._onDestroy)).subscribe(() => {
+      if (this.formGroup.hasError('serverError')) {
+        this.formGroup.setErrors(null);
+      }
+      if (this.formGroup.get('code')?.hasError('invalidCode')) {
+        this.formGroup.get('code')?.setErrors(null);
+        this.formGroup.get('code')?.updateValueAndValidity({ emitEvent: false });
+      }
+    });
   }
 
   buildForm(): void {
     this.formGroup = this.#fb.group({
-      code: ['', Validators.required]
+      code: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]*$'),
+          Validators.minLength(6),
+          Validators.maxLength(6),
+          this.#whiteSpace.noWhitespaceValidator,
+        ],
+      ],
     });
   }
 
   sendCode(): void {
+    this.isLoading = true;
     this.#verificationCodesClient.verificationCodes_RequestIdentityVerification().pipe(
       takeUntil(this._onDestroy),
-      tap(() => {
+      tap((res: any) => {
+        this.isLoading = false;
+        if (res && res.succeeded === false) {
+          this.#serverErrorHandler.handleServerError(res.error?.metadata, this.formGroup);
+          this.#snackbar.error(this.#translate.instant('serverErrors.' + res.error?.code));
+          return;
+        }
         this.isCodeSent = true;
         this.startTimer();
       }),
       catchError(err => {
-        this.#snackbar.error(this.#translate.instant('messages.identityVerificationRequestFailed'));
+        this.isLoading = false;
+        const errorData = err.error || err;
+        this.#serverErrorHandler.handleServerError(errorData.metadata || errorData.errors, this.formGroup);
+        const errorCode = errorData.code || 'UNKNOWN_ERROR';
+        const message = this.#translate.instant('serverErrors.' + errorCode) || this.#translate.instant('messages.identityVerificationRequestFailed');
+        this.#snackbar.error(message);
         return EMPTY;
       })
     ).subscribe();
@@ -99,16 +142,26 @@ export class VerifyIdentityDialogComponent implements OnInit {
       return;
     }
 
+    this.isLoading = true;
     const command = { code: this.formGroup.value.code } as any;
 
     (this.#verificationCodesClient as any).verificationCodes_VerifyIdentity(command).pipe(
       takeUntil(this._onDestroy),
-      tap((x: any) => {
+      tap((res: any) => {
+        this.isLoading = false;
+        if (res && res.succeeded === false) {
+          this.#serverErrorHandler.handleServerError(res.error?.metadata, this.formGroup);
+          this.#snackbar.error(this.#translate.instant('serverErrors.' + res.error?.code));
+          return;
+        }
         this.dialogRef.close(true);
       }),
       catchError((err: any) => {
-        this.formGroup.setErrors({ serverError: err.error?.message });
-        this.formGroup.get('code')?.setErrors({ invalidCode: true });
+        this.isLoading = false;
+        const errorData = err.error || err;
+        this.#serverErrorHandler.handleServerError(errorData.metadata || errorData.errors, this.formGroup);
+        const errorCode = errorData.code || 'UNKNOWN_ERROR';
+        this.#snackbar.error(this.#translate.instant('serverErrors.' + errorCode));
         return EMPTY;
       })
     ).subscribe();
